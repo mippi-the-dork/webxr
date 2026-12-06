@@ -1,0 +1,21 @@
+# Automated regression checks
+
+From the `ice-cream-park` directory run:
+
+```sh
+node tests/campaign.test.mjs
+```
+
+This validates the 50 authored puzzles, using the actual build, upgrade, start,
+movement, collision and arrival rules. Every known solution hits all four mastery
+targets. The test also validates the isolated test-cone sandbox, layout snapshots,
+save/resume, fixture restrictions, construction readiness, both lane choices,
+and mixed cone specifications.
+
+`solutions.json` contains one valid solution per order; these are regression
+fixtures, not player-facing hints. `solve.mjs` can search for alternative static
+layouts. It is a bounded search, not a proof of global optimality.
+
+The intended realization for each order is stored as its `idea` in campaign.mjs
+and shown in the help dialog. Real device performance, difficulty, usability and
+enjoyment remain unvalidated until player playtesting resumes.

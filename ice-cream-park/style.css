@@ -212,3 +212,61 @@ button:disabled{opacity:.40}
  .utility-row{position:absolute;bottom:calc(max(6px,env(safe-area-inset-bottom)) + 5px);left:calc(max(8px,env(safe-area-inset-left)) + 5px);right:calc(max(8px,env(safe-area-inset-right)) + 5px);width:auto}
  .utility-right{gap:4px}
 }
+
+/* Planning, cone history, and compact mastery feedback. */
+.incoming{display:flex;gap:3px;flex-wrap:wrap;pointer-events:auto}
+.incoming button{font-size:10px;padding:3px 5px;min-height:26px;display:inline-flex;align-items:center;gap:2px;background:#f6eddb}
+.incoming button.chosen{border-color:#487b57;background:#e1ead6}
+.incoming .shape,.incoming .shape svg{width:17px;height:17px}
+.mastery{font-size:10px;color:#68776a;font-weight:700}
+.stack-arrow{color:#6f7e6e;font-weight:700}
+.empty-cone{font-size:10px;color:#68776a}
+.lane-recipe{display:flex;align-items:center;gap:3px;font-size:11px;font-weight:bold}
+.planning-tools{display:flex;gap:4px;align-items:center}
+.planning-tools button{min-height:31px;padding:4px 7px;font-size:11px;font-weight:750;white-space:nowrap;flex:1}
+.planning-tools #test{background:#e2edda;border-color:#8caa8a;flex:2}
+.planning-tools #layout-undo,.planning-tools #layout-redo{font-size:18px;flex:0 0 36px;line-height:1}
+.trace{position:absolute;z-index:4;right:10px;top:30%;width:min(270px,65vw);max-height:48%;overflow:auto;padding:8px;display:grid;gap:5px;font-size:12px;pointer-events:auto}
+.trace-heading{display:flex;align-items:center;justify-content:space-between}
+.trace-heading button{min-height:28px;padding:0 8px;font-size:20px}
+.trace-stacks{display:grid;grid-template-columns:32px 1fr;align-items:center;gap:3px}
+.trace-stacks small{font-size:10px}
+.trace-stacks>small{grid-column:1}.trace-stacks .shape{width:21px;height:21px}.trace-stacks svg{width:20px;height:20px}
+.trace-events{display:grid;gap:3px}.trace-events button{display:flex;align-items:center;text-align:left;gap:5px;font-size:11px;padding:4px;min-height:38px}.trace-events button.chosen{background:#e2edda;border-color:#487b57}
+.trace-events small{display:flex;align-items:center;gap:1px;font-size:9px;letter-spacing:0}.trace-events small .shape,.trace-events small svg{width:16px;height:16px}
+.trace-stacks .trace-stack{display:flex;align-items:center;gap:3px}
+.level-select{display:grid;gap:5px}.level-select section{display:grid;grid-template-columns:72px 1fr;align-items:center;gap:5px}.level-select section>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.level-select button{padding:3px;margin:0;font-size:14px;min-height:38px}.level-select small{display:block;font-size:9px;letter-spacing:0}
+@media(max-width:440px){.planning-tools button{font-size:9px;padding:3px;min-height:30px}.planning-tools #layout-undo,.planning-tools #layout-redo{flex-basis:29px}.incoming button{font-size:9px;min-height:23px}.trace{top:25%;max-height:42%}}
+@media(orientation:landscape) and (max-height:500px){.planning-tools button{min-height:26px;padding:2px 5px;font-size:10px}.incoming button{min-height:20px;padding:2px 3px;font-size:9px}.mastery{font-size:9px}.trace{top:10%;max-height:65%;width:230px}}
+.incoming{pointer-events:none}.input-tag{display:inline-flex;align-items:center;font-size:10px;gap:2px;padding:2px 4px;background:#f6eddb;border:1px solid #d0c4a8;border-radius:5px}
+.input-tag.chosen{background:#e1ead6;border-color:#8caa8a}
+.planning-tools #test-variant{flex:1}
+@media(max-width:440px){.input-tag{font-size:9px;padding:1px 3px}.planning-tools{gap:3px}.planning-tools button{padding:2px 3px}}
+@media(orientation:landscape) and (max-height:500px){.input-tag{font-size:9px;padding:1px 3px}.top-hud .order{gap:3px}}
+/* Keep the board the largest playable surface. Short-lived feedback overlays it
+   instead of permanently shrinking the camera's measured play area. */
+.bottom{position:relative}
+#feedback{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);width:max-content;max-width:100%;min-height:0;margin-bottom:4px;pointer-events:none;z-index:2}
+.order{grid-template-columns:minmax(0,1fr) auto}
+.order-heading,.recipe,.incoming{grid-column:1/-1}
+.order-results{grid-column:1;grid-row:4}
+.order .mastery{grid-column:2;grid-row:4;white-space:nowrap;align-self:center;font-size:10px}
+.order .incoming[hidden]~.mastery{grid-row:3}
+.order .incoming[hidden]~.order-results{grid-row:3}
+@media(orientation:portrait) and (max-width:620px){
+ .top-hud .order{padding:7px;gap:4px}
+ .top-hud .order-heading{gap:5px}.top-hud .order #wave{font-size:11px}.top-hud .order #level{font-size:10px}
+ .order .recipe{gap:3px}.order .recipe .shape,.order .recipe svg{width:23px;height:23px}
+ .controls{padding:6px;gap:4px}.palette-shell{padding:3px;gap:3px}.machine-pair{padding:3px;gap:3px}
+ .palette button{min-height:43px;padding:3px 1px;font-size:10px}.palette .shape,.palette .shape svg{width:20px;height:20px}.palette small{font-size:9px}
+ .actions button{min-height:38px}
+ .order .mastery{font-size:9px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .top-hud .order{padding:5px 7px;gap:3px}.top-hud .order .recipe .shape,.top-hud .order .recipe svg{width:19px;height:19px}
+ .palette button{min-height:34px;font-size:9px;padding:1px}.palette .shape,.palette .shape svg{width:18px;height:18px}
+ .palette-shell,.machine-pair{padding:2px;gap:2px}
+ .controls{gap:3px}.actions button{min-height:34px}
+ .planning-tools button{min-height:24px}
+}
+@media(prefers-reduced-motion:reduce){.order-toast{animation:none}}

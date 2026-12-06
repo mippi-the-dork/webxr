@@ -1,6 +1,6 @@
 // Procedural park art. All static decoration is baked into shared colored meshes.
 import * as T from 'three';
-export const parkTileColors={empty:0x79ad59,path:0xc6a06d,entrance:0xcfa873,exit:0xc09a64,obstacle:0x6fa255,approach:0xc6a06d};
+export const parkTileColors={empty:0x79ad59,lawn:0x659b61,path:0xc6a06d,entrance:0xcfa873,exit:0xc09a64,obstacle:0x6fa255,approach:0xc6a06d};
 const cream=0xfff0cd,wood=0xb87e4a,darkWood=0x785238,metal=0x485358,green=0x306a47;
 function part(geo,color,x=0,y=0,z=0,rx=0,ry=0,rz=0){geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);return {geo,color};}
 const b=(w,h,d,c,x,y,z)=>part(new T.BoxGeometry(w,h,d),c,x,y,z);
@@ -61,7 +61,7 @@ export function flavorIcon(key,color){
 
 // Stable, irregular patches at tile edges leave the cart footprint and timing outline readable.
 export function vegetationFor(t){
- if(t.kind!=='empty'&&t.kind!=='obstacle')return [];
+ if(t.kind!=='empty'&&t.kind!=='obstacle'&&t.kind!=='lawn')return [];
  let seed=(t.id+1)*0x45d9f3b;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const spots=[[-.34,-.32],[.33,-.31],[-.31,.34],[.33,.32]];
  const omit=Math.floor(rand()*4),items=[];
