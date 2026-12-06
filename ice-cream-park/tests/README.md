@@ -4,6 +4,7 @@ From the `ice-cream-park` directory run:
 
 ```sh
 node tests/campaign.test.mjs
+node tests/art-and-controls.test.mjs # Node 24+
 ```
 
 This validates the 50 authored puzzles, using the actual build, upgrade, start,
@@ -11,6 +12,8 @@ movement, collision and arrival rules. Every known solution hits all four master
 targets. The test also validates the isolated test-cone sandbox, layout snapshots,
 save/resume, fixture restrictions, construction readiness, both lane choices,
 mixed cone specifications, variable board sizes, peak spending mastery, logs, bird contamination, 2× cones and safe travel acceleration.
+
+`art-and-controls.test.mjs` verifies finite geometry, shared asset registration, the AR board underside, and independently persisted first-use control guides.
 
 `solutions.json` contains one valid solution per order; these are regression
 fixtures, not player-facing hints. `solve.mjs` can search for alternative static

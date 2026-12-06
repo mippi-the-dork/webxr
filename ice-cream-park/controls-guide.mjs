@@ -1,0 +1,24 @@
+// This is shared by first-use onboarding and the always-available help tabs.
+export const CONTROL_GUIDES={
+ standard:{title:'Play in 3D',intro:'Move around the park, then build your ice cream route.',rows:[
+  ['orbit','Look around','Drag to turn. Pinch or scroll to zoom. Two-finger drag or right-drag to pan. Use the camera button to reset your view.'],
+  ['place','Place a cart','Pick a flavor. Mouse: hover over an empty grass tile and click. Touch: tap a tile to preview, then tap it again to build.'],
+  ['move','Move a cart','Tap or click a cart, then tap or click an empty grass tile. Wait for it to finish building.'],
+  ['hold','Change its pattern','Hold a cart until the ring fills. Pick a pattern for $2. Unlocks at Level 7.'],
+  ['double','Sell a cart','Double tap or double click a cart.'],
+  ['play','Make ice cream','Press Start Order. The speed button cycles 1×, 2× and 4×. Pause freezes play; Stop lets you retry.'],
+ ]},
+ ar:{title:'Play in AR',intro:'Your phone becomes the camera. Aim with the dot in the middle of the screen.',rows:[
+  ['scan','Find a surface','Point at a well-lit, flat table or floor. Move slowly until the green ring appears, then tap outside the buttons to place the park.'],
+  ['orbit','Look around','Move your phone or walk around the park. The camera button lets you place it again.'],
+  ['place','Place a cart','Pick a flavor. Aim the center dot at an empty grass tile to preview, then tap anywhere outside the buttons.'],
+  ['move','Move a cart','Aim at the cart and tap. Aim at an empty grass tile and tap again.'],
+  ['hold','Change its pattern','Keep aiming at the cart and hold outside the buttons until the ring fills. Pick a pattern for $2. Unlocks at Level 7.'],
+  ['double','Sell a cart','Aim at the cart and double tap outside the buttons.'],
+  ['play','Make ice cream','Press Start Order. The speed button cycles 1×, 2× and 4×. Pause freezes play; Stop lets you retry. Tap AR again to leave AR.'],
+ ]}
+};
+// Independent of campaign saves: an existing player still sees the new controls once.
+export const CONTROLS_KEY='ice-cream-park-controls-v1';
+export function loadControlGuide(storage){try{const s=JSON.parse(storage?.getItem(CONTROLS_KEY));return {standard:s?.standard===true,ar:s?.ar===true};}catch{return {standard:false,ar:false};}}
+export function markControlGuide(storage,state,mode){if(!CONTROL_GUIDES[mode])return state;const next={...state,[mode]:true};try{storage?.setItem(CONTROLS_KEY,JSON.stringify(next));}catch{}return next;}

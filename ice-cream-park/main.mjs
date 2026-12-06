@@ -1,12 +1,13 @@
+import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs';
 import {loadProgress,saveProgress,checkpoint,resume,record} from './progression.mjs';
-import {parkTileColors,artGeometry,sharedArtGeometry,propFor,flavorIcon,parkDetails,vegetationFor} from './park-art.mjs';
+import {parkTileColors,artGeometry,sharedArtGeometry,propFor,flavorIcon,parkDetails,vegetationFor,cartDecorations,roundedTileGeometry,boardSkirt} from './park-art.mjs';
 import {LEVEL_LESSONS} from './campaign.mjs';
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {TYPES,WAVES,BEAT,need,flavorOf,isDirty,birdsFor,canFastFinish,cartCount,orderFor,coneSpec,testGame,layoutSnapshot,restoreLayout,machineCost,mastery,boardFor,levelIndex,orderIndex,ORDERS_PER_LEVEL,UNLOCK_LEVEL,UPGRADE_LEVEL,unlocked,PATTERNS,patternOptions,footprint,machineCover,canUpgrade,UPGRADE_COST,beatNumber,segmentTiming,fresh,build,sell,undoSell,upgrade,move,start,stop,next,step,pathAt as pathAtBoard,tileAt as tileAtBoard,isPath,state,tilePulse,pathFlash,pathDirection as pathDirectionBoard,previews,editable,canPlace,placementPreview,placeSelected} from './sim.mjs';
 const $=id=>document.getElementById(id);
 let canvas=$('view');const overlay=$('overlay');
-const storage=(()=>{try{return window.localStorage}catch{return null}})();let progressData=loadProgress(storage);
+const storage=(()=>{try{return window.localStorage}catch{return null}})();let progressData=loadProgress(storage),controlSeen=loadControlGuide(storage),guideMode=null,guideAfter=null,guideFirst=null;
 let game=resume(progressData),selected=null,inspect=-1,keyTile=-1,hoverTile=-1,paused=false,mult=1,session=null,placed=true,hitSource=null,reticleVisible=false,last=0,acc=0,lastPhase='',uiClock=0;
 let debugTools=false,arAnchor=null,hintStep=0,autoFinish=false;
 const activeRate=()=>testOriginal?4:autoFinish&&canFastFinish(game)?4:mult;
@@ -41,15 +42,15 @@ function fit(){if(session)return;const w=viewportW||innerWidth,h=viewportH||inne
  const target=new T.Vector3((minX+maxX)/2,.40,(minZ+maxZ)/2),dir=new T.Vector3(a.portrait?.12:a.compact?.08:.42,a.compact?.58:a.portrait?1.32:1.22,1).normalize(),right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right).normalize(),tan=Math.tan(camera.fov*Math.PI/360);
  const halfX=tan*a.w/h*.94,halfY=tan*a.h/h*.94,points=[];
  for(const x of [minX,maxX])for(const z of [minZ,maxZ])points.push(new T.Vector3(x,.08,z));
- for(const t of TILES)if(t.kind==='entrance'||t.kind==='exit')for(const x of [-.55,.55])for(const z of [-.55,.55])points.push(new T.Vector3(t.x+x,2.65,t.z+z));
- for(const t of TILES)if(t.kind==='empty'||t.kind==='obstacle'||t.kind==='lawn')points.push(new T.Vector3(t.x,1.3,t.z));
+ for(const t of TILES)if(t.kind==='entrance'||t.kind==='exit')for(const x of [-.55,.55])for(const z of [-.55,.55])points.push(new T.Vector3(t.x+x,2.2,t.z+z));
+ for(const t of TILES)if(t.kind==='empty'||t.kind==='obstacle'||t.kind==='lawn')points.push(new T.Vector3(t.x,1.65,t.z));
  let distance=5;for(const point of points){const p=point.sub(target);distance=Math.max(distance,p.dot(dir)+Math.max(Math.abs(p.dot(right))/halfX,Math.abs(p.dot(up))/halfY));}
  camera.setViewOffset(w,h,w/2-a.cx,h/2-a.cy,w,h);camera.zoom=1;camera.updateProjectionMatrix();
  // Discard pending orbit inertia before positioning the reset view.
  const damping=controls.enableDamping;controls.enableDamping=false;controls.update();controls.target.copy(target);camera.position.copy(target).addScaledVector(dir,distance*1.025);controls.update();controls.enableDamping=damping;camera.updateMatrixWorld(true);fitPending=false;
 }
 
-scene.add(new T.HemisphereLight(0xfff5dd,0x819b71,1.65));const sun=new T.DirectionalLight(0xfff9e9,2.05);sun.position.set(-4,9,3);scene.add(sun);
+scene.add(new T.HemisphereLight(0xfff7e6,0x9cb47c,1.55));const sun=new T.DirectionalLight(0xfff3dc,2.05);sun.position.set(-4,9,3);scene.add(sun);
 const root=new T.Group();scene.add(root);const boardGroup=new T.Group();root.add(boardGroup);
 const mat=(c,rough=.65)=>new T.MeshStandardMaterial({color:c,roughness:rough,metalness:.04});
 const dark=mat(0x86603f),base=mat(parkTileColors.path);const parkMaterial=new T.MeshStandardMaterial({vertexColors:true,roughness:.87});
@@ -66,15 +67,17 @@ const logGeo=new T.CylinderGeometry(.105,.125,.82,10).rotateZ(Math.PI/2),logMat=
 const extraGeo=new Set([stemGeo,dirtGeo,windGeo,logGeo,birdBody,wingGeo,beakGeo,splatGeo]);
 const cherryGeo=new T.SphereGeometry(.115,12,8),coneGeo=new T.ConeGeometry(.245,.57,20).rotateZ(Math.PI);
 const geo=Object.fromEntries(Object.keys(TYPES).map(k=>[k,k==='reclaim'?new T.TorusGeometry(.20,.055,8,24):k==='cherry'?cherryGeo:scoopGeo]));
-const coneMaterial=mat(0xc98d49),ghostCone=new T.MeshStandardMaterial({color:0xc98d49,transparent:true,opacity:.30,depthWrite:false});
-const tileGeo=new T.BoxGeometry(.96,.08,.96),outlineGeo=new T.PlaneGeometry(1,1),rimGeo=new T.CylinderGeometry(.247,.247,.045,20);
+const coneMaterial=mat(0xd9a05e);
+if(renderer){const c=document.createElement('canvas');c.width=c.height=128;const ctx=c.getContext('2d');ctx.fillStyle='#fff2ce';ctx.fillRect(0,0,128,128);for(const direction of [-1,1]){for(let i=-128;i<=256;i+=32){ctx.beginPath();ctx.moveTo(i,0);ctx.lineTo(i+direction*128,128);ctx.strokeStyle='#c48e58';ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.moveTo(i+3,0);ctx.lineTo(i+3+direction*128,128);ctx.strokeStyle='#fff9e4';ctx.lineWidth=2;ctx.stroke();}}const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=T.RepeatWrapping;coneMaterial.map=tex;}
+const ghostCone=new T.MeshStandardMaterial({color:0xc98d49,transparent:true,opacity:.30,depthWrite:false});
+const tileGeo=roundedTileGeometry,outlineGeo=new T.PlaneGeometry(1,1),rimGeo=new T.CylinderGeometry(.247,.247,.045,20);
 function mesh(g,m,p,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);p.add(o);return o;}
 function box(p,w,h,d,m,x,y,z){return mesh(new T.BoxGeometry(w,h,d),m,p,x,y,z);}
 function cyl(p,r,h,m,x,y,z){return mesh(new T.CylinderGeometry(r,r,h,24),m,p,x,y,z);}
 function label(txt,fg='#e8eef4',scale=.36){let c=document.createElement('canvas');c.width=256;c.height=128;let ctx=c.getContext('2d');ctx.font='bold 54px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=fg;ctx.fillText(txt,128,64);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;let s=new T.Sprite(new T.SpriteMaterial({map:tex,depthTest:false,transparent:true}));s.scale.set(scale*2,scale,1);return s;}
 const tileViews=[],hits=[],machineViews=new Map(),carrierViews=new Map(),flashes=[],machineBlinks=new Map(),conflictTiles=new Map(),tileColors=parkTileColors;
 function buildBoard(){if(!renderer)return;
- box(boardGroup,board.width+.13,.2,board.height+.13,dark,(board.minX+board.maxX)/2,-.14,(board.minZ+board.maxZ)/2);const detail=mesh(parkDetails(TILES),parkMaterial,boardGroup);detail.name='park-ground-detail';
+ box(boardGroup,board.width-.12,.20,board.height-.12,dark,(board.minX+board.maxX)/2,-.14,(board.minZ+board.maxZ)/2);mesh(boardSkirt(board),parkMaterial,boardGroup);const detail=mesh(parkDetails(TILES),parkMaterial,boardGroup);detail.name='park-ground-detail';
  for(const t of TILES){const g=new T.Group();g.position.set(t.x,0,t.z);boardGroup.add(g);const m=mat(tileColors[t.kind]);const plate=mesh(tileGeo,m,g,0,.02,0);plate.userData.tile=t.id;hits.push(plate);const halo=mesh(new T.PlaneGeometry(.91,.91),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}),g,0,.068,0);halo.rotation.x=-Math.PI/2;halo.visible=false;const outlines=[];const previewHalo=mesh(new T.PlaneGeometry(.94,.94),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false,side:T.DoubleSide}),g,0,.071,0);previewHalo.rotation.x=-Math.PI/2;previewHalo.visible=false;tileViews.push({g,plate,halo,outlines,previewHalo});
  if(t.kind==='obstacle'){const type=propFor(board,t),prop=mesh(artGeometry[type],parkMaterial,g);prop.name='park-prop-'+type;prop.rotation.y=((t.id+board.index)%4)*Math.PI/2;if(type==='fountain'){const water=mesh(waterGeo,waterMat,g,0,1.03,0);tileViews[t.id].water=water;}}
  if(t.kind==='entrance'||t.kind==='exit'){const arch=mesh(artGeometry[t.kind],parkMaterial,g);arch.name='park-arch-'+t.kind;const direction=t.kind==='entrance'?pathDirection(t):pathDirection(TILES.find(q=>q.route===t.route&&q.s===board.routes[t.route].length-1));arch.rotation.y=Math.abs(direction?.dx??0)>0?Math.PI/2:0;if(board.routes.length>1){const lane=label(t.route===0?'A':'B','#fff9df',.38);lane.position.set(0,2.62,0);g.add(lane);}}
@@ -94,19 +97,19 @@ function clearCarrierViews(){for(const v of carrierViews.values())disposeView(v.
 function rebuildBoard(){for(const v of machineViews.values()){disposeView(v.g);v.material.dispose();v.baseMaterial.dispose();v.ring.material.dispose();v.bar.material.dispose();}machineViews.clear();clearCarrierViews();clearBirdViews();for(const v of tileViews){v.plate.material.dispose();v.halo.material.dispose();v.previewHalo.material.dispose();v.indicator?.material.dispose();v.dropMark?.material.dispose();for(const outline of v.outlines)outline.material.dispose();}for(const child of [...boardGroup.children])disposeView(child);tileViews.length=0;hits.length=0;board=boardFor(game);TILES=board.tiles;PATH=board.path;vegetation=TILES.map(vegetationFor);buildBoard();if(session&&placed&&arAnchor)placeARBoard();fitPending=true;}
 function machineView(id,m){const g=new T.Group();g.name='ice-cream-cart';tileViews[id].g.add(g);
  const material=shapeM[m.type].clone(),baseMaterial=parkMaterial.clone(),cart=new T.Group();g.add(cart);
- mesh(artGeometry.cartBase,baseMaterial,cart);mesh(artGeometry.cartColor,material,cart);
- if(m.fixed){const badge=label('FIXED','#fff',.24);badge.position.set(0,1.33,0);g.add(badge);}
+ mesh(artGeometry.cartBase,baseMaterial,cart);mesh(artGeometry.cartColor,material,cart);mesh(cartDecorations[m.type],baseMaterial,cart);
+ if(m.fixed){const badge=label('FIXED','#fff',.24);badge.position.set(0,1.72,0);g.add(badge);}
  const ring=mesh(new T.RingGeometry(.40,.445,48),new T.MeshBasicMaterial({color:0xffd695,side:T.DoubleSide,transparent:true,opacity:1}),g,0,.105,0);ring.rotation.x=-Math.PI/2;
- const bar=box(g,.65,.035,.055,new T.MeshBasicMaterial({color:0xfcca75}),0,1.24,0);bar.visible=false;return {g,cart,material,baseMaterial,ring,bar,uid:m.uid};}
+ const bar=box(g,.65,.035,.055,new T.MeshBasicMaterial({color:0xfcca75}),0,1.65,0);bar.visible=false;return {g,cart,material,baseMaterial,ring,bar,uid:m.uid};}
 const placementGhost=new T.Group();placementGhost.name='placement-preview';root.add(placementGhost);placementGhost.visible=false;
 const ghostBase=new T.MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.35,depthWrite:false});
-mesh(artGeometry.cartBase,ghostBase,placementGhost);
+mesh(artGeometry.cartBase,ghostBase,placementGhost);const previewDecor=mesh(cartDecorations.mango,ghostBase,placementGhost);
 const previewMaterial=ghostM.mango.clone();
 mesh(artGeometry.cartColor,previewMaterial,placementGhost);
 const previewRing=mesh(new T.RingGeometry(.40,.445,48),new T.MeshBasicMaterial({transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}),placementGhost,0,.107,0);previewRing.name='placement-timing-ring';previewRing.rotation.x=-Math.PI/2;
 const previewWhite=new T.Color(0xffffff);
 function currentPreview(){if(upgradeChoice&&hoverPattern){const id=upgradeChoice.id,m=game.machines[id];if(m?.uid===upgradeChoice.uid){const tiles=footprint(id,hoverPattern,board);return {id,type:m.type,valid:true,upgrade:true,footprint:tiles.map(t=>t.id),affected:tiles.filter(isPath).map(t=>t.id),timing:tilePulse(m.type,game.pulse,game.beatTime/BEAT)};}}if(placed&&$('dialog').hidden&&inspect>=0&&!selected&&hoverTile!==inspect&&game.machines[inspect]&&!game.machines[inspect].fixed&&canPlace(game,hoverTile)){const m=game.machines[inspect],tiles=footprint(hoverTile,m.pattern,board);return {id:hoverTile,type:m.type,valid:state(game,m)==='ready',moveFrom:inspect,footprint:tiles.map(t=>t.id),affected:tiles.filter(isPath).map(t=>t.id),timing:tilePulse(m.type,game.pulse,game.beatTime/BEAT)};}const p=placed&&$('dialog').hidden?placementPreview(game,hoverTile,selected):null;return p?.valid?{...p,timing:tilePulse(p.type,game.pulse,game.beatTime/BEAT)}:p;}
-function syncPlacementPreview(p){placementGhost.visible=!!p?.valid&&!p.upgrade;if(!placementGhost.visible)return;const t=TILES[p.id];placementGhost.position.set(t.x,0,t.z);const {progress,flash}=p.timing;previewMaterial.color.setHex(TYPES[p.type].color).lerp(previewWhite,flash);previewMaterial.opacity=.35+.30*flash;previewRing.material.color.setHex(flash>0?0xffffff:TYPES[p.type].color);previewRing.material.opacity=.55+.35*flash;previewRing.geometry.setDrawRange(0,flash>0?288:Math.max(0,Math.floor(progress*48)*6));ghostBase.opacity=.35+.25*flash;}
+function syncPlacementPreview(p){placementGhost.visible=!!p?.valid&&!p.upgrade;if(!placementGhost.visible)return;const t=TILES[p.id];previewDecor.geometry=cartDecorations[p.type];placementGhost.position.set(t.x,0,t.z);const {progress,flash}=p.timing;previewMaterial.color.setHex(TYPES[p.type].color).lerp(previewWhite,flash);previewMaterial.opacity=.35+.30*flash;previewRing.material.color.setHex(flash>0?0xffffff:TYPES[p.type].color);previewRing.material.opacity=.55+.35*flash;previewRing.geometry.setDrawRange(0,flash>0?288:Math.max(0,Math.floor(progress*48)*6));ghostBase.opacity=.35+.25*flash;}
 function progress(m){if(state(game,m)==='building')return Math.max(0,Math.min(1,(game.pulse+game.beatTime/BEAT-m.begin)/(m.finish-m.begin)));return 1;}
 function holdProgress(id){return hold?.id===id&&!hold.cancelled&&!hold.fired&&game.machines[id]&&hold.uid===game.machines[id].uid?Math.max(0,Math.min(1,(performance.now()-hold.time)/HOLD)):0;}
 function coverage(preview){const result=new Map();game.machines.forEach((m,id)=>{if(!m||preview?.upgrade&&preview.id===id||preview?.moveFrom===id)return;const active=state(game,m)==='ready',selectedHere=id===inspect;if(!active&&!selectedHere)return;
@@ -171,7 +174,7 @@ function palette(){const button=([k,v])=>{const locked=!unlocked(game,k);return 
  $('palette').innerHTML=Array.from({length:4},(_,i)=>'<section class="machine-pair" role="group" aria-label="Pulse '+(i+1)+' machines"><div class="pair-pulse" aria-hidden="true"><i id="pair-flash-'+(i+1)+'"></i></div><div class="pair-buttons">'+Object.entries(TYPES).filter(([,v])=>v.beat===i+1).map(button).join('')+'</div></section>').join('');
  updatePaletteTiming();}
 function updatePaletteTiming(){const timing=segmentTiming(game.pulse,game.beatTime/BEAT);$('segment-fill').style.width=(timing.progress*100)+'%';for(let i=0;i<4;i++)$('pair-flash-'+(i+1)).style.opacity=String(timing.flashes[i]);}
-$('palette').addEventListener('click',e=>{if(paused)return;const b=e.target.closest('[data-type]');if(!b||!unlocked(game,b.dataset.type))return;cancelUpgrade();previewConfirmed=-1;selected=selected===b.dataset.type?null:b.dataset.type;inspect=-1;lastTap=null;hoverTile=-1;msg(selected?'Hover or touch a tile to preview '+TYPES[selected].name+'.':'Selection cleared.');refresh();});
+$('palette').addEventListener('click',e=>{if(paused)return;const b=e.target.closest('[data-type]');if(!b||!unlocked(game,b.dataset.type))return;cancelUpgrade();previewConfirmed=-1;selected=selected===b.dataset.type?null:b.dataset.type;inspect=-1;lastTap=null;hoverTile=-1;msg(selected?(session?'Aim at a grass tile to preview, then tap to build ':'Hover or touch a tile to preview ')+TYPES[selected].name+'.':'Selection cleared.');refresh();});
 function inspection(){const el=$('inspect'),m=game.machines[inspect];el.hidden=!m;if(!m)return;const st=state(game,m),text=st==='building'?(m.action==='upgrade'?'UPGRADING':'CONSTRUCTING'):'OPERATIONAL';el.innerHTML='<strong>'+TYPES[m.type].name+(m.fixed?' · FIXED':'')+'</strong><span>'+text+' · '+PATTERNS[m.pattern||'area'].name+'</span><span>'+(m.fixed?'Level fixture · cannot move, upgrade or sell':m.level===2||levelIndex(game)+1<UPGRADE_LEVEL?'Tap empty to move · double tap to sell':'Tap empty to move · hold to choose pattern · double tap to sell')+'</span>';}
 function selectTile(id){if(paused||testOriginal)return;if(upgradeChoice){cancelUpgrade();inspect=-1;refresh();return;}const tile=TILES[id];if(!tile){inspect=-1;selected=null;hoverTile=-1;previewConfirmed=-1;lastTap=null;msg('Selection cleared.');refresh();return;}
  if(!editable(game)){msg('Advance to the next order to edit.');return;}if(game.machines[id]&&selected){msg('This tile already has a machine. Choose an empty tile.');refresh();return;}if(game.machines[id]){selected=null;inspect=id;const m=game.machines[id];msg(m.fixed?'Fixed level machine. Cannot be moved, upgraded or sold.':machineCover(id,m,board).length?'Selected. Highlighted track tiles show machine influence.':'Selected. This machine cannot reach the track.');}
@@ -234,7 +237,10 @@ function refresh(){const w=orderFor(game);const planning=['plan','failed'].inclu
 $('results').addEventListener('click',e=>{if(paused)return;let b=e.target.closest('[data-result]');if(!b)return;let x=game.results.find(x=>x.id===Number(b.dataset.result));if(x)trace(x);});
 function guideSteps(steps){return '<ul class="guide-steps">'+steps.map(step=>'<li>'+step+'</li>').join('')+'</ul>';}
 function showGuide(intro=false){
- if(paused||debugOpen||testOriginal)return;cancelUpgrade();const index=levelIndex(game),lesson=LEVEL_LESSONS[index],w=WAVES[game.wave],quota='Get '+need(w)+' of '+w.count+' cones right.';
+ if(paused||debugOpen||testOriginal)return;if(!intro){showControls(session?'ar':'standard');return;}guideMode=null;guideAfter=null;guideFirst=null;renderRules(true);
+}
+function renderRules(intro=false){
+ cancelUpgrade();const index=levelIndex(game),lesson=LEVEL_LESSONS[index],w=WAVES[game.wave],quota='Get '+need(w)+' of '+w.count+' cones right.';
  $('dialog-kicker').textContent=intro?'LEVEL '+String(index+1).padStart(2,'0'):'HELP';
  $('dialog-title').textContent=intro?lesson.title:'How to play';
  $('dialog-body').innerHTML=intro?guideSteps(lesson.steps.concat(quota)):'<p>Finish five orders to reach the next level.</p>'+LEVEL_LESSONS.slice(0,index+1).map((l,i)=>'<section class="guide-lesson"><small>LEVEL '+String(i+1).padStart(2,'0')+'</small><h3>'+l.title+'</h3>'+guideSteps(l.steps)+'</section>').join('')+'<div class="hint-box"><button id="show-hint">Reveal hint</button><p id="hint-text"></p></div><h3>Remember</h3>'+guideSteps([
@@ -251,8 +257,29 @@ function showGuide(intro=false){
  'Keyboard: arrows to move, Enter to act, Delete to sell, Escape to clear.',
  'AR: find a flat surface, then tap to place the board.'
  ]);
+ if(!intro)$('dialog-body').insertAdjacentHTML('afterbegin',guideTabs('rules'));
  $('closeHelp').textContent=intro?"LET'S PLAY":"CLOSE";$('dialog').hidden=false;
 }
+const controlIcons={
+ orbit:'<path d="M5 8a8 8 0 1 1 0 8m0-8V3M5 8h5"/>',
+ scan:'<path d="M4 7V4h4m8 0h4v4m0 8v4h-4m-8 0H4v-4"/><ellipse cx="12" cy="12" rx="5" ry="3"/>',
+ place:'<path d="M4 14 12 10l8 4-8 4-8-4Zm0 0v4l8 4 8-4v-4M12 3v7m-3-4 3-3 3 3"/>',
+ move:'<path d="M4 12h16M4 12l4-4m-4 4 4 4m12-4-4-4m4 4-4 4"/>',
+ hold:'<circle cx="12" cy="12" r="9" stroke-dasharray="4 2"/><circle cx="12" cy="12" r="4" fill="currentColor"/>',
+ double:'<path d="M8 5v4m-2-2h4m7-2v4m-2-2h4M5 14l3 5h8l3-5M8 19v2m8-2v2"/><circle cx="8" cy="12" r="1.5"/><circle cx="17" cy="12" r="1.5"/>',
+ play:'<path d="m8 5 12 7-12 7Z" fill="currentColor"/>'
+};
+function guideTabs(active){return '<nav class="guide-tabs" aria-label="Help topics">'+[['standard','3D Controls'],['ar','AR Controls'],['rules','Game Rules']].map(([id,name])=>'<button data-guide-tab="'+id+'" aria-pressed="'+(active===id)+'">'+name+'</button>').join('')+'</nav>';}
+function showControls(mode,after=null,first=false){
+ if(!CONTROL_GUIDES[mode]||paused||debugOpen||testOriginal)return;
+ cancelUpgrade();hold=null;lastTap=null;hoverTile=-1;guideMode=mode;guideAfter=after;guideFirst=first?mode:null;renderControls(mode);
+}
+function renderControls(mode){
+ guideMode=mode;const g=CONTROL_GUIDES[mode];$('dialog-kicker').textContent=guideFirst?'GETTING STARTED':'HELP';$('dialog-title').textContent=g.title;
+ $('dialog-body').innerHTML=(guideFirst?'':guideTabs(mode))+'<p class="control-intro">'+g.intro+'</p><div class="control-guide">'+g.rows.map(([icon,title,body])=>'<section class="control-row"><div class="control-illustration"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+controlIcons[icon]+'</svg></div><div><h3>'+title+'</h3><p>'+body+'</p></div></section>').join('')+'</div>';
+ $('closeHelp').textContent=guideFirst?(mode==='ar'?'ENTER AR':"LET’S PLAY"):'CLOSE';$('dialog').hidden=false;
+}
+
 function reset(){cancelUpgrade();clearOrderFeedback();clearFX();hold=null;lastTap=null;game=fresh();clearHistory();closeTrace();debugSession=false;testIndex=0;progressData={version:3,unlocked:0,records:{},checkpoint:null};persist();rebuildBoard();selected=null;inspect=-1;hoverTile=-1;previewConfirmed=-1;keyTile=-1;paused=false;mult=1;acc=0;syncCarriers();msg('Choose a machine, then tap an empty tile.');refresh();showGuide(true);}
 $('start').onclick=()=>{if(paused||!placed||!$('dialog').hidden)return;if(game.phase==='won'){drawLevels();return;}if(game.phase==='complete'){clearHistory();closeTrace();testIndex=0;hintStep=0;cancelUpgrade();clearOrderFeedback();clearFX();const before=levelIndex(game);next(game);clearCarrierViews();inspect=-1;selected=null;keyTile=-1;hoverTile=-1;hold=null;lastTap=null;if(levelIndex(game)!==before){rebuildBoard();msg('New level. Build your layout for the first order.');showGuide(true);}else msg('Review the new order. Reconfigure your machines.');}else if(start(game)){closeTrace();persist();cancelUpgrade();clearOrderFeedback();inspect=-1;paused=false;acc=0;msg('Preparing carts, then production begins.');}persist();refresh();};
 $('stop').onclick=()=>{if(paused)return;if(testOriginal){finishTest();return;}if(!stop(game))return;cancelUpgrade();clearFX();hold=null;lastTap=null;paused=false;acc=0;syncCarriers();msg('Order stopped. Layout retained. Start again when ready.');persist();refresh();};
@@ -260,14 +287,14 @@ function setPaused(value){cancelHelpHold(true);paused=value;hold=null;lastTap=nu
 $('auto').onclick=()=>{if(paused)return;autoFinish=!autoFinish;refresh();};$('speed').onclick=()=>{if(paused)return;mult=mult===1?2:mult===2?4:1;refresh();};$('pause').onclick=()=>{if(game.phase==='run'&&$('dialog').hidden)setPaused(!paused);};$('reset').onclick=()=>{if(paused)return;if(confirm('Restart from Level 1, Order 1 and clear all machines?'))reset();};const helpButton=$('help');let debugOpen=false,helpHold=null,suppressHelpClick=false;
 function cancelHelpHold(suppress=false){if(!helpHold)return;clearTimeout(helpHold.timer);helpHold=null;if(suppress)suppressHelpClick=true;}
 function debugStatus(){const status=$('debug-status');status.textContent='Phase: '+game.phase+' · Segment: '+(Math.floor(game.pulse/4)+1)+' · Pulse: '+(game.pulse?beatNumber(game.pulse):0)+' · Active cones: '+game.carriers.length;}
-function openDebug(){if(paused||testOriginal||!$('dialog').hidden)return;cancelUpgrade();hold=null;lastTap=null;hoverTile=-1;debugOpen=true;canvas.inert=true;controls.enabled=false;
+function openDebug(){if(paused||testOriginal||!$('dialog').hidden)return;cancelUpgrade();hold=null;lastTap=null;hoverTile=-1;guideMode=null;guideAfter=null;guideFirst=null;debugOpen=true;canvas.inert=true;controls.enabled=false;
  $('dialog-kicker').textContent='PLAYTEST';$('dialog-title').textContent='Debug menu';
  const options=(n,current)=>Array.from({length:n},(_,i)=>'<option value="'+i+'"'+(i===current?' selected':'')+'>'+String(i+1).padStart(2,'0')+'</option>').join('');
  $('dialog-body').innerHTML='<div class="debug-tools"><div class="debug-select"><label>Level<select id="debug-level">'+options(LEVEL_LESSONS.length,levelIndex(game))+'</select></label><label>Order<select id="debug-order">'+options(ORDERS_PER_LEVEL,orderIndex(game))+'</select></label></div><button data-debug="jump">Jump to order</button><button data-debug="money">Add $10</button><button data-debug="retry">Restart order · keep carts</button><button data-debug="clear">Reset layout and money</button><button data-debug="step">Advance one pulse</button><button data-debug="test-tools">Toggle test-cone tools</button><p id="debug-status" role="status"></p></div>';
  $('closeHelp').textContent='CLOSE';$('dialog').hidden=false;debugStatus();
 }
 function debugJump(level,order){if(!Number.isInteger(level)||level<0||level>=LEVEL_LESSONS.length||!Number.isInteger(order)||order<0||order>=ORDERS_PER_LEVEL)return false;cancelUpgrade();clearOrderFeedback();clearFX();hold=null;lastTap=null;selected=null;inspect=-1;hoverTile=-1;keyTile=-1;acc=0;debugSession=true;clearHistory();closeTrace();game=fresh(level);game.wave=level*ORDERS_PER_LEVEL+order;rebuildBoard();syncCarriers();msg('Playtest: fresh layout for selected order.');refresh();return true;}
-$('dialog-body').addEventListener('click',e=>{if(e.target.id==='show-hint'){hintStep=Math.min(3,hintStep+1);const w=orderFor(game),h=[w.idea,'Follow the required scoops in order. Look at matching colors and the timing of the path.','Try moving one cart at a time. Compare the rejected cone history with the order.'];$('hint-text').textContent=h.slice(0,hintStep).join(' ');return;}if(!debugOpen||paused)return;const action=e.target.closest?.('[data-debug]')?.dataset.debug;if(action==='jump'){debugJump(Number($('debug-level').value),Number($('debug-order').value));}
+$('dialog-body').addEventListener('click',e=>{const tab=e.target.closest?.('[data-guide-tab]')?.dataset.guideTab;if(tab){if(tab==='rules'){guideMode='rules';renderRules(false);}else renderControls(tab);return;}if(e.target.id==='show-hint'){hintStep=Math.min(3,hintStep+1);const w=orderFor(game),h=[w.idea,'Follow the required scoops in order. Look at matching colors and the timing of the path.','Try moving one cart at a time. Compare the rejected cone history with the order.'];$('hint-text').textContent=h.slice(0,hintStep).join(' ');return;}if(!debugOpen||paused)return;const action=e.target.closest?.('[data-debug]')?.dataset.debug;if(action==='jump'){debugJump(Number($('debug-level').value),Number($('debug-order').value));}
  else if(action==='test-tools'){debugTools=!debugTools;refresh();$('closeHelp').click();return;}
  else if(action==='money'){game.credits+=10;refresh();}
  else if(action==='clear'){debugJump(levelIndex(game),orderIndex(game));}
@@ -281,7 +308,7 @@ window.addEventListener('pointerup',e=>{if(helpHold&&helpHold.id===e.pointerId)c
 window.addEventListener('pointercancel',()=>cancelHelpHold(true));window.addEventListener('blur',()=>cancelHelpHold(true));
 helpButton.addEventListener('contextmenu',e=>e.preventDefault());
 helpButton.onclick=()=>{if(suppressHelpClick){suppressHelpClick=false;return;}if(!debugOpen)showGuide(false);};
-$('closeHelp').onclick=()=>{if(paused)return;$('dialog').hidden=true;if(debugOpen){debugOpen=false;canvas.inert=false;controls.enabled=!!renderer&&!session;suppressHelpClick=false;}};
+$('closeHelp').onclick=()=>{if(paused)return;$('dialog').hidden=true;if(debugOpen){debugOpen=false;canvas.inert=false;controls.enabled=!!renderer&&!session;suppressHelpClick=false;}const seen=guideFirst,after=guideAfter;guideMode=null;guideFirst=null;guideAfter=null;if(seen)controlSeen=markControlGuide(storage,controlSeen,seen);if(after)after();};
 
 const ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),localPoint=new T.Vector3();
 function hitRay(){root.updateMatrixWorld(true);const targets=[...machineViews.entries()].map(([id,v])=>({id,hit:ray.intersectObject(v.g,true).find(x=>x.object!==v.ring&&x.object!==v.bar)})).filter(x=>x.hit).sort((a,b)=>a.hit.distance-b.hit.distance);if(targets.length)return targets[0].id;const inv=new T.Matrix4().copy(root.matrixWorld).invert(),localRay=ray.ray.clone().applyMatrix4(inv);if(!localRay.intersectPlane(plane,localPoint))return -1;return tileAt(localPoint.x,localPoint.z)?.id??-1;}
@@ -298,16 +325,17 @@ const controller=renderer?.xr.getController(0);if(controller)scene.add(controlle
 const aimOrigin=new T.Vector3(),aimDirection=new T.Vector3(0,0,-1);let aimValid=false;
 function xrHit(){if(!aimValid)return -1;ray.set(aimOrigin,aimDirection);return hitRay();}
 function placeARBoard(){if(!arAnchor)return;const scale=Math.min(.088,.98/board.width);root.position.copy(arAnchor.position);root.quaternion.copy(arAnchor.quaternion);root.scale.setScalar(scale);root.position.add(new T.Vector3(0,.24*scale,0).applyQuaternion(root.quaternion));root.updateMatrixWorld(true);}
-controller?.addEventListener('selectstart',()=>{unlockAudio();if(!paused&&!debugOpen&&session&&placed){hoverTile=xrHit();downAt(hoverTile,'xr');}});
-controller?.addEventListener('selectend',()=>{if(!paused&&!debugOpen&&session&&placed){releaseAt(xrHit(),'xr');if(previewConfirmed<0)hoverTile=-1;}});
-controller?.addEventListener('select',()=>{if(paused||debugOpen||!session||placed)return;if(!reticleVisible){msg('Move your phone slowly to find a flat surface.');return;}const position=new T.Vector3(),quaternion=new T.Quaternion(),scale=new T.Vector3();reticle.matrix.decompose(position,quaternion,scale);arAnchor={position,quaternion};placeARBoard();root.visible=true;placed=true;hold=null;reticle.visible=false;$('mode').textContent='AIM AT A TILE · TAP TO SELECT · HOLD TO UPGRADE';msg('Aim the center dot at the park, then tap anywhere outside the UI.');$('aim-crosshair').hidden=false;refresh();});
+controller?.addEventListener('selectstart',()=>{unlockAudio();if(!paused&&!debugOpen&&$('dialog').hidden&&session&&placed){hoverTile=xrHit();downAt(hoverTile,'xr');}});
+controller?.addEventListener('selectend',()=>{if(!paused&&!debugOpen&&$('dialog').hidden&&session&&placed){releaseAt(xrHit(),'xr');if(previewConfirmed<0)hoverTile=-1;}});
+controller?.addEventListener('select',()=>{if(paused||debugOpen||!$('dialog').hidden||!session||placed)return;if(!reticleVisible){msg('Move your phone slowly to find a flat surface.');return;}const position=new T.Vector3(),quaternion=new T.Quaternion(),scale=new T.Vector3();reticle.matrix.decompose(position,quaternion,scale);arAnchor={position,quaternion};placeARBoard();root.visible=true;placed=true;hold=null;reticle.visible=false;$('mode').textContent='AIM AT A TILE · TAP TO SELECT · HOLD TO UPGRADE';msg('Aim the center dot at the park, then tap anywhere outside the UI.');$('aim-crosshair').hidden=false;refresh();});
 overlay.addEventListener('beforexrselect',e=>{if(paused||debugOpen||e.target.closest('button,.panel,.modal'))e.preventDefault();});
 $('fit').onclick=()=>{if(paused)return;if(session){placed=false;root.visible=false;reticleVisible=false;$('aim-crosshair').hidden=true;$('mode').textContent='SCAN A FLAT SURFACE · TAP TO PLACE';msg('Move the phone until a surface marker appears.');refresh();}else fit();};
 async function arSupport(){if(!renderer||!navigator.xr||!isSecureContext){$('ar').textContent='AR';$('ar').dataset.unsupported='true';return;}try{if(!await navigator.xr.isSessionSupported('immersive-ar')){$('ar').textContent='AR';$('ar').dataset.unsupported='true';}}catch{$('ar').textContent='AR';$('ar').dataset.unsupported='true';}}
 arSupport();
-$('ar').onclick=async()=>{if(paused)return;if(session){await session.end();return;}if($('ar').dataset.unsupported){msg('Immersive AR requires Android Chrome on a compatible ARCore phone and HTTPS. This device can play in 3D.');return;}let s;try{s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:overlay},optionalFeatures:['local-floor']});session=s;hoverTile=-1;camera.clearViewOffset();renderer.setClearColor(0,0);controls.enabled=false;document.body.classList.add('ar-active');placed=false;root.visible=false;reticleVisible=false;$('aim-crosshair').hidden=true;await renderer.xr.setSession(s);const viewer=await s.requestReferenceSpace('viewer');hitSource=await s.requestHitTestSource({space:viewer});$('ar').textContent='AR';$('ar').setAttribute('aria-pressed','true');$('ar').setAttribute('aria-label','Exit augmented reality');$('ar').title='Exit augmented reality';$('mode').textContent='SCAN A FLAT SURFACE · TAP TO PLACE';msg('Look at a well-lit table or floor and tap the green surface marker.');refresh();
+async function enterAR(){if(paused)return;if(session){await session.end();return;}if($('ar').dataset.unsupported){msg('Immersive AR requires Android Chrome on a compatible ARCore phone and HTTPS. This device can play in 3D.');return;}let s;try{s=await navigator.xr.requestSession('immersive-ar',{requiredFeatures:['hit-test','dom-overlay'],domOverlay:{root:overlay},optionalFeatures:['local-floor']});session=s;hoverTile=-1;camera.clearViewOffset();renderer.setClearColor(0,0);controls.enabled=false;document.body.classList.add('ar-active');placed=false;root.visible=false;reticleVisible=false;$('aim-crosshair').hidden=true;await renderer.xr.setSession(s);const viewer=await s.requestReferenceSpace('viewer');hitSource=await s.requestHitTestSource({space:viewer});$('ar').textContent='AR';$('ar').setAttribute('aria-pressed','true');$('ar').setAttribute('aria-label','Exit augmented reality');$('ar').title='Exit augmented reality';$('mode').textContent='SCAN A FLAT SURFACE · TAP TO PLACE';msg('Look at a well-lit table or floor and tap the green surface marker.');refresh();
  s.addEventListener('end',exitAR,{once:true});
- }catch(e){if(s)try{await s.end();}catch{}exitAR();msg('AR session could not start: '+e.message+' · Continue in 3D.');}};
+ }catch(e){if(s)try{await s.end();}catch{}exitAR();msg('AR session could not start: '+e.message+' · Continue in 3D.');}}
+$('ar').onclick=()=>{if(paused)return;if(session||$('ar').dataset.unsupported||controlSeen.ar){enterAR();return;}showControls('ar',enterAR,true);};
 function exitAR(){hold=null;arAnchor=null;aimValid=false;$('aim-crosshair').hidden=true;$('ar').setAttribute('aria-pressed','false');$('ar').setAttribute('aria-label','Enter augmented reality');$('ar').title='Enter augmented reality';hoverTile=-1;hitSource?.cancel();hitSource=null;session=null;placed=true;root.visible=true;root.position.set(0,0,0);root.quaternion.identity();root.scale.setScalar(1);reticle.visible=false;reticleVisible=false;renderer.setClearColor(0xbddfef,0);controls.enabled=!paused;document.body.classList.remove('ar-active');$('ar').textContent='AR';$('mode').textContent='DRAG TO ORBIT · PINCH / SCROLL TO ZOOM';resize();refresh();msg('Choose a cart, then tap an empty tile.');fit();}
 function drawFallback(covers,preview){const ctx=canvas.getContext('2d'),d=devicePixelRatio;ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,viewportW||innerWidth,viewportH||innerHeight);const p=fallbackLayout(),k=p.k;ctx.save();ctx.translate(p.x,p.y);ctx.scale(k,k);
  const rr=(x,y,w,h,r,fill,stroke)=>{ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.035;ctx.stroke();}};
@@ -335,4 +363,4 @@ function tick(t,frame){const dt=last?Math.min(.25,(t-last)/1000||0):0;last=t;if(
  if(!$('auto').hidden){const label=autoFinish?(canFastFinish(game)?'AUTO 4×':'AUTO ON'):'AUTO OFF';if($('auto').textContent!==label)$('auto').textContent=label;}updatePaletteTiming();const preview=currentPreview(),covers=coverage(preview);syncPlacementPreview(preview);syncMachines(covers,preview);syncCarriers();syncBirds();syncFX(paused?0:dt*activeRate());
  $('undo').hidden=true;
  uiClock+=dt;if(uiClock>.12){updateStats();inspection();uiClock=0;}if(renderer){if(!session)controls.update();renderer.render(scene,camera);}else drawFallback(covers,preview);}
-clearOrderFeedback();refresh();feedbackLife=3.2;if(!progressData.checkpoint)showGuide(true);if(!session)fit();if(renderer)renderer.setAnimationLoop(tick);else{$('mode').textContent='TAP TILES · HOLD TO UPGRADE · DOUBLE TAP TO SELL';const loop=t=>{tick(t);requestAnimationFrame(loop);};requestAnimationFrame(loop);}
+clearOrderFeedback();refresh();feedbackLife=3.2;if(!controlSeen.standard)showControls('standard',()=>{if(!progressData.checkpoint)showGuide(true);},true);else if(!progressData.checkpoint)showGuide(true);if(!session)fit();if(renderer)renderer.setAnimationLoop(tick);else{$('mode').textContent='TAP TILES · HOLD TO UPGRADE · DOUBLE TAP TO SELL';const loop=t=>{tick(t);requestAnimationFrame(loop);};requestAnimationFrame(loop);}
