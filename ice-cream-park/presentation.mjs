@@ -1,5 +1,5 @@
 // View-only beat and audio cues: no changes to game simulation.
-import { segmentTiming,TYPES,flavorOf,isDirty } from './sim.mjs?v=20261206-4';
+import { segmentTiming,TYPES,flavorOf,isDirty } from './sim.mjs?v=20261206-5';
 export function segmentDisplay(pulse,fraction){
  const timing=segmentTiming(pulse,fraction),complete=timing.flashes[3]>0;
  return {...timing,complete,fill:complete?1:timing.progress};
@@ -50,4 +50,44 @@ export function passingOffset(c,carriers){
 export function displayConePosition(c,carriers,pathAt){
  const p=pathAt(c.s,c.route),a=pathAt(c.s-.30,c.route),b=pathAt(c.s+.30,c.route),dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz)||1,side=passingOffset(c,carriers);
  return {...p,x:p.x-dz/n*side,z:p.z+dx/n*side,side};
+}
+
+// Visual-only cues. Symbols have meaning independently of color and are shared
+// by the 3D/AR and canvas renderers; successful scoop additions keep their ring.
+export const interactionCue=e=>{
+ if(e.kind==='conflict')return 'clash';
+ if(e.kind==='hazard'&&e.changed)return e.hazard==='log'?'log':'ruined';
+ if(e.kind==='process'&&!e.conflict){
+  if(e.changed&&e.type==='reclaim')return 'removed';
+  if(!e.changed)return e.reason==='capped'?'capped':'empty';
+ }
+ return null;
+};
+export const cueStyles=Object.freeze({
+ clash:{color:'#965b42',life:.66},capped:{color:'#b34860',life:.64},
+ empty:{color:'#667e8b',life:.58},removed:{color:'#467e78',life:.62},
+ log:{color:'#946036',life:.74},ruined:{color:'#72656e',life:.78}
+});
+export function cueSample(kind,age){
+ const life=cueStyles[kind].life,u=Math.max(0,Math.min(1,age/life));
+ return {alpha:Math.min(1,(1-u)*3.5),size:.40+.1*Math.sin(Math.PI*u),rise:.22*u};
+}
+// Draw the same compact, non-textual glyph in both renderers.
+export function paintCue(ctx,kind){
+ ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.fillStyle=cueStyles[kind].color;ctx.fill();ctx.strokeStyle='#fff6df';ctx.lineWidth=4;ctx.stroke();
+ ctx.strokeStyle='#fff6df';ctx.fillStyle='#fff6df';ctx.lineWidth=4;
+ const line=(...p)=>{ctx.beginPath();ctx.moveTo(...p[0]);for(const q of p.slice(1))ctx.lineTo(...q);ctx.stroke();};
+ if(kind==='clash'){line([-21,0],[-5,0],[-11,-6]);line([-5,0],[-11,6]);line([21,0],[5,0],[11,-6]);line([5,0],[11,6]);line([0,-15],[0,-9]);line([0,9],[0,15]);}
+ else if(kind==='capped'){ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(16,-11);ctx.lineTo(13,7);ctx.quadraticCurveTo(0,19,-13,7);ctx.lineTo(-16,-11);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.arc(0,-1,6,0,Math.PI*2);ctx.fill();line([0,-7],[4,-11]);}
+ else if(kind==='empty'){ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.stroke();line([-9,9],[9,-9]);}
+ else if(kind==='removed'||kind==='log'){ctx.beginPath();ctx.arc(-7,-8,9,Math.PI,0);ctx.lineTo(2,-4);ctx.lineTo(-16,-4);ctx.closePath();ctx.fill();line([7,-8],[16,1],[16,12]);line([10,6],[16,12],[22,6]);if(kind==='log')line([-19,16],[-1,16]);}
+ else if(kind==='ruined'){ctx.beginPath();ctx.moveTo(-13,7);ctx.quadraticCurveTo(-20,-4,-8,-6);ctx.quadraticCurveTo(-5,-19,4,-9);ctx.quadraticCurveTo(20,-9,17,3);ctx.quadraticCurveTo(21,14,8,12);ctx.quadraticCurveTo(-2,21,-9,12);ctx.closePath();ctx.fill();ctx.fillStyle=cueStyles[kind].color;ctx.beginPath();ctx.arc(0,3,3,0,Math.PI*2);ctx.fill();}
+ ctx.restore();
+}
+// Map every spawned cone to its unique variant row, not its arrival index.
+export function orderSequence(specs){
+ const keys=[],sequence=[];
+ for(const spec of specs){const key=JSON.stringify(spec);let i=keys.indexOf(key);if(i<0){i=keys.length;keys.push(key);}sequence.push(String.fromCharCode(65+i));}
+ return sequence;
 }

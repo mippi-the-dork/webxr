@@ -44,3 +44,10 @@ The experimental user-level codec has no player-facing entry point yet. Run
 route geometry, fixture placement, input variants and rejection of malformed
 or unsupported codes. Round-trip tests use all ten authored boards. This is
 structural validation, not a guarantee of puzzle solvability.
+
+The next feedback pass validates the six non-textual cues against actual
+simulation event histories, all mixed cone spawn sequences, and the embossed
+Unscooper cabinet plaque. Cues use a bounded pool of 20 active sprites and six
+cached textures; their short display lifetime uses wall time even at 4×. The
+original beat-synced soundtrack remains unchanged. Touch previews retain the
+confirmed tile after finger release; real-device touch and AR remain manual QA.

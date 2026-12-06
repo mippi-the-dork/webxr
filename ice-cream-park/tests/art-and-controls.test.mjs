@@ -128,3 +128,33 @@ assert.ok(lawnCount>0&&shrubCount>0);
 assert.equal(scoopBowlProfile[0][0],0);assert.equal(scoopBowlProfile.at(-1)[0],0);assert.ok(scoopBowlProfile.at(-1)[1]>scoopBowlProfile[0][1]);
 const crest=artGeometry.reclaimCrest;assert.ok(crest.boundingBox.max.y<=1.78&&crest.boundingBox.min.y>=1.20);assert.ok(crest.boundingBox.max.x<.4&&crest.boundingBox.min.x>-.4);
 console.log('Tall grass on restricted terrain, clustered shrubs, and hollow scoop silhouette validated.');
+
+// Every cabinet face has a high contrast, recessed metal scoop relief, including
+// highlights, bowl, grip and plaque, within the original cart tile footprint.
+const badge=cartDecorations.reclaim;
+assert.ok(badge.boundingBox.min.z<-.34&&badge.boundingBox.max.z>.34);
+assert.ok(badge.boundingBox.min.x<-.20&&badge.boundingBox.max.x>.20);
+assert.ok(badge.boundingBox.max.y<.60&&badge.boundingBox.min.y>.26);
+const badgeColors=new Set();for(let i=0;i<badge.attributes.color.count;i++){const a=badge.attributes.color;badgeColors.add([a.getX(i),a.getY(i),a.getZ(i)].join(','));}
+assert.ok(badgeColors.size>=7);
+assert.match(flavorIcon('reclaim',TYPES.reclaim.color),/#6c8992/);
+const {interactionCue,cueStyles,cueSample,paintCue,orderSequence}=await import('../presentation.mjs');
+const cases=[
+ [{kind:'conflict'},'clash'],[{kind:'hazard',hazard:'log',changed:true},'log'],
+ [{kind:'hazard',hazard:'bird',changed:true},'ruined'],
+ [{kind:'process',type:'reclaim',changed:true},'removed'],
+ [{kind:'process',type:'mango',changed:false,reason:'capped'},'capped'],
+ [{kind:'process',type:'reclaim',changed:false,reason:'empty'},'empty'],
+ [{kind:'process',type:'mango',changed:true},null],
+ [{kind:'process',type:'reclaim',changed:false,conflict:true},null],
+ [{kind:'hazard',hazard:'log',changed:false},null]
+];
+for(const [e,k] of cases)assert.equal(interactionCue(e),k);
+const canvasMock=new Proxy({},{get:()=>()=>{},set:()=>true});
+for(const k of Object.keys(cueStyles)){
+ assert.equal(cueSample(k,0).alpha,1);assert.equal(cueSample(k,cueStyles[k].life).alpha,0);
+ assert.ok(cueSample(k,cueStyles[k].life/2).size>.4);paintCue(canvasMock,k);
+}
+const {coneSpec}=await import('../sim.mjs');
+for(const w of WAVES){for(const choice of [0,1]){const specs=Array.from({length:w.count},(_,i)=>coneSpec(w,i,choice)),keys=[...new Set(specs.map(s=>JSON.stringify(s)))],seq=orderSequence(specs);assert.equal(seq.length,w.count);for(let i=0;i<specs.length;i++)assert.equal(seq[i],String.fromCharCode(65+keys.indexOf(JSON.stringify(specs[i]))));}}
+console.log('Scoop relief on both cabinet faces, six distinct bounded feedback cues and all mixed-order spawn sequences validated.');

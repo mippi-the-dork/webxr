@@ -181,3 +181,28 @@ assert.ok(solutions[15].every(m=>['strawberry','tangerine'].includes(m.type)));
   assert.ok(r.ok);
  }
 }
+
+// Presentation metadata must agree with the simulation history and not change
+// the existing order outcome. Capture live event categories across all levels.
+const {interactionCue}=await import('../presentation.mjs');
+const cueCounts={};
+for(let i=0;i<WAVES.length;i++){
+ const g=fresh(Math.floor(i/5));g.wave=i;g.credits+=i%5;
+ for(const m of solutions[i])assert.ok(build(g,m.id,m.type));step(g,10);
+ for(const m of solutions[i])if(m.pattern!=='area')assert.ok(upgrade(g,m.id,m.pattern));
+ start(g);
+ for(let j=0;j<30000&&g.phase==='run';j++){
+  step(g,1/60);
+  for(const e of g.events){const cue=interactionCue(e);if(cue)cueCounts[cue]=(cueCounts[cue]||0)+1;
+   if(e.kind==='process'){
+    const carrier=g.carriers.find(c=>c.id===e.carrier)||g.results.find(c=>c.id===e.carrier);
+    const h=carrier?.history.findLast(h=>h.uid===e.uid);
+    assert.ok(h);assert.equal(e.reason,h.reason);assert.equal(e.tile,h.tile);assert.equal(e.changed,h.changed);
+    if(e.type==='reclaim'&&e.changed)assert.equal(e.removed,h.before.at(-1));
+   }
+  }
+ }
+ assert.equal(g.correct,WAVES[i].count);
+}
+for(const k of ['clash','capped','removed','log','ruined'])assert.ok(cueCounts[k]>0,k);
+console.log('Live feedback event metadata and actual campaign cues: '+JSON.stringify(cueCounts));

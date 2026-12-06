@@ -1,4 +1,4 @@
-import {LEVEL_DEFS} from './campaign.mjs?v=20261206-4';
+import {LEVEL_DEFS} from './campaign.mjs?v=20261206-5';
 export const TYPES={mango:{name:'Mango',color:0xffd34e,cost:1,beat:1},blackberry:{name:'Blackberry',color:0x9966e8,cost:2,beat:1},apple:{name:'Apple',color:0x81d65a,cost:1,beat:2},strawberry:{name:'Strawberry',color:0xff6c98,cost:2,beat:2},blueberry:{name:'Blueberry',color:0x4ba5ff,cost:1,beat:3},tangerine:{name:'Tangerine',color:0xff8a35,cost:2,beat:3},cherry:{name:'Cherry',color:0xf33145,cost:1,beat:4},reclaim:{name:'Unscooper',color:0xc4cfda,cost:2,beat:4}};
 export const BEAT=1, UPGRADE=3, UNDO=8;
 export const PLAN_BUILD_SECONDS=.35;
@@ -140,7 +140,7 @@ function pulse(g){
      const capped=flavorOf(target.stack.at(-1))==='cherry';const changed=!conflict&&(m.type==='reclaim'?target.stack.length>0:m.type==='cherry'?target.stack.length>0&&!capped:!capped);
      const before=[...target.stack];if(changed){if(m.type==='reclaim')target.stack.pop();else target.stack.push(m.type);}
      target.history.push({type:m.type,uid:m.uid,slot:id,tile:tileAtPath(target.s,board.routes[target.route]).id,pulse:g.pulse-target.spawnPulse,beat:beatNumber(g.pulse),before,after:[...target.stack],reason:conflict?'clash':changed?'changed':capped?'capped':'empty',changed});
-     g.events.push({kind:'process',slot:id,uid:m.uid,carrier:target.id,type:m.type,changed,conflict});
+     g.events.push({kind:'process',slot:id,uid:m.uid,carrier:target.id,tile:tileAtPath(target.s,board.routes[target.route]).id,type:m.type,changed,conflict,reason:conflict?'clash':changed?'changed':capped?'capped':'empty',removed:changed&&m.type==='reclaim'?before.at(-1):null});
    }
  }
 

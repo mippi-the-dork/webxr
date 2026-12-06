@@ -138,6 +138,23 @@ export const propTypes=['tree','statue','picnic','fountain'];
 export const gatewayArt=Array.from({length:3},(_,i)=>({entrance:arch([0x75af8e,0x5d9d81,0x76ac81][i],i),exit:arch([0xd65d6b,0xd88959,0xc85e80][i],i)}));
 export const gateStyle=level=>Math.min(2,Math.floor(level/4));
 export const artGeometry={cartBase:cartArt.mango.base,cartColor:cartArt.mango.color,fallenLog,tree,statue,picnic,fountain,fixturePlinth,cherryCrest,reclaimCrest,...gatewayArt[0]};
+// A broad, dark scooped-out bowl and a long molded grip read as a utensil,
+// even at tabletop scale. Both cabinet faces show the same silhouette outward.
+function scoopBadge(face,sign){
+ const parts=[],neckX=.023,neckY=.42,depth=face+sign*.011;
+ const relief=(profile,color)=>part(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r*.75,y*.22)),20),color,-.108,.455,depth+sign*.019,sign*Math.PI/2,0,0);
+ const turned=(geo,color,x,y,z,rz)=>part(geo,color,x,y,z,0,0,rz);
+ parts.push(rb(.49,.245,.019,0x526d68,0,.42,face,.009));
+ parts.push(rb(.445,.212,.017,0xffefd0,0,.42,depth,.008));
+ // Diagonal handle, tapered metal neck, and rolled lip on open bowl.
+ parts.push(turned(new T.BoxGeometry(.067,.153,.031),0x416e67,.088,.386,depth+sign*.023,.94));
+ parts.push(ball(.035,0x416e67,.149,.343,depth+sign*.023,1,1,.53));
+ parts.push(turned(new T.CylinderGeometry(.026,.023,.095,10),0xa4b3b6,neckX,neckY,depth+sign*.026, .94));
+ parts.push(relief(scoopBowlProfile.slice(0,7),0xa3b4b8),relief(scoopBowlProfile.slice(6),0x617b85),relief([[.139,.043],[.151,.039],[.153,.026],[.150,.014]],0xf9fcf2));
+ // Bright crescent at one edge of the deep bowl.
+ parts.push(ball(.033,0xcfdde0,-.146,.49,depth+sign*.032,1.2,.42,.25));
+ return parts;
+}
 const flavors={mango:0xffd34e,blackberry:0x9966e8,apple:0x81d65a,strawberry:0xff6c98,blueberry:0x4ba5ff,tangerine:0xff8a35,cherry:0xf33145,reclaim:0xc4cfda};
 function cartDecoration(type,c){const a=[];
  if(type==='reclaim'||type==='cherry'){}
@@ -153,9 +170,10 @@ function cartDecoration(type,c){const a=[];
   if(type==='tangerine'){a.push(ball(.105,0xf28c31,.14,1.40,0,1.05,.93,1.05));leaf(.14,1.50,0);}
  }
  for(const z of [-.30,.30]){const sign=Math.sign(z),face=z+sign*.016;
+ if(type==='reclaim'){a.push(...scoopBadge(face,sign));continue;}
  a.push(ball(.142,0xffefd0,0,.42,face,1.05,1.05,.15));
  if(type==='blueberry'||type==='blackberry'||type==='cherry'){for(const [x,y] of [[-.045,.39],[.045,.39],[0,.48]])a.push(ball(type==='cherry'?.046:.05,c,x,y,face+sign*.018,1,1,.45));}
- else if(type==='reclaim'){a.push(ball(.065,c,-.02,.45,face+sign*.02,1,1,.45),rb(.032,.105,.022,0x6c8e84,.055,.385,face+sign*.02,.01));}
+
  else a.push(ball(.091,c,0,.42,face+sign*.02,type==='mango'?.78:1,1.05,.35));
  if(type!=='reclaim')a.push(ball(.038,0x548f36,.035,.52,face+sign*.023,1.4,.5,.45));
  }return bake(a);}
@@ -176,7 +194,7 @@ const fruit={
 };
 export function flavorIcon(key,color){
  if(key==='cherry')return '<path d="M8 18c5-6 6-10 6-14m6 14C15 12 14 8 14 4c3-1 6 0 9 2" fill="none" stroke="#466b37" stroke-width="1.7" stroke-linecap="round"/><path d="M14 5c4-4 8-3 11 0-4 2-7 2-11 0z" fill="#6ca348"/><circle cx="8" cy="20" r="6" fill="#dc3547" stroke="#9c243a"/><circle cx="20" cy="20" r="6" fill="#e1454e" stroke="#9c243a"/><path d="M5 18c1-2 2-2 3-2m9 2c1-2 2-2 3-2" fill="none" stroke="#ffc7bd" stroke-width="1.6" stroke-linecap="round"/>';
- if(key==='reclaim')return '<path d="M14.5 15 24 25c1.6 1.8-1 4.5-2.8 2.8l-10-10" fill="#688e83" stroke="#3d5f59" stroke-width="1.1"/><ellipse cx="10.3" cy="11.1" rx="7.8" ry="9.3" transform="rotate(-35 10.3 11.1)" fill="#a5b9bd" stroke="#566e76" stroke-width="1.1"/><ellipse cx="10.3" cy="10.8" rx="5.4" ry="6.7" transform="rotate(-35 10.3 10.8)" fill="#dbe4e5"/><path d="M6 7c-1 2-.8 4 1 6" stroke="#fff" stroke-width="1.4" fill="none" stroke-linecap="round"/>';
+ if(key==='reclaim')return '<path d="M12 16 16 12 26 23Q29 27 25 29L23 29 12 18Z" fill="#416e67" stroke="#294e48" stroke-width="1.2"/><path d="m13 13 5 5-2 3-5-5" fill="#a9bbc0" stroke="#637b84" stroke-width=".9"/><path d="M2 8C2 2 8 1 14 3c6 2 8 9 4 14-3 4-10 4-14 0C1 14 1 11 2 8z" fill="#b9cbd0" stroke="#526f78" stroke-width="1.3"/><path d="M4 8c1-4 6-5 10-3 4 2 5 6 3 10-3 4-8 4-11 1C3 13 3 11 4 8z" fill="#6c8992" stroke="#f6ffff" stroke-width="1.4"/><path d="M6 8c1-2 3-3 5-2M6 14q3 4 7 2" stroke="#cce1e4" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="m19 20 4 4" fill="none" stroke="#87b0a5" stroke-width="1.3" stroke-linecap="round"/>';
  return scoop('#'+color.toString(16).padStart(6,'0'))+(fruit[key]||'');
 }
 
