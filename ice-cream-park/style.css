@@ -270,3 +270,26 @@ button:disabled{opacity:.40}
  .planning-tools button{min-height:24px}
 }
 @media(prefers-reduced-motion:reduce){.order-toast{animation:none}}
+
+/* State-aware controls, lane-by-lane order specifications, and AR center aim. */
+#recipe{display:grid;grid-template-columns:1fr;gap:3px}
+.order-spec{display:grid;gap:2px;min-width:0}
+.order-spec+.order-spec{border-top:1px solid #a89b7948;padding-top:3px}
+.lane-recipe,.order-modifiers{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.lane-recipe b,.order-modifiers b{color:#58745f;font-size:10px;min-width:13px}
+.order-modifiers{font-size:10px;color:#596951;font-weight:650}
+.order-modifiers .shape,.order-modifiers svg{width:15px;height:15px}
+.hazard-note{font-size:10px;font-weight:700;color:#8b6948}
+#aim-crosshair{position:absolute;pointer-events:none;width:17px;height:17px;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;box-shadow:0 0 2px #000,0 0 5px #0007;z-index:2}
+#aim-crosshair::after{content:"";position:absolute;inset:5px;background:white;border-radius:50%}
+#aim-crosshair.on-tile{border-color:#aff3a1}#aim-crosshair.on-tile::after{background:#aff3a1}
+.planning-tools:not(:has(button:not([hidden]))){display:none}
+body[data-phase="run"]:not(.test-active) .actions #stop{flex:1}
+body[data-phase="complete"] .palette-shell,body[data-phase="won"] .palette-shell{display:none}
+body[data-phase="complete"] .planning-tools,body[data-phase="won"] .planning-tools{justify-content:flex-end}
+body[data-phase="complete"] #levels,body[data-phase="won"] #levels{flex:0 0 auto}
+.hazard-icon{width:24px;text-align:center}
+.hint-box button{font-weight:700;margin-top:5px}
+@media(orientation:landscape) and (max-height:500px) and (min-width:650px){.actions{padding-right:168px}.order-modifiers,.hazard-note{font-size:8px}.order-spec{gap:0}}
+
+#auto{font-size:.70rem;white-space:nowrap}#auto[aria-pressed=true]{background:#d5ecd0;color:#254d37}

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {LEVELS,WAVES,TYPES,fresh,build,move,sell,upgrade,start,stop,step,next,need,canPlace,layoutSnapshot,restoreLayout,testGame,machineCost,mastery,coneSpec,orderFor,beatNumber,pathFlash} from '../sim.mjs';
+import {LEVELS,WAVES,TYPES,fresh,build,move,sell,upgrade,start,stop,step,next,need,canPlace,layoutSnapshot,restoreLayout,testGame,machineCost,mastery,coneSpec,orderFor,beatNumber,pathFlash,canFastFinish,flavorOf,isDirty} from '../sim.mjs';
 import {loadProgress,saveProgress,checkpoint,resume,record} from '../progression.mjs';
 const solutions=JSON.parse(fs.readFileSync(new URL('./solutions.json',import.meta.url)));
 let total=0,upgraded=0,coneCount=0;
@@ -32,5 +32,12 @@ assert.ok(stop(g));const before=layoutSnapshot(g);assert.ok(sell(g,0));assert.ok
 g=fresh(6);g.wave=30;assert.ok(LEVELS[6].tiles.some(t=>t.kind==='lawn'));assert.ok(!canPlace(g,LEVELS[6].tiles.find(t=>t.kind==='lawn').id));assert.ok(solutions[30].some(m=>m.pattern!=='area'));
 g=fresh(9);g.wave=45;g.routeChoice=1;const tc=testGame(g);assert.equal(coneSpec(orderFor(tc),0).route,1);
 g.wave=49;const specs=[coneSpec(WAVES[49],0),coneSpec(WAVES[49],1)];assert.notEqual(specs[0].phase,specs[1].phase);assert.notEqual(specs[0].route,specs[1].route);assert.notEqual(specs[0].pace,specs[1].pace);assert.notDeepEqual(specs[0].recipe,specs[1].recipe);
-g=fresh(9);g.wave=45;g.routeChoice=1;for(const m of solutions[45])assert.ok(build(g,m.id+52,m.type));start(g);for(let i=0;i<200&&g.phase==='run';i++)step(g,1);assert.equal(g.correct,WAVES[45].count,'lane B');
+g=fresh(9);g.wave=45;g.routeChoice=1;for(const m of [{id:110,type:'mango'},{id:116,type:'apple'}])assert.ok(build(g,m.id,m.type));start(g);for(let i=0;i<200&&g.phase==='run';i++)step(g,1);assert.equal(g.correct,WAVES[45].count,'lane B');
+// Peak investment cannot be reduced retroactively by selling carts mid-order.
+g=fresh();g.wave=0;const first=solutions[0][0];assert.ok(build(g,first.id,first.type));assert.ok(start(g));const spare=LEVELS[0].tiles.find(t=>canPlace(g,t.id));assert.ok(build(g,spare.id,'apple'));assert.ok(sell(g,spare.id));assert.equal(mastery(g).efficient,false);assert.equal(mastery(g).steady,false);
+assert.equal(LEVELS[0].tiles.length,48);assert.equal(LEVELS[9].tiles.length,160);
+assert.equal(flavorOf('dirty:cherry'),'cherry');assert.ok(isDirty('dirty:mango'));
+let birdHits=0,logHits=0,fastCones=0,idleFinish=0;
+for(let i=0;i<50;i++){g=fresh(Math.floor(i/5));g.wave=i;g.credits+=i%5;for(const m of solutions[i])assert.ok(build(g,m.id,m.type));step(g,10);for(const m of solutions[i])if(m.pattern!=='area')assert.ok(upgrade(g,m.id,m.pattern));start(g);for(let j=0;j<500&&g.phase==='run';j++){if(canFastFinish(g))idleFinish++;step(g,.5);birdHits+=g.events.filter(e=>e.kind==='hazard'&&e.hazard==='bird'&&e.changed).length;logHits+=g.events.filter(e=>e.kind==='hazard'&&e.hazard==='log'&&e.changed).length;fastCones+=g.carriers.filter(c=>c.speed===2).length;}assert.equal(g.correct,WAVES[i].count,'fresh '+i);}
+assert.ok(birdHits>0&&logHits>0&&fastCones>0&&idleFinish>0);console.log({birdHits,logHits,fastCones,idleFinish});
 console.log('50/50 perfect orders, '+coneCount+' cones, '+upgraded+' upgraded carts; '+(total/60).toFixed(1)+' min at 1× including preparation. Save, test sandbox, construction, undo, lane selection and mixed specifications passed.');

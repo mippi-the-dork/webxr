@@ -32,12 +32,12 @@
   ],
   "3": [
     {
-      "id": 36,
+      "id": 2,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 41,
+      "id": 4,
       "type": "apple",
       "pattern": "area"
     }
@@ -61,65 +61,65 @@
   ],
   "5": [
     {
-      "id": 3,
+      "id": 2,
       "type": "cherry",
       "pattern": "area"
     }
   ],
   "6": [
     {
-      "id": 2,
+      "id": 3,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 3,
+      "id": 2,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 14,
+      "id": 5,
       "type": "mango",
       "pattern": "area"
     }
   ],
   "7": [
     {
-      "id": 4,
+      "id": 5,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 7,
+      "id": 2,
       "type": "cherry",
       "pattern": "area"
     }
   ],
   "8": [
     {
-      "id": 4,
+      "id": 5,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 7,
+      "id": 2,
       "type": "cherry",
       "pattern": "area"
     }
   ],
   "9": [
     {
-      "id": 2,
+      "id": 26,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 5,
+      "id": 21,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 53,
+      "id": 28,
       "type": "blueberry",
       "pattern": "area"
     }
@@ -177,7 +177,7 @@
       "pattern": "area"
     },
     {
-      "id": 6,
+      "id": 19,
       "type": "blackberry",
       "pattern": "area"
     }
@@ -206,271 +206,276 @@
   ],
   "15": [
     {
-      "id": 1,
+      "id": 2,
       "type": "strawberry",
       "pattern": "area"
     },
     {
-      "id": 2,
+      "id": 3,
       "type": "blackberry",
       "pattern": "area"
     }
   ],
   "16": [
     {
-      "id": 3,
-      "type": "apple",
-      "pattern": "area"
-    },
-    {
-      "id": 10,
+      "id": 7,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 7,
+      "id": 30,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 3,
       "type": "tangerine",
       "pattern": "area"
     }
   ],
   "17": [
     {
-      "id": 1,
+      "id": 0,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 43,
+      "id": 33,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 27,
+      "id": 20,
       "type": "strawberry",
       "pattern": "area"
     }
   ],
   "18": [
     {
-      "id": 2,
+      "id": 3,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 43,
+      "id": 32,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 42,
+      "id": 10,
       "type": "blackberry",
       "pattern": "area"
     },
     {
-      "id": 44,
+      "id": 30,
       "type": "tangerine",
       "pattern": "area"
     }
   ],
   "19": [
     {
-      "id": 1,
-      "type": "apple",
-      "pattern": "area"
-    },
-    {
-      "id": 43,
+      "id": 0,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 14,
-      "type": "tangerine",
+      "id": 6,
+      "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 42,
+      "id": 3,
       "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 5,
+      "type": "tangerine",
       "pattern": "area"
     }
   ],
   "20": [
     {
-      "id": 14,
+      "id": 13,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 15,
+      "id": 14,
       "type": "blackberry",
       "pattern": "area"
     },
     {
-      "id": 17,
+      "id": 16,
       "type": "reclaim",
       "pattern": "area"
     }
   ],
   "21": [
     {
-      "id": 17,
+      "id": 16,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 20,
+      "id": 19,
       "type": "reclaim",
       "pattern": "area"
     }
   ],
   "22": [
     {
-      "id": 15,
+      "id": 14,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 18,
+      "id": 17,
       "type": "blackberry",
       "pattern": "area"
     },
     {
-      "id": 40,
+      "id": 37,
       "type": "strawberry",
       "pattern": "area"
     }
   ],
   "23": [
     {
-      "id": 42,
+      "id": 13,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 40,
+      "id": 45,
       "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 14,
+      "type": "mango",
       "pattern": "area"
     }
   ],
   "24": [
     {
-      "id": 14,
+      "id": 13,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 15,
+      "id": 14,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 27,
+      "id": 25,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 40,
+      "id": 37,
       "type": "cherry",
       "pattern": "area"
     }
   ],
   "25": [
     {
-      "id": 2,
+      "id": 3,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 1,
+      "id": 2,
       "type": "strawberry",
       "pattern": "area"
     }
   ],
   "26": [
     {
-      "id": 3,
+      "id": 0,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 0,
-      "type": "blackberry",
-      "pattern": "area"
-    },
-    {
-      "id": 39,
+      "id": 72,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 88,
+      "id": 81,
       "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 36,
+      "type": "blackberry",
       "pattern": "area"
     }
   ],
   "27": [
     {
-      "id": 0,
+      "id": 1,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 1,
+      "id": 2,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 2,
+      "id": 4,
       "type": "cherry",
       "pattern": "area"
     }
   ],
   "28": [
     {
-      "id": 1,
+      "id": 7,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 52,
+      "id": 1,
       "type": "blackberry",
       "pattern": "area"
     },
     {
-      "id": 80,
+      "id": 36,
       "type": "tangerine",
       "pattern": "area"
     },
     {
-      "id": 82,
+      "id": 60,
       "type": "strawberry",
       "pattern": "area"
     }
   ],
   "29": [
     {
-      "id": 1,
-      "type": "apple",
-      "pattern": "area"
-    },
-    {
-      "id": 2,
-      "type": "blueberry",
-      "pattern": "area"
-    },
-    {
-      "id": 7,
+      "id": 0,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 0,
-      "type": "blackberry",
+      "id": 60,
+      "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 5,
+      "id": 72,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 24,
       "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 74,
+      "type": "blackberry",
       "pattern": "area"
     }
   ],
@@ -507,19 +512,19 @@
   ],
   "33": [
     {
-      "id": 43,
-      "type": "cherry",
-      "pattern": "area"
-    },
-    {
       "id": 5,
       "type": "tangerine",
       "pattern": "area"
     },
     {
-      "id": 60,
+      "id": 10,
       "type": "blackberry",
-      "pattern": "east"
+      "pattern": "area"
+    },
+    {
+      "id": 60,
+      "type": "cherry",
+      "pattern": "west"
     }
   ],
   "34": [
@@ -541,241 +546,276 @@
   ],
   "35": [
     {
-      "id": 15,
-      "type": "mango",
-      "pattern": "area"
-    },
-    {
-      "id": 17,
-      "type": "blueberry",
-      "pattern": "area"
-    },
-    {
-      "id": 28,
+      "id": 61,
       "type": "apple",
       "pattern": "area"
     }
   ],
   "36": [
     {
-      "id": 16,
-      "type": "strawberry",
-      "pattern": "area"
-    },
-    {
-      "id": 60,
-      "type": "cherry",
-      "pattern": "area"
-    },
-    {
-      "id": 56,
-      "type": "blackberry",
-      "pattern": "area"
-    }
-  ],
-  "37": [
-    {
       "id": 17,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 16,
+      "id": 62,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  "37": [
+    {
+      "id": 19,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 18,
       "type": "tangerine",
       "pattern": "area"
     }
   ],
   "38": [
     {
-      "id": 15,
+      "id": 61,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 17,
+      "id": 47,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 18,
+      "id": 20,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 59,
+      "id": 64,
       "type": "cherry",
       "pattern": "area"
     }
   ],
   "39": [
     {
-      "id": 28,
+      "id": 65,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 59,
+      "id": 85,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 17,
+      "id": 61,
+      "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 62,
       "type": "tangerine",
       "pattern": "area"
     },
     {
-      "id": 18,
+      "id": 90,
       "type": "strawberry",
-      "pattern": "area"
-    },
-    {
-      "id": 19,
-      "type": "blackberry",
       "pattern": "area"
     }
   ],
   "40": [
     {
-      "id": 14,
+      "id": 108,
       "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 20,
+      "type": "reclaim",
       "pattern": "area"
     }
   ],
   "41": [
     {
-      "id": 1,
+      "id": 124,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 3,
+      "id": 24,
       "type": "cherry",
+      "pattern": "area"
+    },
+    {
+      "id": 113,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 20,
+      "type": "reclaim",
       "pattern": "area"
     }
   ],
   "42": [
     {
-      "id": 5,
+      "id": 108,
       "type": "blackberry",
       "pattern": "area"
     },
     {
-      "id": 6,
+      "id": 150,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 28,
       "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 20,
+      "type": "reclaim",
       "pattern": "area"
     }
   ],
   "43": [
     {
-      "id": 1,
+      "id": 21,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 42,
-      "type": "mango",
+      "id": 19,
+      "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 27,
-      "type": "tangerine",
+      "id": 70,
+      "type": "reclaim",
       "pattern": "area"
     }
   ],
   "44": [
     {
-      "id": 3,
+      "id": 24,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 78,
+      "id": 113,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 79,
+      "id": 114,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 1,
-      "type": "strawberry",
+      "id": 20,
+      "type": "reclaim",
       "pattern": "area"
     },
     {
-      "id": 27,
-      "type": "reclaim",
+      "id": 23,
+      "type": "strawberry",
       "pattern": "area"
     }
   ],
   "45": [
     {
-      "id": 0,
-      "type": "mango",
+      "id": 34,
+      "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 1,
-      "type": "apple",
+      "id": 68,
+      "type": "reclaim",
       "pattern": "area"
     }
   ],
   "46": [
     {
-      "id": 54,
-      "type": "mango",
-      "pattern": "area"
-    },
-    {
-      "id": 26,
+      "id": 33,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 55,
+      "id": 35,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 110,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 115,
       "type": "blueberry",
       "pattern": "area"
     }
   ],
   "47": [
     {
-      "id": 57,
+      "id": 35,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 115,
       "type": "cherry",
+      "pattern": "area"
+    },
+    {
+      "id": 36,
+      "type": "cherry",
+      "pattern": "area"
+    },
+    {
+      "id": 40,
+      "type": "mango",
       "pattern": "area"
     }
   ],
   "48": [
     {
-      "id": 54,
+      "id": 34,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 110,
       "type": "mango",
       "pattern": "area"
     },
     {
-      "id": 55,
+      "id": 115,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 28,
-      "type": "apple",
-      "pattern": "south"
+      "id": 68,
+      "type": "reclaim",
+      "pattern": "area"
     }
   ],
   "49": [
     {
-      "id": 55,
+      "id": 117,
       "type": "cherry",
       "pattern": "area"
     },
     {
-      "id": 1,
+      "id": 34,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 54,
-      "type": "blueberry",
+      "id": 68,
+      "type": "reclaim",
       "pattern": "area"
     }
   ]

@@ -10,7 +10,7 @@ This validates the 50 authored puzzles, using the actual build, upgrade, start,
 movement, collision and arrival rules. Every known solution hits all four mastery
 targets. The test also validates the isolated test-cone sandbox, layout snapshots,
 save/resume, fixture restrictions, construction readiness, both lane choices,
-and mixed cone specifications.
+mixed cone specifications, variable board sizes, peak spending mastery, logs, bird contamination, 2× cones and safe travel acceleration.
 
 `solutions.json` contains one valid solution per order; these are regression
 fixtures, not player-facing hints. `solve.mjs` can search for alternative static
