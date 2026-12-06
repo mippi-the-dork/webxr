@@ -418,3 +418,8 @@ button:disabled{opacity:.48;box-shadow:none}
  animation:sprinkle-pop .9s ease-out both}
 @keyframes sprinkle-pop{0%{transform:scale(.65);opacity:0}28%{opacity:1}100%{transform:scale(1.12);opacity:0}}
 @media(prefers-reduced-motion:reduce){.order-toast[data-outcome=pass]::before{animation:none;opacity:0}}
+/* Clear rejection reason and AR aim states, with strong contrast against live camera. */
+.rejection-reason{padding:6px 8px;border-radius:7px;background:#f9d6d0;color:#79312c;font-weight:700;font-size:.84rem;margin:4px 0}
+#aim-crosshair{width:22px;height:22px;box-shadow:0 0 0 1px #17261c,0 0 5px #0008}
+#aim-crosshair::after{inset:7px}
+#aim-crosshair.invalid-tile{border-color:#ff9e97}#aim-crosshair.invalid-tile::after{background:#ff9e97}

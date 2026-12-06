@@ -189,18 +189,23 @@
       "pattern": "area"
     },
     {
+      "id": 23,
+      "type": "cherry",
+      "pattern": "area"
+    },
+    {
       "id": 2,
       "type": "blueberry",
       "pattern": "area"
     },
     {
-      "id": 7,
-      "type": "cherry",
+      "id": 19,
+      "type": "blackberry",
       "pattern": "area"
     },
     {
-      "id": 4,
-      "type": "blackberry",
+      "id": 25,
+      "type": "cherry",
       "pattern": "area"
     }
   ],
@@ -245,7 +250,7 @@
       "pattern": "area"
     },
     {
-      "id": 20,
+      "id": 30,
       "type": "strawberry",
       "pattern": "area"
     }
@@ -274,7 +279,7 @@
   ],
   "19": [
     {
-      "id": 0,
+      "id": 1,
       "type": "cherry",
       "pattern": "area"
     },
@@ -289,7 +294,7 @@
       "pattern": "area"
     },
     {
-      "id": 5,
+      "id": 7,
       "type": "tangerine",
       "pattern": "area"
     }
@@ -330,13 +335,13 @@
       "pattern": "area"
     },
     {
-      "id": 17,
-      "type": "blackberry",
+      "id": 13,
+      "type": "strawberry",
       "pattern": "area"
     },
     {
-      "id": 37,
-      "type": "strawberry",
+      "id": 17,
+      "type": "blackberry",
       "pattern": "area"
     }
   ],
@@ -381,7 +386,7 @@
   ],
   "25": [
     {
-      "id": 3,
+      "id": 5,
       "type": "blueberry",
       "pattern": "area"
     },
@@ -415,18 +420,18 @@
   ],
   "27": [
     {
-      "id": 1,
-      "type": "mango",
-      "pattern": "area"
-    },
-    {
-      "id": 2,
+      "id": 0,
       "type": "apple",
       "pattern": "area"
     },
     {
-      "id": 4,
+      "id": 1,
       "type": "cherry",
+      "pattern": "area"
+    },
+    {
+      "id": 12,
+      "type": "mango",
       "pattern": "area"
     }
   ],
@@ -488,9 +493,9 @@
   ],
   "31": [
     {
-      "id": 43,
+      "id": 60,
       "type": "cherry",
-      "pattern": "area"
+      "pattern": "west"
     },
     {
       "id": 5,
@@ -558,7 +563,7 @@
       "pattern": "area"
     },
     {
-      "id": 62,
+      "id": 64,
       "type": "cherry",
       "pattern": "area"
     }

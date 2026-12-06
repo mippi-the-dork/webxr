@@ -29,3 +29,18 @@ assert.equal(segmentDisplay(0,0).complete,false);assert.equal(segmentDisplay(0,0
 for(const type of ['tick','tickEnd']){assert.equal(sfxVolume(type,.05,false),.05);assert.ok(Math.abs(sfxVolume(type,.05,true)-.07)<1e-8);}
 for(const type of Object.keys(TYPES))assert.equal(sfxVolume(type,.15,true),.15);
 console.log('Beat bar full white flash, timing reset, and isolated +40% muted-music tick gain validated.');
+
+const {speedStreakSample,rejectionReason}=await import('../presentation.mjs');
+const {modifiersFor,lessonsThrough,loadModifiers,markModifiers}=await import('../modifier-guide.mjs');
+const {WAVES}=await import('../sim.mjs');
+for(let i=0;i<3;i++){const a=speedStreakSample(.02,i),b=speedStreakSample(.04,i);assert.ok(b.lag>a.lag);assert.ok(a.fade>=0&&a.fade<=1);assert.notEqual(a.length,b.length);}
+assert.ok(speedStreakSample(0,0).fade<.001);
+assert.match(rejectionReason({stack:['mango'],expected:['mango','apple']}),/Missing: Apple/);
+assert.match(rejectionReason({stack:['mango','cherry'],expected:['mango']}),/Extra: Cherry/);
+assert.match(rejectionReason({stack:['apple'],expected:['mango']}),/Scoop 1 should be Mango/);
+assert.match(rejectionReason({stack:['dirty:apple'],expected:['apple']}),/Bird droppings spoiled the Apple/);
+assert.deepEqual(modifiersFor(WAVES[0]),[]);assert.deepEqual(modifiersFor(WAVES[3]),['slow']);
+assert.ok(modifiersFor(WAVES[5]).includes('loaded'));assert.ok(modifiersFor(WAVES[9]).includes('fast'));
+assert.equal(lessonsThrough(49).length,6);assert.deepEqual(loadModifiers(store),[]);
+assert.deepEqual(markModifiers(store,[],['slow','slow']),['slow']);assert.deepEqual(loadModifiers(store),['slow']);
+console.log('Animated streaks, rejection explanations and contextual modifier lessons validated.');

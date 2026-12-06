@@ -22,3 +22,7 @@ layouts. It is a bounded search, not a proof of global optimality.
 The intended realization for each order is stored as its `idea` in campaign.mjs
 and shown in the help dialog. Real device performance, difficulty, usability and
 enjoyment remain unvalidated until player playtesting resumes.
+
+The current tests also cover direction-independent half-tile boundaries, the
+exact same outputs and histories with auto travel enabled, streak animation
+samples, rejection explanations, and modifier onboarding persistence.

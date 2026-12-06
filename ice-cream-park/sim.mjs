@@ -16,7 +16,10 @@ export function tilePulse(type,p,fraction=0){const progress=cycleProgress(type,p
 const key=(x,z)=>x+','+z;
 export function pathAt(s,board=LEVELS[0]){const {path,length}=board;if(s<0){const [x,z]=path[0],dx=Math.sign(path[1][0]-x),dz=Math.sign(path[1][1]-z);return {x:x+dx*s,z:z+dz*s,dx,dz};}s=Math.min(length,s);for(let i=1;i<path.length;i++){const [x,z]=path[i-1],dx=path[i][0]-x,dz=path[i][1]-z,l=Math.hypot(dx,dz);if(s<=l||i===path.length-1)return {x:x+dx*s/l,z:z+dz*s/l,dx:dx/l,dz:dz/l};s-=l;}}
 export const tileAt=(x,z,board=LEVELS[0])=>board.byKey.get(key(Math.round(x+1e-8),Math.round(z+1e-8)));
-export const tileAtPath=(s,board=LEVELS[0])=>{let p=pathAt(s,board);return tileAt(p.x,p.z,board);};
+// At a half-tile boundary the cone belongs to the next tile along its route,
+ // irrespective of world-space direction. This is also the rule at corners.
+export const pathTileIndex=s=>Math.floor(s+.5+1e-8);
+export const tileAtPath=(s,board=LEVELS[0])=>{const p=pathAt(pathTileIndex(s),board);return tileAt(p.x,p.z,board);};
 export function pathDirection(t,board=LEVELS[0]){const r=board.routes?.[t?.route||0]||board;if(!t||t.s===undefined||t.s>=r.length)return null;const a=pathAt(t.s,r),b=pathAt(t.s+1,r);return {dx:b.x-a.x,dz:b.z-a.z};}
 // The path rhythm is an authored tile phase, not a projected solution.
 export function pathFlash(t,p,fraction=0,g=null){return t?.s!==undefined&&p>0&&beatNumber(p)===t.s%CYCLE+1?Math.max(0,1-fraction/.24):0;}
@@ -157,8 +160,8 @@ export function step(g,dt){g.events=[];if(!Number.isFinite(dt)||dt<=0)return;
  }
 }
 
-// Optional travel acceleration is conservative: no remaining machine or hazard coverage.
+// Accelerate only after all cones spawned and no future beat can affect them. Keep hazards conservative.
 export function canFastFinish(g){
  if(g.phase!=='run'||g.spawned<orderFor(g).count||!g.carriers.length)return false;
- const b=boardFor(g);return g.carriers.every(c=>!b.logs.some(l=>(l.route||0)===c.route&&l.s>=c.s&&!c.logsHit.includes(l.tile))&&!b.birds.some(bird=>(bird.route||0)===c.route&&bird.drops.some(s=>s>=c.s-.5))&&!g.machines.some((m,id)=>m&&machineCover(id,m,b).some(t=>t.route===c.route&&t.s>=c.s-.5)));
+ const b=boardFor(g);return g.carriers.every(c=>!b.logs.some(l=>(l.route||0)===c.route&&l.s>=c.s&&!c.logsHit.includes(l.tile))&&!b.birds.some(bird=>(bird.route||0)===c.route&&bird.drops.some(s=>s>=c.s-.5))&&!g.machines.some((m,id)=>{if(!m)return false;const route=b.routes[c.route],cover=machineCover(id,m,b);if(!cover.some(t=>t.route===c.route&&t.s>=c.s-.5))return false;const first=phaseAfter(g.pulse,TYPES[m.type].beat);for(let s=c.s+((first-g.pulse)*BEAT-g.beatTime)*c.speed;s<=route.length+EPS;s+=CYCLE*BEAT*c.speed)if(cover.includes(tileAtPath(s,route)))return true;return false;}));
 }

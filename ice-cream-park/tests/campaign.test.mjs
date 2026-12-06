@@ -41,3 +41,26 @@ let birdHits=0,logHits=0,fastCones=0,idleFinish=0;
 for(let i=0;i<50;i++){g=fresh(Math.floor(i/5));g.wave=i;g.credits+=i%5;for(const m of solutions[i])assert.ok(build(g,m.id,m.type));step(g,10);for(const m of solutions[i])if(m.pattern!=='area')assert.ok(upgrade(g,m.id,m.pattern));start(g);for(let j=0;j<500&&g.phase==='run';j++){if(canFastFinish(g))idleFinish++;step(g,.5);birdHits+=g.events.filter(e=>e.kind==='hazard'&&e.hazard==='bird'&&e.changed).length;logHits+=g.events.filter(e=>e.kind==='hazard'&&e.hazard==='log'&&e.changed).length;fastCones+=g.carriers.filter(c=>c.speed===2).length;}assert.equal(g.correct,WAVES[i].count,'fresh '+i);}
 assert.ok(birdHits>0&&logHits>0&&fastCones>0&&idleFinish>0);console.log({birdHits,logHits,fastCones,idleFinish});
 console.log('50/50 perfect orders, '+coneCount+' cones, '+upgraded+' upgraded carts; '+(total/60).toFixed(1)+' min at 1× including preparation. Save, test sandbox, construction, undo, lane selection and mixed specifications passed.');
+
+// Half-tile occupancy follows the route, including west/north movement and corners.
+const {tileAtPath,pathTileIndex}=await import('../sim.mjs');
+for(const b of LEVELS)for(const r of b.routes)for(let i=0;i<r.length;i++){
+ assert.equal(pathTileIndex(i+.5),i+1);
+ assert.equal(tileAtPath(i+.499,r).s,i);assert.equal(tileAtPath(i+.5,r).s,i+1);
+}
+// Auto travel cannot skip future actions, change output or order timing.
+let autoWall=0,normalWall=0;
+for(let i=0;i<50;i++){
+ const a=fresh(Math.floor(i/5));a.wave=i;a.credits+=i%5;
+ for(const m of solutions[i])assert.ok(build(a,m.id,m.type));step(a,10);
+ for(const m of solutions[i])if(m.pattern!=='area')assert.ok(upgrade(a,m.id,m.pattern));
+ start(a);const b=structuredClone(a);
+ for(let j=0;j<1000&&a.phase==='run';j++)step(a,.25);
+ for(let j=0;j<1000&&b.phase==='run';j++){
+  const fast=canFastFinish(b),rate=fast?4:1,before=b.time;step(b,.25*rate);autoWall+=(b.time-before)/rate;
+  if(fast)assert.ok(!b.events.some(e=>['process','hazard','drop'].includes(e.kind)&&e.kind!=='drop'), 'unexpected action during auto travel '+i);
+ }
+ normalWall+=a.time;assert.equal(b.phase,a.phase);assert.deepEqual(b.results,a.results);assert.ok(Math.abs(a.time-b.time)<1e-7);
+}
+assert.ok(autoWall<normalWall);
+console.log('Auto travel preserved all 50 solutions and exact event outcomes; '+(normalWall/60).toFixed(1)+' → '+(autoWall/60).toFixed(1)+' min including preparation.');

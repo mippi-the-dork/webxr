@@ -51,7 +51,7 @@ const fountain=bake([cy(.42,.43,.11,0xd6bea0,0,.12,0,18),cy(.40,.42,.09,0xf1debe
 function arch(color){const parts=[rb(.25,.13,.31,wood,-.43,.13,0,.03),rb(.25,.13,.31,wood,.43,.13,0,.03),rb(.21,1.1,.24,cream,-.43,.73,0,.035),rb(.21,1.1,.24,cream,.43,.73,0,.035)];
  // Alternating candy-stone wedges, opening stays entirely clear.
  for(let i=0;i<9;i++){const a=i*Math.PI/9,z=(i+1)*Math.PI/9,shape=new T.Shape();shape.moveTo(.30*Math.cos(a),.30*Math.sin(a));shape.lineTo(.54*Math.cos(a),.54*Math.sin(a));shape.absarc(0,0,.54,a,z,false);shape.lineTo(.30*Math.cos(z),.30*Math.sin(z));shape.absarc(0,0,.30,z,a,true);shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.22,bevelEnabled:true,bevelSize:.01,bevelThickness:.015,bevelSegments:1,curveSegments:3});g.translate(0,1.28,-.11);parts.push(part(g,i%2===0?color:cream));}
- parts.push(cy(.017,.017,.31,darkWood,-.16,1.96,0,6),b(.22,.10,.02,color,-.045,2.06,0));return bake(parts);}
+ parts.push(cy(.017,.017,.31,darkWood,-.16,1.96,0,6));return bake(parts);}
 export const propTypes=['tree','statue','picnic','fountain'];
 export const artGeometry={cartBase:bake(cartParts),cartColor:bake(colorParts,false),tree,statue,picnic,fountain,entrance:arch(0x75af8e),exit:arch(0xd65d6b)};
 const flavors={mango:0xffd34e,blackberry:0x9966e8,apple:0x81d65a,strawberry:0xff6c98,blueberry:0x4ba5ff,tangerine:0xff8a35,cherry:0xf33145,reclaim:0xc4cfda};

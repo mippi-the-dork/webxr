@@ -1,0 +1,17 @@
+import {WAVES,coneSpec} from './sim.mjs';
+export const MODIFIER_LESSONS={
+ slow:['Slow cones · ½×','Move half a tile per beat. At halfway, the cone counts as being on the next tile. Wide patterns may scoop twice.'],
+ fast:['Fast cones · 2×','Move two tiles every beat. Place carts to catch the cone on every other tile.'],
+ loaded:['Preloaded cones','IN shows what is already on the cone. Only add or remove what is needed.'],
+ mixed:['Mixed orders · A, B…','The cone types repeat in order. Build one layout that works for all of them.'],
+ shifted:['Different entry beats','A cone enters on the beat shown in its order. Path arrows show the normal 1× rhythm starting on beat 1.'],
+ lane:['Two lanes','Check which lane each cone uses. If the order allows a choice, select the lane before starting.']
+};
+export function modifiersFor(w){
+ const specs=Array.from({length:w.inputs?.length||1},(_,i)=>coneSpec(w,i));
+ return Object.keys(MODIFIER_LESSONS).filter(k=>({slow:specs.some(s=>s.pace===.5),fast:specs.some(s=>s.pace===2),loaded:specs.some(s=>s.stack.length),mixed:new Set(specs.map(s=>JSON.stringify(s))).size>1,shifted:specs.some(s=>s.phase!==1),lane:specs.some(s=>s.route===1)||w.inputs?.some(s=>s.route==='choice')}[k]));
+}
+export function lessonsThrough(wave){return [...new Set(WAVES.slice(0,wave+1).flatMap(modifiersFor))];}
+const KEY='ice-cream-park-modifiers-v1';
+export function loadModifiers(storage){try{const v=JSON.parse(storage?.getItem(KEY));return Array.isArray(v)?v.filter(k=>k in MODIFIER_LESSONS):[];}catch{return [];}}
+export function markModifiers(storage,seen,keys){const next=[...new Set([...seen,...keys])];try{storage?.setItem(KEY,JSON.stringify(next));}catch{}return next;}
