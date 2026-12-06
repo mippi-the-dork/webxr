@@ -44,3 +44,17 @@ assert.ok(modifiersFor(WAVES[5]).includes('loaded'));assert.ok(modifiersFor(WAVE
 assert.equal(lessonsThrough(49).length,6);assert.deepEqual(loadModifiers(store),[]);
 assert.deepEqual(markModifiers(store,[],['slow','slow']),['slow']);assert.deepEqual(loadModifiers(store),['slow']);
 console.log('Animated streaks, rejection explanations and contextual modifier lessons validated.');
+
+// Arrival slots are chronological, not spawn IDs: no gaps on mixed speed/lanes.
+const {arrivalMarkers}=await import('../presentation.mjs');
+assert.deepEqual(arrivalMarkers([{id:1,ok:true},{id:3,ok:false},{id:0,ok:true}],4),[
+ {state:'pass',id:1},{state:'fail',id:3},{state:'pass',id:0},{state:'pending',id:null}
+]);
+assert.deepEqual(arrivalMarkers([{id:2,ok:false}],4).map(r=>r.state),['fail','pending','pending','pending']);
+assert.deepEqual(arrivalMarkers([],3).map(r=>r.state),['pending','pending','pending']);
+assert.equal(arrivalMarkers([{id:8,ok:true}],1)[0].id,8);
+for(const b of LEVELS){const details=parkDetails(b.tiles,!!b.lots);checkGeometry(details,'revised park detail');details.computeBoundingBox();assert.ok(details.boundingBox.min.y>=.04);assert.ok(details.boundingBox.max.y<.3);details.dispose();}
+const lot=LEVELS.find(b=>b.lots),decor=parkDetails(lot.tiles,true),plain=parkDetails(lot.tiles,false);
+assert.equal(decor.attributes.position.count-plain.attributes.position.count,lot.tiles.filter(t=>t.kind==='empty').length*8*36);
+decor.dispose();plain.dispose();
+console.log('Arrival-order markers, constrained lot markings, and revised ground detail validated.');

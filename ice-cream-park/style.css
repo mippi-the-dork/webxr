@@ -423,3 +423,54 @@ button:disabled{opacity:.48;box-shadow:none}
 #aim-crosshair{width:22px;height:22px;box-shadow:0 0 0 1px #17261c,0 0 5px #0008}
 #aim-crosshair::after{inset:7px}
 #aim-crosshair.invalid-tile{border-color:#ff9e97}#aim-crosshair.invalid-tile::after{background:#ff9e97}
+
+/* Sundae Counter: printed order slips, enamel flavor buttons, and a cash register.
+   Decorative accents live inside the existing HUD bounds to protect mobile/AR space. */
+:root{color-scheme:light;--ticket-paper:#fff8e8;--ticket-ink:#5c3429;--ticket-edge:#c69a6c}
+#game{background:radial-gradient(ellipse at 48% 42%,#dcf4f866 0,transparent 48%),linear-gradient(165deg,#82c7e9 0%,#bee7f4 61%,#edf3d7 100%)}
+.ar-active #game{background:transparent}
+.top-hud .order{background:linear-gradient(180deg,#fffaf0,#ffeed1);box-shadow:0 2px 0 #a87a50a0,0 5px 10px #70513326,inset 0 0 0 2px #fffaf0,inset 0 0 0 3px #e3bd8e}
+.top-hud .order::before{background:repeating-linear-gradient(90deg,#ba4154 0 12px,#e47985 12px 14px,#fff0ce 14px 27px,#e7c69d 27px 29px);border-radius:0 0 6px 6px}
+.order-heading{border-bottom:1px dashed #c89a71;align-items:center;justify-content:space-between}
+.order #level{color:#826345;letter-spacing:.05em}
+.order #wave{color:#893c45;font-weight:900;letter-spacing:.045em}
+#recipe{background:linear-gradient(#fffaf0,#fff3db);border-radius:6px;box-shadow:inset 0 1px 2px #a4774e20;padding:2px 4px}
+.lane-recipe b,.order-modifiers b{border-radius:4px;min-width:14px;text-align:center;background:#f1ddbd;color:#754c38;font-weight:900}
+.order-modifiers b{background:transparent;color:#9a6b47}
+.order-spec+.order-spec{border-top:1px dashed #d6af85}
+.order .mastery{color:#8d603d;font-variant-numeric:tabular-nums}
+.order-marker{width:16px;height:16px;border-radius:4px;box-shadow:inset 0 1px 1px #80532b1a}
+.order-marker.pending{border-color:#bb956e;background:#f5e5c7}
+.order-marker.spare.pending{background:#fff5e1;border-style:dashed}
+.order-marker.pass{border-color:#70924a;background:#e3ecc6;color:#3f7138;box-shadow:inset 0 1px #fff8e2}
+.order-marker.fail{border-color:#cc797c;background:#f8dbd2;color:#ad3e48;box-shadow:inset 0 1px #fff8e2}
+.order-marker-group.spare-group{border-color:#c6a57e}
+.top-hud .stats{background:linear-gradient(180deg,#fff7e4,#f1d6af);box-shadow:0 2px 0 #a87a50a0,0 5px 10px #70513326,inset 0 0 0 2px #fff5dc,inset 0 0 0 3px #dfb586}
+.stats div:not(:first-child){border-left:1px solid #d5b48d;padding-left:clamp(4px,.65vw,10px)}
+.stats small{color:#835e43;letter-spacing:.04em}
+.stats strong{line-height:1.15;font-weight:900}
+.stats #good{color:#3d743c}.stats #bad{color:#bd414e}
+.controls{background:linear-gradient(180deg,#fff6e2,#f9dfb8);border-bottom-color:#b98a5c;box-shadow:0 3px 0 #96704f,0 6px 12px #74523833,inset 0 0 0 2px #fff9ea}
+.palette-shell{background:linear-gradient(#e8cda6,#f7e4c4);box-shadow:inset 0 1px 3px #9b6b3a38}
+.machine-pair{background:linear-gradient(#fff0d5,#f3dfba);border-color:#c8a078}
+.machine-pair:nth-child(2){background:linear-gradient(#f6eed3,#e9dfb9)}
+.machine-pair:nth-child(3){background:linear-gradient(#f2eadc,#e5d9c6)}
+.machine-pair:nth-child(4){background:linear-gradient(#f9e4da,#eed5c1)}
+.palette button:not(.locked){position:relative;border-color:#c5a17a;box-shadow:0 2px 0 #a77b5266,inset 0 1px 0 white}
+.palette button:not(.locked):not(.selected){background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--flavor,#ffca79) 22%,#fffaf0) 0%,#fff8e8 66%)}
+.palette button:not(.locked):not(.selected):hover{background:color-mix(in srgb,var(--flavor,#ffca79) 23%,#fff4dc)}
+.palette button:not(.locked)::after{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:2px;border-radius:2px;background:var(--flavor,#bd966e);opacity:.72;pointer-events:none}
+.palette button.selected{background:linear-gradient(#fff4ce,color-mix(in srgb,var(--flavor,#ffc879) 44%,#ffe1a4));border-color:#956034;box-shadow:0 0 0 2px #a96b3f,inset 0 1px #fff7d8}
+.palette button:disabled:not(.locked){opacity:.55}
+.palette button .shape svg{filter:drop-shadow(0 1px 1px #6a382d26)}
+.palette button.locked{background:linear-gradient(#f0ebe3,#ddd5c7);border-color:#c3b5a0}
+.palette small{color:#76523c;font-weight:800}
+.pair-pulse{background:#92745a;border-radius:4px;box-shadow:inset 0 1px 2px #63432969}
+.pair-pulse i{background:#fffdf3}
+#feedback{border:1px solid #c5a276;text-shadow:none;box-shadow:0 2px 4px #6f472b26}
+#start:not([hidden]){background:linear-gradient(#e57883,#c64555 60%,#a93647);box-shadow:0 2px 0 #8f3540,0 4px 7px #a444493b,inset 0 0 0 2px #ffffff26,inset 0 0 0 4px #f7aaad24}
+#auto[aria-pressed=true]{background:linear-gradient(#e7efcd,#cce4b8);border-color:#96a66d;color:#355e37}
+.utility-row button{background:linear-gradient(#fffaf0,#f8e1ba);border-color:#b98d63}
+.modal article{background:linear-gradient(#fffaf0,#ffeed6);border-top-color:#c44759}
+@media(max-width:440px){.order-marker{width:14px;height:14px}.stats div:not(:first-child){padding-left:3px}.palette button:not(.locked)::after{left:4px;right:4px;bottom:1px}}
+@media(orientation:landscape) and (max-height:500px){.order-marker{width:12px;height:12px}#recipe{padding:1px 3px}.palette button:not(.locked)::after{height:1px;bottom:1px}}

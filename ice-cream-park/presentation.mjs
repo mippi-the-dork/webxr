@@ -23,3 +23,11 @@ export function rejectionReason(result){
  if(i===expected.length)return 'Extra: '+stack.slice(i).map(name).join(', ')+'.';
  return 'Scoop '+(i+1)+' should be '+name(expected[i])+', not '+name(stack[i])+'.';
 }
+
+// The ticket records actual exits, not spawn slots. Preserve cone IDs for history.
+export function arrivalMarkers(results,count){
+ return Array.from({length:count},(_,i)=>{
+  const result=results[i];
+  return {state:result?(result.ok?'pass':'fail'):'pending',id:result?.id??null};
+ });
+}

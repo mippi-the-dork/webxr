@@ -26,3 +26,9 @@ enjoyment remain unvalidated until player playtesting resumes.
 The current tests also cover direction-independent half-tile boundaries, the
 exact same outputs and histories with auto travel enabled, streak animation
 samples, rejection explanations, and modifier onboarding persistence.
+
+Arrival-order regression checks cover every intermediate result of every
+authored order, including nine orders where cones exit in a different order
+from their spawn IDs. The UI marker model preserves each cone's identity.
+Constrained-lot corner accents and revised park meshes are checked for
+finite geometry, bounded height and the expected marker geometry.

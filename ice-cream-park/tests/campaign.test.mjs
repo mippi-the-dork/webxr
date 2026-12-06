@@ -64,3 +64,21 @@ for(let i=0;i<50;i++){
 }
 assert.ok(autoWall<normalWall);
 console.log('Auto travel preserved all 50 solutions and exact event outcomes; '+(normalWall/60).toFixed(1)+' → '+(autoWall/60).toFixed(1)+' min including preparation.');
+
+const {arrivalMarkers}=await import('../presentation.mjs');
+let overtakingOrders=0;
+for(let i=0;i<WAVES.length;i++){
+ const g=fresh(Math.floor(i/5));g.wave=i;g.credits+=i%5;
+ for(const m of solutions[i])assert.ok(build(g,m.id,m.type));step(g,10);
+ for(const m of solutions[i])if(m.pattern!=='area')assert.ok(upgrade(g,m.id,m.pattern));
+ start(g);
+ for(let j=0;j<800&&g.phase==='run';j++){
+  step(g,.25);const markers=arrivalMarkers(g.results,WAVES[i].count);
+  assert.deepEqual(markers.slice(0,g.results.length).map(m=>m.id),g.results.map(r=>r.id));
+  assert.ok(markers.slice(g.results.length).every(m=>m.state==='pending'));
+  assert.equal(markers.filter(m=>m.state==='pass').length,g.correct);
+  assert.equal(markers.filter(m=>m.state==='fail').length,g.failed);
+ }
+ if(g.results.some((r,j)=>r.id!==j))overtakingOrders++;
+}
+assert.ok(overtakingOrders>0);console.log(overtakingOrders+' orders have out-of-spawn-order arrivals; all ticket markers remain chronological.');
