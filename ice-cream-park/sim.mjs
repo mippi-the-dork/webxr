@@ -1,0 +1,131 @@
+import {LEVEL_DEFS} from './campaign.mjs';
+export const TYPES={mango:{name:'Mango',color:0xffd34e,cost:1,beat:1},blackberry:{name:'Blackberry',color:0x9966e8,cost:2,beat:1},apple:{name:'Apple',color:0x81d65a,cost:1,beat:2},strawberry:{name:'Strawberry',color:0xff6c98,cost:2,beat:2},blueberry:{name:'Blueberry',color:0x4ba5ff,cost:1,beat:3},tangerine:{name:'Tangerine',color:0xff8a35,cost:2,beat:3},cherry:{name:'Cherry',color:0xf33145,cost:1,beat:4},reclaim:{name:'Unscooper',color:0xc4cfda,cost:2,beat:4}};
+export const BEAT=1, UPGRADE=3, UNDO=8;
+export const CYCLE=4;
+export const beatNumber=p=>((p-1)%CYCLE+CYCLE)%CYCLE+1;
+export function segmentTiming(p,fraction=0){const beat=p>0?beatNumber(p):0;const progress=(p%CYCLE+Math.max(0,Math.min(1,fraction)))/CYCLE;return {progress,flashes:Array.from({length:CYCLE},(_,i)=>beat===i+1?Math.max(0,1-fraction/.24):0)};}
+export const firesOn=(m,p)=>p>0&&beatNumber(p)===TYPES[m.type].beat;
+export const capacity=()=>Infinity;
+export const nextSegmentActivation=(p,type)=>(Math.floor(p/CYCLE)+1)*CYCLE+TYPES[type].beat;
+export const nextBeat=(p,type)=>p+((TYPES[type].beat-beatNumber(p)+CYCLE-1)%CYCLE)+1;
+export function cycleProgress(type,p,fraction=0){const offset=((p-TYPES[type].beat)%CYCLE+CYCLE)%CYCLE;return (offset+fraction)/CYCLE;}
+export function tilePulse(type,p,fraction=0){const progress=cycleProgress(type,p,fraction);return {progress,flash:p>0&&beatNumber(p)===TYPES[type].beat?Math.max(0,1-fraction/.32):0};}
+
+const key=(x,z)=>x+','+z;
+export function pathAt(s,board=LEVELS[0]){const {path,length}=board;if(s<0){const [x,z]=path[0],dx=Math.sign(path[1][0]-x),dz=Math.sign(path[1][1]-z);return {x:x+dx*s,z:z+dz*s,dx,dz};}s=Math.min(length,s);for(let i=1;i<path.length;i++){const [x,z]=path[i-1],dx=path[i][0]-x,dz=path[i][1]-z,l=Math.hypot(dx,dz);if(s<=l||i===path.length-1)return {x:x+dx*s/l,z:z+dz*s/l,dx:dx/l,dz:dz/l};s-=l;}}
+export const tileAt=(x,z,board=LEVELS[0])=>board.byKey.get(key(Math.round(x+1e-8),Math.round(z+1e-8)));
+export const tileAtPath=(s,board=LEVELS[0])=>{let p=pathAt(s,board);return tileAt(p.x,p.z,board);};
+export function pathDirection(t,board=LEVELS[0]){if(!t||t.s===undefined||t.s>=board.length)return null;const a=pathAt(t.s,board),b=pathAt(t.s+1,board);return {dx:b.x-a.x,dz:b.z-a.z};}
+export function pathFlash(t,p,fraction=0){return t?.s!==undefined&&p>0&&beatNumber(p)===t.s%CYCLE+1?Math.max(0,1-fraction/.24):0;}
+export const isPath=t=>t&&['entrance','exit','path'].includes(t.kind);
+// Patterns use board-space X/Z offsets. Diagram anchors may sit on any cell.
+const pattern=(name,anchor,cells)=>({name,anchor,cells,offsets:cells.map(([x,z])=>[x-anchor[0],z-anchor[1]])});
+export const PATTERNS={
+ area:pattern('Surround',[1,1],[[0,0],[1,0],[2,0],[0,1],[2,1],[0,2],[1,2],[2,2]]),
+ north:pattern('North reach',[1,2],[[1,0],[1,1]]),
+ east:pattern('East reach',[0,1],[[1,1],[2,1]]),
+ south:pattern('South reach',[1,0],[[1,1],[1,2]]),
+ west:pattern('West reach',[2,1],[[0,1],[1,1]]),
+ cross:pattern('Cross',[1,1],[[1,0],[0,1],[2,1],[1,2]]),
+ diagonals:pattern('Diagonals',[1,1],[[0,0],[2,0],[0,2],[2,2]]),
+ horizontal:pattern('Horizontal',[1,1],[[0,1],[2,1]]),
+ vertical:pattern('Vertical',[1,1],[[1,0],[1,2]])
+};
+export const patternOptions=type=>TYPES[type]?['north','east','south','west',['cross','diagonals','horizontal','vertical'][TYPES[type].beat-1]]:[];
+export const footprint=(id,patternId='area',board=LEVELS[0])=>{const a=board.tiles[id],p=PATTERNS[patternId];return a&&p?[a,...p.offsets.map(([x,z])=>board.byKey.get(key(a.x+x,a.z+z))).filter(Boolean)]:[];};
+export const influence=(id,patternId='area',board=LEVELS[0])=>footprint(id,patternId,board).filter(isPath);
+export const machineCover=(id,m,board=LEVELS[0])=>board.coverage[m.pattern||'area']?.[id]??[];
+export const UPGRADE_COST=2;
+function createBoard(def,index){
+ const {path,obstacles,fixtures}=def,length=path.slice(1).reduce((n,[x,z],i)=>n+Math.hypot(x-path[i][0],z-path[i][1]),0),board={...def,index,length};
+ const pathMap=new Map();for(let i=0;i<=length;i++){const p=pathAt(i,board),k=key(p.x,p.z);if(pathMap.has(k))throw Error('Self-crossing path '+index);pathMap.set(k,i);}
+ const blocked=new Set(obstacles.map(([x,z])=>key(x,z))),approach=pathAt(-1,board);
+ board.tiles=Array.from({length:9},(_,row)=>Array.from({length:13},(_,col)=>{let x=col-6,z=row-4,k=key(x,z),s=pathMap.get(k);return {id:row*13+col,x,z,s,kind:s===0?'entrance':s===length?'exit':s!==undefined?'path':k===key(approach.x,approach.z)?'approach':blocked.has(k)?'obstacle':'empty'};})).flat();
+ board.byKey=new Map(board.tiles.map(t=>[key(t.x,t.z),t]));board.coverage=Object.fromEntries(Object.keys(PATTERNS).map(p=>[p,board.tiles.map(t=>influence(t.id,p,board))]));
+ for(const f of fixtures){if(tileAt(f.x,f.z,board)?.kind!=='empty'||!TYPES[f.type])throw Error('Invalid fixture on level '+(index+1));}
+ return board;
+}
+export const ORDERS_PER_LEVEL=5;
+export const LEVELS=LEVEL_DEFS.map(createBoard);
+export const WAVES=LEVELS.flatMap(l=>l.orders);
+export const levelIndex=g=>Math.floor(g.wave/ORDERS_PER_LEVEL);
+export const orderIndex=g=>g.wave%ORDERS_PER_LEVEL;
+export const UNLOCK_LEVEL={mango:1,apple:1,blueberry:1,cherry:2,blackberry:3,strawberry:4,tangerine:4,reclaim:5};
+export const unlocked=(g,type)=>!!TYPES[type]&&levelIndex(g)+1>=UNLOCK_LEVEL[type];
+export const boardFor=g=>LEVELS[levelIndex(g)];
+// Default-board aliases keep the level-one geometry available to tools/tests.
+export const PATH=LEVELS[0].path,LENGTH=LEVELS[0].length,TILES=LEVELS[0].tiles,COVER=LEVELS[0].coverage.area;
+export const need=w=>Math.ceil(w.count*.75);
+export const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
+export const inputStack=(w,i)=>w.pre?[w.pre]:w.mixed&&i%2?['mango']:[];
+export const transporterType=(w,i)=>w.pre||w.mixed&&i%2?'preloaded':w.pace>1?'express':w.gap*w.pace<4?'cluster':'standard';
+export function fresh(level=0){const b=LEVELS[level];const g={wave:level*ORDERS_PER_LEVEL,credits:b.money,machines:Array(b.tiles.length).fill(null),phase:'plan',time:0,pulse:0,beatTime:0,nextSpawn:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],score:0,attempts:0,undo:null,serial:0};installFixtures(g);return g;}
+export const editable=g=>['plan','failed','run'].includes(g.phase);
+export const canPlace=(g,id)=>boardFor(g).tiles[id]?.kind==='empty'&&!g.machines[id];
+export function placementPreview(g,id,type){const board=boardFor(g);if(!editable(g)||!board.tiles[id]||!TYPES[type])return null;return {id,type,valid:unlocked(g,type)&&canPlace(g,id)&&g.credits>=TYPES[type].cost,footprint:footprint(id,'area',board).map(t=>t.id),affected:board.coverage.area[id].map(t=>t.id)};}
+export function placeSelected(g,id,type){return build(g,id,type)?{placed:true,selected:null}:{placed:false,selected:type};}
+export function state(g,m){return g.pulse<m.finish?'building':'ready';}
+export function build(g,id,type){if(!editable(g)||!unlocked(g,type)||!canPlace(g,id)||g.credits<TYPES[type].cost)return false;g.credits-=TYPES[type].cost;g.machines[id]={uid:++g.serial,type,level:1,pattern:'area',fixed:false,begin:g.pulse+g.beatTime/BEAT,finish:nextSegmentActivation(g.pulse,type),action:'construct'};return true;}
+export function sell(g,id){const m=g.machines[id];if(!m||m.fixed||!editable(g))return false;let value=TYPES[m.type].cost+(m.level-1)*UPGRADE_COST;g.credits+=value;g.machines[id]=null;g.undo={id,m,value,expires:g.pulse+UNDO};return true;}
+export function undoSell(g){const u=g.undo;if(!u||!editable(g)||g.pulse>=u.expires||!canPlace(g,u.id)||g.credits<u.value)return false;g.credits-=u.value;g.machines[u.id]=u.m;g.undo=null;return true;}
+export const UPGRADE_LEVEL=7;
+export function canUpgrade(g,id){const m=g.machines[id];return !!(editable(g)&&levelIndex(g)+1>=UPGRADE_LEVEL&&m&&!m.fixed&&m.level===1&&state(g,m)==='ready'&&g.credits>=UPGRADE_COST);}
+export function upgrade(g,id,patternId){if(!canUpgrade(g,id)||!patternOptions(g.machines[id].type).includes(patternId))return false;const m=g.machines[id];g.credits-=UPGRADE_COST;m.level=2;m.pattern=patternId;m.begin=g.pulse+g.beatTime/BEAT;m.finish=g.pulse+UPGRADE;m.action='upgrade';return true;}
+export function move(g,from,to){const m=g.machines[from];if(!editable(g)||!m||m.fixed||g.pulse<m.finish||!canPlace(g,to))return false;g.machines[to]=m;g.machines[from]=null;m.begin=g.pulse+g.beatTime/BEAT;m.finish=nextSegmentActivation(g.pulse,m.type);m.action='relocate';return true;}
+export function start(g){if(!['plan','failed'].includes(g.phase))return false;Object.assign(g,{phase:'run',time:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],nextSpawn:nextBeat(g.pulse,'mango'),attempts:g.attempts+1,undo:null});return true;}
+export function stop(g){if(g.phase!=='run')return false;Object.assign(g,{phase:'plan',time:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],nextSpawn:0});return true;}
+// Fixtures belong to the authored level, not the player's inventory.
+export function installFixtures(g){for(let i=0;i<g.machines.length;i++)if(g.machines[i]?.fixed)g.machines[i]=null;
+ const board=boardFor(g);for(const f of board.fixtures){const t=tileAt(f.x,f.z,board);if(t?.kind!=='empty'||!TYPES[f.type]||!PATTERNS[f.pattern||'area'])throw Error('Invalid fixture');const old=g.machines[t.id];if(old)g.credits+=TYPES[old.type].cost+(old.level-1)*UPGRADE_COST;g.machines[t.id]={uid:++g.serial,type:f.type,level:1,pattern:f.pattern||'area',fixed:true,begin:g.pulse,finish:g.pulse,action:'fixture'};}
+ g.undo=null;
+}
+export function next(g){if(g.phase!=='complete')return false;const previous=levelIndex(g);g.wave++;if(levelIndex(g)!==previous){const board=boardFor(g);g.machines=Array(board.tiles.length).fill(null);g.credits=board.money;installFixtures(g);}g.undo=null;g.phase='plan';g.correct=g.failed=g.spawned=0;g.results=[];g.events=[];return true;}
+export function previews(g){if(!['plan','run','failed'].includes(g.phase))return[];const w=WAVES[g.wave],first=g.phase==='run'?g.spawned:0;return Array.from({length:Math.min(2,w.count-first)},(_,i)=>{const id=first+i;const progress=g.phase==='run'?Math.min(.8,Math.max(0,1-(g.nextSpawn-g.pulse-g.beatTime/BEAT)/w.gap))*.55:0;return {id,s:-1-(i*1.1)+progress,stack:inputStack(w,id),type:transporterType(w,id),eta:g.phase==='run'?Math.max(0,g.nextSpawn-g.pulse+i*w.gap):nextBeat(g.pulse,'mango')-g.pulse+i*w.gap};});}
+function pulse(g){
+ g.pulse++;g.events.push({kind:'beat',pulse:g.pulse});
+ if(g.undo&&g.pulse>=g.undo.expires)g.undo=null;
+ if(g.phase!=='run')return;
+ const w=WAVES[g.wave],board=boardFor(g);
+ if(g.spawned<w.count&&g.pulse>=g.nextSpawn&&beatNumber(g.pulse)===1){let id=g.spawned++;g.carriers.push({id,s:0,speed:w.pace/BEAT,type:transporterType(w,id),stack:inputStack(w,id),history:[]});g.events.push({kind:'enter',id,pulse:g.pulse});g.nextSpawn=g.pulse+w.gap;}
+ // Each type has an assigned beat. Every covered cone receives an independent action.
+ const ordered=g.machines.flatMap((m,id)=>m&&state(g,m)==='ready'&&firesOn(m,g.pulse)&&machineCover(id,m,board).length?[{m,id,first:Math.min(...machineCover(id,m,board).map(t=>t.s))}]:[]).sort((a,b)=>a.first-b.first||a.id-b.id);
+ // Choose all targets from the same snapshot. A clash is local to one cone.
+ const requests=new Map();
+ for(const {m,id} of ordered){
+   const targets=g.carriers.filter(c=>machineCover(id,m,board).includes(tileAtPath(c.s,board))).sort((a,b)=>b.s-a.s||a.id-b.id);
+   for(const target of targets){if(!requests.has(target.id))requests.set(target.id,{target,actions:[]});requests.get(target.id).actions.push({m,id});}
+ }
+ for(const {target,actions} of requests.values()){
+   const conflict=actions.length>1;
+   if(conflict)g.events.push({kind:'conflict',carrier:target.id,tile:tileAtPath(target.s,board).id,pulse:g.pulse,types:actions.map(a=>a.m.type)});
+   for(const {m,id} of actions){
+     const capped=target.stack.at(-1)==='cherry';const changed=!conflict&&(m.type==='reclaim'?target.stack.length>0:m.type==='cherry'?target.stack.length>0&&!capped:!capped);
+     if(changed){if(m.type==='reclaim')target.stack.pop();else target.stack.push(m.type);}
+     target.history.push({type:m.type,uid:m.uid,pulse:g.pulse,...(conflict?{conflict:true}:{})});
+     g.events.push({kind:'process',slot:id,uid:m.uid,carrier:target.id,type:m.type,changed,conflict});
+   }
+ }
+
+}
+const EPS=1e-8;
+function resolveArrivals(g){if(g.phase!=='run')return;const w=WAVES[g.wave],length=boardFor(g).length;
+ const arrived=g.carriers.filter(c=>c.s>=length-EPS).sort((a,b)=>b.s-a.s||a.id-b.id);
+ for(const c of arrived){const ok=equal(c.stack,w.recipe);ok?g.correct++:g.failed++;g.results.push({id:c.id,stack:[...c.stack],ok,history:c.history});g.events.push({kind:'exit',id:c.id,ok,stack:[...c.stack]});}
+ g.carriers=g.carriers.filter(c=>c.s<length-EPS);
+ const impossible=g.failed>w.count-need(w),finished=g.spawned===w.count&&!g.carriers.length;
+ if(!impossible&&!finished)return;
+ if(!impossible&&g.correct>=need(w)){g.score+=g.correct;g.credits+=g.correct===w.count?3:2;g.phase=g.wave===WAVES.length-1?'won':'complete';}else{g.phase='failed';g.carriers=[];}
+ g.events.push({kind:'orderResult',ok:g.phase!=='failed',won:g.phase==='won',correct:g.correct,total:w.count,required:need(w)});
+}
+export function step(g,dt){g.events=[];if(!Number.isFinite(dt)||dt<=0)return;
+ while(dt>EPS){
+  // Stop at the next arrival or beat, whichever comes first.
+  let slice=Math.min(dt,BEAT-g.beatTime);
+  if(g.phase==='run'){resolveArrivals(g);if(g.phase==='run')for(const c of g.carriers)if(c.speed>0)slice=Math.min(slice,Math.max(EPS,(boardFor(g).length-c.s)/c.speed));}
+  if(g.phase==='run'){g.time+=slice;for(const c of g.carriers)c.s+=slice*c.speed;}
+  g.beatTime+=slice;dt-=slice;
+  // At a simultaneous beat, the machine action on OUT precedes evaluation.
+  if(g.beatTime>=BEAT-EPS){g.beatTime=0;pulse(g);}
+  resolveArrivals(g);
+ }
+}
