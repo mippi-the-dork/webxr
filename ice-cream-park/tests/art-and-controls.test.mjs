@@ -79,3 +79,15 @@ assert.deepEqual(LEVELS.map(b=>gateStyle(b.index)),[0,0,0,0,1,1,1,1,2,2]);
 assert.ok(GATE.spring+GATE.innerRadius>3.4);
 assert.ok(artGeometry.fallenLog.boundingBox.max.y<.35);
 console.log('Eight distinct awnings, three gateway families, one baked log and grass edge variation validated; shared cart geometry '+(cartBytes/1048576).toFixed(2)+' MiB.');
+
+// Flavor finials stay within the cart tile and below existing special crests.
+for(const [type,g] of Object.entries(cartDecorations)){
+ assert.ok(g.boundingBox.max.y<=1.66,type);assert.ok(g.boundingBox.min.x>=-.5&&g.boundingBox.max.x<=.5,type);
+}
+const fs=await import('node:fs');
+const html=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const source=fs.readFileSync(new URL('../main.mjs',import.meta.url),'utf8');
+assert.match(html,/<button id="speed"[^>]*><svg[^>]*>.*?<\/svg><span id="speed-value">1×<\/span>/);
+assert.doesNotMatch(source,/\$\('speed'\)\.textContent/);
+assert.match(source,/\$\('speed-value'\)\.textContent/);
+console.log('Flavor finials, persistent stopwatch icon and speed label validated.');

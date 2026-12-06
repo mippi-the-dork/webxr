@@ -167,3 +167,17 @@ console.log('0.35 s planning construction, upgrades, moves, fractional save/resu
  assert.equal(g.carriers.find(c=>c.id===1).stack[0],'mango');
 }
 console.log('Live construction cannot process the first cone early; it fires at its original assigned next-segment beat.');
+
+// Revised authoring targets: both newly unlocked flavors, selective correction.
+assert.deepEqual(WAVES[15].recipe,['strawberry','tangerine']);
+assert.ok(solutions[15].every(m=>['strawberry','tangerine'].includes(m.type)));
+{
+ const g=fresh(4);g.wave=22;g.credits+=2;
+ for(const m of solutions[22])assert.ok(build(g,m.id,m.type));
+ step(g,10);assert.ok(start(g));for(let i=0;i<500&&g.phase==='run';i++)step(g,.5);
+ for(const r of g.results){
+  const corrected=r.history.some(h=>h.type==='reclaim'&&h.changed);
+  assert.equal(corrected,r.input.includes('blueberry'),'only slow cones need correction');
+  assert.ok(r.ok);
+ }
+}

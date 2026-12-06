@@ -211,13 +211,13 @@
   ],
   "15": [
     {
-      "id": 2,
-      "type": "strawberry",
+      "id": 1,
+      "type": "tangerine",
       "pattern": "area"
     },
     {
-      "id": 3,
-      "type": "blackberry",
+      "id": 2,
+      "type": "strawberry",
       "pattern": "area"
     }
   ],
@@ -330,18 +330,13 @@
   ],
   "22": [
     {
-      "id": 14,
-      "type": "mango",
-      "pattern": "area"
-    },
-    {
-      "id": 13,
+      "id": 16,
       "type": "strawberry",
       "pattern": "area"
     },
     {
       "id": 17,
-      "type": "blackberry",
+      "type": "reclaim",
       "pattern": "area"
     }
   ],

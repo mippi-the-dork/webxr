@@ -98,7 +98,17 @@ export const artGeometry={cartBase:cartArt.mango.base,cartColor:cartArt.mango.co
 const flavors={mango:0xffd34e,blackberry:0x9966e8,apple:0x81d65a,strawberry:0xff6c98,blueberry:0x4ba5ff,tangerine:0xff8a35,cherry:0xf33145,reclaim:0xc4cfda};
 function cartDecoration(type,c){const a=[];
  if(type==='reclaim'||type==='cherry'){}
- else{a.push(ball(.14,c,0,1.335,0,1.05,.82,1.05),ball(.095,c,0,1.43,0,.9,.8,.9),ball(.047,c,.01,1.52,0,.85,1,.85));}
+ else{
+  // A scoop sign and a fruit-shaped finial: silhouette + flavor, not color alone.
+  a.push(ball(.15,c,-.065,1.39,0,1.05,.80,1.05),ball(.15,c,-.065,1.32,0,1.08,.25,1.08));
+  const leaf=(x,y,z)=>a.push(ball(.055,0x548f36,x,y,z,1.35,.30,.65));
+  if(type==='mango'){a.push(ball(.105,0xf19b35,.13,1.38,0,.74,1.32,.83));leaf(.15,1.52,0);}
+  if(type==='apple'){a.push(ball(.095,0x76b946,.10,1.39,0,1.08,.99,1),ball(.095,0x81c653,.17,1.39,0,.85,1.02,.82));leaf(.16,1.50,0);}
+  if(type==='blueberry'){for(const [x,y,z] of [[.10,1.35,.06],[.19,1.35,-.03],[.13,1.45,0]])a.push(ball(.067,0x456ba3,x,y,z));}
+  if(type==='blackberry'){for(const [x,y,z] of [[.10,1.34,.04],[.17,1.34,-.04],[.20,1.40,.04],[.10,1.42,-.04],[.14,1.48,.01]])a.push(ball(.056,0x634078,x,y,z));leaf(.15,1.55,0);}
+  if(type==='strawberry'){a.push(ball(.10,0xd95059,.14,1.40,0,.94,1.20,.86),ball(.072,0xd95059,.14,1.33,0,.80,.85,.72));leaf(.14,1.51,0);}
+  if(type==='tangerine'){a.push(ball(.105,0xf28c31,.14,1.40,0,1.05,.93,1.05));leaf(.14,1.50,0);}
+ }
  for(const z of [-.30,.30]){const sign=Math.sign(z),face=z+sign*.016;
  a.push(ball(.142,0xffefd0,0,.42,face,1.05,1.05,.15));
  if(type==='blueberry'||type==='blackberry'||type==='cherry'){for(const [x,y] of [[-.045,.39],[.045,.39],[0,.48]])a.push(ball(type==='cherry'?.046:.05,c,x,y,face+sign*.018,1,1,.45));}
@@ -139,12 +149,16 @@ export function vegetationFor(t){
 }
 function triangle(points,color){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));g.computeVertexNormals();return {geo:g,color};}
 // All grass and flowers share the one baked board mesh; no additional draw calls.
-export function parkDetails(tiles,limitedLots=false){const parts=[];for(const t of tiles){
+export function parkDetails(tiles,limitedLots=false){const parts=[],grass=new Set(tiles.filter(t=>['empty','lawn','obstacle'].includes(t.kind)).map(t=>t.x+','+t.z));for(const t of tiles){
  for(const v of vegetationFor(t)){
   if(v.kind==='grass'){for(let i=0;i<3;i++){const a=v.angle+i*2.1,dx=Math.cos(a),dz=Math.sin(a),x=v.x+dx*.016,z=v.z+dz*.016,h=.065+i*.012;const pts=[[x-dz*.014,.062,z+dx*.014],[x+dz*.014,.062,z-dx*.014],[x+dx*.037,.062+h,z+dz*.037]];parts.push(triangle(pts,v.color),triangle([...pts].reverse(),v.color));}}
   else{parts.push(cy(.009,.011,.085,0x508d43,v.x,.104,v.z,4));for(let i=0;i<5;i++){const a=v.angle+i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[v.x-dz*.027,.148,v.z+dx*.027],[v.x+dx*.076,.155,v.z+dz*.076],[v.x+dz*.027,.148,v.z-dx*.027]],v.color));}parts.push(cy(.022,.022,.008,0xf0b748,v.x,.16,v.z,5));}
  }
- if(t.kind==='path'){const sign=t.id%2?1:-1;parts.push(b(.065,.009,.035,0xc9a16d,t.x+sign*.35,.066,t.z+.31),b(.032,.009,.024,0xf1d29c,t.x-sign*.33,.066,t.z-.34));}
+ if(t.kind==='path'){
+  for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]])if(grass.has((t.x+dx)+','+(t.z+dz))){
+   for(const u of [-.24,.20]){const shade=(t.id+Math.round(u*10))%2?0xcaa16a:0xeac58b;parts.push(b(dx?.035:.20,.009,dz?.035:.20,shade,t.x+dx*.43+dz*u,.066,t.z+dz*.43+dx*u));}
+  }
+  const sign=t.id%2?1:-1;parts.push(b(.065,.009,.035,0xc9a16d,t.x+sign*.35,.066,t.z+.31),b(.032,.009,.024,0xf1d29c,t.x-sign*.33,.066,t.z-.34));}
  if(t.kind==='obstacle'){parts.push(cy(.40,.40,.008,0x739e45,t.x,.066,t.z,16));}
  if(['empty','lawn','obstacle'].includes(t.kind)){const a=(t.id*2.39996)% (2*Math.PI),x=t.x+Math.cos(a)*.36,z=t.z+Math.sin(a)*.36,shade=t.kind==='lawn'?0x648f40:0x79ac48;for(let j=0;j<3;j++){const o=(j-1)*.045;parts.push(triangle([[x+o-.057,.065,z-.034],[x+o+.057,.065,z-.034],[x+o,.096,z+.039]],shade));}}
 
