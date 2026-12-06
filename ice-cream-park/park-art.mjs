@@ -59,5 +59,22 @@ export function flavorIcon(key,color){
  return scoop('#'+color.toString(16).padStart(6,'0'))+(fruit[key]||'');
 }
 
-// Tiny surface details are one combined mesh for the entire board, not individual draw calls.
-export function parkDetails(tiles){const parts=[];for(const t of tiles){if(t.kind==='empty'||t.kind==='obstacle'){const sign=t.id%2?1:-1;for(let k=0;k<2;k++)parts.push(b(.025,.012,.075,k?0x8abb66:0x679a4c,t.x+.32*sign+k*.04,.067,t.z-.31+k*.04));}else if(t.kind==='path'){parts.push(b(.045,.009,.025,0xb58c5c,t.x+(t.id%2?.34:-.34),.066,t.z+.32));}}return bake(parts);}
+// Stable, irregular patches at tile edges leave the cart footprint and timing outline readable.
+export function vegetationFor(t){
+ if(t.kind!=='empty'&&t.kind!=='obstacle')return [];
+ let seed=(t.id+1)*0x45d9f3b;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
+ const spots=[[-.34,-.32],[.33,-.31],[-.31,.34],[.33,.32]];
+ const omit=Math.floor(rand()*4),items=[];
+ for(let i=0;i<4;i++){if(i===omit)continue;const [x,z]=spots[i];items.push({kind:'grass',x:t.x+x+(rand()-.5)*.055,z:t.z+z+(rand()-.5)*.055,angle:rand()*Math.PI,color:rand()<.5?0x508d43:0x93bc68});}
+ if(rand()<.16){const [x,z]=spots[omit];items.push({kind:'flower',x:t.x+x,z:t.z+z,angle:rand()*Math.PI,color:[0xffe9aa,0xffc5da,0xe8e3ff][Math.floor(rand()*3)]});}
+ return items;
+}
+function triangle(points,color){const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));g.computeVertexNormals();return {geo:g,color};}
+// All grass and flowers share the one baked board mesh; no additional draw calls.
+export function parkDetails(tiles){const parts=[];for(const t of tiles){
+ for(const v of vegetationFor(t)){
+  if(v.kind==='grass'){for(let i=0;i<3;i++){const a=v.angle+i*2.1,dx=Math.cos(a),dz=Math.sin(a),x=v.x+dx*.016,z=v.z+dz*.016,h=.065+i*.012;const pts=[[x-dz*.014,.062,z+dx*.014],[x+dz*.014,.062,z-dx*.014],[x+dx*.037,.062+h,z+dz*.037]];parts.push(triangle(pts,v.color),triangle([...pts].reverse(),v.color));}}
+  else{parts.push(cy(.009,.011,.085,0x508d43,v.x,.104,v.z,4));for(let i=0;i<5;i++){const a=v.angle+i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[v.x-dz*.020,.148,v.z+dx*.020],[v.x+dx*.055,.155,v.z+dz*.055],[v.x+dz*.020,.148,v.z-dx*.020]],v.color));}parts.push(cy(.017,.017,.008,0xeab34b,v.x,.16,v.z,5));}
+ }
+ if(t.kind==='path')parts.push(b(.045,.009,.025,0xb58c5c,t.x+(t.id%2?.34:-.34),.066,t.z+.32));
+}return bake(parts);}

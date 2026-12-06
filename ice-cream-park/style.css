@@ -154,3 +154,12 @@ button:disabled{opacity:.40}
 .pause-shield strong{background:#fffaecf5;color:#29443a}
 .game-paused #pause{background:#467755;color:white;border-color:#3c684c}
 @media(max-width:440px){.palette .shape{width:25px;height:25px}.palette .shape svg{width:25px;height:25px}.recipe .shape{width:27px;height:27px}.recipe .shape svg{width:27px;height:27px}.recipe{gap:5px}}
+
+/* Hidden playtest controls, in the existing help modal. */
+#help{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.debug-tools{display:grid;gap:5px;min-width:min(280px,70vw)}
+.debug-tools .debug-select{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.debug-select label{display:grid;gap:4px;font-size:13px;color:#3d5548}
+.debug-select select{font:inherit;background:#fffaf0;color:#29443a;border:1px solid #c3cbb4;border-radius:7px;padding:9px;min-height:42px}
+.debug-tools button{margin:0;font-weight:500}
+.debug-tools p{margin:6px 0 0;font-size:12px;font-variant-numeric:tabular-nums}
