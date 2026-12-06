@@ -82,3 +82,43 @@ for(let i=0;i<WAVES.length;i++){
  if(g.results.some((r,j)=>r.id!==j))overtakingOrders++;
 }
 assert.ok(overtakingOrders>0);console.log(overtakingOrders+' orders have out-of-spawn-order arrivals; all ticket markers remain chronological.');
+
+// Preselected patterns use one atomic construction purchase and retain beat timing.
+const {placementCost,placementPreview,placeSelected,canBuildPattern,pathAt,cartCount}=await import('../sim.mjs');
+{
+ let early=fresh(5),id=LEVELS[5].tiles.find(t=>canPlace(early,t.id)).id;
+ assert.equal(canBuildPattern(early,'mango','north'),false);
+ const old=early.credits;assert.equal(build(early,id,'mango','north'),false);assert.equal(early.credits,old);
+ let advanced=fresh(7);advanced.wave=36;advanced.credits=10;
+ const plan=solutions[36][0],cost=placementCost(plan.type,plan.pattern),preview=placementPreview(advanced,plan.id,plan.type,plan.pattern);
+ assert.ok(preview.valid);assert.equal(preview.cost,cost);assert.equal(preview.pattern,plan.pattern);
+ const money=advanced.credits;assert.ok(placeSelected(advanced,plan.id,plan.type,plan.pattern).placed);
+ assert.equal(advanced.credits,money-cost);assert.equal(advanced.machines[plan.id].level,2);assert.equal(advanced.machines[plan.id].pattern,plan.pattern);
+ assert.equal(beatNumber(advanced.machines[plan.id].finish),TYPES[plan.type].beat);
+ assert.ok(sell(advanced,plan.id));assert.equal(advanced.credits,money);
+ advanced.credits=cost-1;assert.equal(build(advanced,plan.id,plan.type,plan.pattern),false);
+ // Previous saves are migrated without losing money or progress when plots become restricted.
+ const oldSave=loadProgress(null);oldSave.unlocked=36;const blocked=LEVELS[7].tiles.find(t=>t.kind==='lawn');
+ advanced.machines[blocked.id]={uid:999,type:'mango',pattern:'north',level:2,fixed:false,finish:0};
+ checkpoint(oldSave,advanced);const restored=resume(oldSave);
+ assert.equal(restored.wave,36);assert.equal(restored.machines[blocked.id],null);assert.equal(restored.layoutRefund,3);assert.equal(restored.credits,advanced.credits+3);
+}
+// Two-cart mastery in these orders is impossible with default area coverage.
+for(const i of [36,47]){
+ const b=LEVELS[Math.floor(i/5)],base=fresh(b.index);base.wave=i;base.credits=100;
+ const candidates=b.tiles.filter(t=>canPlace(base,t.id)).flatMap(t=>Object.keys(TYPES).map(type=>({id:t.id,type})));
+ const solves=plan=>{const g=structuredClone(base);for(const m of plan)if(!build(g,m.id,m.type))return false;start(g);for(let j=0;j<250&&g.phase==='run';j++)step(g,1);return g.correct===WAVES[i].count;};
+ assert.ok(!solves([]));
+ for(let a=0;a<candidates.length;a++){const p=candidates[a];assert.ok(!solves([p]));for(let j=0;j<a;j++){const q=candidates[j];if(p.id!==q.id&&TYPES[p.type].cost+TYPES[q.type].cost<=WAVES[i].par)assert.ok(!solves([p,q]),'area-only mastery '+i);}}
+}
+console.log('Preselected pattern costs, unlocks, refunds, save migration, and two late pattern-dependent mastery challenges validated.');
+// Render-only overtaking cannot change simulation and leaves space for the scoop silhouette.
+const {displayConePosition}=await import('../presentation.mjs');let minimum=Infinity;
+for(let i=0;i<WAVES.length;i++){
+ const b=LEVELS[Math.floor(i/5)],g=fresh(b.index);g.wave=i;g.credits+=i%5;
+ for(const m of solutions[i])assert.ok(build(g,m.id,m.type,m.pattern));start(g);
+ for(let n=0;n<20000&&g.phase==='run';n++){step(g,1/60);const positions=g.carriers.map(c=>displayConePosition(c,g.carriers,(s,r)=>pathAt(s,b.routes[r])));for(let j=0;j<positions.length;j++)for(let k=0;k<j;k++){const a=positions[j],d=positions[k];minimum=Math.min(minimum,Math.hypot(a.x-d.x,a.z-d.z));}}
+ assert.equal(g.correct,WAVES[i].count);
+}
+assert.ok(minimum>.53,'Overtaking clearance '+minimum);
+console.log('60 Hz overtaking replay across 50 orders: minimum cone center separation '+minimum.toFixed(3)+' tiles.');

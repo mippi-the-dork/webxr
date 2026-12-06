@@ -558,13 +558,13 @@
   ],
   "36": [
     {
-      "id": 17,
-      "type": "mango",
-      "pattern": "area"
+      "id": 20,
+      "type": "cherry",
+      "pattern": "south"
     },
     {
-      "id": 64,
-      "type": "cherry",
+      "id": 26,
+      "type": "mango",
       "pattern": "area"
     }
   ],
@@ -677,7 +677,7 @@
     {
       "id": 28,
       "type": "strawberry",
-      "pattern": "area"
+      "pattern": "south"
     },
     {
       "id": 20,
@@ -765,22 +765,12 @@
   ],
   "47": [
     {
+      "id": 87,
+      "type": "apple",
+      "pattern": "north"
+    },
+    {
       "id": 35,
-      "type": "mango",
-      "pattern": "area"
-    },
-    {
-      "id": 115,
-      "type": "cherry",
-      "pattern": "area"
-    },
-    {
-      "id": 36,
-      "type": "cherry",
-      "pattern": "area"
-    },
-    {
-      "id": 40,
       "type": "mango",
       "pattern": "area"
     }

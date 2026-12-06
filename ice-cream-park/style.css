@@ -474,3 +474,44 @@ button:disabled{opacity:.48;box-shadow:none}
 .modal article{background:linear-gradient(#fffaf0,#ffeed6);border-top-color:#c44759}
 @media(max-width:440px){.order-marker{width:14px;height:14px}.stats div:not(:first-child){padding-left:3px}.palette button:not(.locked)::after{left:4px;right:4px;bottom:1px}}
 @media(orientation:landscape) and (max-height:500px){.order-marker{width:12px;height:12px}#recipe{padding:1px 3px}.palette button:not(.locked)::after{height:1px;bottom:1px}}
+
+/* Compact, single-row order stacks; the icon size scales to the number of scoops. */
+#recipe .lane-recipe{flex-wrap:nowrap;min-width:0;gap:2px;overflow:hidden}
+#recipe .lane-recipe .shape{flex:0 1 auto;min-width:0;width:clamp(12px,calc((100% - 17px - (var(--scoops,1) - 1)*6px)/var(--scoops,1)),30px);height:auto;aspect-ratio:1}
+#recipe .lane-recipe .shape svg{width:100%;height:100%;max-width:30px}
+#recipe .lane-recipe .stack-arrow{flex:0 0 5px;font-size:10px;line-height:1;text-align:center}
+#recipe .lane-recipe b{flex:none}
+#recipe .order-modifiers{gap:2px}
+#order-results button.order-marker{pointer-events:auto;min-height:0;min-width:0;padding:0;cursor:pointer}
+#order-results button.order-marker:hover{outline:2px solid #a56c44;outline-offset:1px}
+#order-results button.order-marker:active{transform:none}
+.palette button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.palette button.pattern-holding::before{content:"";position:absolute;inset:2px;border:2px solid #b17444;border-radius:6px;pointer-events:none;animation:pattern-hold .65s linear both}
+@keyframes pattern-hold{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.pattern-picker button:disabled{opacity:.42}
+.pattern-picker button[data-pattern]{min-height:39px}
+.pattern-picker .pattern-cancel{min-height:32px}
+.pattern-picker{max-height:min(76dvh,480px);overflow-y:auto;overscroll-behavior:contain}
+@media(orientation:landscape) and (max-height:500px){#recipe .lane-recipe .shape{max-width:23px}#recipe .lane-recipe .shape svg{max-width:23px}.pattern-picker{max-height:72dvh}}
+/* Ticket uses all available horizontal space, including long recipes on phones. */
+#recipe{grid-template-columns:minmax(0,1fr)}
+#recipe .lane-recipe .shape{flex:0 1 30px;width:30px;min-width:0;height:auto;aspect-ratio:1}
+#recipe .lane-recipe .shape svg{display:block;width:100%;height:100%}
+.order .mastery{font-size:9px;letter-spacing:-.02em}
+.order .order-results{min-width:0;gap:2px}
+.earned{display:inline-flex;flex-wrap:wrap;gap:3px;vertical-align:middle}
+.mastery-badge{border:1px solid #c0a57c;border-radius:5px;padding:2px 4px;font-weight:750;font-size:10px;white-space:nowrap}
+.earned-badge{background:#e6efc8;color:#3b693d;border-color:#8aac6b}
+.missed-badge{background:#efe5d5;color:#8c7661;opacity:.8}
+.pattern-picker{background:linear-gradient(150deg,#fff8e8,#efd3ad);border:2px solid #ad7850;box-shadow:0 3px 0 #a5714d,0 5px 12px #6d503b3b,inset 0 0 0 2px #fff1d1}
+.pattern-picker button[data-pattern]{background:linear-gradient(#fffdf2,#f8e5c6);border-color:#d1a77b}
+.pattern-picker button[data-pattern]:not(:disabled):hover{background:#f9d9a8;border-color:#b56546}
+@media(orientation:portrait) and (max-width:620px){
+ .top-hud{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+ .top-hud .stats{gap:3px;padding:7px 5px}
+ .top-hud .stats small{font-size:clamp(7px,1.85vw,10px)}
+ .order .mastery{grid-column:1/-1;grid-row:auto;justify-self:end}
+ .order .incoming[hidden]~.mastery{grid-row:auto}
+ .order .order-results{grid-column:1/-1}
+}
+@media(orientation:landscape) and (max-height:500px){#recipe .lane-recipe .shape{flex-basis:23px;width:23px}}

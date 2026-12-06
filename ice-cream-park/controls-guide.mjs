@@ -4,7 +4,7 @@ export const CONTROL_GUIDES={
   ['orbit','Look around','Drag to turn. Pinch or scroll to zoom. Two-finger drag or right-drag to pan. Use the camera button to reset your view.'],
   ['place','Place a cart','Pick a flavor. Mouse: hover over an empty grass tile and click. Touch: tap a tile to preview, then tap it again to build.'],
   ['move','Move a cart','Tap or click a cart, then tap or click an empty grass tile. Wait for it to finish building.'],
-  ['hold','Change its pattern','Hold a cart until the ring fills. Pick a pattern for $2. Unlocks at Level 7.'],
+  ['hold','Change its pattern','Hold a flavor button before building, or a cart on the board. Pick a new pattern for $2 extra. Unlocks at Level 7.'],
   ['double','Sell a cart','Double tap or double click a cart.'],
   ['play','Make ice cream','Press Start Order. The speed button cycles 1×, 2× and 4×. Pause freezes play; Stop lets you retry.'],
  ]},
@@ -13,7 +13,7 @@ export const CONTROL_GUIDES={
   ['orbit','Look around','Move your phone or walk around the park. The camera button lets you place it again.'],
   ['place','Place a cart','Pick a flavor. Aim the center dot at an empty grass tile to preview, then tap anywhere outside the buttons.'],
   ['move','Move a cart','Aim at the cart and tap. Aim at an empty grass tile and tap again.'],
-  ['hold','Change its pattern','Keep aiming at the cart and hold outside the buttons until the ring fills. Pick a pattern for $2. Unlocks at Level 7.'],
+  ['hold','Change its pattern','Hold a flavor button before building, or aim at a placed cart and hold the screen. Pick a new pattern for $2 extra. Unlocks at Level 7.'],
   ['double','Sell a cart','Aim at the cart and double tap outside the buttons.'],
   ['play','Make ice cream','Press Start Order. The speed button cycles 1×, 2× and 4×. Pause freezes play; Stop lets you retry. Tap AR again to leave AR.'],
  ]}

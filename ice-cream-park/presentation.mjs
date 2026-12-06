@@ -31,3 +31,23 @@ export function arrivalMarkers(results,count){
   return {state:result?(result.ok?'pass':'fail'):'pending',id:result?.id??null};
  });
 }
+
+// Visual motion only. Timing and hit tests always use the original path distance.
+// Equal-speed cones never need to pass; faster cones take the right-hand lane.
+export function passingOffset(c,carriers){
+ let offset=0;
+ for(const other of carriers){
+  if(other.id===c.id||other.route!==c.route)continue;
+  const gap=Math.abs(c.s-other.s);
+  if(gap>=1.35)continue;
+  const speed=c.speed??c.pace??1,otherSpeed=other.speed??other.pace??1;
+  const side=speed===otherSpeed?(c.id>other.id?1:-1):speed>otherSpeed?1:-1;
+  const t=Math.max(0,Math.min(1,(1.35-gap)/.85)),e=t*t*(3-2*t);
+  if(Math.abs(offset)<.35*e)offset=side*.35*e;
+ }
+ return offset;
+}
+export function displayConePosition(c,carriers,pathAt){
+ const p=pathAt(c.s,c.route),a=pathAt(c.s-.30,c.route),b=pathAt(c.s+.30,c.route),dx=b.x-a.x,dz=b.z-a.z,n=Math.hypot(dx,dz)||1,side=passingOffset(c,carriers);
+ return {...p,x:p.x-dz/n*side,z:p.z+dx/n*side,side};
+}

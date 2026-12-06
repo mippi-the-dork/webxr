@@ -61,16 +61,26 @@ for(const x of [-.25,.25])for(const z of [-.16,.16])picnicParts.push(rb(.075,.48
 for(const z of [-.10,0,.10])picnicParts.push(rb(.69,.017,.008,0x9b6337,0,.647,z,.003));
 const picnic=bake(picnicParts);
 const fountain=bake([cy(.42,.43,.11,0xd6bea0,0,.12,0,18),cy(.40,.42,.09,0xf1debe,0,.20,0,18),cy(.34,.34,.07,0x65c5d2,0,.255,0,18),cy(.12,.18,.40,0xe6d2b4,0,.44,0,12),cy(.27,.13,.12,0xf1debe,0,.68,0,16),cy(.23,.23,.025,0x70ccdc,0,.759,0,16),cy(.045,.06,.22,0x9bdbeb,0,.87,0,8),ball(.075,0xc9eff2,0,1.0,0)]);
-function arch(color){const parts=[rb(.25,.13,.31,wood,-.43,.13,0,.03),rb(.25,.13,.31,wood,.43,.13,0,.03),rb(.21,1.1,.24,cream,-.43,.73,0,.035),rb(.21,1.1,.24,cream,.43,.73,0,.035)];
- // Alternating candy-stone wedges, opening stays entirely clear.
- for(let i=0;i<9;i++){const a=i*Math.PI/9,z=(i+1)*Math.PI/9,shape=new T.Shape();shape.moveTo(.30*Math.cos(a),.30*Math.sin(a));shape.lineTo(.54*Math.cos(a),.54*Math.sin(a));shape.absarc(0,0,.54,a,z,false);shape.lineTo(.30*Math.cos(z),.30*Math.sin(z));shape.absarc(0,0,.30,z,a,true);shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.22,bevelEnabled:true,bevelSize:.01,bevelThickness:.015,bevelSegments:1,curveSegments:3});g.translate(0,1.28,-.11);parts.push(part(g,i%2===0?color:cream));}
- for(const x of [-.43,.43]){parts.push(rb(.27,.075,.30,color,x,.24,0,.02),rb(.26,.10,.28,color,x,1.22,0,.02),rb(.24,.025,.27,gold,x,1.165,0,.008));}
- parts.push(ball(.075,gold,0,1.81,0,1,.84,.9),cy(.017,.017,.31,darkWood,-.16,1.96,0,6));return bake(parts);}
+// Gateway footprint stays on the path; raised pillars clear a six-scoop cone.
+export const GATE={innerWidth:1.30,spring:2.83,innerRadius:.65,outerRadius:.81,flagY:3.92,top:4.08};
+function arch(color){const {spring,innerRadius,outerRadius,flagY}=GATE,parts=[];
+ for(const x of [-.73,.73]){parts.push(rb(.20,.13,.32,wood,x,.13,0,.025),rb(.15,2.58,.22,cream,x,1.48,0,.025),rb(.20,.095,.27,color,x,.24,0,.02),rb(.20,.10,.26,color,x,2.78,0,.02),rb(.19,.025,.26,gold,x,2.71,0,.008));}
+ for(let i=0;i<9;i++){const a=i*Math.PI/9,z=(i+1)*Math.PI/9,shape=new T.Shape();shape.moveTo(innerRadius*Math.cos(a),innerRadius*Math.sin(a));shape.lineTo(outerRadius*Math.cos(a),outerRadius*Math.sin(a));shape.absarc(0,0,outerRadius,a,z,false);shape.lineTo(innerRadius*Math.cos(z),innerRadius*Math.sin(z));shape.absarc(0,0,innerRadius,z,a,true);shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.22,bevelEnabled:true,bevelSize:.01,bevelThickness:.015,bevelSegments:1,curveSegments:3});g.translate(0,spring,-.11);parts.push(part(g,i%2===0?color:cream));}
+ parts.push(ball(.075,gold,0,spring+outerRadius,0,1,.84,.9),cy(.017,.017,.31,darkWood,-.16,flagY-.10,0,6));return bake(parts);
+}
+// Permanently installed carts sit on a bolted stone plinth, with no floating labels.
+const fixtureParts=[rb(.90,.14,.86,0xd2c5af,0,.125,0,.04),rb(.84,.055,.80,0xa49a87,0,.21,0,.016)];
+for(const x of [-.35,.35])for(const z of [-.32,.32])fixtureParts.push(cy(.041,.041,.04,0xc2a05b,x,.25,z,8));
+const fixturePlinth=bake(fixtureParts);
+// Special machines have a recognizable silhouette in addition to their color.
+const cherryCrest=bake([ball(.11,0xcc2841,-.10,1.36,0),ball(.11,0xea4056,.10,1.36,0),
+ cy(.015,.015,.24,0x63843e,-.04,1.51,0,6,0,0,-.40),cy(.015,.015,.24,0x63843e,.04,1.51,0,6,0,0,.40),ball(.055,0x74a94a,.045,1.62,0,1.25,.35,.65)]);
+const reclaimCrest=bake([cy(.048,.055,.38,0x557c73,.08,1.41,0,9,0,0,-.76),ball(.145,0xc4cfda,-.105,1.55,0,1.05,.65,.8),ball(.107,0xeaf2ef,-.10,1.60,0,1,.30,.78)]);
 export const propTypes=['tree','statue','picnic','fountain'];
-export const artGeometry={cartBase:bake(cartParts),cartColor:bake(colorParts,false),tree,statue,picnic,fountain,entrance:arch(0x75af8e),exit:arch(0xd65d6b)};
+export const artGeometry={cartBase:bake(cartParts),cartColor:bake(colorParts,false),tree,statue,picnic,fountain,fixturePlinth,cherryCrest,reclaimCrest,entrance:arch(0x75af8e),exit:arch(0xd65d6b)};
 const flavors={mango:0xffd34e,blackberry:0x9966e8,apple:0x81d65a,strawberry:0xff6c98,blueberry:0x4ba5ff,tangerine:0xff8a35,cherry:0xf33145,reclaim:0xc4cfda};
 function cartDecoration(type,c){const a=[];
- if(type==='reclaim'){a.push(ball(.13,0xc4cfda,0,1.34,0,1.1,.65,1),cy(.035,.035,.18,0x6c8e84,.07,1.39,0,8,0,0,-.65));}
+ if(type==='reclaim'||type==='cherry'){}
  else{a.push(ball(.14,c,0,1.335,0,1.05,.82,1.05),ball(.095,c,0,1.43,0,.9,.8,.9),ball(.047,c,.01,1.52,0,.85,1,.85));}
  for(const z of [-.30,.30]){const sign=Math.sign(z),face=z+sign*.016;
  a.push(ball(.142,0xffefd0,0,.42,face,1.05,1.05,.15));
@@ -119,6 +129,7 @@ export function parkDetails(tiles,limitedLots=false){const parts=[];for(const t 
  }
  if(t.kind==='path'){const sign=t.id%2?1:-1;parts.push(b(.065,.009,.035,0xc9a16d,t.x+sign*.35,.066,t.z+.31),b(.032,.009,.024,0xf1d29c,t.x-sign*.33,.066,t.z-.34));}
  if(t.kind==='obstacle'){parts.push(cy(.40,.40,.008,0x739e45,t.x,.066,t.z,16));}
+ if(t.kind==='lawn'&&t.id%7===0){for(let i=0;i<3;i++){const dx=(i-1)*.12;parts.push(ball(.07,0x7da74c,t.x+dx,.12,t.z+.05,1,.65,1));}}
  if(t.kind==='empty'||t.kind==='lawn'){const q=t.id%5;if(q===0||q===3){const x=t.x+((q===0)?-.32:.31),z=t.z+.28;for(let j=0;j<5;j++){const a=j*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[x-dz*.022,.103,z+dx*.022],[x+dx*.062,.115,z+dz*.062],[x+dz*.022,.103,z-dx*.022]],q===0?0xfff9ec:0xffd5e0));}parts.push(cy(.019,.019,.008,0xf5c457,x,.12,z,5));}}
  // On constrained levels the four cream corner pips define buildable lots,
  // without coloring the path or interfering with coverage outlines.
