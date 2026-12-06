@@ -569,3 +569,17 @@ button:disabled{opacity:.48;box-shadow:none}
 .planning-tools button:not(:disabled){box-shadow:0 1px 0 #b9916d}
 @media(max-width:440px){#speed{gap:3px;padding-inline:6px}#speed svg{width:14px;height:14px}.pattern-badge{width:9px;height:9px;right:2px;top:2px}}
 @media(orientation:landscape) and (max-height:500px){#speed{gap:3px;padding-inline:5px}#speed svg{width:14px;height:14px}}
+
+/* Order tickets: a compact stopwatch badge distinguishes cone pace from playback speed. */
+#recipe .order-speed{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;line-height:1.1;border:1px solid #d6b28c;background:#fffaf0;border-radius:9px;padding:2px 5px;color:#80543c;font-weight:800;font-variant-numeric:tabular-nums;vertical-align:middle}
+#recipe .order-speed svg{width:12px;height:12px;flex:none;stroke:currentColor;fill:none}
+#recipe .order-spec{padding-bottom:3px}
+#recipe .order-spec+.order-spec{border-top:1px dashed #d9b78d;padding-top:4px}
+#recipe .order-modifiers{column-gap:4px;row-gap:2px;color:#805b40}
+#recipe .lane-recipe b{background:#f3dfbf;border:1px solid #d9b78d;color:#82513b;line-height:1.35}
+.palette-shell{box-shadow:inset 0 1px 3px #a56d3f25,0 1px #fff9e6}
+.machine-pair{background:linear-gradient(#fff4df,#f6dfbd);border-color:#d6b48a}
+.palette button:not(.locked){box-shadow:inset 0 1px #fffef6,0 1px 1px #a77d4c32}
+.palette button.selected{box-shadow:inset 0 0 0 2px var(--flavor),0 2px 0 #b78e60}
+@media(max-width:440px){#recipe .order-speed{gap:2px;padding:1px 3px}#recipe .order-speed svg{width:10px;height:10px}}
+@media(orientation:landscape) and (max-height:500px){#recipe .order-speed{padding:1px 3px}#recipe .order-speed svg{width:10px;height:10px}#recipe .order-spec{padding-bottom:1px}#recipe .order-spec+.order-spec{padding-top:2px}}

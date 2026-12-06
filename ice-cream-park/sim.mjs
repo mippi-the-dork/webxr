@@ -1,4 +1,4 @@
-import {LEVEL_DEFS} from './campaign.mjs?v=20261206-2';
+import {LEVEL_DEFS} from './campaign.mjs?v=20261206-3';
 export const TYPES={mango:{name:'Mango',color:0xffd34e,cost:1,beat:1},blackberry:{name:'Blackberry',color:0x9966e8,cost:2,beat:1},apple:{name:'Apple',color:0x81d65a,cost:1,beat:2},strawberry:{name:'Strawberry',color:0xff6c98,cost:2,beat:2},blueberry:{name:'Blueberry',color:0x4ba5ff,cost:1,beat:3},tangerine:{name:'Tangerine',color:0xff8a35,cost:2,beat:3},cherry:{name:'Cherry',color:0xf33145,cost:1,beat:4},reclaim:{name:'Unscooper',color:0xc4cfda,cost:2,beat:4}};
 export const BEAT=1, UPGRADE=3, UNDO=8;
 export const PLAN_BUILD_SECONDS=.35;

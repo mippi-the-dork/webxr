@@ -12,10 +12,39 @@ const rounded=(w,h,d,r=.035)=>{
 const rb=(w,h,d,c,x,y,z,r=.035)=>part(rounded(w,h,d,r),c,x,y,z);
 const ball=(r,c,x,y,z,sx=1,sy=1,sz=1)=>part(new T.SphereGeometry(r,12,8).scale(sx,sy,sz),c,x,y,z);
 export const roundedTileGeometry=rounded(.97,.08,.97,.023);
+// Four muted sand tones follow route distance, not the tile ID or world axes.
+export const pathBeatColors=Object.freeze([0xe5bf86,0xe1b981,0xddb47d,0xd9af79]);
+export function tileBeat(t){return Number.isInteger(t.s)&&t.s>=0?t.s%4+1:null;}
 // Stable tile shades make the diorama feel hand-painted without obscuring the grid.
 export function tileColor(t){
- const palette={empty:[0x8cbf50,0x83b94a,0x88bd4d,0x80b447],lawn:[0x6d9943,0x739d47],obstacle:[0x82b64c,0x87bc51],path:[0xe0ba80,0xdeba81,0xdbb77e],approach:[0xdcb77d]};
+ const beat=tileBeat(t);if(beat!==null&&['path','entrance','exit'].includes(t.kind))return pathBeatColors[beat-1];
+ const palette={empty:[0x8cbf50,0x83b94a,0x88bd4d,0x80b447],lawn:[0x6d9943,0x739d47],obstacle:[0x82b64c,0x87bc51],approach:[0xdcb77d]};
  const colors=palette[t.kind];return colors?colors[Math.abs(Math.imul(t.id+19,1103515245)>>>0)%colors.length]:parkTileColors[t.kind];
+}
+// A rounded, hollow sugar cone, preserving the carrier's original scale and scoop seat.
+export const coneProfile=Object.freeze([[0,-.285],[.016,-.283],[.036,-.257],[.08,-.16],[.135,-.035],[.193,.095],[.226,.173],[.245,.228],[.251,.253],[.252,.271],[.246,.283],[.235,.285],[.223,.278],[.215,.263],[.211,.226],[.183,.145],[.118,-.012],[.061,-.14],[.024,-.209],[0,-.217]]);
+export const coneGeometry=new T.LatheGeometry(coneProfile.map(([r,y])=>new T.Vector2(r,y)),32);
+{
+ // Map the waffle along the actual height. The inner wall and rolled lip sample
+ // a plain toasted strip; they are a continuation of the same geometry.
+ const uv=coneGeometry.attributes.uv,n=coneProfile.length;
+ for(let i=0;i<uv.count;i++){const j=i%n,y=coneProfile[j][1];uv.setY(i,j<8?.04+.80*(y+.285)/.57:.96);}
+ uv.needsUpdate=true;coneGeometry.computeBoundingBox();
+}
+// A thin colored wrapper stripe leaves the rim and aperture visible.
+export const coneBandGeometry=new T.LatheGeometry([[.244,-.065],[.250,-.058],[.256,-.026],[.256,-.012],[.251,-.004]].map(([r,y])=>new T.Vector2(r,y)),32);
+export function paintWaffle(ctx,w=256,h=128){
+ const g=ctx.createLinearGradient(0,h,0,0);g.addColorStop(0,'#ac682c');g.addColorStop(.28,'#d3974c');g.addColorStop(.78,'#f1bf75');g.addColorStop(1,'#d69a52');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ // Diagonal toasted channels with a pale baked ridge and shaded edges.
+ const step=w/8,depth=h*.90;
+ ctx.save();ctx.beginPath();ctx.rect(0,h*.11,w,h*.89);ctx.clip();
+ for(const dir of [-1,1])for(let x=-w;x<=w*2;x+=step){
+  const line=(offset,color,width)=>{ctx.beginPath();ctx.moveTo(x+offset,h);ctx.lineTo(x+dir*w*.5+offset,h-depth);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();};
+  line(0,'#925722',4.8);line(-dir*2.6,'#e9b96f',3.2);line(-dir*3.5,'#ffda91',1.4);
+ }
+ ctx.restore();
+ // The upper texture strip is smooth rolled wafer and the inside is darker.
+ ctx.fillStyle='#cc934c';ctx.fillRect(0,0,w,h*.11);
 }
 export function boardGround(board){return bake(board.tiles.map(t=>part(roundedTileGeometry.clone(),tileColor(t),t.x,.02,t.z)));}
 
@@ -64,8 +93,11 @@ const statue=bake([rb(.60,.13,.60,0xe3d5b4,0,.13,0,.04),rb(.36,.42,.36,0xd1c2a4,
 const picnicParts=[rb(.73,.065,.32,0xc99154,0,.61,0,.024),rb(.73,.056,.17,0xc99154,0,.36,.29,.022),rb(.73,.056,.17,0xc99154,0,.36,-.29,.022),rb(.60,.056,.65,darkWood,0,.30,0,.02)];
 for(const x of [-.25,.25])for(const z of [-.16,.16])picnicParts.push(rb(.075,.48,.075,darkWood,x,.32,z,.018));
 for(const z of [-.10,0,.10])picnicParts.push(rb(.69,.017,.008,0x9b6337,0,.647,z,.003));
+// A miniature gingham table runner and two little dessert cups.
+for(let i=0;i<4;i++)for(let j=0;j<3;j++)picnicParts.push(b(.092,.009,.068,(i+j)%2?0xe6a29a:0xffe8ca,-.138+i*.092,.652,-.068+j*.068));
+for(const x of [-.13,.13])picnicParts.push(cy(.043,.028,.072,0xfff0cf,x,.693,0,10),ball(.044,x<0?0xf4bd5b:0xf3859f,x,.743,0,1,.70,1));
 const picnic=bake(picnicParts);
-const fountain=bake([cy(.42,.43,.11,0xd6bea0,0,.12,0,18),cy(.40,.42,.09,0xf1debe,0,.20,0,18),cy(.34,.34,.07,0x65c5d2,0,.255,0,18),cy(.12,.18,.40,0xe6d2b4,0,.44,0,12),cy(.27,.13,.12,0xf1debe,0,.68,0,16),cy(.23,.23,.025,0x70ccdc,0,.759,0,16),cy(.045,.06,.22,0x9bdbeb,0,.87,0,8),ball(.075,0xc9eff2,0,1.0,0)]);
+const fountain=bake([part(new T.TorusGeometry(.365,.014,6,24),0xf8e6c7,0,.286,0,-Math.PI/2),part(new T.TorusGeometry(.258,.012,5,20),0x9bd9dd,0,.294,0,-Math.PI/2),part(new T.TorusGeometry(.198,.012,5,18),0xc5edf0,0,.779,0,-Math.PI/2),cy(.42,.43,.11,0xd6bea0,0,.12,0,18),cy(.40,.42,.09,0xf1debe,0,.20,0,18),cy(.34,.34,.07,0x65c5d2,0,.255,0,18),cy(.12,.18,.40,0xe6d2b4,0,.44,0,12),cy(.27,.13,.12,0xf1debe,0,.68,0,16),cy(.23,.23,.025,0x70ccdc,0,.759,0,16),cy(.045,.06,.22,0x9bdbeb,0,.87,0,8),ball(.075,0xc9eff2,0,1.0,0)]);
 // Gateway footprint stays on the path; raised pillars clear a six-scoop cone.
 export const GATE={innerWidth:1.30,spring:2.83,innerRadius:.65,outerRadius:.81,flagY:3.92,top:4.08};
 function arch(color,style=0){const {spring,innerRadius,outerRadius,flagY}=GATE,parts=[];

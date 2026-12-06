@@ -1,4 +1,4 @@
-import {WAVES,coneSpec} from './sim.mjs?v=20261206-2';
+import {WAVES,coneSpec} from './sim.mjs?v=20261206-3';
 export const MODIFIER_LESSONS={
  slow:['Slow cones · ½×','Move half a tile per beat. At halfway, the cone counts as being on the next tile. Wide patterns may scoop twice.'],
  fast:['Fast cones · 2×','Move two tiles every beat. Place carts to catch the cone on every other tile.'],
@@ -15,3 +15,6 @@ export function lessonsThrough(wave){return [...new Set(WAVES.slice(0,wave+1).fl
 const KEY='ice-cream-park-modifiers-v1';
 export function loadModifiers(storage){try{const v=JSON.parse(storage?.getItem(KEY));return Array.isArray(v)?v.filter(k=>k in MODIFIER_LESSONS):[];}catch{return [];}}
 export function markModifiers(storage,seen,keys){const next=[...new Set([...seen,...keys])];try{storage?.setItem(KEY,JSON.stringify(next));}catch{}return next;}
+
+// Same stopwatch motif as the global playback speed control, but describes cone pace.
+export function orderSpeedMarkup(pace){const value=pace===.5?'½×':pace===2?'2×':'1×',description=pace===.5?'Half speed cone':pace===2?'Double speed cone':'Normal speed cone';return '<span class="order-speed" title="'+description+'" aria-label="'+description+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 6V2m-3 0h6m4 5 2-2m-9 5v4l3 2"/></svg>'+value+'</span>';}

@@ -91,3 +91,27 @@ assert.match(html,/<button id="speed"[^>]*><svg[^>]*>.*?<\/svg><span id="speed-v
 assert.doesNotMatch(source,/\$\('speed'\)\.textContent/);
 assert.match(source,/\$\('speed-value'\)\.textContent/);
 console.log('Flavor finials, persistent stopwatch icon and speed label validated.');
+
+// The route's muted four-beat sequence is independent of world orientation,
+ // entry, corners and lane. It never affects simulation or pulse timing.
+const {pathBeatColors,tileBeat,coneGeometry,coneBandGeometry,coneProfile,paintWaffle}=await import('../park-art.mjs');
+const {pathFlash}=await import('../sim.mjs');
+const {orderSpeedMarkup}=await import('../modifier-guide.mjs');
+assert.equal(new Set(pathBeatColors).size,4);
+for(const b of LEVELS)for(const t of b.tiles){
+ if(t.s===undefined){assert.equal(tileBeat(t),null);continue;}
+ const phase=t.s%4+1;
+ assert.equal(tileBeat(t),phase);assert.equal(tileColor(t),pathBeatColors[phase-1]);
+ for(let p=1;p<=4;p++)assert.equal(pathFlash(t,p),p===phase?1:0);
+}
+for(const [n,g] of [['waffle cone',coneGeometry],['wafer stripe',coneBandGeometry]]){checkGeometry(g,n);assert.ok(g.boundingBox.max.x<=.257&&g.boundingBox.min.x>=-.257);assert.ok(g.boundingBox.max.y<=.286&&g.boundingBox.min.y>=-.286);}
+assert.deepEqual(coneProfile[0],[0,-.285]);assert.equal(coneProfile.at(-1)[0],0);
+assert.ok(coneProfile.at(-1)[1]>coneProfile[0][1],'solid tip with hollow bowl');
+assert.ok(coneGeometry.index.count/3<=1300,'mobile geometry budget');
+assert.ok(coneGeometry.attributes.uv.array.every(v=>v>=0&&v<=1));
+const mock={createLinearGradient:()=>({addColorStop(){}}),fillRect(){},save(){},restore(){},beginPath(){},rect(){},clip(){},moveTo(){},lineTo(){},stroke(){}};
+paintWaffle(mock);
+for(const [pace,value] of [[.5,'½×'],[1,'1×'],[2,'2×']]){
+ const markup=orderSpeedMarkup(pace);assert.match(markup,/<svg viewBox="0 0 24 24"/);assert.ok(markup.includes(value));assert.match(markup,/aria-label="[^"]+ speed cone"/);
+}
+console.log('Four path shades follow route phase in all levels; hollow waffle cone, rim and all order stopwatch labels validated.');
