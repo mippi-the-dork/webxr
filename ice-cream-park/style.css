@@ -377,3 +377,44 @@ button:disabled{opacity:.48;box-shadow:none}
 }
 @media(max-width:380px) and (orientation:portrait){.utility-row{padding:3px 5px}.utility-right{gap:4px}.top-hud .order{padding-left:6px;padding-right:6px}.top-hud .stats{padding:7px 5px}.palette button{font-size:9px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+
+/* Second Sundae Counter art pass. Stronger timing contrast and candy-ticket trim. */
+.segment-track{position:relative;height:9px;background:#72513f;border:1px solid #674432;box-shadow:inset 0 2px 3px #42291f88,0 1px #fff9e2;overflow:hidden}
+.segment-track i{background:linear-gradient(180deg,#f99daf 0%,#e35a79 42%,#c22857 100%);box-shadow:inset 0 1px #ffe0e5;transition:none}
+.segment-track::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(25% - .5px),#fff6e18c 25%,transparent calc(25% + .5px),transparent calc(50% - .5px),#fff6e18c 50%,transparent calc(50% + .5px),transparent calc(75% - .5px),#fff6e18c 75%,transparent calc(75% + .5px))}
+.segment-track i.segment-complete{background:#fffdf2;box-shadow:inset 0 0 0 1px white,0 0 5px #fff;transition:none}
+.pair-pulse{background:#93745c;box-shadow:inset 0 1px 2px #65473366}.pair-pulse i{background:#fffdf2}
+.top-hud .order::before{height:8px;background:repeating-linear-gradient(90deg,#bd4658 0 13px,#e47b82 13px 15px,#ffe4bf 15px 30px);border-radius:0 0 5px 5px;border-bottom-color:#a96f54}
+.top-hud .order{padding-top:14px}
+.order-heading{border-bottom:1px dashed #c69b73;padding-bottom:4px}
+.order-marker{border-radius:4px}
+.controls{border-bottom:3px solid #c79b71;box-shadow:0 2px 0 #a77b56,0 5px 13px #74523829,inset 0 0 0 2px #fff7e6}
+.palette button{border-color:#c8a47c}.palette button:not(.locked):not(.selected){background:linear-gradient(#fffbef,#ffe7bf)}
+.palette button:not(.locked):not(.selected):hover{background:linear-gradient(#fff9eb,#ffdca1)}
+.palette button.selected{background:linear-gradient(#fff3c8,#ffc879);box-shadow:0 0 0 2px #c17e3c,inset 0 1px #fff7d8}
+.palette button.locked{background:#e9e2d6}
+#start{box-shadow:0 2px 0 #8f3540,0 4px 7px #a444493b,inset 0 0 0 2px #ffffff26,inset 0 0 0 4px #f7aaad24}
+#start:not([hidden])::after{content:"";position:absolute;inset:3px;border:1px dashed #ffe9dd75;border-radius:inherit;pointer-events:none}
+#start{position:relative}
+@media(orientation:portrait){.top-hud .order{padding-top:12px}.segment-track{height:8px}.utility-row{background:repeating-linear-gradient(90deg,#cf5868 0 23px,#df7d83 23px 25px,#ffe3c5 25px 50px)}}
+@media(orientation:landscape) and (max-height:500px){.top-hud .order{padding-top:8px}.top-hud .order::before{height:4px}.order-heading{padding-bottom:2px}.segment-track{height:5px}}
+/* A compact approval stamp, with a small sprinkle burst only on success. */
+.order-toast{isolation:isolate;z-index:4;box-shadow:0 3px 0 #a4764d,0 8px 20px #71493536,inset 0 0 0 3px #fff8e7}
+.order-toast span{color:#805a3f}
+.order-toast[data-outcome=fail]{background:#ffebdc;border-color:#d68b88;color:#a83b49;box-shadow:0 3px 0 #c47771,0 8px 20px #71493536,inset 0 0 0 3px #fff8e7}
+.order-toast[data-outcome=fail] span{color:#8a554b}
+.order-toast-icon{width:48px;height:48px;display:grid;place-items:center;border:2px solid currentColor;border-radius:50%;box-shadow:inset 0 0 0 3px #fff4db}
+.order-toast[data-outcome=pass] .order-toast-icon{color:#43743b;background:#e1edc8}
+.order-toast[data-outcome=fail] .order-toast-icon{color:#be4955;background:#fbe0d3}
+.order-toast[data-outcome=pass]::before{content:"";position:absolute;inset:-25px -30px;z-index:-1;pointer-events:none;background:
+ radial-gradient(circle at 8% 24%,#e56074 0 3px,transparent 4px),
+ radial-gradient(circle at 17% 72%,#f2ba46 0 4px,transparent 5px),
+ radial-gradient(circle at 87% 14%,#f2ba46 0 3px,transparent 4px),
+ radial-gradient(circle at 91% 64%,#8cc961 0 4px,transparent 5px),
+ radial-gradient(circle at 4% 50%,#83c4ed 0 3px,transparent 4px),
+ radial-gradient(circle at 96% 38%,#e56074 0 3px,transparent 4px),
+ radial-gradient(circle at 38% 3%,#8cc961 0 3px,transparent 4px),
+ radial-gradient(circle at 65% 96%,#83c4ed 0 3px,transparent 4px);
+ animation:sprinkle-pop .9s ease-out both}
+@keyframes sprinkle-pop{0%{transform:scale(.65);opacity:0}28%{opacity:1}100%{transform:scale(1.12);opacity:0}}
+@media(prefers-reduced-motion:reduce){.order-toast[data-outcome=pass]::before{animation:none;opacity:0}}

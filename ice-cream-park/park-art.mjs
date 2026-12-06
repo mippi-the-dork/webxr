@@ -1,6 +1,6 @@
 // Procedural park art. All static decoration is baked into shared colored meshes.
 import * as T from 'three';
-export const parkTileColors={empty:0x82b945,lawn:0x72a945,path:0xdfb678,entrance:0xe7bd81,exit:0xe7bd81,obstacle:0x83b648,approach:0xdfb678};
+export const parkTileColors={empty:0x82b945,lawn:0x72a945,path:0xdcb77d,entrance:0xe7bd81,exit:0xe7bd81,obstacle:0x83b648,approach:0xdfb678};
 const cream=0xffedce,wood=0xc18b52,darkWood=0x805030,metal=0x644332,green=0x7eaa58;
 function part(geo,color,x=0,y=0,z=0,rx=0,ry=0,rz=0){geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);return {geo,color};}
 const b=(w,h,d,c,x,y,z)=>part(new T.BoxGeometry(w,h,d),c,x,y,z);
@@ -12,6 +12,13 @@ const rounded=(w,h,d,r=.035)=>{
 const rb=(w,h,d,c,x,y,z,r=.035)=>part(rounded(w,h,d,r),c,x,y,z);
 const ball=(r,c,x,y,z,sx=1,sy=1,sz=1)=>part(new T.SphereGeometry(r,12,8).scale(sx,sy,sz),c,x,y,z);
 export const roundedTileGeometry=rounded(.97,.08,.97,.023);
+// Stable tile shades make the diorama feel hand-painted without obscuring the grid.
+export function tileColor(t){
+ const palette={empty:[0x8cbf50,0x83b94a,0x88bd4d,0x80b447],lawn:[0x74a846,0x78ac47],obstacle:[0x82b64c,0x87bc51],path:[0xe0ba80,0xdeba81,0xdbb77e],approach:[0xdcb77d]};
+ const colors=palette[t.kind];return colors?colors[Math.abs(Math.imul(t.id+19,1103515245)>>>0)%colors.length]:parkTileColors[t.kind];
+}
+export function boardGround(board){return bake(board.tiles.map(t=>part(roundedTileGeometry.clone(),tileColor(t),t.x,.02,t.z)));}
+
 const ico=(r,c,x,y,z,detail=0)=>part(new T.IcosahedronGeometry(r,detail),c,x,y,z);
 function bake(parts,colored=true){
  const positions=[],normals=[],colors=[];
@@ -27,7 +34,7 @@ function bake(parts,colored=true){
 const cartParts=[
  rb(.73,.42,.53,cream,0,.41,0,.055),rb(.76,.065,.57,wood,0,.65,0,.025),rb(.72,.07,.52,darkWood,0,.19,0,.024),
  ...[-.28,.28].flatMap(x=>[-.19,.19].map(z=>rb(.055,.46,.055,cream,x,.88,z,.012))),
- rb(.79,.12,.67,cream,0,1.12,0,.052),rb(.18,.07,.08,darkWood,.43,.48,0,.025),rb(.055,.07,.34,darkWood,.53,.48,0,.025)
+ rb(.79,.15,.67,cream,0,1.12,0,.058),rb(.18,.07,.08,darkWood,.43,.48,0,.025),rb(.055,.07,.34,darkWood,.53,.48,0,.025)
 ];
 for(const x of [-.24,.24])for(const z of [-.285,.285]){cartParts.push(cy(.145,.145,.075,metal,x,.21,z,14,Math.PI/2),cy(.082,.082,.082,cream,x,.21,z,12,Math.PI/2),cy(.035,.035,.09,wood,x,.21,z,10,Math.PI/2));}
 // A striped rounded canopy; each strip follows the same shape so stripes remain crisp.
@@ -35,17 +42,18 @@ const colorParts=[rb(.60,.27,.022,0xffffff,0,.41,.271,.009),rb(.60,.27,.022,0xff
 for(const x of [-.32,-.08,.16,.40]){const cx=x-.04; colorParts.push(rb(.105,.09,.66,0xffffff,cx,1.18,0,.035));for(const z of [-.34,.34])colorParts.push(ball(.063,0xffffff,cx,1.075,z,.86,1.15,.48));}
 for(const x of [-.24,0,.24])for(const z of [-.34,.34])cartParts.push(ball(.063,cream,x,1.075,z,.86,1.15,.48));
 const tree=bake([cy(.067,.105,.62,darkWood,0,.39,0,10),ball(.36,0x629d35,0,.82,0,1,.92,1),ball(.28,0x82bc43,-.16,1.03,.08),ball(.29,0x92c94e,.10,1.13,-.02),ball(.26,0x72ad3a,.18,.88,-.13),ball(.20,0x6aa332,-.21,.83,-.10)]);
-const statue=bake([b(.60,.12,.60,0xd8d2b8,0,.13,0),b(.35,.40,.35,0xc1bba5,0,.38,0),b(.53,.09,.53,0xe0d9c4,0,.62,0),cy(.20,.045,.40,0xb7b2a5,0,.87,0,10),ico(.22,0xe4e0d4,0,1.15,0,1)]);
-const picnicParts=[b(.70,.07,.28,wood,0,.61,0),b(.70,.055,.16,wood,0,.36,.29),b(.70,.055,.16,wood,0,.36,-.29),b(.60,.06,.65,darkWood,0,.30,0)];
-for(const x of [-.25,.25])for(const z of [-.16,.16])picnicParts.push(b(.07,.48,.07,darkWood,x,.32,z));
+const statue=bake([rb(.60,.13,.60,0xe3d5b4,0,.13,0,.04),rb(.36,.42,.36,0xd1c2a4,0,.40,0,.035),rb(.53,.10,.53,0xf0e1c6,0,.65,0,.03),cy(.21,.045,.40,0xd2b78e,0,.90,0,16),ball(.245,0xf3e6ce,0,1.19,0,1,.88,1),ball(.13,0xf3e6ce,0,1.35,0,1,.7,1)]);
+const picnicParts=[rb(.73,.065,.32,0xc99154,0,.61,0,.024),rb(.73,.056,.17,0xc99154,0,.36,.29,.022),rb(.73,.056,.17,0xc99154,0,.36,-.29,.022),rb(.60,.056,.65,darkWood,0,.30,0,.02)];
+for(const x of [-.25,.25])for(const z of [-.16,.16])picnicParts.push(rb(.075,.48,.075,darkWood,x,.32,z,.018));
+for(const z of [-.10,0,.10])picnicParts.push(rb(.69,.017,.008,0x9b6337,0,.647,z,.003));
 const picnic=bake(picnicParts);
-const fountain=bake([cy(.39,.42,.12,0xe2d8bf,0,.13,0,12),cy(.35,.35,.07,0x54b6cb,0,.205,0,12),cy(.12,.18,.43,0xd4c9b4,0,.43,0,8),cy(.26,.12,.11,0xd4c9b4,0,.68,0,10),cy(.23,.23,.025,0x54b6cb,0,.746,0,10),cy(.045,.06,.22,0x8ad4e2,0,.86,0,8),ico(.075,0xbfe8ef,0,1.0,0)]);
+const fountain=bake([cy(.42,.43,.11,0xd6bea0,0,.12,0,18),cy(.40,.42,.09,0xf1debe,0,.20,0,18),cy(.34,.34,.07,0x65c5d2,0,.255,0,18),cy(.12,.18,.40,0xe6d2b4,0,.44,0,12),cy(.27,.13,.12,0xf1debe,0,.68,0,16),cy(.23,.23,.025,0x70ccdc,0,.759,0,16),cy(.045,.06,.22,0x9bdbeb,0,.87,0,8),ball(.075,0xc9eff2,0,1.0,0)]);
 function arch(color){const parts=[rb(.25,.13,.31,wood,-.43,.13,0,.03),rb(.25,.13,.31,wood,.43,.13,0,.03),rb(.21,1.1,.24,cream,-.43,.73,0,.035),rb(.21,1.1,.24,cream,.43,.73,0,.035)];
  // Alternating candy-stone wedges, opening stays entirely clear.
  for(let i=0;i<9;i++){const a=i*Math.PI/9,z=(i+1)*Math.PI/9,shape=new T.Shape();shape.moveTo(.30*Math.cos(a),.30*Math.sin(a));shape.lineTo(.54*Math.cos(a),.54*Math.sin(a));shape.absarc(0,0,.54,a,z,false);shape.lineTo(.30*Math.cos(z),.30*Math.sin(z));shape.absarc(0,0,.30,z,a,true);shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.22,bevelEnabled:true,bevelSize:.01,bevelThickness:.015,bevelSegments:1,curveSegments:3});g.translate(0,1.28,-.11);parts.push(part(g,i%2===0?color:cream));}
  parts.push(cy(.017,.017,.31,darkWood,-.16,1.96,0,6),b(.22,.10,.02,color,-.045,2.06,0));return bake(parts);}
 export const propTypes=['tree','statue','picnic','fountain'];
-export const artGeometry={cartBase:bake(cartParts),cartColor:bake(colorParts,false),tree,statue,picnic,fountain,entrance:arch(0xe47c82),exit:arch(0xbd535c)};
+export const artGeometry={cartBase:bake(cartParts),cartColor:bake(colorParts,false),tree,statue,picnic,fountain,entrance:arch(0x75af8e),exit:arch(0xd65d6b)};
 const flavors={mango:0xffd34e,blackberry:0x9966e8,apple:0x81d65a,strawberry:0xff6c98,blueberry:0x4ba5ff,tangerine:0xff8a35,cherry:0xf33145,reclaim:0xc4cfda};
 function cartDecoration(type,c){const a=[];
  if(type==='reclaim'){a.push(ball(.13,0xc4cfda,0,1.34,0,1.1,.65,1),cy(.035,.035,.18,0x6c8e84,.07,1.39,0,8,0,0,-.65));}
@@ -95,5 +103,7 @@ export function parkDetails(tiles){const parts=[];for(const t of tiles){
   if(v.kind==='grass'){for(let i=0;i<3;i++){const a=v.angle+i*2.1,dx=Math.cos(a),dz=Math.sin(a),x=v.x+dx*.016,z=v.z+dz*.016,h=.065+i*.012;const pts=[[x-dz*.014,.062,z+dx*.014],[x+dz*.014,.062,z-dx*.014],[x+dx*.037,.062+h,z+dz*.037]];parts.push(triangle(pts,v.color),triangle([...pts].reverse(),v.color));}}
   else{parts.push(cy(.009,.011,.085,0x508d43,v.x,.104,v.z,4));for(let i=0;i<5;i++){const a=v.angle+i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[v.x-dz*.027,.148,v.z+dx*.027],[v.x+dx*.076,.155,v.z+dz*.076],[v.x+dz*.027,.148,v.z-dx*.027]],v.color));}parts.push(cy(.022,.022,.008,0xf0b748,v.x,.16,v.z,5));}
  }
- if(t.kind==='path')parts.push(b(.045,.009,.025,0xb58c5c,t.x+(t.id%2?.34:-.34),.066,t.z+.32));
+ if(t.kind==='path'){const sign=t.id%2?1:-1;parts.push(b(.065,.009,.035,0xc9a16d,t.x+sign*.35,.066,t.z+.31),b(.032,.009,.024,0xf1d29c,t.x-sign*.33,.066,t.z-.34));}
+ if(t.kind==='obstacle'){parts.push(cy(.40,.40,.008,0x739e45,t.x,.066,t.z,16));}
+ if(t.kind==='empty'||t.kind==='lawn'){const q=t.id%5;if(q===0||q===3){const x=t.x+((q===0)?-.32:.31),z=t.z+.28;for(let j=0;j<5;j++){const a=j*Math.PI*2/5;parts.push(ball(.028,0xfff9ec,x+Math.cos(a)*.040,.121,z+Math.sin(a)*.040,1,.4,1));}parts.push(ball(.028,0xf5c457,x,.132,z,1,.45,1));}}
 }return bake(parts);}

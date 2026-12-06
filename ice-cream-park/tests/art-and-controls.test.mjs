@@ -2,17 +2,18 @@ import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { CONTROL_GUIDES, loadControlGuide, markControlGuide, CONTROLS_KEY } from '../controls-guide.mjs';
 import { LEVELS, TYPES } from '../sim.mjs';
+import { segmentDisplay,sfxVolume } from '../presentation.mjs';
 // Browser import-map equivalent for the vendored three.js module.
 registerHooks({resolve(specifier, context, nextResolve){
  if(specifier==='three')return nextResolve(new URL('../vendor/three.module.js',import.meta.url).href,context);
  return nextResolve(specifier,context);
 }});
-const { artGeometry, cartDecorations, sharedArtGeometry, roundedTileGeometry, boardSkirt, parkDetails, flavorIcon }=await import('../park-art.mjs');
+const { artGeometry, cartDecorations, sharedArtGeometry, roundedTileGeometry, boardSkirt, boardGround, tileColor, parkDetails, flavorIcon }=await import('../park-art.mjs');
 function checkGeometry(g,name){assert.ok(g.attributes.position.count>0,name);assert.equal(g.attributes.position.count,g.attributes.normal.count,name);assert.ok(g.attributes.position.array.every(Number.isFinite),name);assert.ok(g.attributes.normal.array.every(Number.isFinite),name);g.computeBoundingBox();assert.ok(g.boundingBox.min.toArray().every(Number.isFinite),name);assert.ok(g.boundingBox.max.toArray().every(Number.isFinite),name);}
 for(const [name,g] of Object.entries(artGeometry)){checkGeometry(g,name);assert.ok(sharedArtGeometry.has(g));}
 for(const [name,g] of Object.entries(cartDecorations)){checkGeometry(g,name);assert.ok(sharedArtGeometry.has(g));assert.ok(g.boundingBox.max.y<1.65);assert.ok(flavorIcon(name,TYPES[name].color).length>50);}
 checkGeometry(roundedTileGeometry,'tile');assert.ok(Math.abs(roundedTileGeometry.boundingBox.max.y-.04)<.001);
-for(const b of LEVELS){const skirt=boardSkirt(b),flowers=parkDetails(b.tiles);checkGeometry(skirt,'skirt');checkGeometry(flowers,'flowers');assert.ok(skirt.boundingBox.min.y>=-.24);skirt.dispose();flowers.dispose();}
+for(const b of LEVELS){const ground=boardGround(b),skirt=boardSkirt(b),flowers=parkDetails(b.tiles);checkGeometry(ground,'ground');assert.equal(ground.attributes.position.count,b.tiles.length*roundedTileGeometry.attributes.position.count);assert.equal(ground.attributes.color.count,ground.attributes.position.count);assert.ok(b.tiles.every(t=>Number.isInteger(tileColor(t))));ground.dispose();checkGeometry(skirt,'skirt');checkGeometry(flowers,'flowers');assert.ok(skirt.boundingBox.min.y>=-.24);skirt.dispose();flowers.dispose();}
 const data=new Map(),store={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
 assert.deepEqual(loadControlGuide(store),{standard:false,ar:false});
 let seen=markControlGuide(store,loadControlGuide(store),'standard');assert.deepEqual(seen,{standard:true,ar:false});
@@ -21,3 +22,10 @@ assert.equal(data.size,1);assert.ok(data.has(CONTROLS_KEY));assert.deepEqual(loa
 for(const mode of ['standard','ar']){const rows=CONTROL_GUIDES[mode].rows;assert.ok(['orbit','place','move','hold','double','play'].every(k=>rows.some(r=>r[0]===k)));assert.ok(rows.every(r=>r[1]&&r[2]));}
 assert.ok(CONTROL_GUIDES.ar.rows.some(r=>r[0]==='scan'));assert.ok(CONTROL_GUIDES.ar.intro.includes('dot'));
 console.log('Sundae Counter: all shared art geometry, level skirts, vegetation, flavor icons and independent 3D/AR onboarding flags validated.');
+
+// Beat four fills and flashes the entire track before resetting.
+for(let p=1;p<16;p++){const d=segmentDisplay(p,0);assert.equal(d.complete,p%4===0);assert.equal(d.fill,p%4===0?1:(p%4)/4);assert.equal(segmentDisplay(p,.3).complete,false);}
+assert.equal(segmentDisplay(0,0).complete,false);assert.equal(segmentDisplay(0,0).fill,0);
+for(const type of ['tick','tickEnd']){assert.equal(sfxVolume(type,.05,false),.05);assert.ok(Math.abs(sfxVolume(type,.05,true)-.07)<1e-8);}
+for(const type of Object.keys(TYPES))assert.equal(sfxVolume(type,.15,true),.15);
+console.log('Beat bar full white flash, timing reset, and isolated +40% muted-music tick gain validated.');
