@@ -32,3 +32,9 @@ authored order, including nine orders where cones exit in a different order
 from their spawn IDs. The UI marker model preserves each cone's identity.
 Constrained-lot corner accents and revised park meshes are checked for
 finite geometry, bounded height and the expected marker geometry.
+
+Planning construction now completes in 0.35 seconds for build, relocate and
+upgrade. Regression checks cover fractional beat save/load and immediate
+order start across all 50 authored solutions; production lockout remains
+unchanged. The art suite verifies all eight shared cart variants, three
+gateway families, the baked log and their geometry bounds/memory budget.

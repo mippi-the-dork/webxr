@@ -515,3 +515,42 @@ button:disabled{opacity:.48;box-shadow:none}
  .order .order-results{grid-column:1/-1}
 }
 @media(orientation:landscape) and (max-height:500px){#recipe .lane-recipe .shape{flex-basis:23px;width:23px}}
+
+/* Sundae counter pass: readable ticket targets, candy-shop controls and service celebrations. */
+#instructions-hud{display:flex;flex-direction:column;gap:4px;align-items:center}
+.hazard-hint{font-size:10px;font-weight:800;letter-spacing:.04em;color:#775039;background:#fff7e4e8;border:1px solid #b88d64;border-radius:12px;padding:3px 8px;white-space:nowrap;box-shadow:0 1px 2px #6d442a20}
+.top-hud .order{background:linear-gradient(180deg,#fffdf3 0%,#ffeed1 100%);border-radius:12px}
+.order-heading{padding-bottom:4px;border-bottom:1px dashed #bd8d65}
+#recipe{background:linear-gradient(180deg,#fff9e9,#fff5e2);box-shadow:inset 0 1px 2px #ad7c4730}
+.order .mastery{display:flex;gap:3px;align-items:center;justify-content:flex-end;font-size:10px;line-height:1}
+.mastery-chip{display:inline-flex;align-items:center;gap:3px;padding:3px 5px;border-radius:5px;background:#f7e5c6;border:1px solid #d5b38c;color:#724932;white-space:nowrap;font-weight:800}
+.mastery-chip b{font-size:12px;color:#84623a;line-height:1}
+.mastery-chip svg{width:12px;height:12px;stroke:#84623a;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.top-hud .stats #credits{color:#653c28}
+.controls{border-radius:14px 14px 10px 10px;background:linear-gradient(#fff9eb,#f8dfb9)}
+.palette-shell{border-radius:10px;background:linear-gradient(#efd5ac,#f9e6c8)}
+.machine-pair{border-radius:9px}
+.palette button:not(.locked){border-radius:9px}
+.palette button .shape{filter:drop-shadow(0 1px 0 #fffaf1)}
+.palette button .shape svg{filter:drop-shadow(0 1px 1px #5c382d35)}
+.utility-row button{box-shadow:0 2px 0 #aa7d54,inset 0 0 0 1px #fff7e6}
+#start:not([hidden]){border-radius:10px;background:linear-gradient(#ec8893,#ce465c 58%,#a53046)}
+#start:not([hidden]):active{box-shadow:inset 0 2px 4px #8f354080}
+.order-toast{overflow:visible;isolation:isolate}
+.order-toast[data-outcome=pass]::before{display:none}
+#confetti{position:absolute;inset:50% auto auto 50%;width:0;height:0;pointer-events:none;z-index:-1}
+#confetti i{display:block;position:absolute;left:-4px;top:-3px;width:8px;height:5px;border-radius:2px;background:var(--confetti-color);opacity:0;animation:confetti-burst 1.12s cubic-bezier(.12,.58,.28,1) var(--delay) both}
+@keyframes confetti-burst{
+ 0%{transform:translate(0,0) rotate(0) scale(.35);opacity:0}
+ 12%{opacity:1}
+ 60%{transform:translate(var(--x),var(--y)) rotate(var(--spin));opacity:1}
+ 100%{transform:translate(var(--x),calc(var(--y) + 48px)) rotate(calc(var(--spin) + 120deg));opacity:0}
+}
+.order-toast[data-milestone=true]{background:linear-gradient(#fff9e8,#fae6b8);border:2px solid #bd8a47;box-shadow:0 4px 0 #ac7946,0 9px 22px #79503145,inset 0 0 0 4px #fff8e4;padding:16px 25px;min-width:240px}
+.order-toast[data-milestone=true] .order-toast-icon{background:linear-gradient(#ffedac,#f0bd52);color:#956324;border-color:#ba8639;font-size:36px;box-shadow:inset 0 0 0 3px #fff2c0,0 2px 0 #b88848}
+.order-toast[data-milestone=true] strong{color:#9c4147}
+#order-toast-ribbon{color:#a35a35;font-size:10px;font-weight:900;letter-spacing:.10em}
+#order-toast-perfect{font-size:11px;font-weight:900;color:#487443;letter-spacing:.08em;background:#e5edc6;border-radius:10px;padding:3px 9px;border:1px solid #adc98a}
+@media(max-width:440px){.mastery-chip{padding:2px 4px;font-size:9px}.hazard-hint{font-size:9px;padding:2px 6px}}
+@media(orientation:landscape) and (max-height:500px){.mastery-chip{padding:1px 3px;font-size:9px}.mastery-chip svg{width:10px;height:10px}.hazard-hint{font-size:9px;padding:1px 6px}.order-toast[data-milestone=true]{padding:9px 15px;gap:3px}.order-toast[data-milestone=true] .order-toast-icon{width:38px;height:38px;font-size:27px}}
+@media(prefers-reduced-motion:reduce){#confetti i{animation:none;display:none}}

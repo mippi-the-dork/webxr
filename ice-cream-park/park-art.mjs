@@ -31,16 +31,19 @@ function bake(parts,colored=true){
  if(colored)result.setAttribute('color',new T.Float32BufferAttribute(colors,3));result.computeBoundingSphere();return result;
 }
 // Baked toy cart, with candy-colored curved awning and rounded cabinet.
+// Distinct roof patterns share the exact same footprint and material split.
+export const awningPatterns={mango:[2,1,2,1,2],blackberry:[1,1,1,1,1,1,1,1,1],apple:[1,2,1,2,1],strawberry:[1,1,2,1,2,1,1],blueberry:[1,2,2,2,1],tangerine:[3,1,1,1,3],cherry:[1,1,3,1,1],reclaim:[2,2,1,2,2]};
+function cartMeshes(type){
 const cartParts=[
- rb(.73,.42,.53,cream,0,.41,0,.055),rb(.76,.065,.57,wood,0,.65,0,.025),rb(.72,.07,.52,darkWood,0,.19,0,.024),
+ rb(.75,.45,.55,cream,0,.41,0,.055),rb(.78,.07,.59,wood,0,.65,0,.025),rb(.72,.07,.52,darkWood,0,.19,0,.024),
  ...[-.28,.28].flatMap(x=>[-.19,.19].map(z=>rb(.055,.46,.055,cream,x,.88,z,.012))),
- rb(.79,.045,.67,cream,0,1.075,0,.018),rb(.18,.07,.08,darkWood,.43,.48,0,.025),rb(.055,.07,.34,darkWood,.53,.48,0,.025)
+ rb(.82,.05,.69,cream,0,1.075,0,.018),rb(.18,.07,.08,darkWood,.43,.48,0,.025),rb(.055,.07,.34,darkWood,.53,.48,0,.025)
 ];
 for(const x of [-.24,.24])for(const z of [-.285,.285]){cartParts.push(cy(.145,.145,.075,metal,x,.21,z,14,Math.PI/2),cy(.082,.082,.082,cream,x,.21,z,12,Math.PI/2),cy(.035,.035,.09,wood,x,.21,z,10,Math.PI/2));}
 // Curved candy-striped cloth awning. Adjacent extruded strips meet exactly; it
 // retains the existing cart dimensions, rotation, material split and draw calls.
 function canopyStrip(x,w,color){
- const shape=new T.Shape(),half=.36,arc=z=>1.09+.16*Math.cos(z/half*Math.PI/2);
+ const shape=new T.Shape(),half=.36,arc=z=>1.09+.195*Math.cos(z/half*Math.PI/2);
  for(let i=0;i<=12;i++){const z=-half+i*half/6;if(i===0)shape.moveTo(z,arc(z));else shape.lineTo(z,arc(z));}
  for(let i=12;i>=0;i--){const z=-half+i*half/6;shape.lineTo(z,arc(z)-.035);}
  shape.closePath();
@@ -49,11 +52,13 @@ function canopyStrip(x,w,color){
 }
 
 const colorParts=[rb(.60,.27,.022,0xffffff,0,.41,.271,.009),rb(.60,.27,.022,0xffffff,0,.41,-.271,.009),rb(.022,.27,.40,0xffffff,-.371,.41,0,.009),rb(.022,.27,.40,0xffffff,.371,.41,0,.009)];
-for(let i=0;i<7;i++){const x=(i-3)*.11,parts=i%2?cartParts:colorParts,c=i%2?cream:0xffffff;parts.push(canopyStrip(x,.11,c));for(const z of [-.355,.355])parts.push(ball(.058,c,x,1.065,z,.96,1.15,.35));}
+const weights=awningPatterns[type],total=weights.reduce((a,b)=>a+b,0);let left=-.41;for(let i=0;i<weights.length;i++){const w=.82*weights[i]/total,x=left+w/2,parts=i%2?cartParts:colorParts,c=i%2?cream:0xffffff;parts.push(canopyStrip(x,w,c));for(const z of [-.355,.355])parts.push(ball(.052,c,x,1.065,z,w/.104,1.22,.38));left+=w;}
 // Cabinet piping and brass accents visually separate the roof, body and wheels.
 for(const z of [-.29,.29]){for(const y of [.29,.55])cartParts.push(rb(.61,.025,.022,gold,0,y,z,.007));for(const x of [-.31,.31])cartParts.push(rb(.024,.26,.022,gold,x,.42,z,.006));}
 for(const x of [-.24,.24])for(const z of [-.334,.334])cartParts.push(cy(.031,.031,.012,gold,x,.21,z,10,Math.PI/2));
 
+return {base:bake(cartParts),color:bake(colorParts,false)};}
+export const cartArt=Object.fromEntries(Object.keys(awningPatterns).map(type=>[type,cartMeshes(type)]));
 const tree=bake([cy(.067,.105,.62,darkWood,0,.39,0,10),ball(.36,0x629d35,0,.82,0,1,.92,1),ball(.28,0x82bc43,-.16,1.03,.08),ball(.29,0x92c94e,.10,1.13,-.02),ball(.26,0x72ad3a,.18,.88,-.13),ball(.20,0x6aa332,-.21,.83,-.10)]);
 const statue=bake([rb(.60,.13,.60,0xe3d5b4,0,.13,0,.04),rb(.36,.42,.36,0xd1c2a4,0,.40,0,.035),rb(.53,.10,.53,0xf0e1c6,0,.65,0,.03),cy(.21,.045,.40,0xd2b78e,0,.90,0,16),ball(.245,0xf3e6ce,0,1.19,0,1,.88,1),ball(.13,0xf3e6ce,0,1.35,0,1,.7,1)]);
 const picnicParts=[rb(.73,.065,.32,0xc99154,0,.61,0,.024),rb(.73,.056,.17,0xc99154,0,.36,.29,.022),rb(.73,.056,.17,0xc99154,0,.36,-.29,.022),rb(.60,.056,.65,darkWood,0,.30,0,.02)];
@@ -63,10 +68,14 @@ const picnic=bake(picnicParts);
 const fountain=bake([cy(.42,.43,.11,0xd6bea0,0,.12,0,18),cy(.40,.42,.09,0xf1debe,0,.20,0,18),cy(.34,.34,.07,0x65c5d2,0,.255,0,18),cy(.12,.18,.40,0xe6d2b4,0,.44,0,12),cy(.27,.13,.12,0xf1debe,0,.68,0,16),cy(.23,.23,.025,0x70ccdc,0,.759,0,16),cy(.045,.06,.22,0x9bdbeb,0,.87,0,8),ball(.075,0xc9eff2,0,1.0,0)]);
 // Gateway footprint stays on the path; raised pillars clear a six-scoop cone.
 export const GATE={innerWidth:1.30,spring:2.83,innerRadius:.65,outerRadius:.81,flagY:3.92,top:4.08};
-function arch(color){const {spring,innerRadius,outerRadius,flagY}=GATE,parts=[];
+function arch(color,style=0){const {spring,innerRadius,outerRadius,flagY}=GATE,parts=[];
  for(const x of [-.73,.73]){parts.push(rb(.20,.13,.32,wood,x,.13,0,.025),rb(.15,2.58,.22,cream,x,1.48,0,.025),rb(.20,.095,.27,color,x,.24,0,.02),rb(.20,.10,.26,color,x,2.78,0,.02),rb(.19,.025,.26,gold,x,2.71,0,.008));}
  for(let i=0;i<9;i++){const a=i*Math.PI/9,z=(i+1)*Math.PI/9,shape=new T.Shape();shape.moveTo(innerRadius*Math.cos(a),innerRadius*Math.sin(a));shape.lineTo(outerRadius*Math.cos(a),outerRadius*Math.sin(a));shape.absarc(0,0,outerRadius,a,z,false);shape.lineTo(innerRadius*Math.cos(z),innerRadius*Math.sin(z));shape.absarc(0,0,innerRadius,z,a,true);shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.22,bevelEnabled:true,bevelSize:.01,bevelThickness:.015,bevelSegments:1,curveSegments:3});g.translate(0,spring,-.11);parts.push(part(g,i%2===0?color:cream));}
- parts.push(ball(.075,gold,0,spring+outerRadius,0,1,.84,.9),cy(.017,.017,.31,darkWood,-.16,flagY-.10,0,6));return bake(parts);
+ // Three silhouettes: classic brass cap, ice-cream emblem, and candy scallops.
+ if(style===0)parts.push(ball(.075,gold,0,spring+outerRadius,0,1,.84,.9));
+ if(style===1){for(const z of [-.142,.142]){parts.push(cy(.09,.018,.19,wood,0,spring+outerRadius-.05,z,9),ball(.12,cream,0,spring+outerRadius+.09,z,1,.77,.55));}}
+ if(style===2){for(const x of [-.24,0,.24])parts.push(ball(.09,x===0?gold:cream,x,spring+outerRadius-Math.abs(x)*.25,0,1,.9,.95));}
+ parts.push(cy(.017,.017,.31,darkWood,-.16,flagY-.10,0,6));return bake(parts);
 }
 // Permanently installed carts sit on a bolted stone plinth, with no floating labels.
 const fixtureParts=[rb(.90,.14,.86,0xd2c5af,0,.125,0,.04),rb(.84,.055,.80,0xa49a87,0,.21,0,.016)];
@@ -76,8 +85,16 @@ const fixturePlinth=bake(fixtureParts);
 const cherryCrest=bake([ball(.11,0xcc2841,-.10,1.36,0),ball(.11,0xea4056,.10,1.36,0),
  cy(.015,.015,.24,0x63843e,-.04,1.51,0,6,0,0,-.40),cy(.015,.015,.24,0x63843e,.04,1.51,0,6,0,0,.40),ball(.055,0x74a94a,.045,1.62,0,1.25,.35,.65)]);
 const reclaimCrest=bake([cy(.048,.055,.38,0x557c73,.08,1.41,0,9,0,0,-.76),ball(.145,0xc4cfda,-.105,1.55,0,1.05,.65,.8),ball(.107,0xeaf2ef,-.10,1.60,0,1,.30,.78)]);
+// The low fallen branch is identifiable as a log without a text label.
+const logParts=[cy(.108,.126,.78,0x956039,0,.12,0,12,0,0,Math.PI/2)];
+for(const x of [-.39,.39]){logParts.push(cy(.10,.10,.015,0xe6b47c,x,.12,0,12,0,0,Math.PI/2),cy(.067,.067,.017,0xbd8b52,x+Math.sign(x)*.009,.12,0,12,0,0,Math.PI/2),cy(.037,.037,.02,0xe3b785,x+Math.sign(x)*.017,.12,0,10,0,0,Math.PI/2));}
+for(const z of [-.068,.065])logParts.push(rb(.63,.025,.025,0x704b32,0,.18,z,.008));
+logParts.push(cy(.046,.064,.18,0x94633d,.12,.20,0,8,0,0,-.66),ball(.047,0xd0a169,.175,.27,0,1,.78,1));
+const fallenLog=bake(logParts);
 export const propTypes=['tree','statue','picnic','fountain'];
-export const artGeometry={cartBase:bake(cartParts),cartColor:bake(colorParts,false),tree,statue,picnic,fountain,fixturePlinth,cherryCrest,reclaimCrest,entrance:arch(0x75af8e),exit:arch(0xd65d6b)};
+export const gatewayArt=Array.from({length:3},(_,i)=>({entrance:arch([0x75af8e,0x5d9d81,0x76ac81][i],i),exit:arch([0xd65d6b,0xd88959,0xc85e80][i],i)}));
+export const gateStyle=level=>Math.min(2,Math.floor(level/4));
+export const artGeometry={cartBase:cartArt.mango.base,cartColor:cartArt.mango.color,fallenLog,tree,statue,picnic,fountain,fixturePlinth,cherryCrest,reclaimCrest,...gatewayArt[0]};
 const flavors={mango:0xffd34e,blackberry:0x9966e8,apple:0x81d65a,strawberry:0xff6c98,blueberry:0x4ba5ff,tangerine:0xff8a35,cherry:0xf33145,reclaim:0xc4cfda};
 function cartDecoration(type,c){const a=[];
  if(type==='reclaim'||type==='cherry'){}
@@ -90,7 +107,7 @@ function cartDecoration(type,c){const a=[];
  if(type!=='reclaim')a.push(ball(.038,0x548f36,.035,.52,face+sign*.023,1.4,.5,.45));
  }return bake(a);}
 export const cartDecorations=Object.fromEntries(Object.entries(flavors).map(([k,c])=>[k,cartDecoration(k,c)]));
-export const sharedArtGeometry=new Set([...Object.values(artGeometry),...Object.values(cartDecorations),roundedTileGeometry]);
+export const sharedArtGeometry=new Set([...Object.values(artGeometry),...Object.values(cartDecorations),...Object.values(cartArt).flatMap(Object.values),...gatewayArt.flatMap(Object.values),roundedTileGeometry]);
 // A beveled dirt skirt adds miniature-diorama depth without individual tile draw calls.
 export function boardSkirt(board){const parts=[];for(const t of board.tiles)if(t.x===board.minX||t.x===board.maxX||t.z===board.minZ||t.z===board.maxZ){const c=[0xb3824a,0xa77745,0xc08a51][t.id%3];parts.push(rb(.99,.23,.99,c,t.x,-.115,t.z,.045));for(const [dx,dz] of [[-1,0],[1,0],[0,-1],[0,1]])if((dx===-1&&t.x===board.minX)||(dx===1&&t.x===board.maxX)||(dz===-1&&t.z===board.minZ)||(dz===1&&t.z===board.maxZ)){parts.push(b(dx?.023:.96,.028,dz?.023:.96,0x85613c,t.x+dx*.48,-.195,t.z+dz*.48));}}return bake(parts);}
 export const propFor=(board,tile)=>propTypes[(board.index+Math.max(0,board.obstacles.findIndex(([x,z])=>x===tile.x&&z===tile.z)))%propTypes.length];
@@ -129,6 +146,8 @@ export function parkDetails(tiles,limitedLots=false){const parts=[];for(const t 
  }
  if(t.kind==='path'){const sign=t.id%2?1:-1;parts.push(b(.065,.009,.035,0xc9a16d,t.x+sign*.35,.066,t.z+.31),b(.032,.009,.024,0xf1d29c,t.x-sign*.33,.066,t.z-.34));}
  if(t.kind==='obstacle'){parts.push(cy(.40,.40,.008,0x739e45,t.x,.066,t.z,16));}
+ if(['empty','lawn','obstacle'].includes(t.kind)){const a=(t.id*2.39996)% (2*Math.PI),x=t.x+Math.cos(a)*.36,z=t.z+Math.sin(a)*.36,shade=t.kind==='lawn'?0x648f40:0x79ac48;for(let j=0;j<3;j++){const o=(j-1)*.045;parts.push(triangle([[x+o-.057,.065,z-.034],[x+o+.057,.065,z-.034],[x+o,.096,z+.039]],shade));}}
+
  if(t.kind==='lawn'&&t.id%7===0){for(let i=0;i<3;i++){const dx=(i-1)*.12;parts.push(ball(.07,0x7da74c,t.x+dx,.12,t.z+.05,1,.65,1));}}
  if(t.kind==='empty'||t.kind==='lawn'){const q=t.id%5;if(q===0||q===3){const x=t.x+((q===0)?-.32:.31),z=t.z+.28;for(let j=0;j<5;j++){const a=j*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[x-dz*.022,.103,z+dx*.022],[x+dx*.062,.115,z+dz*.062],[x+dz*.022,.103,z-dx*.022]],q===0?0xfff9ec:0xffd5e0));}parts.push(cy(.019,.019,.008,0xf5c457,x,.12,z,5));}}
  // On constrained levels the four cream corner pips define buildable lots,

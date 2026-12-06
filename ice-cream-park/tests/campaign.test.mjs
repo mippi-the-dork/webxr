@@ -94,7 +94,7 @@ const {placementCost,placementPreview,placeSelected,canBuildPattern,pathAt,cartC
  assert.ok(preview.valid);assert.equal(preview.cost,cost);assert.equal(preview.pattern,plan.pattern);
  const money=advanced.credits;assert.ok(placeSelected(advanced,plan.id,plan.type,plan.pattern).placed);
  assert.equal(advanced.credits,money-cost);assert.equal(advanced.machines[plan.id].level,2);assert.equal(advanced.machines[plan.id].pattern,plan.pattern);
- assert.equal(beatNumber(advanced.machines[plan.id].finish),TYPES[plan.type].beat);
+ assert.ok(Math.abs(advanced.machines[plan.id].finish-advanced.machines[plan.id].begin-.35)<1e-8);
  assert.ok(sell(advanced,plan.id));assert.equal(advanced.credits,money);
  advanced.credits=cost-1;assert.equal(build(advanced,plan.id,plan.type,plan.pattern),false);
  // Previous saves are migrated without losing money or progress when plots become restricted.
@@ -122,3 +122,48 @@ for(let i=0;i<WAVES.length;i++){
 }
 assert.ok(minimum>.53,'Overtaking clearance '+minimum);
 console.log('60 Hz overtaking replay across 50 orders: minimum cone center separation '+minimum.toFixed(3)+' tiles.');
+
+// Fast planning construction must not shorten the production lockout or shift beat phases.
+const {PLAN_BUILD_SECONDS,constructionClock,state,nextSegmentActivation,UPGRADE,prepareStart}=await import('../sim.mjs');
+{
+ const g=fresh(6);g.credits=20;step(g,.82);
+ const [a,b,c]=LEVELS[6].tiles.filter(t=>canPlace(g,t.id)).map(t=>t.id);
+ assert.ok(build(g,a,'mango'));assert.equal(state(g,g.machines[a]),'building');
+ assert.equal(move(g,a,b),false);step(g,PLAN_BUILD_SECONDS-.01);assert.equal(state(g,g.machines[a]),'building');
+ step(g,.01);assert.equal(state(g,g.machines[a]),'ready');assert.ok(move(g,a,b));
+ step(g,PLAN_BUILD_SECONDS);assert.equal(state(g,g.machines[b]),'ready');
+ assert.ok(upgrade(g,b,'north'));step(g,PLAN_BUILD_SECONDS);assert.equal(state(g,g.machines[b]),'ready');
+ assert.ok(build(g,c,'apple'));const first=prepareStart(g);assert.ok(Number.isInteger(first));assert.ok(first>=g.machines[c].finish);
+ // Save during a fractional beat; resuming is neither slower nor instantly charged again.
+ const save=loadProgress(null);save.unlocked=g.wave;checkpoint(save,g);const restored=resume(save);
+ assert.ok(Math.abs(constructionClock(restored)-constructionClock(g))<1e-8);assert.equal(restored.credits,g.credits);
+ assert.equal(state(restored,restored.machines[c]),'building');step(restored,PLAN_BUILD_SECONDS);assert.equal(state(restored,restored.machines[c]),'ready');
+ assert.ok(start(g));assert.ok(build(g,a,'blueberry'));const finish=g.machines[a].finish;
+ assert.equal(finish,nextSegmentActivation(g.pulse,'blueberry'));assert.ok(finish-constructionClock(g)>PLAN_BUILD_SECONDS);
+ step(g,PLAN_BUILD_SECONDS);assert.equal(state(g,g.machines[a]),'building');
+ // Stop a production build and finish it at planning speed.
+ assert.ok(stop(g));assert.ok(g.machines[a].finish<=constructionClock(g)+PLAN_BUILD_SECONDS+1e-8);
+ step(g,PLAN_BUILD_SECONDS);assert.equal(state(g,g.machines[a]),'ready');
+ // Production upgrades and moves still use their original timing.
+ assert.ok(start(g));assert.ok(upgrade(g,c,'north'));assert.equal(g.machines[c].finish,g.pulse+UPGRADE);
+ const d=LEVELS[6].tiles.find(t=>canPlace(g,t.id)).id;assert.ok(move(g,b,d));assert.equal(g.machines[d].finish,nextSegmentActivation(g.pulse,'mango'));
+}
+for(let i=0;i<WAVES.length;i++){
+ const g=fresh(Math.floor(i/5));g.wave=i;g.credits+=i%5;
+ for(const m of solutions[i])assert.ok(build(g,m.id,m.type,m.pattern));
+ // Start immediately: the first cone must still wait for every planned cart and the right beat.
+ assert.ok(start(g));assert.ok(Number.isInteger(g.nextSpawn));assert.equal(beatNumber(g.nextSpawn),coneSpec(WAVES[i],0).phase);
+ for(let j=0;j<500&&g.phase==='run';j++)step(g,.25);assert.equal(g.correct,WAVES[i].count,'immediate start '+i);
+}
+console.log('0.35 s planning construction, upgrades, moves, fractional save/resume, unchanged production lockout, and immediate-start replay of all 50 orders validated.');
+{
+ const g=fresh();const id=solutions[0][0].id;assert.ok(start(g));assert.ok(build(g,id,'mango'));
+ const finish=g.machines[id].finish;
+ assert.equal(finish,5);step(g,1);assert.equal(g.carriers[0].stack.length,0);
+ assert.equal(state(g,g.machines[id]),'building');
+ step(g,3.99);assert.equal(state(g,g.machines[id]),'building');
+ step(g,.01);assert.equal(state(g,g.machines[id]),'ready');
+ assert.ok(g.events.some(e=>e.kind==='process'&&e.uid===g.machines[id].uid&&e.changed));
+ assert.equal(g.carriers.find(c=>c.id===1).stack[0],'mango');
+}
+console.log('Live construction cannot process the first cone early; it fires at its original assigned next-segment beat.');

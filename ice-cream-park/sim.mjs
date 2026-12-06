@@ -1,6 +1,12 @@
 import {LEVEL_DEFS} from './campaign.mjs';
 export const TYPES={mango:{name:'Mango',color:0xffd34e,cost:1,beat:1},blackberry:{name:'Blackberry',color:0x9966e8,cost:2,beat:1},apple:{name:'Apple',color:0x81d65a,cost:1,beat:2},strawberry:{name:'Strawberry',color:0xff6c98,cost:2,beat:2},blueberry:{name:'Blueberry',color:0x4ba5ff,cost:1,beat:3},tangerine:{name:'Tangerine',color:0xff8a35,cost:2,beat:3},cherry:{name:'Cherry',color:0xf33145,cost:1,beat:4},reclaim:{name:'Unscooper',color:0xc4cfda,cost:2,beat:4}};
 export const BEAT=1, UPGRADE=3, UNDO=8;
+export const PLAN_BUILD_SECONDS=.35;
+export const constructionClock=g=>g.pulse+g.beatTime/BEAT;
+const planningFinish=g=>constructionClock(g)+PLAN_BUILD_SECONDS/BEAT;
+const buildFinish=(g,type,action)=>g.phase==='run'?(action==='upgrade'?g.pulse+UPGRADE:nextSegmentActivation(g.pulse,type)):planningFinish(g);
+// On returning to planning, never wait through a production-length build.
+export function expeditePlanning(g){if(!['plan','failed'].includes(g.phase))return;const now=constructionClock(g),end=planningFinish(g);for(const m of g.machines)if(m&&!m.fixed&&m.finish>end){m.begin=now;m.finish=end;}}
 export const CYCLE=4;
 export const flavorOf=k=>String(k).replace(/^dirty:/,'');
 export const isDirty=k=>String(k).startsWith('dirty:');
@@ -78,10 +84,10 @@ function trackResources(g){if(g.phase==='run'){g.peakCost=Math.max(g.peakCost||0
 export function birdsFor(g){const board=boardFor(g);if(g.phase!=='run'||g.firstSpawn==null)return [];const a=[];for(const [i,b] of board.birds.entries()){const r=board.routes[b.route||0],first=phaseAfter(g.firstSpawn-1,b.phase),period=b.period||8,now=g.pulse+g.beatTime/BEAT;for(let spawn=first+Math.max(0,Math.ceil((now-r.length-first)/period))*period;spawn<=now+1e-7;spawn+=period){const s=r.length-(now-spawn);if(s>=-1e-7)a.push({id:i+':'+spawn,s:Math.max(0,s),route:b.route||0,phase:b.phase,drops:b.drops});}}return a;}
 export function hazardEventsFor(g){const board=boardFor(g),birdDrops=[];for(const b of birdsFor(g)){if(Math.abs(b.s-Math.round(b.s))<1e-6&&b.drops.includes(Math.round(b.s)))birdDrops.push({route:b.route,s:Math.round(b.s)});}return birdDrops;}
 
-export const prepareStart=g=>phaseAfter(Math.max(g.pulse,...g.machines.filter(Boolean).map(m=>m.finish-1)),coneSpec(orderFor(g),0,g.routeChoice).phase);
+export const prepareStart=g=>phaseAfter(Math.max(g.pulse,...g.machines.filter(Boolean).map(m=>Math.ceil(m.finish-1e-8)-1)),coneSpec(orderFor(g),0,g.routeChoice).phase);
 export function testGame(g,index=0){const w=orderFor(g),copy=structuredClone(g),spec=coneSpec(w,index,g.routeChoice);copy.testOrder={...w,count:1,inputs:[spec],required:1};copy.phase='plan';start(copy);return copy;}
 export function layoutSnapshot(g){return {machines:structuredClone(g.machines),credits:g.credits,serial:g.serial,routeChoice:g.routeChoice||0};}
-export function restoreLayout(g,s){if(!['plan','failed'].includes(g.phase))return false;Object.assign(g,structuredClone(s),{undo:null});return true;}
+export function restoreLayout(g,s){if(!['plan','failed'].includes(g.phase))return false;Object.assign(g,structuredClone(s),{undo:null});expeditePlanning(g);return true;}
 
 export function fresh(level=0){const b=LEVELS[level];const g={wave:level*ORDERS_PER_LEVEL,credits:b.money,machines:Array(b.tiles.length).fill(null),phase:'plan',time:0,pulse:0,beatTime:0,nextSpawn:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],score:0,attempts:0,undo:null,serial:0,routeChoice:0,runEdits:0,earnedMastery:null};installFixtures(g);return g;}
 export const editable=g=>!g.testOrder&&['plan','failed','run'].includes(g.phase);
@@ -90,22 +96,22 @@ export function placementCost(type,pattern='area'){return TYPES[type]?TYPES[type
 export function canBuildPattern(g,type,pattern='area'){return unlocked(g,type)&&(pattern==='area'||levelIndex(g)+1>=UPGRADE_LEVEL&&patternOptions(type).includes(pattern));}
 export function placementPreview(g,id,type,pattern='area'){const board=boardFor(g);if(!editable(g)||!board.tiles[id]||!TYPES[type]||!PATTERNS[pattern])return null;return {id,type,pattern,cost:placementCost(type,pattern),valid:canBuildPattern(g,type,pattern)&&canPlace(g,id)&&g.credits>=placementCost(type,pattern),footprint:footprint(id,pattern,board).map(t=>t.id),affected:board.coverage[pattern][id].map(t=>t.id)};}
 export function placeSelected(g,id,type,pattern='area'){return build(g,id,type,pattern)?{placed:true,selected:null}:{placed:false,selected:type};}
-export function state(g,m){return g.pulse<m.finish?'building':'ready';}
-export function build(g,id,type,pattern='area'){const cost=placementCost(type,pattern);if(!editable(g)||!canBuildPattern(g,type,pattern)||!canPlace(g,id)||g.credits<cost)return false;g.credits-=cost;if(g.phase==='run')g.runEdits++;g.machines[id]={uid:++g.serial,type,level:pattern==='area'?1:2,pattern,fixed:false,begin:g.pulse+g.beatTime/BEAT,finish:nextSegmentActivation(g.pulse,type),action:'construct'};trackResources(g);return true;}
+export function state(g,m){return constructionClock(g)+1e-8<m.finish?'building':'ready';}
+export function build(g,id,type,pattern='area'){const cost=placementCost(type,pattern);if(!editable(g)||!canBuildPattern(g,type,pattern)||!canPlace(g,id)||g.credits<cost)return false;g.credits-=cost;if(g.phase==='run')g.runEdits++;g.machines[id]={uid:++g.serial,type,level:pattern==='area'?1:2,pattern,fixed:false,begin:g.pulse+g.beatTime/BEAT,finish:buildFinish(g,type,'construct'),action:'construct'};trackResources(g);return true;}
 export function sell(g,id){const m=g.machines[id];if(!m||m.fixed||!editable(g))return false;let value=TYPES[m.type].cost+(m.level-1)*UPGRADE_COST;g.credits+=value;if(g.phase==='run')g.runEdits++;g.machines[id]=null;g.undo={id,m,value,expires:g.pulse+UNDO};return true;}
-export function undoSell(g){const u=g.undo;if(!u||!editable(g)||g.pulse>=u.expires||!canPlace(g,u.id)||g.credits<u.value)return false;g.credits-=u.value;if(g.phase==='run')g.runEdits++;g.machines[u.id]=u.m;g.undo=null;trackResources(g);return true;}
+export function undoSell(g){const u=g.undo;if(!u||!editable(g)||g.pulse>=u.expires||!canPlace(g,u.id)||g.credits<u.value)return false;g.credits-=u.value;if(g.phase==='run')g.runEdits++;g.machines[u.id]=u.m;g.undo=null;expeditePlanning(g);trackResources(g);return true;}
 export const UPGRADE_LEVEL=7;
 export function canUpgrade(g,id){const m=g.machines[id];return !!(editable(g)&&levelIndex(g)+1>=UPGRADE_LEVEL&&m&&!m.fixed&&m.level===1&&state(g,m)==='ready'&&g.credits>=UPGRADE_COST);}
-export function upgrade(g,id,patternId){if(!canUpgrade(g,id)||!patternOptions(g.machines[id].type).includes(patternId))return false;const m=g.machines[id];g.credits-=UPGRADE_COST;if(g.phase==='run')g.runEdits++;m.level=2;m.pattern=patternId;m.begin=g.pulse+g.beatTime/BEAT;m.finish=g.pulse+UPGRADE;m.action='upgrade';trackResources(g);return true;}
-export function move(g,from,to){const m=g.machines[from];if(!editable(g)||!m||m.fixed||g.pulse<m.finish||!canPlace(g,to))return false;if(g.phase==='run')g.runEdits++;g.machines[to]=m;g.machines[from]=null;m.begin=g.pulse+g.beatTime/BEAT;m.finish=nextSegmentActivation(g.pulse,m.type);m.action='relocate';return true;}
+export function upgrade(g,id,patternId){if(!canUpgrade(g,id)||!patternOptions(g.machines[id].type).includes(patternId))return false;const m=g.machines[id];g.credits-=UPGRADE_COST;if(g.phase==='run')g.runEdits++;m.level=2;m.pattern=patternId;m.begin=g.pulse+g.beatTime/BEAT;m.finish=buildFinish(g,m.type,'upgrade');m.action='upgrade';trackResources(g);return true;}
+export function move(g,from,to){const m=g.machines[from];if(!editable(g)||!m||m.fixed||state(g,m)!=='ready'||!canPlace(g,to))return false;if(g.phase==='run')g.runEdits++;g.machines[to]=m;g.machines[from]=null;m.begin=g.pulse+g.beatTime/BEAT;m.finish=buildFinish(g,m.type,'relocate');m.action='relocate';return true;}
 export function start(g){if(!['plan','failed'].includes(g.phase))return false;const firstSpawn=prepareStart(g);Object.assign(g,{phase:'run',time:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],nextSpawn:firstSpawn,firstSpawn,peakCost:machineCost(g),peakCarts:cartCount(g),earnedMastery:null,attempts:g.attempts+1,undo:null,runEdits:0,pulseTiles:[]});return true;}
-export function stop(g){if(g.phase!=='run')return false;Object.assign(g,{phase:'plan',time:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],nextSpawn:0});return true;}
+export function stop(g){if(g.phase!=='run')return false;Object.assign(g,{phase:'plan',time:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],nextSpawn:0});expeditePlanning(g);return true;}
 // Fixtures belong to the authored level, not the player's inventory.
 export function installFixtures(g){for(let i=0;i<g.machines.length;i++)if(g.machines[i]?.fixed)g.machines[i]=null;
  const board=boardFor(g);for(const f of board.fixtures){const t=tileAt(f.x,f.z,board);if(t?.kind!=='empty'||!TYPES[f.type]||!PATTERNS[f.pattern||'area'])throw Error('Invalid fixture');const old=g.machines[t.id];if(old)g.credits+=TYPES[old.type].cost+(old.level-1)*UPGRADE_COST;g.machines[t.id]={uid:++g.serial,type:f.type,level:1,pattern:f.pattern||'area',fixed:true,begin:g.pulse,finish:g.pulse,action:'fixture'};}
  g.undo=null;
 }
-export function next(g){if(g.phase!=='complete')return false;const previous=levelIndex(g);g.wave++;if(levelIndex(g)!==previous){const board=boardFor(g);g.machines=Array(board.tiles.length).fill(null);g.credits=board.money;installFixtures(g);}g.undo=null;g.routeChoice=0;g.phase='plan';g.earnedMastery=null;g.correct=g.failed=g.spawned=0;g.results=[];g.events=[];return true;}
+export function next(g){if(g.phase!=='complete')return false;const previous=levelIndex(g);g.wave++;if(levelIndex(g)!==previous){const board=boardFor(g);g.machines=Array(board.tiles.length).fill(null);g.credits=board.money;installFixtures(g);}g.undo=null;g.routeChoice=0;g.phase='plan';g.earnedMastery=null;g.correct=g.failed=g.spawned=0;g.results=[];g.events=[];expeditePlanning(g);return true;}
 export function previews(g){if(!['plan','run','failed'].includes(g.phase))return[];const w=orderFor(g),first=g.phase==='run'?g.spawned:0;return Array.from({length:Math.min(2,w.count-first)},(_,i)=>{const id=first+i;const progress=g.phase==='run'?Math.min(.8,Math.max(0,1-(g.nextSpawn-g.pulse-g.beatTime/BEAT)/w.gap))*.55:0;return {id,s:-1-(i*1.1)+progress,stack:inputStack(w,id),pace:coneSpec(w,id,g.routeChoice).pace,route:coneSpec(w,id,g.routeChoice).route,type:transporterType(w,id),eta:g.phase==='run'?Math.max(0,g.nextSpawn-g.pulse+i*w.gap):prepareStart(g)-g.pulse+i*w.gap};});}
 function harm(g,c,kind,tile){const before=[...c.stack],k=c.stack.at(-1);if(kind==='log'){if(k!==undefined)c.stack.pop();}else if(k!==undefined&&!isDirty(k))c.stack[c.stack.length-1]='dirty:'+k;
  const changed=!equal(before,c.stack);c.history.push({type:kind,slot:tile.id,tile:tile.id,pulse:g.pulse-c.spawnPulse,beat:beatNumber(g.pulse),before,after:[...c.stack],reason:kind,changed});
@@ -146,7 +152,7 @@ function resolveArrivals(g){if(g.phase!=='run')return;const w=orderFor(g),routes
  g.carriers=g.carriers.filter(c=>c.s<routes[c.route].length-EPS);
  const impossible=g.failed>w.count-need(w),finished=g.spawned===w.count&&!g.carriers.length;
  if(!impossible&&!finished)return;
- if(!impossible&&g.correct>=need(w)){g.earnedMastery=mastery(g,w);if(!g.testOrder){g.score+=g.correct;g.credits+=1;}g.phase=!g.testOrder&&g.wave===WAVES.length-1?'won':'complete';}else{g.phase='failed';g.carriers=[];}
+ if(!impossible&&g.correct>=need(w)){g.earnedMastery=mastery(g,w);if(!g.testOrder){g.score+=g.correct;g.credits+=1;}g.phase=!g.testOrder&&g.wave===WAVES.length-1?'won':'complete';}else{g.phase='failed';g.carriers=[];expeditePlanning(g);}
  g.events.push({kind:'orderResult',ok:g.phase!=='failed',won:g.phase==='won',correct:g.correct,total:w.count,required:need(w)});
 }
 export function step(g,dt){g.events=[];if(!Number.isFinite(dt)||dt<=0)return;

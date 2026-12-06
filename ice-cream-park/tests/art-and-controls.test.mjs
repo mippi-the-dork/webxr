@@ -58,3 +58,24 @@ const lot=LEVELS.find(b=>b.lots),decor=parkDetails(lot.tiles,true),plain=parkDet
 assert.equal(decor.attributes.position.count-plain.attributes.position.count,lot.tiles.filter(t=>t.kind==='empty').length*8*36);
 decor.dispose();plain.dispose();
 console.log('Arrival-order markers, constrained lot markings, and revised ground detail validated.');
+
+// All flavor-specific baked meshes retain bounded footprints and shared lifetime.
+const {cartArt,awningPatterns,gatewayArt,gateStyle,GATE}=await import('../park-art.mjs');
+assert.equal(new Set(Object.values(awningPatterns).map(a=>a.join(','))).size,Object.keys(TYPES).length);
+let cartBytes=0;
+for(const [type,parts] of Object.entries(cartArt))for(const [name,g] of Object.entries(parts)){
+ checkGeometry(g,type+' '+name);assert.ok(sharedArtGeometry.has(g));
+ assert.ok(g.boundingBox.min.x>=-.60&&g.boundingBox.max.x<=.60);
+ assert.ok(g.boundingBox.min.z>=-.40&&g.boundingBox.max.z<=.40);
+ assert.ok(g.boundingBox.max.y<=1.35);
+ cartBytes+=Object.values(g.attributes).reduce((n,a)=>n+a.array.byteLength,0);
+}
+assert.ok(cartBytes<8*1024*1024,'cart mesh memory budget');
+for(const gates of gatewayArt)for(const [kind,g] of Object.entries(gates)){
+ checkGeometry(g,kind);assert.ok(sharedArtGeometry.has(g));assert.ok(g.boundingBox.max.y<=GATE.top);
+ assert.ok(g.boundingBox.min.x>=-.86&&g.boundingBox.max.x<=.86);
+}
+assert.deepEqual(LEVELS.map(b=>gateStyle(b.index)),[0,0,0,0,1,1,1,1,2,2]);
+assert.ok(GATE.spring+GATE.innerRadius>3.4);
+assert.ok(artGeometry.fallenLog.boundingBox.max.y<.35);
+console.log('Eight distinct awnings, three gateway families, one baked log and grass edge variation validated; shared cart geometry '+(cartBytes/1048576).toFixed(2)+' MiB.');
