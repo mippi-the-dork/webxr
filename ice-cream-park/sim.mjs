@@ -1,4 +1,4 @@
-import {LEVEL_DEFS} from './campaign.mjs?v=20261206-3';
+import {LEVEL_DEFS} from './campaign.mjs?v=20261206-4';
 export const TYPES={mango:{name:'Mango',color:0xffd34e,cost:1,beat:1},blackberry:{name:'Blackberry',color:0x9966e8,cost:2,beat:1},apple:{name:'Apple',color:0x81d65a,cost:1,beat:2},strawberry:{name:'Strawberry',color:0xff6c98,cost:2,beat:2},blueberry:{name:'Blueberry',color:0x4ba5ff,cost:1,beat:3},tangerine:{name:'Tangerine',color:0xff8a35,cost:2,beat:3},cherry:{name:'Cherry',color:0xf33145,cost:1,beat:4},reclaim:{name:'Unscooper',color:0xc4cfda,cost:2,beat:4}};
 export const BEAT=1, UPGRADE=3, UNDO=8;
 export const PLAN_BUILD_SECONDS=.35;
@@ -48,7 +48,7 @@ export const footprint=(id,patternId='area',board=LEVELS[0])=>{const a=board.til
 export const influence=(id,patternId='area',board=LEVELS[0])=>footprint(id,patternId,board).filter(isPath);
 export const machineCover=(id,m,board=LEVELS[0])=>board.coverage[m.pattern||'area']?.[id]??[];
 export const UPGRADE_COST=2;
-function createBoard(def,index){
+export function createBoard(def,index){
  const {path,obstacles,fixtures}=def,width=def.width||13,height=def.height||9,minX=-Math.floor(width/2),minZ=-Math.floor(height/2),routes=[path,...(def.extraPaths||[])].map(path=>({path,length:path.slice(1).reduce((n,[x,z],i)=>n+Math.hypot(x-path[i][0],z-path[i][1]),0)})),length=routes[0].length,board={...def,index,length,routes,width,height,minX,minZ,maxX:minX+width-1,maxZ:minZ+height-1};
  const pathMap=new Map();for(const [route,r] of routes.entries())for(let i=0;i<=r.length;i++){const p=pathAt(i,r),k=key(p.x,p.z);if(pathMap.has(k))throw Error('Crossing paths '+index);pathMap.set(k,{s:i,route});}
  const blocked=new Set(obstacles.map(([x,z])=>key(x,z))),approaches=new Set(routes.map(r=>{const a=pathAt(-1,r);return key(a.x,a.z);}));

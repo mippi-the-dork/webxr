@@ -38,3 +38,9 @@ upgrade. Regression checks cover fractional beat save/load and immediate
 order start across all 50 authored solutions; production lockout remains
 unchanged. The art suite verifies all eight shared cart variants, three
 gateway families, the baked log and their geometry bounds/memory budget.
+
+The experimental user-level codec has no player-facing entry point yet. Run
+`node tests/level-codec.test.mjs` to verify versioned URL fragments, bounds,
+route geometry, fixture placement, input variants and rejection of malformed
+or unsupported codes. Round-trip tests use all ten authored boards. This is
+structural validation, not a guarantee of puzzle solvability.

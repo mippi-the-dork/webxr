@@ -1,7 +1,7 @@
-import {WAVES,coneSpec} from './sim.mjs?v=20261206-3';
+import {WAVES,coneSpec} from './sim.mjs?v=20261206-4';
 export const MODIFIER_LESSONS={
- slow:['Slow cones · ½×','Move half a tile per beat. At halfway, the cone counts as being on the next tile. Wide patterns may scoop twice.'],
- fast:['Fast cones · 2×','Move two tiles every beat. Place carts to catch the cone on every other tile.'],
+ slow:['Slow cones · ½×','The stopwatch is the cone’s speed, not the game’s playback speed. Move half a tile per beat. At halfway, the cone counts as being on the next tile. Wide patterns may scoop twice.'],
+ fast:['Fast cones · 2×','The stopwatch is the cone’s speed. Move two tiles every beat. Place carts to catch the cone on every other tile.'],
  loaded:['Preloaded cones','IN shows what is already on the cone. Only add or remove what is needed.'],
  mixed:['Mixed orders · A, B…','The cone types repeat in order. Build one layout that works for all of them.'],
  shifted:['Different entry beats','A cone enters on the beat shown in its order. Path arrows show the normal 1× rhythm starting on beat 1.'],

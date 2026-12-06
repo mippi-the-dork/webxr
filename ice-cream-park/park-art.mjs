@@ -116,7 +116,18 @@ const fixturePlinth=bake(fixtureParts);
 // Special machines have a recognizable silhouette in addition to their color.
 const cherryCrest=bake([ball(.11,0xcc2841,-.10,1.36,0),ball(.11,0xea4056,.10,1.36,0),
  cy(.015,.015,.24,0x63843e,-.04,1.51,0,6,0,0,-.40),cy(.015,.015,.24,0x63843e,.04,1.51,0,6,0,0,.40),ball(.055,0x74a94a,.045,1.62,0,1.25,.35,.65)]);
-const reclaimCrest=bake([cy(.048,.055,.38,0x557c73,.08,1.41,0,9,0,0,-.76),ball(.145,0xc4cfda,-.105,1.55,0,1.05,.65,.8),ball(.107,0xeaf2ef,-.10,1.60,0,1,.30,.78)]);
+// A real hollow metal scoop with a rolled rim, neck and long rounded handle.
+export const scoopBowlProfile=Object.freeze([[0,-.095],[.061,-.090],[.108,-.065],[.137,-.027],[.15,.014],[.151,.039],[.139,.044],[.128,.033],[.122,.006],[.095,-.025],[.055,-.051],[0,-.057]]);
+const scoopBowl=(profile,color)=>part(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),24),color,-.13,1.54,0,.75,0,-.38);
+const reclaimCrest=bake([
+ cy(.035,.043,.34,0x416e67,.105,1.39,0,12,0,0,.88),
+ ball(.043,0x416e67,.235,1.28,0),
+ cy(.037,.037,.095,0xc4cfda,-.046,1.515,0,12,0,0,.88),
+ scoopBowl(scoopBowlProfile.slice(0,7),0xcbd8db),
+ scoopBowl(scoopBowlProfile.slice(6),0x819ba2),
+ scoopBowl([[.139,.043],[.151,.039],[.153,.026],[.150,.014]],0xf7fcf4)
+]);
+
 // The low fallen branch is identifiable as a log without a text label.
 const logParts=[cy(.108,.126,.78,0x956039,0,.12,0,12,0,0,Math.PI/2)];
 for(const x of [-.39,.39]){logParts.push(cy(.10,.10,.015,0xe6b47c,x,.12,0,12,0,0,Math.PI/2),cy(.067,.067,.017,0xbd8b52,x+Math.sign(x)*.009,.12,0,12,0,0,Math.PI/2),cy(.037,.037,.02,0xe3b785,x+Math.sign(x)*.017,.12,0,10,0,0,Math.PI/2));}
@@ -176,6 +187,12 @@ export function vegetationFor(t){
  const spots=[[-.34,-.32],[.33,-.31],[-.31,.34],[.33,.32]];
  const omit=Math.floor(rand()*4),items=[];
  for(let i=0;i<4;i++){if(i===omit)continue;const [x,z]=spots[i];items.push({kind:'grass',x:t.x+x+(rand()-.5)*.055,z:t.z+z+(rand()-.5)*.055,angle:rand()*Math.PI,color:rand()<.5?0x508d43:0x93bc68});}
+ if(t.kind==='lawn'){
+  // Dark grass reads as unbuildable vegetation rather than empty land.
+  const cluster=[[-.19,-.12],[.10,.02],[-.02,.22],[.22,-.23]];
+  for(const [x,z] of cluster)items.push({kind:'tall',x:t.x+x,z:t.z+z,angle:rand()*Math.PI,color:rand()<.5?0x50783b:0x80a94c,height:.19+rand()*.08});
+  if(t.id%5===0)items.push({kind:'shrub',x:t.x-.10,z:t.z-.06,angle:rand()*Math.PI,color:0x4b803d});
+ }
  if(rand()<.46){const [x,z]=spots[omit];items.push({kind:'flower',x:t.x+x,z:t.z+z,angle:rand()*Math.PI,color:[0xfff8de,0xfff6ea,0xffe4eb][Math.floor(rand()*3)]});}
  return items;
 }
@@ -183,7 +200,9 @@ function triangle(points,color){const g=new T.BufferGeometry();g.setAttribute('p
 // All grass and flowers share the one baked board mesh; no additional draw calls.
 export function parkDetails(tiles,limitedLots=false){const parts=[],grass=new Set(tiles.filter(t=>['empty','lawn','obstacle'].includes(t.kind)).map(t=>t.x+','+t.z));for(const t of tiles){
  for(const v of vegetationFor(t)){
-  if(v.kind==='grass'){for(let i=0;i<3;i++){const a=v.angle+i*2.1,dx=Math.cos(a),dz=Math.sin(a),x=v.x+dx*.016,z=v.z+dz*.016,h=.065+i*.012;const pts=[[x-dz*.014,.062,z+dx*.014],[x+dz*.014,.062,z-dx*.014],[x+dx*.037,.062+h,z+dz*.037]];parts.push(triangle(pts,v.color),triangle([...pts].reverse(),v.color));}}
+  if(v.kind==='tall'){for(let i=0;i<5;i++){const a=v.angle+i*2.39996,dx=Math.cos(a),dz=Math.sin(a),h=v.height*(.78+(i%3)*.11),wx=-dz*.025,wz=dx*.025;const x=v.x+dx*.03,z=v.z+dz*.03;const pts=[[x+wx,.065,z+wz],[x-wx,.065,z-wz],[x+dx*.043,.065+h*.64,z+dz*.043],[x+dx*.09,.065+h,z+dz*.09]];for(const tri of [[pts[0],pts[1],pts[2]],[pts[0],pts[2],pts[3]]])parts.push(triangle(tri,i%2?v.color:0x669345),triangle([...tri].reverse(),i%2?v.color:0x669345));}}
+  else if(v.kind==='shrub'){for(const [dx,dz,h,r,c] of [[-.10,.05,.165,.15,0x4a7c3d],[.09,.05,.175,.16,0x558d40],[.03,-.09,.18,.16,0x689c46],[-.04,.02,.23,.13,0x80b152]]){const g=new T.IcosahedronGeometry(r,1).scale(1,.70,1);parts.push(part(g,c,v.x+dx,h,v.z+dz));}}
+  else if(v.kind==='grass'){for(let i=0;i<3;i++){const a=v.angle+i*2.1,dx=Math.cos(a),dz=Math.sin(a),x=v.x+dx*.016,z=v.z+dz*.016,h=.065+i*.012;const pts=[[x-dz*.014,.062,z+dx*.014],[x+dz*.014,.062,z-dx*.014],[x+dx*.037,.062+h,z+dz*.037]];parts.push(triangle(pts,v.color),triangle([...pts].reverse(),v.color));}}
   else{parts.push(cy(.009,.011,.085,0x508d43,v.x,.104,v.z,4));for(let i=0;i<5;i++){const a=v.angle+i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[v.x-dz*.027,.148,v.z+dx*.027],[v.x+dx*.076,.155,v.z+dz*.076],[v.x+dz*.027,.148,v.z-dx*.027]],v.color));}parts.push(cy(.022,.022,.008,0xf0b748,v.x,.16,v.z,5));}
  }
  if(t.kind==='path'){
@@ -194,7 +213,7 @@ export function parkDetails(tiles,limitedLots=false){const parts=[],grass=new Se
  if(t.kind==='obstacle'){parts.push(cy(.40,.40,.008,0x739e45,t.x,.066,t.z,16));}
  if(['empty','lawn','obstacle'].includes(t.kind)){const a=(t.id*2.39996)% (2*Math.PI),x=t.x+Math.cos(a)*.36,z=t.z+Math.sin(a)*.36,shade=t.kind==='lawn'?0x648f40:0x79ac48;for(let j=0;j<3;j++){const o=(j-1)*.045;parts.push(triangle([[x+o-.057,.065,z-.034],[x+o+.057,.065,z-.034],[x+o,.096,z+.039]],shade));}}
 
- if(t.kind==='lawn'&&t.id%7===0){for(let i=0;i<3;i++){const dx=(i-1)*.12;parts.push(ball(.07,0x7da74c,t.x+dx,.12,t.z+.05,1,.65,1));}}
+
  if(t.kind==='empty'||t.kind==='lawn'){const q=t.id%5;if(q===0||q===3){const x=t.x+((q===0)?-.32:.31),z=t.z+.28;for(let j=0;j<5;j++){const a=j*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[x-dz*.022,.103,z+dx*.022],[x+dx*.062,.115,z+dz*.062],[x+dz*.022,.103,z-dx*.022]],q===0?0xfff9ec:0xffd5e0));}parts.push(cy(.019,.019,.008,0xf5c457,x,.12,z,5));}}
  // On constrained levels the four cream corner pips define buildable lots,
  // without coloring the path or interfering with coverage outlines.

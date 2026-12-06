@@ -28,7 +28,7 @@ export const LEVEL_DEFS=[
 // The first screen teaches only what is available now; help accumulates these lessons.
 export const LEVEL_LESSONS=[
  {title:'Make ice cream!',steps:[
-  'Pick a flavor. Tap an empty square to place a machine.',
+  'Pick a flavor, then preview and place it on a light grass tile.',
   'When its colored squares flash, each cone on them gets a scoop.',
   'Match the scoops in the order.',
   'Tap a machine, then an empty square to move it. Double tap to sell it.'
@@ -54,7 +54,7 @@ export const LEVEL_LESSONS=[
   'You cannot move, sell, or upgrade them.'
  ]},
  {title:'New scoop patterns',steps:[
-  'Only marked grass squares can hold carts here.',
+  'Tall grass is protected. Only light, marked plots can hold carts.',
   'Hold a cart button to choose its pattern before building. Or hold a cart on the board.',
   'Pick a new pattern for $2.',
   'The dot is the machine. Colored squares show where it works.'

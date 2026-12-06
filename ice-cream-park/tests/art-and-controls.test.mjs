@@ -53,7 +53,7 @@ assert.deepEqual(arrivalMarkers([{id:1,ok:true},{id:3,ok:false},{id:0,ok:true}],
 assert.deepEqual(arrivalMarkers([{id:2,ok:false}],4).map(r=>r.state),['fail','pending','pending','pending']);
 assert.deepEqual(arrivalMarkers([],3).map(r=>r.state),['pending','pending','pending']);
 assert.equal(arrivalMarkers([{id:8,ok:true}],1)[0].id,8);
-for(const b of LEVELS){const details=parkDetails(b.tiles,!!b.lots);checkGeometry(details,'revised park detail');details.computeBoundingBox();assert.ok(details.boundingBox.min.y>=.04);assert.ok(details.boundingBox.max.y<.3);details.dispose();}
+for(const b of LEVELS){const details=parkDetails(b.tiles,!!b.lots);checkGeometry(details,'revised park detail');details.computeBoundingBox();assert.ok(details.boundingBox.min.y>=.04);assert.ok(details.boundingBox.max.y<.35);details.dispose();}
 const lot=LEVELS.find(b=>b.lots),decor=parkDetails(lot.tiles,true),plain=parkDetails(lot.tiles,false);
 assert.equal(decor.attributes.position.count-plain.attributes.position.count,lot.tiles.filter(t=>t.kind==='empty').length*8*36);
 decor.dispose();plain.dispose();
@@ -115,3 +115,16 @@ for(const [pace,value] of [[.5,'½×'],[1,'1×'],[2,'2×']]){
  const markup=orderSpeedMarkup(pace);assert.match(markup,/<svg viewBox="0 0 24 24"/);assert.ok(markup.includes(value));assert.match(markup,/aria-label="[^"]+ speed cone"/);
 }
 console.log('Four path shades follow route phase in all levels; hollow waffle cone, rim and all order stopwatch labels validated.');
+
+// Restricted plots use true upright vegetation; short grass remains placeable.
+const {vegetationFor,scoopBowlProfile}=await import('../park-art.mjs');
+let lawnCount=0,shrubCount=0;
+for(const board of LEVELS)for(const t of board.tiles){
+ const vegetation=vegetationFor(t);assert.deepEqual(vegetation,vegetationFor(t));
+ if(t.kind==='lawn'){lawnCount++;assert.equal(vegetation.filter(v=>v.kind==='tall').length,4);shrubCount+=vegetation.filter(v=>v.kind==='shrub').length;assert.ok(vegetation.filter(v=>v.kind==='tall').every(v=>v.height>=.19&&v.height<=.27));}
+ else assert.ok(!vegetation.some(v=>v.kind==='tall'||v.kind==='shrub'));
+}
+assert.ok(lawnCount>0&&shrubCount>0);
+assert.equal(scoopBowlProfile[0][0],0);assert.equal(scoopBowlProfile.at(-1)[0],0);assert.ok(scoopBowlProfile.at(-1)[1]>scoopBowlProfile[0][1]);
+const crest=artGeometry.reclaimCrest;assert.ok(crest.boundingBox.max.y<=1.78&&crest.boundingBox.min.y>=1.20);assert.ok(crest.boundingBox.max.x<.4&&crest.boundingBox.min.x>-.4);
+console.log('Tall grass on restricted terrain, clustered shrubs, and hollow scoop silhouette validated.');
