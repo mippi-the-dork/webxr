@@ -1,4 +1,4 @@
-import {WAVES,coneSpec} from './sim.mjs';
+import {WAVES,coneSpec} from './sim.mjs?v=20261206-2';
 export const MODIFIER_LESSONS={
  slow:['Slow cones · ½×','Move half a tile per beat. At halfway, the cone counts as being on the next tile. Wide patterns may scoop twice.'],
  fast:['Fast cones · 2×','Move two tiles every beat. Place carts to catch the cone on every other tile.'],

@@ -1,4 +1,4 @@
-import {WAVES,fresh,layoutSnapshot,restoreLayout,mastery,boardFor,placementCost} from './sim.mjs';
+import {WAVES,fresh,layoutSnapshot,restoreLayout,mastery,boardFor,placementCost} from './sim.mjs?v=20261206-2';
 export const SAVE_KEY='ice-cream-park-v3';
 export function loadProgress(storage){try{const data=JSON.parse(storage.getItem(SAVE_KEY));if(data?.version===3&&Number.isInteger(data.unlocked)&&data.unlocked>=0&&data.unlocked<WAVES.length&&data.records&&typeof data.records==='object')return data;}catch{}return {version:3,unlocked:0,records:{},checkpoint:null};}
 export function saveProgress(storage,p){try{storage.setItem(SAVE_KEY,JSON.stringify(p));return true;}catch{return false;}}

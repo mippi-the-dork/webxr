@@ -1,5 +1,5 @@
 // View-only beat and audio cues: no changes to game simulation.
-import { segmentTiming,TYPES,flavorOf,isDirty } from './sim.mjs';
+import { segmentTiming,TYPES,flavorOf,isDirty } from './sim.mjs?v=20261206-2';
 export function segmentDisplay(pulse,fraction){
  const timing=segmentTiming(pulse,fraction),complete=timing.flashes[3]>0;
  return {...timing,complete,fill:complete?1:timing.progress};
