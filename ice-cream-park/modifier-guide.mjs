@@ -3,9 +3,9 @@ export const MODIFIER_LESSONS={
  slow:['Slow cones · ½×','The stopwatch is the cone’s speed, not the game’s playback speed. Move half a tile per beat. At halfway, the cone counts as being on the next tile. Wide patterns may scoop twice.'],
  fast:['Fast cones · 2×','The stopwatch is the cone’s speed. Move two tiles every beat. Place carts to catch the cone on every other tile.'],
  loaded:['Preloaded cones','IN shows what is already on the cone. Only add or remove what is needed.'],
- mixed:['Mixed orders · A, B…','The cone order shows which recipe arrives at the entrance next: A, B, and so on. Build one layout that works for all of them.'],
+ mixed:['Mixed orders · 1, 2…','The cone order shows which recipe arrives at the entrance next: 1, 2, and so on. Build one layout that works for all of them.'],
  shifted:['Different entry beats','A cone enters on the beat shown in its order. Path arrows show the normal 1× rhythm starting on beat 1.'],
- lane:['Two lanes','Check which lane each cone uses. If the order allows a choice, select the lane before starting.']
+ lane:['Two paths','Path A has teal single marks. Path B has purple double marks. Match them to the order. When you can choose, tap Path A or Path B above Start Order.']
 };
 export function modifiersFor(w){
  const specs=Array.from({length:w.inputs?.length||1},(_,i)=>coneSpec(w,i));
