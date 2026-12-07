@@ -706,3 +706,6 @@ button:disabled{opacity:.48;box-shadow:none}
 .route-panel.single .path-symbol{width:25px;height:25px;font-size:13px}
 .route-panel.single .route-options button>span:nth-child(2){display:flex;align-items:center;gap:8px;font-size:11px}
 .route-panel .route-options button[hidden]{display:none}
+
+/* A gold star is an extra achievement, independent of the four mastery badges. */
+.gold-star{color:#986000;font-weight:900}.mastery-badge.gold-star,#order-toast-gold{background:#fff0bc;border:1px solid #d3a344;color:#815500;border-radius:8px;padding:3px 6px}#order-toast-gold{font-size:11px;letter-spacing:.07em}

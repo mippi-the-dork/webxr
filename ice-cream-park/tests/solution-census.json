@@ -1,0 +1,865 @@
+{
+  "notes": "Distinct legal static layouts; budget is starting level money plus one per previous order. Fixed carts are free. Includes all available cart types, patterns, and redundant/inactive carts. Lane choice counted only when offered. All counts include passing layouts, not play sequences. Partial rows are explicitly lower bounds for pass/perfect only; mastery and better are exact.",
+  "orders": {
+    "0": {
+      "pass": "1018585",
+      "perfect": "1018585",
+      "mastery": "18",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "1018585",
+          "perfect": "1018585",
+          "mastery": "18",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "1": {
+      "pass": "5128115",
+      "perfect": "5128115",
+      "mastery": "95",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "5128115",
+          "perfect": "5128115",
+          "mastery": "95",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "2": {
+      "pass": "100769002",
+      "perfect": "100769002",
+      "mastery": "114",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "100769002",
+          "perfect": "100769002",
+          "mastery": "114",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "3": {
+      "pass": "248134559",
+      "perfect": "248134559",
+      "mastery": "36",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "248134559",
+          "perfect": "248134559",
+          "mastery": "36",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "4": {
+      "pass": "6620593394",
+      "perfect": "6620593394",
+      "mastery": "598",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "6620593394",
+          "perfect": "6620593394",
+          "mastery": "598",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "5": {
+      "pass": "34968583",
+      "perfect": "34968583",
+      "mastery": "15",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "34968583",
+          "perfect": "34968583",
+          "mastery": "15",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "6": {
+      "pass": "86588829",
+      "perfect": "86588829",
+      "mastery": "1295",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "86588829",
+          "perfect": "86588829",
+          "mastery": "1295",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "7": {
+      "pass": "4819422985",
+      "perfect": "4819422985",
+      "mastery": "180",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "4819422985",
+          "perfect": "4819422985",
+          "mastery": "180",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "8": {
+      "pass": "15053185310",
+      "perfect": "15053185310",
+      "mastery": "98",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "15053185310",
+          "perfect": "15053185310",
+          "mastery": "98",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "9": {
+      "pass": "93842463652",
+      "perfect": "93842463652",
+      "mastery": "110",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "93842463652",
+          "perfect": "93842463652",
+          "mastery": "110",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "10": {
+      "pass": "672065",
+      "perfect": "672065",
+      "mastery": "68",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "672065",
+          "perfect": "672065",
+          "mastery": "68",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "11": {
+      "pass": "30889977",
+      "perfect": "30889977",
+      "mastery": "68",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "30889977",
+          "perfect": "30889977",
+          "mastery": "68",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "12": {
+      "pass": "84587482",
+      "perfect": "84587482",
+      "mastery": "334",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "84587482",
+          "perfect": "84587482",
+          "mastery": "334",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "13": {
+      "pass": "3561691056",
+      "perfect": "3561691056",
+      "mastery": "136",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "3561691056",
+          "perfect": "3561691056",
+          "mastery": "136",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "14": {
+      "pass": "591137805",
+      "perfect": "591137805",
+      "mastery": "1528",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "591137805",
+          "perfect": "591137805",
+          "mastery": "1528",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "15": {
+      "pass": "2646250",
+      "perfect": "2646250",
+      "mastery": "263",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "2646250",
+          "perfect": "2646250",
+          "mastery": "263",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "16": {
+      "pass": "194337000",
+      "perfect": "194337000",
+      "mastery": "216",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "194337000",
+          "perfect": "194337000",
+          "mastery": "216",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "17": {
+      "pass": "33637179694",
+      "perfect": "33637179694",
+      "mastery": "1829",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "33637179694",
+          "perfect": "33637179694",
+          "mastery": "1829",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "18": {
+      "pass": "5223685885",
+      "perfect": "5223685885",
+      "mastery": "8472",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "5223685885",
+          "perfect": "5223685885",
+          "mastery": "8472",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "19": {
+      "pass": "25917206130",
+      "perfect": "25917206130",
+      "mastery": "1032",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "25917206130",
+          "perfect": "25917206130",
+          "mastery": "1032",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "20": {
+      "pass": "505154",
+      "perfect": "505154",
+      "mastery": "3465",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "505154",
+          "perfect": "505154",
+          "mastery": "3465",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "21": {
+      "pass": "9453580734",
+      "perfect": "9453580734",
+      "mastery": "251",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "9453580734",
+          "perfect": "9453580734",
+          "mastery": "251",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "22": {
+      "pass": "468400",
+      "perfect": "468400",
+      "mastery": "8332",
+      "better": "0",
+      "status": "partial",
+      "byLane": [
+        {
+          "pass": "468400",
+          "perfect": "468400",
+          "mastery": "8332",
+          "better": "0",
+          "lane": 0,
+          "status": "partial",
+          "lowerBoundBudget": 6
+        }
+      ],
+      "lowerBoundBudget": 6
+    },
+    "23": {
+      "pass": "9315677270394",
+      "perfect": "125310593929",
+      "mastery": "236",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "9315677270394",
+          "perfect": "125310593929",
+          "mastery": "236",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "24": {
+      "pass": "1681142360487082",
+      "perfect": "1681142360487082",
+      "mastery": "65393",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "1681142360487082",
+          "perfect": "1681142360487082",
+          "mastery": "65393",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "25": {
+      "pass": "98292017",
+      "perfect": "98292017",
+      "mastery": "134",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "98292017",
+          "perfect": "98292017",
+          "mastery": "134",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "26": {
+      "pass": "498424023",
+      "perfect": "498424023",
+      "mastery": "24322",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "498424023",
+          "perfect": "498424023",
+          "mastery": "24322",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "27": {
+      "pass": "8186834698036",
+      "perfect": "8186834698036",
+      "mastery": "5180",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "8186834698036",
+          "perfect": "8186834698036",
+          "mastery": "5180",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "28": {
+      "pass": "105829894",
+      "perfect": "105829894",
+      "mastery": "3810",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "105829894",
+          "perfect": "105829894",
+          "mastery": "3810",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "29": {
+      "pass": "197379990603",
+      "perfect": "197379990603",
+      "mastery": "189062",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "197379990603",
+          "perfect": "197379990603",
+          "mastery": "189062",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "30": {
+      "pass": "15541",
+      "perfect": "15541",
+      "mastery": "7",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "15541",
+          "perfect": "15541",
+          "mastery": "7",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "31": {
+      "pass": "1559",
+      "perfect": "1559",
+      "mastery": "4",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "1559",
+          "perfect": "1559",
+          "mastery": "4",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "32": {
+      "pass": "174849",
+      "perfect": "174849",
+      "mastery": "34",
+      "better": "6",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "174849",
+          "perfect": "174849",
+          "mastery": "34",
+          "better": "6",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "33": {
+      "pass": "1793",
+      "perfect": "1793",
+      "mastery": "6",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "1793",
+          "perfect": "1793",
+          "mastery": "6",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "34": {
+      "pass": "829056",
+      "perfect": "829056",
+      "mastery": "19",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "829056",
+          "perfect": "829056",
+          "mastery": "19",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "35": {
+      "pass": "2420390",
+      "perfect": "2420390",
+      "mastery": "136",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "2420390",
+          "perfect": "2420390",
+          "mastery": "136",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "36": {
+      "pass": "674217",
+      "perfect": "674217",
+      "mastery": "27",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "674217",
+          "perfect": "674217",
+          "mastery": "27",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "37": {
+      "pass": "2282521",
+      "perfect": "2282521",
+      "mastery": "10",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "2282521",
+          "perfect": "2282521",
+          "mastery": "10",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "38": {
+      "pass": "17276311",
+      "perfect": "17276311",
+      "mastery": "50",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "17276311",
+          "perfect": "17276311",
+          "mastery": "50",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "39": {
+      "pass": "32781",
+      "perfect": "32781",
+      "mastery": "69",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "32781",
+          "perfect": "32781",
+          "mastery": "69",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "40": {
+      "pass": "1210400",
+      "perfect": "1210400",
+      "mastery": "5",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "1210400",
+          "perfect": "1210400",
+          "mastery": "5",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "41": {
+      "pass": "117819",
+      "perfect": "117819",
+      "mastery": "55",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "117819",
+          "perfect": "117819",
+          "mastery": "55",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "42": {
+      "pass": "293953",
+      "perfect": "257",
+      "mastery": "41",
+      "better": "6",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "293953",
+          "perfect": "257",
+          "mastery": "41",
+          "better": "6",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "43": {
+      "pass": "204743095",
+      "perfect": "204743095",
+      "mastery": "20",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "204743095",
+          "perfect": "204743095",
+          "mastery": "20",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "44": {
+      "pass": "712091",
+      "perfect": "712091",
+      "mastery": "46",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "712091",
+          "perfect": "712091",
+          "mastery": "46",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "45": {
+      "pass": "1997216",
+      "perfect": "1997216",
+      "mastery": "19",
+      "better": "16",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "207412",
+          "perfect": "207412",
+          "mastery": "4",
+          "better": "1",
+          "lane": 0,
+          "status": "exact"
+        },
+        {
+          "pass": "1789804",
+          "perfect": "1789804",
+          "mastery": "15",
+          "better": "15",
+          "lane": 1,
+          "status": "exact"
+        }
+      ]
+    },
+    "46": {
+      "pass": "57189",
+      "perfect": "57189",
+      "mastery": "32",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "57189",
+          "perfect": "57189",
+          "mastery": "32",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "47": {
+      "pass": "122238",
+      "perfect": "122238",
+      "mastery": "1",
+      "better": "0",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "122238",
+          "perfect": "122238",
+          "mastery": "1",
+          "better": "0",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "48": {
+      "pass": "1901848",
+      "perfect": "1901848",
+      "mastery": "64",
+      "better": "16",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "1901848",
+          "perfect": "1901848",
+          "mastery": "64",
+          "better": "16",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    },
+    "49": {
+      "pass": "73279641",
+      "perfect": "73279641",
+      "mastery": "4",
+      "better": "1",
+      "status": "exact",
+      "byLane": [
+        {
+          "pass": "73279641",
+          "perfect": "73279641",
+          "mastery": "4",
+          "better": "1",
+          "lane": 0,
+          "status": "exact"
+        }
+      ]
+    }
+  }
+}
