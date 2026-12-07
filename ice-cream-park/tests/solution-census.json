@@ -1,5 +1,5 @@
 {
-  "notes": "Distinct legal static layouts; budget is starting level money plus one per previous order. Fixed carts are free. Includes all available cart types, patterns, and redundant/inactive carts. Lane choice counted only when offered. All counts include passing layouts, not play sequences. Partial rows are explicitly lower bounds for pass/perfect only; mastery and better are exact.",
+  "notes": "Distinct legal static layouts; budget is starting level money plus one per previous order. Fixed carts are free. Includes all available cart types, patterns, and redundant/inactive carts. Lane choice counted only when offered. All counts include passing layouts, not play sequences. All 50 rows are exact, including both selectable routes for 10:01.",
   "orders": {
     "0": {
       "pass": "1018585",
@@ -376,23 +376,21 @@
       ]
     },
     "22": {
-      "pass": "468400",
-      "perfect": "468400",
+      "pass": "538434972",
+      "perfect": "538434972",
       "mastery": "8332",
       "better": "0",
-      "status": "partial",
+      "status": "exact",
       "byLane": [
         {
-          "pass": "468400",
-          "perfect": "468400",
+          "pass": "538434972",
+          "perfect": "538434972",
           "mastery": "8332",
           "better": "0",
           "lane": 0,
-          "status": "partial",
-          "lowerBoundBudget": 6
+          "status": "exact"
         }
-      ],
-      "lowerBoundBudget": 6
+      ]
     },
     "23": {
       "pass": "9315677270394",

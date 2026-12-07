@@ -18,7 +18,7 @@ try{
   for(const lane of lanes){
    const m=model(i,lane);
    // Separate full-count and mastery-budget passes for the largest frontier.
-   let counts;if(i===22){const compact=get(m,'mastery'),full=get(m,'pass');counts={...full,mastery:compact.mastery,better:compact.better};}else counts=get(m);
+   let counts;if(i===22){const compact=get(m,'mastery'),full=get(m,'poly');counts={...full,mastery:compact.mastery,better:compact.better};}else counts=get(m);
    byLane.push({lane,status:'exact',...Object.fromEntries(['pass','perfect','mastery','better'].map(k=>[k,counts[k]]))});
   }
   const sum=Object.fromEntries(['pass','perfect','mastery','better'].map(k=>[k,byLane.reduce((n,r)=>n+BigInt(r[k]),0n).toString()]));

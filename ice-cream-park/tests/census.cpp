@@ -8,7 +8,7 @@ struct Lot{int first;vector<Opt> opts;};
 struct Event{int j,log,drop,fixed;};
 int budget,par,cartPar,refCost,refCarts,need,nSpec,nEvent,nLot,cap,total;
 bool passOnly=false;
-uint64_t pendingBits[4]={};
+uint64_t pendingBits[4]={},mandatoryBits[4]={};
 vector<int> weights;
 vector<string> stackv,recipe;
 vector<Event> events;
@@ -73,7 +73,7 @@ bool strongBounds(int k,int i,int j,const string&s){
 const string DEAD="!";
 Counts finishKnown(int k,int cost,int carts){
  auto stacks=stackv;
- for(int e=k;e<nEvent;e++){int j=events[e].j;if(stacks[j]!=DEAD)stacks[j]=canonical(action(hazard(stacks[j],events[e]),combine(events[e].fixed,pending[e])),j);}
+ for(int block=k/64;block<(nEvent+63)/64;block++){uint64_t bits=pendingBits[block]|mandatoryBits[block];if(block==k/64)bits&=~uint64_t(0)<<(k%64);while(bits){int e=block*64+__builtin_ctzll(bits);bits&=bits-1;int j=events[e].j;if(stacks[j]!=DEAD)stacks[j]=canonical(action(hazard(stacks[j],events[e]),combine(events[e].fixed,pending[e])),j);}}
  int good=0;for(int j=0;j<nSpec;j++)if(stacks[j]==recipe[j])good+=weights[j];
  if(good<need)return {};bool p=good==total;
  return {1,(U)p,(U)(!passOnly&&p&&cost<=par&&carts<=cartPar),(U)(!passOnly&&p&&cost<=refCost&&carts<=refCarts&&(cost<refCost||carts<refCarts))};
@@ -103,13 +103,36 @@ Counts eval(int k,int i,int cost,int carts){
  }
  ++states;if(states<25000000)m.emplace(move(key),r);return r;
 }
+// For orders that require every input class, count by remaining cost using a
+// generating function. A cached larger budget answers all smaller budgets.
+struct Poly{array<U,12> a{};int maxR=-1;};
+vector<unordered_map<string,Poly>> polyCache;
+Poly polyEval(int k,int i,int r){
+ if(!r){Poly p;p.maxR=0;p.a[0]=finishKnown(k,budget,0).pass;return p;}
+ if(k<nEvent&&(i==nLot||lots[i].first>k)){
+  int j=events[k].j;string old=stackv[j];stackv[j]=canonical(action(hazard(old,events[k]),combine(events[k].fixed,pending[k])),j);
+  Poly p;p.maxR=r;if(possible(nextEvent[k],stackv[j],j))p=polyEval(k+1,i,r);
+  stackv[j]=old;return p;
+ }
+ if(i==nLot){Poly p;p.maxR=r;p.a[0]=1;for(int j=0;j<nSpec;j++)if(stackv[j]!=recipe[j])p.a[0]=0;return p;}
+ string key;for(const auto&s:stackv){key+=char(s.size());key+=s;}
+ for(int block=k/64;block<(nEvent+63)/64;block++){uint64_t bits=pendingBits[block];if(block==k/64)bits&=~uint64_t(0)<<(k%64);while(bits){int e=block*64+__builtin_ctzll(bits);bits&=bits-1;key+=char(e+1);key+=char(combine(events[e].fixed,pending[e]));}}
+ auto &m=polyCache[i];auto it=m.find(key);if(it!=m.end()&&it->second.maxR>=r)return it->second;
+ Poly p;p.maxR=r;
+ for(int j=0;j<nSpec;j++)if(!bounds(k,i,j,stackv[j])||(i>=nLot/2&&!strongBounds(k,i,j,stackv[j])))return p;
+ for(auto&o:lots[i].opts){if(o.cost>r)continue;vector<int> old;for(int e:o.ev){old.push_back(pending[e]);if(!pending[e])pendingBits[e/64]|=uint64_t(1)<<(e%64);pending[e]=combine(pending[e],norm(e,o.type));}
+  Poly q=polyEval(k,i+1,r-o.cost);for(int t=0;t<=r-o.cost;t++)p.a[t+o.cost]+=q.a[t]*o.weight;
+  for(int j=0;j<(int)o.ev.size();j++){int e=o.ev[j];pending[e]=old[j];if(!pending[e])pendingBits[e/64]&=~(uint64_t(1)<<(e%64));}
+ }
+ ++states;if(states<16000000)m.insert_or_assign(move(key),p);return p;
+}
 int main(int argc,char**argv){ios::sync_with_stdio(false);cin.tie(nullptr);passOnly=argc>1&&string(argv[1])=="pass";
  cin>>budget>>par>>cartPar>>refCost>>refCarts>>need>>nSpec>>nEvent>>nLot;cap=passOnly?0:max(cartPar,refCarts)+1;if(argc>1&&string(argv[1])=="mastery")budget=min(budget,max(par,refCost));
  weights.resize(nSpec);stackv.resize(nSpec);recipe.resize(nSpec);for(int i=0;i<nSpec;i++){int n,v;cin>>weights[i]>>n;total+=weights[i];while(n--){cin>>v;stackv[i]+=char(v);}cin>>n;while(n--){cin>>v;recipe[i]+=char(v);}}
  events.resize(nEvent);for(auto&e:events)cin>>e.j>>e.log>>e.drop>>e.fixed;
  lots.resize(nLot);for(auto&l:lots){int n;cin>>l.first>>n;l.opts.resize(n);for(auto&o:l.opts){int n;cin>>o.cost>>o.cart>>o.type>>o.weight>>n;o.ev.resize(n);for(int&e:o.ev)cin>>e;}}
  pending.resize(nEvent);allowed.resize(nEvent);nextEvent.resize(nEvent);maxRemove.resize(nEvent+1);maxAdd.resize(nEvent+1);cache.resize(nLot);reach.resize(nEvent);
- for(int k=0;k<nEvent;k++)events[k].fixed=norm(k,events[k].fixed);
+ for(int k=0;k<nEvent;k++){events[k].fixed=norm(k,events[k].fixed);if(events[k].fixed||events[k].log||events[k].drop)mandatoryBits[k/64]|=uint64_t(1)<<(k%64);}
  // Merge physical variants that are outcome-equivalent for every cone in this order.
  for(auto&l:lots){map<vector<int>,int> seen;vector<Opt> grouped;for(auto&o:l.opts){vector<int> sig={o.cost,o.cart};for(int e:o.ev){sig.push_back(e);sig.push_back(norm(e,o.type));}auto it=seen.find(sig);if(it==seen.end()){seen.emplace(sig,grouped.size());grouped.push_back(o);}else grouped[it->second].weight+=o.weight;}l.opts=move(grouped);}
  vector<int> next(nSpec,nEvent),possibleTypes(nEvent),possibleLots(nEvent);
@@ -117,6 +140,7 @@ int main(int argc,char**argv){ios::sync_with_stdio(false);cin.tie(nullptr);passO
  for(int k=nEvent-1;k>=0;k--){int j=events[k].j;nextEvent[k]=next[j];next[j]=k;int f=events[k].fixed;allowed[k]=(1<<f);if(f){if(possibleLots[k])allowed[k]|=1<<9;}else{allowed[k]|=possibleTypes[k];if(possibleLots[k]>=2)allowed[k]|=1<<9;}maxRemove[k]=maxRemove[nextEvent[k]]+events[k].log+!!(allowed[k]&(1<<8));maxAdd[k]=maxAdd[nextEvent[k]]+!!(allowed[k]&(254|(1<<10)));}
  futureTypes.resize(nLot+1,vector<int>(nEvent));futureLots=futureTypes;
  for(int i=nLot-1;i>=0;i--){futureTypes[i]=futureTypes[i+1];futureLots[i]=futureLots[i+1];set<int> touched;for(auto&o:lots[i].opts)for(int e:o.ev){futureTypes[i][e]|=1<<norm(e,o.type);touched.insert(e);}for(int e:touched)futureLots[i][e]++;}
- Counts r=eval(0,0,0,0);
+ Counts r;
+ if(argc>1&&string(argv[1])=="poly"){if(need<=total-*min_element(weights.begin(),weights.end())||budget>=12){cerr<<"Unsupported poly input";return 2;}polyCache.resize(nLot);auto p=polyEval(0,0,budget);for(int t=0;t<=budget;t++)r.pass+=p.a[t];r.perfect=r.pass;}else r=eval(0,0,0,0);
  cout<<"{\"pass\":"<<r.pass<<",\"perfect\":"<<r.perfect<<",\"mastery\":"<<r.mastery<<",\"better\":"<<r.better<<",\"states\":"<<states<<"}"<<endl;
 }

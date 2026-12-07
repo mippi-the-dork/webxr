@@ -28,7 +28,7 @@ Counts use the same available budget as a normally progressed campaign, with no 
 | 04:05 | 25,917,206,130 | 25,917,206,130 | 1,032 | 0 |
 | 05:01 | 505,154 | 505,154 | 3,465 | 0 |
 | 05:02 | 9,453,580,734 | 9,453,580,734 | 251 | 0 |
-| 05:03 | ≥ 468,400 | ≥ 468,400 | 8,332 | 0 |
+| 05:03 | 538,434,972 | 538,434,972 | 8,332 | 0 |
 | 05:04 | 9,315,677,270,394 | 125,310,593,929 | 236 | 0 |
 | 05:05 | 1,681,142,360,487,082 | 1,681,142,360,487,082 | 65,393 | 0 |
 | 06:01 | 98,292,017 | 98,292,017 | 134 | 0 |
@@ -56,8 +56,6 @@ Counts use the same available budget as a normally progressed campaign, with no 
 | 10:03 | 122,238 | 122,238 | 1 | 0 |
 | 10:04 | 1,901,848 | 1,901,848 | 64 | 16 |
 | 10:05 | 73,279,641 | 73,279,641 | 4 | 1 |
-
-The 05:03 unrestricted $8 search has not completed within the available computation time. The displayed lower bounds count all layouts through $6; its mastery and Gold counts are exact.
 
 ## Interpretation
 
