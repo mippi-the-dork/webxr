@@ -1,7 +1,7 @@
-// Experimental authoring foundation, not wired into the game or campaign saves.
+// Versioned custom park data; campaign saves remain independent.
 // Only data is serialized. A versioned, bounded URL fragment can be validated
 // before a custom board is instantiated. No eval, remote fetching, or HTML.
-import {TYPES,patternOptions,createBoard} from './sim.mjs?v=20261207-2';
+import {TYPES,patternOptions,createBoard} from './sim.mjs?v=20261207-4';
 export const LEVEL_CODE_VERSION=1, MAX_LEVEL_CODE=12000;
 const fail=message=>{throw new Error('Invalid custom level: '+message);};
 const object=(value,label)=>{if(!value||typeof value!=='object'||Array.isArray(value))fail(label);return value;};
@@ -15,7 +15,7 @@ const pace=value=>{if(![.5,1,2].includes(value))fail('cone speed');return value;
 const optional=(src,dst,key,fn)=>{if(src[key]!==undefined)dst[key]=fn(src[key]);};
 const unique=(a,label,key=x=>JSON.stringify(x))=>{if(new Set(a.map(key)).size!==a.length)fail('duplicate '+label);return a;};
 export function validateLevel(raw){
- const d=object(raw,'level');safeKeys(d,['name','width','height','money','path','extraPaths','obstacles','fixtures','lots','logs','birds','orders'],'level');
+ const d=object(raw,'level');safeKeys(d,['name','creator','width','height','money','path','extraPaths','obstacles','props','fixtures','lots','logs','birds','orders','machines','upgrades'],'level');
  const width=int(d.width,6,16,'width'),height=int(d.height,5,10,'height'),money=int(d.money,1,24,'budget');
  const minX=-Math.floor(width/2),minZ=-Math.floor(height/2),maxX=minX+width-1,maxZ=minZ+height-1;
  const point=p=>{list(p,2,2,'tile coordinate');return [int(p[0],minX,maxX,'x coordinate'),int(p[1],minZ,maxZ,'z coordinate')];};
@@ -29,11 +29,15 @@ export function validateLevel(raw){
  const key=p=>p.join(','),approaches=new Set(routes.map(r=>{const [x,z]=r[0],[a,b]=r[1];return key([x-Math.sign(a-x),z-Math.sign(b-z)]);}));
  if(approaches.size!==routes.length||[...approaches].some(p=>routeTiles.has(p)))fail('entrance approach overlaps a route');
  const available=(p,label)=>{if(routeTiles.has(key(p))||approaches.has(key(p)))fail(label+' overlaps route or entrance approach');return p;};
- const out={name:string(d.name,48,'name'),width,height,money,path:routes[0],obstacles:unique(list(d.obstacles??[],0,80,'obstacles').map(p=>available(point(p),'obstacle')),'obstacles'),fixtures:[],orders:[]};
+ const out={name:string(d.name,48,'name'),width,height,money,path:routes[0],obstacles:unique(list(d.obstacles??[],0,160,'obstacles').map(p=>available(point(p),'obstacle')),'obstacles'),fixtures:[],orders:[]};
  if(routes.length>1)out.extraPaths=routes.slice(1);
+ optional(d,out,'creator',v=>string(v,48,'creator'));
+ optional(d,out,'machines',v=>unique(list(v,0,8,'available machines').map(k=>{if(!Object.hasOwn(TYPES,k))fail('machine type');return k;}),'machine'));
+ optional(d,out,'upgrades',v=>{if(typeof v!=='boolean')fail('upgrades');return v;});
  const obstacles=new Set(out.obstacles.map(key));
+ optional(d,out,'props',v=>unique(list(v,0,160,'scenery').map(p=>{object(p,'scenery');safeKeys(p,['x','z','type'],'scenery');const [x,z]=point([p.x,p.z]);if(!obstacles.has(key([x,z]))||!['tree','statue','picnic','fountain'].includes(p.type))fail('scenery type or location');return {x,z,type:p.type};}),'scenery',p=>key([p.x,p.z])));
  const buildable=(p,label)=>{available(p,label);if(obstacles.has(key(p)))fail(label+' overlaps obstacle');return p;};
- if(d.lots!==undefined)out.lots=unique(list(d.lots,1,80,'buildable lots').map(p=>buildable(point(p),'lot')),'lots');
+ if(d.lots!==undefined)out.lots=unique(list(d.lots,0,160,'buildable lots').map(p=>buildable(point(p),'lot')),'lots');
  const lots=out.lots?new Set(out.lots.map(key)):null;
  out.fixtures=unique(list(d.fixtures??[],0,24,'fixtures').map(f=>{object(f,'fixture');safeKeys(f,['x','z','type','pattern'],'fixture');const [x,z]=buildable(point([f.x,f.z]),'fixture');if(lots&&!lots.has(key([x,z])))fail('fixture outside buildable lots');if(!Object.hasOwn(TYPES,f.type))fail('fixture type');const result={x,z,type:f.type};optional(f,result,'pattern',p=>{if(p!=='area'&&!patternOptions(f.type).includes(p))fail('fixture pattern');return p;});return result;}),'fixtures',f=>key([f.x,f.z]));
  const routeIndex=v=>int(v,0,routes.length-1,'route index'),entry=v=>int(v,1,4,'entry beat');
@@ -51,14 +55,19 @@ export function validateLevel(raw){
  createBoard(out,0);
  return out;
 }
+const b64=bytes=>btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const from64=code=>Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+// Byte-oriented LZW. Bound both decoded size and dictionary to prevent URL expansion abuse.
+function compress(bytes){const dict=new Map();let code=256,word='',out=[];for(const b of bytes){const c=String.fromCharCode(b),next=word+c;if(next.length===1||dict.has(next)){word=next;continue;}const n=word.length===1?word.charCodeAt(0):dict.get(word);out.push(n>>8,n&255);if(code<65535)dict.set(next,code++);word=c;}if(word){const n=word.length===1?word.charCodeAt(0):dict.get(word);out.push(n>>8,n&255);}return Uint8Array.from(out);}
+function decompress(bytes){if(bytes.length<2||bytes.length%2)fail('compressed data');const dict=Array.from({length:256},(_,i)=>String.fromCharCode(i));let word=dict[bytes[0]*256+bytes[1]],out=word;if(word===undefined)fail('compressed data');for(let i=2;i<bytes.length;i+=2){const n=bytes[i]*256+bytes[i+1],entry=dict[n]??(n===dict.length?word+word[0]:null);if(!entry)fail('compressed data');out+=entry;if(out.length>65536)fail('decoded data too large');if(dict.length<65535)dict.push(word+entry[0]);word=entry;}return Uint8Array.from(out,c=>c.charCodeAt(0));}
 export function encodeLevel(level){
  const bytes=new TextEncoder().encode(JSON.stringify({v:LEVEL_CODE_VERSION,level:validateLevel(level)}));
- const code=btoa(String.fromCharCode(...bytes)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+ const raw=b64(bytes),zip='z1_'+b64(compress(bytes)),code=zip.length<raw.length?zip:raw;
  if(code.length>MAX_LEVEL_CODE)fail('share code too long');return code;
 }
 export function decodeLevel(code){
  if(typeof code!=='string'||!code.length||code.length>MAX_LEVEL_CODE||!/^[A-Za-z0-9_-]+$/.test(code))fail('share code');
- let packet;try{const raw=atob(code.replace(/-/g,'+').replace(/_/g,'/'));packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));}catch{fail('unreadable share code');}
+ let packet;try{const bytes=code.startsWith('z1_')?decompress(from64(code.slice(3))):from64(code);packet=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{fail('unreadable share code');}
  object(packet,'packet');safeKeys(packet,['v','level'],'packet');if(packet.v!==LEVEL_CODE_VERSION)fail('unsupported version');return validateLevel(packet.level);
 }
 export const levelFragment=level=>'#level='+encodeLevel(level);

@@ -1,0 +1,39 @@
+// Custom parks use the same simulation and a bounded, replayable proof.
+import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261207-4';
+import {TYPES,PATTERNS,fresh,build,start,step,mastery,orderFor,boardFor} from './sim.mjs?v=20261207-4';
+export const DRAFTS_KEY='ice-cream-park-creations-v1', ACCESS_KEY='ice-cream-park-creative-access';
+export const canCreate=p=>!!p?.records?.[49];
+export const newPark=()=>({name:'My Sundae Park',width:8,height:6,money:6,path:[[-3,-2], [2,-2],[2,1]],obstacles:[],props:[],fixtures:[],logs:[],birds:[],machines:Object.keys(TYPES),upgrades:true,orders:[{recipe:['mango'],count:2,pace:1,gap:4,required:2,par:3,cartPar:2}]});
+export const coords=p=>p.join(',');
+export function expandPath(path){const out=[];for(const p of path){if(!out.length){out.push([...p]);continue;}let [x,z]=out.at(-1);const [a,b]=p;if((x===a)===(z===b))throw Error('Draw a continuous path with no diagonal steps.');while(x!==a||z!==b){x+=Math.sign(a-x);z+=Math.sign(b-z);out.push([x,z]);}}return out;}
+export function compactPath(path){if(path.length<3)return path.map(p=>[...p]);return path.filter((p,i)=>i===0||i===path.length-1||(p[0]-path[i-1][0]!==path[i+1][0]-p[0]||p[1]-path[i-1][1]!==path[i+1][1]-p[1])).map(p=>[...p]);}
+export function loadLibrary(storage){try{const a=JSON.parse(storage?.getItem(DRAFTS_KEY));return Array.isArray(a)?a.slice(0,24).filter(x=>typeof x?.id==='string'&&x.park&&typeof x.park==='object'):[];}catch{return [];}}
+export function storeLibrary(storage,a){try{storage.setItem(DRAFTS_KEY,JSON.stringify(a.slice(0,24)));return true;}catch{return false;}}
+export function proofLayout(g){return {lane:g.routeChoice||0,carts:g.machines.flatMap((m,id)=>m&&!m.fixed?[[id,m.type,m.pattern||'area']]:[])};}
+export function replayOrder(level,index,layout){
+ if(!Number.isInteger(index)||index<0||index>=level.orders.length||!layout||!Array.isArray(layout.carts)||layout.carts.length>160||![0,1].includes(layout.lane)||layout.lane>=1+(level.extraPaths?.length||0))return null;
+ const g=fresh(0,level);g.wave=index;g.credits+=index;g.routeChoice=layout.lane;
+ for(const c of layout.carts){if(!Array.isArray(c)||c.length!==3||!Number.isInteger(c[0])||c[0]<0||c[0]>=g.machines.length||!Object.hasOwn(TYPES,c[1])||!Object.hasOwn(PATTERNS,c[2])||!build(g,...c))return null;}
+ if(!start(g))return null;
+ // Max path=100, slow speed .5, 12 cones with gap<=16 and phase waits <=3.
+ for(let i=0;i<500&&g.phase==='run';i++)step(g,1);
+ if(!['complete','won'].includes(g.phase))return null;
+ return {correct:g.correct,total:orderFor(g).count,mastery:mastery(g)};
+}
+export function validateProof(level,proof){
+ if(!Array.isArray(proof)||proof.length!==level.orders.length)return null;
+ const results=proof.map((p,i)=>replayOrder(level,i,p));if(results.some(r=>!r))return null;
+ return {results,perfect:results.every(r=>r.mastery.perfect)};
+}
+const pack=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function unpack(v){if(typeof v!=='string'||v.length>18000||!/^[A-Za-z0-9_-]+$/.test(v))throw Error('Invalid verification data.');return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}
+export function sharedFragment(level,proof=null){const code=encodeLevel(level);return '#level='+code+(proof&&validateProof(level,proof)?'&proof='+pack(proof):'');}
+export function readShared(fragment){const p=new URLSearchParams(fragment.replace(/^#/,'')),level=decodeLevel(p.get('level'));let verification=null;try{if(p.has('proof'))verification=validateProof(level,unpack(p.get('proof')));}catch{}return {level,verification};}
+export function recordTest(storage,id,code,index,layout){
+ const all=loadLibrary(storage),draft=all.find(d=>d.id===id);if(!draft)return false;
+ let level;try{level=validateLevel(draft.park);if(encodeLevel(level)!==code)return false;}catch{return false;}
+ if(!replayOrder(level,index,layout))return false;
+ if(draft.proofCode!==code){draft.proof=[];draft.proofCode=code;}
+ draft.proof[index]=layout;return storeLibrary(storage,all);
+}
+export function resultText(level,results){const wins=results.length,perfect=results.filter(r=>r.mastery.perfect).length,medals=results.reduce((n,r)=>n+Object.values(r.mastery).filter(Boolean).length,0);return '🍦 Ice Cream Park · '+level.name+(level.creator?' by '+level.creator:'')+'\nOrders '+wins+'/'+level.orders.length+' · Perfect '+perfect+'/'+level.orders.length+' · Mastery '+medals+'/'+(level.orders.length*4);}

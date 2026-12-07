@@ -628,3 +628,5 @@ button:disabled{opacity:.48;box-shadow:none}
 .order .order-results .order-marker svg{width:100%;height:100%}
 @media(max-width:380px){.order .order-results{gap:2px}.order-marker-group{gap:2px}.order-marker-group.spare-group{padding-left:3px}.order .order-results .order-marker{width:11px;height:11px}}
 @media(orientation:landscape) and (max-height:500px){.order .order-results .order-marker{width:12px;height:12px}}
+
+.custom-park #level{max-width:72%;white-space:normal;overflow-wrap:anywhere}.custom-park-menu>button{display:block;width:100%;margin:8px 0}.custom-park #order-panel{max-width:min(43vw,340px)}@media (max-width:600px){.custom-park #order-panel{max-width:none}}
