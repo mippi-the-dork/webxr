@@ -213,7 +213,7 @@ function showOrderFeedback(e){
  $('order-toast-icon').textContent=e.ok?(milestone?'★':'✓'):'×';
  $('order-toast-title').textContent=e.won?'PARK COMPLETE!':milestone?'LEVEL COMPLETE!':e.ok?'ORDER PASSED':'ORDER FAILED';
  $('order-toast-detail').textContent=e.correct+' / '+e.total+' cones accepted'+(e.ok?'':' · '+e.required+' required');
- $('order-toast-ribbon').hidden=!milestone;$('order-toast-ribbon').textContent=e.won?(game.customLevel?'ALL '+game.customLevel.orders.length+' ORDERS SERVED':'ALL 50 ORDERS SERVED'):'LEVEL '+String(levelIndex(game)+1).padStart(2,'0')+' · 5 ORDERS SERVED';
+ $('order-toast-ribbon').hidden=!milestone;$('order-toast-ribbon').textContent=e.won?(game.customLevel?(game.customLevel.orders.length===1?'ORDER SERVED':'ALL '+game.customLevel.orders.length+' ORDERS SERVED'):'ALL 50 ORDERS SERVED'):'LEVEL '+String(levelIndex(game)+1).padStart(2,'0')+' · 5 ORDERS SERVED';
  $('order-toast-perfect').hidden=!perfect;$('order-toast-perfect').textContent='PERFECT SERVICE';
  toast.hidden=false;orderToastLife=milestone?4:2.6;
  const confetti=$('confetti');confetti.replaceChildren();
@@ -298,7 +298,7 @@ function customMenu(initial=false){
  cancelUpgrade();$('dialog-kicker').textContent=customTestID?'CREATOR PLAYTEST':sharedPark.verification?.perfect?'★ PERFECT PARK':sharedPark.verification?'✓ VERIFIED PARK':'CUSTOM PARK · UNVERIFIED';
  $('dialog-title').textContent=game.customLevel.name;
  const body=$('dialog-body');body.replaceChildren();body.classList.toggle('custom-park-menu',true);
- const p=document.createElement('p');p.textContent=(game.customLevel.creator?'By '+game.customLevel.creator+' · ':'')+game.customLevel.orders.length+' orders · $'+game.customLevel.money+' starting money';body.append(p);
+ const p=document.createElement('p');p.textContent=(game.customLevel.creator?'By '+game.customLevel.creator+' · ':'')+game.customLevel.orders.length+(game.customLevel.orders.length===1?' order · $':' orders · $')+game.customLevel.money+' starting money';body.append(p);
  const make=(label,fn)=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;body.append(b);};
  if(initial&&!controlSeen.standard&&renderer)guideAfter=()=>showControls('standard',null,true);
  if(game.phase==='won'){const result=document.createElement('p');result.style.whiteSpace='pre-line';result.textContent=resultText(game.customLevel,customResults);body.append(result);make('Copy results',async()=>{try{await navigator.clipboard.writeText(result.textContent+'\n'+location.origin+location.pathname+location.hash);msg('Results copied.');}catch{msg('Select and copy the results text.');}});}
@@ -469,7 +469,7 @@ function tick(t,frame){const dt=last?Math.min(.25,(t-last)/1000||0):0;last=t;if(
  if(!paused&&placed&&$('dialog').hidden&&(!testOriginal||!testManual)){acc+=dt*activeRate();while(acc>=1/60){step(game,1/60);game.events.forEach(effect);acc-=1/60;}}
  if(testOriginal&&game.phase!=='run')finishTest();
  if(game.phase==='run'&&!testOriginal&&game.spawned>0&&$('start').textContent!=='IN PRODUCTION')$('start').textContent='IN PRODUCTION';
- if(lastPhase!==game.phase){lastPhase=game.phase;if(!editable(game)||game.phase==='failed')cancelUpgrade();refresh();if(game.phase==='failed')msg('Order cannot be fulfilled. Inspect rejected cones, then refine your setup.');if(game.phase==='complete')msg('Order fulfilled! Review the output or advance.');if(game.phase==='won')msg('All 50 orders fulfilled.');}
+ if(lastPhase!==game.phase){lastPhase=game.phase;if(!editable(game)||game.phase==='failed')cancelUpgrade();refresh();if(game.phase==='failed')msg('Order cannot be fulfilled. Inspect rejected cones, then refine your setup.');if(game.phase==='complete')msg('Order fulfilled! Review the output or advance.');if(game.phase==='won')msg(game.customLevel?'Custom park complete!':'All 50 orders fulfilled.');}
  const autoNow=autoFinish&&canFastFinish(game);if(!$('auto').hidden){const label=autoFinish?(autoNow?'AUTO 4×':'AUTO ON'):'AUTO OFF';if($('auto').textContent!==label)$('auto').textContent=label;}updatePaletteTiming();const preview=currentPreview(),covers=coverage(preview);syncPlacementPreview(preview);syncMachines(covers,preview);syncCarriers();syncBirds();syncFX(dt*(testOriginal||autoNow?4:mult));syncCues(dt);
  $('undo').hidden=true;
  uiClock+=dt;if(uiClock>.12){updateStats();inspection();uiClock=0;}if(renderer){if(!session)controls.update();renderer.render(scene,camera);}else drawFallback(covers,preview);}
