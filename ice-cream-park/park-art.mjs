@@ -71,6 +71,10 @@ const cartParts=[
 for(const x of [-.24,.24])for(const z of [-.285,.285]){cartParts.push(cy(.145,.145,.075,metal,x,.21,z,14,Math.PI/2),cy(.082,.082,.082,cream,x,.21,z,12,Math.PI/2),cy(.035,.035,.09,wood,x,.21,z,10,Math.PI/2));}
 // Curved candy-striped cloth awning. Adjacent extruded strips meet exactly; it
 // retains the existing cart dimensions, rotation, material split and draw calls.
+function valance(x,w,color,z){
+ const shape=new T.Shape();shape.moveTo(-w/2,1.096);shape.lineTo(w/2,1.096);shape.lineTo(w/2,1.052);shape.quadraticCurveTo(0,.945,-w/2,1.052);shape.closePath();
+ const g=new T.ExtrudeGeometry(shape,{depth:.032,bevelEnabled:true,bevelSize:.006,bevelThickness:.005,bevelSegments:1,curveSegments:5});g.translate(x,0,z-.016);return {geo:g,color};
+}
 function canopyStrip(x,w,color){
  const shape=new T.Shape(),half=.36,arc=z=>1.09+.195*Math.cos(z/half*Math.PI/2);
  for(let i=0;i<=12;i++){const z=-half+i*half/6;if(i===0)shape.moveTo(z,arc(z));else shape.lineTo(z,arc(z));}
@@ -81,17 +85,19 @@ function canopyStrip(x,w,color){
 }
 
 const colorParts=[rb(.60,.27,.022,0xffffff,0,.41,.271,.009),rb(.60,.27,.022,0xffffff,0,.41,-.271,.009),rb(.022,.27,.40,0xffffff,-.371,.41,0,.009),rb(.022,.27,.40,0xffffff,.371,.41,0,.009)];
-const weights=awningPatterns[type],total=weights.reduce((a,b)=>a+b,0);let left=-.41;for(let i=0;i<weights.length;i++){const w=.82*weights[i]/total,x=left+w/2,parts=i%2?cartParts:colorParts,c=i%2?cream:0xffffff;parts.push(canopyStrip(x,w,c));for(const z of [-.355,.355])parts.push(ball(.052,c,x,1.065,z,w/.104,1.22,.38));left+=w;}
+const weights=awningPatterns[type],total=weights.reduce((a,b)=>a+b,0);let left=-.41;for(let i=0;i<weights.length;i++){const w=.82*weights[i]/total,x=left+w/2,parts=i%2?cartParts:colorParts,c=i%2?cream:0xffffff;parts.push(canopyStrip(x,w,c));for(const z of [-.355,.355])parts.push(valance(x,w,c,z));left+=w;}
+// A little serving counter with a tub, stacked wafer cups and wooden trim.
+cartParts.push(cy(.106,.085,.09,0xafa698,-.19,.735,.03,12),cy(.111,.111,.018,cream,-.19,.79,.03,12),cy(.065,.04,.12,0xe7be82,.16,.75,-.035,10),cy(.066,.066,.017,cream,.16,.817,-.035,10),rb(.13,.022,.12,0xe0b47c,.16,.697,-.035,.006));
 // Cabinet piping and brass accents visually separate the roof, body and wheels.
 for(const z of [-.29,.29]){for(const y of [.29,.55])cartParts.push(rb(.61,.025,.022,gold,0,y,z,.007));for(const x of [-.31,.31])cartParts.push(rb(.024,.26,.022,gold,x,.42,z,.006));}
 for(const x of [-.24,.24])for(const z of [-.334,.334])cartParts.push(cy(.031,.031,.012,gold,x,.21,z,10,Math.PI/2));
 
 return {base:bake(cartParts),color:bake(colorParts,false)};}
 export const cartArt=Object.fromEntries(Object.keys(awningPatterns).map(type=>[type,cartMeshes(type)]));
-const tree=bake([cy(.067,.105,.62,darkWood,0,.39,0,10),ball(.36,0x629d35,0,.82,0,1,.92,1),ball(.28,0x82bc43,-.16,1.03,.08),ball(.29,0x92c94e,.10,1.13,-.02),ball(.26,0x72ad3a,.18,.88,-.13),ball(.20,0x6aa332,-.21,.83,-.10)]);
-const statue=bake([rb(.60,.13,.60,0xe3d5b4,0,.13,0,.04),rb(.36,.42,.36,0xd1c2a4,0,.40,0,.035),rb(.53,.10,.53,0xf0e1c6,0,.65,0,.03),cy(.21,.045,.40,0xd2b78e,0,.90,0,16),ball(.245,0xf3e6ce,0,1.19,0,1,.88,1),ball(.13,0xf3e6ce,0,1.35,0,1,.7,1)]);
-const picnicParts=[rb(.73,.065,.32,0xc99154,0,.61,0,.024),rb(.73,.056,.17,0xc99154,0,.36,.29,.022),rb(.73,.056,.17,0xc99154,0,.36,-.29,.022),rb(.60,.056,.65,darkWood,0,.30,0,.02)];
-for(const x of [-.25,.25])for(const z of [-.16,.16])picnicParts.push(rb(.075,.48,.075,darkWood,x,.32,z,.018));
+const tree=bake([cy(.067,.105,.62,darkWood,0,.39,0,10),ball(.36,0x629d35,0,.82,0,1,.92,1),ball(.28,0x82bc43,-.16,1.03,.08),ball(.29,0x92c94e,.10,1.13,-.02),ball(.26,0x72ad3a,.18,.88,-.13),ball(.20,0x6aa332,-.21,.83,-.10),ball(.18,0x86ba4b,-.25,.99,-.12,1,.8,1),ball(.16,0x95c655,.04,1.28,.10,1,.75,1),ball(.17,0x77ad41,.27,.98,.09,1,.85,1)]);
+const statue=bake([rb(.60,.13,.60,0xe3d5b4,0,.13,0,.04),rb(.36,.42,.36,0xd1c2a4,0,.40,0,.035),rb(.45,.06,.45,0xe5d5b5,0,.24,0,.019),rb(.43,.055,.43,0xe5d5b5,0,.58,0,.017),rb(.21,.24,.018,0xe9dbc1,0,.40,.184,.008),rb(.53,.10,.53,0xf0e1c6,0,.65,0,.03),cy(.21,.045,.40,0xd2b78e,0,.90,0,16),ball(.245,0xf3e6ce,0,1.19,0,1,.88,1),ball(.13,0xf3e6ce,0,1.35,0,1,.7,1)]);
+const picnicParts=[rb(.73,.065,.32,0xc99154,0,.61,0,.024),rb(.73,.056,.17,0xc99154,0,.36,.29,.022),rb(.73,.056,.17,0xc99154,0,.36,-.29,.022),rb(.12,.056,.65,darkWood,-.25,.30,0,.018),rb(.12,.056,.65,darkWood,.25,.30,0,.018)];
+for(const x of [-.25,.25])for(const z of [-.16,.16])picnicParts.push(part(rounded(.075,.56,.075,.016),darkWood,x,.34,z,Math.sign(z)*-.40,0,0));
 for(const z of [-.10,0,.10])picnicParts.push(rb(.69,.017,.008,0x9b6337,0,.647,z,.003));
 // A miniature gingham table runner and two little dessert cups.
 for(let i=0;i<4;i++)for(let j=0;j<3;j++)picnicParts.push(b(.092,.009,.068,(i+j)%2?0xe6a29a:0xffe8ca,-.138+i*.092,.652,-.068+j*.068));
@@ -101,8 +107,8 @@ const fountain=bake([part(new T.TorusGeometry(.365,.014,6,24),0xf8e6c7,0,.286,0,
 // Gateway footprint stays on the path; raised pillars clear a six-scoop cone.
 export const GATE={innerWidth:1.30,spring:2.83,innerRadius:.65,outerRadius:.81,flagY:3.92,top:4.08};
 function arch(color,style=0){const {spring,innerRadius,outerRadius,flagY}=GATE,parts=[];
- for(const x of [-.73,.73]){parts.push(rb(.20,.13,.32,wood,x,.13,0,.025),rb(.15,2.58,.22,cream,x,1.48,0,.025),rb(.20,.095,.27,color,x,.24,0,.02),rb(.20,.10,.26,color,x,2.78,0,.02),rb(.19,.025,.26,gold,x,2.71,0,.008));}
- for(let i=0;i<9;i++){const a=i*Math.PI/9,z=(i+1)*Math.PI/9,shape=new T.Shape();shape.moveTo(innerRadius*Math.cos(a),innerRadius*Math.sin(a));shape.lineTo(outerRadius*Math.cos(a),outerRadius*Math.sin(a));shape.absarc(0,0,outerRadius,a,z,false);shape.lineTo(innerRadius*Math.cos(z),innerRadius*Math.sin(z));shape.absarc(0,0,innerRadius,z,a,true);shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.22,bevelEnabled:true,bevelSize:.01,bevelThickness:.015,bevelSegments:1,curveSegments:3});g.translate(0,spring,-.11);parts.push(part(g,i%2===0?color:cream));}
+ for(const x of [-.73,.73]){parts.push(rb(.25,.16,.42,wood,x,.145,0,.025),rb(.20,2.58,.30,cream,x,1.48,0,.025),rb(.25,.13,.39,color,x,.27,0,.02),rb(.25,.15,.36,color,x,2.76,0,.02),rb(.25,.035,.36,gold,x,2.64,0,.008),rb(.25,.035,.36,gold,x,.37,0,.008));}
+ for(let i=0;i<9;i++){const a=i*Math.PI/9,z=(i+1)*Math.PI/9,shape=new T.Shape();shape.moveTo(innerRadius*Math.cos(a),innerRadius*Math.sin(a));shape.lineTo(outerRadius*Math.cos(a),outerRadius*Math.sin(a));shape.absarc(0,0,outerRadius,a,z,false);shape.lineTo(innerRadius*Math.cos(z),innerRadius*Math.sin(z));shape.absarc(0,0,innerRadius,z,a,true);shape.closePath();const g=new T.ExtrudeGeometry(shape,{depth:.32,bevelEnabled:true,bevelSize:.01,bevelThickness:.015,bevelSegments:1,curveSegments:3});g.translate(0,spring,-.16);parts.push(part(g,i%2===0?color:cream));}
  // Three silhouettes: classic brass cap, ice-cream emblem, and candy scallops.
  if(style===0)parts.push(ball(.075,gold,0,spring+outerRadius,0,1,.84,.9));
  if(style===1){for(const z of [-.142,.142]){parts.push(cy(.09,.018,.19,wood,0,spring+outerRadius-.05,z,9),ball(.12,cream,0,spring+outerRadius+.09,z,1,.77,.55));}}
@@ -118,15 +124,18 @@ const cherryCrest=bake([ball(.11,0xcc2841,-.10,1.36,0),ball(.11,0xea4056,.10,1.3
  cy(.015,.015,.24,0x63843e,-.04,1.51,0,6,0,0,-.40),cy(.015,.015,.24,0x63843e,.04,1.51,0,6,0,0,.40),ball(.055,0x74a94a,.045,1.62,0,1.25,.35,.65)]);
 // A real hollow metal scoop with a rolled rim, neck and long rounded handle.
 export const scoopBowlProfile=Object.freeze([[0,-.095],[.061,-.090],[.108,-.065],[.137,-.027],[.15,.014],[.151,.039],[.139,.044],[.128,.033],[.122,.006],[.095,-.025],[.055,-.051],[0,-.057]]);
-const scoopBowl=(profile,color)=>part(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),24),color,-.13,1.54,0,.75,0,-.38);
-const reclaimCrest=bake([
- cy(.035,.043,.34,0x416e67,.105,1.39,0,12,0,0,.88),
- ball(.043,0x416e67,.235,1.28,0),
- cy(.037,.037,.095,0xc4cfda,-.046,1.515,0,12,0,0,.88),
- scoopBowl(scoopBowlProfile.slice(0,7),0xcbd8db),
- scoopBowl(scoopBowlProfile.slice(6),0x819ba2),
- scoopBowl([[.139,.043],[.151,.039],[.153,.026],[.150,.014]],0xf7fcf4)
-]);
+// Everything is built in the bowl's local coordinate system: the metal neck
+// touches the outside wall below the lip, never crosses the hollow interior.
+const scoopCrestParts=[
+ cy(.033,.043,.29,0x416e67,.32,-.055,0,12,0,0,-Math.PI/2),
+ ball(.041,0x416e67,.464,-.055,0),
+ cy(.029,.032,.095,0xc4cfda,.16,-.055,0,12,0,0,-Math.PI/2),
+ part(new T.LatheGeometry(scoopBowlProfile.slice(0,7).map(([r,y])=>new T.Vector2(r,y)),24),0xcbd8db),
+ part(new T.LatheGeometry(scoopBowlProfile.slice(6).map(([r,y])=>new T.Vector2(r,y)),24),0x819ba2),
+ part(new T.TorusGeometry(.145,.008,6,24),0xf7fcf4,0,.039,0,Math.PI/2)
+];
+for(const {geo} of scoopCrestParts){geo.rotateZ(-.60);geo.rotateX(.77);geo.translate(-.16,1.49,.015);}
+const reclaimCrest=bake(scoopCrestParts);
 
 // The low fallen branch is identifiable as a log without a text label.
 const logParts=[cy(.108,.126,.78,0x956039,0,.12,0,12,0,0,Math.PI/2)];
@@ -141,18 +150,18 @@ export const artGeometry={cartBase:cartArt.mango.base,cartColor:cartArt.mango.co
 // A broad, dark scooped-out bowl and a long molded grip read as a utensil,
 // even at tabletop scale. Both cabinet faces show the same silhouette outward.
 function scoopBadge(face,sign){
- const parts=[],neckX=.023,neckY=.42,depth=face+sign*.011;
- const relief=(profile,color)=>part(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r*.75,y*.22)),20),color,-.108,.455,depth+sign*.019,sign*Math.PI/2,0,0);
+ const parts=[],neckX=.042,neckY=.407,depth=face+sign*.011;
+ const relief=(profile,color)=>part(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r*.75,y*.22)),20),color,-.108,.455,depth+sign*.036,sign*Math.PI/2,0,0);
  const turned=(geo,color,x,y,z,rz)=>part(geo,color,x,y,z,0,0,rz);
  parts.push(rb(.49,.245,.019,0x526d68,0,.42,face,.009));
  parts.push(rb(.445,.212,.017,0xffefd0,0,.42,depth,.008));
  // Diagonal handle, tapered metal neck, and rolled lip on open bowl.
  parts.push(turned(new T.BoxGeometry(.067,.153,.031),0x416e67,.088,.386,depth+sign*.023,.94));
  parts.push(ball(.035,0x416e67,.149,.343,depth+sign*.023,1,1,.53));
- parts.push(turned(new T.CylinderGeometry(.026,.023,.095,10),0xa4b3b6,neckX,neckY,depth+sign*.026, .94));
+ parts.push(turned(new T.CylinderGeometry(.022,.020,.071,10),0xa4b3b6,neckX,neckY,depth+sign*.019, .94));
  parts.push(relief(scoopBowlProfile.slice(0,7),0xa3b4b8),relief(scoopBowlProfile.slice(6),0x617b85),relief([[.139,.043],[.151,.039],[.153,.026],[.150,.014]],0xf9fcf2));
  // Bright crescent at one edge of the deep bowl.
- parts.push(ball(.033,0xcfdde0,-.146,.49,depth+sign*.032,1.2,.42,.25));
+ parts.push(ball(.021,0xcfdde0,-.159,.497,depth+sign*.043,1.2,.42,.25));
  return parts;
 }
 const flavors={mango:0xffd34e,blackberry:0x9966e8,apple:0x81d65a,strawberry:0xff6c98,blueberry:0x4ba5ff,tangerine:0xff8a35,cherry:0xf33145,reclaim:0xc4cfda};
@@ -165,14 +174,16 @@ function cartDecoration(type,c){const a=[];
   if(type==='mango'){a.push(ball(.105,0xf19b35,.13,1.38,0,.74,1.32,.83));leaf(.15,1.52,0);}
   if(type==='apple'){a.push(ball(.095,0x76b946,.10,1.39,0,1.08,.99,1),ball(.095,0x81c653,.17,1.39,0,.85,1.02,.82));leaf(.16,1.50,0);}
   if(type==='blueberry'){for(const [x,y,z] of [[.10,1.35,.06],[.19,1.35,-.03],[.13,1.45,0]])a.push(ball(.067,0x456ba3,x,y,z));}
-  if(type==='blackberry'){for(const [x,y,z] of [[.10,1.34,.04],[.17,1.34,-.04],[.20,1.40,.04],[.10,1.42,-.04],[.14,1.48,.01]])a.push(ball(.056,0x634078,x,y,z));leaf(.15,1.55,0);}
-  if(type==='strawberry'){a.push(ball(.10,0xd95059,.14,1.40,0,.94,1.20,.86),ball(.072,0xd95059,.14,1.33,0,.80,.85,.72));leaf(.14,1.51,0);}
+  if(type==='blackberry'){for(let row=0;row<3;row++){const r=[.048,.065,.047][row],n=[4,6,5][row];for(let i=0;i<n;i++){const q=i*2*Math.PI/n+row*.6;a.push(ball(.036, i%2?0x523369:0x724a82,.14+Math.cos(q)*r,1.34+row*.065,Math.sin(q)*r));}}leaf(.15,1.53,0);}
+  if(type==='strawberry'){const profile=[[0,-.115],[.034,-.10],[.066,-.057],[.094,.005],[.097,.049],[.069,.078],[0,.080]];a.push(part(new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),16),0xd95059,.14,1.43,0));for(let j=0;j<3;j++)for(let i=0;i<6;i++){const q=i*Math.PI/3+j*.5,r=[.060,.088,.094][j];a.push(ball(.008,0xffdd85,.14+Math.cos(q)*r,1.39+j*.045,Math.sin(q)*r,1,1.3,1));}for(let i=0;i<5;i++){const q=i*Math.PI*2/5;a.push(ball(.035,0x548f36,.14+Math.cos(q)*.04,1.515,Math.sin(q)*.04,1,.25,1));}}
   if(type==='tangerine'){a.push(ball(.105,0xf28c31,.14,1.40,0,1.05,.93,1.05));leaf(.14,1.50,0);}
  }
  for(const z of [-.30,.30]){const sign=Math.sign(z),face=z+sign*.016;
  if(type==='reclaim'){a.push(...scoopBadge(face,sign));continue;}
  a.push(ball(.142,0xffefd0,0,.42,face,1.05,1.05,.15));
- if(type==='blueberry'||type==='blackberry'||type==='cherry'){for(const [x,y] of [[-.045,.39],[.045,.39],[0,.48]])a.push(ball(type==='cherry'?.046:.05,c,x,y,face+sign*.018,1,1,.45));}
+ if(type==='strawberry'){const d=face+sign*.02;for(const [x,y,r] of [[0,.455,.075],[0,.40,.056],[0,.365,.033]])a.push(ball(r,0xdd4355,x,y,d,1,.8,.35));for(const [x,y] of [[-.04,.45],[.04,.45],[0,.41],[-.022,.39],[.022,.39]])a.push(ball(.009,0xffd67b,x,y,d+sign*.027,1,1.3,.5));}
+ else if(type==='blackberry'){for(let j=0;j<3;j++){const n=j===1?4:3;for(let i=0;i<n;i++)a.push(ball(.029,0x6c4484,(i-(n-1)/2)*.045,.37+j*.049,face+sign*.025,1,1,.6));}}
+ else if(type==='blueberry'||type==='cherry'){for(const [x,y] of [[-.045,.39],[.045,.39],[0,.48]])a.push(ball(type==='cherry'?.046:.05,c,x,y,face+sign*.018,1,1,.45));}
 
  else a.push(ball(.091,c,0,.42,face+sign*.02,type==='mango'?.78:1,1.05,.35));
  if(type!=='reclaim')a.push(ball(.038,0x548f36,.035,.52,face+sign*.023,1.4,.5,.45));
@@ -218,8 +229,8 @@ function triangle(points,color){const g=new T.BufferGeometry();g.setAttribute('p
 // All grass and flowers share the one baked board mesh; no additional draw calls.
 export function parkDetails(tiles,limitedLots=false){const parts=[],grass=new Set(tiles.filter(t=>['empty','lawn','obstacle'].includes(t.kind)).map(t=>t.x+','+t.z));for(const t of tiles){
  for(const v of vegetationFor(t)){
-  if(v.kind==='tall'){for(let i=0;i<5;i++){const a=v.angle+i*2.39996,dx=Math.cos(a),dz=Math.sin(a),h=v.height*(.78+(i%3)*.11),wx=-dz*.025,wz=dx*.025;const x=v.x+dx*.03,z=v.z+dz*.03;const pts=[[x+wx,.065,z+wz],[x-wx,.065,z-wz],[x+dx*.043,.065+h*.64,z+dz*.043],[x+dx*.09,.065+h,z+dz*.09]];for(const tri of [[pts[0],pts[1],pts[2]],[pts[0],pts[2],pts[3]]])parts.push(triangle(tri,i%2?v.color:0x669345),triangle([...tri].reverse(),i%2?v.color:0x669345));}}
-  else if(v.kind==='shrub'){for(const [dx,dz,h,r,c] of [[-.10,.05,.165,.15,0x4a7c3d],[.09,.05,.175,.16,0x558d40],[.03,-.09,.18,.16,0x689c46],[-.04,.02,.23,.13,0x80b152]]){const g=new T.IcosahedronGeometry(r,1).scale(1,.70,1);parts.push(part(g,c,v.x+dx,h,v.z+dz));}}
+  if(v.kind==='tall'){for(let i=0;i<5;i++){const a=v.angle+i*2.39996,dx=Math.cos(a),dz=Math.sin(a),h=v.height*(.78+(i%3)*.11),wx=-dz*.025,wz=dx*.025;const x=v.x+dx*.03,z=v.z+dz*.03;const pts=[[x+wx,.065,z+wz],[x-wx,.065,z-wz],[x+dx*.043+wx*.65,.065+h*.64,z+dz*.043+wz*.65],[x+dx*.043-wx*.65,.065+h*.64,z+dz*.043-wz*.65],[x+dx*.085,.065+h,z+dz*.085]];for(const tri of [[pts[0],pts[1],pts[2]],[pts[1],pts[3],pts[2]],[pts[2],pts[3],pts[4]]])parts.push(triangle(tri,i%2?v.color:0x669345),triangle([...tri].reverse(),i%2?v.color:0x669345));}}
+  else if(v.kind==='shrub'){for(const [dx,dz,h,r,c] of [[-.10,.05,.165,.15,0x4a7c3d],[.09,.05,.175,.16,0x558d40],[.03,-.09,.18,.16,0x689c46],[-.04,.02,.23,.13,0x80b152]]){const g=new T.IcosahedronGeometry(r,1).scale(1,.70,1);parts.push(part(g,c,v.x+dx,h,v.z+dz));for(let i=0;i<2;i++){const q=v.angle+i*2.4+dx*7;parts.push(ico(r*.46,c,v.x+dx+Math.cos(q)*r*.58,h+.035,v.z+dz+Math.sin(q)*r*.58,0));}}}
   else if(v.kind==='grass'){for(let i=0;i<3;i++){const a=v.angle+i*2.1,dx=Math.cos(a),dz=Math.sin(a),x=v.x+dx*.016,z=v.z+dz*.016,h=.065+i*.012;const pts=[[x-dz*.014,.062,z+dx*.014],[x+dz*.014,.062,z-dx*.014],[x+dx*.037,.062+h,z+dz*.037]];parts.push(triangle(pts,v.color),triangle([...pts].reverse(),v.color));}}
   else{parts.push(cy(.009,.011,.085,0x508d43,v.x,.104,v.z,4));for(let i=0;i<5;i++){const a=v.angle+i*Math.PI*2/5,dx=Math.cos(a),dz=Math.sin(a);parts.push(triangle([[v.x-dz*.027,.148,v.z+dx*.027],[v.x+dx*.076,.155,v.z+dz*.076],[v.x+dz*.027,.148,v.z-dx*.027]],v.color));}parts.push(cy(.022,.022,.008,0xf0b748,v.x,.16,v.z,5));}
  }

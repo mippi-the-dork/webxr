@@ -1,7 +1,7 @@
 // Experimental authoring foundation, not wired into the game or campaign saves.
 // Only data is serialized. A versioned, bounded URL fragment can be validated
 // before a custom board is instantiated. No eval, remote fetching, or HTML.
-import {TYPES,patternOptions,createBoard} from './sim.mjs?v=20261206-5';
+import {TYPES,patternOptions,createBoard} from './sim.mjs?v=20261207-1';
 export const LEVEL_CODE_VERSION=1, MAX_LEVEL_CODE=12000;
 const fail=message=>{throw new Error('Invalid custom level: '+message);};
 const object=(value,label)=>{if(!value||typeof value!=='object'||Array.isArray(value))fail(label);return value;};
