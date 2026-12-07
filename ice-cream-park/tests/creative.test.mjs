@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {TYPES,fresh,boardFor,build,sell,step,start,next,orderFor,unlocked,canBuildPattern,testGame} from '../sim.mjs?v=20261207-4';
-import {newPark,expandPath,compactPath,proofLayout,replayOrder,validateProof,sharedFragment,readShared,recordTest,loadLibrary,storeLibrary,canCreate,resultText} from '../creative-core.mjs';
+import {newPark,expandPath,compactPath,proofLayout,replayOrder,validateProof,sharedFragment,readShared,recordTest,loadLibrary,storeLibrary,canCreate,resultText,refreshDraftProof} from '../creative-core.mjs';
 import {validateLevel,encodeLevel} from '../level-codec.mjs?v=20261207-4';
 import {checkpoint,record,loadProgress} from '../progression.mjs';
 const level=validateLevel({...newPark(),name:'Mippi’s Park',creator:'Mippi',orders:[newPark().orders[0],newPark().orders[0]],machines:['mango'],upgrades:false,obstacles:[[0,1]],props:[{x:0,z:1,type:'picnic'}]});
@@ -20,3 +20,19 @@ const level2=validateLevel({...newPark(),extraPaths:[[[-3,2],[2,2]]],fixtures:[{
 assert.equal(boardFor(fresh(0,level2)).routes.length,2);
 assert.deepEqual(readShared(sharedFragment(level2)).level,level2);
 console.log('Custom simulation, two-lane modifiers, fixture/hazard serialization, budget and availability, campaign isolation, proof rejection, local library and verified/perfect share links passed.');
+
+// Editing a verified park replays previously demonstrated layouts, rather than
+// blindly transferring a badge or requiring all orders to be played manually.
+const draft={id:'revision',park:structuredClone(level),proofCode:encodeLevel(level),proof:structuredClone(proof)};
+draft.park.name='Renamed';assert.equal(refreshDraftProof(draft).kept,2);assert.ok(validateProof(validateLevel(draft.park),draft.proof).perfect);
+draft.park.orders[1].recipe=['apple'];assert.equal(refreshDraftProof(draft).kept,1);assert.equal(draft.proof[1],null);assert.equal(validateProof(validateLevel(draft.park),draft.proof),null);
+draft.park.orders.reverse();assert.equal(refreshDraftProof(draft).kept,1);assert.equal(draft.proof[0],null);assert.ok(replayOrder(validateLevel(draft.park),1,draft.proof[1]));
+// A resize relocates IDs by tile coordinates, not by old row-major index.
+draft.park.width=10;const oldID=draft.proof[1].carts[0][0];assert.equal(refreshDraftProof(draft).kept,1);assert.notEqual(draft.proof[1].carts[0][0],oldID);
+assert.ok(replayOrder(validateLevel(draft.park),1,draft.proof[1]));
+// An incomplete route does not erase evidence. Fixing it allows replay again.
+const path=draft.park.path;draft.park.path=[];const previousCode=draft.proofCode;assert.equal(refreshDraftProof(draft).valid,false);assert.equal(draft.proofCode,previousCode);draft.park.path=path;assert.equal(refreshDraftProof(draft).kept,1);
+// New restrictions cannot carry a stale pass.
+draft.park.machines=['apple'];assert.equal(refreshDraftProof(draft).kept,0);assert.deepEqual(draft.proof,[null,null]);
+const tampered={park:{...level,name:'New'},proofCode:encodeLevel(level),proof:[{lane:0,carts:[]}]};assert.equal(refreshDraftProof(tampered).kept,0);
+console.log('Draft revisions, replay verification, reordered orders, coordinate-safe resizing, invalid intermediate edits, and stale proof rejection passed.');

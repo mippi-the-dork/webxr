@@ -25,6 +25,29 @@ export function validateProof(level,proof){
  const results=Array.from({length:level.orders.length},(_,i)=>replayOrder(level,i,proof[i]));if(results.some(r=>!r))return null;
  return {results,perfect:results.every(r=>r.mastery.perfect)};
 }
+// Reuse only layouts already demonstrated on the old draft. Replay against the
+// new rules and budget; changed board dimensions must not shift cart positions.
+export function refreshDraftProof(draft){
+ let level,code;try{level=validateLevel(draft.park);code=encodeLevel(level);}catch{return {valid:false,kept:0,previous:0};}
+ if(draft.proofCode===code)return {valid:true,kept:draft.proof?.filter(Boolean).length||0,previous:draft.proof?.filter(Boolean).length||0};
+ let old=null;try{old=decodeLevel(draft.proofCode);}catch{}
+ const previous=Array.isArray(draft.proof)?draft.proof.filter(Boolean).length:0,candidates=[];
+ if(old&&Array.isArray(draft.proof)){
+  const oldBoard=boardFor(fresh(0,old)),newBoard=boardFor(fresh(0,level)),newTiles=new Map(newBoard.tiles.map(t=>[coords([t.x,t.z]),t.id]));
+  for(let i=0;i<old.orders.length;i++){
+   const layout=draft.proof[i];if(!replayOrder(old,i,layout))continue;
+   const carts=layout.carts.map(([id,type,pattern])=>{const t=oldBoard.tiles[id];return [newTiles.get(coords([t.x,t.z])),type,pattern];});
+   if(carts.some(c=>c[0]===undefined))continue;
+   candidates.push({i,layout:{lane:layout.lane,carts}});
+  }
+ }
+ draft.proof=level.orders.map((_,i)=>{
+  const ranked=[...candidates].sort((a,b)=>Number(b.i===i)-Number(a.i===i));
+  let passing=null;for(const {layout} of ranked){const r=replayOrder(level,i,layout);if(!r)continue;if(r.mastery.perfect)return layout;passing??=layout;}return passing;
+ });
+ draft.proofCode=code;
+ return {valid:true,kept:draft.proof.filter(Boolean).length,previous};
+}
 const pack=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function unpack(v){if(typeof v!=='string'||v.length>18000||!/^[A-Za-z0-9_-]+$/.test(v))throw Error('Invalid verification data.');return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}
 export function sharedFragment(level,proof=null){const code=encodeLevel(level);return '#level='+code+(proof&&validateProof(level,proof)?'&proof='+pack(proof):'');}
@@ -33,7 +56,7 @@ export function recordTest(storage,id,code,index,layout){
  const all=loadLibrary(storage),draft=all.find(d=>d.id===id);if(!draft)return false;
  let level;try{level=validateLevel(draft.park);if(encodeLevel(level)!==code)return false;}catch{return false;}
  const result=replayOrder(level,index,layout);if(!result)return false;
- if(draft.proofCode!==code){draft.proof=[];draft.proofCode=code;}
+ if(draft.proofCode!==code)refreshDraftProof(draft);
  const previous=draft.proof[index]&&replayOrder(level,index,draft.proof[index]);if(!previous||!previous.mastery.perfect||result.mastery.perfect)draft.proof[index]=layout;return storeLibrary(storage,all);
 }
 export function resultText(level,results){const wins=results.length,perfect=results.filter(r=>r.mastery.perfect).length,medals=results.reduce((n,r)=>n+Object.values(r.mastery).filter(Boolean).length,0);return '🍦 Ice Cream Park · '+level.name+(level.creator?' by '+level.creator:'')+'\nOrders '+wins+'/'+level.orders.length+' · Perfect '+perfect+'/'+level.orders.length+' · Mastery '+medals+'/'+(level.orders.length*4);}

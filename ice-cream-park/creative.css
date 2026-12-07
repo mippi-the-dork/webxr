@@ -32,3 +32,14 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .diagnostic-order strong{font-size:.86rem}
 .diagnostic-order p,.solution-card p{margin:4px 0;font-size:.8rem}
 .warning{color:#925921}
+
+/* Reusable playtest tickets and order sequencing. */
+.order-sequence{padding:5px 8px;border:1px dashed #c9a77a;border-radius:8px;background:#fff9eb}
+.order-sequence small{flex:1;min-width:100px;font-weight:650;color:#80684d}
+.order-sequence button{font-size:.8rem;min-height:36px}
+.test-tickets{grid-template-columns:1fr}
+.test-ticket{padding:10px;border:1px solid #cba67a;border-radius:10px;background:#fff9e9;gap:5px}
+.ticket-head{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.ticket-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
+.ticket-actions button{font-size:.78rem;min-height:40px;padding:6px}
+.ticket-actions .primary{box-shadow:0 2px #903344,inset 0 0 0 2px #f08b99}

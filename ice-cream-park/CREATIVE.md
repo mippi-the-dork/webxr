@@ -30,7 +30,12 @@ only if all orders pass. It is not an anti-cheat mechanism; layouts can be
 decoded from the link. A draft link can be played without unlocking Creative
 Mode and can be edited as a copy. No server or accounts are required.
 Custom orders never write campaign progress. Creator tests write verification
-only if the draft data is unchanged. Running a park grants the same +$1 reward
+only if the draft data is unchanged since the test began. When the author edits
+a draft, previously successful static layouts are independently replayed on
+the revised puzzle, including budget and cart restrictions. Only passing
+layouts retain verification; newly unverified orders need another test.
+Invalid intermediate drafts preserve evidence until they become valid again.
+Undo and redo restore their corresponding proof snapshots. Running a park grants the same +$1 reward
 per accepted order as the campaign; proof replays start each order with the
 initial budget plus previous order rewards.
 
@@ -100,3 +105,13 @@ cone's expected and actual stack when possible; a failed search is inconclusive.
 `node tests/hints-and-collection.test.mjs` validates the 50 campaign hints,
 hazard-before-cart precedence, all featured proofs, starter copies, difficulty,
 thumbnail rendering and diagnostics.
+
+
+## Iterating on a park
+
+Use **Earlier / Later** in Orders to rearrange the learning sequence. Reordering
+also rechecks layouts against each order's new available budget. Test & share
+shows each order's verified state and allows you to edit, test from scratch,
+view a saved layout on the board or replay it in the actual game. A saved layout
+is not part of the park's fixed scenery. It is only an author-side preview until
+you launch a test with it. The selected draft is retained in the editor URL.
