@@ -43,3 +43,7 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .ticket-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:5px}
 .ticket-actions button{font-size:.78rem;min-height:40px;padding:6px}
 .ticket-actions .primary{box-shadow:0 2px #903344,inset 0 0 0 2px #f08b99}
+
+.uniform-cones{margin:8px 0 12px;padding:10px;border:1px solid #cda97e;border-radius:10px;background:#fff9eb}
+.uniform-cones h3{margin:0 0 4px}
+.uniform-cones .order-detail{padding:0 0 8px;border-bottom:1px dashed #d6bb94}

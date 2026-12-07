@@ -8,6 +8,13 @@ export const CONTROL_GUIDES={
   ['double','Sell a cart','Double tap or double click a cart.'],
   ['play','Make ice cream','Press Start Order. The speed button cycles 1×, 2× and 4×. Pause freezes play; Stop lets you retry.'],
  ]},
+ flat:{title:'Play in 2D',intro:'The whole park is visible from above. Tap or click tiles to build your ice cream route.',rows:[
+  ['place','Place a cart','Pick a flavor, then click an empty grass tile. On touchscreens, tap a tile to preview, then tap again to build.'],
+  ['move','Move a cart','Tap or click a cart, then select an empty grass tile.'],
+  ['hold','Change its pattern','Hold a flavor button or a cart to see available patterns. Upgrades unlock at Level 7.'],
+  ['double','Sell a cart','Double tap or double click a cart.'],
+  ['play','Make ice cream','Press Start Order. Pause freezes play; Stop lets you retry. Tap 3D beside AR to change views between orders.'],
+ ]},
  ar:{title:'Play in AR',intro:'Your phone becomes the camera. Aim with the dot in the middle of the screen.',rows:[
   ['scan','Find a surface','Point at a well-lit, flat table or floor. Move slowly until the green ring appears, then tap outside the buttons to place the park.'],
   ['orbit','Look around','Move your phone or walk around the park. The camera button lets you place it again.'],

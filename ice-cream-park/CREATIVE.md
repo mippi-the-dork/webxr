@@ -14,8 +14,10 @@ session-scoped and does not modify campaign progress.
    carts with their patterns. Toggle log tiles on a route and configure up to
    four birds, their lane, phase, period and drop tiles.
 3. **Orders:** one to five orders, each one to twelve cones. Set the default
-   recipe, speed, beat, quota, spawn gap, optional bonus goals. Customize each
-   cone's incoming stack, wanted stack, speed, beat and lane if necessary.
+   incoming stack, wanted stack, speed, entry beat, path, quota, spawn gap and
+   optional bonus goals. Shared cone settings apply to every cone. Customize
+   each cone only when variation is needed; returning to shared settings uses
+   cone 1 as the template. The existing v1 share format is unchanged.
 4. **Test & share:** validate the board, then play the actual game (3D, AR or
    2D fallback). Choose **Park** to return to the editor between orders, or
    **Park Results** when done. Drafts autosave locally, with undo/redo and
@@ -115,3 +117,8 @@ shows each order's verified state and allows you to edit, test from scratch,
 view a saved layout on the board or replay it in the actual game. A saved layout
 is not part of the park's fixed scenery. It is only an author-side preview until
 you launch a test with it. The selected draft is retained in the editor URL.
+
+The game has a 2D/3D button beside AR. It remembers the selected view and
+retains the current layout, order, money and results when changing views
+between orders, including creator playtests. Active orders, AR sessions and
+paused play cannot switch until they finish or return to planning.

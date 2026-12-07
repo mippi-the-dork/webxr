@@ -726,3 +726,11 @@ button:disabled{opacity:.48;box-shadow:none}
 .solution-count-gold{margin-top:12px;padding:9px 11px;border:1px solid #d3a344;background:#fff0bc;border-radius:9px;color:#815500}
 .solution-count-gold h3{margin:0 0 4px;font-size:13px;font-weight:900}
 .solution-count-gold p{margin:0;font-size:12px;line-height:1.4}
+
+/* The view switch sits beside AR without overlapping the action tray. */
+#view-mode{min-width:42px;font-variant-numeric:tabular-nums}
+@media(orientation:landscape) and (min-width:1100px){.bottom{width:min(880px,calc(100% - 510px))}}
+@media(max-width:380px){#view-mode{min-width:36px}.utility-right{gap:3px}.utility-row button{padding:6px;min-width:35px}.utility-row .utility-icon{padding:5px}}
+
+.guide-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(orientation:landscape) and (max-height:500px) and (min-width:650px) and (max-width:1099px){.actions{padding-left:84px;padding-right:210px}}
