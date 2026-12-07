@@ -47,6 +47,17 @@ export function paintWaffle(ctx,w=256,h=128){
  // The upper texture strip is smooth rolled wafer and the inside is darker.
  ctx.fillStyle='#cc934c';ctx.fillRect(0,0,w,h*.11);
 }
+// A solid paver with one top face. Its pebble material replaces the top
+// of the box instead of layering a nearly coplanar plane over it.
+// Reorder the face indices so the five plain faces remain one draw call.
+export function servicePaverGeometry(){
+ const g=new T.BoxGeometry(.97,.095,.97).translate(0,.0765,0),indices=Array.from(g.index.array);
+ const top=g.groups.find(group=>group.materialIndex===2);
+ const sides=indices.slice(0,top.start).concat(indices.slice(top.start+top.count));
+ g.setIndex(sides.concat(indices.slice(top.start,top.start+top.count)));
+ g.clearGroups();g.addGroup(0,sides.length,0);g.addGroup(sides.length,top.count,1);
+ return g;
+}
 export function boardGround(board){return bake(board.tiles.map(t=>part(roundedTileGeometry.clone(),tileColor(t),t.x,.02,t.z)));}
 
 const ico=(r,c,x,y,z,detail=0)=>part(new T.IcosahedronGeometry(r,detail),c,x,y,z);

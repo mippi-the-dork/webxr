@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {PATH_IDENTITIES,pathAssignment,gateColor,serviceSites,serviceSiteState,paintServiceTile,serviceTileColor} from '../path-visuals.mjs';
+import {PATH_IDENTITIES,pathAssignment,gateColor,serviceSites,serviceSiteState,servicePaverCells,serviceCellState,paintServiceTile,serviceTileColor} from '../path-visuals.mjs';
 import {LEVELS,WAVES,fresh,boardFor,coneSpec,isPath,pathAt,tileAt,machineCover} from '../sim.mjs';
 import {deliveryPoint} from '../delivery.mjs';
 const choices=WAVES.filter(w=>w.inputs?.some(s=>s.route==='choice'));assert.ok(choices.length);
@@ -27,3 +27,13 @@ for(const b of LEVELS)for(const [r,route] of b.routes.entries()){for(const s of 
 const g=fresh(9),html=readFileSync(new URL('../index.html',import.meta.url),'utf8');assert.ok(html.includes('id="route-panel"')&&html.includes('id="route-a"')&&html.includes('id="route-b"'));assert.ok(html.indexOf('id="route-panel"')<html.indexOf('id="start"'));assert.equal(boardFor(g).routes.length,2);
 const main=readFileSync(new URL('../main.mjs',import.meta.url),'utf8');assert.doesNotMatch(main,/laneMarks|lanePlaque|pathMaterials/);assert.match(main,/detail.visible=!covered.has\(id\)/);assert.match(main,/if\(paver\)paintServiceTile/);
 console.log('Gate color pairs, clean service sites, service paver artwork, non-processing tiles and per-order route assignments passed.');
+
+// A shared approach/apron coordinate must create exactly one slab. A
+// visible delivery result takes precedence over a neutral preview.
+const overlap=servicePaverCells([{kind:'approach',route:0,x:1,z:2,id:4},{kind:'apron',route:1,x:1,z:2,id:4}]);
+assert.equal(overlap.length,1);assert.equal(overlap[0].sites.length,2);
+assert.deepEqual(serviceCellState(overlap[0],[],()=>({visible:true,ok:false})),{visible:true,ok:false});
+assert.deepEqual(serviceCellState(overlap[0],[],()=>({visible:false})),{visible:true,ok:undefined});
+assert.deepEqual(serviceCellState(overlap[0],{4:{type:'mango'}},()=>({visible:false})),{visible:false,ok:undefined});
+assert.match(main,/mesh\(servicePaverGeometry\(\),\[serviceBase,serviceMaterial\(\)\]/);
+assert.doesNotMatch(main,/pad\.surface|pad\.g\.visible/);

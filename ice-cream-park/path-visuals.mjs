@@ -25,6 +25,18 @@ export function serviceSites(board,pathAt,deliveryPoint){
 export function serviceSiteState(site,machines,apronState){
  return site.kind==='apron'?apronState(site.route):{visible:site.id===undefined||!machines[site.id],ok:undefined};
 }
+// Custom routes may share a preview/apron location. Draw one slab per
+// coordinate even when multiple routes reference it.
+export function servicePaverCells(sites){
+ const cells=new Map();
+ for(const site of sites){const key=site.x+','+site.z;if(!cells.has(key))cells.set(key,{x:site.x,z:site.z,id:site.id,sites:[]});cells.get(key).sites.push(site);}
+ return [...cells.values()];
+}
+export function serviceCellState(cell,machines,apronState){
+ let result={visible:false,ok:undefined};
+ for(const site of cell.sites){const state=serviceSiteState(site,machines,apronState);if(state.visible&&(!result.visible||state.ok!==undefined))result=state;}
+ return result;
+}
 export function serviceTileColor(ok){return ok===undefined?SERVICE_COLORS.neutral:ok?SERVICE_COLORS.good:SERVICE_COLORS.bad;}
 // Rounded staggered stone pavers, drawn in normalized tile units. Same motif
 // for the preview approach and the delivery apron, without a beat arrow.

@@ -158,3 +158,24 @@ for(const k of Object.keys(cueStyles)){
 const {coneSpec}=await import('../sim.mjs');
 for(const w of WAVES){for(const choice of [0,1]){const specs=Array.from({length:w.count},(_,i)=>coneSpec(w,i,choice)),keys=[...new Set(specs.map(s=>JSON.stringify(s)))],seq=orderSequence(specs);assert.equal(seq.length,w.count);for(let i=0;i<specs.length;i++)assert.equal(seq[i],String.fromCharCode(65+keys.indexOf(JSON.stringify(specs[i]))));}}
 console.log('Scoop relief on both cabinet faces, six distinct bounded feedback cues and all mixed-order spawn sequences validated.');
+
+// The pebble artwork is the actual upper face of a single closed slab:
+// two top triangles, no additional nearly coplanar surface, two draw groups.
+const {servicePaverGeometry}=await import('../park-art.mjs');
+const paver=servicePaverGeometry(),paverPos=paver.attributes.position,paverIdx=paver.index.array;
+assert.deepEqual(paver.groups.map(g=>[g.start,g.count,g.materialIndex]),[[0,30,0],[30,6,1]]);
+assert.equal(paverIdx.length,36);
+paver.computeBoundingBox();
+assert.ok(Math.abs(paver.boundingBox.max.y-.124)<1e-6);
+assert.ok(Math.abs(paver.boundingBox.min.y-.029)<1e-6);
+let topTriangles=0;
+for(let i=0;i<paverIdx.length;i+=3){
+ const ids=Array.from(paverIdx.slice(i,i+3));
+ const flat=ids.every(id=>Math.abs(paverPos.getY(id)-.124)<1e-6);
+ if(flat){topTriangles++;assert.ok(i>=30);assert.ok(ids.every(id=>paver.attributes.normal.getY(id)===1));}
+ else assert.ok(i<30);
+}
+assert.equal(topTriangles,2);
+assert.ok(paver.boundingBox.max.y-(roundedTileGeometry.boundingBox.max.y+.02)>.06);
+paver.dispose();
+console.log('Pebble slab has only one physical top face and retains its two draw calls.');
