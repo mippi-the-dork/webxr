@@ -58,6 +58,15 @@ completed runs by perfect orders, accepted cones, bonus count, then fewer
 attempts. Creator playtests and unfinished runs do not award completion
 records. No account, server, global leaderboard or remote storage is used.
 
+Unfinished community parks also keep an independent local checkpoint (up to
+24 parks). Reopen a shared link or choose **Continue park** in the Passport to
+restore your carts, remaining money, selected path, attempts and completed
+orders. An interrupted production run restarts that order in planning, with
+the latest layout; it does not resume a cone halfway along the path. A passed
+order resumes at the next order. Completion clears the active checkpoint and
+records the result in the Passport; restarting explicitly clears only that
+park's unfinished run. Creator playtests never use these checkpoints.
+
 **Remix park** creates an independent, unverified draft in the workshop,
 clears the creator field for the new author, and preserves the original park
 and creator credit through subsequent remixes. Existing links remain valid;

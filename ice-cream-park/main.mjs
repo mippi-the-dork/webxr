@@ -4,7 +4,7 @@ import {orderHint,ORDER_OF_OPERATIONS} from './hints.mjs?v=20261207-9';
 import {parkComplexity} from './park-design.mjs?v=20261207-9';
 import {featuredParks} from './park-collection.mjs?v=20261207-9';
 import {parkThumbnail} from './park-card.mjs?v=20261207-12';
-import {visitPark,finishPark,passportEntry,loadPassport,creditText,parkURL,remixURL,parseParkLink,canonicalFragment,shareResultText} from './community.mjs?v=20261207-8';
+import {visitPark,finishPark,passportEntry,loadPassport,creditText,parkURL,remixURL,parseParkLink,canonicalFragment,shareResultText,saveParkRun,resumeParkRun,discardParkRun,parkRunStatus} from './community.mjs?v=20261207-14';
 import {Feedback2D,cartMotion,scoopMotion,feedbackSample} from './feedback-2d.mjs?v=20261207-7';
 import {tileArt,cartArt2D,propArt2D,gateArt2D,logArt2D,birdArt2D,coneArt,arrowArt,animatedCart2D,ghostCone2D,flyingBird2D,scoopEffect2D,splat2D} from './park-2d.mjs?v=20261207-12';
 import {encodeLevel} from './level-codec.mjs?v=20261207-8';
@@ -23,13 +23,15 @@ const $=id=>document.getElementById(id);
 let canvas=$('view');const overlay=$('overlay');
 const storage=(()=>{try{return window.localStorage}catch{return null}})();let progressData=loadProgress(storage),controlSeen=loadControlGuide(storage),guideMode=null,guideAfter=null,guideFirst=null;
 let sharedPark=null,shareError=null;try{if(location.hash.startsWith('#level='))sharedPark=readShared(location.hash);}catch(e){shareError=e.message;}
-const customQuery=new URLSearchParams(location.search),customTestID=customQuery.get('testPark'),customResults=[];
+const customQuery=new URLSearchParams(location.search),customTestID=customQuery.get('testPark');
+const restoredParkRun=sharedPark&&!customTestID?resumeParkRun(storage,sharedPark.level):null,customResults=restoredParkRun?.results||[];
+let parkSaveAvailable=true;
 const communityFragment=sharedPark?canonicalFragment(sharedPark,location.hash):null;
  let communityResult=null,completionShown=false;
  window.addEventListener('hashchange',()=>location.reload());
  if(sharedPark&&!customTestID)visitPark(storage,sharedPark,communityFragment);
  const testOrderParam=customQuery.has('creatorOrder')?Number(customQuery.get('creatorOrder')):null,creatorOrder=customTestID&&sharedPark&&Number.isInteger(testOrderParam)&&testOrderParam>=0&&testOrderParam<sharedPark.level.orders.length?testOrderParam:null;
-let game=sharedPark?fresh(0,sharedPark.level):resume(progressData),selected=null,inspect=-1,keyTile=-1,hoverTile=-1,paused=false,mult=1,session=null,placed=true,hitSource=null,reticleVisible=false,last=0,acc=0,lastPhase='',uiClock=0;
+let game=sharedPark?(restoredParkRun?.game||fresh(0,sharedPark.level)):resume(progressData),selected=null,inspect=-1,keyTile=-1,hoverTile=-1,paused=false,mult=1,session=null,placed=true,hitSource=null,reticleVisible=false,last=0,acc=0,lastPhase='',uiClock=0;
 if(creatorOrder!==null){game.wave=creatorOrder;game.credits+=creatorOrder;try{const layout=JSON.parse(customQuery.get('solution')||'null');if(layout&&replayOrder(game.customLevel,creatorOrder,layout)){game.routeChoice=layout.lane;for(const cart of layout.carts)build(game,...cart);}}catch{}}
 function returnToEditor(){const url=new URL('./creative.html',location.href);url.searchParams.set('draft',customTestID);if(creatorOrder!==null)url.searchParams.set('order',creatorOrder);location.href=url.href;}
 let debugTools=false,arAnchor=null,hintStep=0,autoFinish=true;
@@ -37,7 +39,8 @@ try{autoFinish=storage?.getItem('ice-cream-park-auto')!=='off';}catch{}
 let modifierSeen=loadModifiers(storage),pendingModifiers=[];
 const activeRate=()=>testOriginal?4:autoFinish&&canFastFinish(game)?4:mult;
 let testOriginal=null,testManual=false,testIndex=0,previewConfirmed=-1,undoLayouts=[],redoLayouts=[],traceResult=null,traceTile=-1,traceSlot=-1,debugSession=false;
-const persist=()=>{if(!game.customLevel&&!testOriginal&&!debugSession){checkpoint(progressData,game);saveProgress(storage,progressData);}};
+const persist=()=>{if(testOriginal||debugSession)return;if(game.customLevel){if(!customTestID)parkSaveAvailable=saveParkRun(storage,game,customResults);}else{checkpoint(progressData,game);saveProgress(storage,progressData);}};
+function restartCustomPark(){if(customTestID){location.reload();return;}if(discardParkRun(storage,game.customLevel))location.reload();else msg('Could not clear the saved park. Check browser storage and try again.');}
 function remember(){if(['plan','failed'].includes(game.phase)&&!testOriginal){undoLayouts.push(layoutSnapshot(game));if(undoLayouts.length>40)undoLayouts.shift();redoLayouts=[];}}
 function clearHistory(){undoLayouts=[];redoLayouts=[];}
 let board=boardFor(game),TILES=board.tiles,PATH=board.path,paverSites=servicePaverCells(serviceSites(board,pathAtBoard,deliveryPoint));
@@ -256,7 +259,7 @@ function effect(e){
  if(!renderer&&e.kind!=='exit'){const c=game.carriers.find(c=>c.id===(e.carrier??e.id)),tile=TILES[e.tile],route=e.route??c?.route??0;let at=c?displayConePosition(c,game.carriers,pathAt):tile;if(e.kind==='exit')at=pathAt(board.routes[route].length,route);if(e.kind==='enter'&&c)at=pathAt(0,route);fallbackFeedback.event(e,at?{x:at.x,z:at.z,height:Math.max(0,((c?.stack??game.results.find(r=>r.id===e.carrier)?.stack)?.length||0)-1)*.28}:null);}
  playCue(e);
  if(e.kind==='beat'){musicBeat(e.pulse);soundedMachines.clear();sound(beatNumber(e.pulse)===4?'tickEnd':'tick');if(e.pulse%16===0){sound('parkBird');sound('parkBird',.13);}return;}
- if(e.kind==='orderResult'){if(!testOriginal){pendingOrderFeedback=e;if(game.customLevel&&e.ok){customResults[game.wave]={mastery:mastery(game),correct:game.correct,total:e.total};if(customTestID&&!game.runEdits)recordTest(storage,customTestID,encodeLevel(game.customLevel),game.wave,proofLayout(game));if(e.won&&!customTestID)communityResult=finishPark(storage,sharedPark,communityFragment,customResults,game.attempts);}else if(!debugSession&&!game.customLevel){record(progressData,game);persist();}}return;}
+ if(e.kind==='orderResult'){if(!testOriginal){pendingOrderFeedback=e;if(game.customLevel&&e.ok){customResults[game.wave]={mastery:mastery(game),correct:game.correct,total:e.total};if(customTestID&&!game.runEdits)recordTest(storage,customTestID,encodeLevel(game.customLevel),game.wave,proofLayout(game));if(e.won&&!customTestID)communityResult=finishPark(storage,sharedPark,communityFragment,customResults,game.attempts);if(!customTestID)persist();}else if(!debugSession&&!game.customLevel){record(progressData,game);persist();}else if(game.customLevel&&!customTestID)persist();}return;}
  if(e.kind==='enter'){sound('enter');return;}
  if(e.kind==='drop'){makeHazardFX(e.tile,'drop');return;}if(e.kind==='hazard'){if(e.hazard==='log'&&e.changed){makeHazardFX(e.tile,'log',e.removed);if(renderer&&e.removed){const t=TILES[e.tile],c=game.carriers.find(c=>c.id===e.carrier),p=c?displayConePosition(c,game.carriers,pathAt):t,f=flavorOf(e.removed),height=scoopY(e.removed,c?.stack.length||0),fallback=new T.Group();mesh(geo[f],scoopM[f],fallback);if(f==='cherry')mesh(stemGeo,stemMat,fallback,0,.08,0);const o=modelSlot('scoop/'+f,root,fallback).group;o.position.set(p.x,height,p.z);hazardFX.push({o,kind:'toss',life:.44,x:p.x,z:p.z,height,dx:.32,dz:.14});}}if(e.changed)sound(e.hazard==='bird'?'conflict':'reclaim');return;}
  if(e.kind==='conflict'){sound('conflict');conflictTiles.set(e.tile,.42);return;}
@@ -341,18 +344,19 @@ function shareBox(body){const area=menuNode('textarea','','park-share-output');a
 function statCards(parent,stats){const wrap=menuNode('div','','park-stats');for(const [title,value] of stats){const card=menuNode('div');card.append(menuNode('strong',String(value)),menuNode('small',title));wrap.append(card);}parent.append(wrap);}
 function openParkFragment(fragment){const href=parkURL(location.href,fragment,force2D?'2d':null),next=new URL(href),current=new URL(location.href);if(next.pathname===current.pathname&&next.search===current.search){if(next.hash===current.hash)location.reload();else location.hash=next.hash;}else location.href=href;}
 function difficultyChip(level){const d=parkComplexity(level),chip=menuNode('span',d.label+' · estimated','difficulty-chip');chip.dataset.difficulty=d.label.toLowerCase();chip.title=d.reasons.join(' · ')||'Basic timing';return chip;}
+function parkSaveText(status){return 'Order '+status.order+' of '+status.total+' · Layout saved';}
 function showPassport(){
  if(paused||game.phase==='run')return;
  const body=menuBase('YOUR PARK PASSPORT','Community parks');
- body.append(menuNode('p','Open a park link or revisit a park you have played. Records are saved on this device.'));
+ body.append(menuNode('p','Open a park link or revisit a park you have played. Progress and records are saved on this device.'));
  const form=menuNode('form','','park-open-form'),input=menuNode('input');input.type='text';input.placeholder='Paste park link or code';input.setAttribute('aria-label','Park link or code');const submit=menuNode('button','Open');submit.type='submit';form.append(input,submit);const status=menuNode('p','','park-share-status');status.setAttribute('role','status');form.onsubmit=e=>{e.preventDefault();try{const {fragment}=parseParkLink(input.value);openParkFragment(fragment);}catch(err){status.textContent=err.message;}};body.append(form,status);
  body.append(menuNode('h3','Featured parks'));
  const featured=menuNode('div','','passport-list');
- for(const p of featuredParks()){const card=menuNode('section','','passport-card featured-card'),info=menuNode('div');info.append(menuNode('strong',p.level.name),difficultyChip(p.level),menuNode('p',p.description),menuNode('small',p.level.orders.length+' '+(p.level.orders.length===1?'order':'orders')+' · ★ Creator perfect'));card.append(parkThumbnail(p.level),info);menuButton(card,'Play '+p.level.name,()=>openParkFragment(p.fragment));featured.append(card);}
+ for(const p of featuredParks()){const card=menuNode('section','','passport-card featured-card'),info=menuNode('div');info.append(menuNode('strong',p.level.name),difficultyChip(p.level),menuNode('p',p.description),menuNode('small',p.level.orders.length+' '+(p.level.orders.length===1?'order':'orders')+' · ★ Creator perfect'));const saved=parkRunStatus(storage,encodeLevel(p.level));if(saved)info.append(menuNode('p',parkSaveText(saved),'park-credit'));card.append(parkThumbnail(p.level),info);menuButton(card,(saved?'Continue ':'Play ')+p.level.name,()=>openParkFragment(p.fragment));featured.append(card);}
  body.append(featured,menuNode('h3','Your recent parks'));
  const entries=loadPassport(storage);if(!entries.length)body.append(menuNode('p','No parks visited yet. A shared link is all you need.','park-credit'));
  const list=menuNode('div','','passport-list');
- for(const e of entries){const card=menuNode('section','','passport-card');card.append(menuNode('strong',e.name),menuNode('small', (e.creator?'By '+e.creator+' · ':'')+(e.verification==='perfect'?'★ Creator perfect':e.verification==='verified'?'✓ Creator verified':'Unverified park')));if(e.best)card.append(menuNode('p',e.best.correct+'/'+e.best.total+' accepted · '+e.best.perfect+'/'+e.best.orders.length+' perfect · '+e.completions+' '+(e.completions===1?'completion':'completions')));else card.append(menuNode('p','Not completed yet'));menuButton(card,'Play park',()=>{openParkFragment(e.fragment);});list.append(card);}
+ for(const e of entries){const card=menuNode('section','','passport-card');card.append(menuNode('strong',e.name),menuNode('small', (e.creator?'By '+e.creator+' · ':'')+(e.verification==='perfect'?'★ Creator perfect':e.verification==='verified'?'✓ Creator verified':'Unverified park')));if(e.best)card.append(menuNode('p',e.best.correct+'/'+e.best.total+' accepted · '+e.best.perfect+'/'+e.best.orders.length+' perfect · '+e.completions+' '+(e.completions===1?'completion':'completions')));else card.append(menuNode('p','Not completed yet'));const saved=parkRunStatus(storage,e.code);if(saved)card.append(menuNode('p',parkSaveText(saved),'park-credit'));menuButton(card,saved?'Continue park':e.best?'Play again':'Play park',()=>{openParkFragment(e.fragment);});list.append(card);}
  body.append(list);if(game.customLevel)menuButton(body,'Return to this park',()=>{$('dialog').hidden=true;customMenu();});$('closeHelp').textContent='CLOSE';$('dialog').hidden=false;
 }
 function customMenu(initial=false){
@@ -368,14 +372,19 @@ function customMenu(initial=false){
   statCards(body,[['Orders',summary.orders.length+'/'+level.orders.length],['Cones accepted',summary.correct+'/'+summary.total],['Perfect orders',summary.perfect+'/'+level.orders.length],['Bonuses',summary.medals+'/'+(level.orders.length*4)]]);
   const details=menuNode('div','','park-order-results');summary.orders.forEach((r,i)=>{const row=menuNode('div','','park-order-result');row.append(menuNode('strong','Order '+String(i+1).padStart(2,'0')),menuNode('span',r.correct+'/'+r.total+' accepted'),menuNode('span',r.mastery.perfect?'★':'✓','park-pass'),menuNode('small',['efficient','compact','steady'].map((k,j)=>r.mastery[k]?['$','▪','◇'][j]:'·').join(' ')));details.append(row);});body.append(details);
   body.append(menuNode('p',summary.attempts+' '+(summary.attempts===1?'attempt':'attempts')+(communityResult.saved?(communityResult.newBest?' · New personal best!':' · Personal best retained'):' · Record could not be saved.'),'park-credit'));
-  menuButton(body,'Replay park',()=>location.reload(),'primary');
+  menuButton(body,'Replay park',restartCustomPark,'primary');
  }else{
   statCards(body,[['Orders',level.orders.length],['Starting money','$'+level.money],['Board',level.width+' × '+level.height]]);
   const rules=menuNode('p',[(level.extraPaths?.length?'2 routes':'1 route'),level.fixtures.length?level.fixtures.length+' fixed carts':'',level.logs?.length?'Logs':'',level.birds?.length?'Birds':'',level.upgrades===false?'No upgrades':'Upgrades allowed'].filter(Boolean).join(' · '),'park-credit');body.append(rules);
   if(!customTestID){const best=passportEntry(storage,level)?.best;if(best)body.append(menuNode('p','Personal best: '+best.correct+'/'+best.total+' cones · '+best.perfect+'/'+best.orders.length+' perfect orders · '+best.medals+' bonuses','park-best'));}
   if(complete&&customTestID)body.append(menuNode('p','All orders served. Return to the workshop to review verification.'));
   if(creatorOrder!==null)body.append(menuNode('p','Testing order '+(creatorOrder+1)+' only. Passing a steady layout records this order in the workshop.'));
-  if(!initial&&!customTestID)menuButton(body,'Restart park',()=>{if(confirm('Restart this park from order 1?'))location.reload();});
+  if(!customTestID){
+   const saved=parkRunStatus(storage,encodeLevel(level));
+   if(saved){body.append(menuNode('p',parkSaveText(saved)+' · '+(saved.order-1)+' completed','park-best'));if(initial)body.append(menuNode('p','Resume from planning with your saved carts. Interrupted orders restart from the beginning.','park-credit'));}
+   if(!parkSaveAvailable)body.append(menuNode('p','This device could not save the current layout.','park-credit'));
+   if(!initial||saved)menuButton(body,'Restart park',()=>{if(confirm('Restart this park from order 1? Your unfinished run will be cleared.'))restartCustomPark();});
+  }
  }
  if(customTestID)menuButton(body,'Return to editor',returnToEditor);
  else{
@@ -388,7 +397,7 @@ function customMenu(initial=false){
  }
  menuButton(body,'Return to campaign',()=>openParkFragment(''));
  if(initial&&!controlSeen.standard&&renderer)guideAfter=()=>showControls('standard',null,true);
- $('closeHelp').textContent=initial?'LET’S PLAY':complete?'VIEW PARK':'CLOSE';$('dialog').hidden=false;
+ $('closeHelp').textContent=initial?(restoredParkRun?'CONTINUE ORDER '+String(game.wave+1).padStart(2,'0'):'LET’S PLAY'):complete?'VIEW PARK':'CLOSE';$('dialog').hidden=false;
 }
 function drawLevels(){if(paused||!$('dialog').hidden||testOriginal)return;if(game.customLevel){customMenu();return;}cancelUpgrade();$('dialog-kicker').textContent='PROGRESS';$('dialog-title').textContent='Choose an order';$('dialog-body').innerHTML='<p>✓ Perfect · $ Within budget · ▪ Cart limit · ◇ No changes during production</p><div class="level-select">'+Array.from({length:10},(_,l)=>'<section><strong>Level '+(l+1)+'</strong><div>'+Array.from({length:5},(_,o)=>{const i=l*5+o,r=progressData.records[i];return '<button data-order="'+i+'" '+(i>progressData.unlocked?'disabled':'')+'>'+ (o+1)+'<small>'+(r?(r.perfect?'✓':'')+(r.efficient?'$':'')+(r.compact?'▪':'')+(r.steady?'◇':''):i>progressData.unlocked?'🔒':'·')+'</small></button>';}).join('')+'</div></section>').join('')+'</div>'+ (canCreate(progressData)?'<button id="creative-entry" class="primary">BUILD A PARK</button>':'<p>🔒 Build a Park unlocks after completing the campaign.</p>');$('closeHelp').textContent='CLOSE';$('dialog').hidden=false;const entry=$('creative-entry');if(entry)entry.onclick=()=>location.href='./creative.html';menuButton($('dialog-body'),'COMMUNITY PARKS',showPassport);}
 $('levels').onclick=drawLevels;
@@ -476,7 +485,7 @@ function reset(){cancelUpgrade();clearOrderFeedback();clearFX();hold=null;lastTa
 $('start').onclick=()=>{if(paused||!placed||!$('dialog').hidden||pendingOrderFeedback)return;if(creatorOrder!==null&&['complete','won'].includes(game.phase)){returnToEditor();return;}if(game.phase==='won'){drawLevels();return;}if(game.phase==='complete'){clearHistory();closeTrace();testIndex=0;hintStep=0;cancelUpgrade();clearOrderFeedback();clearFX();const before=levelIndex(game);next(game);clearCarrierViews();inspect=-1;selected=null;keyTile=-1;hoverTile=-1;hold=null;lastTap=null;if(levelIndex(game)!==before){rebuildBoard();msg('New level. Build your layout for the first order.');showGuide(true);}else{fitPending=true;msg('Review the new order. Reconfigure your machines.');showModifierIntro();}}else if(start(game)){clearFX();previewConfirmed=-1;hoverTile=-1;closeTrace();persist();cancelUpgrade();clearOrderFeedback();inspect=-1;paused=false;acc=0;msg('Production starts on the next eligible beat.');}persist();refresh();};
 $('stop').onclick=()=>{if(paused)return;if(testOriginal){finishTest();return;}if(!stop(game))return;cancelUpgrade();clearFX();hold=null;lastTap=null;paused=false;acc=0;syncCarriers();msg('Order stopped. Layout retained. Start again when ready.');persist();refresh();};
 function setPaused(value){previewConfirmed=-1;cancelHelpHold(true);cancelPaletteHold();paused=value;hold=null;lastTap=null;hoverTile=-1;cancelUpgrade();canvas.inert=paused;controls.enabled=!!renderer&&!session&&!paused;$('pause-shield').hidden=!paused;if(paused)overlay.classList.add('game-paused');else overlay.classList.remove('game-paused');if(audioMaster)audioMaster.gain.setTargetAtTime(paused||muted?0:.16,audioCtx.currentTime,.025);if(musicMaster)musicMaster.gain.setTargetAtTime(paused||musicMuted?0:.055,audioCtx.currentTime,.025);refresh();$('pause').focus?.();}
-$('auto').onclick=()=>{if(paused)return;autoFinish=!autoFinish;try{storage?.setItem('ice-cream-park-auto',autoFinish?'on':'off');}catch{}refresh();};$('speed').onclick=()=>{if(paused)return;mult=mult===1?2:mult===2?4:1;refresh();};$('pause').onclick=()=>{if(game.phase==='run'&&$('dialog').hidden)setPaused(!paused);};$('reset').onclick=()=>{if(paused)return;if(game.customLevel){if(confirm('Restart this custom park?'))location.reload();return;}if(confirm('Restart from Level 1, Order 1 and clear all machines?'))reset();};const helpButton=$('help');let debugOpen=false,helpHold=null,suppressHelpClick=false;
+$('auto').onclick=()=>{if(paused)return;autoFinish=!autoFinish;try{storage?.setItem('ice-cream-park-auto',autoFinish?'on':'off');}catch{}refresh();};$('speed').onclick=()=>{if(paused)return;mult=mult===1?2:mult===2?4:1;refresh();};$('pause').onclick=()=>{if(game.phase==='run'&&$('dialog').hidden)setPaused(!paused);};$('reset').onclick=()=>{if(paused)return;if(game.customLevel){if(confirm('Restart this custom park? Your unfinished run will be cleared.'))restartCustomPark();return;}if(confirm('Restart from Level 1, Order 1 and clear all machines?'))reset();};const helpButton=$('help');let debugOpen=false,helpHold=null,suppressHelpClick=false;
 function cancelHelpHold(suppress=false){if(!helpHold)return;clearTimeout(helpHold.timer);helpHold=null;if(suppress)suppressHelpClick=true;}
 function debugStatus(){const status=$('debug-status');status.textContent='Phase: '+game.phase+' · Segment: '+(Math.floor(game.pulse/4)+1)+' · Pulse: '+(game.pulse?beatNumber(game.pulse):0)+' · Active cones: '+game.carriers.length+' · Art: '+models.stats().mode+' ('+models.stats().loaded+' loaded, '+models.stats().fallback+' fallback)';}
 function openDebug(){if(paused||testOriginal||!$('dialog').hidden)return;if(game.customLevel){customMenu();return;}cancelUpgrade();hold=null;lastTap=null;hoverTile=-1;guideMode=null;guideAfter=null;guideFirst=null;debugOpen=true;canvas.inert=true;controls.enabled=false;
