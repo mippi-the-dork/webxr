@@ -734,3 +734,15 @@ button:disabled{opacity:.48;box-shadow:none}
 
 .guide-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(orientation:landscape) and (max-height:500px) and (min-width:650px) and (max-width:1099px){.actions{padding-left:84px;padding-right:210px}}
+
+/* Keep the modal footer outside the scrolling body. Nothing is covered by Close. */
+.modal article{display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.modal article>small,.modal article>h2,#closeHelp{flex:none}
+#dialog-body{min-height:0;overflow-y:auto;overscroll-behavior:contain}
+#closeHelp{position:static;margin-top:12px}
+/* Each earned medal has its own space, including Gold. */
+.level-select .level-order-medals{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px;min-height:15px;margin-top:3px;font-size:11px;line-height:1;letter-spacing:0}
+.level-medal{display:inline-grid;place-items:center;min-width:7px}
+.level-select button{min-height:45px}
+@media(max-width:480px){.level-select section{grid-template-columns:1fr;gap:3px}.level-select .level-order-medals{gap:3px;font-size:10px}.level-select section>strong{font-size:12px}}
+@media(max-width:350px){.level-select .level-order-medals{gap:2px;font-size:9px}.level-select button{padding:3px 1px}}

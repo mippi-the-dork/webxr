@@ -122,3 +122,18 @@ The game has a 2D/3D button beside AR. It remembers the selected view and
 retains the current layout, order, money and results when changing views
 between orders, including creator playtests. Active orders, AR sessions and
 paused play cannot switch until they finish or return to planning.
+
+
+## Reusable cone types
+
+Choose **Customize each cone** to enter mixed-order editing. Identical
+incoming/wanted stacks, speed, entry beat and route are grouped into numbered
+types, matching the player's entrance queue. Each type is edited once, and
+all its matching slots update together. Select a slot and **Make cone unique**
+to edit only that cone instead. Assign an existing type to any slot, move slots
+earlier or later, or repeat the first few slots across the order. The timeline
+shows actual relative entrance times after beat alignment, not just the
+configured minimum gap. Returning to shared settings uses cone 1.
+
+The order still serializes as ordinary v1 inputs. Grouping and timeline
+presentation do not change game rules or existing share codes.

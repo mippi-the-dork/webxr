@@ -47,3 +47,15 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .uniform-cones{margin:8px 0 12px;padding:10px;border:1px solid #cda97e;border-radius:10px;background:#fff9eb}
 .uniform-cones h3{margin:0 0 4px}
 .uniform-cones .order-detail{padding:0 0 8px;border-bottom:1px dashed #d6bb94}
+
+/* Type-based order authoring: one editor, many sequence slots. */
+.cone-sequence{margin-top:10px;padding:10px;border:1px solid #d1b18b;border-radius:10px;background:#fff9eb}
+.cone-sequence h3{margin:0}
+.sequence-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:5px;margin:8px 0}
+.sequence-slot{display:grid;gap:2px;justify-items:center;min-height:60px;padding:5px 3px;font-size:.78rem}
+.sequence-slot small{font-size:.65rem;color:#80684d;white-space:nowrap}
+.sequence-controls{align-items:end}.sequence-controls label{flex:1;min-width:105px}.sequence-controls button{font-size:.8rem;min-height:40px}
+.type-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin:8px 0}
+.type-card{display:grid;justify-items:center;gap:2px;font-size:.85rem;padding:6px;background:#fffaf0}
+.type-card small{font-size:.7rem;color:#80684d}.type-icons{display:flex;align-items:center;justify-content:center;gap:2px}.type-icons canvas{width:34px;height:62px;object-fit:contain}
+.type-editor .row h3{flex:1}.type-editor .row button{font-size:.76rem}
