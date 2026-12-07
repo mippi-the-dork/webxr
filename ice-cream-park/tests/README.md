@@ -84,3 +84,17 @@ in `bonus-solutions.json`; their costs and cart counts define mastery targets.
 These are known working layouts, not an exhaustive search of all alternatives.
 The original campaign census is unchanged; bonus order info reports the verified
 lower bound until an exact bonus census is computed.
+
+## Shared difficulty rating
+
+All orders use the same five-tier estimate from `park-design.mjs` and
+`difficulty.mjs`: Gentle (1), Moderate (2), Tricky (3), Hard (4), Expert (5).
+Points reflect recipe length, multiple recipes, incoming scoops and removal,
+same-beat flavors, speed and entry-beat differences, multiple paths, fixtures,
+hazards, restricted lots, and perfect-cone quotas. Thresholds are 0–2, 3–4,
+5–6, 7–11 and 12+. A whole park displays its hardest order's rating, not
+an average; individual orders use their own rating. Scores are estimates,
+not observed completion rates or exhaustive solution counts. The common
+meter is separate from earned mastery, and is shared by the game and workshop.
+Run `node tests/difficulty.test.mjs` to verify all 80 authored ratings,
+community estimates, and consistent per-order badge rendering.

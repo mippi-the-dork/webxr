@@ -1,3 +1,4 @@
+import {difficultyTier} from './difficulty.mjs?v=20261207-23';
 import {TYPES,patternOptions,placementCost,coneSpec,fresh,boardFor,machineCover} from './sim.mjs?v=20261207-4';
 const unique=a=>new Set(a);
 const count=(a,k)=>a.filter(x=>x===k).length;
@@ -8,15 +9,18 @@ export function orderComplexity(level,index){
  if(length>1)add(length-1,length+' scoop recipe');
  if(unique(specs.map(s=>s.recipe.join(','))).size>1)add(2,'Multiple recipes');
  if(specs.some(s=>s.stack.length))add(1,'Incoming scoops');
+ if(specs.some(s=>s.stack.some((k,i)=>s.recipe[i]!==k)))add(2,'Existing scoops must change');
+ if(specs.some(s=>{const types=[...unique(s.recipe)];return unique(types.map(k=>TYPES[k]?.beat)).size<types.length;}))add(1,'Scoops share activation beats');
  if(unique(specs.map(s=>s.pace)).size>1)add(2,'Mixed speeds');else if(specs.some(s=>s.pace!==1))add(1,'Modified cone speed');
  if(specs.some(s=>s.phase!==1))add(1,'Alternate entry beats');
+ if(unique(specs.map(s=>s.phase)).size>1)add(1,'Mixed entry beats');
  if(unique(specs.map(s=>s.route)).size>1||w.inputs?.some(s=>s.route==='choice'))add(2,'Multiple lanes');
  if(level.fixtures?.length)add(1,'Fixed carts');
  if(level.logs?.length)add(1,'Logs');
  if(level.birds?.length)add(2,'Birds');
- if(level.lots)add(1,'Restricted plots');
- if(w.required===w.count&&w.count>=3)add(1,'Every cone required');
- return {score,label:score<=2?'Gentle':score<=6?'Tricky':'Expert',reasons};
+ if(level.lots?.length)add(1,'Restricted plots');
+ if((w.required??Math.ceil(w.count*.75))===w.count&&w.count>=3)add(1,'Every cone required');
+ return {score,...difficultyTier(score),reasons};
 }
 export function parkComplexity(level){const orders=level.orders.map((_,i)=>orderComplexity(level,i)),hardest=orders.reduce((a,b)=>b.score>a.score?b:a);return {...hardest,orders};}
 // Necessary-condition checks only. A cart having coverage doesn't guarantee the correct beat.

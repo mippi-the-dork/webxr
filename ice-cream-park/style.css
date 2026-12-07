@@ -662,9 +662,6 @@ button:disabled{opacity:.48;box-shadow:none}
 .operation-step{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;margin:8px 0}
 .operation-step>b{background:#f0c888;border-radius:50%;color:#704b31;text-align:center;line-height:26px}
 .operation-step p{font-size:13px;margin:2px 0}
-.difficulty-chip{display:inline-block;width:max-content;max-width:100%;font-size:11px;font-weight:800;border-radius:12px;padding:3px 9px;border:1px solid #b6c18c;background:#e7edcb;color:#4f7042}
-.difficulty-chip[data-difficulty=tricky]{background:#ffedc3;border-color:#d4a361;color:#8b521e}
-.difficulty-chip[data-difficulty=expert]{background:#fae0de;border-color:#cf949a;color:#a24755}
 .featured-card{grid-template-columns:100px 1fr;align-items:start}
 .featured-card>button{grid-column:1/-1}
 .featured-card>div{display:grid;gap:4px;min-width:0}
@@ -763,3 +760,17 @@ button:disabled{opacity:.48;box-shadow:none}
 .bonus-level-select section>div{grid-template-columns:repeat(3,minmax(0,1fr))}
 .bonus-level-select button{min-height:56px}
 .bonus-level-select button small{font-weight:normal;line-height:1.25;font-size:10px;white-space:normal}
+
+/* Difficulty sits with the ticket title, not the achievement row. */
+.order-park-meta{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.order-park-meta .park-title{flex:1;min-width:0}
+#order-difficulty{display:flex;flex:none}
+.level-select button .difficulty-badge{display:flex;margin:3px auto 0;width:max-content;max-width:100%}
+.level-select button{min-height:60px}
+.bonus-level-select button{min-height:70px}
+.level-select .difficulty-badge+.level-order-medals{padding-top:3px;border-top:1px dotted #cfb38e}
+.difficulty-legend{font-size:11px;line-height:1.45}
+@media(orientation:landscape) and (max-height:500px){#order-difficulty .difficulty-badge{font-size:9px;padding:2px 4px}}
+
+.park-difficulty-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px}
+.park-difficulty-order{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff8e8;border:1px solid #d0ad83;border-radius:5px;padding:4px}

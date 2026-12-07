@@ -1,0 +1,14 @@
+/* Shared by the game and creator. Five rising bars are difficulty, never medals. */
+.difficulty-badge{--difficulty-color:#426746;--difficulty-bg:#edf3dc;display:inline-flex;align-items:center;justify-content:center;gap:5px;width:max-content;max-width:100%;min-width:0;vertical-align:middle;white-space:nowrap;font:800 11px/1.2 system-ui,sans-serif;letter-spacing:0;color:var(--difficulty-color);background:var(--difficulty-bg);border:1px solid currentColor;border-radius:6px;padding:3px 5px}
+.difficulty-badge[data-difficulty="2"]{--difficulty-color:#3f6867;--difficulty-bg:#e2f1eb}
+.difficulty-badge[data-difficulty="3"]{--difficulty-color:#825915;--difficulty-bg:#fff0c8}
+.difficulty-badge[data-difficulty="4"]{--difficulty-color:#a3502b;--difficulty-bg:#ffe6cd}
+.difficulty-badge[data-difficulty="5"]{--difficulty-color:#9b3653;--difficulty-bg:#fce0e6}
+.difficulty-meter{display:inline-flex;align-items:flex-end;gap:2px;height:11px;flex:none}
+.difficulty-meter i{display:block;width:3px;height:5px;border:1px solid currentColor;border-radius:1px;background:transparent}
+.difficulty-meter i:nth-child(2){height:6px}.difficulty-meter i:nth-child(3){height:8px}.difficulty-meter i:nth-child(4){height:9px}.difficulty-meter i:nth-child(5){height:11px}
+.difficulty-meter i.filled{background:currentColor}
+.difficulty-compact{font-size:9px;gap:3px;padding:2px 3px;border:none;background:none}
+.difficulty-compact .difficulty-meter{gap:1px}
+.difficulty-compact .difficulty-meter i{width:3px}
+@media(max-width:380px){.difficulty-compact{font-size:8px;gap:2px;padding:1px 0}}

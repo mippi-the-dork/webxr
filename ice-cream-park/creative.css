@@ -17,9 +17,6 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .template-card p{font-size:.81rem;margin:2px 0 6px}
 .template-card button{margin-top:auto}
 .park-thumbnail{width:100%;height:auto;max-height:115px;object-fit:contain;background:#e0efc7;border:1px solid #bac69a;border-radius:7px}
-.template-difficulty{font-size:.72rem;font-weight:800;color:#456e3e}
-.template-difficulty[data-difficulty=tricky]{color:#9b6228}
-.template-difficulty[data-difficulty=expert]{color:#a24755}
 .creator-onboarding{border-color:#c29a62;background:linear-gradient(#fff9e9,#f8e8cc)}
 .guide-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
 .guide-steps button{font-size:.8rem;padding:6px 4px}

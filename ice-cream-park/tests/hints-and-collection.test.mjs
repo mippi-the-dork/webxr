@@ -16,7 +16,7 @@ assert.equal(g.correct,3);assert.ok(mastery(g).perfect);
 for(const r of g.results){const i=r.history.findIndex(h=>h.type==='bird'&&h.tile===36);assert.ok(i>=0);assert.equal(r.history[i].before.length,0);assert.equal(r.history[i+1].type,'blueberry');assert.equal(r.history[i].beat,r.history[i+1].beat);}
 const shown=featuredParks();assert.equal(shown.length,5);const labels=new Set();
 for(const e of shown){assert.ok(validateProof(e.level,e.proof).perfect);assert.ok(readShared(e.fragment).verification.perfect);labels.add(parkComplexity(e.level).label);const p=starterPark(e.id);assert.ok(!p.creator);assert.notEqual(p.name,e.level.name);assert.deepEqual(p.orders,e.level.orders);assert.ok(!Object.hasOwn(p,'proof'));assert.ok(p.orders.every((_,i)=>diagnoseOrder(p,i).blocked===0));const ctx=new Proxy({globalAlpha:1,canvas:{}},{get(o,k){if(k in o)return o[k];return (...args)=>{assert.ok(args.filter(a=>typeof a==='number').every(Number.isFinite));};}});drawParkThumbnail(ctx,e.level);assert.equal(ctx.canvas.width,e.level.width*20);}
-assert.deepEqual(labels,new Set(['Gentle','Tricky','Expert']));
+assert.deepEqual(labels,new Set(['Gentle','Moderate','Tricky','Hard']));
 const impossible=validateLevel({...newPark(),machines:[]});let d=diagnoseOrder(impossible,0);assert.equal(d.blocked,2);assert.equal(d.issues[0].kind,'blocker');
 const preloaded=validateLevel({...impossible,orders:[{...impossible.orders[0],inputs:[{stack:['mango']}]}]});assert.equal(diagnoseOrder(preloaded,0).blocked,0);
 const oneMiss=validateLevel({...impossible,orders:[{...impossible.orders[0],required:1,inputs:[{stack:['mango']},{stack:[]}]}]});assert.equal(diagnoseOrder(oneMiss,0).issues[0].kind,'warning');
