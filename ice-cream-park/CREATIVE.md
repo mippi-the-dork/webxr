@@ -137,3 +137,15 @@ configured minimum gap. Returning to shared settings uses cone 1.
 
 The order still serializes as ordinary v1 inputs. Grouping and timeline
 presentation do not change game rules or existing share codes.
+
+
+## Playtest feedback
+
+Test & share tickets include an expandable preview of the authored order and
+the latest completed attempt, even when the attempt failed. The report lists
+accepted, rejected and unserved cones, wanted and received stacks, observed
+hazards or conflicts, peak cost, and peak cart count. Static last layouts can
+be retried; live-edited layouts can be viewed but cannot reproduce the edits.
+Reports are local draft data, not verification proofs or shared-link data.
+A report is shown only for the exact draft revision it tested. Return to the
+workshop after a single order or the whole park to review the report.

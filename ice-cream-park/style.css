@@ -746,3 +746,11 @@ button:disabled{opacity:.48;box-shadow:none}
 .level-select button{min-height:45px}
 @media(max-width:480px){.level-select section{grid-template-columns:1fr;gap:3px}.level-select .level-order-medals{gap:3px;font-size:10px}.level-select section>strong{font-size:12px}}
 @media(max-width:350px){.level-select .level-order-medals{gap:2px;font-size:9px}.level-select button{padding:3px 1px}}
+
+/* Campaign park names sit beneath the level/order number, with room for tickets. */
+.park-title{font-size:13px;font-weight:850;color:#79513b;line-height:1.15;margin:4px 0 2px;overflow-wrap:anywhere}
+.level-select section{grid-template-columns:1fr;gap:4px}
+.level-select section>strong{font-size:13px;line-height:1.2;display:flex;gap:7px;align-items:center}
+.campaign-level-number{display:inline-grid;place-items:center;min-width:24px;padding:2px 4px;border:1px solid #d5b38b;background:#f9e4c1;border-radius:5px;font-size:11px}
+@media(orientation:landscape) and (max-height:500px){.park-title{font-size:11px;margin:2px 0 1px}}
+@media(max-width:420px){.park-title{font-size:11px}}

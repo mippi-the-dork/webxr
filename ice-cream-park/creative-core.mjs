@@ -10,11 +10,14 @@ export function compactPath(path){if(path.length<3)return path.map(p=>[...p]);re
 export function loadLibrary(storage){try{const a=JSON.parse(storage?.getItem(DRAFTS_KEY));return Array.isArray(a)?a.slice(0,24).filter(x=>typeof x?.id==='string'&&x.park&&typeof x.park==='object'):[];}catch{return [];}}
 export function storeLibrary(storage,a){try{storage.setItem(DRAFTS_KEY,JSON.stringify(a.slice(0,24)));return true;}catch{return false;}}
 export function proofLayout(g){return {lane:g.routeChoice||0,carts:g.machines.flatMap((m,id)=>m&&!m.fixed?[[id,m.type,m.pattern||'area']]:[])};}
-export function replayOrder(level,index,layout){
+export function loadStaticLayout(level,index,layout){
  if(!Number.isInteger(index)||index<0||index>=level.orders.length||!layout||!Array.isArray(layout.carts)||layout.carts.length>160||![0,1].includes(layout.lane)||layout.lane>=1+(level.extraPaths?.length||0))return null;
  const g=fresh(0,level);g.wave=index;g.credits+=index;g.routeChoice=layout.lane;
  for(const c of layout.carts){if(!Array.isArray(c)||c.length!==3||!Number.isInteger(c[0])||c[0]<0||c[0]>=g.machines.length||!Object.hasOwn(TYPES,c[1])||!Object.hasOwn(PATTERNS,c[2])||!build(g,...c))return null;}
- if(!start(g))return null;
+ return g;
+}
+export function replayOrder(level,index,layout){
+ const g=loadStaticLayout(level,index,layout);if(!g||!start(g))return null;
  // Max path=100, slow speed .5, 12 cones with gap<=16 and phase waits <=3.
  for(let i=0;i<500&&g.phase==='run';i++)step(g,1);
  if(!['complete','won'].includes(g.phase))return null;

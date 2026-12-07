@@ -59,3 +59,14 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .type-card{display:grid;justify-items:center;gap:2px;font-size:.85rem;padding:6px;background:#fffaf0}
 .type-card small{font-size:.7rem;color:#80684d}.type-icons{display:flex;align-items:center;justify-content:center;gap:2px}.type-icons canvas{width:34px;height:62px;object-fit:contain}
 .type-editor .row h3{flex:1}.type-editor .row button{font-size:.76rem}
+
+/* Author-side ticket preview and latest playtest details. */
+.creator-ticket-preview,.creator-report{padding:7px;border:1px solid #d5bd99;border-radius:8px;background:#fffaf0;font-size:.78rem}
+.creator-ticket-preview summary,.creator-report summary{cursor:pointer;font-weight:750;color:#65452e}
+.preview-cone-type,.report-cone{display:grid;gap:2px;padding:7px 0;border-top:1px dashed #dec7a6}
+.preview-cone-type:first-of-type{margin-top:5px}
+.creator-report.report-fail{border-color:#d7a291;background:#fff1df}
+.creator-report.report-pass{border-color:#9cbb7f}
+.report-cone.rejected strong{color:#a33f4b}.report-cone.accepted strong{color:#387346}.report-cone.unserved strong{color:#856b4a}
+.report-cone span,.preview-cone-type span{color:#65452e;font-weight:500;overflow-wrap:anywhere}
+.creator-report .row button{width:auto;flex:1;font-size:.76rem;min-height:38px}

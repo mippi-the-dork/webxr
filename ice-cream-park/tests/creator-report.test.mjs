@@ -1,0 +1,24 @@
+import assert from 'node:assert/strict';
+import {LEVEL_DEFS} from '../campaign.mjs';
+import {newPark,replayOrder,loadStaticLayout,storeLibrary,loadLibrary,recordTest,sharedFragment,readShared} from '../creative-core.mjs?v=20261207-21';
+import {validateLevel,encodeLevel} from '../level-codec.mjs?v=20261207-8';
+import {playtestReport,saveCreatorReport,creatorReport} from '../creator-report.mjs';
+import {fresh,boardFor,start,step,build} from '../sim.mjs?v=20261207-4';
+import {readFileSync} from 'node:fs';
+assert.equal(LEVEL_DEFS.length,10);assert.equal(new Set(LEVEL_DEFS.map(l=>l.name)).size,10);assert.equal(LEVEL_DEFS[0].name,'Sundae School');assert.equal(LEVEL_DEFS[9].name,'Double Dip Drive');
+const raw=newPark();raw.orders[0].count=3;raw.orders[0].required=3;const park=validateLevel(raw),code=encodeLevel(park);
+const data=new Map(),store={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};
+storeLibrary(store,[{id:'a',park},{id:'b',park}]);
+const empty={lane:0,carts:[]},initial=loadStaticLayout(park,0,empty);assert.ok(initial);assert.equal(initial.phase,'plan');assert.equal(replayOrder(park,0,empty),null);
+function run(g){assert.ok(start(g));for(let i=0;i<500&&g.phase==='run';i++)step(g,1);return g;}
+const failed=run(initial),report=playtestReport(failed);
+assert.equal(failed.phase,'failed');assert.equal(report.passed,false);assert.equal(report.cones.length,3);assert.ok(report.cones.some(c=>c.state==='rejected'));assert.ok(report.cones.some(c=>c.state==='unserved'));assert.equal(report.cones[0].expected[0],'mango');assert.deepEqual(report.cones[0].actual,[]);
+assert.ok(saveCreatorReport(store,'a',code,failed));assert.deepEqual(creatorReport(loadLibrary(store)[0],code,0),report);assert.equal(creatorReport(loadLibrary(store)[1],code,0),null);
+assert.ok(!recordTest(store,'a',code,0,empty));assert.ok(!loadLibrary(store)[0].proof);
+assert.equal(creatorReport(loadLibrary(store)[0],'other',0),null);
+assert.ok(!saveCreatorReport(store,'a','other',failed));assert.ok(!saveCreatorReport(store,'a',code,fresh(0,park)));assert.ok(!saveCreatorReport(store,'a',code,fresh()));
+const g=fresh(0,park),tile=boardFor(g).tiles.find(t=>t.x===-3&&t.z===-1);assert.ok(build(g,tile.id,'mango'));run(g);assert.equal(g.phase,'won');assert.ok(saveCreatorReport(store,'a',code,g));const passed=creatorReport(loadLibrary(store)[0],code,0);assert.ok(passed.passed);assert.ok(passed.mastery.perfect);assert.equal(passed.peakCost,1);assert.equal(passed.peakCarts,1);assert.ok(replayOrder(park,0,passed.layout));assert.ok(recordTest(store,'a',code,0,passed.layout));assert.ok(creatorReport(loadLibrary(store)[0],code,0).passed);
+const saved=loadLibrary(store)[0];const shared=readShared(sharedFragment(saved.park,saved.proof));assert.ok(shared.verification.perfect);assert.equal(shared.level.reports,undefined);
+const invalid={lane:0,carts:[[999,'mango','area']]};assert.equal(loadStaticLayout(park,0,invalid),null);
+const main=readFileSync(new URL('../main.mjs',import.meta.url),'utf8');assert.match(main,/saveCreatorReport\(storage,customTestID,encodeLevel\(game.customLevel\),game\)/);assert.match(main,/LEVEL_DEFS\[l\]\.name/);assert.match(main,/\$\('park-title'\)\.textContent/);
+console.log('Campaign park names, actual failed and successful reports, unserved cone distinction, isolated draft storage, stale revision rejection, static retry and verified-share independence passed.');
