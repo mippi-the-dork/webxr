@@ -709,3 +709,20 @@ button:disabled{opacity:.48;box-shadow:none}
 
 /* A gold star is an extra achievement, independent of the four mastery badges. */
 .gold-star{color:#986000;font-weight:900}.mastery-badge.gold-star,#order-toast-gold{background:#fff0bc;border:1px solid #d3a344;color:#815500;border-radius:8px;padding:3px 6px}#order-toast-gold{font-size:11px;letter-spacing:.07em}
+
+/* Campaign solution census, kept off the playfield until requested. */
+.order-footer{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0;flex-wrap:wrap}
+.order-footer #order-results{flex:1 1 auto;min-width:0}
+#order-info{flex:none;margin-left:auto;width:30px;height:30px;min-width:30px;min-height:30px;padding:0;display:grid;place-items:center;font-size:16px;font-weight:900;line-height:1;border-radius:50%;background:linear-gradient(#fffdf4,#f7e6c8);color:#85543d;border:1px solid #c49a70}
+#order-info[hidden]{display:none}
+#order-info:hover:not(:disabled),#order-info:focus-visible{border-color:#a35c51;background:#fff4d9;outline-offset:2px}
+.solution-counts{display:grid;gap:8px;margin:12px 0}
+.solution-count-card{min-width:0;padding:10px 12px;background:#fff8e7;border:1px solid #d6b28c;border-radius:10px}
+.solution-count-card h3{margin:0 0 4px;font-size:13px;letter-spacing:.02em;color:#85543d}
+.solution-count-card strong{display:block;font-variant-numeric:tabular-nums;font-size:clamp(18px,5vw,25px);line-height:1.25;color:#385d42;overflow-wrap:anywhere}
+.solution-count-card p,.solution-count-note{margin:5px 0 0;font-size:12px;line-height:1.45}
+@media(orientation:landscape) and (max-height:500px){#order-info{width:26px;height:26px;min-width:26px;min-height:26px;font-size:14px}}
+
+.solution-count-gold{margin-top:12px;padding:9px 11px;border:1px solid #d3a344;background:#fff0bc;border-radius:9px;color:#815500}
+.solution-count-gold h3{margin:0 0 4px;font-size:13px;font-weight:900}
+.solution-count-gold p{margin:0;font-size:12px;line-height:1.4}
