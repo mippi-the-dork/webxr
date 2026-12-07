@@ -11,3 +11,24 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .recipe-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#f9e9cd;padding:6px 9px;border-radius:8px;min-height:42px}.recipe-head canvas{width:40px;height:73px;object-fit:contain}.recipe-head strong{flex:1}#draft-health{font-size:.8rem;margin:4px 0 0}.tile.suggested .tile-art{opacity:.78}
 
 #remix-credit{grid-column:1/-1;margin:0;border-top:1px dashed #caa77b;padding-top:7px;overflow-wrap:anywhere}
+
+.template-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:9px}
+.template-card{display:grid;align-content:start;gap:6px;background:#fff9ea;border:1px solid #d2af87;border-radius:10px;padding:10px}
+.template-card p{font-size:.81rem;margin:2px 0 6px}
+.template-card button{margin-top:auto}
+.park-thumbnail{width:100%;height:auto;max-height:115px;object-fit:contain;background:#e0efc7;border:1px solid #bac69a;border-radius:7px}
+.template-difficulty{font-size:.72rem;font-weight:800;color:#456e3e}
+.template-difficulty[data-difficulty=tricky]{color:#9b6228}
+.template-difficulty[data-difficulty=expert]{color:#a24755}
+.creator-onboarding{border-color:#c29a62;background:linear-gradient(#fff9e9,#f8e8cc)}
+.guide-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:8px 0}
+.guide-steps button{font-size:.8rem;padding:6px 4px}
+#guide-instruction{font-size:.88rem}
+#guide-check{font-size:.8rem;color:#80684d}
+.diagnostics{border:1px solid #d8bd98;border-radius:8px;background:#fffaf0;padding:8px;margin:10px 0}
+.diagnostics summary{cursor:pointer;font-weight:750;font-size:.9rem}
+.diagnostic-order{padding:6px 0}
+.diagnostic-order+.diagnostic-order{border-top:1px dashed #d6bf9e}
+.diagnostic-order strong{font-size:.86rem}
+.diagnostic-order p,.solution-card p{margin:4px 0;font-size:.8rem}
+.warning{color:#925921}

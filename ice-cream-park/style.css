@@ -654,3 +654,21 @@ button:disabled{opacity:.48;box-shadow:none}
 .passport-card{display:grid;gap:4px;background:#fff8e8;border:1px solid #d0ad83;border-radius:10px;padding:10px}
 .passport-card strong{color:#6e4430}.passport-card small{letter-spacing:0}.passport-card p{font-size:12px;margin:0}.passport-card button{margin:3px 0 0}
 @media(max-width:340px){.park-stats{grid-template-columns:1fr 1fr}.park-order-result{grid-template-columns:1fr auto 16px 41px;gap:3px}}
+
+/* Hint and curated park cards */
+.utility-left{display:flex;align-items:center;gap:6px;pointer-events:none}
+#hint{color:#916024}
+.order-hint-text{font-size:clamp(17px,3vw,21px);font-weight:700;line-height:1.45;padding:10px 0}
+.operation-step{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;margin:8px 0}
+.operation-step>b{background:#f0c888;border-radius:50%;color:#704b31;text-align:center;line-height:26px}
+.operation-step p{font-size:13px;margin:2px 0}
+.difficulty-chip{display:inline-block;width:max-content;max-width:100%;font-size:11px;font-weight:800;border-radius:12px;padding:3px 9px;border:1px solid #b6c18c;background:#e7edcb;color:#4f7042}
+.difficulty-chip[data-difficulty=tricky]{background:#ffedc3;border-color:#d4a361;color:#8b521e}
+.difficulty-chip[data-difficulty=expert]{background:#fae0de;border-color:#cf949a;color:#a24755}
+.featured-card{grid-template-columns:100px 1fr;align-items:start}
+.featured-card>button{grid-column:1/-1}
+.featured-card>div{display:grid;gap:4px;min-width:0}
+.park-thumbnail{display:block;width:100%;height:auto;border-radius:6px;border:1px solid #b18a62;background:#a5c978}
+.custom-park-menu h3{font-size:15px;margin:12px 0 4px;color:#744431}
+@media(orientation:landscape) and (min-width:1100px){.bottom{width:min(880px,calc(100% - 370px))}}
+@media(max-width:380px){.utility-left{gap:4px}}

@@ -66,3 +66,28 @@ through actual playtests first.
 
 `node tests/community.test.mjs` covers real-run completion, local history,
 personal bests, links, remix credit and compatibility.
+
+## Creator starter kits and difficulty
+
+**New** opens a template picker. Start with a blank route or copy one of five
+small example parks (timing, speed, log, lanes, and bird/fixture). The templates
+are editable independent drafts; no proof is copied. The same five examples
+are available in **Levels → Community parks → Featured parks**, where each
+has a replay-verified perfect solution. The bird example is a focused variation
+of campaign 09:04.
+
+The optional creator guide walks through the four editor stages and reports
+draft validity and verification. Authors can enter a short hint for each
+order; it appears from the lightbulb button, not automatically.
+
+Difficulty is an estimate based on mechanics and recipe complexity (Gentle,
+Tricky, Expert), not a prediction of how long a human will take or a solver
+guarantee. The hardest order sets the park label. Diagnostics flag necessary
+missing-flavor conditions relative to each route, allowed carts/patterns,
+fixed carts, starting stacks and available budget. They account for tolerated
+failures. A bounded search reports the closest tested outcome and one rejected
+cone's expected and actual stack when possible; a failed search is inconclusive.
+
+`node tests/hints-and-collection.test.mjs` validates the 50 campaign hints,
+hazard-before-cart precedence, all featured proofs, starter copies, difficulty,
+thumbnail rendering and diagnostics.
