@@ -1,22 +1,29 @@
 // Shared 3D, 2D and HUD visual language; no simulation state is modified.
 export const PATH_IDENTITIES=Object.freeze([
- Object.freeze({letter:'A',color:'#287e88',light:'#d7eff0',name:'Path A',marks:1}),
- Object.freeze({letter:'B',color:'#80519a',light:'#efdef8',name:'Path B',marks:2})
+ Object.freeze({letter:'A',entrance:'#75af8e',exit:'#d65d6b',name:'Path A'}),
+ Object.freeze({letter:'B',entrance:'#e89a48',exit:'#558ecb',name:'Path B'})
 ]);
+export function gateColor(route,kind){return (PATH_IDENTITIES[route]||PATH_IDENTITIES[0])[kind];}
 export const SERVICE_COLORS=Object.freeze({neutral:'#b4b4ad',good:'#9bc9a5',bad:'#e1a3a1'});
 export function pathAssignment(order,choice,coneSpec){
  const counts=[0,0];for(let i=0;i<order.count;i++){const r=coneSpec(order,i,choice).route;if(r===0||r===1)counts[r]++;}
  return {counts,selectable:!!order.inputs?.some(s=>s.route==='choice'),choice:choice===1?1:0};
 }
-// Marks sit toward the side of the path so the beat arrow and cart outlines
-// remain intact. One dash = A, two short dashes = B, independent of color.
-export function laneMarks(route,dx,dz){
- const n=PATH_IDENTITIES[route].marks,marks=[];
- for(const side of [-1,1])for(let i=0;i<n;i++){
-  const along=n===1?0:(i===0?-.13:.13);
-  marks.push({x:dx*along-dz*side*.33,z:dz*along+dx*side*.33,w:dx?(n===1?.34:.19):.065,h:dx?.065:(n===1?.34:.19)});
+// Presentation-only sites. Their grass is hidden only while the paver is visible.
+export function serviceSites(board,pathAt,deliveryPoint){
+ const sites=[];
+ for(const [route,r] of board.routes.entries()){
+  for(const s of [-1,-2]){
+   const {x,z}=pathAt(s,r),tile=board.byKey.get(x+','+z);
+   if(!tile||['approach','empty','lawn'].includes(tile.kind))sites.push({kind:'approach',route,x,z,id:tile?.id});
+  }
+  const p=deliveryPoint(board,route);
+  if(p.full)sites.push({kind:'apron',route,x:p.toX,z:p.toZ,id:board.byKey.get(p.toX+','+p.toZ)?.id});
  }
- return marks;
+ return sites;
+}
+export function serviceSiteState(site,machines,apronState){
+ return site.kind==='apron'?apronState(site.route):{visible:site.id===undefined||!machines[site.id],ok:undefined};
 }
 export function serviceTileColor(ok){return ok===undefined?SERVICE_COLORS.neutral:ok?SERVICE_COLORS.good:SERVICE_COLORS.bad;}
 // Rounded staggered stone pavers, drawn in normalized tile units. Same motif

@@ -5,7 +5,7 @@ export const MODIFIER_LESSONS={
  loaded:['Preloaded cones','IN shows what is already on the cone. Only add or remove what is needed.'],
  mixed:['Mixed orders · 1, 2…','The cone order shows which recipe arrives at the entrance next: 1, 2, and so on. Build one layout that works for all of them.'],
  shifted:['Different entry beats','A cone enters on the beat shown in its order. Path arrows show the normal 1× rhythm starting on beat 1.'],
- lane:['Two paths','Path A has teal single marks. Path B has purple double marks. Match them to the order. When you can choose, tap Path A or Path B above Start Order.']
+ lane:['Two paths','Path A goes from green to pink. Path B goes from orange to blue. Match them to the order. When you can choose, tap Path A or Path B above Start Order.']
 };
 export function modifiersFor(w){
  const specs=Array.from({length:w.inputs?.length||1},(_,i)=>coneSpec(w,i));

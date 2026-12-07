@@ -1,5 +1,6 @@
 // Procedural park art. All static decoration is baked into shared colored meshes.
 import * as T from 'three';
+import {gateColor} from './path-visuals.mjs?v=20261207-12';
 export const parkTileColors={empty:0x82b945,lawn:0x72a945,path:0xdcb77d,entrance:0xe7bd81,exit:0xe7bd81,obstacle:0x83b648,approach:0xdfb678};
 const cream=0xffedce,wood=0xc18b52,darkWood=0x805030,metal=0x644332,green=0x7eaa58,gold=0xd5a55d;
 function part(geo,color,x=0,y=0,z=0,rx=0,ry=0,rz=0){geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);return {geo,color};}
@@ -144,7 +145,18 @@ for(const z of [-.068,.065])logParts.push(rb(.63,.025,.025,0x704b32,0,.18,z,.008
 logParts.push(cy(.046,.064,.18,0x94633d,.12,.20,0,8,0,0,-.66),ball(.047,0xd0a169,.175,.27,0,1,.78,1));
 const fallenLog=bake(logParts);
 export const propTypes=['tree','statue','picnic','fountain'];
-export const gatewayArt=Array.from({length:3},(_,i)=>({entrance:arch([0x75af8e,0x5d9d81,0x76ac81][i],i),exit:arch([0xd65d6b,0xd88959,0xc85e80][i],i)}));
+// Original vertex color accents in the exported gateways. Replace only the
+// striped paint, never the cream stone, timber, or brass.
+const originalGateColors={entrance:[0x75af8e,0x5d9d81,0x76ac81],exit:[0xd65d6b,0xd88959,0xc85e80]};
+export const gatewayArt=Array.from({length:3},(_,i)=>({entrance:arch(originalGateColors.entrance[i],i),exit:arch(originalGateColors.exit[i],i)}));
+export function recolorGateGeometry(geometry,kind,style,route){
+ const colors=geometry.getAttribute('color');if(!colors)return geometry;
+ const from=new T.Color(originalGateColors[kind][style]),to=new T.Color(gateColor(route,kind));
+ if(from.equals(to))return geometry;
+ const copy=geometry.clone(),attr=copy.getAttribute('color');
+ for(let i=0;i<attr.count;i++)if(Math.abs(attr.getX(i)-from.r)<.0001&&Math.abs(attr.getY(i)-from.g)<.0001&&Math.abs(attr.getZ(i)-from.b)<.0001)attr.setXYZ(i,to.r,to.g,to.b);
+ attr.needsUpdate=true;return copy;
+}
 export const gateStyle=level=>Math.min(2,Math.floor(level/4));
 export const artGeometry={cartBase:cartArt.mango.base,cartColor:cartArt.mango.color,fallenLog,tree,statue,picnic,fountain,fixturePlinth,cherryCrest,reclaimCrest,...gatewayArt[0]};
 // A broad, dark scooped-out bowl and a long molded grip read as a utensil,
