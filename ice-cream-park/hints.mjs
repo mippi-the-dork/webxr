@@ -58,6 +58,7 @@ export const ORDER_OF_OPERATIONS=[
  ['Check the exit','An arriving cone is checked against its exact recipe. If arrival lands on a beat, its final cart action happens first.']
 ];
 export function orderHint(game,order,board){
+ if(!game.customLevel&&game.wave>=50&&order.idea)return order.idea;
  if(!game.customLevel)return CAMPAIGN_HINTS[game.wave]||'Follow the path flashes and match the cart timing.';
  if(order.idea)return order.idea;
  if(board.birds?.length)return 'Empty cones do not have scoops to be spoiled.';

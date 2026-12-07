@@ -66,3 +66,21 @@ mobile AR frame time requires device testing.
 ## Static solution census and Gold
 
 See [solution-census.md](solution-census.md) and [solution-census.json](solution-census.json). The offline enumerator counts physical layouts with all available types and patterns under the actual order budget. It includes inert carts, unlike the reference-layout search. Run `node tests/census-run.mjs [zero-based order]` with C++17 installed. The gold benchmark is the cost and cart count of the replay-verified reference layout, not the more generous par. Gold accepts live editing; it requires every cone correct and at least one strictly improved peak resource without increasing the other.
+
+## Post-campaign bonus orders
+
+The original campaign remains 50 orders. The 30 additional orders unlock when
+order 10:05 is completed. All three bonus orders on every original board become
+selectable at once; each uses a separate starting budget, all cart types and
+all pattern options. Every order requires six correct cones, with three
+distinct input specifications repeated twice. Counterpoint asks for timed
+flavor placement, Scoop Surgery asks for rebuilding incoming stacks, and Grand
+Sundae mixes larger layouts, patterns, and toppings. Existing hazards and fixtures remain.
+
+Run `node tests/bonus.test.mjs` for real-simulation replays of all 30 saved
+reference layouts at two step sizes, including cart-by-cart removal tests,
+unlocking, completion, economy, and save/resume. Reference layouts are stored
+in `bonus-solutions.json`; their costs and cart counts define mastery targets.
+These are known working layouts, not an exhaustive search of all alternatives.
+The original campaign census is unchanged; bonus order info reports the verified
+lower bound until an exact bonus census is computed.

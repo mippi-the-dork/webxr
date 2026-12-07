@@ -21,6 +21,6 @@ assert.equal(orderSolutionCounts({wave:0,customLevel:LEVELS[0]}),null);
 for(const wave of [-1,50,.5,undefined])assert.equal(orderSolutionCounts({wave}),null);
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8'),main=readFileSync(new URL('../main.mjs',import.meta.url),'utf8');
 assert.match(html,/class="order-footer"><div id="order-results"[^>]*><\/div><button id="order-info"/);
-assert.match(main,/\$\('order-info'\)\.hidden=!!testOriginal\|\|!orderSolutionCounts\(game\)/);
+assert.match(main,/\$\('order-info'\)\.hidden=!!testOriginal\|\|\(!isBonus\(game\)&&!orderSolutionCounts\(game\)\)/);
 assert.match(main,/Go for Gold!/);assert.match(main,/Live changes are allowed/);
 console.log('All 50 public solution counts, exact number formatting, selectable paths, custom/test isolation and order-panel Gold disclosure validated.');

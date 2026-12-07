@@ -23,5 +23,5 @@ const before=JSON.stringify(w);moveConeSlot(w,6,0);assignConeType(w,0,999);repea
 const legacy={...newPark().orders[0],count:6,inputs:[{route:'choice',stack:['mango']},{route:1,stack:['blueberry'],pace:2}]};
 assert.deepEqual(coneTypes(legacy).sequence,[0,1,0,1,0,1]);setTypeSpec(legacy,2,{recipe:['mango','apple']});assert.equal(creatorSpec(legacy,4).route,'choice');assert.equal(creatorSpec(legacy,5).route,1);
 const css=readFileSync(new URL('../style.css',import.meta.url),'utf8'),main=readFileSync(new URL('../main.mjs',import.meta.url),'utf8');
-assert.match(css,/#dialog-body\{min-height:0;overflow-y:auto/);assert.match(css,/#closeHelp\{position:static/);assert.match(css,/\.level-select \.level-order-medals\{[^}]*gap:4px/);assert.match(main,/levelOrderMedals\(r,i>progressData.unlocked\)/);
+assert.match(css,/#dialog-body\{min-height:0;overflow-y:auto/);assert.match(css,/#closeHelp\{position:static/);assert.match(css,/\.level-select \.level-order-medals\{[^}]*gap:4px/);assert.match(main,/levelOrderMedals\(r,locked\)/);
 console.log('Reusable types, single-cone overrides, assignment, reordering, repeating patterns, exact entrance scheduling, v1 compatibility and level selector layout contracts passed.');

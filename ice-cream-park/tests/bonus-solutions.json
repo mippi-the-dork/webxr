@@ -1,0 +1,617 @@
+[
+  [
+    {
+      "id": 37,
+      "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 23,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 4,
+      "type": "tangerine",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 18,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 19,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 20,
+      "type": "mango",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 39,
+      "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 4,
+      "type": "apple",
+      "pattern": "diagonals"
+    },
+    {
+      "id": 21,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 5,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 29,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 45,
+      "type": "blackberry",
+      "pattern": "cross"
+    },
+    {
+      "id": 19,
+      "type": "tangerine",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 5,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 46,
+      "type": "blackberry",
+      "pattern": "north"
+    },
+    {
+      "id": 44,
+      "type": "strawberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 19,
+      "type": "tangerine",
+      "pattern": "area"
+    },
+    {
+      "id": 26,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 28,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 43,
+      "type": "cherry",
+      "pattern": "north"
+    }
+  ],
+  [
+    {
+      "id": 4,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 22,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 27,
+      "type": "blueberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 47,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 46,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 24,
+      "type": "blackberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 3,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 46,
+      "type": "apple",
+      "pattern": "diagonals"
+    },
+    {
+      "id": 2,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 23,
+      "type": "cherry",
+      "pattern": "north"
+    }
+  ],
+  [
+    {
+      "id": 34,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 22,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 55,
+      "type": "tangerine",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 37,
+      "type": "reclaim",
+      "pattern": "vertical"
+    },
+    {
+      "id": 20,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 3,
+      "type": "blackberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 36,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 24,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 7,
+      "type": "tangerine",
+      "pattern": "south"
+    },
+    {
+      "id": 23,
+      "type": "cherry",
+      "pattern": "west"
+    }
+  ],
+  [
+    {
+      "id": 40,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 69,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 60,
+      "type": "blueberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 13,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 49,
+      "type": "tangerine",
+      "pattern": "area"
+    },
+    {
+      "id": 69,
+      "type": "blueberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 63,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 62,
+      "type": "apple",
+      "pattern": "diagonals"
+    },
+    {
+      "id": 19,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 94,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 39,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 2,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 4,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 28,
+      "type": "blueberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 98,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 62,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 29,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 101,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 76,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 33,
+      "type": "mango",
+      "pattern": "cross"
+    },
+    {
+      "id": 81,
+      "type": "tangerine",
+      "pattern": "area"
+    },
+    {
+      "id": 60,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 98,
+      "type": "cherry",
+      "pattern": "vertical"
+    }
+  ],
+  [
+    {
+      "id": 43,
+      "type": "blueberry",
+      "pattern": "north"
+    },
+    {
+      "id": 5,
+      "type": "blackberry",
+      "pattern": "cross"
+    },
+    {
+      "id": 92,
+      "type": "tangerine",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 10,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 0,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 43,
+      "type": "tangerine",
+      "pattern": "area"
+    },
+    {
+      "id": 5,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 60,
+      "type": "blackberry",
+      "pattern": "cross"
+    },
+    {
+      "id": 52,
+      "type": "mango",
+      "pattern": "east"
+    },
+    {
+      "id": 10,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 92,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 43,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 62,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 90,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 47,
+      "type": "strawberry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 66,
+      "type": "reclaim",
+      "pattern": "north"
+    },
+    {
+      "id": 85,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 91,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 17,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 20,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 91,
+      "type": "mango",
+      "pattern": "cross"
+    },
+    {
+      "id": 90,
+      "type": "tangerine",
+      "pattern": "area"
+    },
+    {
+      "id": 18,
+      "type": "apple",
+      "pattern": "area"
+    },
+    {
+      "id": 66,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 124,
+      "type": "mango",
+      "pattern": "cross"
+    },
+    {
+      "id": 108,
+      "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 21,
+      "type": "strawberry",
+      "pattern": "south"
+    }
+  ],
+  [
+    {
+      "id": 23,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 108,
+      "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 19,
+      "type": "strawberry",
+      "pattern": "diagonals"
+    },
+    {
+      "id": 124,
+      "type": "cherry",
+      "pattern": "north"
+    }
+  ],
+  [
+    {
+      "id": 26,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 70,
+      "type": "apple",
+      "pattern": "north"
+    },
+    {
+      "id": 20,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 113,
+      "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 150,
+      "type": "cherry",
+      "pattern": "north"
+    }
+  ],
+  [
+    {
+      "id": 116,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 115,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 36,
+      "type": "mango",
+      "pattern": "area"
+    }
+  ],
+  [
+    {
+      "id": 34,
+      "type": "reclaim",
+      "pattern": "area"
+    },
+    {
+      "id": 36,
+      "type": "tangerine",
+      "pattern": "area"
+    },
+    {
+      "id": 110,
+      "type": "strawberry",
+      "pattern": "area"
+    },
+    {
+      "id": 40,
+      "type": "cherry",
+      "pattern": "vertical"
+    }
+  ],
+  [
+    {
+      "id": 116,
+      "type": "tangerine",
+      "pattern": "north"
+    },
+    {
+      "id": 117,
+      "type": "mango",
+      "pattern": "area"
+    },
+    {
+      "id": 35,
+      "type": "blackberry",
+      "pattern": "area"
+    },
+    {
+      "id": 40,
+      "type": "blueberry",
+      "pattern": "area"
+    },
+    {
+      "id": 120,
+      "type": "cherry",
+      "pattern": "area"
+    }
+  ]
+]

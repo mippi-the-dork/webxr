@@ -1,3 +1,4 @@
+import {isBonusWave,bonusWave,bonusLevelIndex,bonusOrderIndex,bonusOrder,BONUS_PER_LEVEL} from './bonus-orders.mjs';
 import {LEVEL_DEFS} from './campaign.mjs?v=20261207-4';
 export const TYPES={mango:{name:'Mango',color:0xffd34e,cost:1,beat:1},blackberry:{name:'Blackberry',color:0x9966e8,cost:2,beat:1},apple:{name:'Apple',color:0x81d65a,cost:1,beat:2},strawberry:{name:'Strawberry',color:0xff6c98,cost:2,beat:2},blueberry:{name:'Blueberry',color:0x4ba5ff,cost:1,beat:3},tangerine:{name:'Tangerine',color:0xff8a35,cost:2,beat:3},cherry:{name:'Cherry',color:0xf33145,cost:1,beat:4},reclaim:{name:'Unscooper',color:0xc4cfda,cost:2,beat:4}};
 export const BEAT=1, UPGRADE=3, UNDO=8;
@@ -63,19 +64,20 @@ export function createBoard(def,index){
 export const ORDERS_PER_LEVEL=5;
 export const LEVELS=LEVEL_DEFS.map(createBoard);
 export const WAVES=LEVELS.flatMap(l=>l.orders);
-export const levelIndex=g=>g.customLevel?9:Math.floor(g.wave/ORDERS_PER_LEVEL);
-export const orderIndex=g=>g.customLevel?g.wave:g.wave%ORDERS_PER_LEVEL;
+export const isBonus=g=>!g.customLevel&&isBonusWave(g.wave);
+export const levelIndex=g=>g.customLevel?9:isBonus(g)?bonusLevelIndex(g.wave):Math.floor(g.wave/ORDERS_PER_LEVEL);
+export const orderIndex=g=>g.customLevel?g.wave:isBonus(g)?bonusOrderIndex(g.wave):g.wave%ORDERS_PER_LEVEL;
 export const UNLOCK_LEVEL={mango:1,apple:1,blueberry:1,cherry:2,blackberry:3,strawberry:4,tangerine:4,reclaim:5};
-export const unlocked=(g,type)=>!!TYPES[type]&&(g.customLevel?(!g.customLevel.machines||g.customLevel.machines.includes(type)):levelIndex(g)+1>=UNLOCK_LEVEL[type]);
+export const unlocked=(g,type)=>!!TYPES[type]&&(g.customLevel?(!g.customLevel.machines||g.customLevel.machines.includes(type)):isBonus(g)||levelIndex(g)+1>=UNLOCK_LEVEL[type]);
 const customBoards=new WeakMap();
 export const boardFor=g=>{if(!g.customLevel)return LEVELS[levelIndex(g)];if(!customBoards.has(g.customLevel))customBoards.set(g.customLevel,createBoard(g.customLevel,0));return customBoards.get(g.customLevel);};
-export const upgradesEnabled=g=>g.customLevel?g.customLevel.upgrades!==false:levelIndex(g)+1>=UPGRADE_LEVEL;
-export const orderCount=g=>g.customLevel?.orders.length??WAVES.length;
+export const upgradesEnabled=g=>g.customLevel?g.customLevel.upgrades!==false:isBonus(g)||levelIndex(g)+1>=UPGRADE_LEVEL;
+export const orderCount=g=>g.customLevel?.orders.length??(isBonus(g)?g.wave+1:WAVES.length);
 // Default-board aliases keep the level-one geometry available to tools/tests.
 export const PATH=LEVELS[0].path,LENGTH=LEVELS[0].length,TILES=LEVELS[0].tiles,COVER=LEVELS[0].coverage.area;
 export const need=w=>w.required??Math.ceil(w.count*.75);
 export const equal=(a,b)=>a.length===b.length&&a.every((v,i)=>v===b[i]);
-export const orderFor=g=>g.testOrder||(g.customLevel?g.customLevel.orders[g.wave]:WAVES[g.wave]);
+export const orderFor=g=>g.testOrder||(g.customLevel?g.customLevel.orders[g.wave]:isBonus(g)?bonusOrder(g.wave):WAVES[g.wave]);
 export const coneSpec=(w,i,choice=0)=>{const c=w.inputs?.[i%w.inputs.length]||{};return {stack:[...(c.stack??(w.pre?[w.pre]:w.mixed&&i%2?['mango']:[]))],pace:c.pace??w.pace,recipe:[...(c.recipe??w.recipe)],route:c.route==='choice'?choice:c.route??0,phase:c.phase??w.phase??1};};
 export const inputStack=(w,i)=>coneSpec(w,i).stack;
 export const transporterType=(w,i)=>{const c=coneSpec(w,i);return c.pace>1?'express':c.pace<1?'cluster':c.stack.length?'preloaded':'standard';};
@@ -93,6 +95,7 @@ export function layoutSnapshot(g){return {machines:structuredClone(g.machines),c
 export function restoreLayout(g,s){if(!['plan','failed'].includes(g.phase))return false;Object.assign(g,structuredClone(s),{undo:null});expeditePlanning(g);return true;}
 
 export function fresh(level=0,customLevel=null){const b=customLevel?boardFor({customLevel}):LEVELS[level];const g={...(customLevel?{customLevel}:{}),wave:customLevel?0:level*ORDERS_PER_LEVEL,credits:b.money,machines:Array(b.tiles.length).fill(null),phase:'plan',time:0,pulse:0,beatTime:0,nextSpawn:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],score:0,attempts:0,undo:null,serial:0,routeChoice:0,runEdits:0,earnedMastery:null};installFixtures(g);return g;}
+export function freshBonus(level,index){if(!Number.isInteger(level)||level<0||level>=LEVELS.length||!Number.isInteger(index)||index<0||index>=BONUS_PER_LEVEL)throw new RangeError('Invalid bonus order');const g=fresh(level);g.wave=bonusWave(level,index);g.credits=bonusOrder(g.wave).money;return g;}
 export const editable=g=>!g.testOrder&&['plan','failed','run'].includes(g.phase);
 export const canPlace=(g,id)=>boardFor(g).tiles[id]?.kind==='empty'&&!g.machines[id];
 export function placementCost(type,pattern='area'){return TYPES[type]?TYPES[type].cost+(pattern==='area'?0:UPGRADE_COST):Infinity;}
