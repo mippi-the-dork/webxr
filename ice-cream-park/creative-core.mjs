@@ -22,7 +22,7 @@ export function replayOrder(level,index,layout){
 }
 export function validateProof(level,proof){
  if(!Array.isArray(proof)||proof.length!==level.orders.length)return null;
- const results=proof.map((p,i)=>replayOrder(level,i,p));if(results.some(r=>!r))return null;
+ const results=Array.from({length:level.orders.length},(_,i)=>replayOrder(level,i,proof[i]));if(results.some(r=>!r))return null;
  return {results,perfect:results.every(r=>r.mastery.perfect)};
 }
 const pack=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -32,8 +32,8 @@ export function readShared(fragment){const p=new URLSearchParams(fragment.replac
 export function recordTest(storage,id,code,index,layout){
  const all=loadLibrary(storage),draft=all.find(d=>d.id===id);if(!draft)return false;
  let level;try{level=validateLevel(draft.park);if(encodeLevel(level)!==code)return false;}catch{return false;}
- if(!replayOrder(level,index,layout))return false;
+ const result=replayOrder(level,index,layout);if(!result)return false;
  if(draft.proofCode!==code){draft.proof=[];draft.proofCode=code;}
- draft.proof[index]=layout;return storeLibrary(storage,all);
+ const previous=draft.proof[index]&&replayOrder(level,index,draft.proof[index]);if(!previous||!previous.mastery.perfect||result.mastery.perfect)draft.proof[index]=layout;return storeLibrary(storage,all);
 }
 export function resultText(level,results){const wins=results.length,perfect=results.filter(r=>r.mastery.perfect).length,medals=results.reduce((n,r)=>n+Object.values(r.mastery).filter(Boolean).length,0);return '🍦 Ice Cream Park · '+level.name+(level.creator?' by '+level.creator:'')+'\nOrders '+wins+'/'+level.orders.length+' · Perfect '+perfect+'/'+level.orders.length+' · Mastery '+medals+'/'+(level.orders.length*4);}

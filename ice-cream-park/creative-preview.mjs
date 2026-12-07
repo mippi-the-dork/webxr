@@ -23,7 +23,7 @@ export function createPreview(host,onTile){
  if(kind==='path'){const a=mesh(arrowGeo,mat(0xffebc8),x,.073,z);a.rotation.y=-Math.atan2(d.dz,d.dx);}
  if(d.gate){const a=mesh(gatewayArt[0][d.gate],vertex,x,.06,z);a.rotation.y=d.dx?Math.PI/2:0;}
  if(d.prop)mesh(artGeometry[d.prop],vertex,x,.06,z);
- if(d.fixture){mesh(artGeometry.fixturePlinth,vertex,x,.055,z);mesh(cartArt[d.fixture].base,vertex,x,.17,z);mesh(cartArt[d.fixture].color,mat(TYPES[d.fixture].color),x,.17,z);mesh(cartDecorations[d.fixture],vertex,x,.17,z);if(['cherry','reclaim'].includes(d.fixture))mesh(artGeometry[d.fixture+'Crest'],vertex,x,.17,z);}
+ if(d.fixture){if(!d.suggested)mesh(artGeometry.fixturePlinth,vertex,x,.055,z);mesh(cartArt[d.fixture].base,vertex,x,.17,z);mesh(cartArt[d.fixture].color,mat(TYPES[d.fixture].color),x,.17,z);mesh(cartDecorations[d.fixture],vertex,x,.17,z);if(['cherry','reclaim'].includes(d.fixture))mesh(artGeometry[d.fixture+'Crest'],vertex,x,.17,z);}
  if(d.log){const a=mesh(artGeometry.fallenLog,vertex,x,.06,z);a.rotation.y=d.dx?Math.PI/2:0;}
  if(d.bird){const drop=mesh(box,mat(0xfff6dc),x+.25,.075,z+.25);drop.scale.set(.15,.02,.13);}
  for(const [i,t] of d.coverage.entries()){const a=mesh(ring,mat(TYPES[t].color),x,.077+i*.001,z);a.scale.setScalar(1-i*.12);}
