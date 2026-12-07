@@ -1,5 +1,5 @@
 // Custom parks use the same simulation and a bounded, replayable proof.
-import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261207-4';
+import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261207-8';
 import {TYPES,PATTERNS,fresh,build,start,step,mastery,orderFor,boardFor} from './sim.mjs?v=20261207-4';
 export const DRAFTS_KEY='ice-cream-park-creations-v1', ACCESS_KEY='ice-cream-park-creative-access';
 export const canCreate=p=>!!p?.records?.[49];

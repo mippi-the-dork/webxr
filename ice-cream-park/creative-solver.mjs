@@ -1,5 +1,5 @@
 import {TYPES,patternOptions,placementCost,fresh,boardFor,coneSpec,build,start,step,mastery} from './sim.mjs?v=20261207-4';
-import {replayOrder} from './creative-core.mjs?v=20261207-7';
+import {replayOrder} from './creative-core.mjs?v=20261207-8';
 function stackScore(a,b){let prefix=0;while(prefix<a.length&&prefix<b.length&&a[prefix]===b[prefix])prefix++;let same=0;for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]===b[i])same++;return prefix*3+same-Math.abs(a.length-b.length)*1.25-(a.length-prefix)*.65;}
 function evaluate(level,index,layout){
  const g=fresh(0,level);g.wave=index;g.credits+=index;g.routeChoice=layout.lane;

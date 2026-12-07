@@ -41,3 +41,28 @@ specifications, lanes, fixture and hazard serialization, availability, upgrades,
 proof replay, tampered links, libraries, and campaign unlocks.
 `node tests/level-codec.test.mjs` checks compatibility and malformed input.
 `node tests/campaign.test.mjs` tests all 50 original puzzles.
+
+## Playing community parks
+
+Open a shared link directly, or use **Levels → Community parks** to paste a
+link or park code. A park ticket introduces the creator, verification status,
+board size, order count, starting budget and optional rules. Creator
+verification describes the authored puzzle, while the player's results
+describe their own run. The final order opens a completion ticket with all
+order results, accepted cones, perfect orders, bonuses and attempts.
+
+The Park Passport stores up to 24 recently visited distinct parks on this
+device. Draft and verified links to the same encoded park share one record;
+the stronger known verification link is retained. Personal bests compare
+completed runs by perfect orders, accepted cones, bonus count, then fewer
+attempts. Creator playtests and unfinished runs do not award completion
+records. No account, server, global leaderboard or remote storage is used.
+
+**Remix park** creates an independent, unverified draft in the workshop,
+clears the creator field for the new author, and preserves the original park
+and creator credit through subsequent remixes. Existing links remain valid;
+remixes do not overwrite the original. Share the new draft or verify it
+through actual playtests first.
+
+`node tests/community.test.mjs` covers real-run completion, local history,
+personal bests, links, remix credit and compatibility.

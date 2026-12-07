@@ -1,14 +1,15 @@
+import {remixPark,creditText} from './community.mjs?v=20261207-8';
 import {tilePreview,coneArt} from './park-2d.mjs?v=20261207-7';
-import {findLayout} from './creative-solver.mjs?v=20261207-7';
+import {findLayout} from './creative-solver.mjs?v=20261207-8';
 import {TYPES,PATTERNS,patternOptions,coneSpec} from './sim.mjs?v=20261207-4';
-import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261207-4';
-import {ACCESS_KEY,canCreate,newPark,coords,expandPath,compactPath,loadLibrary,storeLibrary,validateProof,replayOrder,sharedFragment,readShared} from './creative-core.mjs?v=20261207-7';
+import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261207-8';
+import {ACCESS_KEY,canCreate,newPark,coords,expandPath,compactPath,loadLibrary,storeLibrary,validateProof,replayOrder,sharedFragment,readShared} from './creative-core.mjs?v=20261207-8';
 import {loadProgress} from './progression.mjs?v=20261207-4';
 const $=id=>document.getElementById(id),storage=(()=>{try{return localStorage}catch{return null}})();
 const el=(tag,txt='',attrs={})=>{const t=document.createElement(tag);t.textContent=txt;for(const [k,v] of Object.entries(attrs))t.setAttribute(k,v);return t;};
 const say=s=>$('status').textContent=s;
 let access=canCreate(loadProgress(storage));try{access||=sessionStorage.getItem(ACCESS_KEY)==='1';}catch{}
-let imported=null;try{if(location.hash.startsWith('#level=')){imported=readShared(location.hash).level;access=true;try{sessionStorage.setItem(ACCESS_KEY,'1');}catch{}}}catch(e){say(e.message);}
+let imported=null;try{if(location.hash.startsWith('#level=')){imported=readShared(location.hash).level;if(new URLSearchParams(location.search).get('remix')==='1')imported=remixPark(imported);access=true;try{sessionStorage.setItem(ACCESS_KEY,'1');}catch{}}}catch(e){say(e.message);}
 if(!access){$('locked').hidden=false;}else init();
 function init(){
  $('editor').hidden=false;
@@ -17,7 +18,9 @@ function init(){
  const id=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2);
  const add=park=>{if(library.length>=24){say('Park library is full (24). Delete a park first.');return null;}const d={id:id(),park};library.unshift(d);return d;};
  const query=new URLSearchParams(location.search),urlID=query.get('draft');
- draft=imported?add(imported):library.find(d=>d.id===urlID)||library[0];if(!draft)draft=add(newPark())||library[0];if(query.has('order')){stage='share';orderIndex=Math.max(0,Math.min(draft.park.orders.length-1,Number(query.get('order'))||0));}
+ const importedDraft=imported?add(imported):null;
+ draft=importedDraft||library.find(d=>d.id===urlID)||library[0];if(!draft)draft=add(newPark())||library[0];
+ if(importedDraft&&storeLibrary(storage,library)){const u=new URL(location.href);u.hash='';u.searchParams.delete('remix');u.searchParams.set('draft',draft.id);history.replaceState(null,'',u.href);say(importedDraft.park.remixOf?'Remix saved as a new draft.':'Imported as a new draft.');}if(query.has('order')){stage='share';orderIndex=Math.max(0,Math.min(draft.park.orders.length-1,Number(query.get('order'))||0));}
  function normalize(p){p.obstacles??=[];p.props??=[];p.fixtures??=[];p.logs??=[];p.birds??=[];p.machines??=Object.keys(TYPES);p.upgrades??=true;return p;}
  const park=()=>normalize(draft.park);
  function save(){if(!storeLibrary(storage,library))say('Storage unavailable. Copy a draft link before leaving.');}
@@ -90,7 +93,7 @@ function init(){
  const toggle=el('button',w.inputs?'Use one recipe for all cones':'Customize each cone');toggle.onclick=()=>change(()=>{if(w.inputs)delete w.inputs;else{const specs=Array.from({length:w.count},(_,i)=>coneSpec(w,i));w.inputs=specs;} });form.append(toggle);
  if(w.inputs){for(let i=0;i<w.count;i++){const spec=coneSpec(w,i),box=el('div','',{class:'variant'});box.append(el('h3','Cone '+(i+1)));const update=(k,v)=>{const specs=Array.from({length:w.count},(_,j)=>({...coneSpec(w,j),route:w.inputs[j%w.inputs.length]?.route??0}));specs[i][k]=v;w.inputs=specs;};const rr=el('div','',{class:'row'});rr.append(select('Speed',pace,spec.pace,v=>update('pace',Number(v))),select('Entry',beats,spec.phase,v=>update('phase',Number(v))));if(p.extraPaths?.length)rr.append(select('Lane',[['0','A'],['1','B'],['choice','Player choice']],w.inputs[i%w.inputs.length]?.route??0,v=>update('route',v==='choice'?v:Number(v))));box.append(rr,stack('Incoming scoops',spec.stack,v=>update('stack',v)),stack('Wanted scoops',spec.recipe,v=>update('recipe',v),1));form.append(box);}}
  }
- function render(){const p=park();options($('library'),library.map(d=>[d.id,d.park.name||'Untitled']),draft.id);for(const k of ['name','creator','width','height','money'])$(k).value=p[k]??'';$('upgrades').checked=p.upgrades;$('lane').value=lane;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
+ function render(){const p=park();options($('library'),library.map(d=>[d.id,d.park.name||'Untitled']),draft.id);for(const k of ['name','creator','width','height','money'])$(k).value=p[k]??'';$('remix-credit').textContent=creditText(p);$('remix-credit').hidden=!p.remixOf;$('upgrades').checked=p.upgrades;$('lane').value=lane;$('undo').disabled=!undo.length;$('redo').disabled=!redo.length;
  document.querySelectorAll('[data-stage]').forEach(b=>{if(b.tagName==='BUTTON')b.classList.toggle('active',b.dataset.stage===stage);});for(const s of ['board','rules','orders','share'])$('stage-'+s).hidden=s!==stage;
  tools('terrain-tools',[['path','Draw path'],['grass','Buildable grass'],['lawn','Tall grass'],['tree','Tree'],['statue','Statue'],['picnic','Picnic table'],['fountain','Fountain'],['erase','Erase scenery']]);tools('rule-tools',[['fixture','Fixed cart'],['log','Log'],['bird','Bird drop'],['erase','Erase fixture / hazard']]);
  const container=$('machines');container.replaceChildren(...Object.entries(TYPES).map(([k,v])=>{const l=el('label',v.name),c=el('input','',{type:'checkbox'});c.checked=p.machines.includes(k);c.onchange=()=>change(()=>{p.machines=c.checked?[...p.machines,k]:p.machines.filter(t=>t!==k);});l.prepend(c);const icon=sprite({fixture:k});icon.className='machine-art';l.append(icon);return l;}));
