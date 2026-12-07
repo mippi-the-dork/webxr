@@ -54,14 +54,16 @@ confirmed tile after finger release; real-device touch and AR remain manual QA.
 
 ### Replaceable artwork
 `node tests/model-bank.test.mjs` checks the catalog, deduplication, late attachment,
-missing-file fallback, shared geometry, independent material effects and force-procedural
-mode. `node tests/model-files.test.mjs` decodes every supplied GLB through the
-vendored Three r180 loader, using `@napi-rs/canvas` for Node image decoding.
+lazy emergency fallback, imported-only mode, shared geometry and material effects.
+`node tests/model-files.test.mjs` decodes every supplied GLB through the vendored
+Three r180 loader, using `@napi-rs/canvas` for Node image decoding.
+`node tests/terrain-models.test.mjs` assembles the imported kit across all ten
+boards, checks instancing, service foliage, paver top material and route accents.
 
-Browser/device smoke: open the default and ?assets=procedural URLs; after placing
-a cart and running a cone, use iceCreamArtStats() in the console to inspect visible
-source slots, then compare renderer statistics and responsiveness. Physical
-mobile AR frame time requires device testing.
+Browser/device smoke: open the game, place a cart and run an order, then use
+iceCreamArtStats() in the console to inspect visible source slots and renderer
+statistics. The old procedural query option is ignored. Physical mobile AR
+frame time requires device testing.
 
 ## Static solution census and Gold
 

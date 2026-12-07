@@ -774,3 +774,7 @@ button:disabled{opacity:.48;box-shadow:none}
 
 .park-difficulty-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px}
 .park-difficulty-order{display:flex;flex-direction:column;align-items:center;gap:2px;background:#fff8e8;border:1px solid #d0ad83;border-radius:5px;padding:4px}
+
+/* The square medal must have the same optical weight as the check/dollar/diamond. */
+.level-select .level-medal.cart-limit-medal{font-size:17px;line-height:11px;min-width:9px}
+.cart-limit-medal{display:inline-flex;justify-content:center;align-items:center;font-size:1.35em;line-height:1;vertical-align:-.02em}

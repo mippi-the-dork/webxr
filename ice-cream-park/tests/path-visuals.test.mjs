@@ -35,5 +35,5 @@ assert.equal(overlap.length,1);assert.equal(overlap[0].sites.length,2);
 assert.deepEqual(serviceCellState(overlap[0],[],()=>({visible:true,ok:false})),{visible:true,ok:false});
 assert.deepEqual(serviceCellState(overlap[0],[],()=>({visible:false})),{visible:true,ok:undefined});
 assert.deepEqual(serviceCellState(overlap[0],{4:{type:'mango'}},()=>({visible:false})),{visible:false,ok:undefined});
-assert.match(main,/mesh\(servicePaverGeometry\(\),\[serviceBase,serviceMaterial\(\)\]/);
+assert.match(main,/mountPaver\(models,parent,x,z/);assert.match(main,/setPaverState\(pad,a.ok\)/);
 assert.doesNotMatch(main,/pad\.surface|pad\.g\.visible/);
