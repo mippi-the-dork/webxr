@@ -1,0 +1,61 @@
+// Rendering-only, lazy GLB catalog. Gameplay coordinates are not read from models.
+import * as T from 'three';
+import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
+import {TERRAIN_OVERRIDES} from './asset-overrides.mjs?v=20261207-2';
+export const MODEL_REVISION='20261207-2';
+const flavors=['mango','blackberry','apple','strawberry','blueberry','tangerine','cherry','reclaim'];
+export const MODEL_FILES=Object.freeze({...Object.fromEntries([
+ ...flavors.map(t=>['cart/'+t,'carts/'+(t==='reclaim'?'unscooper':t)+'.glb']),
+ ...['tree','statue','picnic','fountain','fallenLog','fixturePlinth','bird'].map(t=>['prop/'+t,'props/'+({fallenLog:'fallenlog',fixturePlinth:'fixture-plinth'}[t]||t)+'.glb']),
+ ...['entrance','exit'].flatMap(t=>[1,2,3].map(n=>['gate/'+t+'/'+n,'props/'+t+'-arch-'+n+'.glb'])),
+ ...['standard','express','cluster','preloaded'].map(t=>['cone/'+t,'cones/'+t+'.glb']),
+ ...flavors.filter(t=>t!=='reclaim').map(t=>['scoop/'+t,'cones/scoops/'+t+'.glb']),
+ // Optional per-level terrain override: add a complete base/grass/path/vegetation
+ // GLB here, in the level's original coordinates. No gameplay indicators or props.
+]),...TERRAIN_OVERRIDES});
+export function modelMode(search=''){return new URLSearchParams(search).get('assets')==='procedural'?'procedural':'imported';}
+export class ModelBank {
+ constructor({mode='imported',files=MODEL_FILES,base=new URL('./assets/models/',import.meta.url),loader=new GLTFLoader(),revision=MODEL_REVISION,onError=()=>{}}={}){
+  this.mode=mode;this.files=files;this.base=base;this.loader=loader;this.revision=revision;this.onError=onError;this.cache=new Map();this.sharedGeometry=new WeakSet();
+ }
+ url(key){const file=this.files[key];if(!file)return null;const u=new URL(file,this.base);u.searchParams.set('v',this.revision);return u.href;}
+ load(key){
+  if(this.mode==='procedural'||!this.files[key])return Promise.resolve(null);
+  if(this.cache.has(key))return this.cache.get(key).promise;
+  const entry={status:'loading',promise:null};this.cache.set(key,entry);
+  entry.promise=Promise.resolve().then(()=>this.loader.loadAsync(this.url(key))).then(gltf=>{
+   const scene=gltf.scene;let meshes=0;scene?.traverse(o=>{if(o.isMesh&&o.geometry?.attributes.position){meshes++;this.sharedGeometry.add(o.geometry);}});
+   if(!meshes)throw Error('GLB contains no mesh');entry.status='loaded';return scene;
+  }).catch(err=>{entry.status='fallback';this.onError(key,err);return null;});return entry.promise;
+ }
+ stats(){const counts={loaded:0,loading:0,fallback:0};for(const e of this.cache.values())counts[e.status]++;return {mode:this.mode,...counts};}
+ mount(key,parent,fallback,{mutable=false,ghost=false,validate=null,onAttach=null}={}){
+  const group=new T.Group();group.name='model-slot:'+key;group.userData.modelKey=key;group.userData.assetSource='procedural';parent.add(group);group.add(fallback);
+  const slot={group,fallback,imported:null,materials:[],active:true};group.userData.modelSlot=slot;
+  // The fallback is immediately usable. Never await a network request in a game tick.
+  slot.ready=this.load(key).then(template=>{
+   if(!template||!slot.active)return false;
+   const copy=template.clone(true);if(validate&&!validate(copy)){this.onError(key,Error('Model does not meet the required node contract'));return false;}
+   const materialMap=new Map();
+   if(mutable||ghost)copy.traverse(o=>{if(!o.isMesh)return;const clone=m=>{if(materialMap.has(m))return materialMap.get(m);
+    const c=m.clone();c.userData={...c.userData,parkOwnedMaterial:true};const baseline={material:c,color:c.color?.clone(),opacity:c.opacity,transparent:c.transparent,depthWrite:c.depthWrite,emissive:c.emissive?.clone(),emissiveIntensity:c.emissiveIntensity};
+    if(ghost){c.transparent=true;c.depthWrite=false;c.opacity=.35;if(c.emissive)c.emissiveIntensity=0;}
+    slot.materials.push(baseline);materialMap.set(m,c);return c;};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
+   group.add(copy);fallback.visible=false;slot.imported=copy;group.userData.assetSource='imported';onAttach?.(copy);return true;
+  }).catch(err=>{slot.imported?.removeFromParent();slot.imported=null;fallback.visible=true;group.userData.assetSource='procedural';this.onError(key,err);return false;});return slot;
+ }
+}
+// Preserve authored material colors/textures; flash and construction are runtime state.
+export function styleModel(slot,{blink=0,building=false,progress=1,ghost=false,flash=0}={}){
+ if(!slot?.imported)return;
+ for(const b of slot.materials){const m=b.material;
+  if(b.color&&m.color)m.color.copy(b.color).lerp(WHITE,ghost?flash:blink>0?.75:0);
+  if(m.emissive&&b.emissive){m.emissive.copy(b.emissive);if(blink>0||ghost&&flash>0)m.emissive.copy(WHITE);m.emissiveIntensity=blink>0?.32:ghost&&flash>0?.20*flash:b.emissiveIntensity;}
+  const transparent=ghost||building||b.transparent;if(m.transparent!==transparent){m.transparent=transparent;m.needsUpdate=true;}
+  m.depthWrite=!ghost&&!building&&b.depthWrite;m.opacity=ghost?.35+.25*flash:building?(.25+.65*progress)*b.opacity:b.opacity;
+ }
+}
+const WHITE=new T.Color(0xffffff);
+export function releaseModelNode(o){if(o.userData?.modelSlot)o.userData.modelSlot.active=false;if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.userData?.parkOwnedMaterial)m.dispose();}}
+export function visibleInTree(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
+export function namedNode(o,name){return o.getObjectByName(name)||o.getObjectByName(name.replaceAll(' ','_'));}

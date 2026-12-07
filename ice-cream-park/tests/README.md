@@ -51,3 +51,14 @@ Unscooper cabinet plaque. Cues use a bounded pool of 20 active sprites and six
 cached textures; their short display lifetime uses wall time even at 4×. The
 original beat-synced soundtrack remains unchanged. Touch previews retain the
 confirmed tile after finger release; real-device touch and AR remain manual QA.
+
+### Replaceable artwork
+`node tests/model-bank.test.mjs` checks the catalog, deduplication, late attachment,
+missing-file fallback, shared geometry, independent material effects and force-procedural
+mode. `node tests/model-files.test.mjs` decodes every supplied GLB through the
+vendored Three r180 loader, using `@napi-rs/canvas` for Node image decoding.
+
+Browser/device smoke: open the default and ?assets=procedural URLs; after placing
+a cart and running a cone, use iceCreamArtStats() in the console to inspect visible
+source slots, then compare renderer statistics and responsiveness. Physical
+mobile AR frame time requires device testing.
