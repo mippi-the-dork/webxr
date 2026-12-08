@@ -44,6 +44,31 @@ export function trajectoryMetrics(rows){
   referenceExcursionM:excursion,referencePathM:truthPath,estimatedPathM:path,pathLengthRatio:truthPath>1e-6?path/truthPath:null,
   estimatedScale:scale,diagnosticScaleCorrection:correction,scaleFitRMSEM:correction===null?null:Math.sqrt(Math.max(0,tt-2*correction*pt+correction*correction*pp)/n)};
 }
+// Independently referenced drift and recovery metrics. Never label a camera
+// stationary from the estimated pose itself, or equate movement after a loss
+// with an anchor jump without subtracting its measured reference motion.
+const metricPose=r=>r.confidence===3&&(r.code??0)===0&&(r.status??2)===2&&finite(r.position,3)&&finite(r.quaternion,4)&&Math.hypot(...r.quaternion)>0;
+const good=r=>metricPose(r)&&r.truth&&finite(r.truth.position,3)&&finite(r.truth.quaternion,4)&&Math.hypot(...r.truth.quaternion)>0;
+const qangle=(a,b)=>2*Math.acos(Math.min(1,Math.abs(norm(a).reduce((s,x,i)=>s+x*norm(b)[i],0))))*180/Math.PI;
+function relativeError(a,b){
+ const p=rotate(b.position.map((v,i)=>v-a.position[i]),inv(norm(a.quaternion))),t=rotate(b.truth.position.map((v,i)=>v-a.truth.position[i]),inv(norm(a.truth.quaternion)));
+ return {positionErrorM:distance(p,t),rotationErrorDeg:qangle(mul(inv(norm(a.quaternion)),norm(b.quaternion)),mul(inv(norm(a.truth.quaternion)),norm(b.truth.quaternion))),referenceMotionM:distance(b.truth.position,a.truth.position),estimatedMotionM:distance(b.position,a.position)};
+}
+export function stabilityMetrics(rows){
+ let previous=null,lastGood=null,lossStart=null,windows=[],recoveries=[],stationary=null,unrecovered=false;
+ const finish=()=>{if(stationary&&stationary.last.t-stationary.first.t>=.5)windows.push({start:stationary.first.t,durationSeconds:stationary.last.t-stationary.first.t,positionRMSEM:Math.sqrt(stationary.pe/stationary.n),rotationRMSEDeg:Math.sqrt(stationary.qe/stationary.n),maxPositionErrorM:stationary.max,referenceExcursionM:stationary.ref});stationary=null;};
+ for(const r of rows){
+  if(!metricPose(r)){if(lastGood&&lossStart===null)lossStart=r.t;finish();previous=null;continue;}
+  if(lossStart!==null){recoveries.push({lostAtSeconds:lossStart,recoveredAtSeconds:r.t,durationSeconds:r.t-lossStart,...(good(lastGood)&&good(r)?relativeError(lastGood,r):{positionErrorM:null,rotationErrorDeg:null,referenceMotionM:null,estimatedMotionM:distance(r.position,lastGood.position)})});lossStart=null;}
+  lastGood=r;if(!good(r)){finish();previous=null;continue;}
+  if(stationary&&(distance(r.truth.position,stationary.first.truth.position)>.01||qangle(r.truth.quaternion,stationary.first.truth.quaternion)>1||!previous||r.t-previous.t>.25))finish();
+  if(!stationary)stationary={first:r,last:r,pe:0,qe:0,n:0,max:0,ref:0};
+  const e=relativeError(stationary.first,r);stationary.last=r;stationary.n++;stationary.pe+=e.positionErrorM**2;stationary.qe+=e.rotationErrorDeg**2;stationary.max=Math.max(stationary.max,e.positionErrorM);stationary.ref=Math.max(stationary.ref,e.referenceMotionM);
+  previous=r;lastGood=r;
+ }
+ finish();unrecovered=lossStart!==null;
+ return {stationaryWindows:windows,recoveries,unrecoveredLoss:unrecovered};
+}
 export function assessReplay(report){
  const t=report.trajectory,k=replayThresholds,checks={
   complete:report.complete===false?'not evaluated':'pass',
@@ -68,7 +93,7 @@ export async function replayRecording(module,recording,readFrame,{onFrame=()=>{}
    const gray=await readFrame(f);if(!(gray instanceof Uint8Array)||gray.length!==r.width*r.height)throw Error('Incorrect grayscale frame size');
    const ptr=e.allocFrameBuffer(gray.length);module.HEAPU8.set(gray,ptr);
    const begin=performance.now(),code=e.processFrame(r.width,r.height,r.width,f.t-origin),ms=performance.now()-begin;
-   const row={t:f.t-origin,code,status:e.getStatus(),confidence:e.poseConfidence(),reason:e.trackingReason(),quality:e.trackingQuality(),ms,
+   const row={t:f.t-origin,motionAgeMs:i?(f.t-r.imu[i-1].t)*1000:null,code,status:e.getStatus(),confidence:e.poseConfidence(),reason:e.trackingReason(),quality:e.trackingQuality(),ms,
     position:[e.posePx(),e.posePy(),e.posePz()],quaternion:[e.poseQx(),e.poseQy(),e.poseQz(),e.poseQw()],planes:e.fetchPlanes(10),truth:f.truth??null};
    rows.push(row);onFrame(row);
   }
@@ -77,6 +102,6 @@ export async function replayRecording(module,recording,readFrame,{onFrame=()=>{}
  const times=rows.map(x=>x.ms).sort((a,b)=>a-b);
  let recoveries=0,lost=0,ever=false,previous=false;
  for(const x of rows){const ok=x.confidence===3&&x.code===0&&x.status===2;if(previous&&!ok)lost++;if(!previous&&ok&&ever)recoveries++;ever||=ok;previous=ok;}
- const report={complete:rows.length===r.frames.length,source:r.source??'unspecified',frames:rows.length,imuSamples:i,metricFrames:tracked.length,firstMetricSeconds:tracked[0]?.t??null,losses:lost,recoveries,p95ProcessingMs:times.length?times[Math.floor(.95*(times.length-1))]:null,metricCoverageAfterInit:tracked.length?tracked.length/(rows.length-rows.indexOf(tracked[0])):null,trajectory:trajectoryMetrics(rows),maxPlanes:rows.reduce((n,x)=>Math.max(n,x.planes),0),errors:rows.filter(x=>x.code!==0).length};
+ const report={complete:rows.length===r.frames.length,source:r.source??'unspecified',frames:rows.length,imuSamples:i,metricFrames:tracked.length,firstMetricSeconds:tracked[0]?.t??null,losses:lost,recoveries,p95ProcessingMs:times.length?times[Math.floor(.95*(times.length-1))]:null,metricCoverageAfterInit:tracked.length?tracked.length/(rows.length-rows.indexOf(tracked[0])):null,trajectory:trajectoryMetrics(rows),stability:stabilityMetrics(rows),maxPlanes:rows.reduce((n,x)=>Math.max(n,x.planes),0),errors:rows.filter(x=>x.code!==0).length};
  report.evaluation=assessReplay(report);return {report,rows};
 }

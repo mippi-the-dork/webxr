@@ -4,11 +4,12 @@ import * as T from 'three';
 import {NativeProvider,nativeSupported,cameraRay,containRect} from '../shared/ar/index.mjs';
 import {SurfaceProvider} from '../shared/ar/surface.mjs';
 import {ImageProvider} from '../shared/ar/image.mjs';
+import {AnchorConfirmation} from '../shared/ar/timing.mjs';
 import {readCalibration} from '../shared/ar/calibration.mjs';
 import {cameraAvailable} from '../shared/ar/camera.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
 let renderer,provider=null,starting=false,cancelStart=false,placed=false,latest=null,lastTime=0,fps=0,frames=0,diagnosticTime=0,rayValid=false,taps=0,report='',error='',lastSize='';
-let diagnostics=null,lastReport=null;
+let diagnostics=null,lastReport=null,anchorConfirmation=new AnchorConfirmation();
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.01,100),board=new T.Group(),ray=new T.Raycaster();
 scene.add(new T.HemisphereLight(0xffffff,0x667766,2),board);
 const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1,2,1);scene.add(sun);
@@ -56,6 +57,7 @@ function updateDiagnostic(time,sample){
  `Camera: ${matrix?matrix.slice(12,15).map(n=>n.toFixed(3)).join(', '):'—'}`,
  `Video: ${sample?.videoSize?.join(' × ')??'native'} | tile taps: ${taps}`,
  `Calibration: ${sample?.calibrationSource??'provider supplied'}`,
+ sample?.timing?`Timing: ${sample.timing.scheduler} / ${sample.timing.source??'waiting'} | frame age: ${sample.timing.frameAgeMs?.toFixed(0)??'n/a'} ms | motion age: ${sample.timing.motionAgeMs?.toFixed(0)??'n/a'} ms | dropped: ${sample.timing.busy+sample.timing.clockRejected+sample.timing.engineRejected} | readiness: ${sample.timing.readiness.reason}`:'',
  `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,`Tracking: ${stats?.trackingPercent?.toFixed(1)??'0'}% | lost: ${stats?.losses??0} | recovered: ${stats?.recoveries??0}`,
  `Frame p95: ${stats?.frameP95Ms?.toFixed(1)??'n/a'} ms | motion events: ${diagnostics?.motionEvents??0}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
  $('report').textContent=report;
@@ -71,19 +73,21 @@ function render(time,frame){
   }
   rayValid=latest.tracking==='tracking'&&!!latest.cameraMatrix;
   ring.visible=rayValid&&!placed&&!!latest.placementMatrix;if(ring.visible){ring.matrix.fromArray(latest.placementMatrix);ring.matrixWorldNeedsUpdate=true;}
-  board.visible=placed&&rayValid;$('place').disabled=!ring.visible;$('place').hidden=placed;
-  $('instruction').textContent=latest.tracking==='restart required'?'Camera configuration changed. Exit and restart tracking.':!rayValid?(provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):'Aim at a tile and tap the view. Move around the board to test stability.';
+  board.visible=placed&&rayValid;const alignment=anchorConfirmation.update(latest.timing?.readiness.recoveries??0,placed);$('confirm-anchor').hidden=!alignment||!rayValid;
+  $('place').disabled=!ring.visible;$('place').hidden=placed;
+  $('instruction').textContent=latest.tracking==='restart required'?'Camera configuration changed. Exit and restart tracking.':!rayValid?(provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):alignment?'Tracking recovered. Check that the board is still aligned, then Confirm board alignment or Reposition.':'Aim at a tile and tap the view. Move around the board to test stability.';
   updateDiagnostic(time,latest);renderer.render(scene,camera);
  }catch(e){error=e.message;diagnostics?.error(error);void end(error);}
 }
 function interact(){
- if(!rayValid||!latest)return;
+ if(!rayValid||!latest||anchorConfirmation.pending)return;
  if(!placed){if(latest.placementMatrix){board.matrix.fromArray(latest.placementMatrix);board.matrixWorldNeedsUpdate=true;placed=true;}return;}
  const r=cameraRay(latest.cameraMatrix);if(!r)return;ray.set(new T.Vector3(...r.origin),new T.Vector3(...r.direction).normalize());board.updateMatrixWorld(true);
  const hit=ray.intersectObjects(tiles)[0];if(hit){hit.object.material.color.setHex(hit.object.material.color.getHex()===0xeca7d8?0x88c267:0xeca7d8);taps++;if(diagnostics)diagnostics.taps++;}
 }
 $('place').onclick=interact;canvas.addEventListener('pointerup',()=>{if(provider?.id!=='native')interact();});
-$('reset').onclick=()=>{placed=false;board.visible=false;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
+$('confirm-anchor').onclick=()=>{if(anchorConfirmation.confirm(rayValid))$('confirm-anchor').hidden=true;};
+$('reset').onclick=()=>{placed=false;board.visible=false;anchorConfirmation.update(latest?.timing?.readiness.recoveries??0,false);$('confirm-anchor').hidden=true;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
 async function end(message='Tracking stopped.'){
  if(starting){cancelStart=true;void provider?.stop();experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
  const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
@@ -93,11 +97,11 @@ async function end(message='Tracking stopped.'){
 $('stop').onclick=()=>void end();window.addEventListener('pagehide',()=>{void end();});
 experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hud,.diagnostics'))e.preventDefault();});
 $('start').onclick=async()=>{
- if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
+ if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new AnchorConfirmation();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
  try{
   initRenderer();const id=selected();diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking'}[id];
   if(id==='native')provider=new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider?.id==='native')void end('Native AR session ended.');}});
-  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
+  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,synchronizedTiming:$('sync-timing').checked}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
   await provider.start();if(cancelStart){starting=false;await end('Startup cancelled.');return;}renderer.setAnimationLoop(render);$('stop').disabled=false;
  }catch(e){starting=false;if(!cancelStart)diagnostics?.error(e.message);await end(cancelStart?'Startup canceled.':'Could not start: '+(e?.message||String(e)));}
  finally{starting=false;$('stop').disabled=false;}

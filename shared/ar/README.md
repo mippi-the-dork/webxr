@@ -81,3 +81,5 @@ and GPL dependencies for this implementation.
 ## Reliability tools
 
 `ManagedProvider` wraps browser providers with cancelable startup, late cleanup and background input suppression. The browser app can return to 3D even if the OS permission prompt is still open; a later grant is cleaned up without reviving the old session. The tracking lab includes bounded, local-only JSON diagnostics and a separate raw-sensor WASM replay page. See [VALIDATION.md](./VALIDATION.md) for test commands, recording format, dataset options, limitations and physical release gates.
+
+The lab also has an opt-in synchronized timing path (SurfaceProvider option synchronizedTiming: true) with fresh camera scheduling, causal motion queues and pose readiness. A recovered pose does not prove anchor continuity; use AnchorConfirmation from timing.mjs to block input until alignment is checked. The default game path is unchanged pending device validation. See VALIDATION.md for the timing matrix and limits.

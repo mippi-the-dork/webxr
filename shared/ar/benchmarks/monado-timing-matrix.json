@@ -1,0 +1,1609 @@
+{
+  "dataset": "https://huggingface.co/datasets/collabora/monado-slam-datasets",
+  "license": "CC BY 4.0",
+  "archivesSha256": {
+    "MIO09_short_1_updown": "14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898",
+    "MIO10_short_2_panorama": "9ca151d8dc5cb84dafecdb8595a22116e0f95162e8a1794eb2ca779bedfe60c4",
+    "MIO11_short_3_backandforth": "b36a2cb4019a15f25b4242743b8d025af7bbbe81deddc0222c85df535b17bb8b"
+  },
+  "calibrationSha256": "d7d24cc7091b2ba2e1e755309d225b738cf0fff5d9a7ee640601d46dee0186d0",
+  "rectified": {
+    "width": 480,
+    "height": 360,
+    "focalPx": 240
+  },
+  "notes": "Actual pinned tinyvio raw WASM replay. Offset is applied only to IMU timestamp labels, not camera samples/truth; reduced IMU rate selects first sample per time bin. Blackout zeroes camera pixels for 500 ms after initialization, retains motion samples. Stationary windows use independent reference poses. Timing is host-specific. No fixed offset or sample rate selected from these data.",
+  "runs": [
+    {
+      "variant": "synchronized-reference",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 3417,
+      "metricFrames": 92,
+      "firstMetricSeconds": 1.731843392,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.700167000000079,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 92,
+        "segments": 1,
+        "positionRMSEM": 0.2686416788956272,
+        "rotationRMSEDeg": 0.6887916283230627,
+        "maxPositionErrorM": 0.29069914346350606,
+        "referenceExcursionM": 0.19335846333371995,
+        "referencePathM": 0.20784799623350436,
+        "estimatedPathM": 0.6085604161002015,
+        "pathLengthRatio": 2.927910911474564,
+        "estimatedScale": 2.50017666165427,
+        "diagnosticScaleCorrection": 0.3982460997447548,
+        "scaleFitRMSEM": 0.011692117370745748
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 2.7312153919999997,
+            "durationSeconds": 0.684755,
+            "positionRMSEM": 0.0018931663234021468,
+            "rotationRMSEDeg": 0.02988422694246113,
+            "maxPositionErrorM": 0.0031468268363323395,
+            "referenceExcursionM": 0.0006193002512458411
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "pass",
+          "trackingCoverage": "pass",
+          "position": "fail",
+          "rotation": "pass",
+          "scale": "fail",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset--50ms",
+      "offsetMs": -50,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 3467,
+      "metricFrames": 57,
+      "firstMetricSeconds": 2.4295853920000003,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.357189999999946,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 57,
+        "segments": 1,
+        "positionRMSEM": 0.014846177129263312,
+        "rotationRMSEDeg": 0.10621242167840317,
+        "maxPositionErrorM": 0.02236659508594916,
+        "referenceExcursionM": 0.003850951161703752,
+        "referencePathM": 0.008489010427087204,
+        "estimatedPathM": 0.16567374085132225,
+        "pathLengthRatio": 19.516260731955438,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 2.799723392,
+            "durationSeconds": 0.6662469999999998,
+            "positionRMSEM": 0.005154454828010265,
+            "rotationRMSEDeg": 0.04198086053850008,
+            "maxPositionErrorM": 0.00825030652594267,
+            "referenceExcursionM": 0.0010580793756893448
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "pass",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "inconclusive",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset--20ms",
+      "offsetMs": -20,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 3437,
+      "metricFrames": 85,
+      "firstMetricSeconds": 1.881393392,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.6055639999999585,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 85,
+        "segments": 1,
+        "positionRMSEM": 0.18318934047158647,
+        "rotationRMSEDeg": 0.4098817845137975,
+        "maxPositionErrorM": 0.19860219969528223,
+        "referenceExcursionM": 0.10417197682562748,
+        "referencePathM": 0.11792874557223834,
+        "estimatedPathM": 0.41531782317980215,
+        "pathLengthRatio": 3.521769193460939,
+        "estimatedScale": 2.85490799688139,
+        "diagnosticScaleCorrection": 0.3443458243909866,
+        "scaleFitRMSEM": 0.012593720307556542
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 2.7512153919999998,
+            "durationSeconds": 0.684755,
+            "positionRMSEM": 0.002610946809160526,
+            "rotationRMSEDeg": 0.027294797803687192,
+            "maxPositionErrorM": 0.004117027638778348,
+            "referenceExcursionM": 0.0006193002512458411
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "pass",
+          "trackingCoverage": "pass",
+          "position": "fail",
+          "rotation": "pass",
+          "scale": "fail",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset-20ms",
+      "offsetMs": 20,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 3397,
+      "metricFrames": 72,
+      "firstMetricSeconds": 2.091276,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 8.272731000000022,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 72,
+        "segments": 1,
+        "positionRMSEM": 0.03654891555137943,
+        "rotationRMSEDeg": 0.05767762222052189,
+        "maxPositionErrorM": 0.039256038685181564,
+        "referenceExcursionM": 0.01764375322783345,
+        "referencePathM": 0.029908346161089682,
+        "estimatedPathM": 0.16095940771869374,
+        "pathLengthRatio": 5.381755542474614,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 2.72051,
+            "durationSeconds": 0.684755,
+            "positionRMSEM": 0.0022948976371698457,
+            "rotationRMSEDeg": 0.03057444659594815,
+            "maxPositionErrorM": 0.0033631367630376752,
+            "referenceExcursionM": 0.0006193002512458411
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "pass",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "inconclusive",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset-50ms",
+      "offsetMs": 50,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 3367,
+      "metricFrames": 60,
+      "firstMetricSeconds": 2.313358,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 9.01062499999989,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 60,
+        "segments": 1,
+        "positionRMSEM": 0.01715959223833159,
+        "rotationRMSEDeg": 0.08859458665414222,
+        "maxPositionErrorM": 0.02877110679961619,
+        "referenceExcursionM": 0.0040377933903370114,
+        "referencePathM": 0.009047252814238533,
+        "estimatedPathM": 0.18448494931709922,
+        "pathLengthRatio": 20.39126717303152,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 2.739018,
+            "durationSeconds": 0.6662469999999998,
+            "positionRMSEM": 0.006626579620966813,
+            "rotationRMSEDeg": 0.04165808389882559,
+            "maxPositionErrorM": 0.01127366595658293,
+            "referenceExcursionM": 0.0010580793756893448
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "pass",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "inconclusive",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-approx-60Hz",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 206,
+      "metricFrames": 0,
+      "firstMetricSeconds": null,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.175395000000208,
+      "metricCoverageAfterInit": null,
+      "trajectory": null,
+      "stability": {
+        "stationaryWindows": [],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 0,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "not evaluated",
+          "position": "not evaluated",
+          "rotation": "not evaluated",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-approx-100Hz",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 343,
+      "metricFrames": 67,
+      "firstMetricSeconds": 2.1945163919999997,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 6.956154000000424,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 67,
+        "segments": 1,
+        "positionRMSEM": 0.010433494518406552,
+        "rotationRMSEDeg": 0.16014383782125846,
+        "maxPositionErrorM": 0.014314592119308448,
+        "referenceExcursionM": 0.006733022987493356,
+        "referencePathM": 0.0131128980659876,
+        "estimatedPathM": 0.11834048654365666,
+        "pathLengthRatio": 9.024739302336963,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 2.7312153919999997,
+            "durationSeconds": 0.684755,
+            "positionRMSEM": 0.0026761592036790706,
+            "rotationRMSEDeg": 0.030747185285729534,
+            "maxPositionErrorM": 0.004226872256090002,
+            "referenceExcursionM": 0.0006193002512458411
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "pass",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "inconclusive",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "visual-blackout-500ms",
+      "blackoutStart": 1.981843392,
+      "blackoutEnd": 2.481843392,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
+      "frames": 185,
+      "imuSamples": 3417,
+      "metricFrames": 65,
+      "firstMetricSeconds": 1.731843392,
+      "losses": 1,
+      "recoveries": 1,
+      "p95ProcessingMs": 6.81586999999945,
+      "metricCoverageAfterInit": 0.7065217391304348,
+      "trajectory": {
+        "samples": 65,
+        "segments": 2,
+        "positionRMSEM": 0.14222763432652427,
+        "rotationRMSEDeg": 0.6082121716354476,
+        "maxPositionErrorM": 0.2150071058256357,
+        "referenceExcursionM": 0.19242735755149004,
+        "referencePathM": 0.1440305252110765,
+        "estimatedPathM": 0.48448438247765,
+        "pathLengthRatio": 3.3637618259576496,
+        "estimatedScale": 1.7749682644219964,
+        "diagnosticScaleCorrection": 0.5532665704464588,
+        "scaleFitRMSEM": 0.02349977435557801
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 2.749723392,
+            "durationSeconds": 0.6662469999999998,
+            "positionRMSEM": 0.0031903603542361896,
+            "rotationRMSEDeg": 0.031121980992843506,
+            "maxPositionErrorM": 0.0051290439459659365,
+            "referenceExcursionM": 0.0010580793756893448
+          }
+        ],
+        "recoveries": [
+          {
+            "lostAtSeconds": 1.9909403920000002,
+            "recoveredAtSeconds": 2.490626392,
+            "durationSeconds": 0.49968599999999963,
+            "positionErrorM": 0.0768179544646213,
+            "rotationErrorDeg": 1.2378570952604215,
+            "referenceMotionM": 0.05646334884751669,
+            "estimatedMotionM": 0.033420028733889336
+          }
+        ],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "pass",
+          "trackingCoverage": "fail",
+          "position": "fail",
+          "rotation": "pass",
+          "scale": "fail",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "synchronized-reference",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 7592,
+      "metricFrames": 192,
+      "firstMetricSeconds": 4.055378999,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.1889719999999215,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 192,
+        "segments": 1,
+        "positionRMSEM": 0.1180946391728533,
+        "rotationRMSEDeg": 6.2033942101108135,
+        "maxPositionErrorM": 0.13820389544164732,
+        "referenceExcursionM": 0.547344499520018,
+        "referencePathM": 0.5920349011400888,
+        "estimatedPathM": 0.8019460895395876,
+        "pathLengthRatio": 1.3545588072515153,
+        "estimatedScale": 1.0223414935665482,
+        "diagnosticScaleCorrection": 0.9297449450208987,
+        "scaleFitRMSEM": 0.11210660092658573
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.739507999000001,
+            "durationSeconds": 1.850689,
+            "positionRMSEM": 0.000932788182727256,
+            "rotationRMSEDeg": 0.05700741805297732,
+            "maxPositionErrorM": 0.0020701310745251146,
+            "referenceExcursionM": 0.002409775271352451
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 3,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "fail",
+          "rotation": "fail",
+          "scale": "pass",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset--50ms",
+      "offsetMs": -50,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 7632,
+      "metricFrames": 144,
+      "firstMetricSeconds": 4.993709999,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 8.710886000000755,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 144,
+        "segments": 1,
+        "positionRMSEM": 0.07022046712853196,
+        "rotationRMSEDeg": 0.2488139751408571,
+        "maxPositionErrorM": 0.08188567767023408,
+        "referenceExcursionM": 0.032876993878138194,
+        "referencePathM": 0.0595118601784661,
+        "estimatedPathM": 0.39466988433469163,
+        "pathLengthRatio": 6.6317853811180285,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.770999999,
+            "durationSeconds": 1.8691970000000007,
+            "positionRMSEM": 0.005302904514478645,
+            "rotationRMSEDeg": 0.0635607477576009,
+            "maxPositionErrorM": 0.009230607788216133,
+            "referenceExcursionM": 0.0033866882100762976
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "fail",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset--20ms",
+      "offsetMs": -20,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 7612,
+      "metricFrames": 130,
+      "firstMetricSeconds": 5.222805999,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.783153000000311,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 130,
+        "segments": 1,
+        "positionRMSEM": 0.04145656489510809,
+        "rotationRMSEDeg": 0.12108906467782729,
+        "maxPositionErrorM": 0.04885793504593457,
+        "referenceExcursionM": 0.015167408463790517,
+        "referencePathM": 0.03461290201442929,
+        "estimatedPathM": 0.3564746716883958,
+        "pathLengthRatio": 10.29889581462398,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.740999999,
+            "durationSeconds": 1.8691970000000007,
+            "positionRMSEM": 0.017111362416827685,
+            "rotationRMSEDeg": 0.10849604843947183,
+            "maxPositionErrorM": 0.021458046036669853,
+            "referenceExcursionM": 0.0033866882100762976
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 4,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset-20ms",
+      "offsetMs": 20,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 7572,
+      "metricFrames": 153,
+      "firstMetricSeconds": 4.774778,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.113386000000901,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 153,
+        "segments": 1,
+        "positionRMSEM": 0.16321805456647948,
+        "rotationRMSEDeg": 0.8330956216340419,
+        "maxPositionErrorM": 0.17793515126276863,
+        "referenceExcursionM": 0.06004181034810531,
+        "referencePathM": 0.08944735496265403,
+        "estimatedPathM": 0.606602783704213,
+        "pathLengthRatio": 6.7816738008349295,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.737138000000001,
+            "durationSeconds": 1.850689,
+            "positionRMSEM": 0.0038423527724175113,
+            "rotationRMSEDeg": 0.046944636641138626,
+            "maxPositionErrorM": 0.006986153736161127,
+            "referenceExcursionM": 0.002409775271352451
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 4,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "fail",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset-50ms",
+      "offsetMs": 50,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 7542,
+      "metricFrames": 190,
+      "firstMetricSeconds": 4.090022,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.560419000001275,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 190,
+        "segments": 1,
+        "positionRMSEM": 0.19491782307718686,
+        "rotationRMSEDeg": 1.9020648884498907,
+        "maxPositionErrorM": 0.21137216004486373,
+        "referenceExcursionM": 0.5109210316394378,
+        "referencePathM": 0.5537504393990776,
+        "estimatedPathM": 0.9032523743158165,
+        "pathLengthRatio": 1.6311542349221675,
+        "estimatedScale": 1.3840134060800489,
+        "diagnosticScaleCorrection": 0.7136834535387372,
+        "scaleFitRMSEM": 0.05214087037274202
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.737138000000001,
+            "durationSeconds": 1.850689,
+            "positionRMSEM": 0.0028564167388797127,
+            "rotationRMSEDeg": 0.08583741840253506,
+            "maxPositionErrorM": 0.004386054138878959,
+            "referenceExcursionM": 0.002409775271352451
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 4,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "fail",
+          "rotation": "pass",
+          "scale": "fail",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-approx-60Hz",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 457,
+      "metricFrames": 137,
+      "firstMetricSeconds": 5.073258999,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.951938999998674,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 137,
+        "segments": 1,
+        "positionRMSEM": 0.036086039859420965,
+        "rotationRMSEDeg": 0.391163819620853,
+        "maxPositionErrorM": 0.04126593777588154,
+        "referenceExcursionM": 0.024646182907423736,
+        "referencePathM": 0.04743935118880266,
+        "estimatedPathM": 0.3275980597623746,
+        "pathLengthRatio": 6.905618469750471,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.720999999,
+            "durationSeconds": 1.8691970000000007,
+            "positionRMSEM": 0.0036767705672068646,
+            "rotationRMSEDeg": 0.04937276060617687,
+            "maxPositionErrorM": 0.007786772213104404,
+            "referenceExcursionM": 0.0033866882100762976
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-approx-100Hz",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 760,
+      "metricFrames": 125,
+      "firstMetricSeconds": 5.295340999,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 8.53398599999855,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 125,
+        "segments": 1,
+        "positionRMSEM": 0.020152570968965375,
+        "rotationRMSEDeg": 0.1288167516856023,
+        "maxPositionErrorM": 0.024071266384471678,
+        "referenceExcursionM": 0.017008200747755043,
+        "referencePathM": 0.02629966204925831,
+        "estimatedPathM": 0.23351108779489982,
+        "pathLengthRatio": 8.878862677305207,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.720999999,
+            "durationSeconds": 1.8691970000000007,
+            "positionRMSEM": 0.0036228737945678217,
+            "rotationRMSEDeg": 0.05134439482111964,
+            "maxPositionErrorM": 0.005563021414572978,
+            "referenceExcursionM": 0.0033866882100762976
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "visual-blackout-500ms",
+      "blackoutStart": 4.305378999,
+      "blackoutEnd": 4.805378999,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO10_short_2_panorama; camera 0 rectified to pinhole",
+      "frames": 411,
+      "imuSamples": 7592,
+      "metricFrames": 165,
+      "firstMetricSeconds": 4.055378999,
+      "losses": 1,
+      "recoveries": 1,
+      "p95ProcessingMs": 7.7563310000005,
+      "metricCoverageAfterInit": 0.859375,
+      "trajectory": {
+        "samples": 165,
+        "segments": 2,
+        "positionRMSEM": 0.4406273461111778,
+        "rotationRMSEDeg": 5.077872855557789,
+        "maxPositionErrorM": 0.46500446949385943,
+        "referenceExcursionM": 0.547344499520018,
+        "referencePathM": 0.2989218592663847,
+        "estimatedPathM": 0.5552236824455025,
+        "pathLengthRatio": 1.8574208116065343,
+        "estimatedScale": 1.4499834303170733,
+        "diagnosticScaleCorrection": 0.5534295523417581,
+        "scaleFitRMSEM": 0.23079147929985036
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 5.739507999000001,
+            "durationSeconds": 1.850689,
+            "positionRMSEM": 0.004773667771898352,
+            "rotationRMSEDeg": 0.08297170377738747,
+            "maxPositionErrorM": 0.006810745985755724,
+            "referenceExcursionM": 0.002409775271352451
+          }
+        ],
+        "recoveries": [
+          {
+            "lostAtSeconds": 4.314482999,
+            "recoveredAtSeconds": 4.814161999,
+            "durationSeconds": 0.49967900000000043,
+            "positionErrorM": 0.39731535782565264,
+            "rotationErrorDeg": 2.7731375941293797,
+            "referenceMotionM": 0.28991685053723937,
+            "estimatedMotionM": 0.6108862752766452
+          }
+        ],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "fail",
+          "position": "fail",
+          "rotation": "fail",
+          "scale": "fail",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "synchronized-reference",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 10923,
+      "metricFrames": 157,
+      "firstMetricSeconds": 8.03350865,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.864166999999725,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 157,
+        "segments": 1,
+        "positionRMSEM": 0.01684031837792676,
+        "rotationRMSEDeg": 0.06493884594292898,
+        "maxPositionErrorM": 0.0221466602912213,
+        "referenceExcursionM": 0.011600866800842526,
+        "referencePathM": 0.01907981344585957,
+        "estimatedPathM": 0.26676592936156446,
+        "pathLengthRatio": 13.981579543140356,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 8.237083649999999,
+            "durationSeconds": 2.6835000000000004,
+            "positionRMSEM": 0.004304269968439087,
+            "rotationRMSEDeg": 0.0686687163754296,
+            "maxPositionErrorM": 0.00642543656295191,
+            "referenceExcursionM": 0.0008147616107199228
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset--50ms",
+      "offsetMs": -50,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 10970,
+      "metricFrames": 0,
+      "firstMetricSeconds": null,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.8034350000016275,
+      "metricCoverageAfterInit": null,
+      "trajectory": null,
+      "stability": {
+        "stationaryWindows": [],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "not evaluated",
+          "position": "not evaluated",
+          "rotation": "not evaluated",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset--20ms",
+      "offsetMs": -20,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 10943,
+      "metricFrames": 0,
+      "firstMetricSeconds": null,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.716003000001365,
+      "metricCoverageAfterInit": null,
+      "trajectory": null,
+      "stability": {
+        "stationaryWindows": [],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "not evaluated",
+          "position": "not evaluated",
+          "rotation": "not evaluated",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset-20ms",
+      "offsetMs": 20,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 10903,
+      "metricFrames": 196,
+      "firstMetricSeconds": 3.793914,
+      "losses": 8,
+      "recoveries": 8,
+      "p95ProcessingMs": 8.659212999999,
+      "metricCoverageAfterInit": 0.509090909090909,
+      "trajectory": {
+        "samples": 196,
+        "segments": 9,
+        "positionRMSEM": 0.4785880308178014,
+        "rotationRMSEDeg": 3.9352384467283508,
+        "maxPositionErrorM": 0.5130751764541193,
+        "referenceExcursionM": 0.9718921057136551,
+        "referencePathM": 0.10172438732722258,
+        "estimatedPathM": 0.5556604905769796,
+        "pathLengthRatio": 5.462411769456573,
+        "estimatedScale": 1.2157690512881312,
+        "diagnosticScaleCorrection": 0.7238093132975806,
+        "scaleFitRMSEM": 0.33283453226948023
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 8.235569,
+            "durationSeconds": 2.6835000000000004,
+            "positionRMSEM": 0.0011140683417251254,
+            "rotationRMSEDeg": 0.08378477388308139,
+            "maxPositionErrorM": 0.0017772463730545143,
+            "referenceExcursionM": 0.0008147616107199228
+          }
+        ],
+        "recoveries": [
+          {
+            "lostAtSeconds": 3.812424,
+            "recoveredAtSeconds": 6.588455000000001,
+            "durationSeconds": 2.7760310000000006,
+            "positionErrorM": 0.20666257926523696,
+            "rotationErrorDeg": 3.5805233857293386,
+            "referenceMotionM": 0.6175696651807817,
+            "estimatedMotionM": 0.5715838613648595
+          },
+          {
+            "lostAtSeconds": 6.62547,
+            "recoveredAtSeconds": 6.718003,
+            "durationSeconds": 0.09253300000000042,
+            "positionErrorM": 0.1272003766133029,
+            "rotationErrorDeg": 3.3908210860158614,
+            "referenceMotionM": 0.12340091618743022,
+            "estimatedMotionM": 0.08219703327968987
+          },
+          {
+            "lostAtSeconds": 6.73651,
+            "recoveredAtSeconds": 6.921579,
+            "durationSeconds": 0.18506900000000037,
+            "positionErrorM": 0.13052131635566597,
+            "rotationErrorDeg": 3.1747852228287896,
+            "referenceMotionM": 0.13600095105200258,
+            "estimatedMotionM": 0.08185245084425741
+          },
+          {
+            "lostAtSeconds": 6.940094,
+            "recoveredAtSeconds": 7.032623,
+            "durationSeconds": 0.09252899999999986,
+            "positionErrorM": 0.28061324939350446,
+            "rotationErrorDeg": 3.9186414563182557,
+            "referenceMotionM": 0.05568680216367185,
+            "estimatedMotionM": 0.2609474178393793
+          },
+          {
+            "lostAtSeconds": 7.051128,
+            "recoveredAtSeconds": 7.143663,
+            "durationSeconds": 0.09253499999999981,
+            "positionErrorM": 0.2439072305955536,
+            "rotationErrorDeg": 3.8084388925732866,
+            "referenceMotionM": 0.0553210039481691,
+            "estimatedMotionM": 0.2648191568228881
+          },
+          {
+            "lostAtSeconds": 7.162171000000001,
+            "recoveredAtSeconds": 7.254703,
+            "durationSeconds": 0.09253199999999939,
+            "positionErrorM": 0.07840511907901243,
+            "rotationErrorDeg": 2.771258066500265,
+            "referenceMotionM": 0.03850395089568823,
+            "estimatedMotionM": 0.09782734551094927
+          },
+          {
+            "lostAtSeconds": 7.273210000000001,
+            "recoveredAtSeconds": 7.365748,
+            "durationSeconds": 0.09253799999999934,
+            "positionErrorM": 0.023686100101302985,
+            "rotationErrorDeg": 0.6295704740004744,
+            "referenceMotionM": 0.0293280030546582,
+            "estimatedMotionM": 0.030176435340180253
+          },
+          {
+            "lostAtSeconds": 7.384254,
+            "recoveredAtSeconds": 7.476787000000001,
+            "durationSeconds": 0.09253300000000042,
+            "positionErrorM": 0.06200230321913004,
+            "rotationErrorDeg": 1.710341970483396,
+            "referenceMotionM": 0.02451965110797849,
+            "estimatedMotionM": 0.08119783590813988
+          }
+        ],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 4,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "fail",
+          "position": "fail",
+          "rotation": "fail",
+          "scale": "fail",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-offset-50ms",
+      "offsetMs": 50,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 10873,
+      "metricFrames": 163,
+      "firstMetricSeconds": 7.920952000000001,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.797358999996504,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 163,
+        "segments": 1,
+        "positionRMSEM": 0.02352027410143629,
+        "rotationRMSEDeg": 0.1360453406204853,
+        "maxPositionErrorM": 0.03093494515542258,
+        "referenceExcursionM": 0.015223424572273807,
+        "referencePathM": 0.0237486313109619,
+        "estimatedPathM": 0.2855680617782706,
+        "pathLengthRatio": 12.02461135713779,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 8.235569,
+            "durationSeconds": 2.6835000000000004,
+            "positionRMSEM": 0.004810136116622974,
+            "rotationRMSEDeg": 0.07201976563289164,
+            "maxPositionErrorM": 0.007859057819824246,
+            "referenceExcursionM": 0.0008147616107199228
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 3,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-approx-60Hz",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 656,
+      "metricFrames": 144,
+      "firstMetricSeconds": 8.27409765,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 8.062487999995938,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 144,
+        "segments": 1,
+        "positionRMSEM": 0.0066115207178562355,
+        "rotationRMSEDeg": 0.06040798787845643,
+        "maxPositionErrorM": 0.009807013000381254,
+        "referenceExcursionM": 0.0011262829347020858,
+        "referencePathM": 0.006265059334960846,
+        "estimatedPathM": 0.20729881132874842,
+        "pathLengthRatio": 33.088084285484896,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 8.27409765,
+            "durationSeconds": 2.6464859999999994,
+            "positionRMSEM": 0.0066115207178562355,
+            "rotationRMSEDeg": 0.060407987874936946,
+            "maxPositionErrorM": 0.009807013000381254,
+            "referenceExcursionM": 0.001126282934702086
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "imu-approx-100Hz",
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 1093,
+      "metricFrames": 151,
+      "firstMetricSeconds": 8.144551649999999,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 7.7579400000031455,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 151,
+        "segments": 1,
+        "positionRMSEM": 0.011966561520451275,
+        "rotationRMSEDeg": 0.06610716726712772,
+        "maxPositionErrorM": 0.024249370554314784,
+        "referenceExcursionM": 0.0084654931804941,
+        "referencePathM": 0.015251803008740406,
+        "estimatedPathM": 0.2654771725375527,
+        "pathLengthRatio": 17.40628123674393,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 8.237083649999999,
+            "durationSeconds": 2.6835000000000004,
+            "positionRMSEM": 0.008150329830756774,
+            "rotationRMSEDeg": 0.07987086562435584,
+            "maxPositionErrorM": 0.016789131497064323,
+            "referenceExcursionM": 0.0008147616107199228
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 3,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "visual-blackout-500ms",
+      "blackoutStart": 8.28350865,
+      "blackoutEnd": 8.78350865,
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO11_short_3_backandforth; camera 0 rectified to pinhole",
+      "frames": 589,
+      "imuSamples": 10923,
+      "metricFrames": 130,
+      "firstMetricSeconds": 8.03350865,
+      "losses": 1,
+      "recoveries": 1,
+      "p95ProcessingMs": 7.661810000005062,
+      "metricCoverageAfterInit": 0.8280254777070064,
+      "trajectory": {
+        "samples": 130,
+        "segments": 2,
+        "positionRMSEM": 0.035177694978992376,
+        "rotationRMSEDeg": 0.4805891403404575,
+        "maxPositionErrorM": 0.038686053078918155,
+        "referenceExcursionM": 0.011427843245837963,
+        "referencePathM": 0.016156032473792898,
+        "estimatedPathM": 0.3241686724751172,
+        "pathLengthRatio": 20.064868834657226,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 8.79229065,
+            "durationSeconds": 2.1282929999999993,
+            "positionRMSEM": 0.03578150570802394,
+            "rotationRMSEDeg": 0.4654937846554102,
+            "maxPositionErrorM": 0.038214680665522055,
+            "referenceExcursionM": 0.0010931258105440415
+          }
+        ],
+        "recoveries": [
+          {
+            "lostAtSeconds": 8.29260365,
+            "recoveredAtSeconds": 8.79229065,
+            "durationSeconds": 0.49968699999999977,
+            "positionErrorM": 0.0003687597861420825,
+            "rotationErrorDeg": 0.1771572643587214,
+            "referenceMotionM": 0.0005932005802896764,
+            "estimatedMotionM": 0.0007655000918059247
+          }
+        ],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "fail",
+          "position": "pass",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    }
+  ]
+}

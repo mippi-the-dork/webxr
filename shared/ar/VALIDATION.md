@@ -129,3 +129,39 @@ An accepted profile can be saved locally under a new, isolated AR key. It contai
 For a physical comparison, collect a local profile, test the 20 cm board with calibration disabled, then repeat with it enabled in the same camera configuration. Compare first metric tracking time, measured board size, drift while moving and on return, and placement/loss/recovery. Export both live diagnostics reports. Do not enable calibration by default in production games until it has improved measured performance on actual phones.
 
 Desktop headless WebKit also completed permission denial/cancellation, ten-view capture, evaluation and save (fx=910.95, fy=898.89, cx=632.79, cy=486.44 px), matched-profile WASM startup, zoom-change invalidation and camera release. The second surface startup timed out before the mismatch fallback could be verified in that browser; repeat-start on synthetic camera feeds remains a known unresolved compatibility issue. This is not a physical iOS Safari test.
+
+## Sensor timing and recovery experiment
+
+The original fallback pumps the tracker from render frames and uses JavaScript arrival time for both the camera and motion events. A render loop may process a camera image more than once, and delivery delay is not the physical sensor timestamp. The optional synchronized path uses requestVideoFrameCallback (or a delivered-video-frame counter fallback; a media-clock-only browser is not accepted) to process only new images. It uses valid capture metadata where available, otherwise callback arrival time; it locks the timing source for the session and never invents a fixed offset. Device-motion events are still browser-provided, not guaranteed raw sensor exposure times. See [HTML video frame callbacks](https://html.spec.whatwg.org/multipage/media.html#dom-video-requestvideoframecallback) and [Device Orientation and Motion](https://www.w3.org/TR/orientation-event/).
+
+A bounded motion and orientation queue drains only samples whose normalized timestamps are at or before the current frame. Duplicate and nonmonotonic samples, invalid vectors, late samples, stale frames and over-capacity queues are rejected or counted. A missing frame or stale motion is never presented as a verified pose. The provisional safety thresholds are 250 ms camera freshness, 120 ms motion freshness and three consecutive fresh full-confidence frames before allowing placement or interaction. A consecutive pose discontinuity resets readiness; the pose smoothing history resets while acquiring. The guard logs observed displacement across a loss, rather than assuming that all movement after a loss is error.
+
+The selected timing mode, queue counts, late/downstream drops, frame and motion age, raw engine quality and readiness reason are available in the live lab report. None include raw frames or vectors. The lab also requires the player to confirm board alignment or reposition after a recovered loss if a board had been placed. Rendering the board for inspection does not enable tile input until confirmation. Recovery of a camera pose is not proof of recovery of the original physical anchor.
+
+This remains a separate unchecked experimental toggle in the lab. Games continue to use the previously deployed default timing path; no native WebXR, image tracking, vendor artifact, game save or game file has been changed.
+
+### Executed timing benchmark
+
+The same three CC BY 4.0 Monado sequences were downloaded and verified against the archived checksums. Run the actual engine using the existing recording preparation script and:
+
+```sh
+node tools/ar-timing-benchmark.mjs /tmp/updown/recording.json /tmp/panorama/recording.json /tmp/backandforth/recording.json > timing-results.json
+```
+
+The [24-run matrix](./benchmarks/monado-timing-matrix.json) includes the synchronized reference, ±20/50 ms IMU timestamp offsets, approximately 60/100 Hz IMU decimation (first sample per time bin, not hardware emulation), and 500 ms visual blackout after initial metric tracking for each sequence. Offset tests retain physical reference camera poses and frame times. No timing adjustment is selected from these results.
+
+| Sequence | Reference metric frames | Metric frames, +20 ms | Metric frames, ~60 Hz | Blackout recovery error |
+| --- | ---: | ---: | ---: | ---: |
+| Up/down | 92 | 72 | 0 | 7.68 cm |
+| Panorama | 192 | 153 | 137 | 39.73 cm |
+| Back-and-forth | 157 | 196 (8 losses/recoveries) | 144 | 0.04 cm |
+
+The panorama blackout regained metric confidence after 0.50 s, yet the estimated relative displacement was 61.1 cm against 29.0 cm reference displacement; the 3D relative position error was 39.7 cm. These are initial-pose-relative errors across the loss, not simply camera displacement. The back-and-forth blackout occurred after most movement ended, so its low reacquisition error is not evidence of robust moving-camera recovery. A +20 ms shift initialized the back-and-forth earlier, but had eight losses and eight recoveries and a 47.9 cm position RMS error. Some offsets appeared to lower RMS in other sequences by delaying initialization until after motion; do not optimize RMS alone. Approximate 60 Hz motion input failed to initialize one sequence. No variant demonstrates an acceptable production-wide offset or sensor rate.
+
+Stationary drift windows use independent truth: at least 0.5 s of consecutive metric frames, reference excursion no greater than 1 cm and orientation variation no greater than 1 degree from the window start. The calibrated references showed local RMS error of 1.9, 0.9 and 4.3 mm respectively over short stationary windows (0.68, 1.85 and 2.68 s). This is short-term local stability only, not long-term anchor accuracy. After the stationary blackout in the back-and-forth sequence, local RMS error increased to 35.8 mm. Truth missing is not a tracking loss; without reference data recovery error is not evaluated.
+
+### Automated/browser evidence
+
+- `node --test tests/ar-timing.test.mjs`: clock normalization, duplicate-frame rejection, causal draining, bounded buffers, stale/invalid/jumping pose, distinct-frame readiness, recovery confirmation and referenced stability metrics.
+- `node tools/ar-timing-browser-check.mjs`: actual tinyvio WASM with a real browser canvas camera stream and synthetic motion DOM events. With Chromium the test processed 22 unique frames in the initial measurement, then held its processing count at 23 while the camera stream was frozen and reported stale frame age (>1 s). Resuming the stream while stopping motion events advanced processing to 36 frames but reported motion age >850 ms and no ready pose. Cleanup stopped all tracks, game save unchanged. This browser test invokes SurfaceProvider directly without WebGL because the host's graphics initialization failed. No physical metric pose or rendered-anchor UX was tested.
+- A second Chromium test disabled requestVideoFrameCallback (`AR_TIMING_FALLBACK=1`). The delivered-frame counter fallback observed 92 render polls, processed 24 camera frames and rejected 68 duplicate polls. While frozen, 61 additional polls did not process a new image. Resuming only camera frames still reported stale motion and no ready pose. Browsers without either a frame callback or a usable delivered-frame counter remain searching rather than trusting a moving media clock.
