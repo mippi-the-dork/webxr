@@ -1,81 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -15 616 444" role="img" aria-labelledby="logo-title logo-desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 616 444" role="img" aria-labelledby="logo-title logo-desc" width="616" height="444" version="1.1">
+  <!-- Original vector geometry expanded into direct paths and groups for SVG 1.1 editor compatibility. -->
   <title id="logo-title">Scoop Loop</title>
   <desc id="logo-desc">A candy-colored ice cream shop logo, with a striped awning, a triple-scoop cone, and a golden infinity symbol forming the two O’s in Loop.</desc>
   <defs>
-    <!-- Hand-lettered single-line skeletons, expanded with rounded strokes. -->
-    <path id="s" d="M103 150 C82 130 45 146 46 167 C47 188 92 187 105 211 C122 240 83 260 58 245 C48 240 42 230 44 222"/>
-    <path id="c" d="M186 178 C169 167 147 175 136 197 C120 230 145 255 174 245 L186 238"/>
-    <path id="o1" d="M273 175 C248 161 221 178 216 207 C211 233 228 251 251 250 C280 248 296 208 285 187 Q281 178 273 175Z"/>
-    <path id="o2" d="M371 173 C345 158 318 180 313 207 C307 234 325 251 349 249 C377 247 394 211 384 187 Q380 177 371 173Z"/>
-    <path id="p" d="M430 247 L448 158 M448 158 C472 133 516 148 518 176 C521 205 487 221 439 202"/>
-    <path id="l" d="M119 292 C108 320 95 350 105 367 C114 382 145 374 173 369"/>
-    <path id="infinity" d="M295 331 C270 294 253 281 229 282 C203 283 187 306 187 331 C187 358 205 377 231 377 C258 377 276 353 295 331 C316 301 333 282 357 282 C384 282 403 303 403 330 C403 358 384 377 358 377 C331 377 313 354 295 331Z"/>
-    <path id="bottom-p" d="M444 377 L466 294 M466 294 C490 270 532 277 534 303 C536 330 508 352 454 334"/>
-    <path id="awning" d="M100 118 Q112 82 297 78 Q478 78 502 115 Q510 141 486 150 Q460 153 444 138 Q425 158 401 151 Q382 149 372 135 Q356 153 332 152 Q308 150 297 132 Q283 153 260 152 Q235 153 222 136 Q209 155 186 152 Q161 151 151 136 Q124 160 106 145 Q96 137 100 118Z"/>
-    <clipPath id="awning-clip"><use href="#awning"/></clipPath>
-    <path id="cone" d="M263 99 Q302 108 341 99 L307 183 Q302 191 297 182Z"/>
-    <clipPath id="cone-clip"><use href="#cone"/></clipPath>
-    <path id="scoop-yellow" d="M260 110 C246 107 243 94 250 83 Q253 63 301 63 Q344 62 354 87 C364 101 352 115 337 111 Q327 118 314 109 Q302 119 287 110 Q270 118 260 110Z"/>
-    <path id="scoop-mint" d="M263 82 C246 76 252 64 258 59 Q261 36 302 37 Q338 37 348 58 C361 67 355 84 341 84 Q331 91 316 80 Q302 90 285 81 Q274 89 263 82Z"/>
-    <path id="scoop-pink" d="M263 54 C244 53 247 38 256 30 C261 8 281 4 301 5 C330 4 353 25 351 43 C352 55 337 61 325 54 Q311 64 297 54 Q284 64 272 54 Q267 57 263 54Z"/>
-    <g id="top-letters" fill="none"><use href="#s"/><use href="#c"/><use href="#o1"/><use href="#o2"/><use href="#p"/></g>
-    <g id="bottom-letters" fill="none"><use href="#l"/><use href="#infinity"/><use href="#bottom-p"/></g>
-    <path id="spark" d="M0 -21 Q5 -5 21 0 Q5 5 0 21 Q-5 5 -21 0 Q-5 -5 0 -21Z"/>
+    <clipPath id="awning-clip">
+      <path id="awning-1" d="M100 118 Q112 82 297 78 Q478 78 502 115 Q510 141 486 150 Q460 153 444 138 Q425 158 401 151 Q382 149 372 135 Q356 153 332 152 Q308 150 297 132 Q283 153 260 152 Q235 153 222 136 Q209 155 186 152 Q161 151 151 136 Q124 160 106 145 Q96 137 100 118Z" />
+    </clipPath>
+    <clipPath id="cone-clip">
+      <path id="cone-1" d="M263 99 Q302 108 341 99 L307 183 Q302 191 297 182Z" />
+    </clipPath>
   </defs>
   <!-- An integrated cocoa enamel sign, outlined in vanilla cream. -->
-  <g stroke-linecap="round" stroke-linejoin="round">
-    <path d="M90 171 Q110 123 188 127 H447 Q537 133 550 193 L557 330 Q548 399 467 398 L110 398 Q50 391 46 320 L40 215Z" fill="#6b382c" stroke="#fff6dd" stroke-width="12"/>
-    <g stroke="#fff6dd" stroke-width="72"><use href="#top-letters"/><use href="#bottom-letters"/></g>
-    <path d="M90 171 Q110 123 188 127 H447 Q537 133 550 193 L557 330 Q548 399 467 398 L110 398 Q50 391 46 320 L40 215Z" fill="#6b382c"/>
-    <g stroke="#6b382c" stroke-width="58"><use href="#top-letters"/><use href="#bottom-letters"/></g>
-    <!-- Cocoa ties the awning and scoop stack into one sticker silhouette. -->
-    <use href="#awning" fill="#ff8b91" stroke="#fff6dd" stroke-width="21"/>
-    <use href="#awning" fill="#fa7f88" stroke="#6b382c" stroke-width="9"/>
-    <g clip-path="url(#awning-clip)" fill="#fff0ce">
-      <path d="M126 74 H170 L151 136 Q121 161 97 139Z M202 75 H246 L222 136 Q205 160 182 144Z M278 74 H322 L297 132 Q284 153 260 152Z M350 74 H395 L372 135 Q352 159 331 147Z M426 78 H468 L444 138 Q425 158 400 148Z"/>
+  <g stroke-linecap="round" stroke-linejoin="round" transform="translate(8 15)">
+    <path d="M90 171 Q110 123 188 127 H447 Q537 133 550 193 L557 330 Q548 399 467 398 L110 398 Q50 391 46 320 L40 215Z" fill="#6b382c" stroke="#fff6dd" stroke-width="12" />
+    <g stroke="#fff6dd" stroke-width="72">
+      <g id="top-letters-1" fill="none">
+        <path id="s-1" d="M103 150 C82 130 45 146 46 167 C47 188 92 187 105 211 C122 240 83 260 58 245 C48 240 42 230 44 222" />
+        <path id="c-1" d="M186 178 C169 167 147 175 136 197 C120 230 145 255 174 245 L186 238" />
+        <path id="o1-1" d="M273 175 C248 161 221 178 216 207 C211 233 228 251 251 250 C280 248 296 208 285 187 Q281 178 273 175Z" />
+        <path id="o2-1" d="M371 173 C345 158 318 180 313 207 C307 234 325 251 349 249 C377 247 394 211 384 187 Q380 177 371 173Z" />
+        <path id="p-1" d="M430 247 L448 158 M448 158 C472 133 516 148 518 176 C521 205 487 221 439 202" />
+      </g>
+      <g id="bottom-letters-1" fill="none">
+        <path id="l-1" d="M119 292 C108 320 95 350 105 367 C114 382 145 374 173 369" />
+        <path id="infinity-1" d="M295 331 C270 294 253 281 229 282 C203 283 187 306 187 331 C187 358 205 377 231 377 C258 377 276 353 295 331 C316 301 333 282 357 282 C384 282 403 303 403 330 C403 358 384 377 358 377 C331 377 313 354 295 331Z" />
+        <path id="bottom-p-1" d="M444 377 L466 294 M466 294 C490 270 532 277 534 303 C536 330 508 352 454 334" />
+      </g>
     </g>
-    <use href="#awning" fill="none" stroke="#6b382c" stroke-width="7"/>
-    <path d="M123 111 Q185 90 243 88 M368 89 Q441 91 476 109" stroke="#fff9e6" stroke-opacity=".64" stroke-width="4" fill="none"/>
+    <path d="M90 171 Q110 123 188 127 H447 Q537 133 550 193 L557 330 Q548 399 467 398 L110 398 Q50 391 46 320 L40 215Z" fill="#6b382c" />
+    <g stroke="#6b382c" stroke-width="58">
+      <g id="top-letters-2" fill="none">
+        <path id="s-2" d="M103 150 C82 130 45 146 46 167 C47 188 92 187 105 211 C122 240 83 260 58 245 C48 240 42 230 44 222" />
+        <path id="c-2" d="M186 178 C169 167 147 175 136 197 C120 230 145 255 174 245 L186 238" />
+        <path id="o1-2" d="M273 175 C248 161 221 178 216 207 C211 233 228 251 251 250 C280 248 296 208 285 187 Q281 178 273 175Z" />
+        <path id="o2-2" d="M371 173 C345 158 318 180 313 207 C307 234 325 251 349 249 C377 247 394 211 384 187 Q380 177 371 173Z" />
+        <path id="p-2" d="M430 247 L448 158 M448 158 C472 133 516 148 518 176 C521 205 487 221 439 202" />
+      </g>
+      <g id="bottom-letters-2" fill="none">
+        <path id="l-2" d="M119 292 C108 320 95 350 105 367 C114 382 145 374 173 369" />
+        <path id="infinity-2" d="M295 331 C270 294 253 281 229 282 C203 283 187 306 187 331 C187 358 205 377 231 377 C258 377 276 353 295 331 C316 301 333 282 357 282 C384 282 403 303 403 330 C403 358 384 377 358 377 C331 377 313 354 295 331Z" />
+        <path id="bottom-p-2" d="M444 377 L466 294 M466 294 C490 270 532 277 534 303 C536 330 508 352 454 334" />
+      </g>
+    </g>
+    <!-- Cocoa ties the awning and scoop stack into one sticker silhouette. -->
+    <path id="awning-2" d="M100 118 Q112 82 297 78 Q478 78 502 115 Q510 141 486 150 Q460 153 444 138 Q425 158 401 151 Q382 149 372 135 Q356 153 332 152 Q308 150 297 132 Q283 153 260 152 Q235 153 222 136 Q209 155 186 152 Q161 151 151 136 Q124 160 106 145 Q96 137 100 118Z" fill="#ff8b91" stroke="#fff6dd" stroke-width="21" />
+    <path id="awning-3" d="M100 118 Q112 82 297 78 Q478 78 502 115 Q510 141 486 150 Q460 153 444 138 Q425 158 401 151 Q382 149 372 135 Q356 153 332 152 Q308 150 297 132 Q283 153 260 152 Q235 153 222 136 Q209 155 186 152 Q161 151 151 136 Q124 160 106 145 Q96 137 100 118Z" fill="#fa7f88" stroke="#6b382c" stroke-width="9" />
+    <g clip-path="url(#awning-clip)" fill="#fff0ce">
+      <path d="M126 74 H170 L151 136 Q121 161 97 139Z M202 75 H246 L222 136 Q205 160 182 144Z M278 74 H322 L297 132 Q284 153 260 152Z M350 74 H395 L372 135 Q352 159 331 147Z M426 78 H468 L444 138 Q425 158 400 148Z" />
+    </g>
+    <path id="awning-4" d="M100 118 Q112 82 297 78 Q478 78 502 115 Q510 141 486 150 Q460 153 444 138 Q425 158 401 151 Q382 149 372 135 Q356 153 332 152 Q308 150 297 132 Q283 153 260 152 Q235 153 222 136 Q209 155 186 152 Q161 151 151 136 Q124 160 106 145 Q96 137 100 118Z" fill="none" stroke="#6b382c" stroke-width="7" />
+    <path d="M123 111 Q185 90 243 88 M368 89 Q441 91 476 109" stroke="#fff9e6" stroke-opacity=".64" stroke-width="4" fill="none" />
     <g fill="none" stroke-width="39">
-      <use href="#s" stroke="#6b382c" stroke-width="56"/><use href="#s" stroke="#fff0cf"/>
-      <use href="#c" stroke="#6b382c" stroke-width="56"/><use href="#c" stroke="#fff0cf"/>
-      <use href="#o1" stroke="#6b382c" stroke-width="56"/><use href="#o1" stroke="#fff0cf"/>
-      <use href="#o2" stroke="#6b382c" stroke-width="56"/><use href="#o2" stroke="#fff0cf"/>
-      <use href="#p" stroke="#6b382c" stroke-width="56"/><use href="#p" stroke="#fff0cf"/>
+      <path id="s-3" d="M103 150 C82 130 45 146 46 167 C47 188 92 187 105 211 C122 240 83 260 58 245 C48 240 42 230 44 222" stroke="#6b382c" stroke-width="56" />
+      <path id="s-4" d="M103 150 C82 130 45 146 46 167 C47 188 92 187 105 211 C122 240 83 260 58 245 C48 240 42 230 44 222" stroke="#fff0cf" />
+      <path id="c-3" d="M186 178 C169 167 147 175 136 197 C120 230 145 255 174 245 L186 238" stroke="#6b382c" stroke-width="56" />
+      <path id="c-4" d="M186 178 C169 167 147 175 136 197 C120 230 145 255 174 245 L186 238" stroke="#fff0cf" />
+      <path id="o1-3" d="M273 175 C248 161 221 178 216 207 C211 233 228 251 251 250 C280 248 296 208 285 187 Q281 178 273 175Z" stroke="#6b382c" stroke-width="56" />
+      <path id="o1-4" d="M273 175 C248 161 221 178 216 207 C211 233 228 251 251 250 C280 248 296 208 285 187 Q281 178 273 175Z" stroke="#fff0cf" />
+      <path id="o2-3" d="M371 173 C345 158 318 180 313 207 C307 234 325 251 349 249 C377 247 394 211 384 187 Q380 177 371 173Z" stroke="#6b382c" stroke-width="56" />
+      <path id="o2-4" d="M371 173 C345 158 318 180 313 207 C307 234 325 251 349 249 C377 247 394 211 384 187 Q380 177 371 173Z" stroke="#fff0cf" />
+      <path id="p-3" d="M430 247 L448 158 M448 158 C472 133 516 148 518 176 C521 205 487 221 439 202" stroke="#6b382c" stroke-width="56" />
+      <path id="p-4" d="M430 247 L448 158 M448 158 C472 133 516 148 518 176 C521 205 487 221 439 202" stroke="#fff0cf" />
     </g>
     <!-- The two O's form a single continuous golden infinity symbol. -->
     <g fill="none">
-      <use href="#l" stroke="#6b382c" stroke-width="58"/><use href="#l" stroke="#b6e6ae" stroke-width="44"/>
-      <use href="#bottom-p" stroke="#6b382c" stroke-width="58"/><use href="#bottom-p" stroke="#b6e6ae" stroke-width="44"/>
-      <use href="#infinity" stroke="#6b382c" stroke-width="56"/>
-      <use href="#infinity" stroke="#ffcb60" stroke-width="44"/>
+      <path id="l-3" d="M119 292 C108 320 95 350 105 367 C114 382 145 374 173 369" stroke="#6b382c" stroke-width="58" />
+      <path id="l-4" d="M119 292 C108 320 95 350 105 367 C114 382 145 374 173 369" stroke="#b6e6ae" stroke-width="44" />
+      <path id="bottom-p-3" d="M444 377 L466 294 M466 294 C490 270 532 277 534 303 C536 330 508 352 454 334" stroke="#6b382c" stroke-width="58" />
+      <path id="bottom-p-4" d="M444 377 L466 294 M466 294 C490 270 532 277 534 303 C536 330 508 352 454 334" stroke="#b6e6ae" stroke-width="44" />
+      <path id="infinity-3" d="M295 331 C270 294 253 281 229 282 C203 283 187 306 187 331 C187 358 205 377 231 377 C258 377 276 353 295 331 C316 301 333 282 357 282 C384 282 403 303 403 330 C403 358 384 377 358 377 C331 377 313 354 295 331Z" stroke="#6b382c" stroke-width="56" />
+      <path id="infinity-4" d="M295 331 C270 294 253 281 229 282 C203 283 187 306 187 331 C187 358 205 377 231 377 C258 377 276 353 295 331 C316 301 333 282 357 282 C384 282 403 303 403 330 C403 358 384 377 358 377 C331 377 313 354 295 331Z" stroke="#ffcb60" stroke-width="44" />
     </g>
     <!-- Triple scoop tied into the middle of the wordmark. -->
     <g stroke="#fff6dd" stroke-width="18">
-      <use href="#cone"/><use href="#scoop-yellow"/><use href="#scoop-mint"/><use href="#scoop-pink"/>
+      <path id="cone-2" d="M263 99 Q302 108 341 99 L307 183 Q302 191 297 182Z" />
+      <path id="scoop-yellow-1" d="M260 110 C246 107 243 94 250 83 Q253 63 301 63 Q344 62 354 87 C364 101 352 115 337 111 Q327 118 314 109 Q302 119 287 110 Q270 118 260 110Z" />
+      <path id="scoop-mint-1" d="M263 82 C246 76 252 64 258 59 Q261 36 302 37 Q338 37 348 58 C361 67 355 84 341 84 Q331 91 316 80 Q302 90 285 81 Q274 89 263 82Z" />
+      <path id="scoop-pink-1" d="M263 54 C244 53 247 38 256 30 C261 8 281 4 301 5 C330 4 353 25 351 43 C352 55 337 61 325 54 Q311 64 297 54 Q284 64 272 54 Q267 57 263 54Z" />
     </g>
     <g stroke="#6b382c" stroke-width="7">
-      <use href="#cone" fill="#fbc26b"/>
+      <path id="cone-3" d="M263 99 Q302 108 341 99 L307 183 Q302 191 297 182Z" fill="#fbc26b" />
       <g clip-path="url(#cone-clip)" stroke="#ce8b42" stroke-width="3.5" fill="none">
-        <path d="M250 108l82 82 M264 94l82 82 M281 80l82 82 M267 147l67 -67 M279 161l72 -72 M292 176l72 -72"/>
+        <path d="M250 108l82 82 M264 94l82 82 M281 80l82 82 M267 147l67 -67 M279 161l72 -72 M292 176l72 -72" />
       </g>
-      <use href="#cone" fill="none"/>
-      <use href="#scoop-yellow" fill="#ffcb60"/>
-      <use href="#scoop-mint" fill="#addfa6"/>
-      <use href="#scoop-pink" fill="#fa7f88"/>
+      <path id="cone-4" d="M263 99 Q302 108 341 99 L307 183 Q302 191 297 182Z" fill="none" />
+      <path id="scoop-yellow-2" d="M260 110 C246 107 243 94 250 83 Q253 63 301 63 Q344 62 354 87 C364 101 352 115 337 111 Q327 118 314 109 Q302 119 287 110 Q270 118 260 110Z" fill="#ffcb60" />
+      <path id="scoop-mint-2" d="M263 82 C246 76 252 64 258 59 Q261 36 302 37 Q338 37 348 58 C361 67 355 84 341 84 Q331 91 316 80 Q302 90 285 81 Q274 89 263 82Z" fill="#addfa6" />
+      <path id="scoop-pink-2" d="M263 54 C244 53 247 38 256 30 C261 8 281 4 301 5 C330 4 353 25 351 43 C352 55 337 61 325 54 Q311 64 297 54 Q284 64 272 54 Q267 57 263 54Z" fill="#fa7f88" />
     </g>
     <g stroke="#fff6df" stroke-width="6" fill="none">
-      <path d="M270 31q8-15 25-17 M267 43l2-3 M266 93l5-5 M266 69l5-5"/>
-      <path d="M59 155q13-10 28-6 M57 230l3-3 M143 198q6-14 18-17 M232 201q5-12 14-17 M329 200q6-13 15-17 M457 159q14-7 27-3"/>
-      <path d="M115 299l-10 24 M104 333l-2 5 M479 292q10-7 24-5 M208 304q8-13 22-14 M339 296q9-8 20-8"/>
+      <path d="M270 31q8-15 25-17 M267 43l2-3 M266 93l5-5 M266 69l5-5" />
+      <path d="M59 155q13-10 28-6 M57 230l3-3 M143 198q6-14 18-17 M232 201q5-12 14-17 M329 200q6-13 15-17 M457 159q14-7 27-3" />
+      <path d="M115 299l-10 24 M104 333l-2 5 M479 292q10-7 24-5 M208 304q8-13 22-14 M339 296q9-8 20-8" />
     </g>
     <g fill="#ffd16b" stroke="#fff6dd" stroke-width="10">
-      <use href="#spark" transform="translate(42 294) scale(.85)"/><use href="#spark" transform="translate(559 255) scale(.94)"/>
-      <path d="M368 42l12 -23 Q384 11 390 16 Q397 21 393 28 L377 48 Q371 55 368 42Z M393 59l20 -13 Q422 42 425 49 Q429 55 422 60 L397 69 Q389 73 393 59Z"/>
+      <path id="spark-1" d="M0 -21 Q5 -5 21 0 Q5 5 0 21 Q-5 5 -21 0 Q-5 -5 0 -21Z" transform="translate(42 294) scale(.85)" />
+      <path id="spark-2" d="M0 -21 Q5 -5 21 0 Q5 5 0 21 Q-5 5 -21 0 Q-5 -5 0 -21Z" transform="translate(559 255) scale(.94)" />
+      <path d="M368 42l12 -23 Q384 11 390 16 Q397 21 393 28 L377 48 Q371 55 368 42Z M393 59l20 -13 Q422 42 425 49 Q429 55 422 60 L397 69 Q389 73 393 59Z" />
     </g>
     <g fill="#ffd16b" stroke="#6b382c" stroke-width="4">
-      <use href="#spark" transform="translate(42 294) scale(.85)"/><use href="#spark" transform="translate(559 255) scale(.94)"/>
-      <path d="M368 42l12 -23 Q384 11 390 16 Q397 21 393 28 L377 48 Q371 55 368 42Z M393 59l20 -13 Q422 42 425 49 Q429 55 422 60 L397 69 Q389 73 393 59Z"/>
+      <path id="spark-3" d="M0 -21 Q5 -5 21 0 Q5 5 0 21 Q-5 5 -21 0 Q-5 -5 0 -21Z" transform="translate(42 294) scale(.85)" />
+      <path id="spark-4" d="M0 -21 Q5 -5 21 0 Q5 5 0 21 Q-5 5 -21 0 Q-5 -5 0 -21Z" transform="translate(559 255) scale(.94)" />
+      <path d="M368 42l12 -23 Q384 11 390 16 Q397 21 393 28 L377 48 Q371 55 368 42Z M393 59l20 -13 Q422 42 425 49 Q429 55 422 60 L397 69 Q389 73 393 59Z" />
     </g>
   </g>
 </svg>
