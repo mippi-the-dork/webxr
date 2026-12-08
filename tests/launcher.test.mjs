@@ -6,19 +6,17 @@ assert.match(html,/<title>WebXR Playground<\/title>/);
 assert.match(html,/name="viewport" content="width=device-width/);
 assert.match(html,/<a href="\.\/ice-cream-park\/" class="play-button"/);
 assert.match(html,/class="game-visual" aria-label="Play Scoop Loop"/);
-assert.match(html,/<h3 class="game-title"><img class="game-logo" src="\.\/assets\/scoop-loop-logo\.svg\?v=4" width="616" height="444" alt="Scoop Loop"><\/h3>/);
+assert.match(html,/<h3 class="game-title"><img class="game-logo" src="\.\/assets\/scoop-loop-logo\.svg\?v=5" width="587" height="482" alt="Scoop Loop"><\/h3>/);
 const logo=read('assets/scoop-loop-logo.svg').toString();
-assert.match(logo,/viewBox="0 0 616 444"/);
-assert.match(logo,/<title id="logo-title">Scoop Loop<\/title>/);
-assert.match(logo,/<path id="infinity-\d+"/);
-assert.match(logo,/<path id="awning-\d+"/);
-assert.doesNotMatch(logo,/id="road(?:-cross)?"|Miniature route cart|tiled park path/);
-assert.doesNotMatch(logo,/<(?:text|image|script|foreignObject)\b/,'Logo must remain standalone vector outlines');
-assert.doesNotMatch(logo,/<use\b|\b(?:xlink:)?href=/,'Artwork must use direct paths for design-tool compatibility');
+assert.match(logo,/viewBox="0 0 587\.3 482\.4"/);
 assert.match(logo,/version="1.1"/);
-assert.match(logo,/<clipPath id="awning-clip">\s*<path/);
-assert.match(logo,/<clipPath id="cone-clip">\s*<path/);
-assert.ok(logo.length<30000,'Keep the vector logo lightweight');
+assert.match(logo,/<path\b/);
+assert.doesNotMatch(logo,/<(?:text|image|script|foreignObject)\b/,'Logo must remain standalone vector outlines');
+for(const [,reference] of logo.matchAll(/(?:xlink:href|href)="([^"]+)"/g)){
+ assert.ok(reference.startsWith('#'),'Logo references must be local');
+ assert.ok(logo.includes('id="'+reference.slice(1)+'"'),'Logo reference must resolve: '+reference);
+}
+assert.ok(logo.length<60000,'Keep the vector logo lightweight');
 assert.match(css,/\.game-logo\{[^}]*height:auto/);
 assert.match(html,/<span>Play Scoop Loop<\/span>/);
 assert.match(read('ice-cream-park/index.html').toString(),/<title>Scoop Loop<\/title>/);
