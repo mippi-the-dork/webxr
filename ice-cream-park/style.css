@@ -872,3 +872,6 @@ body.ar-browser #game{position:relative;background:#141414}
 .debug-progress-section select{min-height:38px;font:inherit;color:#513f2f;background:#fffaf0;border:1px solid #c6a881;border-radius:7px;padding:6px;width:100%}
 .debug-progress-section #debug-progress-mode{font-weight:700;color:#926129}
 #debug-progress-flag{font-size:10px;letter-spacing:.05em;margin:3px 0;padding:3px 5px;border-radius:4px;color:#53391e;background:#ffdb91;font-weight:700}
+/* Developer-only overlay; it never intercepts board or HUD input. */
+#debug-perf{position:fixed;top:50%;left:8px;transform:translateY(-50%);z-index:50;margin:0;padding:7px 9px;color:#fff;background:#182534e8;border:1px solid #ffffff50;border-radius:7px;font:11px/1.4 monospace;pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 16px)}
+#debug-perf[hidden]{display:none}

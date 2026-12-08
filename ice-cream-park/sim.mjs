@@ -156,7 +156,9 @@ function pulse(g){
 }
 const EPS=1e-8;
 function resolveArrivals(g){if(g.phase!=='run')return;const w=orderFor(g),routes=boardFor(g).routes;
- const arrived=g.carriers.filter(c=>c.s>=routes[c.route].length-EPS).sort((a,b)=>b.s-a.s||a.id-b.id);
+ // Arrival resolution is sliced at the next exit; simultaneous arrivals must
+ // be stable even when floating-point integration differs by a few ulps.
+ const arrived=g.carriers.filter(c=>c.s>=routes[c.route].length-EPS).sort((a,b)=>a.id-b.id);
  for(const c of arrived){const ok=equal(c.stack,c.recipe);ok?g.correct++:g.failed++;g.results.push({id:c.id,stack:[...c.stack],expected:c.recipe,input:inputStack(w,c.id),route:c.route,ok,history:c.history});g.events.push({kind:'exit',id:c.id,ok,route:c.route,stack:[...c.stack]});}
  g.carriers=g.carriers.filter(c=>c.s<routes[c.route].length-EPS);
  const impossible=g.failed>w.count-need(w),finished=g.spawned===w.count&&!g.carriers.length;

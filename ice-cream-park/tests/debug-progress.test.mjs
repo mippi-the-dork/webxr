@@ -41,7 +41,7 @@ test('synthetic presets and view handoff do not mutate persisted progression',()
 test('the production UI guards saved records and keeps presets active across order selection',()=>{
  const main=readFileSync(new URL('../main.mjs',import.meta.url),'utf8');
  assert.match(main,/const persist=\(\)=>\{if\(practiceSession\|\|testOriginal\|\|debugSession\|\|debugProgressMode\)return/);
- assert.match(main,/debugSession=!!debugProgressMode;hintStep=0;game=/);
+ assert.match(main,/debugSession=!!debugProgressMode;if\(!debugSession&&mult>4\)mult=1;hintStep=0;game=/);
  assert.match(main,/debugProgressData:debugProgressMode\?progressData:null,debugSavedProgress/);
  assert.match(main,/debugSavedProgress\?\?loadProgress\(storage\)/);
  assert.match(main,/if\(debugSession\)\{applyDebugProgress\('fresh'\)/);
