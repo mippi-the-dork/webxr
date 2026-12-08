@@ -16,3 +16,6 @@
 #combat-feedback.show{animation:combat-feedback 1.8s both}
 @keyframes combat-feedback{0%{opacity:0;transform:translate(-50%,5px)}10%,76%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-5px)}}
 @media(prefers-reduced-motion:reduce){#combat-feedback.show{animation:combat-feedback-static 1.8s both}@keyframes combat-feedback-static{0%,80%{opacity:1}100%{opacity:0}}}
+
+.impact-number{position:absolute;right:1px;top:1px;z-index:2;padding:1px 3px;background:#653a2f;color:#fff2cf;border-radius:3px;font-size:10px;line-height:1.1;font-weight:600;pointer-events:none}
+@media(max-height:500px) and (orientation:landscape){.impact-number{font-size:8px;padding:0 2px}}

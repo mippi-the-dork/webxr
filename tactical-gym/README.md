@@ -1,6 +1,6 @@
 # Tactical Gym
 
-Prototype 01, working title. The purpose is to validate spatial reasoning,
+Prototype 03, working title. The purpose is to validate spatial reasoning,
 terrain manipulation, and squad synergy, not a complete rogue-lite.
 
 ## Play
@@ -71,3 +71,40 @@ three player actions with all 17 HP retained; damage-only and positioning
 won 4/4 on four actions with 11 HP retained. This establishes a useful
 synergy test, not a statistically meaningful measurement of difficulty.
 The initial encounter layout remains unchanged pending playtesting.
+
+
+## Prototype 03: Ridge Crossing
+A two-enemy opening encounter replaces the original layout for new games.
+The Ranger starts with an obstructed firing lane; raising the Ranger's tile
+opens that line, but repositioning still works. The Vanguard faces a frontal
+shield on a plateau; the Geomancer can lower the destination to create a
+fall-damage opportunity. The third enemy is reserved for the Crossfire
+challenge fixture. Original encounter and Crossfire are isolated under Test
+scenarios. Existing checkpoints load unchanged; Restart starts the revised
+opening if playing an old main checkpoint. No save-key or version change.
+
+Target hover (mouse) or keyboard focus in 2D shows exact immediate consequences
+including damage, displacement, movement steps, elevation and newly opened or
+blocked friendly firing lanes. 3D mouse hover also shows the preview. 2D attack
+markers show damage to the targeted unit, not collateral. No enemy behavior
+or multi-action solutions are forecast. Actual commands use the same rules.
+
+Audit: 16 tie-breaking seeds x 3 policies x 6 scenarios (288 simulations).
+Remaining HP is squad HP including casualties and failed runs, out of 29
+at encounter start for the three main/challenge layouts.
+
+| Layout | Damage-only wins / mean HP | Positioning wins / mean HP | Systemic wins / mean HP |
+|---|---:|---:|---:|
+| Original | 10/16 / 3.88 | 15/16 / 9.00 | 10/16 / 5.00 |
+| Ridge Crossing | 16/16 / 14.38 | 16/16 / 13.06 | 16/16 / 16.44 |
+| Crossfire | 8/16 / 1.69 | 6/16 / 1.19 | 13/16 / 5.13 |
+
+The smaller opening allows several strategies to win while terrain manipulation
+can improve efficiency and preservation. An explicit regression sequence
+combines Raise, Shoot, Lower and Shove to win in two rounds with all three
+units alive and 26/29 HP. The greedy systemic policy uses terrain on average
+0.44 times in the opening, so the design has not yet demonstrated spontaneous
+human discovery or robust terrain usage. Crossfire is a stress case, not a
+balanced campaign encounter. No balance conclusion from simulated policies
+alone. Human testing should measure initial action comprehension, discovery of
+combinations, and decision time before encounter objectives or progression.

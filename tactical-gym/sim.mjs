@@ -28,7 +28,7 @@ export const occupant=(s,i)=>alive(s).find(u=>u.pos===i);
 export const unit=(s,id)=>s.units.find(u=>u.id===id);
 export function facing(a,b){const [x,z]=coords(a),[u,v]=coords(b);return Math.abs(u-x)>Math.abs(v-z)?(u>x?1:3):(v>z?2:0);}
 function makeUnit(id,kind,team,x,z,face){return {id,kind,team,pos:key(x,z),hp:CLASSES[kind].hp,ap:MAX_AP,face};}
-export function fresh(){
+export function legacyEncounter(){
  const heights=[
   0,0,0,1,1,2,2,
   0,0,0,1,1,2,2,
@@ -39,7 +39,21 @@ export function fresh(){
   0,0,0,0,0,0,0
  ];
  const tiles=heights.map((h,i)=>({h,surface:[key(3,2),key(3,3),key(3,4)].includes(i)?'water':'grass',wall:[key(2,2),key(4,3)].includes(i),immutable:[key(2,2),key(4,3)].includes(i)}));
- return {version:1,tiles,units:[makeUnit('v','vanguard','player',1,5,0),makeUnit('r','ranger','player',2,5,0),makeUnit('g','geomancer','player',1,6,0),makeUnit('b','bulwark','enemy',3,3,2),makeUnit('m','marksman','enemy',5,1,2),makeUnit('b2','bulwark','enemy',4,2,2)],round:1,phase:'player',outcome:null,events:[],stats:{actions:0,moves:0,terrain:0,shoves:0,fallDamage:0,damage:0},undo:null};
+ return {version:1,encounter:'legacy',tiles,units:[makeUnit('v','vanguard','player',1,5,0),makeUnit('r','ranger','player',2,5,0),makeUnit('g','geomancer','player',1,6,0),makeUnit('b','bulwark','enemy',3,3,2),makeUnit('m','marksman','enemy',5,1,2),makeUnit('b2','bulwark','enemy',4,2,2)],round:1,phase:'player',outcome:null,events:[],stats:{actions:0,moves:0,terrain:0,shoves:0,fallDamage:0,damage:0},undo:null};
+}
+// Opening battle: a blocked firing lane and a shielded enemy on a ledge.
+export function fresh(){
+ const s=legacyEncounter();s.encounter='ridge-crossing';
+ for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+ for(const [x,z,h] of [[1,4,0],[2,4,1],[3,4,0],[4,4,0],[1,2,1],[2,2,1],[2,3,1],[3,2,1],[4,2,1],[5,2,1],[5,1,1],[3,1,1],[4,1,1]])s.tiles[key(x,z)].h=h;
+ for(const [x,z] of [[3,3],[3,4],[3,5]])s.tiles[key(x,z)].surface='water';
+ Object.assign(unit(s,'v'),{pos:key(1,2),face:1});
+ Object.assign(unit(s,'r'),{pos:key(1,4),face:1});
+ Object.assign(unit(s,'g'),{pos:key(1,3),face:1});
+ Object.assign(unit(s,'b'),{pos:key(2,2),face:3});
+ Object.assign(unit(s,'m'),{pos:key(4,4),face:3});
+ Object.assign(unit(s,'b2'),{pos:key(5,1),face:3,hp:0});
+ return s;
 }
 export function reachable(s,u,action='move'){
  const spec=ACTIONS[action],maxStep=action==='reposition'?2:1, paths=new Map([[u.pos,[]]]),queue=[u.pos];
@@ -112,6 +126,26 @@ export function act(s,id,action,target){
  }
  checkOutcome(s);return {ok:true};
 }
+// Immediate consequence only. No enemy turns, advice, or mutation of live state.
+export function previewAction(s,id,action,target){
+ const error=reason(s,id,action,target);if(error)return {ok:false,error};
+ const next=copy(s);next.events=[];act(next,id,action,target);
+ const impacts=next.events.filter(e=>e.type!=='action');
+ const damage=impacts.filter(e=>e.type==='damage').reduce((n,e)=>n+e.amount,0);
+ let summary=impacts.map(e=>e.message).join(' · ');
+ if(ACTIONS[action].target==='tile'){
+  const path=reachable(s,unit(s,id),action).get(target);
+  summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h;
+ }
+ if(ACTIONS[action].target==='terrain'){
+  const lanes=state=>new Set(alive(state).filter(u=>u.team===s.phase&&CLASSES[u.kind].actions.includes('shoot')).flatMap(u=>alive(state).filter(v=>v.team!==u.team&&distance(u.pos,v.pos)<=ACTIONS.shoot.range&&clearLine(state,u.pos,v.pos)).map(v=>u.id+':'+v.id)));
+  const before=lanes(s),after=lanes(next),opened=[...after].filter(k=>!before.has(k)).length,closed=[...before].filter(k=>!after.has(k)).length;
+  if(opened)summary+=' · Opens '+opened+' firing lane'+(opened===1?'':'s');
+  if(closed)summary+=' · Blocks '+closed+' firing lane'+(closed===1?'':'s');
+ }
+ const targetId=occupant(s,target)?.id;const targetDamage=impacts.filter(e=>e.type==='damage'&&e.id===targetId).reduce((n,e)=>n+e.amount,0);
+ return {ok:true,summary,damage,targetDamage,impacts};
+}
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo,u=unit(s,snap.id);Object.assign(u,{pos:snap.pos,face:snap.face,ap:snap.ap});s.events=snap.events;s.stats=snap.stats;s.undo=null;return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.phase!=='player'||s.outcome||!u||u.team!=='player'||u.hp<=0||!Number.isInteger(face)||face<0||face>3)return false;s.undo=null;u.face=face;return true;}
 export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;s.phase='enemy';for(const u of alive(s))if(u.team==='enemy')u.ap=MAX_AP;event(s,'phase','Enemy phase');return true;}
@@ -137,7 +171,7 @@ export function enemyAction(s){
  u.ap=0;event(s,'wait',CLASSES[u.kind].name+' holds position');return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
-export function fixture(name){const s=fresh();if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
+export function fixture(name){if(name==='crossfire'){const s=fresh();s.encounter='crossfire';unit(s,'b2').hp=CLASSES.bulwark.hp;return s;}const s=legacyEncounter();if(name==='legacy')return s;s.encounter=name;if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
  if(name==='sight'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,2)});Object.assign(unit(s,'m'),{hp:6,pos:key(3,2)});}
  if(name==='terrain'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'g'),{hp:9,pos:key(1,4)});Object.assign(unit(s,'r'),{hp:8,pos:key(2,4)});Object.assign(unit(s,'m'),{hp:6,pos:key(5,4)});}
  if(name==='ridge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,4)});Object.assign(unit(s,'g'),{hp:9,pos:key(1,5)});Object.assign(unit(s,'m'),{hp:6,pos:key(4,4)});for(const [x,z,h] of [[1,4,0],[2,4,1],[3,4,0],[4,4,0]])s.tiles[key(x,z)].h=h;}

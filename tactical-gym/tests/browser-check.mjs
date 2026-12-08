@@ -21,13 +21,13 @@ try{
  const state=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEY);
  const initial=await state();assert.equal(initial.round,1);
  await p.locator('[data-action="move"]').click();
- await p.locator('[data-tile="'+key(0,5)+'"]').click();
- let s=await state();assert.equal(s.units.find(u=>u.id==='v').pos,key(0,5));assert.equal(s.units.find(u=>u.id==='v').ap,1);
+ await p.locator('[data-tile="'+key(0,2)+'"]').click();
+ let s=await state();assert.equal(s.units.find(u=>u.id==='v').pos,key(0,2));assert.equal(s.units.find(u=>u.id==='v').ap,1);
  await p.locator('#undo').click();assert.equal((await state()).units.find(u=>u.id==='v').pos,initial.units[0].pos);
- await p.locator('[data-unit="g"]').click();await p.locator('[data-action="raise"]').click();await p.locator('[data-tile="'+key(1,5)+'"]').click();assert.equal((await state()).tiles[key(1,5)].h,1);
+ await p.locator('[data-unit="g"]').click();await p.locator('[data-action="raise"]').click();await p.locator('[data-tile="'+key(1,4)+'"]').hover();assert.match(await p.locator('#details').textContent(),/Opens 1 firing lane/);await p.locator('[data-tile="'+key(1,4)+'"]').click();assert.equal((await state()).tiles[key(1,4)].h,1);
  await p.locator('#end').click();await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).round===2,SAVE_KEY);await p.waitForFunction(()=>!document.getElementById('end').disabled);
  const saved=await state();await p.reload();await p.waitForSelector('[data-unit="v"]');assert.deepEqual(await state(),saved);
- await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Ledge · Shove the adjacent enemy east'}).click();await p.locator('[data-action="shove"]').click();await p.locator('[data-tile="'+key(3,4)+'"]').click();assert.match(await p.locator('#details').innerText(),/Fall/);assert.deepEqual(await state(),saved);
+ await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Ledge · Shove the adjacent enemy east'}).click();await p.locator('[data-action="shove"]').click();assert.equal(await p.locator('[data-tile="'+key(3,4)+'"] .impact-number').textContent(),'−3');await p.locator('[data-tile="'+key(3,4)+'"]').hover();assert.match(await p.locator('#details').textContent(),/Fall/);await p.locator('[data-tile="'+key(3,4)+'"]').click();assert.match(await p.locator('#details').textContent(),/Fall/);assert.deepEqual(await state(),saved);
  if(process.env.TACTICAL_SCREENSHOT)await p.screenshot({path:process.env.TACTICAL_SCREENSHOT});
  await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
  for(const viewport of [{width:390,height:844},{width:844,height:390}]){

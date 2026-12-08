@@ -33,7 +33,7 @@ export function runStrategy(name,policy,seed=1){
  }
  return {outcome:s.outcome||'timeout',round:s.round,remainingHP:hp(squad(s)),initialHP:initial,survivors:squad(s).length,playerActions,terrain,shoves};
 }
-export function audit(seeds=4){return ['main','ridge','ledge','collision'].flatMap(scenario=>policyNames.map(policy=>{
+export function audit(seeds=4){return ['main','legacy','crossfire','ridge','ledge','collision'].flatMap(scenario=>policyNames.map(policy=>{
  const runs=Array.from({length:seeds},(_,i)=>runStrategy(scenario,policy,i+1));
  const mean=k=>+(runs.reduce((n,r)=>n+r[k],0)/runs.length).toFixed(2);
  return {scenario,policy,runs:runs.length,wins:runs.filter(r=>r.outcome==='victory').length,losses:runs.filter(r=>r.outcome==='defeat').length,timeouts:runs.filter(r=>r.outcome==='timeout').length,meanHP:mean('remainingHP'),meanActions:mean('playerActions'),meanTerrain:mean('terrain'),meanShoves:mean('shoves')};
