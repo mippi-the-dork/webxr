@@ -2,7 +2,7 @@
 import {WAVES,fresh,freshBonus,build,sell,upgrade,start,step,next,orderFor,mastery,boardFor,cartCount,machineCost} from './sim.mjs?v=20261208-25';
 import {BONUS_ORDER_COUNT,bonusLevelIndex,bonusOrderIndex,isBonusWave} from './bonus-orders.mjs';
 import {loadProgress,saveProgress,record,checkpoint,resume,canSelectOrder} from './progression.mjs?v=20261208-25';
-import {debugProgressSummary} from './debug-progress.mjs?v=20261208-debug1';
+import {debugProgressSummary,presetDetails,makeDebugProgress} from './debug-progress.mjs?v=20261208-persist1';
 export const DEBUG_RATES=[1,2,4,8,16];
 export const debugRate=n=>DEBUG_RATES.includes(n)?n:1;
 export function referenceGame(wave,plans,g=null){
@@ -26,6 +26,28 @@ export function runReference(g,dt=1/60){
  for(let i=0;i<Math.ceil(600/dt)&&g.phase==='run';i++)step(g,dt);
  if(g.phase==='run')throw Error('Reference timed out');
  return g;
+}
+// The final order in a persisted preset has a real board, results and cone history.
+export function prepareProgressPreset(id,plans){
+ const d=presetDetails(id);
+ if(d.count<WAVES.length)return makeDebugProgress(id);
+ const g=referenceGame(d.wave,plans);
+ if(d.master)return makeDebugProgress(id,runReference(g,.25));
+ // A late sale deliberately misses Steady (no changes during production) without
+ // inventing a failed cone, stand cost, or result history. Verify it really passes.
+ if(!start(g))throw Error('Cannot run preset reference');
+ let lastRun=null;
+ for(let i=0;i<2400&&g.phase==='run';i++){lastRun=structuredClone(g);step(g,.25);}
+ if(g.phase!=='won'||!lastRun)throw Error('Preset reference did not finish');
+ for(let i=0;i<lastRun.machines.length;i++){
+  if(!lastRun.machines[i]||lastRun.machines[i].fixed)continue;
+  const candidate=structuredClone(lastRun);
+  if(!sell(candidate,i))continue;
+  step(candidate,.25);
+  if(candidate.phase==='won'&&candidate.correct===orderFor(candidate).count&&!mastery(candidate).steady)
+   return makeDebugProgress(id,candidate);
+ }
+ throw Error('No passing non-mastery reference checkpoint');
 }
 // A sequential in-memory campaign, including save/reload and bonus gates.
 export async function validateReferences(plans,{onProgress=()=>{},yieldControl=()=>Promise.resolve(),cancelled=()=>false,dt=.25}={}){

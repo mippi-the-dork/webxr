@@ -1,12 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DEBUG_PROGRESS_PRESETS,makeDebugProgress,debugProgressSummary,isDebugProgressPreset} from '../debug-progress.mjs';
-import {bonusUnlocked,canSelectOrder,resume,record,saveProgress,loadProgress,SAVE_KEY} from '../progression.mjs?v=20261208-25';
+import {DEBUG_PROGRESS_PRESETS,makeDebugProgress,debugProgressSummary,isDebugProgressPreset,saveProgressPreset} from '../debug-progress.mjs';
+import {bonusUnlocked,canSelectOrder,resume,record,checkpoint,saveProgress,loadProgress,SAVE_KEY} from '../progression.mjs?v=20261208-25';
 import {canCreate} from '../creative-core.mjs';
 import {goldMastery,levelGold} from '../mastery-benchmarks.mjs?v=20261208-25';
-import {orderFor,need,mastery} from '../sim.mjs?v=20261208-25';
+import {orderFor,need,mastery,layoutSnapshot} from '../sim.mjs?v=20261208-25';
 import {saveViewHandoff,takeViewHandoff} from '../view-mode.mjs';
 import {readFileSync} from 'node:fs';
+import {prepareProgressPreset,referenceGame,runReference} from '../developer-tools.mjs';
+import {loadControlGuide} from '../controls-guide.mjs';
+import {loadModifiers,lessonsThrough} from '../modifier-guide.mjs';
+const plans={campaign:JSON.parse(readFileSync(new URL('./solutions.json',import.meta.url))),bonus:JSON.parse(readFileSync(new URL('./bonus-solutions.json',import.meta.url)))};
+const make=id=>prepareProgressPreset(id,plans);
+const store=()=>{const map=new Map();return {getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k),keys:()=>[...map.keys()]};};
 
 const expectations={
  fresh:[0,0,0,0,0,0,0,0,0],halfway:[25,0,0,0,0,0,0,25,25],unlocked:[0,0,0,0,0,0,0,0,49],
@@ -19,7 +25,7 @@ const expectations={
 };
 test('all progression presets populate actual records and unlock logic independently',()=>{
  assert.equal(DEBUG_PROGRESS_PRESETS.length,Object.keys(expectations).length);
- for(const p of DEBUG_PROGRESS_PRESETS){const {progress,game}=makeDebugProgress(p.id),{campaign:c,bonus:b,goldParks}=debugProgressSummary(progress),e=expectations[p.id];
+ for(const p of DEBUG_PROGRESS_PRESETS){const {progress,game}=make(p.id),{campaign:c,bonus:b,goldParks}=debugProgressSummary(progress),e=expectations[p.id];
   assert.deepEqual([c.passed,c.mastery,c.gold,b.passed,b.mastery,b.gold,goldParks,game.wave,progress.unlocked],e,p.id);
   assert.equal(bonusUnlocked(progress),c.passed===50);assert.equal(canCreate(progress),c.passed===50);assert.equal(canSelectOrder(progress,79),c.passed===50);
   assert.equal(canSelectOrder(progress,49),progress.unlocked===49);assert.ok(canSelectOrder(progress,game.wave));
@@ -30,19 +36,52 @@ test('all progression presets populate actual records and unlock logic independe
  }
  assert.equal(isDebugProgressPreset('unknown'),false);assert.throws(()=>makeDebugProgress('unknown'),RangeError);
 });
-test('synthetic presets and view handoff do not mutate persisted progression',()=>{
- const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
- const saved=makeDebugProgress('halfway').progress;saveProgress(storage,saved);const original=storage.getItem(SAVE_KEY);
- const a=makeDebugProgress('everything'),b=makeDebugProgress('everything');a.progress.records[0].gold=false;assert.equal(b.progress.records[0].gold,true);
- record(a.progress,a.game);assert.equal(storage.getItem(SAVE_KEY),original);assert.deepEqual(loadProgress(storage),saved);
- const target='https://example.test/game?view=2d';assert.ok(saveViewHandoff(storage,target,{game:a.game,debugSession:true,debugProgressMode:'everything',debugProgressData:a.progress,debugSavedProgress:saved},1));
- const h=takeViewHandoff(storage,target,2);assert.equal(h.debugProgressMode,'everything');assert.deepEqual(h.debugProgressData,a.progress);assert.deepEqual(h.debugSavedProgress,saved);assert.equal(storage.getItem(SAVE_KEY),original);
+test('every preset is saved in the ordinary format and survives refresh, view changes and further play',()=>{
+ const storage=store(),initial=make('halfway');
+ saveProgress(storage,initial.progress);
+ for(const {id} of DEBUG_PROGRESS_PRESETS){
+  const prepared=make(id);assert.ok(saveProgressPreset(storage,id,prepared));
+  const saved=loadProgress(storage),restored=resume(saved);
+  assert.deepEqual(saved,prepared.progress,id);
+  assert.deepEqual(Object.keys(saved).sort(),['checkpoint','records','unlocked','version']);
+  assert.deepEqual(layoutSnapshot(restored),layoutSnapshot(prepared.game),id);
+  assert.equal(restored.phase,prepared.game.phase);assert.equal(restored.wave,prepared.game.wave);
+  assert.equal(restored.score,prepared.game.score);assert.deepEqual(restored.results,prepared.game.results);
+  if(restored.phase==='won'){
+   assert.ok(restored.machines.some(m=>m&&!m.fixed),id);
+   assert.ok(restored.results.every(r=>r.ok&&r.history.length),id);
+  }
+  const completed=Object.keys(saved.records).length;
+  assert.equal(loadControlGuide(storage).standard,completed>0);
+  assert.deepEqual(loadModifiers(storage),completed?lessonsThrough(Math.min(49,completed-1)):[]);
+  const target='https://example.test/game?view=2d';
+  assert.ok(saveViewHandoff(storage,target,{game:restored,debugSession:false,mult:1},1));
+  const h=takeViewHandoff(storage,target,2);assert.equal(h.debugSession,false);assert.deepEqual(h.game,restored);
+  assert.deepEqual(loadProgress(storage),saved);
+ }
+ // Continue a half-completed campaign using only the ordinary gameplay and save APIs.
+ assert.ok(saveProgressPreset(storage,'halfway',make('halfway')));
+ let p=loadProgress(storage),g=resume(p);g=runReference(referenceGame(g.wave,plans,g),.25);
+ record(p,g);checkpoint(p,g);assert.ok(saveProgress(storage,p));
+ p=loadProgress(storage);assert.equal(p.unlocked,26);assert.ok(p.records[25]);assert.equal(resume(p).phase,'complete');
+ // A failed persistent write must not leave a different in-memory or stored state.
+ const before=storage.getItem(SAVE_KEY),broken={...storage,setItem(){throw Error('storage blocked');}};
+ assert.equal(saveProgressPreset(broken,'everything',make('everything')),false);
+ assert.equal(storage.getItem(SAVE_KEY),before);
 });
-test('the production UI guards saved records and keeps presets active across order selection',()=>{
+test('the UI uses the normal save/reload route without a progression-mode flag or creator access bypass',()=>{
  const main=readFileSync(new URL('../main.mjs',import.meta.url),'utf8');
- assert.match(main,/const persist=\(\)=>\{if\(practiceSession\|\|testOriginal\|\|debugSession\|\|debugProgressMode\)return/);
- assert.match(main,/debugSession=!!debugProgressMode;if\(!debugSession&&mult>4\)mult=1;hintStep=0;game=/);
- assert.match(main,/debugProgressData:debugProgressMode\?progressData:null,debugSavedProgress/);
- assert.match(main,/debugSavedProgress\?\?loadProgress\(storage\)/);
- assert.match(main,/if\(debugSession\)\{applyDebugProgress\('fresh'\)/);
+ assert.match(main,/const persist=\(\)=>\{if\(practiceSession\|\|testOriginal\|\|debugSession\)return/);
+ assert.doesNotMatch(main,/debugProgressMode|debugSavedProgress|debugProgressData/);
+ assert.match(main,/debugSession=false;if\(!debugSession&&mult>4\)mult=1;hintStep=0;game=/);
+ assert.match(main,/if\(!saveProgressPreset\(storage,id,prepared\)\)/);
+ assert.match(main,/tabStorage\?\.removeItem\(ACCESS_KEY\)/);
+ assert.match(main,/location.reload\(\);return true;/);
+ assert.match(main,/entry.onclick=\(\)=>\{location.href='\.\/creative.html';\}/);
+ assert.match(main,/function restoreDebugProgress\(\)\{if\(!debugSession\)return;const p=loadProgress\(storage\)/);
+});
+test('completed presets require actual simulation data, and separate instances do not share records',()=>{
+ assert.throws(()=>makeDebugProgress('everything'),/matching completed reference run/);
+ const a=make('everything'),b=make('everything');
+ a.progress.records[0].gold=false;assert.equal(b.progress.records[0].gold,true);
 });

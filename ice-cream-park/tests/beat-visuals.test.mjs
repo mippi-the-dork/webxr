@@ -53,5 +53,5 @@ test('cheat presets leave the normal gameplay and progression HUD visually unmar
  assert.doesNotMatch(read('index.html'),/debug-progress-flag/);assert.doesNotMatch(read('style.css'),/debug-progress-flag/);
  assert.doesNotMatch(main,/SIMULATED PROGRESS|ISOLATED PLAYTEST|debug-progress-flag|msg\('Playtest:/);
  assert.match(main,/dialog-kicker'\)\.textContent='PROGRESS'/);
- assert.match(main,/if\(practiceSession\|\|testOriginal\|\|debugSession\|\|debugProgressMode\)return/);
+ assert.match(main,/if\(practiceSession\|\|testOriginal\|\|debugSession\)return/);
 });

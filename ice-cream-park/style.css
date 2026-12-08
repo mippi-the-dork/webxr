@@ -866,7 +866,7 @@ body.ar-browser #game{position:relative;background:#141414}
 .diagnosis-summary{font-size:11px;padding:4px 0;font-weight:600}
 @media(prefers-reduced-motion:reduce){.practice-card,.trace-causes button{animation:none!important;transition:none!important}}
 
-/* Debug progression presets are session-only and visually distinct from real records. */
+/* Developer-only controls for persistent progression presets and isolated diagnostics. */
 .debug-progress-section{display:grid;gap:7px;padding:10px;border:1px solid #bd925c;border-radius:9px;background:#fff3d8}
 .debug-progress-section h3,.debug-tools>h3{margin:0;font-size:14px}
 .debug-progress-section label{font-size:12px;font-weight:600}
@@ -895,3 +895,23 @@ body.ar-browser #game{position:relative;background:#141414}
 .brief-focus{margin:4px 0 9px;font-size:14px;font-weight:650;line-height:1.4}
 .lesson-cone-type+.lesson-cone-type{border-top:1px solid #e3c9a9;margin-top:8px;padding-top:8px}
 .lesson-spec{text-align:center;font-size:11px;font-weight:750;color:#80563d;margin:0 0 5px}
+
+/* Fixed playback slots: Start/Stop share one cell; Speed never moves when
+   production-only controls appear. Reserve the pause and auto slots in planning. */
+.actions{--playback-speed:66px;--playback-pause:42px;--playback-auto:78px;--playback-camera:44px;--playback-height:42px;
+ display:grid;grid-template-columns:minmax(0,1fr) var(--playback-speed) var(--playback-pause) var(--playback-auto) var(--playback-camera);grid-template-rows:var(--playback-height);align-items:stretch}
+.actions #start,.actions #stop{grid-column:1;grid-row:1}
+.actions #speed{grid-column:2;grid-row:1;width:100%;height:var(--playback-height);min-width:0;min-height:0}
+.actions #pause{grid-column:3;grid-row:1}
+.actions #auto{grid-column:4;grid-row:1}
+.actions #fit{grid-column:5;grid-row:1}
+.actions>button{height:var(--playback-height);min-height:0;min-width:0}
+.actions>button[hidden]{display:none}
+@media(max-width:600px){.actions{--playback-speed:54px;--playback-pause:34px;--playback-auto:65px;--playback-camera:36px;--playback-height:38px;gap:4px}
+.actions #start,.actions #stop{padding-inline:4px}
+.actions #auto{padding-inline:3px;font-size:10px}}
+@media(orientation:landscape) and (max-height:500px){.actions{--playback-speed:54px;--playback-pause:34px;--playback-auto:65px;--playback-camera:36px;--playback-height:34px;gap:4px}
+.actions #auto{padding-inline:3px;font-size:10px}}
+/* Developer test-cone mode can show both main buttons at once. */
+body.test-active .actions{display:flex}
+body.test-active .actions #speed{width:var(--playback-speed)}

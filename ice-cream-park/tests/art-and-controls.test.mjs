@@ -185,3 +185,12 @@ assert.equal(topTriangles,2);
 assert.ok(paver.boundingBox.max.y-(roundedTileGeometry.boundingBox.max.y+.02)>.06);
 paver.dispose();
 console.log('Pebble slab has only one physical top face and retains its two draw calls.');
+
+// The persistent playback speed button occupies the same grid slot and width
+// during both planning and production; hidden pause/auto slots are reserved.
+const actions=html.match(/<div class="actions">(.*?)<\/div>/)[1];
+assert.deepEqual([...actions.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1]),['start','stop','speed','pause','auto','fit']);
+const actionCss=(await import('node:fs')).readFileSync(new URL('../style.css',import.meta.url),'utf8');
+assert.match(actionCss,/grid-template-columns:minmax\(0,1fr\) var\(--playback-speed\) var\(--playback-pause\) var\(--playback-auto\) var\(--playback-camera\)/);
+assert.match(actionCss,/\.actions #start,\.actions #stop\{grid-column:1;grid-row:1\}/);
+assert.match(actionCss,/\.actions #speed\{grid-column:2;grid-row:1;width:100%;height:var\(--playback-height\)/);
