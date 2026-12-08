@@ -169,7 +169,7 @@ export const GAME_IDS={
  recipe:tip('Order recipe · OUT','What each cone must look like at the exit. Read from left to right, bottom scoop to top.'),
  incoming:tip('Entrance sequence','Numbers identify the cone types in entrance order, not arrival order. Faster cones may finish first.'),
  mastery:tip('Mastery targets','Optional medals: every cone correct, peak spending within target, peak stand count within target, and no production edits.'),
- 'order-results':tip('Arrival results','Each marker corresponds to an arrival. Select completed markers to inspect cone history.'),
+ 'order-results':tip('Arrival results','Each marker is one arrival. Any accepted cones count toward NEED, regardless of arrival order. Select completed markers to inspect their history.'),
  'hazard-hint':tip('Bird timing','Birds fly from OUT toward IN and drop at splatter-marked path tiles. A cone at that tile on that beat can be spoiled.'),
  mode:tip('Camera controls','Drag to orbit, pinch or scroll to zoom, or move your phone in AR. Open the game guide for view-specific controls.'),
  inspect:tip('Selected Ice Cream Stand','Tap empty grass to move, or an occupied tile to cancel. Double tap to sell. Hold to choose another pattern when unlocked.'),

@@ -17,8 +17,8 @@ export function orderLesson(w,stackText,routeChoice=0){
  const rows=unique.map((s,i)=>'<div class="lesson-flow">'+(unique.length>1?'<b class="lesson-type">'+(i+1)+'</b>':'')+'<div><small>IN · Arrives with</small><div>'+stackText(s.stack)+'</div></div><span aria-hidden="true">→</span><div><small>OUT · Must match</small><div>'+stackText(s.recipe)+'</div></div></div>').join('');
  return card('Read your order ticket', rows+
   (unique.length>1?'<div class="lesson-sequence"><small>Entrance sequence</small>'+sequence.map(i=>'<b>'+i+'</b>').join('')+'</div>':'')+
-  '<div class="lesson-quota"><strong>NEED '+need(w)+' / '+w.count+'</strong> <span>'+Array.from({length:w.count},(_,i)=>'<i class="'+(i<need(w)?'required':'')+'">'+(i<need(w)?'✓':'·')+'</i>').join('')+'</span></div>'+
-  note('Build the requested stack from bottom to top (left to right on the ticket). At least '+need(w)+' of '+w.count+' cones must match exactly; the boxes fill as cones leave. Mastery medals are optional.'));
+  '<div class="lesson-quota"><strong>NEED '+need(w)+' / '+w.count+'</strong> <span aria-label="Example passing result">'+Array.from({length:w.count},(_,i)=>{const ok=i>=w.count-need(w);return '<i class="'+(ok?'required':'rejected')+'" aria-label="'+(ok?'Accepted':'Rejected')+'">'+(ok?'✓':'×')+'</i>';}).join('')+'</span></div>'+
+  note('Example: '+(need(w)<w.count?'even if an early cone is rejected, any '+need(w)+' accepted cones pass the order.':'Every cone must be accepted.')+' Build the requested stack from bottom to top (left to right on the ticket). Boxes fill as cones leave. Mastery medals are optional.'));
 
 }
 export function timingLesson(beat=1){
@@ -33,7 +33,7 @@ export function patternLesson(patternDiagram,upgrades=false){
  return card('What is a pattern?', '<div class="lesson-patterns"><div>'+patternDiagram('area','mango')+'<small>Surround</small></div>'+(upgrades?'<div>'+patternDiagram('north','mango')+'<small>North reach</small></div>':'')+'</div>'+note('The dot is the Ice Cream Stand. Colored tiles show its coverage. Only cones on covered path tiles when the stand triggers are affected.'+(upgrades?' Hold a stand or flavor button to choose another pattern for $2 extra.':'')));
 }
 export function speedLesson(){
- return card('Cone speed ≠ game speed','<div class="lesson-speeds">'+[[.5,'½×'],[1,'1×'],[2,'2×']].map(([pace,label])=>'<div><strong>'+label+'</strong><div class="lesson-speed-track">'+[0,1,2,3,4].map(i=>'<i class="'+(i===pace*2?'destination':'')+'"></i>').join('')+'<span style="left:'+((pace*2)/4*100)+'%">●</span></div><small>'+ (pace===.5?'½ tile':pace+' tile'+(pace===2?'s':''))+'</small></div>').join('')+'</div>'+note('Distance in one beat. Slow cones can stay in reach for two triggers. Fast cones skip tile centers. The stopwatch by Start Order speeds up the whole game without changing this timing.'));
+ return card('Cone speed ≠ game speed','<div class="lesson-speeds">'+[[.5,'½×'],[1,'1×'],[2,'2×']].map(([pace,label])=>'<div><strong>'+label+'</strong><div class="lesson-speed-track">'+[0,1,2].map(i=>'<i class="'+(i===pace?'destination':'')+'"></i>').join('')+'<span style="left:'+(pace/2*100)+'%">●</span></div><small>'+ (pace===.5?'½ tile':pace+' tile'+(pace===2?'s':''))+'</small></div>').join('')+'</div>'+note('Each tick mark is one tile center. All three cones start at the left mark; dots show where they are after one beat. Slow cones can stay in reach for two triggers. Fast cones skip tile centers. The stopwatch by Start Order speeds up the whole game without changing this timing.'));
 }
 export function modifierVisual(key,stackText){
  if(key==='slow'||key==='fast')return speedLesson();

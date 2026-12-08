@@ -1,5 +1,6 @@
+import {campaignDifficulty} from './campaign-difficulty.mjs?v=20261208-audit1';
 import {DEBUG_RATES,debugRate,frameMonitor,diagnosticSnapshot,loadReferencePlans,referenceGame,validateReferences} from './developer-tools.mjs?v=20261208-validation1';
-import {placementCancellation,audioChannel,orderLesson,timingLesson,patternLesson,modifierVisual,mechanicLesson} from './onboarding.mjs?v=20261208-onboarding1';
+import {placementCancellation,audioChannel,orderLesson,timingLesson,patternLesson,modifierVisual,mechanicLesson} from './onboarding.mjs?v=20261208-audit1';
 import {ManagedProvider} from '../shared/ar/lifecycle.mjs';
 import {SurfaceProvider} from '../shared/ar/surface.mjs';
 import {ImageProvider} from '../shared/ar/image.mjs';
@@ -8,7 +9,7 @@ import {cameraAvailable} from '../shared/ar/camera.mjs';
 import {nativeSupported,requestNativeSession,createNativeHitSource,readNativeFrame} from '../shared/ar/native.mjs';
 import {bonusSolutionCounts,bonusCountLabel} from './bonus-census.mjs?v=20261208-38';
 import {PASS_CAP,MASTERY_CAP,sharedCountLabel} from './shared-analysis.mjs?v=20261208-36';
-import {gameHelp} from './help-content.mjs?v=20261208-onboarding1';
+import {gameHelp} from './help-content.mjs?v=20261208-audit1';
 import {installContextHelp,createDwellHelp} from './context-help.mjs?v=20261208-onboarding1';
 import {birdDropGeometry} from './bird-drop-geometry.mjs';
 import {BIRD_DROP_OFFSET} from './bird-drop.mjs';
@@ -20,7 +21,7 @@ import {isBonusWave,bonusWave,bonusLevelIndex,bonusOrderIndex,bonusOrder,BONUS_P
 import {orderBenchmark,referenceBenchmark,goldMastery,levelGold} from './mastery-benchmarks.mjs?v=20261208-25';
 import {PATH_IDENTITIES,pathAssignment,gateColor,serviceSites,servicePaverCells,serviceCellState,paintServiceTile} from './path-visuals.mjs?v=20261208-25';
 import {Deliveries,deliveryPoint,deliverySample} from './delivery.mjs?v=20261208-25';
-import {progressiveHints,ORDER_OF_OPERATIONS} from './hints.mjs?v=20261208-learning1';
+import {progressiveHints,ORDER_OF_OPERATIONS} from './hints.mjs?v=20261208-audit1';
 import {availablePractice,practicePark,createPracticeGame,practiceAllowed} from './practice.mjs?v=20261208-school1';
 import {diagnoseCone,orderDiagnosis,traceLocations,DIAGNOSIS_LABELS} from './learning-feedback.mjs?v=20261208-learning1';
 import {createPlaytestLog,reportOrderKey} from './playtest-log.mjs?v=20261208-learning1';
@@ -41,7 +42,7 @@ import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide
 import {loadProgress,saveProgress,checkpoint,resume,record,bonusUnlocked,canSelectOrder} from './progression.mjs?v=20261208-25';
 import {DEBUG_PROGRESS_PRESETS,isDebugProgressPreset,makeDebugProgress,debugProgressSummary} from './debug-progress.mjs?v=20261208-debug1';
 import {GATE,parkTileColors,artGeometry,cartArt,awningPatterns,gatewayArt,recolorGateGeometry,gateStyle,sharedArtGeometry,propFor,flavorIcon,parkDetails,cartDecorations,roundedTileGeometry,servicePaverGeometry,boardSkirt,boardGround,tileColor,coneGeometry,coneBandGeometry,paintWaffle} from './park-art.mjs?v=20261208-25';
-import {LEVEL_LESSONS,LEVEL_DEFS} from './campaign.mjs?v=20261208-onboarding1';
+import {LEVEL_LESSONS,LEVEL_DEFS} from './campaign.mjs?v=20261208-audit1';
 import * as T from 'three';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {customOrderBudget,resetsCustomLayout,TYPES,WAVES,BEAT,need,flavorOf,isDirty,birdsFor,canFastFinish,cartCount,orderFor,coneSpec,transporterType,testGame,layoutSnapshot,restoreLayout,machineCost,mastery,boardFor,levelIndex,orderIndex,ORDERS_PER_LEVEL,UNLOCK_LEVEL,UPGRADE_LEVEL,upgradesEnabled,unlocked,PATTERNS,patternOptions,footprint,machineCover,canUpgrade,UPGRADE_COST,beatNumber,fresh,freshBonus,isBonus,build,sell,undoSell,upgrade,move,start,stop,next,step,pathAt as pathAtBoard,tileAt as tileAtBoard,isPath,state,tilePulse,pathFlash,pathDirection as pathDirectionBoard,previews,editable,canPlace,placementPreview,placeSelected,placementCost,canBuildPattern,expeditePlanning} from './sim.mjs?v=20261208-25';
@@ -402,7 +403,6 @@ function shareBox(body){const area=menuNode('textarea','','park-share-output');a
 function statCards(parent,stats){const wrap=menuNode('div','','park-stats');for(const [title,value] of stats){const card=menuNode('div');card.append(menuNode('strong',String(value)),menuNode('small',title));wrap.append(card);}parent.append(wrap);}
 function openParkFragment(fragment){const href=parkURL(location.href,fragment,force2D?'2d':null),next=new URL(href),current=new URL(location.href);if(next.pathname===current.pathname&&next.search===current.search){if(next.hash===current.hash)location.reload();else location.hash=next.hash;}else location.href=href;}
 function difficultyChip(level){return difficultyBadge(parkComplexity(level));}
-function campaignDifficulty(wave){const l=isBonusWave(wave)?bonusLevelIndex(wave):Math.floor(wave/ORDERS_PER_LEVEL),def=LEVEL_DEFS[l];return isBonusWave(wave)?orderComplexity({...def,orders:[bonusOrder(wave)]},0):orderComplexity(def,wave%ORDERS_PER_LEVEL);}
 function currentDifficulty(){return game.customLevel?orderComplexity(game.customLevel,game.wave):campaignDifficulty(game.wave);}
 function parkSaveText(status){return 'Order '+status.order+' of '+status.total+' · Layout saved';}
 function showPassport(){
@@ -485,8 +485,8 @@ $('dialog-body').addEventListener('click',e=>{const b=e.target.closest('[data-or
 function updateOrderResults(){
  const w=orderFor(game),required=need(w),shown=deliveries.visible(game.results),states=arrivalMarkers(shown,w.count);
  const key=game.wave+':'+required+'/'+w.count+':'+states.map(r=>r.state+':'+r.id).join(',');if(key===orderResultsKey)return;orderResultsKey=key;
- const markers=states.map(({state,id},i)=>{const text='Arrival '+(i+1)+': '+(state==='pending'?'pending':('Cone '+(id+1)+' '+(state==='pass'?'accepted':'rejected'))),tag=state==='pending'?'span':'button';return '<'+tag+' class="order-marker '+state+(i>=required?' spare':'')+'" '+(state==='pending'?'role="img"':'type="button" data-arrival="'+id+'"')+' aria-label="'+text+'" title="'+text+(state==='pending'?'':' · Tap to inspect')+'">'+(state==='pending'?'':'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+(state==='pass'?'M2.5 6 5 8.5 9.5 3.5':'M3 3 9 9 M9 3 3 9')+'"/></svg>')+'</'+tag+'>';});
- const el=$('order-results');el.innerHTML='<span class="quota-label">NEED '+required+'/'+w.count+'</span><span class="order-marker-group" aria-label="First '+required+' arrivals">'+markers.slice(0,required).join('')+'</span>'+(w.count>required?'<span class="order-marker-group spare-group" aria-label="Remaining '+(w.count-required)+' arrivals">'+markers.slice(required).join('')+'</span>':'');
+ const markers=states.map(({state,id},i)=>{const text='Arrival '+(i+1)+': '+(state==='pending'?'pending':('Cone '+(id+1)+' '+(state==='pass'?'accepted':'rejected'))),tag=state==='pending'?'span':'button';return '<'+tag+' class="order-marker '+state+'" '+(state==='pending'?'role="img"':'type="button" data-arrival="'+id+'"')+' aria-label="'+text+'" title="'+text+(state==='pending'?'':' · Tap to inspect')+'">'+(state==='pending'?'':'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="'+(state==='pass'?'M2.5 6 5 8.5 9.5 3.5':'M3 3 9 9 M9 3 3 9')+'"/></svg>')+'</'+tag+'>';});
+ const el=$('order-results');el.innerHTML='<span class="quota-label" title="Any '+required+' accepted cones pass the order">NEED '+required+'/'+w.count+'</span><span class="order-marker-group" aria-label="All '+w.count+' arrivals, in exit order">'+markers.join('')+'</span>';
  el.setAttribute('aria-label',shown.filter(r=>r.ok).length+' accepted, '+shown.filter(r=>!r.ok).length+' rejected, '+required+' of '+w.count+' required');
 }
 $('order-results').addEventListener('click',e=>{if(paused||testOriginal)return;const b=e.target.closest('[data-arrival]');if(!b)return;const r=game.results.find(r=>r.id===Number(b.dataset.arrival));if(r)trace(r);});
@@ -538,7 +538,7 @@ function renderRules(intro=false,replay=false){if(practiceSession){showPracticeB
  'Tooltips: hover or keyboard-focus controls. Aim the AR reticle or mouse at a park tile for two seconds without input to see its help. Move away or interact to dismiss it.'
  ]);
  const basics=orderLesson(w,stackText,game.routeChoice)+'<div data-timing-demo>'+timingLesson()+'</div>'+patternLesson(patternDiagram,upgradesEnabled(game));
- if(intro){$('dialog-body').insertAdjacentHTML('afterbegin',orderLesson(w,stackText,game.routeChoice)+(index===0||special?'<div data-timing-demo>'+timingLesson()+'</div>'+patternLesson(patternDiagram,upgradesEnabled(game)):mechanicLesson(index,stackText,patternDiagram)));pendingModifiers=replay?[]:modifiersFor(w).filter(k=>!modifierSeen.includes(k));$('dialog-body').insertAdjacentHTML('beforeend',modifierMarkup(replay?modifiersFor(w):pendingModifiers));}else $('dialog-body').insertAdjacentHTML('beforeend','<h3>Cone modifiers</h3>'+modifierMarkup(game.customLevel?[...new Set(game.customLevel.orders.flatMap(modifiersFor))]:lessonsThrough(game.wave)));
+ if(intro){if(!special&&game.wave===30)$('dialog-body').insertAdjacentHTML('beforeend','<p>For this order, you need a different pattern to pass without changing stands during production. Try changing the reach.</p>');$('dialog-body').insertAdjacentHTML('afterbegin',orderLesson(w,stackText,game.routeChoice)+(index===0||special?'<div data-timing-demo>'+timingLesson()+'</div>'+patternLesson(patternDiagram,upgradesEnabled(game)):mechanicLesson(index,stackText,patternDiagram)));pendingModifiers=replay?[]:modifiersFor(w).filter(k=>!modifierSeen.includes(k));$('dialog-body').insertAdjacentHTML('beforeend',modifierMarkup(replay?modifiersFor(w):pendingModifiers));}else $('dialog-body').insertAdjacentHTML('beforeend','<h3>Cone modifiers</h3>'+modifierMarkup(game.customLevel?[...new Set(game.customLevel.orders.flatMap(modifiersFor))]:lessonsThrough(game.wave)));
  if(!intro)$('dialog-body').insertAdjacentHTML('afterbegin',guideTabs('rules')+basics+rhythmGuide()+cueGuide());
  if(intro)$('dialog-body').insertAdjacentHTML('afterbegin',practiceLink());
  $('closeHelp').textContent=intro&&!replay?"LET'S PLAY":"CLOSE";$('dialog').hidden=false;$('dialog-body').scrollTop=0;

@@ -806,7 +806,7 @@ body.ar-browser #game{position:relative;background:#141414}
 .lesson-quota{margin-top:9px;font-size:12px;color:#795440}
 .lesson-quota>span{display:flex;gap:3px;flex-wrap:wrap}
 .lesson-quota i{font-style:normal;display:grid;place-items:center;width:17px;height:17px;border:1px dashed #a98d73;border-radius:4px}
-.lesson-quota i.required{background:#dcead2;color:#315b36;border:1px solid #7b9f74}
+.lesson-quota i.required{background:#dcead2;color:#315b36;border:1px solid #7b9f74}.lesson-quota i.rejected{background:#f8dbd2;color:#ad3e48;border:1px solid #cc797c}
 .lesson-beats,.lesson-track{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
 .modal .lesson-beats button{margin:0;min-height:34px;padding:3px;background:#fff2d9}
 .modal .lesson-beats button[aria-pressed=true]{background:#eab86e;border-color:#9f683a}
@@ -822,7 +822,7 @@ body.ar-browser #game{position:relative;background:#141414}
 .lesson-patterns .pattern-grid i.filled{background:var(--pattern-color);border-color:#b48a40}
 .lesson-speeds{display:grid;gap:9px}
 .lesson-speeds>div{display:grid;grid-template-columns:30px minmax(60px,1fr) 52px;align-items:center;gap:8px;font-size:12px}
-.lesson-speed-track{position:relative;display:flex;justify-content:space-between;align-items:center;height:18px;background:repeating-linear-gradient(90deg,#e7c79a 0 24%,#c6a47c 24% 25%);border-radius:4px}
+.lesson-speed-track{position:relative;display:flex;justify-content:space-between;align-items:center;height:18px;background:linear-gradient(90deg,#e7c79a 0 49%,#c6a47c 49% 50%,#e7c79a 50% 100%);border-radius:4px}
 .lesson-speed-track i{width:1px;height:11px;background:#b88d62}
 .lesson-speed-track span{position:absolute;transform:translateX(-50%);color:#c35d58;font-size:18px}
 .lesson-sequence b,.lesson-lanes>div{padding:6px 10px;background:#f6e2c5;border:1px solid #cba67c;border-radius:7px;color:#754831}
