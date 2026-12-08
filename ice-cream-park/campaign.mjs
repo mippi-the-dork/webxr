@@ -32,7 +32,7 @@ export const LEVEL_LESSONS=[
   'Pick an Ice Cream Stand, preview its pattern, and build on light grass.',
   'Start Order sends cones along the path. A stand adds a scoop only when a cone is in reach on its trigger beat.',
   'Two stands targeting the same cone on the same beat cancel, even if they are the same flavor.',
-  'Select a placed stand, then empty grass to move it. Select an occupied stand while placing or moving to cancel. Double tap to sell.'
+  'Select a placed stand, then empty grass to move it. Select another ready, movable stand to swap. While placing a new stand, select an occupied tile to cancel. Double tap to sell.'
  ]},
  {title:'Cherry on top!',steps:[
   'A Cherry needs at least one scoop underneath it. It blocks any new scoops.',

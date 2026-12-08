@@ -3,7 +3,7 @@ import {placementCancellation,audioChannel,METRONOME_SOLO_GAIN,beatExample,order
 import {WAVES,TYPES} from '../sim.mjs';
 import {sfxVolume} from '../presentation.mjs';
 assert.equal(placementCancellation(true,'mango',-1,7),true);
-assert.equal(placementCancellation(true,null,4,7),true);
+assert.equal(placementCancellation(true,null,4,7),false);
 assert.equal(placementCancellation(true,null,7,7),true);
 assert.equal(placementCancellation(false,'mango',-1,7),false);
 assert.equal(placementCancellation(true,null,-1,7),false);

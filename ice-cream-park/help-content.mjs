@@ -174,7 +174,7 @@ export const GAME_IDS={
  'order-results':tip('Arrival results','Each marker is one arrival. Any accepted cones count toward NEED, regardless of arrival order. Select completed markers to inspect their history.'),
  'hazard-hint':tip('Bird launch beat','This is when a bird starts flying from OUT toward IN, not its drop beat. Drops happen at the splatter-marked tiles when the bird reaches them.'),
  mode:tip('AR tracking','Follow the scan or tracking instructions here. Use the camera button to place the park again.'),
- inspect:tip('Selected Ice Cream Stand','Tap empty grass to move. Tap an occupied stand tile to cancel placement or movement. Double tap to sell. Hold to choose another pattern when unlocked.'),
+ inspect:tip('Selected Ice Cream Stand','Tap empty grass to move. Tap another ready, movable stand to swap. Tap an occupied tile while placing a new stand to cancel. Double tap to sell. Hold to choose another pattern when unlocked.'),
  trace:tip('Cone history','Review the actions and hazards that affected this cone. Choose an event to highlight its location.'),
  'test':tip('Test cone','Run an isolated test cone without spending money or changing order progress.'),
  'test-variant':tip('Test input','Select which incoming cone type to test.'),

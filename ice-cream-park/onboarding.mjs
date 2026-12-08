@@ -4,7 +4,7 @@ import {need,coneSpec} from './sim.mjs?v=20261208-25';
 import {orderEntryBeatMarkup,orderConeMarkup,orderSpeedMarkup} from './modifier-guide.mjs?v=20261208-guide5';
 
 export function placementCancellation(occupied,selected,inspect,id){
- return !!occupied&&(!!selected||(inspect>=0));
+ return !!occupied&&(!!selected||inspect===id);
 }
 export function audioChannel(type){return type==='tick'||type==='tickEnd'?'metronome':'sfx';}
 export const METRONOME_SOLO_GAIN=2.5;
