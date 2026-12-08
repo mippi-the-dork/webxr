@@ -199,10 +199,11 @@ for(let i=0;i<WAVES.length;i++){
     const h=carrier?.history.findLast(h=>h.uid===e.uid);
     assert.ok(h);assert.equal(e.reason,h.reason);assert.equal(e.tile,h.tile);assert.equal(e.changed,h.changed);
     if(e.type==='reclaim'&&e.changed)assert.equal(e.removed,h.before.at(-1));
+    if(e.changed&&e.type!=='reclaim')assert.equal(cue,'add:'+e.type);
    }
   }
  }
  assert.equal(g.correct,WAVES[i].count);
 }
-for(const k of ['clash','capped','removed','log','ruined'])assert.ok(cueCounts[k]>0,k);
+for(const k of ['clash','capped','removed','log','ruined',...Object.keys(TYPES).filter(t=>t!=='reclaim').map(t=>'add:'+t)])assert.ok(cueCounts[k]>0,k);
 console.log('Live feedback event metadata and actual campaign cues: '+JSON.stringify(cueCounts));

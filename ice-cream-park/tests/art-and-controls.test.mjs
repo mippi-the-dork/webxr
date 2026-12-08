@@ -145,11 +145,17 @@ const cases=[
  [{kind:'process',type:'reclaim',changed:true},'removed'],
  [{kind:'process',type:'mango',changed:false,reason:'capped'},'capped'],
  [{kind:'process',type:'reclaim',changed:false,reason:'empty'},'empty'],
- [{kind:'process',type:'mango',changed:true},null],
+ [{kind:'process',type:'mango',changed:true},'add:mango'],
  [{kind:'process',type:'reclaim',changed:false,conflict:true},null],
  [{kind:'hazard',hazard:'log',changed:false},null]
 ];
 for(const [e,k] of cases)assert.equal(interactionCue(e),k);
+for(const [type,{color}] of Object.entries(TYPES))if(type!=='reclaim'){
+ const k='add:'+type;assert.equal(interactionCue({kind:'process',type,changed:true,tile:17}),k);
+ assert.equal(interactionCue({kind:'process',type,changed:true,conflict:true}),null);
+ assert.equal(interactionCue({kind:'process',type,changed:false,reason:'capped'}),'capped');
+ assert.equal(cueStyles[k].flavorColor,'#'+color.toString(16).padStart(6,'0'));
+}
 const canvasMock=new Proxy({},{get:()=>()=>{},set:()=>true});
 for(const k of Object.keys(cueStyles)){
  assert.equal(cueSample(k,0).alpha,1);assert.equal(cueSample(k,cueStyles[k].life).alpha,0);
@@ -157,7 +163,7 @@ for(const k of Object.keys(cueStyles)){
 }
 const {coneSpec}=await import('../sim.mjs');
 for(const w of WAVES){for(const choice of [0,1]){const specs=Array.from({length:w.count},(_,i)=>coneSpec(w,i,choice)),keys=[...new Set(specs.map(s=>JSON.stringify(s)))],seq=orderSequence(specs);assert.equal(seq.length,w.count);for(let i=0;i<specs.length;i++)assert.equal(seq[i],String.fromCharCode(65+keys.indexOf(JSON.stringify(specs[i]))));}}
-console.log('Scoop relief on both cabinet faces, six distinct bounded feedback cues and all mixed-order spawn sequences validated.');
+console.log('Scoop relief on both cabinet faces, flavor-specific addition and existing bounded feedback cues and all mixed-order spawn sequences validated.');
 
 // The pebble artwork is the actual upper face of a single closed slab:
 // two top triangles, no additional nearly coplanar surface, two draw groups.

@@ -53,12 +53,13 @@ export function displayConePosition(c,carriers,pathAt){
 }
 
 // Visual-only cues. Symbols have meaning independently of color and are shared
-// by the 3D/AR and canvas renderers; successful scoop additions keep their ring.
+// by the 3D/AR and canvas renderers; each successful addition has its own flavor cue.
 export const interactionCue=e=>{
  if(e.kind==='conflict')return 'clash';
  if(e.kind==='hazard'&&e.changed)return e.hazard==='log'?'log':'ruined';
  if(e.kind==='process'&&!e.conflict){
   if(e.changed&&e.type==='reclaim')return 'removed';
+  if(e.changed&&Object.hasOwn(TYPES,e.type))return 'add:'+e.type;
   if(!e.changed)return e.reason==='capped'?'capped':'empty';
  }
  return null;
@@ -66,7 +67,8 @@ export const interactionCue=e=>{
 export const cueStyles=Object.freeze({
  clash:{color:'#965b42',life:.66},capped:{color:'#b34860',life:.64},
  empty:{color:'#667e8b',life:.58},removed:{color:'#467e78',life:.62},
- log:{color:'#946036',life:.74},ruined:{color:'#72656e',life:.78}
+ log:{color:'#946036',life:.74},ruined:{color:'#72656e',life:.78},
+ ...Object.fromEntries(Object.entries(TYPES).filter(([type])=>type!=='reclaim').map(([type,{color}])=>['add:'+type,{color:'#765137',flavorColor:'#'+color.toString(16).padStart(6,'0'),life:.62}]))
 });
 export function cueSample(kind,age){
  const life=cueStyles[kind].life,u=Math.max(0,Math.min(1,age/life));
@@ -78,7 +80,16 @@ export function paintCue(ctx,kind){
  ctx.beginPath();ctx.arc(0,0,29,0,Math.PI*2);ctx.fillStyle=cueStyles[kind].color;ctx.fill();ctx.strokeStyle='#fff6df';ctx.lineWidth=4;ctx.stroke();
  ctx.strokeStyle='#fff6df';ctx.fillStyle='#fff6df';ctx.lineWidth=4;
  const line=(...p)=>{ctx.beginPath();ctx.moveTo(...p[0]);for(const q of p.slice(1))ctx.lineTo(...q);ctx.stroke();};
- if(kind==='clash'){line([-21,0],[-5,0],[-11,-6]);line([-5,0],[-11,6]);line([21,0],[5,0],[11,-6]);line([5,0],[11,6]);line([0,-15],[0,-9]);line([0,9],[0,15]);}
+ if(kind.startsWith('add:')){
+  // A colored scoop silhouette with a high-contrast plus. Keep the same
+  // cream rim and warm circular backing as the other interaction badges.
+  ctx.fillStyle=cueStyles[kind].flavorColor;ctx.strokeStyle='#fff6df';ctx.lineWidth=2.5;
+  ctx.beginPath();
+  if(kind==='add:cherry'){ctx.arc(-9,2,10,0,Math.PI*2);ctx.fill();ctx.stroke();line([-9,-8],[-6,-14],[0,-17]);}
+  else{ctx.moveTo(-22,5);ctx.quadraticCurveTo(-25,0,-20,-3);ctx.arc(-9,-3,11,Math.PI,0);ctx.quadraticCurveTo(5,0,3,5);ctx.quadraticCurveTo(1,9,-4,8);ctx.quadraticCurveTo(-9,12,-14,8);ctx.quadraticCurveTo(-19,10,-22,5);ctx.closePath();ctx.fill();ctx.stroke();}
+  ctx.lineWidth=4;line([12,-7],[12,7]);line([5,0],[19,0]);
+ }
+ else if(kind==='clash'){line([-21,0],[-5,0],[-11,-6]);line([-5,0],[-11,6]);line([21,0],[5,0],[11,-6]);line([5,0],[11,6]);line([0,-15],[0,-9]);line([0,9],[0,15]);}
  else if(kind==='capped'){ctx.beginPath();ctx.moveTo(0,-17);ctx.lineTo(16,-11);ctx.lineTo(13,7);ctx.quadraticCurveTo(0,19,-13,7);ctx.lineTo(-16,-11);ctx.closePath();ctx.stroke();ctx.beginPath();ctx.arc(0,-1,6,0,Math.PI*2);ctx.fill();line([0,-7],[4,-11]);}
  else if(kind==='empty'){ctx.beginPath();ctx.arc(0,0,13,0,Math.PI*2);ctx.stroke();line([-9,9],[9,-9]);}
  else if(kind==='removed'||kind==='log'){ctx.beginPath();ctx.arc(-7,-8,9,Math.PI,0);ctx.lineTo(2,-4);ctx.lineTo(-16,-4);ctx.closePath();ctx.fill();line([7,-8],[16,1],[16,12]);line([10,6],[16,12],[22,6]);if(kind==='log')line([-19,16],[-1,16]);}
