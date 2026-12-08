@@ -31,6 +31,7 @@ export const LEVEL_LESSONS=[
   'Your job is to send out ice cream cones that match the order ticket.',
   'Pick an Ice Cream Stand, preview its pattern, and build on light grass.',
   'Start Order sends cones along the path. A stand adds a scoop only when a cone is in reach on its trigger beat.',
+  'Two stands targeting the same cone on the same beat cancel, even if they are the same flavor.',
   'Tap a placed stand to move it. Tap any occupied tile to cancel. Double tap to sell.'
  ]},
  {title:'Cherry on top!',steps:[
@@ -55,7 +56,7 @@ export const LEVEL_LESSONS=[
  ]},
  {title:'Mix up your patterns!',steps:[
   'Only light, marked grass plots are buildable.',
-  'Hold a flavor button or a placed stand to choose a different pattern for $2 extra.',
+  'Hold a flavor button or a player-placed stand to choose a different pattern for $2 extra.',
   'The dot shows the stand; colored tiles show its reach.'
  ]},
  {title:'Rocky Road!',steps:[

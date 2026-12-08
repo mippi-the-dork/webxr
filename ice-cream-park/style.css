@@ -877,3 +877,19 @@ body.ar-browser #game{position:relative;background:#141414}
 #debug-perf[hidden]{display:none}
 
 .lesson-gate-dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--gate-dot);border:1px solid #65453266;vertical-align:middle;flex:none}
+
+/* A finished attempt can be dismissed without discarding its report. */
+#order-report-open,#order-report-close{display:grid;place-items:center;padding:0;border-radius:50%;pointer-events:auto;color:#85543d;background:linear-gradient(#fffdf4,#f7e6c8);border:1px solid #c49a70;line-height:1}
+#order-report-close{position:absolute;right:5px;top:5px;width:32px;height:32px;min-width:32px;min-height:32px;z-index:2}
+#order-report-close svg{width:20px;height:20px}
+#order-report-open{position:absolute;top:36%;left:50%;transform:translate(-50%,-50%);z-index:4;width:44px;height:44px;min-width:44px;min-height:44px;box-shadow:0 2px 0 #a4764d,0 4px 10px #71493536}
+#order-report-open svg{width:24px;height:24px}
+#order-report-open[data-outcome=pass]{color:#43743b;background:#e1edc8;border-color:#9bb885}
+#order-report-open[data-outcome=fail]{color:#a83b49;background:#ffebdc;border-color:#d68b88}
+#order-report-open:hover,#order-report-close:hover{filter:brightness(1.06);outline:1px solid currentColor}
+#order-report-open:active{transform:translate(-50%,-50%)}
+#order-report-open[hidden],#order-report-close[hidden]{display:none}
+.order-toast{padding-top:24px}
+.brief-focus{margin:4px 0 9px;font-size:14px;font-weight:650;line-height:1.4}
+.lesson-cone-type+.lesson-cone-type{border-top:1px solid #e3c9a9;margin-top:8px;padding-top:8px}
+.lesson-spec{text-align:center;font-size:11px;font-weight:750;color:#80563d;margin:0 0 5px}

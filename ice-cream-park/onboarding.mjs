@@ -14,8 +14,9 @@ export function beatExample(beat){
 const card=(title,body)=>'<section class="lesson-card"><h3>'+title+'</h3>'+body+'</section>';
 const note=text=>'<p>'+text+'</p>';
 export function orderLesson(w,stackText,routeChoice=0){
- const specs=Array.from({length:w.count},(_,i)=>coneSpec(w,i,routeChoice)),unique=[],sequence=specs.map(s=>{const key=JSON.stringify(s);let i=unique.findIndex(x=>JSON.stringify(x)===key);if(i<0){unique.push(s);i=unique.length-1;}return i+1;});
- const rows=unique.map((s,i)=>'<div class="lesson-flow">'+(unique.length>1?'<b class="lesson-type">'+(i+1)+'</b>':'')+'<div><small>IN · Arrives with</small><div>'+stackText(s.stack)+'</div></div><span aria-hidden="true">→</span><div><small>OUT · Must match</small><div>'+stackText(s.recipe)+'</div></div></div>').join('');
+ const specs=Array.from({length:w.count},(_,i)=>({...coneSpec(w,i,routeChoice),selectable:w.inputs?.[i%w.inputs.length]?.route==='choice'})),unique=[],sequence=specs.map(s=>{const key=JSON.stringify(s);let i=unique.findIndex(x=>JSON.stringify(x)===key);if(i<0){unique.push(s);i=unique.length-1;}return i+1;});
+ const selectable=specs.some(s=>s.selectable),showRoute=selectable||specs.some(s=>s.route===1),showPhase=specs.some(s=>s.phase!==1),showPace=specs.some(s=>s.pace!==1);
+ const rows=unique.map((s,i)=>'<div class="lesson-cone-type">'+((showRoute||showPhase||showPace)?'<div class="lesson-spec">'+[showRoute?(s.selectable?'Path choice: ':'Path ')+(s.route?'B':'A'):null,showPace?(s.pace===.5?'½×':s.pace+'×')+' speed':null,showPhase?'Entry beat '+s.phase:null].filter(Boolean).join(' · ')+'</div>':'')+'<div class="lesson-flow">'+(unique.length>1?'<b class="lesson-type">'+(i+1)+'</b>':'')+'<div><small>IN · Arrives with</small><div>'+stackText(s.stack)+'</div></div><span aria-hidden="true">→</span><div><small>OUT · Must match</small><div>'+stackText(s.recipe)+'</div></div></div></div>').join('');
  return card('Read your order ticket', rows+
   (unique.length>1?'<div class="lesson-sequence"><small>Entrance sequence</small>'+sequence.map(i=>'<b>'+i+'</b>').join('')+'</div>':'')+
   '<div class="lesson-quota"><strong>NEED '+need(w)+' / '+w.count+'</strong> <span aria-label="Example passing result">'+Array.from({length:w.count},(_,i)=>{const ok=i>=w.count-need(w);return '<i class="'+(ok?'required':'rejected')+'" aria-label="'+(ok?'Accepted':'Rejected')+'">'+(ok?'✓':'×')+'</i>';}).join('')+'</span></div>'+
@@ -31,22 +32,25 @@ export function timingLesson(beat=1){
  note('Tap 1–4 above to step through an example. Every four beats repeat. Each stand triggers only on its assigned beat.'));
 }
 export function patternLesson(patternDiagram,upgrades=false){
- return card('What is a pattern?', '<div class="lesson-patterns"><div>'+patternDiagram('area','mango')+'<small>Surround</small></div>'+(upgrades?'<div>'+patternDiagram('north','mango')+'<small>North reach</small></div>':'')+'</div>'+note('The dot is the Ice Cream Stand. Colored tiles show its coverage. Only cones on covered path tiles when the stand triggers are affected.'+(upgrades?' Hold a stand or flavor button to choose another pattern for $2 extra.':'')));
+ return card('What is a pattern?', '<div class="lesson-patterns"><div>'+patternDiagram('area','mango')+'<small>Surround</small></div>'+(upgrades?'<div>'+patternDiagram('north','mango')+'<small>North reach</small></div>':'')+'</div>'+note('The dot is the Ice Cream Stand. Colored tiles show its coverage. Only cones on covered path tiles when the stand triggers are affected.'+(upgrades?' Hold a player-placed stand or flavor button to choose another pattern for $2 extra.':'')));
 }
-export function speedLesson(){
- return card('Cone speed ≠ game speed','<div class="lesson-speeds">'+[[.5,'½×'],[1,'1×'],[2,'2×']].map(([pace,label])=>'<div><strong>'+label+'</strong><div class="lesson-speed-track">'+[0,1,2].map(i=>'<i class="'+(i===pace?'destination':'')+'"></i>').join('')+'<span style="left:'+(pace/2*100)+'%">●</span></div><small>'+ (pace===.5?'½ tile':pace+' tile'+(pace===2?'s':''))+'</small></div>').join('')+'</div>'+note('Each tick mark is one tile center. All three cones start at the left mark; dots show where they are after one beat. Slow cones can stay in reach for two triggers. Fast cones skip tile centers. The stopwatch by Start Order speeds up the whole game without changing this timing.'));
+export function speedLesson(paces=[.5,1,2]){
+ return card('Cone speed ≠ game speed','<div class="lesson-speeds">'+[[.5,'½×'],[1,'1×'],[2,'2×']].filter(([pace])=>paces.includes(pace)).map(([pace,label])=>'<div><strong>'+label+'</strong><div class="lesson-speed-track">'+[0,1,2].map(i=>'<i class="'+(i===pace?'destination':'')+'"></i>').join('')+'<span style="left:'+(pace/2*100)+'%">●</span></div><small>'+ (pace===.5?'½ tile':pace+' tile'+(pace===2?'s':''))+'</small></div>').join('')+'</div>'+note('Each tick mark is one tile center. All '+(paces.length===3?'three':'illustrated')+' cones start at the left mark; dots show where they are after one beat. '+(paces.includes(.5)?'Slow cones may stay in reach for two triggers. ':'')+(paces.includes(2)?'Fast cones skip tile centers. ':'')+'The stopwatch by Start Order speeds up the whole game without changing this timing.'));
 }
-export function modifierVisual(key,stackText){
- if(key==='slow'||key==='fast')return speedLesson();
+export function modifierVisual(key,stackText,w=null){
+ if(key==='slow'||key==='fast')return speedLesson(key==='slow'?[.5,1]:[1,2]);
  if(key==='loaded')return card('Only change what you need','<div class="lesson-flow"><div><small>IN</small>'+stackText(['mango'])+'</div><span>→</span><div><small>OUT</small>'+stackText(['mango','apple'])+'</div></div>'+note('Example: Mango is already there. Add Apple, not another Mango.'));
  if(key==='mixed')return card('Read the cone sequence','<div class="lesson-sequence"><b>1</b><b>2</b><b>1</b><b>2</b></div>'+note('Example: cone type 1 enters, then type 2, then 1 again. Each type has its own ticket. Faster cones may finish first.'));
- if(key==='shifted')return card('Entry beat changes timing','<div class="lesson-sequence"><b>1</b><b>2</b><b class="entry">3 · IN</b><b>4</b></div>'+note('This cone enters on beat 3, not beat 1. The path colors are a reference for normal-speed cones entering on beat 1.'));
+ if(key==='shifted'){
+  const phases=w?[...new Set(Array.from({length:w.count},(_,i)=>coneSpec(w,i).phase))].filter(p=>p!==1):[3];
+  return card('Entry beat changes timing','<div class="lesson-sequence">'+[1,2,3,4].map(p=>'<b'+(phases.includes(p)?' class="entry"':'')+'>'+p+(phases.includes(p)?' · IN':'')+'</b>').join('')+'</div>'+note('Some cones enter on '+(phases.length===1?'beat '+phases[0]:'beats '+phases.join(' and '))+', not beat 1. The path colors are a reference for normal-speed cones entering on beat 1.'));
+ }
  if(key==='lane')return card('Follow the correct path','<div class="lesson-lanes">'+PATH_IDENTITIES.map((p,i)=>'<div><b>'+p.letter+'</b><span aria-label="'+(i?'Blue entrance to orange exit':'Green entrance to pink exit')+'"><i class="lesson-gate-dot" style="--gate-dot:'+p.entrance+'"></i> IN → OUT <i class="lesson-gate-dot" style="--gate-dot:'+p.exit+'"></i></span></div>').join('')+'</div>'+note('Check the path on each recipe. If the order lets you choose, select A or B before starting.'));
  return '';
 }
 export function mechanicLesson(index,stackText,patternDiagram){
  switch(index){
- case 1:return card('Cherry protection','<div class="lesson-flow"><div>'+stackText(['mango','cherry'])+'</div><span>+ '+stackText(['apple'])+' →</span><div>'+stackText(['mango','cherry'])+'</div></div>'+note('A Cherry blocks new scoops; it does not protect against hazards.'));
+ case 1:return card('Cherry protection','<div class="lesson-flow"><div>'+stackText(['mango','cherry'])+'</div><span>+ '+stackText(['apple'])+' →</span><div>'+stackText(['mango','cherry'])+'</div></div>'+note('A Cherry blocks new scoops. It needs at least one scoop underneath it.'));
  case 2:case 3:return card('Same beat, same cone? Clash!','<div class="lesson-flow"><div>'+stackText(index===2?['mango']:['apple'])+'</div><span>+ </span><div>'+stackText(index===2?['blackberry']:['strawberry'])+'</div><span>→ ✕</span></div>'+note('If two stands target the same cone on the same beat, neither acts.'));
  case 4:return card('Unscoop the top','<div class="lesson-flow"><div>'+stackText(['mango','apple'])+'</div><span>→</span><div>'+stackText(['mango'])+'</div></div>'+note('The Unscooper removes one top layer on beat 4, including a Cherry.'));
  case 5:return card('Fixed stands','<div class="lesson-sequence"><b>▣ Fixed</b><b>🔒</b></div>'+note('A fixed stand triggers normally, but stays on its stone base. Work around it.'));

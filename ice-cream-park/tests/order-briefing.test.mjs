@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
+import {campaignBriefing} from '../briefing.mjs';
+import {WAVES,LEVELS,coneSpec} from '../sim.mjs';
+import {LEVEL_LESSONS} from '../campaign.mjs';
+import {BONUS_ORDERS} from '../bonus-orders.mjs';
+import {modifiersFor,MODIFIER_LESSONS} from '../modifier-guide.mjs';
+import {orderLesson,modifierVisual} from '../onboarding.mjs';
+import {emptyReport,newReport,collapseReport,reopenReport,tickReport} from '../attempt-report.mjs';
+const stack=items=>items.join(' › ')||'EMPTY';
+const all=Object.keys(MODIFIER_LESSONS);
+const firstUses={slow:3,loaded:5,mixed:7,fast:9,shifted:41,lane:45};
+const read=file=>readFileSync(new URL('../'+file,import.meta.url),'utf8');
+function actualKeys(w){
+ const specs=Array.from({length:w.count},(_,i)=>coneSpec(w,i));
+ return Object.entries({
+  slow:specs.some(x=>x.pace===.5),fast:specs.some(x=>x.pace===2),loaded:specs.some(x=>x.stack.length),
+  mixed:specs.some(x=>JSON.stringify(x)!==JSON.stringify(specs[0])),shifted:specs.some(x=>x.phase!==1),
+  lane:specs.some(x=>x.route===1)||w.inputs?.some(x=>x.route==='choice')
+ }).filter(([,v])=>v).map(([k])=>k);
+}
+test('all 50 campaign orders teach the actual mechanics, not stale seen flags or a neighboring order',()=>{
+ const first={};
+ for(const [wave,w] of WAVES.entries()){
+  const b=campaignBriefing(wave,all),fresh=campaignBriefing(wave),replay=campaignBriefing(wave,all,{replay:true});
+  assert.ok(b.focus.length>20,wave);assert.equal(b.level,Math.floor(wave/5));assert.equal(b.order,wave%5);
+  assert.deepEqual(b.active,actualKeys(w),wave);assert.deepEqual(fresh.detailed,b.active,wave);
+  assert.deepEqual(replay.detailed,b.active,wave);assert.deepEqual(b.detailed,b.first,wave);
+  assert.deepEqual(b.reminders,b.active.filter(k=>!b.first.includes(k)),wave);
+  for(const k of b.first){assert.equal(first[k],undefined);first[k]=wave;}
+  assert.equal(b.levelLesson,wave%5===0);
+  assert.equal(campaignBriefing(wave,all,{includeLevel:true}).levelLesson,true);
+  const h=orderLesson(w,stack);
+  for(let i=0;i<w.count;i++){const c=coneSpec(w,i);assert.ok(h.includes(stack(c.recipe)),wave);assert.ok(h.includes(stack(c.stack)),wave);}
+  assert.ok(LEVEL_LESSONS[b.level].steps.length);
+ }
+ assert.deepEqual(first,firstUses);
+ assert.equal(campaignBriefing(3,all).practice,'speed');assert.equal(campaignBriefing(9,all).practice,'fast');
+ assert.equal(campaignBriefing(4,all).practice,null,'do not send normal-speed players to the speed practice');
+ assert.equal(campaignBriefing(45).practice,'lanes');
+ assert.match(campaignBriefing(46).focus,/paths are assigned/);
+ assert.ok(LEVELS[5].fixtures.length&&LEVELS[6].lots.length&&LEVELS[7].logs.length&&LEVELS[8].birds.length&&LEVELS[9].routes.length===2);
+});
+test('all 30 bonus orders derive their active modifiers from the actual ticket; variants are labeled distinctly',()=>{
+ for(const w of BONUS_ORDERS)assert.deepEqual(modifiersFor(w),actualKeys(w));
+ assert.match(orderLesson(WAVES[3],stack),/½× speed/);
+ assert.doesNotMatch(modifierVisual('slow',stack),/2×/);
+ assert.doesNotMatch(modifierVisual('fast',stack),/½×/);
+ assert.match(orderLesson(WAVES[14],stack),/1× speed[\s\S]*2× speed/);
+ assert.match(orderLesson(WAVES[41],stack),/Entry beat 1[\s\S]*Entry beat 3/);
+ assert.match(modifierVisual('shifted',stack,WAVES[43]),/2 · IN/);
+ assert.doesNotMatch(modifierVisual('shifted',stack,WAVES[43]),/3 · IN/);
+ assert.match(orderLesson(WAVES[45],stack,1),/Path choice: B/);
+ assert.match(orderLesson(WAVES[46],stack),/Path A[\s\S]*Path B/);
+ assert.deepEqual(modifiersFor({recipe:['mango'],count:2,pace:1,mixed:true}),['loaded','mixed']);
+});
+test('both outcomes can collapse and reopen, timeout preserves data, new attempts reset state',()=>{
+ for(const ok of [true,false]){
+  const event={ok,correct:ok?3:1,total:3,required:2};
+  const shown=newReport(event,2.6);assert.equal(shown.mode,'expanded');
+  let r=collapseReport(shown);assert.equal(r.mode,'collapsed');assert.equal(r.event,event);
+  r=reopenReport(r);assert.equal(r.mode,'expanded');assert.equal(r.event,event);
+  r=tickReport(r,5);assert.equal(r.mode,'expanded','reopened report stays open');
+  r=collapseReport(r);assert.equal(r.mode,'collapsed');assert.equal(r.remaining,0);
+  const expired=tickReport(shown,3);assert.equal(expired.mode,'collapsed');assert.equal(expired.event,event);
+  assert.equal(reopenReport(expired).mode,'expanded');assert.equal(emptyReport().event,null);
+ }
+ assert.equal(reopenReport(emptyReport()).mode,'hidden');
+});
+test('the UI uses one briefing path and provides labeled, accessible report controls',()=>{
+ const main=read('main.mjs'),html=read('index.html'),css=read('style.css');
+ assert.match(main,/function showModifierIntro\(\)\{showGuide\(true,false,false\);\}/);
+ assert.match(main,/renderOrderBrief\(replay,includeLevel\)/);
+ assert.match(main,/campaignBriefing\(game.wave,modifierSeen/);
+ for(const id of ['order-report-open','order-report-close']){
+  assert.match(html,new RegExp('id="'+id+'"[^>]*aria-label='));
+  assert.ok(css.includes('#'+id));assert.ok(main.includes("$('"+id+"').onclick"));
+ }
+ assert.match(main,/function clearOrderFeedback\(\)\{attemptReport=emptyReport/);
+ assert.match(main,/tickReport\(attemptReport,dt\)/);
+ assert.match(main,/if\(restore\)return;/);
+});
