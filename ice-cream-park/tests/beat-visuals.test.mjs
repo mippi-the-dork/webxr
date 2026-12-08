@@ -27,22 +27,26 @@ test('all three bar divisions remain visible over the fill',()=>{
  assert.equal((read('index.html').match(/class="segment-notch"/g)||[]).length,3);
  for(const [i,p] of [[1,25],[2,50],[3,75]])assert.match(read('style.css'),new RegExp('segment-notch:nth-of-type\\('+i+'\\)\\{left:'+p+'%\\}'));
 });
-test('beat bob bottoms out at interaction beats, with travel distance depending on speed',()=>{
- for(const amplitude of [.1,.12]){
+test('beat hop has a planted trigger moment and ballistic flight, with distance depending on speed',()=>{
+ for(const amplitude of [.20,.18]){
   assert.equal(beatBob(0,amplitude),0);assert.equal(beatBob(1,amplitude),0);
   assert.equal(beatBob(.5,amplitude),amplitude);
+  for(const f of [.03,.06,.95,.97])assert.equal(beatBob(f,amplitude),0);
+  assert.ok(beatBob(.15,amplitude)>amplitude*.35);
+  assert.ok(beatBob(.90,amplitude)>0);
+  for(let n=0;n<=100;n++){const y=beatBob(n/100,amplitude);assert.ok(y>=0&&y<=amplitude);}
   assert.ok(Math.abs(beatBob(.25,amplitude)-beatBob(.75,amplitude))<1e-9);
  }
  for(const speed of [.5,1,2])for(let n=0;n<8;n++){
   const s=n*speed;assert.equal(beatBob(s/speed%1),0);
-  assert.equal(beatBob((s+speed/2)/speed%1),.1);
+  assert.equal(beatBob((s+speed/2)/speed%1),.20);
  }
  const main=read('main.mjs');assert.match(main,/v.body.position.y=c.ghost\|\|c.delivery\?0:beatBob\(game.beatTime\/BEAT\)/);
- assert.match(main,/2.13\+beatBob\(game.beatTime\/BEAT,.12\)/);assert.match(main,/lift:beatBob\(f\)/);
+ assert.match(main,/2.13\+beatBob\(game.beatTime\/BEAT,.20\)/);assert.match(main,/lift:beatBob\(f\)/);
  // 2D artwork translates the cone after painting its ground shadow.
  const calls=[];const ctx=new Proxy({globalAlpha:1},{get(o,k){if(k in o)return o[k];return (...args)=>calls.push([k,...args]);}});
- coneArt(ctx,0,0,['mango'],{lift:.1});assert.ok(calls.some(c=>c[0]==='translate'&&c[1]===0&&c[2]===-.1));
- calls.length=0;flyingBird2D(ctx,0,0,1,0,.5);assert.ok(calls.some(c=>c[0]==='translate'&&c[1]===0&&Math.abs(c[2]+.19)<1e-9));
+ coneArt(ctx,0,0,['mango'],{lift:.20});assert.ok(calls.some(c=>c[0]==='translate'&&c[1]===0&&c[2]===-.20));
+ calls.length=0;flyingBird2D(ctx,0,0,1,0,.5);assert.ok(calls.some(c=>c[0]==='translate'&&c[1]===0&&Math.abs(c[2]+.28)<1e-9));
 });
 test('cheat presets leave the normal gameplay and progression HUD visually unmarked',()=>{
  const main=read('main.mjs');

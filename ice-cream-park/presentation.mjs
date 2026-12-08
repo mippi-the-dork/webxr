@@ -9,10 +9,12 @@ export function sfxVolume(type,base,musicMuted){
  return base*(musicMuted&&(type==='tick'||type==='tickEnd')?METRONOME_SOLO_GAIN:1);
 }
 
-// Pure visual lift. Each beat begins and ends at the interaction height;
-// speed controls travel distance during the arc, not its frequency.
-export function beatBob(fraction,amplitude=.10){
- const f=Math.max(0,Math.min(1,fraction));return amplitude*(1-Math.cos(2*Math.PI*f))/2;
+// Visual-only hop: a brief planted moment around the trigger beat, followed
+// by a ballistic-style arc. Speed changes travel distance, not hop frequency.
+export function beatBob(fraction,amplitude=.20){
+ const f=Math.max(0,Math.min(1,fraction)),t=(f-.06)/.88;
+ if(t<=0||t>=1)return 0;
+ return amplitude*4*t*(1-t);
 }
 
 // Streaks are emitted behind the moving cone and taper as they recede.

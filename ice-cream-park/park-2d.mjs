@@ -1,5 +1,5 @@
 import {BIRD_DROP_SHAPES,BIRD_DROP_INK,BIRD_DROP_CREAM,BIRD_DROP_OFFSET,dropContour} from './bird-drop.mjs';
-import {beatBob} from './presentation.mjs?v=20261208-visual1';
+import {beatBob} from './presentation.mjs?v=20261208-hop1';
 import {gateColor} from './path-visuals.mjs?v=20261208-visual1';
 // Shared illustrated, top-down miniature art. Coordinates are in tile units.
 const TAU=Math.PI*2;
@@ -35,7 +35,7 @@ export function tilePreview(c,{kind='empty',index=0,base=['bare','lawn'].include
 
 export function animatedCart2D(c,type,x,y,motion){local(c,x,y,()=>{c.scale(motion.sx,motion.sy);c.globalAlpha*=motion.alpha;cartArt2D(c,type,0,0);if(motion.white>0){c.globalAlpha*=Math.min(1,motion.white);cached(c,'cart-mask:'+type,0,0,(g,a,b)=>{artCart(g,type,a,b);g.globalCompositeOperation='source-in';g.fillStyle='#fff';g.fillRect(-.64,-.64,1.28,1.28);g.globalCompositeOperation='source-over';});}});}
 export function ghostCone2D(c,x,y,stack,opts,alpha,scale=1){if(typeof document==='undefined'){c.save();c.globalAlpha*=alpha;coneArt(c,x,y,stack,{...opts,scale});c.restore();return;}const key='ghost:'+stack.join(',')+':'+opts.rim;let img=cache.get(key);if(!img){img=document.createElement('canvas');img.width=96;img.height=272;const g=img.getContext('2d');g.setTransform(96,0,0,96,48,224);coneArt(g,0,0,stack,opts);if(cache.size>=512)cache.delete(cache.keys().next().value);cache.set(key,img);}c.save();c.globalAlpha*=alpha;c.drawImage(img,x-.5*scale,y-224/96*scale,scale,272/96*scale);c.restore();}
-export function flyingBird2D(c,x,y,dx,dz,clock){local(c,x,y,()=>{shadow(c,0,.20,.24,.09);c.translate(0,-.10-beatBob(clock%1,.09));c.rotate(Math.atan2(-dz,-dx));const flap=.13+.13*(.5+.5*Math.sin(clock*12));for(const sign of [-1,1])oval(c,0,sign*.12,.105,flap,'#eae5db','#9e9b92');oval(c,0,0,.22,.13,'#fff6df','#a6a49a');oval(c,-.18,-.02,.09,.09,'#fff6df');oval(c,-.21,-.04,.022,.025,'#514c45');oval(c,-.27,.01,.05,.034,'#e6ad51');});}
+export function flyingBird2D(c,x,y,dx,dz,clock){local(c,x,y,()=>{shadow(c,0,.20,.24,.09);c.translate(0,-.10-beatBob(clock%1,.18));c.rotate(Math.atan2(-dz,-dx));const flap=.13+.13*(.5+.5*Math.sin(clock*12));for(const sign of [-1,1])oval(c,0,sign*.12,.105,flap,'#eae5db','#9e9b92');oval(c,0,0,.22,.13,'#fff6df','#a6a49a');oval(c,-.18,-.02,.09,.09,'#fff6df');oval(c,-.21,-.04,.022,.025,'#514c45');oval(c,-.27,.01,.05,.034,'#e6ad51');});}
 export function scoopEffect2D(c,type,x,y,r=.16){artScoop(c,type,x,y,r);}
 const birdDropLayers=[true,false].map(outline=>({color:hex(outline?BIRD_DROP_INK:BIRD_DROP_CREAM),shapes:BIRD_DROP_SHAPES.map(pts=>dropContour(pts,outline))}));
 export function birdDropArt2D(c,x,y,scale=1){local(c,x,y,()=>{c.scale(scale,scale);for(const {color,shapes} of birdDropLayers){c.fillStyle=color;for(const pts of shapes){c.beginPath();pts.forEach(([x,z],i)=>i?c.lineTo(x,z):c.moveTo(x,z));c.closePath();c.fill();}}});}
