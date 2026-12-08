@@ -7,3 +7,4 @@ export async function makeProvider(id,options){
   if(id==='mindar'){const {ImageProvider}=await import('./image.mjs');return new ImageProvider(options);}
   throw new Error('Unknown tracking provider: '+id);
 }
+export {BrowserARView,coverProjection} from './browser-view.mjs';

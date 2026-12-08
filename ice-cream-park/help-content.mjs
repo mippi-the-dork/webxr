@@ -148,7 +148,7 @@ export const GAME_IDS={
  fit:tip('Reset camera','Fit the park into view; in AR, scan for a new placement surface.'),
  help:tip('Game guide','Open controls, game rules, timing and modifiers for the current view.'),
  hint:tip('Order hint','Get a clue about the current puzzle without revealing an exact layout.'),
- ar:tip('Augmented reality','Enter or leave AR on a supported phone. Find a flat surface to place the park.'),
+ ar:tip('Augmented reality','Choose surface or experimental image tracking, or leave AR and return to 3D.'),
  'view-mode':tip('2D / 3D view','Switch between the top-down and rotatable park views between orders. Exiting AR is required first.'),
  audio:tip('Sound effects','Mute or unmute game sound effects.'),
  music:tip('Music','Mute or unmute the background music independently of sound effects.'),

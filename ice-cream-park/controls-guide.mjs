@@ -16,7 +16,7 @@ export const CONTROL_GUIDES={
   ['play','Make ice cream','Press Start Order. Pause freezes play; Stop lets you retry. Tap 3D beside AR to change views between orders.'],
  ]},
  ar:{title:'Play in AR',intro:'Your phone becomes the camera. Aim with the dot in the middle of the screen.',rows:[
-  ['scan','Find a surface','Point at a well-lit, flat table or floor. Move slowly until the green ring appears, then tap outside the buttons to place the park.'],
+  ['scan','Find a surface','Choose surface or image tracking. Scan a textured, well-lit table or point at the printed target. Tap outside the buttons when the green ring appears.'],
   ['orbit','Look around','Move your phone or walk around the park. The camera button lets you place it again.'],
   ['place','Place a cart','Pick a flavor. Aim the center dot at an empty grass tile to preview, then tap anywhere outside the buttons.'],
   ['move','Move a cart','Aim at the cart and tap. Aim at an empty grass tile and tap again. Planning builds quickly; during an order, wait for its next activation segment.'],

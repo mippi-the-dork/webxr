@@ -17,7 +17,7 @@ Three.js remains the game renderer; tracking providers are independent.
 
 Both fallback providers have local dependencies. They run separately, not as a
 simultaneous tracking fusion engine. Camera and motion permission require a
-secure context; request motion permission directly from a gesture. Do not load
+secure context; request motion permission directly from a gesture. Do not load heavyweight tracking engines
 or start a provider before the user chooses AR. Native is preferred if supported.
 
 ## Contract
@@ -34,7 +34,10 @@ column-major matrices, with camera looking down -Z. Native uses the XR
 renderer camera; its sample additionally exposes the native viewer pose.
 Camera providers return cameraMatrix, projection (WebGL projection),
 videoSize and placementMatrix (Y-up world anchor). Fit the video and canvas to
-the same rectangle; the lab uses contain rather than crop. For image tracking
+the same rectangle; the lab uses contain rather than crop. For a full-screen
+transparent Three.js canvas, BrowserARView from browser-view.mjs adjusts the
+projection for centered CSS object-fit: cover, resizes the renderer and returns
+a center-screen ray only on valid tracking frames. For image tracking
 the image is the origin: a centered horizontal XZ board, with +Y out of the
 image. The physical image width establishes the scale.
 
@@ -51,10 +54,12 @@ provider to another automatically; anchors cannot be assumed to share origins.
 The standalone AR Tracking Lab at /ar-lab/ is the first consumer. It has a
 20 cm reference board, 25 interactive tiles, reticle placement and copyable
 diagnostics. It does not touch Scoop Loop storage. The local compiler at /ar-lab/compiler.html
-creates .mind files from user-provided images without uploading them. The existing Scoop Loop
-native AR path shares the native session and frame helpers; fallback providers
-remain outside production gameplay until tested on physical Android and iOS
-devices. No save schema or progression keys changed.
+creates .mind files from user-provided images without uploading them. Scoop Loop uses the native session and frame helpers and BrowserARView for
+explicit opt-in experimental surface and image modes. Native stays recommended
+when available. The game freezes order simulation when tracking is lost and
+resumes when it is recovered; exiting restores 3D in the same game instance.
+No save schema, URL, or progression keys changed. Fallback modes still require
+physical Android and iOS validation before being advertised as supported.
 
 On an Android Chrome and iOS Safari device: start, allow permissions, scan a
 textured table, place the board, check scale against a ruler, walk around,

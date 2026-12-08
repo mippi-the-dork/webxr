@@ -785,3 +785,11 @@ button:disabled{opacity:.48;box-shadow:none}
 @media(hover:hover){#recipe,#incoming,#mastery,#order-difficulty,#order-results,#hazard-hint,#stats-panel>div{pointer-events:auto}}
 .order-toast-icon svg{width:28px;height:28px;display:block}
 .dwell-help{position:fixed;left:50%;top:calc(50% + 44px);transform:translateX(-50%);z-index:30;max-width:min(330px,calc(100vw - 24px));width:max-content;padding:8px 12px;border:1px solid #c5a16e;border-radius:12px;background:#fff9e9;color:#65452e;box-shadow:0 3px 10px #583a2635;pointer-events:none;text-align:center;font-size:13px;line-height:1.3}.dwell-help strong,.dwell-help span{display:block}.dwell-help strong{color:#8c3e50;margin-bottom:3px}.dwell-help[hidden]{display:none!important}
+
+/* Camera-provider AR: transparent canvas and video share the same cover crop. */
+body.ar-browser #game{position:relative;background:#141414}
+.ar-browser #game>.ar-camera{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;pointer-events:none}
+.ar-browser #view{position:relative}
+.ar-option-note{font-size:13px;margin:4px 0 12px}
+.ar-target-width{display:flex;align-items:center;gap:8px;margin:10px 0}
+.ar-target-width input{width:80px;padding:6px;font:inherit;color:#633b2c;background:#fff9eb;border:1px solid #b79e77;border-radius:6px}

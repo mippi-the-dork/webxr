@@ -26,3 +26,17 @@ const root=new URL('../',import.meta.url);
 for(const file of ['ar-lab/index.html','ar-lab/target.png','ar-lab/target.mind','ar-lab/compiler.html','shared/ar/vendor/viro/slam/tinyvio-slam.wasm','shared/ar/vendor/viro/LICENSE','shared/ar/vendor/mindar/LICENSE'])assert.ok(existsSync(new URL(file,root)),file);
 const wasm=readFileSync(new URL('shared/ar/vendor/viro/slam/tinyvio-slam.wasm',root));assert.ok(WebAssembly.validate(wasm));
 console.log('AR provider contract, native session/hit tests, camera and image coordinate conversion, and WASM validation passed.');
+
+const {BrowserARView,coverProjection}=await import('../shared/ar/browser-view.mjs');
+const portrait=coverProjection(projection,[640,480],300,600);
+assert.equal(portrait[0],projection[0]*(640*1.25/300));assert.equal(portrait[5],projection[5]);
+assert.deepEqual(coverProjection(projection,[640,480],640,480),projection);
+assert.equal(coverProjection(projection,[640,480],0,480),null);
+let tracking='tracking',sizes=[];
+const canvas={clientWidth:300,clientHeight:600},provider={sample:()=>({tracking,cameraMatrix:pose,projection,videoSize:[640,480],placementMatrix:identity})};
+const view=new BrowserARView({THREE:T,provider,canvas,renderer:{setSize:(...a)=>sizes.push(a)}});
+let sample=view.sample();assert.ok(sample.ray.direction.y<-.999);assert.deepEqual(sample.placementMatrix,identity);assert.deepEqual(sizes,[[300,600,false]]);
+tracking='searching';sample=view.sample();assert.equal(sample.ray,null);assert.equal(sample.placementMatrix,null);assert.equal(sizes.length,1);
+tracking='restart required';assert.equal(view.sample().tracking,'restart required');
+tracking='tracking';canvas.clientWidth=600;assert.ok(view.sample().ray);assert.equal(sizes.length,2);
+console.log('Browser view cover projection, optical center ray, resize and loss/reacquisition passed.');
