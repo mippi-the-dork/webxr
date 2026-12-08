@@ -1,14 +1,75 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#dcecf2">
-<title>WebXR Playground</title>
-<style>
-*{box-sizing:border-box}body{margin:0;background:#eaf2f1;color:#24382f;font-family:system-ui,sans-serif}main{max-width:760px;margin:0 auto;padding:clamp(24px,7vw,72px) 24px}h1{font-size:clamp(36px,8vw,62px);line-height:1.05;margin:0 0 9px;letter-spacing:-.045em}p{line-height:1.6;color:#51685b}a.game{display:block;margin-top:38px;background:#fff9e8;color:inherit;text-decoration:none;border:1px solid #c7c0a6;border-radius:14px;padding:25px}.game:hover,.game:focus-visible{outline:3px solid #79ad59;outline-offset:4px}.game h2{margin:0 0 7px;font-size:26px}.game p{margin:0 0 14px}.play{font-weight:650;color:#396c49}small{display:inline-block;color:#68776a}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#152521">
+  <meta name="description" content="A collection of playful browser games and WebXR experiments. Play Ice Cream Park in 2D, 3D, or augmented reality on compatible devices.">
+  <title>WebXR Playground</title>
+  <link rel="icon" href="./assets/playground-icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./launcher.css?v=20261208-1">
 </head>
-<body><main><h1>WebXR Playground</h1><p>Small experiments in playful, browser-based augmented reality.</p>
-<a class="game" href="./ice-cream-park/"><small>01 · PUZZLE / AR</small><h2>Ice Cream Park</h2><p>Place ice cream carts along a path and make the right scoops to fill each order. Play in 3D or place the park on a real surface in supported AR browsers.</p><span class="play">Play Ice Cream Park →</span></a>
-</main></body></html>
+<body>
+  <header class="site-header shell">
+    <a class="wordmark" href="./" aria-label="WebXR Playground home">
+      <svg class="mark" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+        <rect width="44" height="44" rx="13" fill="#d6f69f"/>
+        <path d="m22 7 14 8v14l-14 8-14-8V15l14-8Z" stroke="#20352b" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M8 15l14 8 14-8M22 23v14M15 11l14 8" stroke="#20352b" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="29" cy="19" r="3" fill="#20352b"/>
+      </svg>
+      <span>WebXR<span class="wordmark-sub">Playground</span></span>
+    </a>
+    <nav aria-label="Main navigation">
+      <a href="#games" class="nav-item">Games</a>
+      <a href="#about" class="nav-item">About</a>
+    </nav>
+    <span class="header-note"><span class="status-dot"></span> Browser-based play</span>
+  </header>
+  <main class="shell">
+    <section class="intro" aria-labelledby="page-title">
+      <div class="intro-main">
+        <p class="eyebrow"><span class="eyebrow-line"></span> A collection of playful experiments</p>
+        <h1 id="page-title">Play outside<br><em>the ordinary.</em></h1>
+      </div>
+      <div class="intro-aside">
+        <p>Little worlds, big ideas. Explore games designed for the browser, from familiar screens to augmented reality.</p>
+        <a href="#games" class="text-link">Explore the playground <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+    <section id="games" class="games" aria-labelledby="games-title">
+      <div class="section-heading">
+        <h2 id="games-title">Game collection</h2>
+        <span class="collection-index">01 <span>/</span> 01</span>
+      </div>
+      <article class="game-card">
+        <a href="./ice-cream-park/" class="game-visual" aria-label="Play Ice Cream Park">
+          <div class="visual-top"><span class="game-number">01</span><span class="visual-label">PUZZLE <span>✦</span> WEBXR</span></div>
+          <div class="visual-orbit orbit-one"></div><div class="visual-orbit orbit-two"></div>
+          <div class="visual-grid" aria-hidden="true"></div>
+          <img class="park-art" src="./assets/ice-cream-park-cover.webp" width="1440" height="1100" alt="A colorful miniature park with ice cream carts, cones and winding paths." fetchpriority="high">
+          <div class="visual-bottom"><span><span class="visual-dot"></span> A miniature world of scoops</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 19 19 5M7 5h12v12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        </a>
+        <div class="game-content">
+          <div class="game-kicker"><span class="tag">PUZZLE</span><span class="tag">STRATEGY</span><span class="tag">AR OPTIONAL</span></div>
+          <h3>Ice Cream<br> Park<span class="title-spark" aria-hidden="true">✦</span></h3>
+          <p class="game-tagline">A sweet little game about timing, placement, and perfect orders.</p>
+          <p class="game-description">Build ice cream carts along winding paths, serve the right scoops, and master increasingly tricky orders. Create your own parks and share them with friends once you unlock the workshop.</p>
+          <dl class="game-stats">
+            <div><dt>10</dt><dd>Parks</dd></div>
+            <div><dt>50</dt><dd>Campaign orders</dd></div>
+            <div><dt>30</dt><dd>Bonus orders</dd></div>
+          </dl>
+          <a href="./ice-cream-park/" class="play-button"><span>Play Ice Cream Park</span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+          <div class="game-platforms" aria-label="Available play modes"><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg> Browser</span><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></svg> Mobile</span><span><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2 21 7v10l-9 5-9-5V7l9-5Zm0 10 9-5M12 12 3 7m9 5v10"/></svg> 2D / 3D / AR</span></div>
+        </div>
+      </article>
+    </section>
+    <section id="about" class="about" aria-labelledby="about-title">
+      <div class="about-heading"><p class="eyebrow"><span class="eyebrow-line"></span> How to play</p><h2 id="about-title">Your world, your screen.</h2></div>
+      <div class="about-copy"><p>You'll always have a way to play. Ice Cream Park supports 2D and 3D browser views without special hardware. On compatible WebXR-enabled devices, you can place the park on a real surface and play in augmented reality.</p></div>
+    </section>
+  </main>
+  <footer class="site-footer shell"><span>WebXR Playground</span><span>Designed for curious players.</span></footer>
+</body>
+</html>
