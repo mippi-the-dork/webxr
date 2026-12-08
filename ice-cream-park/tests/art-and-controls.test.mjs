@@ -96,7 +96,7 @@ console.log('Flavor finials, persistent stopwatch icon and speed label validated
  // entry, corners and lane. It never affects simulation or pulse timing.
 const {pathBeatColors,tileBeat,coneGeometry,coneBandGeometry,coneProfile,paintWaffle}=await import('../park-art.mjs');
 const {pathFlash}=await import('../sim.mjs');
-const {orderSpeedMarkup,orderInputMarkup}=await import('../modifier-guide.mjs');
+const {orderSpeedMarkup,orderInputMarkup,orderEntryBeatMarkup}=await import('../modifier-guide.mjs');
 assert.equal(new Set(pathBeatColors).size,4);
 for(const b of LEVELS)for(const t of b.tiles){
  if(t.s===undefined){assert.equal(tileBeat(t),null);continue;}
@@ -212,3 +212,12 @@ assert.equal((orderInputMarkup(['mango','cherry'],testShape).match(/class="order
 assert.match(source,/const modifier=s=>\[orderInputMarkup\(s.stack,shape\)/);
 assert.match(source,/stackText\(s.recipe\)\+'<\/div><div class="order-modifiers">/);
 assert.match(actionCss,/#recipe \.order-speed\{grid-column:2;[^}]*margin-inline-end:7px/);
+
+for(const route of [0,1])for(const beat of [1,2,3,4]){
+ const markup=orderEntryBeatMarkup(beat,route);
+ assert.ok(markup.includes('class="order-entry-beat path-'+(route?'b':'a')+'"'));
+ assert.ok(markup.includes('>Beat '+beat+' <svg'));
+ assert.ok(markup.includes('title="Enters on beat '+beat+'"'));
+}
+assert.match(source,/orderEntryBeatMarkup\(s.phase,s.route\)/);
+assert.match(actionCss,/\.order-entry-beat\{[^}]*color:var\(--path-color\)/);

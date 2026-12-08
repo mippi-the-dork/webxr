@@ -48,6 +48,7 @@ test('all 30 bonus orders derive their active modifiers from the actual ticket; 
  assert.doesNotMatch(modifierVisual('slow',stack),/2×/);
  assert.doesNotMatch(modifierVisual('fast',stack),/½×/);
  assert.match(orderLesson(WAVES[14],stack),/1× speed[\s\S]*2× speed/);
+ assert.match(orderLesson(WAVES[0],stack),/Entry beat 1/);
  assert.match(orderLesson(WAVES[41],stack),/Entry beat 1[\s\S]*Entry beat 3/);
  assert.match(modifierVisual('shifted',stack,WAVES[43]),/2 · IN/);
  assert.doesNotMatch(modifierVisual('shifted',stack,WAVES[43]),/3 · IN/);

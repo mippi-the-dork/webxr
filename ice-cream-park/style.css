@@ -927,6 +927,8 @@ body.test-active .actions #speed{width:var(--playback-speed)}
 #recipe .order-input-label{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
 #recipe .order-cone{display:inline-flex;width:15px;height:17px;flex:none;align-items:center;justify-content:center}
 #recipe .order-cone svg{display:block;width:100%;height:100%}
+.order-entry-beat{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;font-weight:800;color:var(--path-color)}
+.order-entry-beat svg,#recipe .order-entry-beat svg{display:block;width:13px;height:13px;flex:none;color:var(--path-color)}
 @media(orientation:portrait){
  .top-hud{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
  .top-hud .order{width:100%}

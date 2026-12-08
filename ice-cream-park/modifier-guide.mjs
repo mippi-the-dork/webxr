@@ -24,3 +24,9 @@ export function orderInputMarkup(stack,shape){
  const cone='<span class="order-cone" role="img" aria-label="Cone" title="'+(stack.length?'Incoming cone':'Empty incoming cone')+'"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M2.5 5.5 9.3 20q.7 1.4 1.4 0l6.8-14.5Z" fill="#e7b574" stroke="#99643d" stroke-width="1.2" stroke-linejoin="round"/><path d="m5 8 9 5M7 13l4.7 3m3-8-8.4 5M13 13l-4.1 2.5" fill="none" stroke="#b88047" stroke-width=".9" stroke-linecap="round"/><ellipse cx="10" cy="5.5" rx="7.5" ry="3.1" fill="#f5d49e" stroke="#99643d" stroke-width="1.2"/><ellipse cx="10" cy="5.3" rx="4.8" ry="1.45" fill="#c18c52"/></svg></span>';
  return '<span class="order-input-label">IN '+cone+'</span>'+stack.map(shape).join('');
 }
+
+// All cone types have an entry beat, including unshifted cones on Beat 1.
+export function orderEntryBeatMarkup(phase,route,label='Beat'){
+ const path=route===1?'b':'a';
+ return '<span class="order-entry-beat path-'+path+'" title="Enters on beat '+phase+'" aria-label="Enters on beat '+phase+', Path '+path.toUpperCase()+'">'+label+' '+phase+' <svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8h11m-5-5 5 5-5 5"/></svg></span>';
+}

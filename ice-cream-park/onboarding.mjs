@@ -1,6 +1,7 @@
 // Presentation-only lessons. These examples never mutate the live park.
 import {PATH_IDENTITIES} from './path-visuals.mjs?v=20261208-visual1';
 import {need,coneSpec} from './sim.mjs?v=20261208-25';
+import {orderEntryBeatMarkup} from './modifier-guide.mjs?v=20261208-entry4';
 
 export function placementCancellation(occupied,selected,inspect,id){
  return !!occupied&&(!!selected||(inspect>=0));
@@ -15,8 +16,8 @@ const card=(title,body)=>'<section class="lesson-card"><h3>'+title+'</h3>'+body+
 const note=text=>'<p>'+text+'</p>';
 export function orderLesson(w,stackText,routeChoice=0){
  const specs=Array.from({length:w.count},(_,i)=>({...coneSpec(w,i,routeChoice),selectable:w.inputs?.[i%w.inputs.length]?.route==='choice'})),unique=[],sequence=specs.map(s=>{const key=JSON.stringify(s);let i=unique.findIndex(x=>JSON.stringify(x)===key);if(i<0){unique.push(s);i=unique.length-1;}return i+1;});
- const selectable=specs.some(s=>s.selectable),showRoute=selectable||specs.some(s=>s.route===1),showPhase=specs.some(s=>s.phase!==1),showPace=specs.some(s=>s.pace!==1);
- const rows=unique.map((s,i)=>'<div class="lesson-cone-type">'+((showRoute||showPhase||showPace)?'<div class="lesson-spec">'+[showRoute?(s.selectable?'Path choice: ':'Path ')+(s.route?'B':'A'):null,showPace?(s.pace===.5?'½×':s.pace+'×')+' speed':null,showPhase?'Entry beat '+s.phase:null].filter(Boolean).join(' · ')+'</div>':'')+'<div class="lesson-flow">'+(unique.length>1?'<b class="lesson-type">'+(i+1)+'</b>':'')+'<div><small>IN · Arrives with</small><div>'+stackText(s.stack)+'</div></div><span aria-hidden="true">→</span><div><small>OUT · Must match</small><div>'+stackText(s.recipe)+'</div></div></div></div>').join('');
+ const selectable=specs.some(s=>s.selectable),showRoute=selectable||specs.some(s=>s.route===1),showPace=specs.some(s=>s.pace!==1);
+ const rows=unique.map((s,i)=>'<div class="lesson-cone-type">'+('<div class="lesson-spec">'+[showRoute?(s.selectable?'Path choice: ':'Path ')+(s.route?'B':'A'):null,showPace?(s.pace===.5?'½×':s.pace+'×')+' speed':null,orderEntryBeatMarkup(s.phase,s.route,'Entry beat')].filter(Boolean).join(' · ')+'</div>')+'<div class="lesson-flow">'+(unique.length>1?'<b class="lesson-type">'+(i+1)+'</b>':'')+'<div><small>IN · Arrives with</small><div>'+stackText(s.stack)+'</div></div><span aria-hidden="true">→</span><div><small>OUT · Must match</small><div>'+stackText(s.recipe)+'</div></div></div></div>').join('');
  return card('Read your order ticket', rows+
   (unique.length>1?'<div class="lesson-sequence"><small>Entrance sequence</small>'+sequence.map(i=>'<b>'+i+'</b>').join('')+'</div>':'')+
   '<div class="lesson-quota"><strong>NEED '+need(w)+' / '+w.count+'</strong> <span aria-label="Example passing result">'+Array.from({length:w.count},(_,i)=>{const ok=i>=w.count-need(w);return '<i class="'+(ok?'required':'rejected')+'" aria-label="'+(ok?'Accepted':'Rejected')+'">'+(ok?'✓':'×')+'</i>';}).join('')+'</span></div>'+
