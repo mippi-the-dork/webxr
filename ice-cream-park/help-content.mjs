@@ -4,27 +4,27 @@ import {TYPES,PATTERNS,UNLOCK_LEVEL,UPGRADE_COST} from './sim.mjs?v=20261208-25'
 const tip=(title,body)=>({title,body});
 
 export const WORKSHOP_GUIDE={
- board:{intro:'Build the route first, then give the player useful places to put carts.',topics:[
+ board:{intro:'Build the route first, then give the player useful places to put stands.',topics:[
   ['Draw a route',['Select Route A and Draw path. Trace adjacent tiles from the entrance to the exit. Trace backward along the end to shorten it; Clear selected route removes only that route.','Leave a free approach tile behind the entrance. Routes cannot overlap each other or their approaches. Drawing a route clears scenery in its way. Use Route B only if your orders need two lanes.']],
   ['Terrain and scenery',['Light grass is buildable. Restricted grass and tall grass terrain are not. Scenery occupies a tile; use Erase scenery to remove it.','The small numbers on the path show the four-beat rhythm for a normal-speed cone entering on beat 1. They are not absolute timing for every cone.']],
   ['Board dimensions and preview',['Width and Height change the board size. Remove anything outside the new dimensions before shrinking.','Use 3D preview to inspect the park from another angle; tap a tile to paint, or switch back to 2D for continuous strokes. Undo and Redo are available.']]
  ]},
- rules:{intro:'Choose the resources, cart types and hazards the player must work with.',topics:[
-  ['Money and available carts',['Starting money is the initial player budget, not a mastery requirement. Normally the player earns $1 on completing an order. Independent order budgets are set in Orders.','Choose the cart types the player may purchase. Allow upgrades enables alternate coverage patterns, which cost $2 extra.']],
-  ['Cart timing and fixtures',['A cart acts on its assigned beat in each four-beat segment. Mango and Blackberry: 1; Apple and Strawberry: 2; Blueberry and Tangerine: 3; Cherry and Unscooper: 4.','Fixed carts use the same coverage and timing rules, but the player cannot move, sell or upgrade them. They cost the player nothing. Select a fixed cart and pattern, then paint its tile.']],
+ rules:{intro:'Choose the resources, stand types and hazards the player must work with.',topics:[
+  ['Money and available stands',['Starting money is the initial player budget, not a mastery requirement. Normally the player earns $1 on completing an order. Independent order budgets are set in Orders.','Choose the stand types the player may purchase. Allow upgrades enables alternate coverage patterns, which cost $2 extra.']],
+  ['Stand timing and fixtures',['A stand acts on its assigned beat in each four-beat segment. Mango and Blackberry: 1; Apple and Strawberry: 2; Blueberry and Tangerine: 3; Cherry and Unscooper: 4.','Fixed stands use the same coverage and timing rules, but the player cannot move, sell or upgrade them. They cost the player nothing. Select a fixed stand and pattern, then paint its tile.']],
   ['Logs and birds',['Paint logs on interior path tiles. A log knocks off the top scoop once per cone.','Choose Bird drops and tap an interior path tile to create a bird automatically. Tap more path tiles to add drops, or tap a marked tile to remove it. Birds fly from OUT toward IN. The splatter marks where they drop; only a cone there at that beat is affected.','Flight start beat is the first departure beat. Repeat every is the interval between new flights, not between individual drops. Default: 4 beats (one segment). Each bird can have multiple drop tiles.']],
-  ['Check the rules',['Make sure the available carts and fixed carts can provide every needed flavor. A hazard or same-beat conflict can spoil otherwise correct recipes. Analysis and playtesting confirm whether a static layout works.']]
+  ['Check the rules',['Make sure the available stands and fixed stands can provide every needed flavor. A hazard or same-beat conflict can spoil otherwise correct recipes. Analysis and playtesting confirm whether a static layout works.']]
  ]},
  orders:{intro:'Define what enters, what leaves, and how many successful cones the player needs.',topics:[
-  ['Order requirements',['Cones is the total number served. Need correct is the minimum number accepted; Perfect requires all cones. Spawn gap is the minimum interval between entrances in beats. The selected entry beat can make the actual interval longer.','Each order can have an independent starting budget, which clears player carts. Clear carts before order makes a fresh layout while retaining the normal accumulated budget. Fixtures remain in either case.']],
+  ['Order requirements',['Cones is the total number served. Need correct is the minimum number accepted; Perfect requires all cones. Spawn gap is the minimum interval between entrances in beats. The selected entry beat can make the actual interval longer.','Each order can have an independent starting budget, which clears player stands. Clear stands before order makes a fresh layout while retaining the normal accumulated budget. Fixtures remain in either case.']],
   ['Recipes and cone modifiers',['IN is the stack that arrives; OUT is the required stack at the exit. Both are arranged bottom to top. Add, remove or reorder scoops to build the recipe.','Speed is movement per beat: ½ tile, 1 tile or 2 tiles, independent of playback speed. Entry beat sets the entrance rhythm. Path can be A, B or Player choice when two routes exist.']],
   ['Mixed cone types and sequences',['Customize each cone to author different inputs, recipes, speeds, entry beats or paths. Select a slot in the entrance sequence; its offset is relative to the first cone.','A shared cone type edits all slots using that type. Make a cone unique to edit only that slot. Repeat pattern copies the first N slots across the remainder of the order. Undo restores previous settings.']],
-  ['Mastery targets',['Budget bonus is the maximum peak spending on player carts for the budget medal. Cart bonus is the maximum peak number of player carts for the cart medal. Neither awards extra money.','Full mastery also requires every cone correct and no layout changes during production. These are optional goals, not requirements to pass. Fixed carts do not count. Gold is separate and uses a perfect verified layout as its reference.']],
+  ['Mastery targets',['Budget bonus is the maximum peak spending on player stands for the budget medal. Stand bonus is the maximum peak number of player stands for the stand medal. Neither awards extra money.','Full mastery also requires every cone correct and no layout changes during production. These are optional goals, not requirements to pass. Fixed stands do not count. Gold is separate and uses a perfect verified layout as its reference.']],
   ['Hints and iteration',['Add an optional hint that points toward a rule or realization without giving away the exact layout. Playtest this order to try it in the game.']]
  ]},
  share:{intro:'Analyze, playtest and verify the park before sharing it.',topics:[
-  ['Analyze a puzzle',['Analyze order searches that order; Analyze park processes all orders. The counter counts distinct legal static layouts, including different tiles and patterns. It caps at 100,000+ passing and 1,000+ full mastery.','Stop analyzing retains confirmed counts, lower bounds and replayable examples. View layout marks example carts in the editor without changing the park. Playtest layout loads that example into the game.','An exhausted zero passing count means no static solution exists. A stopped zero or a quick-search miss does not. Live editing may still allow a passing run.']],
-  ['Verify each order',['Playtest an order or the whole park. A successful static layout is recorded for verification; analysis alone does not verify the park. Editing rechecks saved layouts and invalidates outdated analysis counts.','Every order needs at least one passing and one full-mastery analysis example, plus a successful manual playtest of the current park revision. A perfect verified layout also provides the Gold reference: beat either its spending or cart count without exceeding the other.']],
+  ['Analyze a puzzle',['Analyze order searches that order; Analyze park processes all orders. The counter counts distinct legal static layouts, including different tiles and patterns. It caps at 100,000+ passing and 1,000+ full mastery.','Stop analyzing retains confirmed counts, lower bounds and replayable examples. View layout marks example stands in the editor without changing the park. Playtest layout loads that example into the game.','An exhausted zero passing count means no static solution exists. A stopped zero or a quick-search miss does not. Live editing may still allow a passing run.']],
+  ['Verify each order',['Playtest an order or the whole park. A successful static layout is recorded for verification; analysis alone does not verify the park. Editing rechecks saved layouts and invalidates outdated analysis counts.','Every order needs at least one passing and one full-mastery analysis example, plus a successful manual playtest of the current park revision. A perfect verified layout also provides the Gold reference: beat either its spending or stand count without exceeding the other.']],
   ['Share your park',['Copy draft link shares the current park even if it is unverified. Copy verified link includes replayable verification layouts. Links contain park data, not file uploads.','Other players can open a shared park without unlocking Build a Park. Confirmed analysis counts are included in shared links, including partial results.']]
  ]}
 };
@@ -48,10 +48,10 @@ export const WORKSHOP_IDS={
  lane:tip('Route','Choose which route to draw or clear. Route B is optional.'),
  'clear-path':tip('Clear selected route','Remove the selected route and its associated hazards. The other route stays.'),
  money:tip('Starting money','Player starting budget for the park. This is separate from the spending target for mastery.'),
- upgrades:tip('Allow upgrades','Allow the player to use alternate coverage patterns for $2 extra. Fixed cart patterns are authored separately.'),
- 'fixture-type':tip('Fixture cart','Choose the cart to paint as a fixed fixture. It acts on its normal beat but cannot be moved, upgraded or sold by players.'),
- 'fixture-pattern':tip('Fixture pattern','Choose the coverage shape for a fixed cart. Highlighted squares show its reach.'),
- 'pattern-preview':tip('Coverage preview','The dot marks the cart’s tile; colored squares are tiles it can affect.'),
+ upgrades:tip('Allow upgrades','Allow the player to use alternate coverage patterns for $2 extra. Fixed stand patterns are authored separately.'),
+ 'fixture-type':tip('Fixture stand','Choose the stand to paint as a fixed fixture. It acts on its normal beat but cannot be moved, upgraded or sold by players.'),
+ 'fixture-pattern':tip('Fixture pattern','Choose the coverage shape for a fixed stand. Highlighted squares show its reach.'),
+ 'pattern-preview':tip('Coverage preview','The dot marks the stand’s tile; colored squares are tiles it can affect.'),
  bird:tip('Selected bird','Choose which bird to paint or edit. Each bird has its own path, flight timing and drop tiles.'),
  'paint-drops':tip('Paint drop tiles','Tap interior route tiles to create a bird or add/remove its splatter-marked drop tiles.'),
  'add-bird':tip('Add another bird','Create a separate bird schedule on the selected path. Paint at least one drop tile before testing. Up to four birds.'),
@@ -74,37 +74,37 @@ export const WORKSHOP_FIELDS={
  'Cones':tip('Cone count','Number of cones that enter during this order (1–12).'),
  'Need correct':tip('Required successes','Minimum accepted cones needed to pass. Perfect mastery still requires every cone.'),
  'Spawn gap':tip('Spawn gap','Minimum time between entering cones in beats. The next cone also waits until its assigned entry beat.'),
- 'Budget bonus':tip('Spending mastery target','Maximum peak player-cart spending to earn the budget medal. Not starting money or a monetary reward.'),
- 'Cart bonus':tip('Cart mastery target','Maximum peak number of player carts to earn the cart medal. Fixed carts do not count.'),
+ 'Budget bonus':tip('Spending mastery target','Maximum peak player-stand spending to earn the budget medal. Not starting money or a monetary reward.'),
+ 'Cart bonus':tip('Stand mastery target','Maximum peak number of player stands to earn the stand medal. Fixed stands do not count.'),
  'Order name (optional)':tip('Order name','Optional name shown to players on the order ticket.'),
- 'Independent starting budget':tip('Independent budget','Use an explicit budget for this order. Player carts are always cleared; fixed carts stay.'),
- 'Clear carts before order':tip('Clear player carts','Start this order with a fresh player layout. Without an independent budget, normal accumulated money is retained.'),
+ 'Independent starting budget':tip('Independent budget','Use an explicit budget for this order. Player stands are always cleared; fixed stands stay.'),
+ 'Clear carts before order':tip('Clear player stands','Start this order with a fresh player layout. Without an independent budget, normal accumulated money is retained.'),
  'Order money ($)':tip('Order starting money','Explicit budget for this order, even zero. Replaces the normal accumulated budget.'),
  'Speed':tip('Cone speed','Movement per beat: ½× = half a tile, 1× = one tile, 2× = two tiles. Not the game playback speed.'),
- 'Entry beat':tip('Entry beat','The beat (1–4) on which this cone may enter. It changes which carts the cone encounters on their activation beats.'),
+ 'Entry beat':tip('Entry beat','The beat (1–4) on which this cone may enter. It changes which stands the cone encounters on their activation beats.'),
  'Path':tip('Cone path','Assign the cone to A or B, or let the player choose a route before production.'),
  'Path (changing clears drops)':tip('Bird path','Which route the bird flies backward along. Changing it clears the current drop tiles.'),
  'Flight start beat':tip('Flight start beat','The first beat (1–4) on which the bird starts from OUT.'),
  'Repeat every (beats)':tip('Repeat interval','Time between starting new bird flights. Four beats = one segment. Drops happen whenever a bird reaches its marked tiles.'),
- 'Hint (optional)':tip('Order hint','Describe a useful rule or observation without revealing an exact cart layout.'),
+ 'Hint (optional)':tip('Order hint','Describe a useful rule or observation without revealing an exact stand layout.'),
  'Repeat the first':tip('Pattern length','Choose how many initial cone slots form the repeating sequence.')
 };
 export const WORKSHOP_TOOLS={
  path:tip('Draw path','Paint adjacent tiles to extend the selected route. Trace backward along its end to shorten it.'),
- grass:tip('Buildable grass','Make a tile available for player carts. Cannot overwrite a route or its entrance approach.'),
- lawn:tip('Tall grass terrain','Protected terrain where players cannot build carts.'),
- bare:tip('Restricted grass','Prevent players from placing carts on this tile.'),
- shrub:tip('Bush','Paint a bush obstacle. Scenery occupies a tile and restricts cart placement.'),
- flowers:tip('Flower patch','Paint a flower patch that occupies its tile and blocks cart placement.'),
- tallgrass:tip('Tall grass tuft','Paint a tall grass tuft that occupies its tile and blocks cart placement.'),
+ grass:tip('Buildable grass','Make a tile available for player stands. Cannot overwrite a route or its entrance approach.'),
+ lawn:tip('Tall grass terrain','Protected terrain where players cannot build stands.'),
+ bare:tip('Restricted grass','Prevent players from placing stands on this tile.'),
+ shrub:tip('Bush','Paint a bush obstacle. Scenery occupies a tile and restricts stand placement.'),
+ flowers:tip('Flower patch','Paint a flower patch that occupies its tile and blocks stand placement.'),
+ tallgrass:tip('Tall grass tuft','Paint a tall grass tuft that occupies its tile and blocks stand placement.'),
  tree:tip('Tree','Paint a tree obstacle.'),
  statue:tip('Statue','Paint a statue obstacle.'),
  picnic:tip('Picnic table','Paint a picnic table obstacle.'),
  fountain:tip('Water fountain','Paint a fountain obstacle.'),
- fixture:tip('Fixed cart','Paint the selected cart and coverage pattern on an available tile. It serves cones but is not editable by players.'),
+ fixture:tip('Fixed stand','Paint the selected stand and coverage pattern on an available tile. It serves cones but is not editable by players.'),
  log:tip('Log hazard','Paint an interior path tile. A passing cone loses its top scoop once at this log.'),
  bird:tip('Bird drops','Paint interior path tiles to mark where the selected bird will drop. First drop can automatically create a bird.'),
- erase:tip('Erase','Remove scenery in Park, or remove fixed carts and hazards in Rules. Does not clear the route itself.')
+ erase:tip('Erase','Remove scenery in Park, or remove fixed stands and hazards in Rules. Does not clear the route itself.')
 };
 export const WORKSHOP_ACTIONS={
  'Customize each cone':tip('Mixed cones','Give individual cones different stacks, speed, beat or path. Identical cones group into reusable types.'),
@@ -117,12 +117,12 @@ export const WORKSHOP_ACTIONS={
  'Later →':tip('Move later','Move this cone or order one position later.'),
  'Analyze order':tip('Analyze order','Find and count static passing and full-mastery examples for this order, up to the independent caps.'),
  'Stop analyzing':WORKSHOP_IDS['cancel-solve'],
- 'View layout':tip('View example layout','Show the example carts on the board without editing the park.'),
+ 'View layout':tip('View example layout','Show the example stands on the board without editing the park.'),
  'Playtest layout':tip('Playtest example','Load the example layout in the actual game; complete the order to record verification.'),
  'View last layout':tip('Last tested layout','Overlay the most recent recorded playtest layout on the park.'),
- 'View saved layout':tip('Verified layout','Show the recorded successful cart placements.'),
+ 'View saved layout':tip('Verified layout','Show the recorded successful stand placements.'),
  'Replay saved layout':tip('Replay verified layout','Load the previously verified layout into the game.'),
- 'Replay last layout':tip('Replay last layout','Play the order again with the recorded carts.'),
+ 'Replay last layout':tip('Replay last layout','Play the order again with the recorded stands.'),
  'Playtest':WORKSHOP_IDS['test-current'],
  'Test fresh':tip('Fresh playtest','Test this order with a fresh player layout.'),
  'Edit':tip('Edit order','Open this order’s authored settings.'),
@@ -135,42 +135,44 @@ export function cartHelp(type,{locked=false,custom=false,patterns=true,editor=fa
  const v=TYPES[type];if(!v)return null;
  const action=type==='cherry'?'Adds a Cherry to a nonempty cone. It blocks further additions.':type==='reclaim'?'Removes the top scoop, including a Cherry or spoiled scoop.':'Adds one '+v.name+' scoop to each cone in reach, unless capped by a Cherry.';
  const lock=locked?(custom?' Not available in this park.':' Unlocks at Level '+UNLOCK_LEVEL[type]+'.'):'';
- return tip(v.name+' · Beat '+v.beat+' · $'+v.cost,action+' Carts firing together on the same cone cancel.'+lock+(editor?' Toggle whether players may buy this cart.':!locked&&patterns?' Hold to choose a coverage pattern.':''));
+ return tip(v.name+' Ice Cream Stand · Beat '+v.beat+' · $'+v.cost,action+' Stands triggering together on the same cone cancel.'+lock+(editor?' Toggle whether players may buy this stand.':!locked&&patterns?' Hold to choose a coverage pattern.':''));
 }
-export function patternHelp(id){const p=PATTERNS[id];return p?tip(p.name,'Colored squares mark the cart’s coverage. The dot is its position. '+(id==='area'?'Default reach; no upgrade cost.':'Alternative reach; costs $'+UPGRADE_COST+' extra.')):null;}
+export function patternHelp(id){const p=PATTERNS[id];return p?tip(p.name,'Colored squares mark the stand’s coverage. The dot is its position. '+(id==='area'?'Default reach; no upgrade cost.':'Alternative reach; costs $'+UPGRADE_COST+' extra.')):null;}
 
 export const GAME_IDS={
  start:tip('Start / advance order','Run the current order when ready. On completion, advance to the next order or return to the editor.'),
  speed:tip('Playback speed','Cycle 1×, 2× and 4×. This speeds up the game clock, not individual cone movement per beat.'),
- auto:tip('Auto speed','Automatically accelerate travel to 4× only when remaining carts and hazards cannot affect any cone.'),
+ auto:tip('Auto speed','Automatically accelerate travel to 4× only when remaining stands and hazards cannot affect any cone.'),
  pause:tip('Pause / resume','Freeze production and input; tap again to resume.'),
  stop:tip('Stop order','Stop production and discard this attempt’s results. Keep the current layout and money to retry.'),
  fit:tip('Reset camera','Fit the park into view; in AR, scan for a new placement surface.'),
- help:tip('Game guide','Open controls, game rules, timing and modifiers for the current view.'),
+ help:tip('Game guide','Learn orders, stand patterns, timing and controls for every view.'),
  hint:tip('Order hint','Get a clue about the current puzzle without revealing an exact layout.'),
  ar:tip('Augmented reality','Choose surface or experimental image tracking, or leave AR and return to 3D.'),
  'view-mode':tip('2D / 3D view','Switch between the top-down and rotatable park views between orders. Exiting AR is required first.'),
- audio:tip('Sound effects','Mute or unmute game sound effects.'),
- music:tip('Music','Mute or unmute the background music independently of sound effects.'),
+ welcome:tip('Level introduction','Reopen the current level lesson and see the order ticket explained.'),
+ audio:tip('Sound effects','Mute or unmute stand, hazard and result sounds. The metronome stays independent.'),
+ metronome:tip('Metronome','Mute or unmute the beat ticks. They get louder when music is muted.'),
+ music:tip('Music','Mute or unmute background music. Beat ticks become louder when music is off.'),
  reset:tip('Restart','Restart the campaign or current custom park after confirmation. This clears progress for that run.'),
  'layout-undo':tip('Undo layout','Undo the last planning layout change.'),
  'layout-redo':tip('Redo layout','Restore the last undone planning layout change.'),
- 'clear-layout':tip('Clear layout','Sell all player carts and refund their full cost. Fixed carts remain.'),
+ 'clear-layout':tip('Clear layout','Sell all player stands and refund their full cost. Fixed stands remain.'),
  levels:tip('Levels / park','Open the campaign order picker or custom park menu.'),
  'order-info':tip('Solution information','View static layout counts and any Gold benchmark for this order.'),
- 'segment-fill':tip('Segment rhythm','The bar fills across four beats. Each cart pair fires on its highlighted beat.'),
+ 'segment-fill':tip('Segment rhythm','The bar fills across four beats. Each stand pair triggers on its highlighted beat.'),
  'route-a':tip('Path A','Green entrance to pink exit. Choose it before starting if the order allows path selection.'),
  'route-b':tip('Path B','Orange entrance to blue exit. Choose it before starting if the order allows path selection.'),
- 'credits':tip('Money','Available money to buy or upgrade carts. Selling returns their cost.'),
+ 'credits':tip('Money','Available money to buy or upgrade stands. Selling returns their cost.'),
  'good':tip('Accepted cones','Number of cones matching the required recipe at their exit.'),
  'bad':tip('Rejected cones','Number of cones that did not match their recipe. Inspect a rejected result to see why.'),
- recipe:tip('Wanted recipe','The required scoop stack at the exit. Match each recipe from bottom to top.'),
+ recipe:tip('Order recipe · OUT','What each cone must look like at the exit. Read from left to right, bottom scoop to top.'),
  incoming:tip('Entrance sequence','Numbers identify the cone types in entrance order, not arrival order. Faster cones may finish first.'),
- mastery:tip('Mastery targets','Optional medals: every cone correct, peak spending within target, peak cart count within target, and no production edits.'),
+ mastery:tip('Mastery targets','Optional medals: every cone correct, peak spending within target, peak stand count within target, and no production edits.'),
  'order-results':tip('Arrival results','Each marker corresponds to an arrival. Select completed markers to inspect cone history.'),
  'hazard-hint':tip('Bird timing','Birds fly from OUT toward IN and drop at splatter-marked path tiles. A cone at that tile on that beat can be spoiled.'),
  mode:tip('Camera controls','Drag to orbit, pinch or scroll to zoom, or move your phone in AR. Open the game guide for view-specific controls.'),
- inspect:tip('Selected cart','Select an empty grass tile to move; double tap to sell. Hold the cart to choose an alternate pattern when upgrades are available.'),
+ inspect:tip('Selected Ice Cream Stand','Tap empty grass to move, or an occupied tile to cancel. Double tap to sell. Hold to choose another pattern when unlocked.'),
  trace:tip('Cone history','Review the actions and hazards that affected this cone. Choose an event to highlight its location.'),
  'test':tip('Test cone','Run an isolated test cone without spending money or changing order progress.'),
  'test-variant':tip('Test input','Select which incoming cone type to test.'),
@@ -222,7 +224,7 @@ export function gameHelp(el,ctx={}){
  if(d.pattern)return patternHelp(d.pattern);
  if(d.patternCancel!==undefined)return tip('Cancel pattern choice','Close the pattern picker without spending money.');
  if(d.difficulty)return difficultyTip;
- if(d.arrival!==undefined||d.result!==undefined)return tip(titleText(el)||'Cone result','Select to inspect this cone’s recipe, cart actions and hazards.');
+ if(d.arrival!==undefined||d.result!==undefined)return tip(titleText(el)||'Cone result','Select to inspect this cone’s recipe, stand actions and hazards.');
  if(d.trace!==undefined)return tip('Trace event','Select this action to highlight the affected tile and stack layer.');
  if(d.closeTrace!==undefined)return tip('Close history','Hide the cone history panel.');
  if(d.order!==undefined)return tip(titleText(el)||'Select order','Play an unlocked order. Earn mastery and Gold by improving your layout.');
@@ -234,7 +236,7 @@ export function gameHelp(el,ctx={}){
  if(classes?.contains('mastery-chip'))return tip('Mastery progress',titleText(el.parentElement)||GAME_IDS.mastery.body);
  if(classes?.contains('mastery-badge')||classes?.contains('level-medal')){
   const name=titleText(el)||txt;
-  return tip(name||'Mastery medal',/gold/i.test(name)?'Every cone correct; improve the verified reference cost or cart count without exceeding the other.':/budget|\$/i.test(name)?'Peak spending meets the order’s budget target.':/compact|cart/i.test(name)?'Peak player cart count meets the cart target.':/steady|changes/i.test(name)?'No layout changes during production.':'Every cone was accepted.');
+  return tip(name||'Mastery medal',/gold/i.test(name)?'Every cone correct; improve the verified reference cost or stand count without exceeding the other.':/budget|\$/i.test(name)?'Peak spending meets the order’s budget target.':/compact|cart/i.test(name)?'Peak player stand count meets the stand target.':/steady|changes/i.test(name)?'No layout changes during production.':'Every cone was accepted.');
  }
  if(classes?.contains('segment-track')||classes?.contains('machine-pair'))return GAME_IDS['segment-fill'];
  if(el.parentElement?.id==='stats-panel'){const stat=el.querySelector?.('strong')?.id;if(stat)return own(GAME_IDS,stat);}

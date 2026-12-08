@@ -26,7 +26,7 @@ console.log('Sundae Counter: all shared art geometry, level skirts, vegetation, 
 // Beat four fills and flashes the entire track before resetting.
 for(let p=1;p<16;p++){const d=segmentDisplay(p,0);assert.equal(d.complete,p%4===0);assert.equal(d.fill,p%4===0?1:(p%4)/4);assert.equal(segmentDisplay(p,.3).complete,false);}
 assert.equal(segmentDisplay(0,0).complete,false);assert.equal(segmentDisplay(0,0).fill,0);
-for(const type of ['tick','tickEnd']){assert.equal(sfxVolume(type,.05,false),.05);assert.ok(Math.abs(sfxVolume(type,.05,true)-.07)<1e-8);}
+for(const type of ['tick','tickEnd']){assert.equal(sfxVolume(type,.05,false),.05);assert.ok(Math.abs(sfxVolume(type,.05,true)-.125)<1e-8);}
 for(const type of Object.keys(TYPES))assert.equal(sfxVolume(type,.15,true),.15);
 console.log('Beat bar full white flash, timing reset, and isolated +40% muted-music tick gain validated.');
 

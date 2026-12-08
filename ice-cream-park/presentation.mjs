@@ -1,11 +1,12 @@
 // View-only beat and audio cues: no changes to game simulation.
+import {METRONOME_SOLO_GAIN} from './onboarding.mjs';
 import { segmentTiming,TYPES,flavorOf,isDirty } from './sim.mjs?v=20261208-25';
 export function segmentDisplay(pulse,fraction){
  const timing=segmentTiming(pulse,fraction),complete=timing.flashes[3]>0;
  return {...timing,complete,fill:complete?1:timing.progress};
 }
 export function sfxVolume(type,base,musicMuted){
- return base*(musicMuted&&(type==='tick'||type==='tickEnd')?1.4:1);
+ return base*(musicMuted&&(type==='tick'||type==='tickEnd')?METRONOME_SOLO_GAIN:1);
 }
 
 // Streaks are emitted behind the moving cone and taper as they recede.
