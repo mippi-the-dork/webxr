@@ -1,0 +1,84 @@
+{
+  "pixels": [
+    {
+      "width": 360,
+      "height": 640,
+      "expected": [
+        208,
+        408
+      ],
+      "projectionPixel": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "centerPixel": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "rayCenter": [
+        0.058823529411764705,
+        -0.057142857142857134,
+        -0.9999999999999999
+      ],
+      "renderer": "WebKit WebGL"
+    },
+    {
+      "width": 640,
+      "height": 360,
+      "expected": [
+        341,
+        246
+      ],
+      "projectionPixel": [
+        0,
+        255,
+        0,
+        255
+      ],
+      "centerPixel": [
+        0,
+        0,
+        255,
+        255
+      ],
+      "rayCenter": [
+        0.0588235294117647,
+        -0.05714285714285714,
+        -1
+      ],
+      "renderer": "WebKit WebGL"
+    }
+  ],
+  "lab": {
+    "taps": 2,
+    "lossBlocked": true,
+    "confirmationBlocked": true,
+    "tracksReleased": true,
+    "recordingFrames": 23,
+    "browserReplay": true,
+    "rawReplay": {
+      "frames": 23,
+      "statusMatches": 23,
+      "poseSamples": 23,
+      "positionRMSEM": 0,
+      "rotationRMSEDeg": 0,
+      "note": "Agreement with original tracker outputs, not independent physical ground truth."
+    },
+    "markerReplay": {
+      "states": {
+        "searching": 9,
+        "marker": 14
+      },
+      "comparedFrames": 23,
+      "stateMatches": 23,
+      "poseSamples": 14,
+      "positionRMSEM": 0,
+      "rotationRMSEDeg": 0,
+      "note": "Recomputed detector and bridge agreement; not physical accuracy. Runtime interruptions outside recorded frames are not reproduced."
+    }
+  }
+}

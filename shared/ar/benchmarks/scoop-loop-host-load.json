@@ -1,0 +1,58 @@
+{
+  "results": [
+    {
+      "tracking": false,
+      "frames": 163,
+      "meanFps": 32.277866888453254,
+      "p95Ms": 83.30000000000291,
+      "phase": "run",
+      "tracked": 0,
+      "provider": null
+    },
+    {
+      "tracking": true,
+      "frames": 128,
+      "meanFps": 25.431137248668836,
+      "p95Ms": 100,
+      "phase": "run",
+      "tracked": 122,
+      "provider": {
+        "scheduler": "video callback",
+        "observed": 200,
+        "processed": 200,
+        "duplicates": 0,
+        "busy": 0,
+        "clockRejected": 0,
+        "lateMotion": 0,
+        "queueDropped": 0,
+        "invalidMotion": 1,
+        "engineRejected": 0,
+        "eventClock": 1341,
+        "arrivalClock": 0,
+        "source": "callback arrival",
+        "queuedMotion": 1,
+        "frameAgeMs": 19.099999999998545,
+        "motionAgeMs": 7.10000000018772,
+        "readiness": {
+          "ready": false,
+          "reason": "unreliable pose",
+          "consecutive": 0,
+          "losses": 0,
+          "recoveries": 0,
+          "recoveryStepM": null,
+          "recoveryStepDeg": null
+        },
+        "processing": {
+          "calls": 196,
+          "windowSamples": 120,
+          "p50Ms": 5.599999999627471,
+          "p95Ms": 11.700000000186265,
+          "maxMs": 43.5,
+          "budgetMs": 20,
+          "overBudget": 2
+        }
+      }
+    }
+  ],
+  "note": "Comparative actual game frame cadence on host software renderer; marker provider running beside the game, not game AR mode or physical tracking."
+}

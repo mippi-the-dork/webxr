@@ -1,0 +1,127 @@
+{
+  "browser": "chromium",
+  "elapsedEnduranceSeconds": 5,
+  "repeatFailures": [],
+  "diagnostic": {
+    "schema": 1,
+    "provider": "marker",
+    "capabilities": {
+      "secure": true,
+      "camera": true,
+      "motion": true,
+      "motionPermission": false,
+      "orientation": true,
+      "webXR": true,
+      "wasm": true,
+      "videoFrame": true,
+      "worker": true,
+      "webgl2": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.7339.0 Safari/537.36"
+    },
+    "durationMs": 5868,
+    "frames": 49,
+    "trackedFrames": 49,
+    "trackingPercent": 100,
+    "firstTrackingMs": 786.2000000001863,
+    "trackingAcquisitionMs": null,
+    "recoveryMaxMs": null,
+    "losses": 0,
+    "recoveries": 0,
+    "renderFps": 9.66183574879227,
+    "frameP95Ms": 111.59999999962747,
+    "maxPlanes": 0,
+    "placementFrames": 49,
+    "motionEvents": 0,
+    "orientationEvents": 0,
+    "taps": 0,
+    "lastSample": {
+      "tracking": "tracking",
+      "metric": true,
+      "confidence": 0,
+      "quality": 0,
+      "reason": 2,
+      "videoSize": [
+        640,
+        480
+      ],
+      "calibrationSource": "estimated",
+      "processedFrames": 84,
+      "timing": {
+        "scheduler": "video callback",
+        "observed": 84,
+        "processed": 84,
+        "duplicates": 0,
+        "busy": 0,
+        "clockRejected": 0,
+        "lateMotion": 0,
+        "queueDropped": 0,
+        "invalidMotion": 1,
+        "engineRejected": 0,
+        "eventClock": 540,
+        "arrivalClock": 0,
+        "source": "callback arrival",
+        "queuedMotion": 3,
+        "frameAgeMs": 34.799999999813735,
+        "motionAgeMs": 3.5,
+        "readiness": {
+          "ready": false,
+          "reason": "unreliable pose",
+          "consecutive": 0,
+          "losses": 0,
+          "recoveries": 0,
+          "recoveryStepM": null,
+          "recoveryStepDeg": null
+        },
+        "processing": {
+          "calls": 84,
+          "windowSamples": 84,
+          "p50Ms": 3.7000000001862645,
+          "p95Ms": 5.8999999994412065,
+          "maxMs": 11.700000000186265,
+          "budgetMs": 20,
+          "overBudget": 0
+        }
+      },
+      "marker": {
+        "state": "marker",
+        "reason": "move sideways with marker visible",
+        "recoveries": 2,
+        "scale": null,
+        "fitError": null,
+        "pairs": 0,
+        "markerAgeMs": 34.799999999813735,
+        "detectionMs": 4.199999999254942,
+        "processing": {
+          "calls": 84,
+          "windowSamples": 84,
+          "p50Ms": 4.1000000005587935,
+          "p95Ms": 11.699999999254942,
+          "maxMs": 113.3999999994412,
+          "budgetMs": 12,
+          "overBudget": 5
+        },
+        "widthMeters": 0.15
+      }
+    },
+    "errors": [],
+    "events": [
+      {
+        "atMs": 786,
+        "kind": "tracking",
+        "detail": "tracking"
+      }
+    ],
+    "note": "Timing measures rendered browser frames, not sensor or tracker accuracy. No drift or physical accuracy is measured without a reference."
+  },
+  "checksAttempted": [
+    "denial",
+    "marker loss/recovery",
+    "background fixture",
+    "ended track",
+    "portrait/landscape restart and configuration invalidation",
+    "stalled startup timeout",
+    "post-timeout restart",
+    "progress unchanged",
+    "guided report export"
+  ]
+}

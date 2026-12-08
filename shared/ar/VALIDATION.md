@@ -234,3 +234,83 @@ New synchronized tracking reports actual processing-call count, recent p50/p95, 
 - [Desktop WebKit result](./benchmarks/preflight-webkit.json): initial camera and marker acquisition, marker loss/recovery, visibility fixture, ended stream and guide export succeeded. A landscape restart and restart after timeout failed to deliver video and timed out. The forced stall released its camera and removed its owned video. This is a **partial failure**, not iOS compatibility. Underlying repeated canvas camera delivery remains unresolved.
 - The guided report flow completed on desktop WebKit and Chromium with the fixture. The Chromium headless host required direct DOM input-event injection for number controls (its keyboard text injection did not populate them); actual touch and numeric entry must still be checked on phones.
 - Both preflight runs sample the provider directly without rendering an AR overlay. Their diagnostic FPS is polling cadence, not render performance. The longer 30/60-minute actual elapsed browser runs are available, but have not been completed.
+
+## Final pre-device screening
+
+### Consented recording and replay
+
+In the lab, choose Browser surface or Marker-assisted surface, explicitly check
+**Record raw camera and motion for debugging**, then start. This forces the
+synchronized timing path for that session only. Capture stops at 30 seconds
+of frame timestamps, 64 MiB of grayscale pixels, 900 frames or 12,000 IMU
+samples, whichever comes first; it also stops on exit, configuration change,
+visibility loss or tester request. The HUD displays capture status and a stop
+button. After stopping, download the `.arrec` file or discard it. An existing
+capture cannot silently be overwritten. Nothing is uploaded or stored in
+localStorage. These files contain recognizable camera images and motion data;
+only share intentionally. Native WebXR and MindAR do not expose this same raw
+engine interface and are not captured.
+
+The binary `ARREC1\n\0` container begins with the 8-byte magic, a little-endian
+uint32 JSON header length, UTF-8 manifest, and contiguous 8-bit luma frames
+in tracker resolution. It keeps the exact page-relative timestamps, normalized
+IMU samples actually drained before each processed frame, last applied fused-up
+vector, calibration, engine tuning, and observed tracker/marker outputs.
+Observed poses are not ground truth. Runtime interruptions not represented in
+the captured input cannot be reproduced. Replay on `ar-lab/replay.html` or
+`node tools/ar-replay.mjs capture.arrec report.json`. The same engine and
+hybrid detector/bridge are recomputed, with agreement metrics when applicable.
+Keep both the original lab diagnostic and capture if investigating a bug.
+
+### Rendered and gameplay screening
+
+- [Rendered preflight](./benchmarks/rendered-preflight.json), run
+  `node tools/ar-render-browser-check.mjs`: actual software WebGL rendering,
+  independent pixel-coordinate expectations for an off-center calibration,
+  portrait and landscape camera cover crop, reticle center ray and virtual
+  depth order. The real lab placed a board, accepted tile input, rejected
+  input during loss and until alignment confirmation, released the camera,
+  downloaded and discarded a consented synthetic capture. The 23 captured
+  frames matched all replayed raw status/confidence/reason and marker states
+  in Node and the browser replay UI. This does not test physical occlusion
+  (real-world depth), actual phone calibration or metric VIO recovery.
+- [Scoop Loop host workload](./benchmarks/scoop-loop-host-load.json), run
+  `node tools/ar-game-load-check.mjs`: same 3D reference order with and without
+  an independent marker provider consuming a synthetic camera stream on the
+  same page. Five-second sampled gameplay: 32.3 FPS baseline, 25.4 FPS with
+  tracking, frame p95 83.3/100 ms, engine p95 11.7 ms with tracking. Save
+  unchanged; all fixture tracks ended. Software GPU, host contention and
+  short duration make this a comparative signal only, not a mobile forecast.
+  The game was not switched into its AR mode; no gameplay files or defaults
+  were changed. Measure sustained actual mobile gameplay before enabling the
+  experimental providers.
+- [Repeated Chromium preflight](./benchmarks/preflight-chromium-repeat.json) passed the complete denial, loss/recovery, interruption, orientation restart, stalled startup cleanup, restart after timeout and expanded physical-guide export smoke checks. The elapsed provider-polling smoke window was five seconds.
+- [Repeated desktop WebKit run](./benchmarks/preflight-webkit-repeat.json)
+  again failed landscape and post-timeout camera delivery, despite changes to
+  the canvas fixture. [Isolated camera test](./benchmarks/webkit-camera-isolation.json)
+  reproduced the issue without loading the tracker: five live canvas tracks
+  delivered no video dimensions even as source frames were drawn. The mock
+  getUserMedia path also produced zero video dimensions three times on this
+  host. This narrows the investigation to browser/test-environment camera
+  delivery; it does not prove that iOS Safari restarts will succeed. Startup
+  timeout and cleanup remain bounded.
+- [Partial wall-time endurance checkpoint](./benchmarks/wall-endurance-partial.json)
+  is from a real 3,600-second requested browser run with the fixture, not a
+  completed 30- or 60-minute result. A checkpoint is saved every 30 seconds
+  with `AR_CHECKPOINT_FILE=/path/to/checkpoint.json`. Its FPS measures provider
+  polling, not rendered performance. Full elapsed runtime, device temperature
+  and memory remain open checks. Do not infer physical accuracy from tracking
+  coverage of a stationary generated marker.
+
+### Physical acceptance targets
+
+The device guide now evaluates explicit measured width (197 ± 10 mm), drift
+(≤ 10 mm over 30 seconds), RMS positional jitter (≤ 3 mm), RMS angular jitter
+(≤ 1°), acquisition after permission (≤ 3 seconds), recovery after uncovering
+(≤ 2 seconds), sustained rendered FPS (≥ 30), 10-minute endurance, zero
+progress loss and zero camera release failures. These are proposed screening
+targets and not certification. Jitter and scale need independent physical
+reference measurements; leave unknown measurements blank. The lab report
+also distinguishes post-provider-start acquisition, observed time from loss
+to recovery, and recent frame cadence. They are not automatic substitutes for
+the human measurements. Skipped or missing checks cannot pass.

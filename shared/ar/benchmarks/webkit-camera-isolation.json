@@ -1,0 +1,62 @@
+[
+  {
+    "iteration": 0,
+    "played": false,
+    "readyState": 0,
+    "dimensions": [
+      0,
+      0
+    ],
+    "trackState": "live",
+    "muted": false,
+    "draws": 59
+  },
+  {
+    "iteration": 1,
+    "played": false,
+    "readyState": 0,
+    "dimensions": [
+      0,
+      0
+    ],
+    "trackState": "live",
+    "muted": false,
+    "draws": 59
+  },
+  {
+    "iteration": 2,
+    "played": false,
+    "readyState": 0,
+    "dimensions": [
+      0,
+      0
+    ],
+    "trackState": "live",
+    "muted": false,
+    "draws": 59
+  },
+  {
+    "iteration": 3,
+    "played": false,
+    "readyState": 0,
+    "dimensions": [
+      0,
+      0
+    ],
+    "trackState": "live",
+    "muted": false,
+    "draws": 59
+  },
+  {
+    "iteration": 4,
+    "played": false,
+    "readyState": 0,
+    "dimensions": [
+      0,
+      0
+    ],
+    "trackState": "live",
+    "muted": false,
+    "draws": 59
+  }
+]

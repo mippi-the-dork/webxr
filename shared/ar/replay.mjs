@@ -11,6 +11,7 @@ export function validateRecording(r){
   let prev=-Infinity;for(const x of list){if(!Number.isFinite(x.t)||x.t<=prev)throw Error(name+' timestamps must increase');prev=x.t;}
  }
  for(const v of imu)if(!finite(v.accel,3)||!finite(v.gyro,3)||(v.up&&!finite(v.up,3)))throw Error('Invalid IMU vector');
+ for(const f of frames)if(f.up&&!finite(f.up,3))throw Error('Invalid frame orientation');
  for(const f of frames)if(f.truth&&(!finite(f.truth.position,3)||!finite(f.truth.quaternion,4)))throw Error('Invalid ground truth');
  return r;
 }
@@ -84,18 +85,20 @@ export function assessReplay(report){
 }
 export async function replayRecording(module,recording,readFrame,{onFrame=()=>{},signal}={}){
  const r=validateRecording(recording),e=new module.SlamEngine(),c=r.calibration,rows=[];let i=0;
+ const t=r.tuning??{},pick=(key,fallback,min,max)=>Number.isFinite(t[key])&&t[key]>=min&&t[key]<=max?t[key]:fallback;
  try{
-  e.configure(c.fx,c.fy,c.cx,c.cy,r.width,r.height,c.k1??0,c.k2??0,c.p1??0,c.p2??0,15,.005,.05,.0005,.01,8,15,5,...(r.cameraFromImu??cameraFromDeviceQuat(0)));
-  e.start();const origin=Math.min(r.frames[0].t,r.imu[0]?.t??Infinity);
+  e.configure(c.fx,c.fy,c.cx,c.cy,r.width,r.height,c.k1??0,c.k2??0,c.p1??0,c.p2??0,pick('fastThreshold',15,1,255),pick('gyroNoise',.005,0,10),pick('accelNoise',.05,0,100),pick('gyroBiasNoise',.0005,0,10),pick('accelBiasNoise',.01,0,100),pick('lostThreshold',8,1,10000),pick('lostRecovery',15,1,10000),pick('lostGrace',5,0,10000),...(r.cameraFromImu??cameraFromDeviceQuat(0)));
+  e.start();const origin=Math.min(r.frames[0].t,r.imu[0]?.t??Infinity),engineOrigin=r.clock==='page-relative'?0:origin;
   for(const f of r.frames){
    if(signal?.aborted)break;
-   while(i<r.imu.length&&r.imu[i].t<=f.t){const s=r.imu[i++];e.feedImu(s.t-origin,...s.accel,...s.gyro);if(s.up)e.setFusedUp(...s.up);}
+   while(i<r.imu.length&&r.imu[i].t<=f.t){const s=r.imu[i++];e.feedImu(s.t-engineOrigin,...s.accel,...s.gyro);if(s.up)e.setFusedUp(...s.up);}
+   if(f.up)e.setFusedUp(...f.up);
    const gray=await readFrame(f);if(!(gray instanceof Uint8Array)||gray.length!==r.width*r.height)throw Error('Incorrect grayscale frame size');
    const ptr=e.allocFrameBuffer(gray.length);module.HEAPU8.set(gray,ptr);
-   const begin=performance.now(),code=e.processFrame(r.width,r.height,r.width,f.t-origin),ms=performance.now()-begin;
+   const begin=performance.now(),code=e.processFrame(r.width,r.height,r.width,f.t-engineOrigin),ms=performance.now()-begin;
    const row={t:f.t-origin,motionAgeMs:i?(f.t-r.imu[i-1].t)*1000:null,code,status:e.getStatus(),confidence:e.poseConfidence(),reason:e.trackingReason(),quality:e.trackingQuality(),ms,
     position:[e.posePx(),e.posePy(),e.posePz()],quaternion:[e.poseQx(),e.poseQy(),e.poseQz(),e.poseQw()],planes:e.fetchPlanes(10),truth:f.truth??null};
-   rows.push(row);onFrame(row);
+   rows.push(row);onFrame(row,gray,f);
   }
  }finally{try{e.stop();}finally{e.delete();}}
  const tracked=rows.filter(x=>x.confidence===3&&x.code===0&&x.status===2);
@@ -103,5 +106,8 @@ export async function replayRecording(module,recording,readFrame,{onFrame=()=>{}
  let recoveries=0,lost=0,ever=false,previous=false;
  for(const x of rows){const ok=x.confidence===3&&x.code===0&&x.status===2;if(previous&&!ok)lost++;if(!previous&&ok&&ever)recoveries++;ever||=ok;previous=ok;}
  const report={complete:rows.length===r.frames.length,source:r.source??'unspecified',frames:rows.length,imuSamples:i,metricFrames:tracked.length,firstMetricSeconds:tracked[0]?.t??null,losses:lost,recoveries,p95ProcessingMs:times.length?times[Math.floor(.95*(times.length-1))]:null,metricCoverageAfterInit:tracked.length?tracked.length/(rows.length-rows.indexOf(tracked[0])):null,trajectory:trajectoryMetrics(rows),stability:stabilityMetrics(rows),maxPlanes:rows.reduce((n,x)=>Math.max(n,x.planes),0),errors:rows.filter(x=>x.code!==0).length};
- report.evaluation=assessReplay(report);return {report,rows};
+ report.evaluation=assessReplay(report);
+ const observed=rows.map((row,j)=>({row,live:r.frames[j]?.observed})).filter(x=>x.live);
+ if(observed.length){const delivered=observed.filter(x=>x.live.delivered&&x.row.code===0&&finite(x.live.position,3)&&finite(x.live.quaternion,4)&&Math.hypot(...x.live.quaternion)>0);report.liveComparison={frames:observed.length,statusMatches:observed.filter(({row,live})=>row.status===live.status&&row.confidence===live.confidence&&row.reason===live.reason).length,poseSamples:delivered.length,positionRMSEM:delivered.length?Math.sqrt(delivered.reduce((n,{row,live})=>n+distance(row.position,live.position)**2,0)/delivered.length):null,rotationRMSEDeg:delivered.length?Math.sqrt(delivered.reduce((n,{row,live})=>n+qangle(row.quaternion,live.quaternion)**2,0)/delivered.length):null,note:'Agreement with original tracker outputs, not independent physical ground truth.'};}
+ return {report,rows};
 }

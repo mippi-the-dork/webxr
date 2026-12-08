@@ -56,7 +56,8 @@ export const synchronizedSession=Base=>class extends Base{
  track(gray,w,h,_ts,rgba,source){
   const f=this.pendingFrame;this.pendingFrame=null;const e=this.engine;
   if(!e||!this.running||!f)return;
-  if(!this.timing.drain(f,s=>e.feedImu(s.t/1000,...s.accel,...s.gyro),s=>e.setFusedUp?.(...s.up),performance.now())){this.readiness.invalidate('frame timing rejected');return;}
+  const recording=this.opts.recordFrame,collect=recording&&this.opts.recordingActive?.(),motion=collect?[]:null;let up=null;
+  if(!this.timing.drain(f,s=>{e.feedImu(s.t/1000,...s.accel,...s.gyro);if(motion)motion.push(s);},s=>{e.setFusedUp?.(...s.up);if(motion)up=s.up;},performance.now())){this.readiness.invalidate('frame timing rejected');return;}
   // The vendor only calls arSetPose after a successful engine process. Wrap
   // the callback for this synchronous call to detect errors without a second solve.
   const api=this.opts.sceneApi,inject=api.arSetPose;let pose=null;
@@ -73,6 +74,7 @@ export const synchronizedSession=Base=>class extends Base{
   const raw=pose?{position:[e.posePx(),e.posePy(),e.posePz()],quaternion:[e.poseQx(),e.poseQy(),e.poseQz(),e.poseQw()]}:{};
   this.readiness.frame({time:f.t,valid,...raw,motionAgeMs:this.timing.latest.motionAgeMs});
   this.opts.onProcessedFrame?.({gray,width:w,height:h,time:f.t,pose,ready:this.readiness.ready});
+  if(collect)recording({gray,width:w,height:h,time:f.t,motion,up,raw:{...raw,status:e.getStatus(),confidence:e.poseConfidence(),reason:e.trackingReason()},pose,ready:this.readiness.ready,timingSource:this.timing.source});
  }
  stop(){
   if(this.videoCallback!==null)this.video?.cancelVideoFrameCallback?.(this.videoCallback);

@@ -1,3 +1,4 @@
+import {physicalAcceptance,measurementLimits} from './acceptance.mjs';
 // Local, explicitly human-observed physical checks. No automatic certification.
 export const validationVariants=['native','tinyvio','tinyvio-sync','tinyvio-calibrated','mindar','marker'];
 export const physicalChecks=[
@@ -17,7 +18,7 @@ const labels=new Set(['pass','fail','skipped']);
 const finite=(x,min=0,max=1e12)=>typeof x==='number'&&Number.isFinite(x)&&x>=min&&x<=max?x:null;
 export function sanitizeLabReport(r){
  if(!r||r.schema!==1||!['native','tinyvio','mindar','marker'].includes(r.provider)||!r.capabilities||finite(r.frames)===null||finite(r.durationMs)===null)throw Error('Not an AR Tracking Lab diagnostic report.');
- const nums=['durationMs','frames','trackedFrames','trackingPercent','firstTrackingMs','losses','recoveries','renderFps','frameP95Ms','maxPlanes','placementFrames','motionEvents','orientationEvents','taps'];
+ const nums=['durationMs','frames','trackedFrames','trackingPercent','firstTrackingMs','trackingAcquisitionMs','recoveryMaxMs','losses','recoveries','renderFps','frameP95Ms','maxPlanes','placementFrames','motionEvents','orientationEvents','taps'];
  const sample=r.lastSample??{},caps=r.capabilities,t=sample.timing??{},m=sample.marker??{},timing={};
  const processing=p=>p?Object.fromEntries(['calls','windowSamples','p50Ms','p95Ms','maxMs','budgetMs','overBudget'].map(k=>[k,finite(p[k])])):null;
  for(const key of ['processed','observed','busy','duplicates','clockRejected','engineRejected','lateMotion','frameAgeMs','motionAgeMs'])timing[key]=finite(t[key]);
@@ -28,7 +29,7 @@ export function sanitizeLabReport(r){
 export class PhysicalValidation{
  constructor(variant){if(!validationVariants.includes(variant))throw Error('Unknown provider');this.variant=variant;this.results={};this.reports=[];this.measurements={};}
  record(id,outcome,notes=''){if(!applicableChecks(this.variant).some(c=>c[0]===id)||!labels.has(outcome))throw Error('Invalid observation');this.results[id]={outcome,notes:String(notes).slice(0,1000)};}
- measure(id,value){const limits={widthMm:[1,2000],driftMm:[0,2000],minutes:[0,1440]};if(!limits[id])throw Error('Unknown measurement');if(value===''||value===null){delete this.measurements[id];return;}const n=finite(Number(value),...limits[id]);if(n===null)throw Error('Measurement out of range');this.measurements[id]=n;}
+ measure(id,value){const limits=measurementLimits;if(!limits[id])throw Error('Unknown measurement');if(value===''||value===null){delete this.measurements[id];return;}const n=finite(Number(value),...limits[id]);if(n===null)throw Error('Measurement out of range');this.measurements[id]=n;}
  addReport(raw){
   if(this.reports.length>=12)throw Error('Maximum 12 reports per comparison. Export before adding more.');
   const report=sanitizeLabReport(raw),expected=this.variant.startsWith('tinyvio')?'tinyvio':this.variant;
@@ -40,6 +41,6 @@ export class PhysicalValidation{
  }
  snapshot(){
   const checks=applicableChecks(this.variant).map(([id,title])=>({id,title,...(this.results[id]??{outcome:'not tested',notes:''})}));
-  return {schema:'ar-physical-validation-1',variant:this.variant,observations:checks,measurements:{...this.measurements},diagnostics:this.reports.map(r=>structuredClone(r)),completed:checks.filter(c=>c.outcome!=='not tested').length,total:checks.length,assessment:'Human observations and browser telemetry only; no automatic certification. Skipped or missing results are not passes.'};
+  return {schema:'ar-physical-validation-1',variant:this.variant,observations:checks,measurements:{...this.measurements},acceptance:physicalAcceptance(this.measurements,checks),diagnostics:this.reports.map(r=>structuredClone(r)),completed:checks.filter(c=>c.outcome!=='not tested').length,total:checks.length,assessment:'Human observations and browser telemetry only; no automatic certification. Skipped or missing results are not passes.'};
  }
 }
