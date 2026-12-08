@@ -4,7 +4,8 @@
 import assert from 'node:assert/strict';
 import {Worker as NativeWorker} from 'node:worker_threads';
 import {campaignTemplate} from '../creator-templates.mjs';
-import {countStaticLayouts} from '../creator-census.mjs';
+import {countStaticLayouts,analyzeOrder} from '../creator-census.mjs';
+import {replayOrder} from '../creative-core.mjs';
 let created=0,terminated=0;
 globalThis.Worker=class{
  constructor(url){
@@ -27,5 +28,9 @@ try{
  const b=countStaticLayouts(campaignTemplate(0),0);
  assert.equal((await a).cancelled,true);assert.equal((await b).passing,94333);
  assert.equal(created,4);assert.equal(terminated,4);
+ const p=campaignTemplate(0),analysis=await analyzeOrder(p,2,{quickSearch:false});
+ assert.ok(analysis.exact&&analysis.examples.passing&&analysis.examples.mastery);
+ assert.ok(replayOrder(p,2,analysis.examples.mastery.layout)?.mastery.perfect);
+ assert.equal(created,5);assert.equal(terminated,5);
  console.log('Isolated worker protocol, responsive parent, cancellation, exact capped result and single active worker validated.');
 }finally{clearInterval(clock);delete globalThis.Worker;}

@@ -111,3 +111,8 @@ monotonic confirmed lower bounds, bounded memo caches, native campaign count
 parity, the one-million cap and cancellation beyond 100k grouped visits.
 `node tests/census-worker.test.mjs` runs the production worker in a Node
 thread and verifies progress, cancellation, parent responsiveness and disposal.
+
+Unified creator analysis: `node tests/creator-analysis.test.mjs` reproduces
+a real 1800-trial heuristic miss on 05:04 and independently replays the
+counter-generated witnesses for passing and mastery, including cancellation,
+path choice and truly unsolvable static orders.

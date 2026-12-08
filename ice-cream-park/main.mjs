@@ -1,4 +1,4 @@
-import {countStaticLayouts,censusText,censusProgressText} from './creator-census.mjs?v=20261208-27';
+import {countStaticLayouts,censusText,censusProgressText} from './creator-census.mjs?v=20261208-28';
 import {saveCreatorReport} from './creator-report.mjs?v=20261208-25';
 import {VIEW_KEY,preferredView,viewSwitchAllowed,viewTarget,saveViewHandoff,takeViewHandoff} from './view-mode.mjs?v=20261208-25';
 import {orderSolutionCounts,formatSolutionCount} from './order-census.mjs?v=20261208-26';

@@ -176,14 +176,24 @@ earns Gold by serving every cone while beating either reference value without
 exceeding the other, including peak exposure during live edits. Draft or
 non-perfect reference orders don't offer Gold.
 
-Count static solutions on a test ticket, or open the order information
-dialog in a community park. Every legal path-reaching cart type, tile,
-pattern and selectable route counts separately. Geometrically unreachable
-patterns are excluded; carts that merely miss cones due to timing still
-count. Small puzzles replay layouts directly; larger puzzles group equivalent
-event signatures and count by their multiplicities. Each result stops at a
-proven 1,000,001 (displayed as 1,000,000+) or exhausts its search. A large
-search can take time. The counter runs in a Web Worker with bounded count-only caches, and shows confirmed passing and mastery lower bounds throughout the search. Cancel counting (or closing its panel) stops the worker.
+Analyze an order on its test ticket, or Analyze Park to run every order
+sequentially. The quick heuristic tries to find an example first; a bounded
+miss is not a conclusion. The exact counter then supplies a replay-verified
+representative passing and full mastery layout (where each exists), even
+when the quick search misses them. View or playtest the examples; they do
+not modify the park or automatically mark it verified. Progress reports
+confirmed lower bounds and retains examples on cancellation.
+
+Every legal path-reaching cart type, tile, pattern and selectable route
+counts separately. Geometrically unreachable patterns are excluded; carts
+that merely miss cones due to timing still count. Small puzzles replay
+layouts directly; larger ones group equivalent event signatures and count
+by their multiplicities. Each count stops at a proven 1,000,001 (displayed
+as 1,000,000+) or exhausts its search. An exact zero proves no static layout
+can solve that order, not that live editing is impossible. The search runs
+in a worker with bounded caches; editing or canceling invalidates the
+active job. The player-facing order information retains counts without
+revealing example layouts.
 
 The optional new fields extend v1 share codes without invalidating older
 links. `node tests/creator-parity.test.mjs` verifies copies of all 80 orders
