@@ -4,6 +4,7 @@ import * as T from 'three';
 import {NativeProvider,nativeSupported,cameraRay,containRect} from '../shared/ar/index.mjs';
 import {SurfaceProvider} from '../shared/ar/surface.mjs';
 import {ImageProvider} from '../shared/ar/image.mjs';
+import {readCalibration} from '../shared/ar/calibration.mjs';
 import {cameraAvailable} from '../shared/ar/camera.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
 let renderer,provider=null,starting=false,cancelStart=false,placed=false,latest=null,lastTime=0,fps=0,frames=0,diagnosticTime=0,rayValid=false,taps=0,report='',error='',lastSize='';
@@ -28,7 +29,8 @@ function initRenderer(){
 }
 const selected=()=>document.querySelector('input[name=provider]:checked').value;
 function setAvailability(){
- const name=selected();$('target-options').hidden=name!=='mindar';
+ const name=selected();$('target-options').hidden=name!=='mindar';$('calibration-options').hidden=name!=='tinyvio';
+ const profile=readCalibration();$('use-calibration').disabled=!profile;$('calibration-status').textContent=profile?'Local profile available. It applies only if the camera, resolution, orientation and zoom match.':'No saved profile. Estimated intrinsics will be used.';
  $('availability').textContent=name==='native'?'Native AR requires a compatible WebXR device.':name==='tinyvio'?'Allow camera and motion access. Use a well-lit, textured surface.':'Allow camera access. Keep the printed target in view.';
 }
 document.querySelectorAll('input[name=provider]').forEach(x=>x.addEventListener('change',setAvailability));setAvailability();
@@ -53,6 +55,7 @@ function updateDiagnostic(time,sample){
  `Confidence: ${sample?.confidence??'—'} | quality: ${sample?.quality?.toFixed(2)??'—'} | reason: ${['none','no gravity','move sideways','too few features','low light','excessive motion','pose failed'][sample?.reason]??'—'}`,
  `Camera: ${matrix?matrix.slice(12,15).map(n=>n.toFixed(3)).join(', '):'—'}`,
  `Video: ${sample?.videoSize?.join(' × ')??'native'} | tile taps: ${taps}`,
+ `Calibration: ${sample?.calibrationSource??'provider supplied'}`,
  `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,`Tracking: ${stats?.trackingPercent?.toFixed(1)??'0'}% | lost: ${stats?.losses??0} | recovered: ${stats?.recoveries??0}`,
  `Frame p95: ${stats?.frameP95Ms?.toFixed(1)??'n/a'} ms | motion events: ${diagnostics?.motionEvents??0}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
  $('report').textContent=report;
@@ -69,7 +72,7 @@ function render(time,frame){
   rayValid=latest.tracking==='tracking'&&!!latest.cameraMatrix;
   ring.visible=rayValid&&!placed&&!!latest.placementMatrix;if(ring.visible){ring.matrix.fromArray(latest.placementMatrix);ring.matrixWorldNeedsUpdate=true;}
   board.visible=placed&&rayValid;$('place').disabled=!ring.visible;$('place').hidden=placed;
-  $('instruction').textContent=latest.tracking==='restart required'?'Device orientation changed. Exit and restart tracking.':!rayValid?(provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):'Aim at a tile and tap the view. Move around the board to test stability.';
+  $('instruction').textContent=latest.tracking==='restart required'?'Camera configuration changed. Exit and restart tracking.':!rayValid?(provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):'Aim at a tile and tap the view. Move around the board to test stability.';
   updateDiagnostic(time,latest);renderer.render(scene,camera);
  }catch(e){error=e.message;diagnostics?.error(error);void end(error);}
 }
@@ -94,7 +97,7 @@ $('start').onclick=async()=>{
  try{
   initRenderer();const id=selected();diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking'}[id];
   if(id==='native')provider=new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider?.id==='native')void end('Native AR session ended.');}});
-  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
+  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
   await provider.start();if(cancelStart){starting=false;await end('Startup cancelled.');return;}renderer.setAnimationLoop(render);$('stop').disabled=false;
  }catch(e){starting=false;if(!cancelStart)diagnostics?.error(e.message);await end(cancelStart?'Startup canceled.':'Could not start: '+(e?.message||String(e)));}
  finally{starting=false;$('stop').disabled=false;}

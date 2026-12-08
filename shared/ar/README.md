@@ -1,7 +1,7 @@
 # Shared AR tracking
 
 One tracking contract for current and future WebXR Playground games. No game
-progress, storage, URL changes, network API, account or cloud tracking service.
+progress, game storage, URL changes, network API, account or cloud tracking service.
 Three.js remains the game renderer; tracking providers are independent.
 
 ## Providers
@@ -45,13 +45,13 @@ Only render/place/interact when tracking is 'tracking'; hide content and
 disable input otherwise. The tinyvio provider requires full metric confidence.
 Reposition/exit/restart on rotation or tracking failure. Tinyvio's intrinsics are
 estimated when uncalibrated, its planes may be inferred, and drift is possible;
-its hit testing uses the plane equation, not verified physical boundaries.
+its hit testing is bounded by estimated plane polygons or extents, not independently verified physical boundaries.
 Image tracking requires the target to remain visible. No fallback from one
 provider to another automatically; anchors cannot be assumed to share origins.
 
 ## Integration and testing
 
-The standalone AR Tracking Lab at /ar-lab/ is the first consumer. It has a
+The standalone AR Tracking Lab at /ar-lab/ is the first consumer. The local calibration lab at /ar-lab/calibration.html estimates pinhole intrinsics from a printable square target. An optional locally saved profile can be supplied as calibrationProfile to SurfaceProvider; it is opt-in in the lab only, with exact camera matching and no automatic game integration. It has a
 20 cm reference board, 25 interactive tiles, reticle placement and copyable
 diagnostics. It does not touch Scoop Loop storage. The local compiler at /ar-lab/compiler.html
 creates .mind files from user-provided images without uploading them. Scoop Loop uses the native session and frame helpers and BrowserARView for

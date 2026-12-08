@@ -104,3 +104,28 @@ Start a local static server at repository root (for example `python -m http.serv
 
 - Chromium: full integration sequence passed, including real MindAR tracking with generated camera video, denial, unanswered permission cancellation, late camera grant release, repeated start/exit, order freeze/resumption, twofold CPU throttling, and browser raw replay.
 - Desktop headless WebKit: WASM replay passed with all 120 synthetic frames; camera-denial and late-grant cancellation passed. One run also successfully placed, lost/reacquired and exited MindAR while preserving the checkpoint and ending camera tracks. Repeated camera startup with the synthetic feed was intermittent (video failed to become ready); a bounded video startup timeout was added. The full WebKit integration sequence is not a verified pass. This is not a physical Safari result.
+
+## Local camera calibration experiment
+
+The [camera calibration lab](../../ar-lab/calibration.html) implements a zero-skew pinhole fit using the planar homography constraints described in [Zhengyou Zhang's calibration method](https://www.microsoft.com/en-us/research/publication/a-flexible-new-technique-for-camera-calibration/). No new runtime dependency or service is used. The nine target points are on a flat square grid, with nominally 150 mm between the outer centers. Intrinsics depend on the square geometry rather than absolute target size; verify the two dimensions with a ruler, and use the separate 20 cm lab board to measure world scale.
+
+Open the printable SVG, verify the printed shape, and collect 8 to 16 views with the same rear camera, resolution, zoom and orientation. Tilt in both directions and move the target throughout the frame. Freeze each image and tap the nine dots in row order; nearby compact dark dots are refined to their centroid where unambiguous. Frames are discarded once the points are collected. Fit the first views and evaluate the last two independently, then refit using the full set only after screening. Checks require:
+
+- Target span of at least 22% of each dimension per view, and 65% aggregate coverage.
+- Variation in target normals on both axes, and finite plausible focal lengths and principal point.
+- Low per-view reprojection error (at most 0.4% of the long image dimension) and low error on the two withheld views (at most 0.5%).
+- Agreement between the training-only and all-view intrinsics within the provisional 6% threshold.
+
+These are screening thresholds, not uncertainty estimates. The fit does not estimate lens distortion, rolling shutter, camera-to-IMU translation, time synchronization or accelerometer bias. Strong distortion may fail screening; a passing fit does not exclude smaller systematic error. Real optical calibration and physical board accuracy are separate gates.
+
+An accepted profile can be saved locally under a new, isolated AR key. It contains intrinsics, camera identity/settings and fit metrics, not camera frames, raw sensor samples or game saves. Lab users must explicitly enable it for Browser surface; native WebXR and image tracking are unchanged. The vendor session resolves intrinsics only after camera startup, checking the exact delivered camera identifier, dimensions, orientation, zoom and reported facing mode. A nonmatching profile falls back to the original estimate and announces the mismatch. If a calibrated camera changes during a session, restart is required; returning to the original zoom cannot revive the old pose. The calibrated intrinsics are scaled from delivered video pixels to the actual tracker dimensions and passed through the vendor's normal engine/projection path. No game automatically reads the saved calibration.
+
+### Automated calibration evidence
+
+- `node --test tests/ar-calibration.test.mjs`: known pinhole camera, exact and noisy observations, degeneracy, out-of-order points, strong distortion and non-square target fixtures, profile matching/rejection and tracker downscale.
+- `node tools/ar-calibration-browser-check.mjs`: Playwright with synthetic streamed camera frames, denial and late grant cleanup, ten captured views, dot refinement, UI fit and local storage, actual tinyvio WASM startup with matching profile, camera zoom change/restart, mismatched profile fallback and profile removal. Game storage remains unchanged. Uses the same browser environment variables as the AR integration check.
+- Chromium synthetic 1280×960 camera: ground truth fx=910, fy=898, cx=633, cy=487 px. Browser fixture recovered approximately fx=910, fy=898, cx=636, cy=490 px. An initial eight-view test correctly refused to save because frame height coverage was 64.5%, below the gate; adding two views passed. This confirms mathematical and application flow, not real optics.
+
+For a physical comparison, collect a local profile, test the 20 cm board with calibration disabled, then repeat with it enabled in the same camera configuration. Compare first metric tracking time, measured board size, drift while moving and on return, and placement/loss/recovery. Export both live diagnostics reports. Do not enable calibration by default in production games until it has improved measured performance on actual phones.
+
+Desktop headless WebKit also completed permission denial/cancellation, ten-view capture, evaluation and save (fx=910.95, fy=898.89, cx=632.79, cy=486.44 px), matched-profile WASM startup, zoom-change invalidation and camera release. The second surface startup timed out before the mismatch fallback could be verified in that browser; repeat-start on synthetic camera feeds remains a known unresolved compatibility issue. This is not a physical iOS Safari test.

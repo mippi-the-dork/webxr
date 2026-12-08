@@ -4,6 +4,19 @@ import {checkAbort,cameraInterrupted,cameraEnded} from './lifecycle.mjs';
 import {ViroArSession,requestDeviceMotionPermission} from './vendor/viro/dist/arSession.js';
 import {cameraAvailable} from './camera.mjs';
 import {projectionFromIntrinsics} from './math.mjs';
+import {cameraIdentity,matchCalibration} from './calibration.mjs';
+const orientationAngle=()=>globalThis.screen?.orientation?.angle??globalThis.orientation??0;
+// Resolve only after the camera stream has opened, before WASM configuration.
+// The vendor's default path stays intact when the exact local profile does not match.
+export class CalibratedViroSession extends ViroArSession {
+  constructor(opts,profile){super(opts);this.profile=profile;this.calibrationSource=profile?'profile mismatch':'estimated';}
+  resolveIntrinsics(width,height,delivered){
+    const identity=cameraIdentity(this.video,orientationAngle()),c=matchCalibration(this.profile,identity);
+    if(!c){this.calibrationSource=this.profile?'profile mismatch':'estimated';return super.resolveIntrinsics(width,height,delivered);}
+    this.calibrationSource='local profile';
+    return {fx:c.fx*width/identity.width,fy:c.fy*height/identity.height,cx:c.cx*width/identity.width,cy:c.cy*height/identity.height};
+  }
+}
 // Viro's hitTest intersects infinite planes. A placement must instead land
 // inside the observed boundary (or finite reported extents when no polygon is
 // available). Never extrapolate from a single feature point or beyond an edge.
@@ -33,21 +46,21 @@ export function boundedPlaneHit(T,hit,planes){
 }
 export class SurfaceProvider {
   id='tinyvio';mode='surface';
-  constructor({THREE,container}){Object.assign(this,{THREE,container});}
+  constructor({THREE,container,calibrationProfile=null}){Object.assign(this,{THREE,container,calibrationProfile});}
   available(){return cameraAvailable()&&!!globalThis.DeviceMotionEvent;}
   async start(signal){
     checkAbort(signal);
     if(!this.available())throw new Error('Camera and motion sensors are required.');
     // Must run in the user's click handler, before other awaits.
     if(!await requestDeviceMotionPermission())throw new Error('Motion permission denied or unavailable.');
-    checkAbort(signal);const T=this.THREE;this.status={state:1,quality:0,confidence:0,reason:0};this.pose=null;this.calibration=null;
+    checkAbort(signal);const T=this.THREE;this.status={state:1,quality:0,confidence:0,reason:0};this.pose=null;this.calibration=null;this.profileInvalidated=false;
     const sceneApi={
       initAR(){},getRootNode(){return 0;},setNodeVisible(){},
       arSetCameraIntrinsics:(fx,fy,cx,cy,width,height)=>{this.calibration={fx,fy,cx,cy,width,height};return true;},
       arSetPose:(qx,qy,qz,qw,px,py,pz,state)=>{this.pose={state,matrix:new T.Matrix4().compose(new T.Vector3(px,py,pz),new T.Quaternion(qx,qy,qz,qw),new T.Vector3(1,1,1)).toArray(),time:performance.now()};}
     };
-    const session=new ViroArSession({sceneApi,detectPlanes:true,showCameraBackground:false,hideContentWhenLost:false,
-      onStatus:(state,quality,detail)=>{this.status={state,quality,...detail};}});
+    const session=new CalibratedViroSession({sceneApi,detectPlanes:true,showCameraBackground:false,hideContentWhenLost:false,
+      onStatus:(state,quality,detail)=>{this.status={state,quality,...detail};}},this.calibrationProfile);
     this.session=session;
     try{
       await session.start();checkAbort(signal);
@@ -61,7 +74,9 @@ export class SurfaceProvider {
   }
   sample(){
     const T=this.THREE,cal=this.calibration,video=this.video;
-    const changed=video&&(video.videoWidth!==this.videoSize?.[0]||video.videoHeight!==this.videoSize?.[1]||(globalThis.screen?.orientation?.angle??globalThis.orientation??0)!==this.orientation);
+    const profileChanged=this.session?.calibrationSource==='local profile'&&!matchCalibration(this.calibrationProfile,cameraIdentity(video,orientationAngle()));
+    this.profileInvalidated||=profileChanged;
+    const changed=this.profileInvalidated||video&&(video.videoWidth!==this.videoSize?.[0]||video.videoHeight!==this.videoSize?.[1]||(globalThis.screen?.orientation?.angle??globalThis.orientation??0)!==this.orientation);
     const metric=this.status?.confidence===3;
     const valid=!changed&&!cameraInterrupted(video)&&metric&&this.pose?.state===3&&this.status?.state===3&&performance.now()-this.pose.time<500;
     const planes=this.session?.getPlanes()||[];
@@ -70,7 +85,7 @@ export class SurfaceProvider {
       const hit=this.session.hitTest(cal.width/2,cal.height/2,cal.width,cal.height).find(h=>boundedPlaneHit(T,h,planes));
       if(hit)placementMatrix=new T.Matrix4().compose(new T.Vector3(...hit.position),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...hit.normal).normalize()),new T.Vector3(1,1,1)).toArray();
     }
-    return {tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
+    return {tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,calibrationSource:this.session?.calibrationSource??'estimated',cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
   }
   async stop(){this.session?.stop();this.session=null;this.video=null;this.pose=null;this.calibration=null;}
 }
