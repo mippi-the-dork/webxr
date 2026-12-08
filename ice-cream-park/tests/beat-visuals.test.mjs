@@ -4,7 +4,7 @@ import {test} from 'node:test';
 import {beatBob} from '../presentation.mjs';
 import {PATH_BEAT_COLORS,pathBeatColorHex,PATH_IDENTITIES} from '../path-visuals.mjs';
 import {modifierVisual} from '../onboarding.mjs';
-import {coneArt,flyingBird2D} from '../park-2d.mjs';
+import {coneArt,ghostCone2D,flyingBird2D} from '../park-2d.mjs';
 const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
 test('path contrast is increased in lightness and shared by all views',()=>{
  const luma=n=>.2126*((n>>16)&255)+.7152*((n>>8)&255)+.0722*(n&255);
@@ -41,7 +41,7 @@ test('beat hop has a planted trigger moment and ballistic flight, with distance 
   const s=n*speed;assert.equal(beatBob(s/speed%1),0);
   assert.equal(beatBob((s+speed/2)/speed%1),.20);
  }
- const main=read('main.mjs');assert.match(main,/v.body.position.y=c.ghost\|\|c.delivery\?0:beatBob\(game.beatTime\/BEAT\)/);
+ const main=read('main.mjs');assert.match(main,/v.body.position.y=c.delivery\?0:beatBob\(game.beatTime\/BEAT\)/);
  assert.match(main,/2.13\+beatBob\(game.beatTime\/BEAT,.20\)/);assert.match(main,/lift:beatBob\(f\)/);
  // 2D artwork translates the cone after painting its ground shadow.
  const calls=[];const ctx=new Proxy({globalAlpha:1},{get(o,k){if(k in o)return o[k];return (...args)=>calls.push([k,...args]);}});
@@ -54,4 +54,31 @@ test('cheat presets leave the normal gameplay and progression HUD visually unmar
  assert.doesNotMatch(main,/SIMULATED PROGRESS|ISOLATED PLAYTEST|debug-progress-flag|msg\('Playtest:/);
  assert.match(main,/dialog-kicker'\)\.textContent='PROGRESS'/);
  assert.match(main,/if\(practiceSession\|\|testOriginal\|\|debugSession\)return/);
+});
+
+test('staged cones share the live hop without moving their ground shadow or rebuilding sprites',()=>{
+ const main=read('main.mjs');
+ assert.match(main,/ghostCone2D\(ctx,x,y,c.stack,opts,rank\?\.32:\.62,rank\?\.84:1,beatBob\(f\)\)/);
+ const calls=[],ctx=new Proxy({globalAlpha:1},{get(o,k){if(k in o)return o[k];return (...args)=>calls.push([k,...args]);}});
+ const oldDocument=globalThis.document;let canvases=0;
+ globalThis.document={createElement(){canvases++;return {getContext:()=>ctx};}};
+ try{
+  for(const scale of [1,.84]){
+   const samples=[];
+   for(const fraction of [0,.5,1]){
+    calls.length=0;
+    ghostCone2D(ctx,3,4,['mango'],{rim:'#test-hop'},.62,scale,beatBob(fraction));
+    const draw=calls.find(c=>c[0]==='drawImage'),shadow=calls.filter(c=>c[0]==='ellipse').at(-1);
+    samples.push({draw,shadow});
+   }
+   const [low,high,land]=samples;
+   assert.equal(low.draw[1],high.draw[1]);
+   assert.equal(low.draw[2],high.draw[2]);
+   assert.ok(Math.abs(low.draw[3]-high.draw[3]-.20*scale)<1e-9);
+   assert.equal(low.draw[3],land.draw[3]);
+   assert.deepEqual(low.shadow,high.shadow);
+   assert.deepEqual(high.shadow,land.shadow);
+  }
+  assert.equal(canvases,1);
+ }finally{if(oldDocument===undefined)delete globalThis.document;else globalThis.document=oldDocument;}
 });
