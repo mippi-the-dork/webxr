@@ -52,3 +52,22 @@ Playtest movement, spatial interactions and AP economy. Measure decisions
 before building expeditions, complex elemental interactions, final art,
 additional classes, tooling or permanent progression. The 3D prototype
 uses basic static shapes; animation and combat game feel are not final.
+
+## Prototype 02
+Two additional isolated fixtures: **Squad synergy**, with a blocked shooting
+line that the Geomancer can open by raising the Ranger's tile, and
+**Displacement**, with two enemies in a collision path. Both have direct rule
+tests. The UI provides distinct targeting border patterns in 2D, elevation
+contrast, legal-target counts, disabled-action explanations and visible
+post-action feedback (not future predictions).
+
+Run `node tactical-gym/tests/strategy-audit.mjs` for a bounded comparison of
+three deliberately simple automated player policies. Four seeds are used to
+vary tie-breaking in each of four encounters. These policies aren't optimal
+solvers or substitutes for player observation. In the opening encounter,
+damage-only won 3/4, positioning 4/4 and systemic 2/4; none of these policies
+used Raise or Lower. In the ridge fixture the systemic policy won 4/4 on
+three player actions with all 17 HP retained; damage-only and positioning
+won 4/4 on four actions with 11 HP retained. This establishes a useful
+synergy test, not a statistically meaningful measurement of difficulty.
+The initial encounter layout remains unchanged pending playtesting.

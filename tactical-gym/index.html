@@ -3,11 +3,11 @@
 <script type="importmap">{"imports":{"three":"../ice-cream-park/vendor/three.module.js"}}</script>
 <link rel="stylesheet" href="./style.css"></head>
 <body><main id="game">
-<header><a href="../" aria-label="Return to launcher">‹ Playground</a><div><small>TACTICAL RPG · PROTOTYPE 01</small><h1>Tactical Gym</h1></div><button id="help">Rules</button><button id="ar">AR</button></header>
+<header><a href="../" aria-label="Return to launcher">‹ Playground</a><div><small>TACTICAL RPG · PROTOTYPE 02</small><h1>Tactical Gym</h1></div><button id="help">Rules</button><button id="ar">AR</button></header>
 <section id="stage" aria-label="Battlefield"><canvas id="view" aria-label="Interactive tactical battlefield"></canvas><div id="flat-board" hidden aria-label="Top-down tactical battlefield"></div>
 <div class="stage-top"><div class="objective"><small>OBJECTIVE</small><strong>Defeat the enemy squad</strong><span id="round"></span></div><div class="stage-controls"><button id="view-mode" title="Switch between 2D and 3D">2D</button><button id="overview" title="Toggle tactical overhead view">Overview</button><button id="recenter" title="Restore the default camera">Recenter</button></div></div>
 <div id="tracking" hidden><span id="tracking-status"></span><button id="place" hidden>Place board</button><button id="confirm" hidden>Confirm alignment</button><button id="relocate" hidden>Reposition</button></div>
-<div class="stage-bottom"><span id="hint">Drag to orbit · Pinch or scroll to zoom</span><span class="legend"><i class="friendly"></i> Squad <i class="hostile"></i> Enemy</span></div>
+<div id="combat-feedback" aria-hidden="true"></div><div class="stage-bottom"><span id="hint">Drag to orbit · Pinch or scroll to zoom</span><span class="legend"><i class="friendly"></i> Squad <i class="hostile"></i> Enemy</span></div>
 <div id="result" hidden role="status"><h2 id="result-title"></h2><p id="result-detail"></p><button id="retry">Play again</button></div>
 </section>
 <section id="hud" aria-label="Squad controls">
