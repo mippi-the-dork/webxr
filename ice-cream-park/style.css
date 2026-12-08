@@ -92,9 +92,8 @@ header{position:absolute;top:max(12px,env(safe-area-inset-top));left:50%;transfo
 .guide-lesson .guide-steps{margin:8px 0;font-size:14px;gap:6px}
 @media(max-width:440px){.guide-steps{font-size:15px;gap:7px}}
 
-/* Pause locks input, while the existing play button remains available. */
-.pause-shield{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:#080d1766;pointer-events:auto;touch-action:none}
-.pause-shield strong{font-size:24px;letter-spacing:.16em;padding:12px 18px;background:#141a24ed;border:1px solid var(--line);border-radius:10px}
+/* Transparent shield locks pointer input without obscuring the park. */
+.pause-shield{position:absolute;inset:0;z-index:5;background:transparent;pointer-events:auto;touch-action:none}
 .game-paused #pause{position:relative;z-index:6;color:#15191e;background:var(--accent);border-color:var(--accent);opacity:1}
 
 /* Ice cream park: cream enamel, warm wood, grass and a clear summer sky. */
@@ -150,8 +149,6 @@ button:disabled{opacity:.40}
 .modal{background:#35504999}
 .modal p,.guide-steps{color:#3d5548}
 .ar-active .order{background:#fffaecd9}
-.pause-shield{background:#263e3e66}
-.pause-shield strong{background:#fffaecf5;color:#29443a}
 .game-paused #pause{background:#467755;color:white;border-color:#3c684c}
 @media(max-width:440px){.palette .shape{width:25px;height:25px}.palette .shape svg{width:25px;height:25px}.recipe .shape{width:27px;height:27px}.recipe .shape svg{width:27px;height:27px}.recipe{gap:5px}}
 
@@ -963,3 +960,15 @@ body:not(.ar-active) #mode{display:none}
 .top-hud{min-height:0}
 .bottom,.utility-row{flex-shrink:0}
 @media(min-width:1100px) and (orientation:landscape){.bottom{width:min(880px,calc(100% - 590px))}}
+
+/* The introduction uses the same cone and stopwatch symbols as the live ticket. */
+.lesson-input .order-cone{display:inline-flex;width:24px;height:26px;flex:none}
+.lesson-input .order-cone svg{width:100%;height:100%}
+.lesson-spec{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:5px}
+.lesson-spec .order-speed{display:inline-flex;gap:3px;align-items:center;background:#f4e2c3;border:1px solid #c49a70;border-radius:6px;padding:3px 6px;color:var(--sundae-ink);font-size:12px;font-weight:800}
+.lesson-spec .order-speed svg{width:13px;height:13px}
+
+/* Pause takes precedence over feedback, hover tips and board inspection. */
+.game-paused #context-strip > :not(#pause-notice){display:none!important}
+.game-paused #context-strip #pause-notice:not([hidden]){display:flex!important;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 8px}
+#pause-notice strong{color:#93404b;letter-spacing:.06em}

@@ -1,6 +1,6 @@
 // One lightweight delegated tooltip per document. No per-frame or per-tile
 // listeners; tooltips never intercept actions.
-import {resolveHelp} from './help-content.mjs?v=20261208-brief1';
+import {resolveHelp} from './help-content.mjs?v=20261208-guide5';
 
 export function tooltipPosition(anchor,popup,viewport,margin=8,gap=8){
  const w=viewport.width,h=viewport.height,clamp=(v,min,max)=>Math.min(Math.max(min,max),Math.max(min,v));
@@ -10,7 +10,7 @@ export function tooltipPosition(anchor,popup,viewport,margin=8,gap=8){
  return {left:x,top:clamp(y,margin,h-popup.height-margin)};
 }
 
-export function installContextHelp({root=document.body,resolver,context=()=>({}),strip=null}){
+export function installContextHelp({root=document.body,resolver,context=()=>({}),strip=null,hoverDelay=450}){
  const doc=root.ownerDocument,win=doc.defaultView;
  const panel=doc.createElement('aside');panel.id='context-tooltip';panel.className='context-tooltip';panel.hidden=true;panel.setAttribute('role','tooltip');
  const heading=doc.createElement('strong'),body=doc.createElement('span');panel.append(heading,body);(strip||root).append(panel);
@@ -52,7 +52,7 @@ export function installContextHelp({root=document.body,resolver,context=()=>({})
   if(e.pointerType==='touch')return;
   const hit=find(e.target,e);if(!hit){hide();return;}
   if(hit.el.contains(e.relatedTarget)&&anchor===hit.el)return;
-  schedule(hit,hit.el,450);
+  schedule(hit,hit.el,hoverDelay);
  }
  function out(e){if(!anchor)return;if(!anchor.contains(e.relatedTarget))hide();}
  function focus(e){if(!e.target.matches?.(':focus-visible'))return;const hit=find(e.target,e);if(hit)show(hit,e.target);else hide();}
@@ -71,9 +71,9 @@ export function installContextHelp({root=document.body,resolver,context=()=>({})
 // Stable-target timer, shared by mouse board hover and XR reticle dwell.
 export function createDwellHelp(delay=2000){
  let target=null,since=0;
- return {reset(){target=null;since=0;},update(next,t){
+ return {reset(){target=null;since=0;},update(next,t,threshold=delay){
   if(next===null){target=null;return false;}
   if(next!==target){target=next;since=t;return false;}
-  return t-since>=delay;
+  return t-since>=threshold;
  }};
 }

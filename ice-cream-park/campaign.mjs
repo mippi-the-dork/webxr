@@ -28,15 +28,15 @@ export const LEVEL_DEFS=[
 // The first screen teaches only what is available now; help accumulates these lessons.
 export const LEVEL_LESSONS=[
  {title:'Welcome to Sundae School!',steps:[
-  'Your job is to send out ice cream cones that match the order ticket.',
+  'Your job is to serve cones that match OUT on the order ticket. IN shows what arrives; NEED tells you how many must be correct.',
   'Pick an Ice Cream Stand, preview its pattern, and build on light grass.',
   'Start Order sends cones along the path. A stand adds a scoop only when a cone is in reach on its trigger beat.',
   'Two stands targeting the same cone on the same beat cancel, even if they are the same flavor.',
-  'Tap a placed stand to move it. Tap any occupied tile to cancel. Double tap to sell.'
+  'Select a placed stand, then empty grass to move it. Select an occupied stand while placing or moving to cancel. Double tap to sell.'
  ]},
  {title:'Cherry on top!',steps:[
   'A Cherry needs at least one scoop underneath it. It blocks any new scoops.',
-  'Check IN on your ticket: some cones arrive with scoops already on them.'
+  'Look beside the cone icon at IN: any scoops shown are already on the cone.'
  ]},
  {title:'Meet Blackberry!',steps:[
   'Blackberry and Mango both trigger on beat 1.',
@@ -70,6 +70,6 @@ export const LEVEL_LESSONS=[
  ]},
  {title:'Double the paths, double the fun!',steps:[
   'Some orders send different cone types along two paths. Each type has its own recipe.',
-  'Check the path, speed and entry beat on the ticket before building.'
+  'Check each recipe’s speed badge and entry arrow: green is Path A, blue is Path B.'
  ]}
 ];

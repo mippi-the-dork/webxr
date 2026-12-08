@@ -8,14 +8,14 @@ const FOCUS=[
  'Match Mango’s beat 1 to a cone inside its highlighted pattern.',
  'Meet Apple: it triggers on beat 2. Mango goes underneath Apple.',
  'Same flavors, different stack! This time Apple goes underneath Mango.',
- 'These cones move half a tile per beat. A stand may reach the same cone again four beats later.',
+ 'The ½× badge means these cones move half a tile per beat. A stand may reach the same cone again four beats later.',
  'Meet Blueberry: it triggers on beat 3. Combine the three flavors in the ticket’s order.',
  // Cherry on Top
  'The cones arrive with Mango already on them. Add the Cherry topping on beat 4.',
  'A Cherry needs a scoop underneath and blocks any further scoops. Finish the flavors before topping.',
  'Some cones arrive empty; others are already finished. The same layout must serve both types.',
  'Half-speed cones may collect a flavor more than once before they are topped.',
- 'These cones travel two tiles per beat. Think about which part of the path is in reach when a stand triggers.',
+ 'The 2× badge means these cones travel two tiles per beat. Think about which part of the path is in reach when a stand triggers.',
  // Berry Beat Junction
  'Mango and Blackberry both trigger on beat 1. They need separate chances to serve the same cone.',
  'Reverse the two beat-1 flavors. The position of each stand matters as much as its beat.',
@@ -54,16 +54,16 @@ const FOCUS=[
  'All five layers must be correct at OUT. Remember that the log can remove a scoop you wanted to keep.',
  // Birds & Berries
  'Bird droppings spoil the top scoop at marked tiles. A spoiled scoop must be removed.',
- 'Some cones enter on beat 3 instead of beat 1. They reach the bird’s drop tiles at different times.',
- 'These three cone types vary in speed, recipe or entry beat. Check each numbered ticket.',
- 'These fast cones enter on beat 2. Empty cones are safe from bird droppings.',
+ 'Compare the green entry arrows: some cones enter on Beat 3 instead of Beat 1. They reach the bird’s drop tiles at different times.',
+ 'These three cone types vary in speed, recipe or entry beat. Check each numbered recipe.',
+ 'The speed badge is 2× and the entry arrow says Beat 2. Empty cones are safe from bird droppings.',
  'The fixed Blueberry is not requested. Watch for its trigger as well as bird droppings.',
  // Double Dip Drive
  'Choose Path A or Path B before starting. Each path has its own hazards and stands in reach.',
  'This time the paths are assigned: some cones travel on A, others on B. Serve both.',
  'Path A gets normal, empty cones; Path B gets fast, preloaded cones with a different recipe.',
- 'Cones on different paths need different stacks. Read each path’s ticket.',
- 'Compare the paths, speeds, starting stacks and entry beats. Each cone type has its own recipe.'
+ 'Cones on different paths need different stacks. Read the numbered recipes and their colored entry arrows.',
+ 'Compare each recipe’s IN, OUT, speed, entry beat and path. Each cone type has its own recipe.'
 ];
 export function campaignBriefing(wave,seen=[],{replay=false,includeLevel=false}={}){
  if(!Number.isInteger(wave)||!WAVES[wave])return null;

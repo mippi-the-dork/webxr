@@ -20,7 +20,7 @@ test('route B gate colors reverse consistently and four text-independent swatche
  assert.deepEqual(colors,PATH_IDENTITIES.flatMap(x=>[x.entrance,x.exit]));
  assert.match(h,/Blue entrance to orange exit/);assert.match(h,/Green entrance to pink exit/);
  assert.match(read('style.css'),/--gate-in:#558ecb;--gate-out:#e89a48/);
- assert.match(read('modifier-guide.mjs'),/Path B goes from blue to orange/);
+ assert.match(read('modifier-guide.mjs'),/Path B \(blue IN, orange OUT\)/);
  assert.match(read('help-content.mjs'),/Blue entrance to orange exit/);
 });
 test('all three bar divisions remain visible over the fill',()=>{

@@ -45,11 +45,11 @@ export const CAMPAIGN_HINTS=[
  'Fast cones and normal cones can pass through the same area on different beats.',
  'Empty cones do not have scoops to be spoiled.',
  'A fixed stand is not necessarily adding a flavor the recipe needs.',
- 'A selectable lane changes which stands the cones encounter.',
- 'Stands can serve either lane if their coverage reaches it.',
- 'A shared stand might reach both lanes but only trigger when one cone is there.',
+ 'Choosing Path A or B changes which Ice Cream Stands the cones encounter.',
+ 'Stands can serve either path if their pattern reaches it.',
+ 'A stand can serve both paths if a cone is in its pattern when it triggers.',
  'Different exits can require different recipes.',
- 'Think about each incoming cone’s lane, speed and entry beat separately.'
+ 'Compare each cone type’s IN, OUT, speed, entry beat and path.'
 ];
 export const ORDER_OF_OPERATIONS=[
  ['Move and cross logs','Cones move continuously. Crossing a log removes the top scoop immediately.'],
@@ -75,20 +75,20 @@ export function orderHint(game,order,board){
 // No solution layouts, tile coordinates, or future cone positions are consulted.
 const TOPIC_HINTS={
  timing:['A stand triggers once every four beats.','Watch the repeating beat numbers. Compare the stand’s trigger beat with the part of the path inside its pattern.'],
- stack:['The ticket reads from bottom scoop to top scoop.','Compare the first required scoop with the first action in a rejected cone’s history. Think about the sequence of stands along the route.'],
+ stack:['OUT reads left to right, from bottom scoop to top scoop.','Compare the first required scoop with the first action in a rejected cone’s history. Think about the sequence of stands along the route.'],
  slow:['A slow cone travels half a tile per beat.','Look at how many triggers a cone experiences while inside one pattern. Consider whether a wider or narrower reach helps.'],
  fast:['A fast cone travels two tiles per beat.','Watch which tiles the cone crosses between triggers. Try a different part of the path or a different pattern if unlocked.'],
  cherry:['A Cherry blocks any additional scoops.','Decide when the recipe should become protected. Check whether other stands or hazards act before or after that point.'],
- conflict:['Stands sharing a trigger beat can conflict.','Compare the coverage of stands in the same beat group. A cone can collect both flavors only at separate triggers.'],
- loaded:['IN shows what the cone already has.','Compare IN with OUT from bottom to top. Identify what is already correct and what actually needs to change.'],
+ conflict:['Ice Cream Stands targeting the same cone on the same beat cancel.','Compare the coverage of stands in the same beat group. A cone can collect both flavors only at separate triggers.'],
+ loaded:['IN shows the cone and its starting scoops. A cone icon alone means empty.','Compare IN with OUT from bottom to top. Identify what is already correct and what actually needs to change.'],
  remove:['The Unscooper removes only the top layer.','Think about which layer must be exposed before the removal. Check the sequence of additions and removals.'],
  fixed:['Fixed stands cannot be moved or sold.','Start by observing what the fixed stand does to each cone. Decide whether that action helps or needs to be corrected later.'],
  pattern:['A pattern changes reach, not the trigger beat.','Inspect a stand’s pattern options. Consider whether it needs wider, narrower, or differently positioned coverage.'],
  log:['Logs remove one top layer as a cone crosses.','Inspect the stack before and after the log. Consider which layer can be replaced after the hazard.'],
  bird:['Birds spoil only the top layer on a drop tile.','Check a rejected cone’s history for bird encounters. An empty cone is safe, but a spoiled scoop must be removed.'],
- mixed:['Different cone types may need different recipes.','Read each numbered ticket separately. Compare the histories of two different cone types to find where their needs diverge.'],
- lane:['Each cone follows its assigned path.','Read the path label on each ticket. Check whether the same stands need to reach both paths or serve them separately.'],
- shifted:['Entry beat affects which stands a cone encounters.','Compare the entry beat and speed of each type. The printed path rhythm is only a reference for normal-speed cones.']
+ mixed:['Different cone types may need different recipes.','Read each numbered recipe separately. Compare the histories of two different cone types to find where their needs diverge.'],
+ lane:['Each cone follows its assigned path.','Check the colored entry arrow and path label on each recipe. Check whether the same stands need to reach both paths or serve them separately.'],
+ shifted:['Entry beat affects which stands a cone encounters.','Compare the Beat label and speed badge for each type. Path tile flashes follow 1× cones entering on Beat 1.']
 };
 const campaignTopics=[
  'timing','stack','stack','slow','timing','loaded','cherry','cherry','slow','fast',

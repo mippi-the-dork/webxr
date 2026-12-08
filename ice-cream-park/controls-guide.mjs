@@ -3,26 +3,26 @@ export const CONTROL_GUIDES={
  standard:{title:'Play in 3D',intro:'Move around the park, then build your ice cream route.',rows:[
   ['orbit','Look around','Drag to turn. Pinch or scroll to zoom. Two-finger drag or right-drag to pan. Use the camera button to reset your view.'],
   ['place','Place an Ice Cream Stand','Pick a flavor. Mouse: hover over an empty grass tile and click. Touch: tap a tile to preview, then tap it again to build.'],
-  ['move','Move a stand','Tap or click a stand, then tap or click an empty grass tile. Tap an occupied tile to cancel. During an order, moved stands wait for the next four-beat segment.'],
-  ['hold','Change its pattern','Hold a flavor button before building, or a stand on the board. Pick a new pattern for $2 extra. Unlocks at Level 7.'],
+  ['move','Move a stand','Tap or click a stand, then tap or click an empty grass tile. Select any occupied stand tile while placing or moving to cancel. During an order, moved stands wait for the next four-beat segment.'],
+  ['hold','Change its pattern','Hold a flavor button before building, or a stand on the board. Alternate patterns cost $2 extra. Unlocks at Level 7. Tap outside the picker to cancel.'],
   ['double','Sell a stand','Double tap or double click a stand.'],
-  ['play','Make ice cream','Press Start Order. The speed button cycles 1×, 2× and 4×. Pause freezes play; Stop lets you retry.'],
+  ['play','Make ice cream','Press Start Order. Playback speed cycles 1×, 2× and 4× beside the camera. Stop keeps your layout; Pause freezes the game; AUTO speeds up idle travel to 4×.'],
  ]},
  flat:{title:'Play in 2D',intro:'The whole park is visible from above. Tap or click tiles to build your ice cream route.',rows:[
   ['place','Place an Ice Cream Stand','Pick a flavor, then click an empty grass tile. On touchscreens, tap a tile to preview, then tap again to build.'],
-  ['move','Move a stand','Tap a stand, then select empty grass. Tap an occupied tile to cancel.'],
-  ['hold','Change its pattern','Hold a flavor button or a stand to see available patterns. Upgrades unlock at Level 7.'],
+  ['move','Move a stand','Tap a stand, then select empty grass. Select any occupied stand tile while placing or moving to cancel. During an order, moved stands wait for the next four-beat segment.'],
+  ['hold','Change its pattern','Hold a flavor button or a stand to see patterns. Alternate patterns cost $2 extra from Level 7. Tap outside to cancel.'],
   ['double','Sell a stand','Double tap or double click a stand.'],
-  ['play','Make ice cream','Press Start Order. Pause freezes play; Stop lets you retry. Tap 3D beside AR to change views between orders.'],
+  ['play','Make ice cream','Press Start Order. Playback speed cycles 1×, 2× and 4× beside the camera. Stop keeps your layout; Pause freezes the game; AUTO speeds up idle travel to 4×. Tap 3D beside AR between orders.'],
  ]},
  ar:{title:'Play in AR',intro:'Your phone becomes the camera. Aim with the dot in the middle of the screen.',rows:[
   ['scan','Find a surface','Choose surface or image tracking. Scan a textured, well-lit table or point at the printed target. Tap outside the buttons when the green ring appears.'],
   ['orbit','Look around','Move your phone or walk around the park. The camera button lets you place it again.'],
   ['place','Place an Ice Cream Stand','Pick a flavor. Aim the center dot at an empty grass tile to preview, then tap anywhere outside the buttons.'],
-  ['move','Move a stand','Aim at the stand and tap. Aim at an empty grass tile and tap again. Tap an occupied tile to cancel. During an order, moved stands wait for the next four-beat segment.'],
-  ['hold','Change its pattern','Hold a flavor button before building, or aim at a placed stand and hold the screen. Pick a new pattern for $2 extra. Unlocks at Level 7.'],
+  ['move','Move a stand','Aim at the stand and tap. Aim at empty grass and tap again. Aim at an occupied stand and tap to cancel placement or movement. During an order, moved stands wait for the next four-beat segment.'],
+  ['hold','Change its pattern','Hold a flavor button before building, or aim at a placed stand and hold the screen. Alternate patterns cost $2 extra. Unlocks at Level 7. Tap outside the picker to cancel.'],
   ['double','Sell a stand','Aim at the stand and double tap outside the buttons.'],
-  ['play','Make ice cream','Press Start Order. The speed button cycles 1×, 2× and 4×. Pause freezes play; Stop lets you retry. Tap AR again to leave AR.'],
+  ['play','Make ice cream','Press Start Order. Playback speed cycles 1×, 2× and 4× beside the camera. Stop keeps your layout; Pause freezes the game; AUTO speeds up idle travel to 4×. Tap AR again to leave AR.'],
  ]}
 };
 // Independent of campaign saves: an existing player still sees the new controls once.

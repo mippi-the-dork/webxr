@@ -44,10 +44,10 @@ test('all 50 campaign orders teach the actual mechanics, not stale seen flags or
 });
 test('all 30 bonus orders derive their active modifiers from the actual ticket; variants are labeled distinctly',()=>{
  for(const w of BONUS_ORDERS)assert.deepEqual(modifiersFor(w),actualKeys(w));
- assert.match(orderLesson(WAVES[3],stack),/½× speed/);
+ assert.match(orderLesson(WAVES[3],stack),/>½×<\/span>/);
  assert.doesNotMatch(modifierVisual('slow',stack),/2×/);
  assert.doesNotMatch(modifierVisual('fast',stack),/½×/);
- assert.match(orderLesson(WAVES[14],stack),/1× speed[\s\S]*2× speed/);
+ assert.match(orderLesson(WAVES[14],stack),/>1×<\/span>[\s\S]*>2×<\/span>/);
  assert.match(orderLesson(WAVES[0],stack),/Entry beat 1/);
  assert.match(orderLesson(WAVES[41],stack),/Entry beat 1[\s\S]*Entry beat 3/);
  assert.match(modifierVisual('shifted',stack,WAVES[43]),/2 · IN/);
@@ -87,4 +87,22 @@ test('the UI uses one briefing path and provides labeled, accessible report cont
  assert.match(main,/if\(orderToastLife<=0\)\{\$\('order-toast'\)\.hidden=true;\$\('confetti'\)\.replaceChildren\(\);\}/);
  assert.match(main,/reportCollapsed=saved.reportCollapsed/);
  assert.match(main,/reportCollapsed=!!viewHandoff\?\.reportCollapsed/);
+});
+
+test('briefings mirror live ticket speeds, entrance arrows, input icons and type numbering for every order',()=>{
+ for(const w of [...WAVES,...BONUS_ORDERS])for(const choice of [0,1]){
+  const all=Array.from({length:w.count},(_,i)=>coneSpec(w,i,choice)),unique=[...new Map(all.map(s=>[JSON.stringify(s),s])).values()];
+  const h=orderLesson(w,stack,choice);
+  assert.equal((h.match(/class="lesson-cone-type"/g)||[]).length,unique.length);
+  assert.equal((h.match(/class="order-cone"/g)||[]).length,unique.length);
+  assert.deepEqual([...h.matchAll(/class="order-speed"[^>]*>.*?<\/svg>([^<]+)<\/span>/g)].map(m=>m[1]),unique.map(s=>s.pace===.5?'½×':s.pace+'×'));
+  assert.deepEqual([...h.matchAll(/class="order-entry-beat path-([ab])"[^>]*>Entry beat (\d)/g)].map(m=>[m[1],Number(m[2])]),unique.map(s=>[s.route?'b':'a',s.phase]));
+  const seq=h.match(/class="lesson-sequence"><small>CONE ORDER<\/small>(.*?)<\/div>/);
+  if(unique.length>1)assert.deepEqual([...seq[1].matchAll(/<b>(\d+)<\/b>/g)].map(m=>Number(m[1])),all.map(s=>unique.findIndex(u=>JSON.stringify(u)===JSON.stringify(s))+1));
+  else assert.equal(seq,null);
+ }
+ const same={recipe:['mango'],count:2,pace:1,inputs:[{route:'choice'},{route:0}]};
+ assert.equal((orderLesson(same,stack,0).match(/class="lesson-cone-type"/g)||[]).length,1);
+ assert.equal((orderLesson(same,stack,1).match(/class="lesson-cone-type"/g)||[]).length,2);
+ assert.match(modifierVisual('shifted',stack,WAVES[41]),/1 · IN[\s\S]*3 · IN/);
 });

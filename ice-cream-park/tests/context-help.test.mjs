@@ -31,15 +31,15 @@ class Node {
  getBoundingClientRect(){return {left:10,top:100,bottom:140,width:80,height:40};}
 }
 const root=new Node(),toggle=new Node('BUTTON','tooltip-mode',{tooltipToggle:'text'}),button=new Node('BUTTON','solve'),nested=new Node('SPAN');
-const listeners=new Map(),timers=new Map();let serial=0,mode=false;
-const win={clearTimeout:n=>timers.delete(n),setTimeout:fn=>{timers.set(++serial,fn);return serial;},addEventListener(){},MutationObserver:class{observe(){}}};
+const listeners=new Map(),timers=new Map();let serial=0,mode=false,lastDelay=0;
+const win={clearTimeout:n=>timers.delete(n),setTimeout:(fn,delay)=>{lastDelay=delay;timers.set(++serial,fn);return serial;},addEventListener(){},MutationObserver:class{observe(){}}};
 const doc={defaultView:win,documentElement:{clientWidth:320,clientHeight:240},createElement:tag=>{const n=new Node(tag.toUpperCase());n.ownerDocument=doc;return n;},querySelectorAll:()=>[toggle],addEventListener:(name,fn)=>listeners.set(name,fn)};
 root.ownerDocument=doc;root.append(toggle,button);button.append(nested);
 const controller=installContextHelp({root,resolver:workshopHelp,onMode:v=>{mode=v;}});
 const panel=root.children.at(-1);assert.equal(panel.getAttribute('role'),'tooltip');assert.ok(panel.hidden);
 function event(type,target,extra={}){let blocked=false;listeners.get(type)?.({type,target,preventDefault(){blocked=true;},stopImmediatePropagation(){blocked=true;},...extra});return blocked;}
 assert.equal(resolveHelp(nested,workshopHelp,{})?.el,button);
-event('pointerover',nested,{pointerType:'mouse'});for(const f of [...timers.values()])f();assert.equal(panel.hidden,false);assert.equal(button.getAttribute('aria-describedby'),'context-tooltip');
+event('pointerover',nested,{pointerType:'mouse'});assert.equal(lastDelay,450);for(const f of [...timers.values()])f();assert.equal(panel.hidden,false);assert.equal(button.getAttribute('aria-describedby'),'context-tooltip');
 event('pointerout',button,{relatedTarget:null});assert.ok(panel.hidden);assert.equal(button.getAttribute('aria-describedby'),null);
 button.focusVisible=true;event('focusin',button);assert.ok(!panel.hidden);event('focusout',button,{relatedTarget:null});assert.ok(panel.hidden);
 assert.equal(event('pointerdown',button),false);assert.equal(event('click',button),false);
@@ -57,9 +57,9 @@ console.log('Context help coverage, passive hover/focus and reticle dwell passed
 // The game mounts the same delegated tooltip in its fixed top HUD strip.
 // The workshop keeps its existing floating help presentation.
 const strip=new Node(),gameButton=new Node('BUTTON','speed');root.append(strip,gameButton);
-installContextHelp({root,strip,resolver:gameHelp});
+installContextHelp({root,strip,hoverDelay:225,resolver:gameHelp});
 const fixed=strip.children.at(-1);assert.equal(fixed.id,'context-tooltip');
-event('pointerover',gameButton,{pointerType:'mouse'});for(const f of [...timers.values()])f();
+event('pointerover',gameButton,{pointerType:'mouse'});assert.equal(lastDelay,225);for(const f of [...timers.values()])f();
 assert.equal(fixed.hidden,false);assert.equal(fixed.style.left,undefined);assert.equal(fixed.style.top,undefined);
 assert.equal(gameButton.getAttribute('aria-describedby'),'context-tooltip');
 event('pointerout',gameButton,{relatedTarget:null});assert.equal(fixed.hidden,true);assert.equal(gameButton.getAttribute('aria-describedby'),null);
@@ -77,3 +77,21 @@ event('pointerout',titleOnly,{relatedTarget:null});assert.equal(fixed.hidden,tru
 assert.match(gameHelp({classList:{contains:k=>k==='order-cone'}}).body,/starts empty/);
 
 assert.match(gameHelp({classList:{contains:k=>k==='order-entry-beat'}}).body,/four-beat loop/);
+
+const mouseDwell=createDwellHelp(2000);
+assert.equal(mouseDwell.update(1,0,1000),false);
+assert.equal(mouseDwell.update(1,999,1000),false);
+assert.equal(mouseDwell.update(1,1000,1000),true);
+assert.match(file('main.mjs'),/hoverDelay:225/);
+assert.match(file('main.mjs'),/session\?2000:1000/);
+const paletteButton=new Node('BUTTON','',{type:'mango'}),icon=new Node('SPAN');
+icon.closest=s=>s==='#palette [data-type]'?paletteButton:null;
+icon.classList={contains:k=>k==='shape'};
+assert.match(gameHelp(icon).title,/Mango.*Beat 1/);
+assert.equal(resolveHelp(icon,gameHelp,{})?.el,paletteButton);
+
+assert.match(top,/<div id="context-strip"><div id="pause-notice"[^>]*role="status"[^>]*hidden/);
+assert.match(gameHTML,/<div id="pause-shield"[^>]*aria-hidden="true" hidden><\/div>/);
+assert.match(file('style.css'),/\.pause-shield\{[^}]*background:transparent;pointer-events:auto;touch-action:none/);
+assert.match(file('style.css'),/\.game-paused #context-strip > :not\(#pause-notice\)\{display:none!important\}/);
+assert.match(file('main.mjs'),/canvas.inert=paused;controls.enabled=!!renderer&&!session&&!paused;\$\('pause-shield'\).hidden=!paused;\$\('pause-notice'\).hidden=!paused/);

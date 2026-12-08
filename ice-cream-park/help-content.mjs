@@ -5,7 +5,7 @@ const tip=(title,body)=>({title,body});
 
 export const WORKSHOP_GUIDE={
  board:{intro:'Build the route first, then give the player useful places to put stands.',topics:[
-  ['Draw a route',['Select Route A and Draw path. Trace adjacent tiles from the entrance to the exit. Trace backward along the end to shorten it; Clear selected route removes only that route.','Leave a free approach tile behind the entrance. Routes cannot overlap each other or their approaches. Drawing a route clears scenery in its way. Use Route B only if your orders need two lanes.']],
+  ['Draw a route',['Select Route A and Draw path. Trace adjacent tiles from the entrance to the exit. Trace backward along the end to shorten it; Clear selected route removes only that route.','Leave a free approach tile behind the entrance. Routes cannot overlap each other or their approaches. Drawing a route clears scenery in its way. Use Route B only if your orders need two paths.']],
   ['Terrain and scenery',['Light grass is buildable. Restricted grass and tall grass terrain are not. Scenery occupies a tile; use Erase scenery to remove it.','The small numbers on the path show the four-beat rhythm for a normal-speed cone entering on beat 1. They are not absolute timing for every cone.']],
   ['Board dimensions and preview',['Width and Height change the board size. Remove anything outside the new dimensions before shrinking.','Use 3D preview to inspect the park from another angle; tap a tile to paint, or switch back to 2D for continuous strokes. Undo and Redo are available.']]
  ]},
@@ -17,7 +17,7 @@ export const WORKSHOP_GUIDE={
  ]},
  orders:{intro:'Define what enters, what leaves, and how many successful cones the player needs.',topics:[
   ['Order requirements',['Cones is the total number served. Need correct is the minimum number accepted; Perfect requires all cones. Spawn gap is the minimum interval between entrances in beats. The selected entry beat can make the actual interval longer.','Each order can have an independent starting budget, which clears player stands. Clear stands before order makes a fresh layout while retaining the normal accumulated budget. Fixtures remain in either case.']],
-  ['Recipes and cone modifiers',['IN is the stack that arrives; OUT is the required stack at the exit. Both are arranged bottom to top. Add, remove or reorder scoops to build the recipe.','Speed is movement per beat: ½ tile, 1 tile or 2 tiles, independent of playback speed. Entry beat sets the entrance rhythm. Path can be A, B or Player choice when two routes exist.']],
+  ['Recipes and cone modifiers',['IN is the stack that arrives; OUT is the required stack at the exit. Both are arranged bottom to top. Add, remove or reorder scoops to build the recipe.','Speed is movement per beat: ½ tile, 1 tile or 2 tiles, independent of playback speed. Entry beat sets the entrance rhythm, including Beat 1. Players see a green arrow for Path A or blue for Path B. Path can be A, B or Player choice when two routes exist.']],
   ['Mixed cone types and sequences',['Customize each cone to author different inputs, recipes, speeds, entry beats or paths. Select a slot in the entrance sequence; its offset is relative to the first cone.','A shared cone type edits all slots using that type. Make a cone unique to edit only that slot. Repeat pattern copies the first N slots across the remainder of the order. Undo restores previous settings.']],
   ['Mastery targets',['Budget bonus is the maximum peak spending on player stands for the budget medal. Stand bonus is the maximum peak number of player stands for the stand medal. Neither awards extra money.','Full mastery also requires every cone correct and no layout changes during production. These are optional goals, not requirements to pass. Fixed stands do not count. Gold is separate and uses a perfect verified layout as its reference.']],
   ['Hints and iteration',['Add an optional hint that points toward a rule or realization without giving away the exact layout. Playtest this order to try it in the game.']]
@@ -81,7 +81,7 @@ export const WORKSHOP_FIELDS={
  'Clear carts before order':tip('Clear player stands','Start this order with a fresh player layout. Without an independent budget, normal accumulated money is retained.'),
  'Order money ($)':tip('Order starting money','Explicit budget for this order, even zero. Replaces the normal accumulated budget.'),
  'Speed':tip('Cone speed','Movement per beat: ½× = half a tile, 1× = one tile, 2× = two tiles. Not the game playback speed.'),
- 'Entry beat':tip('Entry beat','The beat (1–4) on which this cone may enter. It changes which stands the cone encounters on their activation beats.'),
+ 'Entry beat':tip('Entry beat','The beat (1–4) on which this cone may enter. It changes which stands the cone encounters on their trigger beats.'),
  'Path':tip('Cone path','Assign the cone to A or B, or let the player choose a route before production.'),
  'Path (changing clears drops)':tip('Bird path','Which route the bird flies backward along. Changing it clears the current drop tiles.'),
  'Flight start beat':tip('Flight start beat','The first beat (1–4) on which the bird starts from OUT.'),
@@ -135,24 +135,24 @@ export function cartHelp(type,{locked=false,custom=false,patterns=true,editor=fa
  const v=TYPES[type];if(!v)return null;
  const action=type==='cherry'?'Adds a Cherry to a nonempty cone. It blocks further additions.':type==='reclaim'?'Removes the top scoop, including a Cherry or spoiled scoop.':'Adds one '+v.name+' scoop to each cone in reach, unless capped by a Cherry.';
  const lock=locked?(custom?' Not available in this park.':' Unlocks at Level '+UNLOCK_LEVEL[type]+'.'):'';
- return tip(v.name+' Ice Cream Stand · Beat '+v.beat+' · $'+v.cost,action+' Stands triggering together on the same cone cancel.'+lock+(editor?' Toggle whether players may buy this stand.':!locked&&patterns?' Hold to choose a coverage pattern.':''));
+ return tip(v.name+' Ice Cream Stand · Beat '+v.beat+' · $'+v.cost,action+' Stands targeting the same cone on the same beat cancel, even if one would do nothing.'+lock+(editor?' Toggle whether players may buy this stand.':!locked&&patterns?' Hold to choose a coverage pattern.':''));
 }
 export function patternHelp(id){const p=PATTERNS[id];return p?tip(p.name,'Colored squares mark the stand’s coverage. The dot is its position. '+(id==='area'?'Default reach; no upgrade cost.':'Alternative reach; costs $'+UPGRADE_COST+' extra.')):null;}
 
 export const GAME_IDS={
  start:tip('Start / advance order','Run the current order when ready. On completion, advance to the next order or return to the editor.'),
- speed:tip('Playback speed','Cycle 1×, 2× and 4×. This speeds up the game clock, not individual cone movement per beat.'),
- auto:tip('Auto speed','Automatically accelerate travel to 4× only when remaining stands and hazards cannot affect any cone.'),
+ speed:tip('Playback speed','Cycle 1×, 2× and 4×. This speeds up the whole game clock, not a cone’s movement per beat. The ticket stopwatch shows that cone’s speed.'),
+ auto:tip('Auto speed','When enabled, travel speeds up to 4× after remaining stands and hazards cannot affect the cones. Turn AUTO OFF to keep your chosen playback speed.'),
  pause:tip('Pause / resume','Freeze production and input; tap again to resume.'),
  stop:tip('Stop order','Stop production and discard this attempt’s results. Keep the current layout and money to retry.'),
  fit:tip('Reset camera','Fit the park into view; in AR, scan for a new placement surface.'),
- help:tip('Game guide','Learn orders, stand patterns, timing and controls for every view.'),
+ help:tip('Game guide','Learn how to read the ticket, place stands, use the controls and practice mechanics.'),
  hint:tip('Order hint','Get a clue about the current puzzle without revealing an exact layout.'),
  ar:tip('Augmented reality','Choose surface or experimental image tracking, or leave AR and return to 3D.'),
  'view-mode':tip('2D / 3D view','Switch between the top-down and rotatable park views between orders. Exiting AR is required first.'),
- welcome:tip('Order introduction','Reopen the current order’s lesson and see its ticket and mechanics explained.'),
+ welcome:tip('Order introduction','Reopen the current order introduction with its illustrated ticket and mechanic lessons.'),
  'order-report-close':tip('Close attempt report','Collapse the result into a small report button.'),
- 'order-report-open':tip('Attempt report','Review the outcome of your most recent attempt.'),
+ 'order-report-open':tip('Attempt report','Reopen the most recent attempt report. Select a cone to see why it was accepted or rejected.'),
  audio:tip('Sound effects','Mute or unmute stand, hazard and result sounds. The metronome stays independent.'),
  metronome:tip('Metronome','Mute or unmute the beat ticks. They get louder when music is muted.'),
  music:tip('Music','Mute or unmute background music. Beat ticks become louder when music is off.'),
@@ -168,13 +168,13 @@ export const GAME_IDS={
  'credits':tip('Money','Available money to buy or upgrade stands. Selling returns their cost.'),
  'good':tip('Accepted cones','Number of cones matching the required recipe at their exit.'),
  'bad':tip('Rejected cones','Number of cones that did not match their recipe. Inspect a rejected result to see why.'),
- recipe:tip('Order recipe · OUT','What each cone must look like at the exit. Read from left to right, bottom scoop to top.'),
- incoming:tip('Entrance sequence','Numbers identify the cone types in entrance order, not arrival order. Faster cones may finish first.'),
+ recipe:tip('Order recipe · OUT','IN shows the starting cone and any preloaded scoops. OUT shows the required stack, read left to right (bottom to top). Check the entry arrow and cone speed.'),
+ incoming:tip('Entrance sequence','CONE ORDER lists numbered recipes in entrance order, not exit order. Faster cones may exit first.'),
  mastery:tip('Mastery targets','Optional medals: every cone correct, peak spending within target, peak stand count within target, and no production edits.'),
  'order-results':tip('Arrival results','Each marker is one arrival. Any accepted cones count toward NEED, regardless of arrival order. Select completed markers to inspect their history.'),
- 'hazard-hint':tip('Bird timing','Birds fly from OUT toward IN and drop at splatter-marked path tiles. A cone at that tile on that beat can be spoiled.'),
- mode:tip('Camera controls','Drag to orbit, pinch or scroll to zoom, or move your phone in AR. Open the game guide for view-specific controls.'),
- inspect:tip('Selected Ice Cream Stand','Tap empty grass to move, or an occupied tile to cancel. Double tap to sell. Hold to choose another pattern when unlocked.'),
+ 'hazard-hint':tip('Bird launch beat','This is when a bird starts flying from OUT toward IN, not its drop beat. Drops happen at the splatter-marked tiles when the bird reaches them.'),
+ mode:tip('AR tracking','Follow the scan or tracking instructions here. Use the camera button to place the park again.'),
+ inspect:tip('Selected Ice Cream Stand','Tap empty grass to move. Tap an occupied stand tile to cancel placement or movement. Double tap to sell. Hold to choose another pattern when unlocked.'),
  trace:tip('Cone history','Review the actions and hazards that affected this cone. Choose an event to highlight its location.'),
  'test':tip('Test cone','Run an isolated test cone without spending money or changing order progress.'),
  'test-variant':tip('Test input','Select which incoming cone type to test.'),
@@ -222,7 +222,9 @@ export function workshopHelp(el){
 }
 export function gameHelp(el,ctx={}){
  const d=el.dataset??{},id=el.id,txt=el.textContent?.trim(),classes=el.classList;
- if(d.type&&TYPES[d.type])return cartHelp(d.type,{locked:ctx.unlocked?!ctx.unlocked(d.type):classes?.contains('locked'),custom:ctx.custom,patterns:ctx.upgrades});
+ // A palette icon or label belongs to the stand button, not an isolated scoop.
+ const stand=el.closest?.('#palette [data-type]')||(d.type?el:null),type=stand?.dataset?.type;
+ if(type&&TYPES[type])return cartHelp(type,{locked:ctx.unlocked?!ctx.unlocked(type):stand.classList?.contains('locked'),custom:ctx.custom,patterns:ctx.upgrades});
  if(d.pattern)return patternHelp(d.pattern);
  if(d.patternCancel!==undefined)return tip('Cancel pattern choice','Close the pattern picker without spending money.');
  if(d.difficulty)return difficultyTip;
@@ -234,7 +236,7 @@ export function gameHelp(el,ctx={}){
  if(d.guideTab!==undefined)return tip('Help topic','Read the controls or game rules for this topic.');
  if(classes?.contains('order-cone')||classes?.contains('order-input-label'))return tip('Incoming cone · IN','This is what arrives at the entrance. A cone icon alone means it starts empty; any scoops shown after it are already on the cone.');
  if(classes?.contains('order-entry-beat'))return tip(titleText(el)||'Entry beat','The cone enters on this beat of the four-beat loop. The arrow matches the color of its entrance.');
- if(classes?.contains('order-speed'))return tip(titleText(el)||'Cone speed','Movement distance per beat. This is independent of the global playback speed.');
+ if(classes?.contains('order-speed'))return tip(titleText(el)||'Cone speed','½× moves half a tile, 1× one tile, 2× two tiles per beat. The playback stopwatch by the camera is separate.');
  if(classes?.contains('order-path'))return tip('Assigned path','The route this cone travels through the park.');
  if(classes?.contains('order-marker'))return tip(titleText(el)||el.getAttribute('aria-label')||'Pending arrival','Markers fill in actual exit order. Completed results can be inspected.');
  if(classes?.contains('mastery-chip'))return tip('Mastery progress',titleText(el.parentElement)||GAME_IDS.mastery.body);
@@ -253,7 +255,8 @@ export function gameHelp(el,ctx={}){
 }
 
 export function resolveHelp(start,resolver,context){
- for(let el=start;el?.nodeType===1;el=el.parentElement){
+ const stand=resolver===gameHelp?start?.closest?.('#palette [data-type]'):null;
+ for(let el=stand||start;el?.nodeType===1;el=el.parentElement){
   const info=resolver(el,context);
   if(info?.title&&info?.body)return {el,info};
  }
