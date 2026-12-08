@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {readFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
+import {EXPEDITION_KEY,validExpedition} from '../expedition.mjs';
+import {runExpedition} from './expedition-audit.mjs';
 import {fresh,key,SAVE_KEY} from '../sim.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const executablePath=process.env.TACTICAL_CHROMIUM||undefined;
@@ -46,8 +48,36 @@ try{
   await p.setViewportSize(viewport);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const box=await p.locator('#flat-board').boundingBox();assert.ok(box.width>100&&box.height>30);assert.ok((await p.locator('#end').boundingBox()).y<viewport.height);
   await p.locator('#encounters').click();await p.locator('[data-mission="capture"]').click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await p.locator('.objective-tile').count(),2);assert.equal(await p.locator('#objective-progress').getAttribute('hidden'),null);assert.match(await p.locator('#objective-progress').textContent(),/0\/2 held/);assert.ok((await p.locator('#end').boundingBox()).y<viewport.height);await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
  }
+ // Full expedition through UI, preserving the existing practice checkpoint.
+ await p.setViewportSize({width:1280,height:800});
+ await p.evaluate(()=>{Object.defineProperty(crypto,'getRandomValues',{value:a=>{a[0]=4;return a;},configurable:true});});
+ await p.locator('#expedition').click();await p.locator('[data-expedition-start]').click();
+ const expeditionState=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),EXPEDITION_KEY);
+ assert.equal((await expeditionState()).seed,4);assert.ok(await p.locator('#restart').isDisabled());
+ const run=runExpedition(4,'draft',true);assert.equal(run.status,'victory');
+ let first=true;
+ for(const step of run.trace){
+  if(step.trace){
+   for(const [id,a,t] of step.trace){
+    if(id==='end'){
+     await p.locator('#end').click();await p.waitForFunction(k=>{const r=JSON.parse(localStorage.getItem(k));return r.status!=='battle'||r.battle.phase==='player';},EXPEDITION_KEY);await p.waitForFunction(()=>!document.getElementById('expedition').disabled);continue;
+    }
+    await p.locator('[data-unit="'+id+'"]').click();await p.locator('[data-action="'+a+'"]').click();await p.locator('[data-tile="'+t+'"]').click();
+    if(first){
+     first=false;const before=await expeditionState();await p.reload();await p.locator('#expedition').click();await p.locator('[data-expedition-resume]').click();assert.deepEqual(await expeditionState(),before);
+    }
+   }
+   assert.ok(validExpedition(await expeditionState()));
+  }else{
+   await p.locator('#expedition').click();await p.locator('[data-reward="'+step.reward+'"]').click();const rewarded=await expeditionState();assert.equal(rewarded.status,'route');
+   assert.ok(validExpedition(rewarded));await p.reload();await p.locator('#expedition').click();await p.locator('[data-route="'+step.node+'"]').click();
+   if(step.reward==='sight'){await p.locator('[data-unit="r"]').click();assert.match(await p.locator('[data-action="shoot"]').textContent(),/5 range/);}
+  }
+ }
+ const won=await expeditionState();assert.equal(won.status,'victory');assert.equal(won.history.length,3);assert.deepEqual(won.rewards,['sight','reach']);assert.ok(validExpedition(won));
+ await p.locator('#retry').click();await p.getByRole('button',{name:'Return to saved practice battle'}).click();assert.deepEqual(await state(),saved);assert.deepEqual(await expeditionState(),won);
  assert.equal(await p.evaluate(()=>localStorage.getItem('ice-cream-park-v3')),'untouched');assert.deepEqual(errors,[]);
- console.log('Browser: movement, undo, terrain, turn transition, resume, isolated fixtures, courier victory, objective markers, mobile orientation and Scoop Loop storage isolation passed.');
+ console.log('Browser: movement, undo, terrain, turn transition, resume, isolated fixtures, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
  // Optional real WebGL checks when the runner has WebGL support.
  if(await p.locator('#view-mode').isEnabled()){
   await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);

@@ -1,11 +1,15 @@
 import * as T from 'three';
 import {OrbitControls} from '../ice-cream-park/vendor/OrbitControls.js';
 import {NativeProvider,nativeSupported,BrowserARView,ManagedProvider} from '../shared/ar/index.mjs';
-import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reason,act,previewAction,undoMove,orient,beginEnemy,enemyAction,fresh,fixture,validSave,SAVE_KEY,MISSIONS,objectiveStatus} from './sim.mjs';
+import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reason,act,previewAction,undoMove,orient,beginEnemy,enemyAction,fresh,fixture,validSave,SAVE_KEY,MISSIONS,objectiveStatus,MODIFIERS,actionSpec} from './sim.mjs';
+import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode} from './expedition.mjs';
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('view'),dialog=$('dialog');
 let s=fresh(),selected='v',mode=null,inspection=null,busy=false,scenario='main',provider=null,arView=null,latest=null,placed=false,starting=false,trackingLost=false,alignment=false,overview=false,epoch=0;
 try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY));if(validSave(raw)){s=raw;s.undo=null;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);}}catch{}
-function save(){if(scenario!=='main'){$('save-status').textContent=(Object.hasOwn(MISSIONS,scenario)?'Practice encounter':'Test scenario')+' · not saved';return;}try{localStorage.setItem(SAVE_KEY,JSON.stringify({...s,undo:null}));$('save-status').textContent='Saved locally';}catch{$('save-status').textContent='Save unavailable';}}
+let expedition=null;
+try{const raw=JSON.parse(localStorage.getItem(EXPEDITION_KEY));if(validExpedition(raw)){expedition=raw;while(expedition.status==='battle'&&expedition.battle.phase==='enemy'&&!expedition.battle.outcome)enemyAction(expedition.battle);settleBattle(expedition);localStorage.setItem(EXPEDITION_KEY,JSON.stringify(checkpoint(expedition)));}}catch{}
+function persistExpedition(){if(!expedition)return;try{localStorage.setItem(EXPEDITION_KEY,JSON.stringify(checkpoint(expedition)));if(scenario==='expedition')$('save-status').textContent='Expedition saved';}catch{if(scenario==='expedition')$('save-status').textContent='Expedition save unavailable';}}
+function save(){if(scenario==='expedition'){settleBattle(expedition);persistExpedition();return;}if(scenario!=='main'){$('save-status').textContent=(Object.hasOwn(MISSIONS,scenario)?'Practice encounter':'Test scenario')+' · not saved';return;}try{localStorage.setItem(SAVE_KEY,JSON.stringify({...s,undo:null}));$('save-status').textContent='Saved locally';}catch{$('save-status').textContent='Save unavailable';}}
 let renderer,flat=false,SurfaceProvider,ImageProvider,arPending=null;
 try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});}catch(e){flat=true;}
 if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.xr.enabled=false;}
@@ -62,15 +66,16 @@ function update({rebuildBoard=true}={}){
  if(!unit(s,selected)?.hp){selected=alive(s).find(u=>u.team==='player')?.id??null;mode=null;}
  if(mode&&(!unit(s,selected)||!targets(s,selected,mode).length))mode=null;
  clearPreview();const u=unit(s,selected),play=canPlay(),objective=objectiveStatus(s);
- $('encounter-name').textContent=MISSIONS[s.encounter]?.name??({'ridge-crossing':'Ridge Crossing',legacy:'Original encounter',crossfire:'Crossfire',ledge:'Ledge',ridge:'Squad synergy',sight:'Line of sight',terrain:'Terrain',collision:'Displacement'})[s.encounter??'legacy']??'Encounter';
- $('objective-goal').textContent=objective.goal;$('objective-progress').textContent=objective.progress;$('objective-progress').hidden=!s.objective;
+ $('encounter-name').textContent=scenario==='expedition'?'Expedition '+(expedition.stage+1)+'/3 · '+ENCOUNTERS[expedition.node].name:MISSIONS[s.encounter]?.name??({'ridge-crossing':'Ridge Crossing',legacy:'Original encounter',crossfire:'Crossfire',ledge:'Ledge',ridge:'Squad synergy',sight:'Line of sight',terrain:'Terrain',collision:'Displacement'})[s.encounter??'legacy']??'Encounter';
+ $('objective-goal').textContent=scenario==='expedition'&&expedition.node==='elite'?ENCOUNTERS.elite.goal:objective.goal;$('objective-progress').textContent=objective.progress;$('objective-progress').hidden=!s.objective;
  $('round').textContent='Round '+s.round+' · '+(s.outcome?s.outcome:s.phase==='player'?'Your phase':'Enemy phase');
  $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>{const b=document.createElement('button');b.dataset.unit=v.id;b.classList.toggle('active',v.id===selected);b.disabled=!v.hp||!play;b.innerHTML='<i class="unit-dot"></i><span class="unit-name">'+CLASSES[v.kind].name+(v.id===objective.escort?' · Courier':'')+'</span><span class="unit-hp">'+v.hp+'/'+CLASSES[v.kind].hp+' HP</span><span class="ap">'+ '●'.repeat(v.ap)+'○'.repeat(2-v.ap)+'</span>';b.onclick=()=>select(v.id);return b;}));
- $('selected-info').textContent=u?CLASSES[u.kind].description:'No squad members remain.';
- $('actions').replaceChildren(...(u?CLASSES[u.kind].actions:[]).map(a=>{const spec=ACTIONS[a],b=document.createElement('button');b.dataset.action=a;b.innerHTML=spec.name+'<small>'+spec.cost+' AP · '+spec.range+' range</small>';const legal=targets(s,u.id,a);b.title=spec.description+(u.ap<spec.cost?' · Not enough AP':!legal.length?' · No legal targets':'');b.disabled=!play||u.ap<spec.cost||!legal.length;b.classList.toggle('active',mode===a);b.onclick=()=>{mode=mode===a?null:a;inspection=null;message(mode?spec.description+' · '+legal.length+' legal target'+(legal.length===1?'':'s'):'Select an action.');update();};return b;}));
+ $('selected-info').textContent=u?CLASSES[u.kind].description+((s.modifiers??[]).filter(m=>MODIFIERS[m].unit===u.id).map(m=>' · '+MODIFIERS[m].name).join('')):'No squad members remain.';
+ $('actions').replaceChildren(...(u?CLASSES[u.kind].actions:[]).map(a=>{const spec=actionSpec(s,u.id,a),b=document.createElement('button');b.dataset.action=a;b.innerHTML=spec.name+'<small>'+spec.cost+' AP · '+spec.range+' range</small>';const legal=targets(s,u.id,a);b.title=spec.description+(u.ap<spec.cost?' · Not enough AP':!legal.length?' · No legal targets':'');b.disabled=!play||u.ap<spec.cost||!legal.length;b.classList.toggle('active',mode===a);b.onclick=()=>{mode=mode===a?null:a;inspection=null;message(mode?spec.description+' · '+legal.length+' legal target'+(legal.length===1?'':'s'):'Select an action.');update();};return b;}));
  $('end').disabled=!play;$('undo').disabled=!play||!s.undo;$('cancel').disabled=!play||!mode;
  document.querySelectorAll('[data-face]').forEach(b=>{b.disabled=!play||!u;b.classList.toggle('active',u?.face===Number(b.dataset.face));});
- $('result').hidden=!s.outcome;$('result-title').textContent=s.outcome==='victory'?'Victory':'Defeat';$('result-detail').textContent=(s.resultReason?s.resultReason+' · ':'')+'Round '+s.round+' · '+s.stats.actions+' actions · '+s.stats.terrain+' terrain changes';
+ $('restart').disabled=scenario==='expedition';$('restart').title=scenario==='expedition'?'Expedition battles cannot be restarted':'';$('expedition').disabled=busy;$('encounters').disabled=busy;$('debug-toggle').disabled=busy;$('restart').disabled=busy||scenario==='expedition';
+ $('retry').textContent=scenario==='expedition'?'Expedition map':'Play again';$('result').hidden=!s.outcome;$('result-title').textContent=scenario==='expedition'&&expedition.status==='victory'?'Expedition complete':scenario==='expedition'&&expedition.status==='defeat'?'Expedition lost':s.outcome==='victory'?'Victory':'Defeat';$('result-detail').textContent=(s.resultReason?s.resultReason+' · ':'')+'Round '+s.round+' · '+s.stats.actions+' actions · '+s.stats.terrain+' terrain changes';
  if(rebuildBoard)rebuild();
 }
 function select(id){selected=id;mode=null;inspection=null;message(CLASSES[unit(s,id).kind].description);update();}
@@ -96,13 +101,64 @@ $('end').onclick=async()=>{if(!canPlay()||!beginEnemy(s))return;busy=true;mode=n
   enemyAction(s);const result=s.events.at(-1)?.message??'Enemy phase';message(result);feedback(result);save();update();await new Promise(r=>setTimeout(r,160));}
  if(run!==epoch)return;busy=false;save();update();};
 function reset(name='main') {epoch++;busy=false;scenario=name;s=name==='main'?fresh():fixture(name);$('combat-feedback').classList.remove('show');selected='v';mode=null;inspection=null;save();update();message(s.objective?objectiveStatus(s).brief:'Choose a unit and action.');}
-$('retry').onclick=()=>{if(!provider||placed&&latest?.tracking==='tracking'&&!alignment)reset(scenario);};$('restart').onclick=()=>openDialog('Restart encounter',container=>{const p=document.createElement('p');p.textContent=scenario==='main'&&(s.encounter??'legacy')==='legacy'?'Start the new Ridge Crossing encounter? Your previous checkpoint will be replaced. The original encounter remains available in Test scenarios.':'Restart this encounter? Current encounter progress will be replaced.';container.append(p);addButton(container,'Restart',()=>{dialog.close();reset(scenario);});});
+$('retry').onclick=()=>{if(scenario==='expedition'){showExpedition();return;}if(!provider||placed&&latest?.tracking==='tracking'&&!alignment)reset(scenario);};$('restart').onclick=()=>openDialog('Restart encounter',container=>{const p=document.createElement('p');p.textContent=scenario==='main'&&(s.encounter??'legacy')==='legacy'?'Start the new Ridge Crossing encounter? Your previous checkpoint will be replaced. The original encounter remains available in Test scenarios.':'Restart this encounter? Current encounter progress will be replaced.';container.append(p);addButton(container,'Restart',()=>{dialog.close();reset(scenario);});});
 function addButton(c,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;c.append(b);}
-function openDialog(title,build){$('dialog-title').textContent=title;const c=$('dialog-content');c.replaceChildren();build(c);dialog.showModal();}
+function openDialog(title,build){$('dialog-title').textContent=title;const c=$('dialog-content');c.replaceChildren();build(c);if(!dialog.open)dialog.showModal();}
 $('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
-$('help').onclick=()=>openDialog('How to play',c=>{c.innerHTML='<p>Follow the encounter objective shown above the board. Gold markers identify objective tiles. Terrain can open a firing lane or create a drop for a shove. Each adventurer has two action points per round. Switch between them freely before ending your phase.</p><p>Choose an action, then tap a highlighted tile or character. Blue shows movement, amber shows attacks, purple shows terrain changes. A shield blocks two points of frontal direct damage. Shoves ignore shields, and collisions or falls cause damage.</p><p>Raise or lower terrain to change movement and firing lines. Move normally across one elevation step; the Ranger can Reposition across two. Inspect an enemy or tile without an active action. Hover or focus a target to preview its immediate result; attack targets show damage to the selected unit in 2D. No enemy turn is predicted.</p><p>Gate Watch: keep enemies off the gate. Twin Stones: occupy a gold tile and prevent enemy occupation at the end of the enemy phase. Courier Crossing: get the Geomancer onto the exit alive. Last Light: survive the required enemy phases.</p><p>Drag to orbit, pinch or scroll to zoom. Overview provides a top-down tactical view. North is the initial far edge of the board; facing arrows show the current orientation.</p>';});
+$('help').onclick=()=>openDialog('How to play',c=>{c.innerHTML='<p>Follow the encounter objective shown above the board. Gold markers identify objective tiles. Terrain can open a firing lane or create a drop for a shove. Each adventurer has two action points per round. Switch between them freely before ending your phase.</p><p>Choose an action, then tap a highlighted tile or character. Blue shows movement, amber shows attacks, purple shows terrain changes. A shield blocks two points of frontal direct damage. Shoves ignore shields, and collisions or falls cause damage.</p><p>Raise or lower terrain to change movement and firing lines. Move normally across one elevation step; the Ranger can Reposition across two. Inspect an enemy or tile without an active action. Hover or focus a target to preview its immediate result; attack targets show damage to the selected unit in 2D. No enemy turn is predicted.</p><p>Gate Watch: keep enemies off the gate. Twin Stones: occupy a gold tile and prevent enemy occupation at the end of the enemy phase. Courier Crossing: get the Geomancer onto the exit alive. Last Light: survive the required enemy phases.</p><p>Drag to orbit, pinch or scroll to zoom. Overview provides a top-down tactical view. Expedition battles carry health and casualties forward, and rewards change only the current expedition. North is the initial far edge of the board; facing arrows show the current orientation.</p>';});
 $('log-toggle').onclick=()=>openDialog('Combat log',c=>{for(const e of [...s.events].reverse()){const p=document.createElement('p');p.textContent=e.message;c.append(p);}if(!s.events.length)c.textContent='No actions yet.';});
 function restoreMain(){dialog.close();try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY));if(validSave(raw)){epoch++;busy=false;s=raw;scenario='main';mode=null;inspection=null;selected='v';while(s.phase==='enemy'&&!s.outcome)enemyAction(s);save();message('Saved encounter restored.');update();return;}}catch{}reset();}
+function activateExpedition(){
+ epoch++;busy=false;scenario='expedition';s=expedition.battle;while(expedition.status==='battle'&&s.phase==='enemy'&&!s.outcome)enemyAction(s);selected='v';mode=null;inspection=null;
+ $('combat-feedback').classList.remove('show');message(s.objective?objectiveStatus(s).brief:'Defeat the enemy squad. Health carries to the next battle.');
+ save();update();
+}
+function startExpedition(){
+ expedition=newExpedition(crypto.getRandomValues(new Uint32Array(1))[0]);dialog.close();activateExpedition();
+}
+function expeditionChoice(c,label,detail,fn,data={}){
+ const b=document.createElement('button');b.className='mission-choice';
+ const title=document.createElement('strong');title.textContent=label;
+ const text=document.createElement('span');text.textContent=detail;b.append(title,text);Object.assign(b.dataset,data);b.onclick=fn;c.append(b);
+}
+function showExpedition(){
+ openDialog('Expedition',c=>{
+  const intro=document.createElement('p');intro.textContent='Three battles. Health and casualties persist. After each of the first two victories, choose recovery or a modifier. Losing an objective ends the run.';c.append(intro);
+  if(!expedition){expeditionChoice(c,'Start expedition','Begin Ridge Crossing with a full squad.',startExpedition,{expeditionStart:'true'});return;}
+  const r=expedition,heading=document.createElement('p');heading.className='run-summary';
+  heading.textContent='Seed '+r.seed+' · '+(r.status==='victory'?'Expedition complete':r.status==='defeat'?'Expedition lost':'Battle '+(r.stage+1)+' of 3');c.append(heading);
+  const health=document.createElement('div');health.className='run-health';
+  for(const id of ['v','r','g']){
+   const u=unit(r.battle,id),hp=r.status==='battle'?u.hp:r.hp[id],p=document.createElement('span');p.textContent=CLASSES[u.kind].name+' '+hp+'/'+CLASSES[u.kind].hp+(hp===0?' · Fallen':'');health.append(p);
+  }c.append(health);
+  const mods=document.createElement('p');mods.textContent='Modifiers: '+(r.modifiers.map(m=>MODIFIERS[m].name).join(', ')||'None');c.append(mods);
+  const map=document.createElement('div');map.className='run-map';
+  for(let i=0;i<3;i++){
+   const item=document.createElement('div'),h=r.history[i];
+   item.className='run-node '+(h?(h.outcome==='victory'?'cleared':'failed'):r.stage===i?'current':'future');
+   const upcoming=r.stage===0&&['reward','route'].includes(r.status)?routeOptions({...r,status:'route'}).map(n=>ENCOUNTERS[n].name).join(' / '):'Branching encounter';
+   item.textContent=(i+1)+'. '+(h?ENCOUNTERS[h.node].name+' · '+h.outcome:i===r.stage?ENCOUNTERS[r.node].name:i===2?'Iron Ridge · Elite':upcoming);map.append(item);
+  }c.append(map);
+  if(r.status==='victory'||r.status==='defeat'){
+   const p=document.createElement('p');p.textContent=r.reason;c.append(p);
+   expeditionChoice(c,'New expedition','Start another run with full health and new reward and route choices.',startExpedition,{expeditionStart:'true'});
+  }else if(r.status==='battle'){
+   expeditionChoice(c,scenario==='expedition'?'Return to battle':'Resume expedition',ENCOUNTERS[r.node].goal,()=>{dialog.close();if(scenario!=='expedition')activateExpedition();},{expeditionResume:'true'});
+  }else if(r.status==='reward'){
+   const p=document.createElement('p');p.textContent='Choose one reward. Recovery restores up to 5 HP to each living hero; fallen heroes cannot return.';c.append(p);
+   for(const id of rewardOptions(r)){
+    const detail=id==='recover'?'Restore '+['v','r','g'].reduce((n,i)=>n+(r.hp[i]>0?Math.min(5,CLASSES[unit(r.battle,i).kind].hp-r.hp[i]):0),0)+' total HP to the squad.':id==='skip'?'Continue without a reward.':MODIFIERS[id].description;
+    expeditionChoice(c,id==='recover'?'Recover':id==='skip'?'Skip reward':MODIFIERS[id].name,detail,()=>{if(!chooseReward(r,id))return;persistExpedition();showExpedition();},{reward:id});
+   }
+  }else{
+   const p=document.createElement('p');p.textContent='Choose your next encounter.';c.append(p);
+   for(const id of routeOptions(r))expeditionChoice(c,ENCOUNTERS[id].name,ENCOUNTERS[id].goal+(ENCOUNTERS[id].brief?' · '+ENCOUNTERS[id].brief:''),()=>{if(!enterNode(r,id))return;dialog.close();activateExpedition();},{route:id});
+  }
+  if(r.status!=='victory'&&r.status!=='defeat')addButton(c,'Abandon and start new expedition',()=>openDialog('Abandon expedition?',d=>{const p=document.createElement('p');p.textContent='Your current expedition will be replaced. Your practice checkpoint will not change.';d.append(p);addButton(d,'Confirm new expedition',startExpedition);addButton(d,'Keep current expedition',showExpedition);}));
+  if(scenario==='expedition')addButton(c,'Return to saved practice battle',restoreMain);
+ });
+}
+$('expedition').onclick=showExpedition;
 $('encounters').onclick=()=>openDialog('Encounters',c=>{
  const note=document.createElement('p');note.textContent='Choose a practice encounter. These missions do not overwrite your saved Ridge Crossing battle.';c.append(note);
  addButton(c,'Return to saved encounter',restoreMain);

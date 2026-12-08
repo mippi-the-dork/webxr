@@ -1,6 +1,6 @@
 # Tactical Gym
 
-Prototype 04, working title. The purpose is to validate spatial reasoning,
+Prototype 05, working title. The purpose is to validate spatial reasoning,
 terrain manipulation, and squad synergy, not a complete rogue-lite.
 
 ## Play
@@ -158,3 +158,51 @@ The test suite also checks objective timing, failure precedence, undo,
 checkpoint compatibility, preview purity and 80 seeded randomized runs.
 Browser smoke plays the full courier route and checks objective markers,
 progress, checkpoint isolation and mobile layouts.
+
+
+## Prototype 05: Expedition loop
+
+Select **Expedition** to start or resume an independently saved three-battle
+run. Practice and test scenarios still use the original checkpoint or their
+isolated fixture. The expedition map shows completed encounters, the next
+branch and final elite fight. You can exit to practice and resume later.
+
+- Ridge Crossing opens every run. A seeded branch offers Last Light and one
+  of Gate Watch, Twin Stones, or Courier Crossing. Courier Crossing is
+  excluded if the Geomancer has fallen. Iron Ridge is the final encounter.
+- HP and casualties carry forward. New battles reset positions, terrain, AP
+  and enemy health; fallen heroes remain fallen. No battle restart in a run.
+  Defeat ends the current expedition. A run with no surviving combat-capable
+  hero cannot continue to the elimination finale.
+- After the first two victories, choose one reward: recover up to 5 HP per
+  living hero, one of up to two seeded modifiers, or skip. Recovery does not
+  revive fallen heroes. Modifiers are nonstacking and run-local.
+- Keen Edge: Vanguard Strike deals 4 instead of 3 damage. Long Sight: Ranger
+  Shoot range 5 instead of 4. Earth Reach: Geomancer Raise/Lower range 4
+  instead of 3. Game rules, direct previews and action descriptions use the
+  same resolved action specs. Practice and enemy abilities are unchanged.
+- Iron Ridge uses the Crossfire layout with three enemies (two weakened
+  shield units and a Marksman). This is an elite prototype, not a boss fight.
+- The saved run includes the seed, battle, roster, history, reward selections
+  and stage. Battle completion and reward consumption are atomic; reload
+  does not grant extra actions or reroll choices. Mid-enemy-phase resume
+  resolves remaining enemy actions deterministically. Movement undo is
+  intentionally not persisted across reload, as in the practice checkpoint.
+  Replacing an active expedition requires explicit confirmation.
+
+Run `node tactical-gym/tests/expedition-audit.mjs` (48 simulations).
+The simple attack and objective policies often sacrifice squad members;
+this exposes an attrition problem rather than a human difficulty estimate.
+Recovery-first chooses Last Light, draft-first chooses the other branch;
+the comparison confounds reward and route choices and is not a reward
+balance experiment.
+
+| Opening | Recovery-first | Draft-first |
+|---|---:|---:|
+| Greedy | 1/12 completed | 0/12 completed |
+| Authored 26 HP, all heroes alive | 8/12 completed | 3/12 completed |
+
+The authored full-run regression validates both paths, including a
+two-modifier victory without recovery. Need human observation of route and
+reward choice, and more forgiving casualty recovery if early runs prove
+too punishing. No metaprogression or new classes in this pass.

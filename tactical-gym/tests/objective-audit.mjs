@@ -25,8 +25,8 @@ function utility(s){
  }
  return hp(players)*8+players.reduce((n,u)=>n+Math.min(4,...enemies.map(e=>distance(u.pos,e.pos)))*2,0);
 }
-export function runMission(name,policy,seed){
- const s=mission(name),aware=policy==='objective-aware';let actions=0,trace=[];
+export function runMission(name,policy,seed,state=null){
+ const s=state??mission(name),aware=policy==='objective-aware';let actions=0,trace=[];
  const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  while(!s.outcome&&s.round<=s.objective.limit){
   for(let i=0;i<6&&!s.outcome;i++){

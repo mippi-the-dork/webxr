@@ -17,6 +17,20 @@ export const ACTIONS={
  raise:{name:'Raise',cost:1,range:3,target:'terrain',delta:1,description:'Raise a mutable tile by one level, carrying its occupant.'},
  lower:{name:'Lower',cost:1,range:3,target:'terrain',delta:-1,description:'Lower a mutable tile by one level, carrying its occupant.'}
 };
+// Expedition modifiers are scoped to the battle state and never modify base specs.
+export const MODIFIERS={
+ edge:{name:'Keen Edge',unit:'v',description:'Vanguard Strike deals 4 damage instead of 3.'},
+ sight:{name:'Long Sight',unit:'r',description:'Ranger Shoot reaches 5 tiles instead of 4.'},
+ reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'}
+};
+export function actionSpec(s,id,action){
+ const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base||u?.team!=='player')return base;
+ const mods=s.modifiers??[];
+ if(id==='v'&&action==='strike'&&mods.includes('edge'))return {...base,damage:4,description:'Deal 4 damage to an adjacent foe within one elevation level.'};
+ if(id==='r'&&action==='shoot'&&mods.includes('sight'))return {...base,range:5,description:'Deal 3 damage along a clear firing line within 5 tiles.'};
+ if(id==='g'&&['raise','lower'].includes(action)&&mods.includes('reach'))return {...base,range:4,description:base.description+' Extended reach: 4 tiles.'};
+ return base;
+}
 export const copy=x=>structuredClone(x);
 export const key=(x,z)=>z*SIZE+x;
 export const coords=i=>[i%SIZE,Math.floor(i/SIZE)];
@@ -130,7 +144,7 @@ export function clearLine(s,a,b){
  }return true;
 }
 export function reason(s,id,action,target){
- const u=unit(s,id),a=ACTIONS[action];if(s.outcome)return 'Encounter finished';
+ const u=unit(s,id),a=actionSpec(s,id,action);if(s.outcome)return 'Encounter finished';
  if(!u||u.hp<=0||!a||!CLASSES[u.kind].actions.includes(action))return 'Action unavailable';
  if(u.team!==s.phase)return 'Not this unit’s phase';
  if(u.ap<a.cost)return 'Not enough AP';
@@ -161,7 +175,7 @@ function checkOutcome(s,roundEnded=false){
  if(s.outcome)return;
  const o=s.objective;
  if(!alive(s).some(u=>u.team==='player')){finish(s,'defeat','Squad defeated');return;}
- if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');return;}
+ if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&['vanguard','ranger'].includes(u.kind)))finish(s,'defeat','No combat-capable squad members remain');return;}
  if(o.kind==='defend'&&o.zone.some(p=>occupant(s,p)?.team==='enemy')){finish(s,'defeat','Gate breached');return;}
  if(o.kind==='escort'){
   const courier=unit(s,o.escort);
@@ -182,7 +196,7 @@ function checkOutcome(s,roundEnded=false){
 }
 export function act(s,id,action,target){
  const error=reason(s,id,action,target);if(error)return {ok:false,error};
- const u=unit(s,id),a=ACTIONS[action],v=occupant(s,target);
+ const u=unit(s,id),a=actionSpec(s,id,action),v=occupant(s,target);
  if(action==='move'||action==='reposition'){s.undo=u.team==='player'?{id,pos:u.pos,face:u.face,ap:u.ap,events:copy(s.events),stats:copy(s.stats)}:null;}
  else s.undo=null;
  u.ap-=a.cost;s.stats.actions++;event(s,'action',CLASSES[u.kind].name+' uses '+a.name,{id,action,target});
@@ -213,7 +227,7 @@ export function previewAction(s,id,action,target){
   summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h+(next.outcome?' · '+next.resultReason:'');
  }
  if(ACTIONS[action].target==='terrain'){
-  const lanes=state=>new Set(alive(state).filter(u=>u.team===s.phase&&CLASSES[u.kind].actions.includes('shoot')).flatMap(u=>alive(state).filter(v=>v.team!==u.team&&distance(u.pos,v.pos)<=ACTIONS.shoot.range&&clearLine(state,u.pos,v.pos)).map(v=>u.id+':'+v.id)));
+  const lanes=state=>new Set(alive(state).filter(u=>u.team===s.phase&&CLASSES[u.kind].actions.includes('shoot')).flatMap(u=>alive(state).filter(v=>v.team!==u.team&&distance(u.pos,v.pos)<=actionSpec(state,u.id,'shoot').range&&clearLine(state,u.pos,v.pos)).map(v=>u.id+':'+v.id)));
   const before=lanes(s),after=lanes(next),opened=[...after].filter(k=>!before.has(k)).length,closed=[...before].filter(k=>!after.has(k)).length;
   if(opened)summary+=' · Opens '+opened+' firing lane'+(opened===1?'':'s');
   if(closed)summary+=' · Blocks '+closed+' firing lane'+(closed===1?'':'s');
@@ -273,5 +287,5 @@ function validObjective(s){
  return o.limit===expected.limit&&Array.isArray(o.zone)&&o.zone.length===expected.zone.length&&o.zone.every((p,i)=>p===expected.zone[i]&&!tile(s,p).wall)&&o.escort===expected.escort&&Number.isInteger(o.held)&&o.held>=0&&o.held<=(o.kind==='capture'?2:0);
 }
 export function validSave(s){
- return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s);
+ return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s)&&(s.modifiers===undefined||Array.isArray(s.modifiers)&&new Set(s.modifiers).size===s.modifiers.length&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m)));
 }

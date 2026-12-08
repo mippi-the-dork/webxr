@@ -29,3 +29,15 @@
 .mission-choice strong{font-weight:600;font-size:14px}
 .mission-choice span{font-size:12px;margin-top:4px;color:#e0e5d8}
 @media(max-width:760px){.objective{max-width:55%}.objective-mark{font-size:9px}#objective-progress{font-size:10px}}
+
+.run-summary{font-size:13px;color:#ffe38a;font-weight:600}
+.run-health{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.run-health span{background:#243c32;border:1px solid #698077;border-radius:5px;padding:5px 8px;font-size:12px}
+.run-map{display:grid;gap:5px;margin:10px 0}
+.run-node{border:1px solid #698077;border-radius:6px;padding:8px 10px;font-size:13px}
+.run-node.cleared{border-color:#a5b980;color:#dde6c3}
+.run-node.current{border-color:#ffe38a;color:#ffe38a}
+.run-node.future{opacity:.65}
+#expedition{border-color:#c6a56a;color:#ffe38a}
+
+.run-node.failed{border-color:#e38d78;color:#efac9d}

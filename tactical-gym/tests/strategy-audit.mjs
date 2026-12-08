@@ -8,8 +8,8 @@ function shots(s){
  return squad(s).reduce((n,u)=>n+CLASSES[u.kind].actions.filter(a=>ACTIONS[a].target==='enemy').reduce((m,a)=>m+targets(s,u.id,a).length*u.ap,0),0);
 }
 function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};}
-export function runStrategy(name,policy,seed=1){
- const s=name==='main'?fresh():fixture(name),random=rng(seed);const initial=hp(squad(s));let playerActions=0,terrain=0,shoves=0;
+export function runStrategy(name,policy,seed=1,state=null){
+ const s=state??(name==='main'?fresh():fixture(name)),random=rng(seed);const initial=hp(squad(s));let playerActions=0,terrain=0,shoves=0,trace=[];
  for(let round=0;round<16&&!s.outcome;round++){
   for(let i=0;i<6&&!s.outcome;i++){
    let best=null;const priorShots=policy==='systemic'?shots(s):0,priorFoes=foes(s),priorSquad=squad(s);
@@ -27,11 +27,11 @@ export function runStrategy(name,policy,seed=1){
     }
    }
    if(!best||best.score<.02)break;
-   act(s,best.id,best.a,best.p);playerActions++;if(['raise','lower'].includes(best.a))terrain++;if(best.a==='shove')shoves++;
+   act(s,best.id,best.a,best.p);trace.push([best.id,best.a,best.p]);playerActions++;if(['raise','lower'].includes(best.a))terrain++;if(best.a==='shove')shoves++;
   }
-  if(!s.outcome)endRound(s);
+  if(!s.outcome){trace.push(['end']);endRound(s);}
  }
- return {outcome:s.outcome||'timeout',round:s.round,remainingHP:hp(squad(s)),initialHP:initial,survivors:squad(s).length,playerActions,terrain,shoves};
+ return {outcome:s.outcome||'timeout',round:s.round,remainingHP:hp(squad(s)),initialHP:initial,survivors:squad(s).length,playerActions,terrain,shoves,trace};
 }
 export function audit(seeds=4){return ['main','legacy','crossfire','ridge','ledge','collision'].flatMap(scenario=>policyNames.map(policy=>{
  const runs=Array.from({length:seeds},(_,i)=>runStrategy(scenario,policy,i+1));
