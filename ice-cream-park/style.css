@@ -381,7 +381,8 @@ button:disabled{opacity:.48;box-shadow:none}
 /* Second Sundae Counter art pass. Stronger timing contrast and candy-ticket trim. */
 .segment-track{position:relative;height:9px;background:#72513f;border:1px solid #674432;box-shadow:inset 0 2px 3px #42291f88,0 1px #fff9e2;overflow:hidden}
 .segment-track i{background:linear-gradient(180deg,#f99daf 0%,#e35a79 42%,#c22857 100%);box-shadow:inset 0 1px #ffe0e5;transition:none}
-.segment-track::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(to right,transparent calc(25% - .5px),#fff6e18c 25%,transparent calc(25% + .5px),transparent calc(50% - .5px),#fff6e18c 50%,transparent calc(50% + .5px),transparent calc(75% - .5px),#fff6e18c 75%,transparent calc(75% + .5px))}
+.segment-notch{position:absolute;top:0;bottom:0;width:2px;transform:translateX(-50%);background:#fff2d8;box-shadow:0 0 0 1px #634330;pointer-events:none}
+.segment-notch:nth-of-type(1){left:25%}.segment-notch:nth-of-type(2){left:50%}.segment-notch:nth-of-type(3){left:75%}
 .segment-track i.segment-complete{background:#fffdf2;box-shadow:inset 0 0 0 1px white,0 0 5px #fff;transition:none}
 .pair-pulse{background:#93745c;box-shadow:inset 0 1px 2px #65473366}.pair-pulse i{background:#fffdf2}
 .top-hud .order::before{height:8px;background:repeating-linear-gradient(90deg,#bd4658 0 13px,#e47b82 13px 15px,#ffe4bf 15px 30px);border-radius:0 0 5px 5px;border-bottom-color:#a96f54}
@@ -588,7 +589,7 @@ button:disabled{opacity:.48;box-shadow:none}
 .rhythm-guide{border:1px solid #d5b18a;background:#fff4db;padding:10px;border-radius:10px;margin:10px 0;box-shadow:inset 0 1px #fffdf4}
 .rhythm-guide strong{color:#795440;font-size:13px;letter-spacing:.01em}
 .rhythm-tiles{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin:7px 0;background:#a17950;padding:3px;border-radius:5px}
-.rhythm-tiles span{background:var(--sand);color:#704b32;font-weight:800;text-align:center;line-height:25px;border-radius:3px;font-size:12px}
+.rhythm-tiles span{background:var(--sand);color:#533720;font-weight:800;text-align:center;line-height:25px;border-radius:3px;font-size:12px}
 .rhythm-guide p{font-size:12px;line-height:1.35;margin:3px 0;color:#805c40}
 .control-row{border-color:#d8b68e}
 .control-illustration{background:linear-gradient(#fffdf1,#fae5c4);border:1px solid #d7b38a;color:#8b5a42}
@@ -681,9 +682,9 @@ button:disabled{opacity:.48;box-shadow:none}
 .route-options button>span:nth-child(2){display:grid;gap:3px;font-size:13px;letter-spacing:.025em}
 .route-options button small{font-size:10px;font-weight:650;letter-spacing:0;color:#796553}
 .path-a{--path-color:#346b50;--path-light:#e3f1db;--gate-in:#75af8e;--gate-out:#d65d6b}
-.path-b{--path-color:#315b85;--path-light:#e8effa;--gate-in:#e89a48;--gate-out:#558ecb}
+.path-b{--path-color:#315b85;--path-light:#e8effa;--gate-in:#558ecb;--gate-out:#e89a48}
 .route-options #route-a{--path-color:#346b50;--path-light:#e3f1db;--gate-in:#75af8e;--gate-out:#d65d6b}
-.route-options #route-b{--path-color:#315b85;--path-light:#e8effa;--gate-in:#e89a48;--gate-out:#558ecb}
+.route-options #route-b{--path-color:#315b85;--path-light:#e8effa;--gate-in:#558ecb;--gate-out:#e89a48}
 .path-symbol{display:inline-flex;position:relative;align-items:center;justify-content:center;width:30px;height:30px;flex:none;border-radius:7px;color:#fff;background:linear-gradient(135deg,var(--gate-in) 0 48%,var(--gate-out) 52% 100%);text-shadow:0 1px 3px #433326,0 0 2px #433326;font-size:16px;font-weight:900;border:1px solid #fff}
 .route-options button[aria-pressed="true"]{border-color:var(--path-color);background:var(--path-light);color:var(--path-color);box-shadow:0 1px 0 var(--path-color)}
 .route-options button:disabled{cursor:default;opacity:1}
@@ -871,7 +872,8 @@ body.ar-browser #game{position:relative;background:#141414}
 .debug-progress-section label{font-size:12px;font-weight:600}
 .debug-progress-section select{min-height:38px;font:inherit;color:#513f2f;background:#fffaf0;border:1px solid #c6a881;border-radius:7px;padding:6px;width:100%}
 .debug-progress-section #debug-progress-mode{font-weight:700;color:#926129}
-#debug-progress-flag{font-size:10px;letter-spacing:.05em;margin:3px 0;padding:3px 5px;border-radius:4px;color:#53391e;background:#ffdb91;font-weight:700}
 /* Developer-only overlay; it never intercepts board or HUD input. */
 #debug-perf{position:fixed;top:50%;left:8px;transform:translateY(-50%);z-index:50;margin:0;padding:7px 9px;color:#fff;background:#182534e8;border:1px solid #ffffff50;border-radius:7px;font:11px/1.4 monospace;pointer-events:none;white-space:pre-wrap;max-width:calc(100vw - 16px)}
 #debug-perf[hidden]{display:none}
+
+.lesson-gate-dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;background:var(--gate-dot);border:1px solid #65453266;vertical-align:middle;flex:none}

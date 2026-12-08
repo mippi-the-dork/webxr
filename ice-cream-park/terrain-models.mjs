@@ -1,7 +1,7 @@
 // Runtime assembly of the shared, replaceable kit. No gameplay state comes from GLB.
 import * as T from 'three';
 import {namedNode} from './asset-models.mjs?v=20261208-25';
-import {tileColor,recolorGateGeometry} from './park-art.mjs?v=20261208-25';
+import {tileColor,recolorGateGeometry} from './park-art.mjs?v=20261208-visual1';
 export const TERRAIN_NAMES=Object.freeze(['Tile','Base','Skirt0','Skirt1','Skirt2','Grass0','Grass1','Grass2','Lot0','Lot1','Lot2','Lawn0','Lawn1','Lawn2','Obstacle0','Obstacle1','Obstacle2','Path0','Path1','Path2','PathTrim']);
 const matrix=(x,y,z,rotation=0,sx=1,sy=1,sz=1)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rotation),new T.Vector3(sx,sy,sz));
 function meshesFor(template,name){

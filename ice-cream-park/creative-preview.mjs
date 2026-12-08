@@ -3,11 +3,11 @@ import * as T from 'three';
 import {birdDropGeometry} from './bird-drop-geometry.mjs';
 import {BIRD_DROP_OFFSET} from './bird-drop.mjs';
 import {OrbitControls} from './vendor/OrbitControls.js';
-import {artGeometry,cartArt,cartDecorations,gatewayArt,recolorGateGeometry,roundedTileGeometry} from './park-art.mjs?v=20261208-25';
+import {artGeometry,cartArt,cartDecorations,gatewayArt,recolorGateGeometry,roundedTileGeometry} from './park-art.mjs?v=20261208-visual1';
 import {TYPES} from './sim.mjs?v=20261208-25';
 import {ModelBank,releaseModelNode} from './asset-models.mjs?v=20261208-25';
-import {mountTerrain,mountPaver,styleGateModel} from './terrain-models.mjs?v=20261208-25';
-import {gateColor} from './path-visuals.mjs?v=20261208-25';
+import {mountTerrain,mountPaver,styleGateModel} from './terrain-models.mjs?v=20261208-visual1';
+import {gateColor} from './path-visuals.mjs?v=20261208-visual1';
 export function createPreview(host,onTile){
  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(1.5,devicePixelRatio));host.append(renderer.domElement);
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.1,100),root=new T.Group();scene.add(root,new T.HemisphereLight(0xfff6e1,0x9aa98b,2.1));const light=new T.DirectionalLight(0xfff4d8,2);light.position.set(-5,10,7);scene.add(light);

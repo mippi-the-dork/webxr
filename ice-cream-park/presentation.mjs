@@ -9,6 +9,12 @@ export function sfxVolume(type,base,musicMuted){
  return base*(musicMuted&&(type==='tick'||type==='tickEnd')?METRONOME_SOLO_GAIN:1);
 }
 
+// Pure visual lift. Each beat begins and ends at the interaction height;
+// speed controls travel distance during the arc, not its frequency.
+export function beatBob(fraction,amplitude=.10){
+ const f=Math.max(0,Math.min(1,fraction));return amplitude*(1-Math.cos(2*Math.PI*f))/2;
+}
+
 // Streaks are emitted behind the moving cone and taper as they recede.
 export function speedStreakSample(clock,i){
  const age=((clock*2.8+i/3)%1+1)%1,fade=Math.sin(Math.PI*age);

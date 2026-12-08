@@ -36,7 +36,7 @@ const top=namedNode(slot.imported,'PaverTop'),sides=namedNode(slot.imported,'Pav
 const rejected=top.material.color.clone();setPaverState(pad,true);assert.notDeepEqual(top.material.color.toArray(),rejected.toArray());setPaverState(pad,undefined);assert.equal(top.material.color.getHex(),0xffffff);assert.ok(sides.material.color.equals(sideColor));
 assert.equal(top.geometry.index.count,6);assert.equal(sides.geometry.index.count,30);assert.ok(top.material.map?.image?.width>0);
 const pos=top.geometry.attributes.position;for(const i of top.geometry.index.array)assert.ok(Math.abs(pos.getY(i)-.124)<.0001);
-const gate=new T.Group(),accent=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:0xffffff}));accent.name='PathAccent';gate.add(accent);styleGateModel(gate,'entrance',0,1,'#e89a48');assert.equal(accent.material.color.getHexString(),'e89a48');
+const gate=new T.Group(),accent=new T.Mesh(new T.BoxGeometry(),new T.MeshStandardMaterial({color:0xffffff}));accent.name='PathAccent';gate.add(accent);styleGateModel(gate,'entrance',0,1,'#558ecb');assert.equal(accent.material.color.getHexString(),'558ecb');
 const main=readFileSync(new URL('../main.mjs',import.meta.url),'utf8'),preview=readFileSync(new URL('../creative-preview.mjs',import.meta.url),'utf8'),css=readFileSync(new URL('../style.css',import.meta.url),'utf8');
 assert.match(main,/mountTerrain\(models,boardGroup,board/);assert.match(preview,/mountTerrain\(models,root,terrain/);
 assert.match(main,/cart-limit-medal/);assert.match(css,/\.level-select .level-medal.cart-limit-medal\{font-size:17px/);

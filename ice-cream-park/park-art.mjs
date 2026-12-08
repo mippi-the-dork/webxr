@@ -1,6 +1,6 @@
 // Procedural park art. All static decoration is baked into shared colored meshes.
 import * as T from 'three';
-import {gateColor} from './path-visuals.mjs?v=20261208-25';
+import {gateColor,PATH_BEAT_COLORS} from './path-visuals.mjs?v=20261208-visual1';
 export const parkTileColors={empty:0x82b945,lawn:0x72a945,path:0xdcb77d,entrance:0xe7bd81,exit:0xe7bd81,obstacle:0x83b648,approach:0xdfb678};
 const cream=0xffedce,wood=0xc18b52,darkWood=0x805030,metal=0x644332,green=0x7eaa58,gold=0xd5a55d;
 function part(geo,color,x=0,y=0,z=0,rx=0,ry=0,rz=0){geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);return {geo,color};}
@@ -14,7 +14,7 @@ const rb=(w,h,d,c,x,y,z,r=.035)=>part(rounded(w,h,d,r),c,x,y,z);
 const ball=(r,c,x,y,z,sx=1,sy=1,sz=1)=>part(new T.SphereGeometry(r,12,8).scale(sx,sy,sz),c,x,y,z);
 export const roundedTileGeometry=rounded(.97,.08,.97,.023);
 // Four muted sand tones follow route distance, not the tile ID or world axes.
-export const pathBeatColors=Object.freeze([0xe5bf86,0xe1b981,0xddb47d,0xd9af79]);
+export const pathBeatColors=PATH_BEAT_COLORS;
 export function tileBeat(t){return Number.isInteger(t.s)&&t.s>=0?t.s%4+1:null;}
 // Stable tile shades make the diorama feel hand-painted without obscuring the grid.
 export function tileColor(t){

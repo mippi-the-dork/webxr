@@ -10,7 +10,7 @@ for(const w of WAVES)for(const route of [0,1]){
  assert.deepEqual(a.counts,[0,1].map(r=>Array.from({length:w.count},(_,i)=>coneSpec(w,i,route)).filter(c=>c.route===r).length));
  assert.equal(a.selectable,choices.includes(w));
 }
-assert.deepEqual(PATH_IDENTITIES.map(p=>[p.entrance,p.exit]),[['#75af8e','#d65d6b'],['#e89a48','#558ecb']]);
+assert.deepEqual(PATH_IDENTITIES.map(p=>[p.entrance,p.exit]),[['#75af8e','#d65d6b'],['#558ecb','#e89a48']]);
 for(const route of [0,1])for(const kind of ['entrance','exit'])assert.equal(gateColor(route,kind),PATH_IDENTITIES[route][kind]);
 for(const b of LEVELS){
  const sites=serviceSites(b,pathAt,deliveryPoint);

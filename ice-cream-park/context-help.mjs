@@ -1,6 +1,6 @@
 // One lightweight delegated tooltip per document. No per-frame or per-tile
 // listeners; tooltips never intercept actions.
-import {resolveHelp} from './help-content.mjs?v=20261208-onboarding1';
+import {resolveHelp} from './help-content.mjs?v=20261208-visual1';
 
 export function tooltipPosition(anchor,popup,viewport,margin=8,gap=8){
  const w=viewport.width,h=viewport.height,clamp=(v,min,max)=>Math.min(Math.max(min,max),Math.max(min,v));

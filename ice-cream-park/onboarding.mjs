@@ -1,4 +1,5 @@
 // Presentation-only lessons. These examples never mutate the live park.
+import {PATH_IDENTITIES} from './path-visuals.mjs?v=20261208-visual1';
 import {need,coneSpec} from './sim.mjs?v=20261208-25';
 
 export function placementCancellation(occupied,selected,inspect,id){
@@ -40,7 +41,7 @@ export function modifierVisual(key,stackText){
  if(key==='loaded')return card('Only change what you need','<div class="lesson-flow"><div><small>IN</small>'+stackText(['mango'])+'</div><span>→</span><div><small>OUT</small>'+stackText(['mango','apple'])+'</div></div>'+note('Example: Mango is already there. Add Apple, not another Mango.'));
  if(key==='mixed')return card('Read the cone sequence','<div class="lesson-sequence"><b>1</b><b>2</b><b>1</b><b>2</b></div>'+note('Example: cone type 1 enters, then type 2, then 1 again. Each type has its own ticket. Faster cones may finish first.'));
  if(key==='shifted')return card('Entry beat changes timing','<div class="lesson-sequence"><b>1</b><b>2</b><b class="entry">3 · IN</b><b>4</b></div>'+note('This cone enters on beat 3, not beat 1. The path colors are a reference for normal-speed cones entering on beat 1.'));
- if(key==='lane')return card('Follow the correct path','<div class="lesson-lanes"><div><b>A</b><span>🟢 IN → OUT 🩷</span></div><div><b>B</b><span>🟠 IN → OUT 🔵</span></div></div>'+note('Check the path on each recipe. If the order lets you choose, select A or B before starting.'));
+ if(key==='lane')return card('Follow the correct path','<div class="lesson-lanes">'+PATH_IDENTITIES.map((p,i)=>'<div><b>'+p.letter+'</b><span aria-label="'+(i?'Blue entrance to orange exit':'Green entrance to pink exit')+'"><i class="lesson-gate-dot" style="--gate-dot:'+p.entrance+'"></i> IN → OUT <i class="lesson-gate-dot" style="--gate-dot:'+p.exit+'"></i></span></div>').join('')+'</div>'+note('Check the path on each recipe. If the order lets you choose, select A or B before starting.'));
  return '';
 }
 export function mechanicLesson(index,stackText,patternDiagram){

@@ -162,7 +162,7 @@ export const GAME_IDS={
  'order-info':tip('Solution information','View static layout counts and any Gold benchmark for this order.'),
  'segment-fill':tip('Segment rhythm','The bar fills across four beats. Each stand pair triggers on its highlighted beat.'),
  'route-a':tip('Path A','Green entrance to pink exit. Choose it before starting if the order allows path selection.'),
- 'route-b':tip('Path B','Orange entrance to blue exit. Choose it before starting if the order allows path selection.'),
+ 'route-b':tip('Path B','Blue entrance to orange exit. Choose it before starting if the order allows path selection.'),
  'credits':tip('Money','Available money to buy or upgrade stands. Selling returns their cost.'),
  'good':tip('Accepted cones','Number of cones matching the required recipe at their exit.'),
  'bad':tip('Rejected cones','Number of cones that did not match their recipe. Inspect a rejected result to see why.'),

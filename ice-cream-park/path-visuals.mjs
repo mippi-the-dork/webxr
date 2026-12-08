@@ -1,8 +1,11 @@
 // Shared 3D, 2D and HUD visual language; no simulation state is modified.
 export const PATH_IDENTITIES=Object.freeze([
  Object.freeze({letter:'A',entrance:'#75af8e',exit:'#d65d6b',name:'Path A'}),
- Object.freeze({letter:'B',entrance:'#e89a48',exit:'#558ecb',name:'Path B'})
+ Object.freeze({letter:'B',entrance:'#558ecb',exit:'#e89a48',name:'Path B'})
 ]);
+// Sand tones distinguish the four beats by lightness, not hue alone.
+export const PATH_BEAT_COLORS=Object.freeze([0xeac897,0xe1bc87,0xd7af75,0xcda266]);
+export const pathBeatColorHex=s=>'#'+PATH_BEAT_COLORS[((s%4)+4)%4].toString(16).padStart(6,'0');
 export function gateColor(route,kind){return (PATH_IDENTITIES[route]||PATH_IDENTITIES[0])[kind];}
 export const SERVICE_COLORS=Object.freeze({neutral:'#b4b4ad',good:'#9bc9a5',bad:'#e1a3a1'});
 export function pathAssignment(order,choice,coneSpec){

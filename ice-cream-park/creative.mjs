@@ -1,8 +1,8 @@
 import {summaryForDraft} from './shared-analysis.mjs?v=20261208-36';
-import {WORKSHOP_GUIDE,workshopHelp} from './help-content.mjs?v=20261208-onboarding1';
-import {installContextHelp} from './context-help.mjs?v=20261208-onboarding1';
+import {WORKSHOP_GUIDE,workshopHelp} from './help-content.mjs?v=20261208-visual1';
+import {installContextHelp} from './context-help.mjs?v=20261208-visual1';
 import {addBird,toggleBirdDrop,filterBirdDrops,DEFAULT_BIRD_PERIOD} from './bird-drop.mjs?v=20261208-32';
-import {paintServiceTile} from './path-visuals.mjs?v=20261208-25';
+import {paintServiceTile,pathBeatColorHex} from './path-visuals.mjs?v=20261208-visual1';
 import {campaignTemplate,MECHANIC_STARTERS,mechanicTemplate} from './creator-templates.mjs?v=20261208-learning1';
 import {restoreAnalysis,retainAnalysis} from './creator-analysis-state.mjs?v=20261208-34';
 import {analyzeOrder,censusText,censusProgressText,WORKSHOP_SOLUTION_CAP,WORKSHOP_MASTERY_CAP} from './creator-census.mjs?v=20261208-34';
@@ -13,9 +13,9 @@ import {creatorSpec,usesIndividualCones,setUniformSpec,enableIndividualCones,set
 import {PARK_COLLECTION,starterPark} from './park-collection.mjs?v=20261208-25';
 import {parkComplexity,orderComplexity,diagnoseOrder} from './park-design.mjs?v=20261208-learning1';
 import {difficultyBadge} from './difficulty.mjs?v=20261208-25';
-import {parkThumbnail} from './park-card.mjs?v=20261208-30';
+import {parkThumbnail} from './park-card.mjs?v=20261208-visual1';
 import {remixPark,creditText} from './community.mjs?v=20261208-39';
-import {tilePreview,coneArt} from './park-2d.mjs?v=20261208-30';
+import {tilePreview,coneArt} from './park-2d.mjs?v=20261208-visual1';
 import {customOrderBudget,TYPES,PATTERNS,patternOptions,coneSpec,placementCost} from './sim.mjs?v=20261208-25';
 import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
 import {ACCESS_KEY,canCreate,newPark,coords,expandPath,compactPath,loadLibrary,storeLibrary,validateProof,replayOrder,sharedFragment,readShared,refreshDraftProof,loadStaticLayout,verificationRequirements} from './creative-core.mjs?v=20261208-39';
@@ -104,12 +104,12 @@ function init(){
  function suggestionCarts(){const layout=shownProof;if(!layout)return [];const p=park();return layout.carts.map(([id,type,pattern])=>({x:id%p.width-Math.floor(p.width/2),z:Math.floor(id/p.width)-Math.floor(p.height/2),type,pattern}));}
  function fixtureCoverage(){const p=park(),map=new Map();for(const f of [...p.fixtures,...suggestionCarts()])for(const [x,z] of PATTERNS[f.pattern||'area'].offsets){const k=coords([f.x+x,f.z+z]);if(!map.has(k))map.set(k,[]);map.get(k).push(f.type);}return map;}
  function grid(){const p=park(),r=routes(p),approaches=approach(p),pathMap=new Map(r.flatMap((row,route)=>row.map((pt,s)=>[coords(pt),{route,s,row}]))),board=$('board'),coverage=fixtureCoverage();board.dataset.stage=stage;board.style.gridTemplateColumns='repeat('+p.width+',1fr)';board.style.setProperty('--min-width',Math.max(260,p.width*26)+'px');board.replaceChildren();const data=[],suggested=suggestionCarts();
- const sand=['#edcb96','#e5bf86','#ddb47d','#d5a970'],service=new Set();
+ const service=new Set();
  for(const row of r){if(row.length<2)continue;const [a,b]=row,[y,z]=row.slice(-2);for(const q of [[2*a[0]-b[0],2*a[1]-b[1]],[3*a[0]-2*b[0],3*a[1]-2*b[1]],[2*z[0]-y[0],2*z[1]-y[1]]])if(!findPath(q)&&!p.obstacles.some(o=>same(o,q))&&!p.fixtures.some(f=>same([f.x,f.z],q))&&!suggested.some(f=>same([f.x,f.z],q)))service.add(coords(q));}
  
  for(let z=-Math.floor(p.height/2);z<-Math.floor(p.height/2)+p.height;z++)for(let x=-Math.floor(p.width/2);x<-Math.floor(p.width/2)+p.width;x++){
  const pt=[x,z],k=coords(pt),path=pathMap.get(k),f=p.fixtures.find(q=>same([q.x,q.z],pt)),hint=suggested.find(q=>same([q.x,q.z],pt)),ob=p.obstacles.some(q=>same(q,pt)),prop=p.props.find(q=>same([q.x,q.z],pt)),restrict=p.lots&&!p.lots.some(q=>same(q,pt)),a=approaches.some(q=>same(q,pt));let kind=restrict?'lawn':'empty',bare=p.bare?.some(q=>same(q,pt)),desc=bare?'restricted bare grass':restrict?'restricted grass':'buildable grass',art={kind:bare?'bare':kind,bare,index:data.length};
- if(path){const {s,row,route}=path;kind='path';desc='Route '+(route?'B':'A')+' tile '+s;const next=row[s+1]||row[s],prev=row[s-1]||row[s];art={...art,kind,route,base:sand[s%4],dx:next[0]-prev[0],dz:next[1]-prev[1],gate:row.length>1?(s===0?'entrance':s===row.length-1?'exit':undefined):undefined,log:p.logs.some(q=>q.route===route&&q.s===s),bird:p.birds.some(q=>q.route===route&&q.drops.includes(s))};if(s<row.length-1){art.dx=next[0]-x;art.dz=next[1]-z;}if(art.gate)art.kind=art.gate;if(art.bird){const birds=p.birds.flatMap((q,i)=>q.route===route&&q.drops.includes(s)?[i]:[]);art.birdSelected=stage==='rules'&&tool==='bird'&&birds.includes(birdIndex);desc+=' · Bird drop ('+birds.map(i=>'Bird '+(i+1)).join(', ')+')';}}
+ if(path){const {s,row,route}=path;kind='path';desc='Route '+(route?'B':'A')+' tile '+s;const next=row[s+1]||row[s],prev=row[s-1]||row[s];art={...art,kind,route,base:pathBeatColorHex(s),dx:next[0]-prev[0],dz:next[1]-prev[1],gate:row.length>1?(s===0?'entrance':s===row.length-1?'exit':undefined):undefined,log:p.logs.some(q=>q.route===route&&q.s===s),bird:p.birds.some(q=>q.route===route&&q.drops.includes(s))};if(s<row.length-1){art.dx=next[0]-x;art.dz=next[1]-z;}if(art.gate)art.kind=art.gate;if(art.bird){const birds=p.birds.flatMap((q,i)=>q.route===route&&q.drops.includes(s)?[i]:[]);art.birdSelected=stage==='rules'&&tool==='bird'&&birds.includes(birdIndex);desc+=' · Bird drop ('+birds.map(i=>'Bird '+(i+1)).join(', ')+')';}}
  else if(a){kind='approach';desc='entrance approach';art.kind=kind;}
  else if(f){kind='fixture';desc='Fixed '+TYPES[f.type].name+' '+PATTERNS[f.pattern||'area'].name;art={...art,kind:'empty',fixture:f.type};}
  else if(hint){kind='suggested';desc='Suggested '+TYPES[hint.type].name+' '+PATTERNS[hint.pattern].name;art={...art,kind:'empty',fixture:hint.type,suggested:true};}
@@ -209,7 +209,7 @@ function init(){
  for(const [id,delta] of [['earlier-order',-1],['later-order',1]])$(id).onclick=()=>change(p=>{const next=orderIndex+delta;if(next<0||next>=p.orders.length)return;[p.orders[orderIndex],p.orders[next]]=[p.orders[next],p.orders[orderIndex]];orderIndex=next;activeSlot=0;editOnly=false;});
  $('undo').onclick=()=>swap(undo,redo);$('redo').onclick=()=>swap(redo,undo);
  document.querySelectorAll('button[data-stage]').forEach(b=>b.onclick=()=>goStage(b.dataset.stage));
- $('view-toggle').onclick=async()=>{if(previewActive){previewActive=false;$('board-scroll').hidden=false;$('preview3d').hidden=true;$('view-toggle').textContent='3D preview';return;}try{const {createPreview}=await import('./creative-preview.mjs?v=20261208-30');view3d??=createPreview($('preview3d'),pt=>{if(['board','rules'].includes(stage))change(()=>applyTile(pt));});previewActive=true;$('preview3d').hidden=false;$('board-scroll').hidden=true;$('view-toggle').textContent='2D editor';say('Drag to orbit. Tap a tile to paint, or use 2D for continuous strokes.');grid();}catch(e){say('3D preview unavailable here. The 2D editor still works.');}};
+ $('view-toggle').onclick=async()=>{if(previewActive){previewActive=false;$('board-scroll').hidden=false;$('preview3d').hidden=true;$('view-toggle').textContent='3D preview';return;}try{const {createPreview}=await import('./creative-preview.mjs?v=20261208-visual1');view3d??=createPreview($('preview3d'),pt=>{if(['board','rules'].includes(stage))change(()=>applyTile(pt));});previewActive=true;$('preview3d').hidden=false;$('board-scroll').hidden=true;$('view-toggle').textContent='2D editor';say('Drag to orbit. Tap a tile to paint, or use 2D for continuous strokes.');grid();}catch(e){say('3D preview unavailable here. The 2D editor still works.');}};
  function renderDiagnostics(root,p,indices){root.replaceChildren();for(const i of indices){const d=diagnoseOrder(p,i),section=el('section','',{class:'diagnostic-order'});section.append(el('strong','Order '+(i+1)),difficultyBadge(d.difficulty),el('p',d.difficulty.reasons.join(' · ')||'Basic timing',{class:'note'}));if(!d.issues.some(q=>q.kind==='blocker'||q.kind==='warning'))section.append(el('p','✓ No obvious supply or removal blockers. Timing, conflicts and hazards still need playtesting.',{class:'ok'}));for(const issue of d.issues)section.append(el('p',(issue.kind==='blocker'?'! Blocker: ':issue.kind==='warning'?'! Watch: ':'')+issue.text,{class:issue.kind==='blocker'?'error':issue.kind==='warning'?'warning':'note'}));root.append(section);}}
  const stackNames=a=>a.length?a.map(k=>(k.startsWith('dirty:')?'Spoiled ':'')+(TYPES[k.replace(/^dirty:/,'')]?.name||k)).join(' → '):'Empty';
  // Analysis is one workflow. Verified examples come from the same counter
