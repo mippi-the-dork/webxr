@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -15 616 444" role="img" aria-labelledby="logo-title logo-desc">
   <title id="logo-title">Scoop Loop</title>
-  <desc id="logo-desc">A candy-colored ice cream shop logo, with a striped cart awning, a triple-scoop cone, and an ice cream cart driving along the figure-eight path in Loop.</desc>
+  <desc id="logo-desc">A candy-colored ice cream shop logo, with a striped awning, a triple-scoop cone, and a golden infinity symbol forming the two O’s in Loop.</desc>
   <defs>
     <!-- Hand-lettered single-line skeletons, expanded with rounded strokes. -->
     <path id="s" d="M103 150 C82 130 45 146 46 167 C47 188 92 187 105 211 C122 240 83 260 58 245 C48 240 42 230 44 222"/>
@@ -9,8 +9,7 @@
     <path id="o2" d="M371 173 C345 158 318 180 313 207 C307 234 325 251 349 249 C377 247 394 211 384 187 Q380 177 371 173Z"/>
     <path id="p" d="M430 247 L448 158 M448 158 C472 133 516 148 518 176 C521 205 487 221 439 202"/>
     <path id="l" d="M119 292 C108 320 95 350 105 367 C114 382 145 374 173 369"/>
-    <path id="road" d="M295 331 C270 294 253 281 229 282 C203 283 187 306 187 331 C187 358 205 377 231 377 C258 377 276 353 295 331 C316 301 333 282 357 282 C384 282 403 303 403 330 C403 358 384 377 358 377 C331 377 313 354 295 331Z"/>
-    <path id="road-cross" d="M257 369 C270 359 284 343 295 331 C310 309 321 297 339 287"/>
+    <path id="infinity" d="M295 331 C270 294 253 281 229 282 C203 283 187 306 187 331 C187 358 205 377 231 377 C258 377 276 353 295 331 C316 301 333 282 357 282 C384 282 403 303 403 330 C403 358 384 377 358 377 C331 377 313 354 295 331Z"/>
     <path id="bottom-p" d="M444 377 L466 294 M466 294 C490 270 532 277 534 303 C536 330 508 352 454 334"/>
     <path id="awning" d="M100 118 Q112 82 297 78 Q478 78 502 115 Q510 141 486 150 Q460 153 444 138 Q425 158 401 151 Q382 149 372 135 Q356 153 332 152 Q308 150 297 132 Q283 153 260 152 Q235 153 222 136 Q209 155 186 152 Q161 151 151 136 Q124 160 106 145 Q96 137 100 118Z"/>
     <clipPath id="awning-clip"><use href="#awning"/></clipPath>
@@ -20,7 +19,7 @@
     <path id="scoop-mint" d="M263 82 C246 76 252 64 258 59 Q261 36 302 37 Q338 37 348 58 C361 67 355 84 341 84 Q331 91 316 80 Q302 90 285 81 Q274 89 263 82Z"/>
     <path id="scoop-pink" d="M263 54 C244 53 247 38 256 30 C261 8 281 4 301 5 C330 4 353 25 351 43 C352 55 337 61 325 54 Q311 64 297 54 Q284 64 272 54 Q267 57 263 54Z"/>
     <g id="top-letters" fill="none"><use href="#s"/><use href="#c"/><use href="#o1"/><use href="#o2"/><use href="#p"/></g>
-    <g id="bottom-letters" fill="none"><use href="#l"/><use href="#road"/><use href="#bottom-p"/></g>
+    <g id="bottom-letters" fill="none"><use href="#l"/><use href="#infinity"/><use href="#bottom-p"/></g>
     <path id="spark" d="M0 -21 Q5 -5 21 0 Q5 5 0 21 Q-5 5 -21 0 Q-5 -5 0 -21Z"/>
   </defs>
   <!-- An integrated cocoa enamel sign, outlined in vanilla cream. -->
@@ -44,20 +43,12 @@
       <use href="#o2" stroke="#6b382c" stroke-width="56"/><use href="#o2" stroke="#fff0cf"/>
       <use href="#p" stroke="#6b382c" stroke-width="56"/><use href="#p" stroke="#fff0cf"/>
     </g>
-    <!-- The bottom word's O's are a real loop of tiled park path. -->
+    <!-- The two O's form a single continuous golden infinity symbol. -->
     <g fill="none">
       <use href="#l" stroke="#6b382c" stroke-width="58"/><use href="#l" stroke="#b6e6ae" stroke-width="44"/>
       <use href="#bottom-p" stroke="#6b382c" stroke-width="58"/><use href="#bottom-p" stroke="#b6e6ae" stroke-width="44"/>
-      <use href="#road" stroke="#6b382c" stroke-width="56"/>
-      <use href="#road" stroke="#fbc75f" stroke-width="44"/>
-      <use href="#road" stroke="#ffe3a1" stroke-width="28"/>
-      <g stroke="#d09a48" stroke-width="2.8">
-        <path d="M200 291l17 23 M177 323l27 2 M192 366l22 -18 M234 390l-3 -27 M369 390l-3 -27 M400 363l-21 -17 M416 323l-28 3 M393 291l-18 20 M354 268l3 27 M268 285l-18 20 M320 369l18 -22"/>
-      </g>
-      <use href="#road-cross" stroke="#ffe3a1" stroke-width="28"/>
-      <path d="M274 352l19 16 M296 326l22 16 M317 302l17 19" stroke="#d09a48" stroke-width="2.8"/>
-      <path d="M319 312 Q333 296 349 291" stroke="#f17e87" stroke-width="9"/>
-      <path d="M344 282l18 6 -13 14Z" fill="#f17e87" stroke="#6b382c" stroke-width="3"/>
+      <use href="#infinity" stroke="#6b382c" stroke-width="56"/>
+      <use href="#infinity" stroke="#ffcb60" stroke-width="44"/>
     </g>
     <!-- Triple scoop tied into the middle of the wordmark. -->
     <g stroke="#fff6dd" stroke-width="18">
@@ -76,20 +67,7 @@
     <g stroke="#fff6df" stroke-width="6" fill="none">
       <path d="M270 31q8-15 25-17 M267 43l2-3 M266 93l5-5 M266 69l5-5"/>
       <path d="M59 155q13-10 28-6 M57 230l3-3 M143 198q6-14 18-17 M232 201q5-12 14-17 M329 200q6-13 15-17 M457 159q14-7 27-3"/>
-      <path d="M115 299l-10 24 M104 333l-2 5 M479 292q10-7 24-5 M219 293q6-5 13-5"/>
-    </g>
-    <!-- Miniature route cart; the cart and its striped canopy reference the actual game. -->
-    <g transform="translate(220 365) rotate(-9) scale(.77)" stroke="#6b382c" stroke-width="3.8">
-      <path d="M-42 -26L-36 -40 Q1 -51 34 -38 L44 -23 V15 Q39 22 32 21 L-30 21 Q-43 20 -43 11Z" fill="#fff6dd" stroke="#fff6dd" stroke-width="9"/>
-      <path d="M-29 -22V0 M30 -22V0" stroke-width="7"/>
-      <path d="M-44 -24 Q-39 -39 -16 -42 L20 -40 Q37 -39 44 -23 Q38 -12 28 -20 Q19 -10 9 -20 Q0 -10 -10 -20 Q-20 -10 -28 -20 Q-38 -11 -44 -24Z" fill="#fff2ce"/>
-      <path d="M-31 -37L-17 -42 -10 -20 Q-20 -10 -28 -20 L-34 -24Z M0 -41L13 -41 28 -20 Q19 -10 9 -20Z" fill="#fc8189" stroke="none"/>
-      <path d="M-44 -24 Q-39 -39 -16 -42 L20 -40 Q37 -39 44 -23 Q38 -12 28 -20 Q19 -10 9 -20 Q0 -10 -10 -20 Q-20 -10 -28 -20 Q-38 -11 -44 -24Z" fill="none"/>
-      <path d="M-43 -1L39 -1V16 Q39 23 30 23H-33 Q-43 23 -43 12Z" fill="#f77d87"/>
-      <path d="M-44 -1H40" stroke="#fff1ce" stroke-width="5"/>
-      <g fill="#6b382c"><circle cx="-24" cy="23" r="11"/><circle cx="25" cy="23" r="11"/></g>
-      <g fill="#fff1ce" stroke="none"><circle cx="-24" cy="23" r="5"/><circle cx="25" cy="23" r="5"/></g>
-      <path d="M-5 8l5 10 5 -10Z" fill="#f9d17b" stroke="none"/><circle cx="0" cy="6" r="5.5" fill="#fff1ce" stroke="none"/>
+      <path d="M115 299l-10 24 M104 333l-2 5 M479 292q10-7 24-5 M208 304q8-13 22-14 M339 296q9-8 20-8"/>
     </g>
     <g fill="#ffd16b" stroke="#fff6dd" stroke-width="10">
       <use href="#spark" transform="translate(42 294) scale(.85)"/><use href="#spark" transform="translate(559 255) scale(.94)"/>
