@@ -205,8 +205,18 @@ against their reference solutions, as well as the new rules, Gold and census.
 ## Contextual help
 
 The Guide follows the selected editor stage and contains expandable reference topics.
-Hover or keyboard-focus a control to read its tooltip. On a touch device, select
-Tooltips (ⓘ in the game), then tap any covered control to inspect it without
-activating it. Select the toggle again or press Escape to leave information mode.
-In information mode board painting and game control actions are blocked;
-production continues normally until you pause or stop it after exiting the mode.
+Hover or keyboard-focus a control to read its tooltip without intercepting any
+gameplay action. On the board, hold the mouse or AR reticle over a tile for
+two seconds without input. Moving away or interacting dismisses the contextual
+help. The AR tooltip is displayed below the reticle and never intercepts taps.
+
+## Sharing analysis and verification
+
+New links include any current-revision confirmed analysis totals, including
+partial counts (marked ≥) and capped counts. Older links still load normally;
+they may not have analysis metadata. To create a verified link, every order
+must have a confirmed passing and full-mastery analysis example and a
+successful static manual playtest on the current park revision. Playtesting
+an analyzed layout is valid. An analysis example alone is not a manual test.
+Existing saved proof layouts can be replayed after an edit, but do not satisfy
+the current-revision manual playtest requirement automatically.

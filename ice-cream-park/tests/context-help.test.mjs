@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {WORKSHOP_GUIDE,WORKSHOP_IDS,WORKSHOP_FIELDS,WORKSHOP_TOOLS,cartHelp,patternHelp,gameHelp,workshopHelp,resolveHelp,GAME_IDS} from '../help-content.mjs';
-import {tooltipPosition,installContextHelp} from '../context-help.mjs';
+import {tooltipPosition,installContextHelp,createDwellHelp} from '../context-help.mjs';
 import {TYPES,PATTERNS} from '../sim.mjs';
 const file=name=>readFileSync(new URL('../'+name,import.meta.url),'utf8');
 for(const [stage,g] of Object.entries(WORKSHOP_GUIDE)){assert.ok(g.intro&&g.topics.length>=3,stage);assert.ok(g.topics.every(([title,copy])=>title&&copy.length&&copy.every(s=>typeof s==='string'&&s.length>25)));}
@@ -16,7 +16,7 @@ for(const id of Object.keys(PATTERNS))assert.ok(patternHelp(id)?.body);
 assert.match(WORKSHOP_FIELDS['Budget bonus'].body,/Not starting money/);
 assert.match(WORKSHOP_FIELDS['Repeat every (beats)'].body,/between starting new bird flights/);
 assert.match(gameHelp({id:'ar',dataset:{unsupported:'true'}}).title,/unavailable/);
-assert.equal(gameHelp({id:'view'},{inspect:false}),null);assert.equal(gameHelp({id:'view'},{inspect:true,boardTip:()=>({title:'Log hazard',body:'Removes one scoop'})}).title,'Log hazard');
+assert.equal(gameHelp({id:'view'}),null);
 assert.deepEqual(tooltipPosition({left:0,top:0,bottom:20,width:20},{width:200,height:70},{width:320,height:240}),{left:8,top:28});
 assert.deepEqual(tooltipPosition({left:300,top:180,bottom:200,width:20},{width:200,height:70},{width:320,height:240}),{left:112,top:102});
 assert.deepEqual(tooltipPosition({left:0,top:0,bottom:20,width:20},{width:400,height:300},{width:320,height:240}),{left:8,top:8});
@@ -43,10 +43,13 @@ event('pointerover',nested,{pointerType:'mouse'});for(const f of [...timers.valu
 event('pointerout',button,{relatedTarget:null});assert.ok(panel.hidden);assert.equal(button.getAttribute('aria-describedby'),null);
 button.focusVisible=true;event('focusin',button);assert.ok(!panel.hidden);event('focusout',button,{relatedTarget:null});assert.ok(panel.hidden);
 assert.equal(event('pointerdown',button),false);assert.equal(event('click',button),false);
-assert.equal(event('click',toggle),true);assert.ok(mode&&controller.inspecting);
-assert.equal(event('pointerdown',nested,{pointerType:'touch'}),true);assert.match(panel.children[0].textContent,/Analyze park/);assert.equal(event('click',nested),true);
-assert.equal(event('pointerup',nested),true);event('keydown',button,{key:'Escape'});assert.ok(!mode&&!controller.inspecting&&panel.hidden);
-assert.equal(event('click',button),false);
-for(const name of ['index.html','creative.html']){assert.match(file(name),/context-help.css\?v=20261208-35/);assert.match(file(name),/data-tooltip-toggle=/);}
-assert.match(file('main.mjs'),/hudTips\?\.inspecting.*session/);
-console.log('Context help content coverage, viewport placement, delegated hover/focus, touch inspection and normal action restoration passed.');
+assert.equal(event('pointerover',nested,{pointerType:'touch'}),false);assert.ok(panel.hidden);
+assert.equal(event('pointerdown',nested,{pointerType:'touch'}),false);
+assert.equal(event('click',nested),false);
+const dwell=createDwellHelp(2000);
+assert.equal(dwell.update(0,0),false);assert.equal(dwell.update(0,1999),false);assert.equal(dwell.update(0,2000),true);
+assert.equal(dwell.update(1,2001),false);assert.equal(dwell.update(1,4001),true);
+dwell.reset();assert.equal(dwell.update(1,4002),false);assert.equal(dwell.update(null,7000),false);assert.equal(dwell.update(1,7001),false);
+for(const name of ['index.html','creative.html']){assert.match(file(name),/context-help.css\?v=20261208-36/);assert.doesNotMatch(file(name),/data-tooltip-toggle=/);}
+assert.doesNotMatch(file('main.mjs'),/hudTips\?\.inspecting/);
+console.log('Context help coverage, passive hover/focus and reticle dwell passed.');

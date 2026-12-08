@@ -36,3 +36,25 @@ const path=draft.park.path;draft.park.path=[];const previousCode=draft.proofCode
 draft.park.machines=['apple'];assert.equal(refreshDraftProof(draft).kept,0);assert.deepEqual(draft.proof,[null,null]);
 const tampered={park:{...level,name:'New'},proofCode:encodeLevel(level),proof:[{lane:0,carts:[]}]};assert.equal(refreshDraftProof(tampered).kept,0);
 console.log('Draft revisions, replay verification, reordered orders, coordinate-safe resizing, invalid intermediate edits, and stale proof rejection passed.');
+
+// The new verification gate requires BOTH analyzed witnesses and current-revision manual tests.
+const {verificationRequirements}=await import('../creative-core.mjs');
+const {summaryForDraft,sharedCountLabel,PASS_CAP,MASTERY_CAP}=await import('../shared-analysis.mjs');
+const {canonicalFragment}=await import('../community.mjs');
+const current=loadLibrary(storage)[0],code=encodeLevel(level);
+assert.ok(verificationRequirements(level,current).every(r=>r.manual&&!r.ready));
+current.analysisCode=code;
+current.analysisResults=proof.map(layout=>({passing:100001,mastery:1001,countCap:PASS_CAP,masteryCap:MASTERY_CAP,exact:true,examples:{passing:{layout},mastery:{layout}}}));
+assert.ok(verificationRequirements(level,current).every(r=>r.ready));
+const counts=summaryForDraft(current,code,2),withAnalysis=sharedFragment(level,proof,counts);
+assert.deepEqual(readShared(withAnalysis).analysis,counts);assert.ok(readShared(withAnalysis).verification.perfect);
+assert.deepEqual(readShared(canonicalFragment(readShared(withAnalysis),withAnalysis)).analysis,counts);
+assert.equal(sharedCountLabel(100001,PASS_CAP,true),'100,000+');assert.equal(sharedCountLabel(1001,MASTERY_CAP,true),'1,000+');assert.equal(sharedCountLabel(20,PASS_CAP,false),'≥20');
+assert.deepEqual(readShared(sharedFragment(level,null,[[20,1,0,0],null])).analysis,[[20,1,0,0],null]);
+assert.equal(readShared(sharedFragment(level,null,[[100002,1,0,0],null])).analysis,null);
+assert.equal(readShared(link).analysis,null);
+assert.equal(readShared(link+'&analysis=bad').analysis,null);
+const untested=structuredClone(current);untested.manualOrders[1]=false;assert.equal(verificationRequirements(level,untested)[1].ready,false);
+untested.analysisResults[0].examples.mastery.layout={lane:0,carts:[]};assert.equal(verificationRequirements(level,untested)[0].mastery,false);
+const revised=validateLevel({...level,name:'New revision'});assert.ok(verificationRequirements(revised,current).every(r=>!r.ready));assert.equal(summaryForDraft(current,encodeLevel(revised),2),null);
+console.log('Analysis share metadata, partial and capped counts, legacy compatibility and current-revision verification gate passed.');

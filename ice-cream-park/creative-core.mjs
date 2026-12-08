@@ -1,3 +1,4 @@
+import {sanitizeAnalysis,summaryForDraft} from './shared-analysis.mjs?v=20261208-36';
 // Custom parks use the same simulation and a bounded, replayable proof.
 import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
 import {customOrderBudget,resetsCustomLayout,TYPES,PATTERNS,fresh,build,start,step,mastery,orderFor,boardFor} from './sim.mjs?v=20261208-25';
@@ -53,13 +54,26 @@ export function refreshDraftProof(draft){
 }
 const pack=v=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(v)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function unpack(v){if(typeof v!=='string'||v.length>18000||!/^[A-Za-z0-9_-]+$/.test(v))throw Error('Invalid verification data.');return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(v.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));}
-export function sharedFragment(level,proof=null){const code=encodeLevel(level);return '#level='+code+(proof&&validateProof(level,proof)?'&proof='+pack(proof):'');}
-export function readShared(fragment){const p=new URLSearchParams(fragment.replace(/^#/,'')),level=decodeLevel(p.get('level'));let verification=null;try{if(p.has('proof'))verification=validateProof(level,unpack(p.get('proof')));}catch{}return {level,verification};}
+export function sharedFragment(level,proof=null,analysis=null){const code=encodeLevel(level);analysis=sanitizeAnalysis(analysis,level.orders.length);return '#level='+code+(proof&&validateProof(level,proof)?'&proof='+pack(proof):'')+(analysis?'&analysis='+pack(analysis):'');}
+export function readShared(fragment){const p=new URLSearchParams(fragment.replace(/^#/,'')),level=decodeLevel(p.get('level'));let verification=null,analysis=null;try{if(p.has('proof'))verification=validateProof(level,unpack(p.get('proof')));}catch{}try{if(p.has('analysis'))analysis=sanitizeAnalysis(unpack(p.get('analysis')),level.orders.length);}catch{}return {level,verification,analysis};}
 export function recordTest(storage,id,code,index,layout){
  const all=loadLibrary(storage),draft=all.find(d=>d.id===id);if(!draft)return false;
  let level;try{level=validateLevel(draft.park);if(encodeLevel(level)!==code)return false;}catch{return false;}
  const result=replayOrder(level,index,layout);if(!result)return false;
  if(draft.proofCode!==code)refreshDraftProof(draft);
+ if(draft.manualCode!==code){draft.manualCode=code;draft.manualOrders=[];}draft.manualOrders[index]=true;
  const previous=draft.proof[index]&&replayOrder(level,index,draft.proof[index]);if(!previous||!previous.mastery.perfect||result.mastery.perfect)draft.proof[index]=layout;return storeLibrary(storage,all);
 }
 export function resultText(level,results){const wins=results.length,perfect=results.filter(r=>r.mastery.perfect).length,medals=results.reduce((n,r)=>n+Object.values(r.mastery).filter(Boolean).length,0);return '🍦 Ice Cream Park · '+level.name+(level.creator?' by '+level.creator:'')+'\nOrders '+wins+'/'+level.orders.length+' · Perfect '+perfect+'/'+level.orders.length+' · Mastery '+medals+'/'+(level.orders.length*4);}
+
+// All requirements apply to each order on the current authored revision.
+export function verificationRequirements(level,draft){
+ const code=encodeLevel(level),counts=summaryForDraft(draft,code,level.orders.length);
+ return level.orders.map((_,i)=>{
+  const r=draft.analysisResults?.[i],row=counts?.[i];
+  const passing=!!(row?.[0]>0&&replayOrder(level,i,r?.examples?.passing?.layout||r?.examples?.mastery?.layout));
+  const mastery=!!(row?.[1]>0&&replayOrder(level,i,r?.examples?.mastery?.layout)?.mastery.perfect);
+  const manual=!!(draft.manualCode===code&&draft.manualOrders?.[i]&&draft.proofCode===code&&replayOrder(level,i,draft.proof?.[i]));
+  return {passing,mastery,manual,ready:passing&&mastery&&manual};
+ });
+}

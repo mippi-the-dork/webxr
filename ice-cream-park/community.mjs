@@ -1,6 +1,6 @@
 // Local community passport. Share fragments are data, not a hosted leaderboard.
 import {encodeLevel,decodeLevel,validateLevel} from './level-codec.mjs?v=20261208-25';
-import {readShared,sharedFragment,proofLayout} from './creative-core.mjs?v=20261208-25';
+import {readShared,sharedFragment,proofLayout} from './creative-core.mjs?v=20261208-36';
 import {customOrderBudget,resetsCustomLayout,TYPES,PATTERNS,fresh,build,boardFor,expeditePlanning} from './sim.mjs?v=20261208-25';
 export const PARK_RUNS_KEY='ice-cream-park-runs-v1';
 export const PASSPORT_KEY='ice-cream-park-passport-v1',MAX_PARKS=24;
@@ -41,7 +41,7 @@ function changePassport(storage,park,fragment,summary=null){
 }
 export function visitPark(storage,park,fragment){return changePassport(storage,park,fragment);}
 export function finishPark(storage,park,fragment,results,attempts){const summary=runSummary(park.level,results,attempts);return summary?{...changePassport(storage,park,fragment,summary),summary}:null;}
-export function canonicalFragment(park,fragment){const p=new URLSearchParams(fragment.slice(1)),proof=p.get('proof');return sharedFragment(park.level)+(park.verification&&proof?'&proof='+proof:'');}
+export function canonicalFragment(park,fragment){const p=new URLSearchParams(fragment.slice(1)),proof=p.get('proof');const base=sharedFragment(park.level),withAnalysis=sharedFragment(park.level,null,park.analysis);return base+(park.verification&&proof?'&proof='+proof:'')+withAnalysis.slice(base.length);}
 export function parseParkLink(raw){const text=String(raw).trim(),i=text.indexOf('#level=');if(i>=0){const fragment=text.slice(i);const park=readShared(fragment);return {park,fragment:canonicalFragment(park,fragment)};}const park={level:decodeLevel(text),verification:null};return {park,fragment:sharedFragment(park.level)};}
 export function parkURL(base,fragment,view=null){const url=new URL('./',base);url.hash=fragment;if(view==='2d')url.searchParams.set('view','2d');return url.href;}
 export function remixURL(base,fragment){const url=new URL('./creative.html',base);url.searchParams.set('remix','1');url.hash=new URLSearchParams(fragment.slice(1)).get('level')?'level='+new URLSearchParams(fragment.slice(1)).get('level'):'';return url.href;}

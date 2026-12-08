@@ -24,8 +24,8 @@ export const WORKSHOP_GUIDE={
  ]},
  share:{intro:'Analyze, playtest and verify the park before sharing it.',topics:[
   ['Analyze a puzzle',['Analyze order searches that order; Analyze park processes all orders. The counter counts distinct legal static layouts, including different tiles and patterns. It caps at 100,000+ passing and 1,000+ full mastery.','Stop analyzing retains confirmed counts, lower bounds and replayable examples. View layout marks example carts in the editor without changing the park. Playtest layout loads that example into the game.','An exhausted zero passing count means no static solution exists. A stopped zero or a quick-search miss does not. Live editing may still allow a passing run.']],
-  ['Verify each order',['Playtest an order or the whole park. A successful static layout is recorded for verification; analysis alone does not verify the park. Editing rechecks saved layouts and invalidates outdated analysis counts.','Every order needs a passing verified layout for a verified link. A perfect verified layout also provides the Gold reference: beat either its spending or cart count without exceeding the other.']],
-  ['Share your park',['Copy draft link shares the current park even if it is unverified. Copy verified link includes replayable verification layouts. Links contain park data, not file uploads.','Other players can open a shared park without unlocking Build a Park. Analysis results remain local to your unchanged draft; they are not included in the shared link.']]
+  ['Verify each order',['Playtest an order or the whole park. A successful static layout is recorded for verification; analysis alone does not verify the park. Editing rechecks saved layouts and invalidates outdated analysis counts.','Every order needs at least one passing and one full-mastery analysis example, plus a successful manual playtest of the current park revision. A perfect verified layout also provides the Gold reference: beat either its spending or cart count without exceeding the other.']],
+  ['Share your park',['Copy draft link shares the current park even if it is unverified. Copy verified link includes replayable verification layouts. Links contain park data, not file uploads.','Other players can open a shared park without unlocking Build a Park. Confirmed analysis counts are included in shared links, including partial results.']]
  ]}
 };
 
@@ -67,7 +67,7 @@ export const WORKSHOP_IDS={
  'hide-solution':tip('Hide example layout','Remove the example overlay without modifying the park or deleting the analysis.'),
  play:tip('Playtest park','Play all orders using the authored park rules. Successful static layouts can verify orders.'),
  'draft-link':tip('Copy draft link','Share the park without requiring every order to be verified.'),
- 'verified-link':tip('Copy verified link','Share the park and its verified static layouts once every order has a successful recorded proof.'),
+ 'verified-link':tip('Copy verified link','Share the park and its verified static layouts once each order has a passing and mastery analysis example and a successful manual playtest.'),
  'share-output':tip('Share link','Copy this generated URL to share the park. No file upload is necessary.')
 };
 export const WORKSHOP_FIELDS={
@@ -197,10 +197,9 @@ const stageTitles={board:'Park',rules:'Rules',orders:'Orders',share:'Test & shar
 const own=(map,key)=>key&&Object.hasOwn(map,key)?map[key]:null;
 const titleText=el=>el.getAttribute?.('title')||el.dataset?.nativeTip||'';
 const labelText=el=>Array.from(el.childNodes??[]).filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
-export function workshopHelp(el,{inspect=false}={}){
+export function workshopHelp(el){
  const d=el.dataset??{},id=el.id,txt=el.textContent?.trim();
- if(d.tooltipToggle!==undefined)return tip('Information mode','Turn on to inspect controls by tapping without activating them. Hover or focus for tooltips at any time.');
- if(d.tile!==undefined)return inspect?tip('Park tile · '+d.tile,titleText(el)||el.getAttribute('aria-label')):null;
+ if(d.tile!==undefined)return tip('Park tile · '+d.tile,titleText(el)||el.getAttribute('aria-label'));
  if(d.tool)return own(WORKSHOP_TOOLS,d.tool);
  if(el.tagName==='LABEL'&&el.closest?.('#machines')){const name=labelText(el);const type=Object.keys(TYPES).find(k=>TYPES[k].name===name);return cartHelp(type,{editor:true});}
  if(d.stage&&stageTitles[d.stage]&&el.tagName==='BUTTON')return tip(stageTitles[d.stage],WORKSHOP_GUIDE[d.stage].intro);
@@ -219,7 +218,6 @@ export function workshopHelp(el,{inspect=false}={}){
 }
 export function gameHelp(el,ctx={}){
  const d=el.dataset??{},id=el.id,txt=el.textContent?.trim(),classes=el.classList;
- if(d.tooltipToggle!==undefined)return tip('Information mode','Turn on to inspect controls by tapping without activating them. Hover or focus for tooltips at any time.');
  if(d.type&&TYPES[d.type])return cartHelp(d.type,{locked:ctx.unlocked?!ctx.unlocked(d.type):classes?.contains('locked'),custom:ctx.custom,patterns:ctx.upgrades});
  if(d.pattern)return patternHelp(d.pattern);
  if(d.patternCancel!==undefined)return tip('Cancel pattern choice','Close the pattern picker without spending money.');
@@ -243,7 +241,7 @@ export function gameHelp(el,ctx={}){
  if(id==='mastery')return tip('Mastery targets',titleText(el)||GAME_IDS.mastery.body);
  if(id==='ar'&&d.unsupported)return tip('AR unavailable','This device or view does not support immersive AR. You can continue in 2D or 3D.');
  if(id==='view-mode'&&el.disabled)return tip('View switching locked','Switch between orders; exit AR and finish any running order or test first.');
- if(id==='view')return ctx.inspect?(ctx.boardTip?.()||tip('Park board','Leave information mode to place, move, sell or upgrade carts. Open the game guide for camera controls.')):null;
+ if(id==='view')return null;
  if(classes?.contains('shape')&&titleText(el))return tip(titleText(el), 'A scoop flavor or topping. A ruined scoop must be removed before the recipe can be accepted.');
  return own(GAME_IDS,id)||(el.tagName==='BUTTON'?own(GAME_ACTIONS,txt):null);
 }

@@ -1,4 +1,4 @@
-import {newPark,sharedFragment,validateProof} from './creative-core.mjs?v=20261208-25';
+import {newPark,sharedFragment,validateProof} from './creative-core.mjs?v=20261208-36';
 import {LEVEL_DEFS} from './campaign.mjs';
 import {validateLevel} from './level-codec.mjs?v=20261208-25';
 const order=(recipe,extra={})=>({recipe,count:3,pace:1,gap:4,required:3,par:4,cartPar:3,...extra});

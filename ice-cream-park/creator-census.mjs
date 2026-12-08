@@ -1,7 +1,7 @@
 // Static census: remove only geometrically unreachable patterns. Equivalent
 // event signatures carry their physical-layout multiplicity, not one vote.
 import {TYPES,boardFor,fresh,customOrderBudget,coneSpec} from './sim.mjs?v=20261208-25';
-import {replayOrder} from './creative-core.mjs?v=20261208-25';
+import {replayOrder} from './creative-core.mjs?v=20261208-36';
 import {findLayout} from './creative-solver.mjs?v=20261208-34';
 import {censusPlacements,formatSolutionCount,SOLUTION_CAP} from './census-placements.mjs?v=20261208-33';
 import {compileCensus} from './census-events.mjs?v=20261208-26';

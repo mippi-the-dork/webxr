@@ -781,6 +781,7 @@ button:disabled{opacity:.48;box-shadow:none}
 
 /* Info targets are passive HUD surfaces; they never move or mutate the board. */
 .dialog-actions{display:flex;align-items:stretch;gap:8px;flex:none;margin-top:12px}
-.dialog-actions #closeHelp{flex:1;margin-top:0}.dialog-actions [data-tooltip-toggle]{min-width:0}
+.dialog-actions #closeHelp{flex:1;margin-top:0}
 @media(hover:hover){#recipe,#incoming,#mastery,#order-difficulty,#order-results,#hazard-hint,#stats-panel>div{pointer-events:auto}}
-.tooltip-inspecting #recipe,.tooltip-inspecting #incoming,.tooltip-inspecting #mastery,.tooltip-inspecting #order-difficulty,.tooltip-inspecting #order-results,.tooltip-inspecting #hazard-hint,.tooltip-inspecting #stats-panel>div{pointer-events:auto}
+.order-toast-icon svg{width:28px;height:28px;display:block}
+.dwell-help{position:fixed;left:50%;top:calc(50% + 44px);transform:translateX(-50%);z-index:30;max-width:min(330px,calc(100vw - 24px));width:max-content;padding:8px 12px;border:1px solid #c5a16e;border-radius:12px;background:#fff9e9;color:#65452e;box-shadow:0 3px 10px #583a2635;pointer-events:none;text-align:center;font-size:13px;line-height:1.3}.dwell-help strong,.dwell-help span{display:block}.dwell-help strong{color:#8c3e50;margin-bottom:3px}.dwell-help[hidden]{display:none!important}

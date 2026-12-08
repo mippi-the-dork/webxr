@@ -121,6 +121,6 @@ while the campaign census
 and player-facing count retain their existing one-million cap.
 
 Contextual help: `node tests/context-help.test.mjs` validates guide coverage,
-cart and pattern help, popup viewport clamping, delegated hover/focus, touch
-inspection suppression and restoring normal controls. Browser/AR appearance
+cart and pattern help, popup viewport clamping, delegated hover/focus, passive
+input handling and reticle dwell timing. Browser/AR appearance
 and device interaction still require manual verification.

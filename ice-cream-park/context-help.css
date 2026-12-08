@@ -2,5 +2,3 @@
    viewport-clamped and never consumes pointer input or changes HUD layout. */
 .context-tooltip{position:fixed;z-index:1000;pointer-events:none;width:max-content;max-width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:hidden;padding:10px 12px;background:#fff9e9;color:#65452e;border:1px solid #b98b63;border-radius:10px;box-shadow:0 4px 14px #3f2b2140,inset 0 0 0 2px #fffdf6;font:13px/1.4 system-ui,sans-serif;text-align:left;letter-spacing:normal;white-space:normal}
 .context-tooltip strong{display:block;color:#8c3e50;margin-bottom:4px;font-size:14px;line-height:1.25}.context-tooltip span{display:block;font-weight:500}.context-tooltip[hidden]{display:none!important}
-[data-tooltip-toggle][aria-pressed=true]{background:#8c3e50!important;color:#fff8e9!important;border-color:#71364a!important;outline:2px solid #fff5d8;outline-offset:-4px}
-.tooltip-inspecting{cursor:help}.tooltip-inspecting button:not([data-tooltip-toggle]),.tooltip-inspecting input,.tooltip-inspecting select,.tooltip-inspecting textarea,.tooltip-inspecting label{cursor:help}

@@ -1,0 +1,6 @@
+@font-face{font-family:Fredoka;src:url("./assets/fonts/Fredoka.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:Nunito;src:url("./assets/fonts/Nunito.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
+:root{font-family:Nunito,ui-rounded,system-ui,sans-serif}
+h1,h2,h3,.order-toast-title,#order-toast-title,.park-title,.menu-title,.creator-ticket-preview summary{font-family:Fredoka,Nunito,ui-rounded,system-ui,sans-serif;font-weight:600}
+button,input,select,textarea{font-family:inherit}
+.context-tooltip,.dwell-help{font-family:Nunito,ui-rounded,system-ui,sans-serif}
