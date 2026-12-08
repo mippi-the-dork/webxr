@@ -15,21 +15,33 @@ export const ACTIONS={
  shoot:{name:'Shoot',cost:1,range:4,target:'enemy',damage:3,description:'Deal 3 damage along a clear firing line within 4 tiles.'},
  reposition:{name:'Reposition',cost:1,range:4,target:'tile',description:'Traverse up to 4 tiles, including steps of two levels.'},
  raise:{name:'Raise',cost:1,range:3,target:'terrain',delta:1,description:'Raise a mutable tile by one level, carrying its occupant.'},
- lower:{name:'Lower',cost:1,range:3,target:'terrain',delta:-1,description:'Lower a mutable tile by one level, carrying its occupant.'}
+ lower:{name:'Lower',cost:1,range:3,target:'terrain',delta:-1,description:'Lower a mutable tile by one level, carrying its occupant.'},
+ guard:{name:'Guard',cost:1,range:1,target:'ally',description:'Protect an adjacent ally: the next direct enemy hit is reduced by 2 while the Vanguard remains adjacent. Expires next player phase.'}
 };
 // Expedition modifiers are scoped to the battle state and never modify base specs.
 export const MODIFIERS={
  edge:{name:'Keen Edge',unit:'v',description:'Vanguard Strike deals 4 damage instead of 3.'},
  sight:{name:'Long Sight',unit:'r',description:'Ranger Shoot reaches 5 tiles instead of 4.'},
- reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'}
+ reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'},
+ aftershock:{name:'Aftershock',unit:'v',description:'After a shove causes a fall, deal 2 damage to other enemies adjacent to the landing tile at its elevation.'},
+ ricochet:{name:'Ricochet',unit:'r',description:'Shoot also deals 2 damage to the first enemy on the straight continuation of the shot, up to 2 tiles beyond the first target. Allies and terrain stop it.'},
+ fault:{name:'Fault Line',unit:'g',description:'Raise or Lower also affects the next tile away from the Geomancer if mutable and within elevation limits.'},
+ stance:{name:'Bulwark Stance',unit:'v',description:'Unlock Guard: spend 1 AP to protect an adjacent ally from 2 damage on the next direct enemy hit. Stay adjacent; expires next player phase.'}
 };
+export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.modifiers)&&s.modifiers.includes(m)&&MODIFIERS[m]?.unit===id;
+export function unitActions(s,id){
+ const u=unit(s,id);if(!u)return [];
+ return hasModifier(s,id,'stance')?[...CLASSES[u.kind].actions,'guard']:CLASSES[u.kind].actions;
+}
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base||u?.team!=='player')return base;
- const mods=s.modifiers??[];
- if(id==='v'&&action==='strike'&&mods.includes('edge'))return {...base,damage:4,description:'Deal 4 damage to an adjacent foe within one elevation level.'};
- if(id==='r'&&action==='shoot'&&mods.includes('sight'))return {...base,range:5,description:'Deal 3 damage along a clear firing line within 5 tiles.'};
- if(id==='g'&&['raise','lower'].includes(action)&&mods.includes('reach'))return {...base,range:4,description:base.description+' Extended reach: 4 tiles.'};
- return base;
+ const mods=s.modifiers??[];let spec={...base};
+ if(id==='v'&&action==='strike'&&mods.includes('edge'))Object.assign(spec,{damage:4,description:'Deal 4 damage to an adjacent foe within one elevation level.'});
+ if(id==='r'&&action==='shoot'&&mods.includes('sight'))Object.assign(spec,{range:5,description:'Deal 3 damage along a clear firing line within 5 tiles.'});
+ if(id==='g'&&['raise','lower'].includes(action)&&mods.includes('reach'))Object.assign(spec,{range:4,description:base.description+' Extended reach: 4 tiles.'});
+ const extra=action==='shove'?'aftershock':action==='shoot'?'ricochet':['raise','lower'].includes(action)?'fault':null;
+ if(extra&&hasModifier(s,id,extra))spec.description+=' '+MODIFIERS[extra].description;
+ return spec;
 }
 export const copy=x=>structuredClone(x);
 export const key=(x,z)=>z*SIZE+x;
@@ -145,7 +157,7 @@ export function clearLine(s,a,b){
 }
 export function reason(s,id,action,target){
  const u=unit(s,id),a=actionSpec(s,id,action);if(s.outcome)return 'Encounter finished';
- if(!u||u.hp<=0||!a||!CLASSES[u.kind].actions.includes(action))return 'Action unavailable';
+ if(!u||u.hp<=0||!a||!unitActions(s,id).includes(action))return 'Action unavailable';
  if(u.team!==s.phase)return 'Not this unit’s phase';
  if(u.ap<a.cost)return 'Not enough AP';
  if(!Number.isInteger(target)||target<0||target>=s.tiles.length)return 'Outside battlefield';
@@ -157,17 +169,24 @@ export function reason(s,id,action,target){
   if(t.h+a.delta<0||t.h+a.delta>MAX_HEIGHT)return 'Elevation limit';
   return null;
  }
- if(!v||v.id===id||(a.target==='enemy'&&v.team===u.team))return 'Invalid unit target';
+ if(!v||v.id===id||(a.target==='enemy'&&v.team===u.team)||(a.target==='ally'&&v.team!==u.team))return 'Invalid unit target';
+ if(action==='guard'&&s.guard===v.id)return 'Already guarded';
  if(action==='shoot')return clearLine(s,u.pos,target)?null:'Firing line blocked';
  if(d!==1||Math.abs(tile(s,u.pos).h-t.h)>1)return 'Target is not adjacent at a reachable height';
  return null;
 }
 export function targets(s,id,action){return s.tiles.map((_,i)=>i).filter(i=>reason(s,id,action,i)===null);}
 function event(s,type,message,detail={}){s.events.push({type,message,...detail});if(s.events.length>80)s.events.shift();}
+export function guardActive(s,id){
+ const v=unit(s,id),guard=unit(s,'v');
+ return s.guard===id&&v?.hp>0&&guard?.hp>0&&distance(v.pos,guard.pos)===1&&Math.abs(tile(s,v.pos).h-tile(s,guard.pos).h)<=1;
+}
 function damage(s,v,n,source,{direct=false}={}){
+ const protectedHit=direct&&source.team==='enemy'&&v.team==='player'&&guardActive(s,v.id);
+ if(protectedHit){n=Math.max(0,n-2);s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
  const amount=Math.min(v.hp,Math.max(0,n-(direct&&v.kind==='bulwark'&&v.face===facing(v.pos,source.pos)?2:0)));
  v.hp-=amount;s.stats.damage+=amount;event(s,'damage',CLASSES[v.kind].name+' takes '+amount+' damage',{id:v.id,amount});
- if(v.hp===0)event(s,'death',CLASSES[v.kind].name+' defeated',{id:v.id});
+ if(v.hp===0){if(v.id===s.guard||v.id==='v'&&s.guard)s.guard=null;event(s,'death',CLASSES[v.kind].name+' defeated',{id:v.id});}
  return amount;
 }
 function finish(s,outcome,message){s.outcome=outcome;s.undo=null;s.resultReason=message;event(s,'objective',message);}
@@ -194,6 +213,25 @@ function checkOutcome(s,roundEnded=false){
   else finish(s,'defeat','Objective deadline expired');
  }
 }
+// Determine secondary effects once from the committed geometry. No recursive triggers.
+function faultTile(s,u,target,delta){
+ const [x,z]=coords(target),[dx,dz]=DIRS[target===u.pos?u.face:facing(u.pos,target)];
+ if(!inBounds(x+dx,z+dz))return null;
+ const p=key(x+dx,z+dz),t=tile(s,p);
+ return !t.wall&&!t.immutable&&t.h+delta>=0&&t.h+delta<=MAX_HEIGHT?p:null;
+}
+function ricochetTarget(s,u,target){
+ const [x,z]=coords(u.pos),[tx,tz]=coords(target),dx=tx-x,dz=tz-z;
+ const gcd=(a,b)=>b?gcd(b,a%b):a,div=gcd(Math.abs(dx),Math.abs(dz));
+ if(!div)return null;
+ const sx=dx/div,sz=dz/div,step=Math.abs(sx)+Math.abs(sz);
+ for(let i=1;i*step<=2;i++){
+  const nx=tx+sx*i,nz=tz+sz*i;if(!inBounds(nx,nz))break;
+  const p=key(nx,nz);if(tile(s,p).wall||!clearLine(s,target,p))break;
+  const v=occupant(s,p);if(v)return v.team!==u.team?v:null;
+ }
+ return null;
+}
 export function act(s,id,action,target){
  const error=reason(s,id,action,target);if(error)return {ok:false,error};
  const u=unit(s,id),a=actionSpec(s,id,action),v=occupant(s,target);
@@ -201,15 +239,22 @@ export function act(s,id,action,target){
  else s.undo=null;
  u.ap-=a.cost;s.stats.actions++;event(s,'action',CLASSES[u.kind].name+' uses '+a.name,{id,action,target});
  if(a.target==='tile'){const path=reachable(s,u,action).get(target);u.face=facing(path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;}
- else if(a.target==='terrain'){tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});}
+ else if(a.target==='terrain'){
+  const secondary=hasModifier(s,id,'fault')?faultTile(s,u,target,a.delta):null;
+  tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
+  if(secondary!==null){tile(s,secondary).h+=a.delta;s.stats.terrain++;const [x,z]=coords(secondary);event(s,'fault','Fault Line: tile '+(x+1)+','+(z+1)+' elevation '+tile(s,secondary).h,{target:secondary});}
+ }
+ else if(action==='guard'){s.guard=v.id;event(s,'guard',CLASSES[v.kind].name+' guarded until next player phase',{id:v.id,target});}
  else{
+  const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
   u.face=facing(u.pos,target);damage(s,v,a.damage,u,{direct:action!=='shove'});
+  if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
   if(action==='shove'){s.stats.shoves++;if(v.hp>0){
    const [x,z]=coords(target),[dx,dz]=DIRS[u.face],nx=x+dx,nz=z+dz;
    if(!inBounds(nx,nz)){damage(s,v,3,u);event(s,'edge','Edge impact: '+CLASSES[v.kind].name);}
    else{const dest=key(nx,nz),blocker=occupant(s,dest),drop=tile(s,target).h-tile(s,dest).h;
     if(tile(s,dest).wall||blocker||drop<0){damage(s,v,2,u);if(blocker)damage(s,blocker,1,u);event(s,'collision','Blocked displacement');}
-    else {v.pos=dest;event(s,'push',CLASSES[v.kind].name+' displaced',{id:v.id,target:dest});if(drop>0){const n=damage(s,v,drop*2,u);s.stats.fallDamage+=n;event(s,'fall','Fall from '+drop+' level(s)');}}
+    else {v.pos=dest;event(s,'push',CLASSES[v.kind].name+' displaced',{id:v.id,target:dest});if(drop>0){const n=damage(s,v,drop*2,u);s.stats.fallDamage+=n;event(s,'fall','Fall from '+drop+' level(s)');if(hasModifier(s,id,'aftershock')){for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,dest)===1&&tile(s,w.pos).h===tile(s,dest).h)){event(s,'aftershock','Aftershock hits '+CLASSES[other.kind].name,{id:other.id,target:other.pos});damage(s,other,2,u);}}}}
    }
   }}
  }
@@ -240,7 +285,7 @@ export function orient(s,id,face){const u=unit(s,id);if(s.phase!=='player'||s.ou
 export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;s.phase='enemy';for(const u of alive(s))if(u.team==='enemy')u.ap=MAX_AP;event(s,'phase','Enemy phase');return true;}
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
- const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);if(!u){checkOutcome(s,true);if(s.outcome)return null;s.round++;s.phase='player';for(const v of alive(s))if(v.team==='player')v.ap=MAX_AP;event(s,'phase','Round '+s.round);return null;}
+ const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);if(!u){checkOutcome(s,true);if(s.outcome)return null;s.round++;s.phase='player';if(s.guard!==undefined)s.guard=null;for(const v of alive(s))if(v.team==='player')v.ap=MAX_AP;event(s,'phase','Round '+s.round);return null;}
  const attack=u.kind==='marksman'?'shoot':'strike',foes=alive(s).filter(v=>v.team==='player');
  const o=s.objective,moves=[...reachable(s,u).keys()];
  const zone=o?.kind==='defend'||o?.kind==='capture'?o.zone:null;
@@ -273,7 +318,20 @@ export function enemyAction(s){
  u.ap=0;event(s,'wait',CLASSES[u.kind].name+' holds position');return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
-export function fixture(name){if(Object.hasOwn(MISSIONS,name))return mission(name);if(name==='crossfire'){const s=fresh();s.encounter='crossfire';unit(s,'b2').hp=CLASSES.bulwark.hp;return s;}const s=legacyEncounter();if(name==='legacy')return s;s.encounter=name;if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
+export const BUILD_FIXTURES={aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger'};
+export function buildFixture(name){
+ if(!Object.hasOwn(BUILD_FIXTURES,name))throw Error('Unknown build fixture');
+ const s=fresh();s.encounter='build-'+name;s.modifiers=[name];
+ for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+ for(const u of s.units)u.hp=0;
+ const place=(id,x,z,h,face=0)=>{const u=unit(s,id);Object.assign(u,{pos:key(x,z),hp:CLASSES[u.kind].hp,face});tile(s,u.pos).h=h;};
+ if(name==='aftershock'){place('v',1,3,1,1);place('b',2,3,1,3);place('m',3,2,0);place('b2',3,4,1);place('r',4,3,0);}
+ if(name==='ricochet'){place('r',1,3,0,1);place('b',3,3,0,3);place('m',5,3,0,3);place('g',4,4,0);}
+ if(name==='fault'){place('g',2,4,0);place('r',3,4,0);place('m',4,1,1);tile(s,key(2,3)).h=2;tile(s,key(2,2)).h=2;}
+ if(name==='stance'){place('v',2,4,0);place('r',3,4,0);place('b',3,3,0,2);place('m',4,2,0,2);}
+ return s;
+}
+export function fixture(name){if(name.startsWith('build-'))return buildFixture(name.slice(6));if(Object.hasOwn(MISSIONS,name))return mission(name);if(name==='crossfire'){const s=fresh();s.encounter='crossfire';unit(s,'b2').hp=CLASSES.bulwark.hp;return s;}const s=legacyEncounter();if(name==='legacy')return s;s.encounter=name;if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
  if(name==='sight'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,2)});Object.assign(unit(s,'m'),{hp:6,pos:key(3,2)});}
  if(name==='terrain'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'g'),{hp:9,pos:key(1,4)});Object.assign(unit(s,'r'),{hp:8,pos:key(2,4)});Object.assign(unit(s,'m'),{hp:6,pos:key(5,4)});}
  if(name==='ridge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,4)});Object.assign(unit(s,'g'),{hp:9,pos:key(1,5)});Object.assign(unit(s,'m'),{hp:6,pos:key(4,4)});for(const [x,z,h] of [[1,4,0],[2,4,1],[3,4,0],[4,4,0]])s.tiles[key(x,z)].h=h;}
@@ -287,5 +345,5 @@ function validObjective(s){
  return o.limit===expected.limit&&Array.isArray(o.zone)&&o.zone.length===expected.zone.length&&o.zone.every((p,i)=>p===expected.zone[i]&&!tile(s,p).wall)&&o.escort===expected.escort&&Number.isInteger(o.held)&&o.held>=0&&o.held<=(o.kind==='capture'?2:0);
 }
 export function validSave(s){
- return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s)&&(s.modifiers===undefined||Array.isArray(s.modifiers)&&new Set(s.modifiers).size===s.modifiers.length&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m)));
+ return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s)&&(s.guard==null||hasModifier(s,'v','stance')&&['r','g'].includes(s.guard)&&unit(s,s.guard)?.hp>0&&unit(s,'v').hp>0)&&(s.modifiers===undefined||Array.isArray(s.modifiers)&&new Set(s.modifiers).size===s.modifiers.length&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m)));
 }

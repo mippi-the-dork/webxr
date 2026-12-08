@@ -3,8 +3,8 @@ import {act,endRound} from '../sim.mjs';
 import {runStrategy} from './strategy-audit.mjs';
 import {runMission} from './objective-audit.mjs';
 export const OPENING_ROUTE=[['g','raise',29],['r','shoot',32],['r','shoot',32],['g','lower',17],['v','strike',16],['v','shove',16],['end'],['v','move',7],['v','strike',8],['r','reposition',9],['r','shoot',8]];
-export function runExpedition(seed,policy,authored=false){
- const r=newExpedition(seed),trace=[];
+export function runExpedition(seed,policy,authored=false,catalog=2){
+ const r=newExpedition(seed,catalog),trace=[];
  while(r.status==='battle'){
   const result=authored&&r.stage===0?(()=>{for(const [id,a,p] of OPENING_ROUTE){if(!(id==='end'?endRound(r.battle):act(r.battle,id,a,p).ok))throw Error('Opening route invalid');}return {trace:OPENING_ROUTE};})():r.battle.objective?runMission(r.node,'objective-aware',seed+r.stage,r.battle):runStrategy('main','systemic',seed+r.stage,r.battle);
   trace.push({node:r.node,trace:result.trace});

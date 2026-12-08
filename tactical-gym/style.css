@@ -41,3 +41,5 @@
 #expedition{border-color:#c6a56a;color:#ffe38a}
 
 .run-node.failed{border-color:#e38d78;color:#efac9d}
+
+.flat-tile.legal.ally{border:3px solid #a2efb6}.flat-tile.guarded .token{outline:2px solid #a2efb6}.flat-tile.secondary-preview{box-shadow:inset 0 0 0 3px #ffdc81;outline:2px solid #ffdc81;z-index:2}

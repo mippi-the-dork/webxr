@@ -206,3 +206,42 @@ The authored full-run regression validates both paths, including a
 two-modifier victory without recovery. Need human observation of route and
 reward choice, and more forgiving casualty recovery if early runs prove
 too punishing. No metaprogression or new classes in this pass.
+
+## Prototype 06: Behavior-changing builds
+
+The hypothesis is that changing **what positions are valuable** is more
+interesting than simply increasing damage or range. The four new modifiers
+alter decisions without introducing more base units, turns, or inventories.
+
+| Modifier | Rule | Decision to test |
+|---|---|---|
+| Aftershock (Vanguard) | A shove that causes a fall also deals 2 damage to other enemies adjacent to the landing tile at its elevation. No collision or friendly splash. | Create a ledge and choose a landing square, not just the victim. |
+| Ricochet (Ranger) | Shoot hits the first enemy on the straight continuation of the shot, up to two additional Manhattan steps, for 2 damage. Allies, terrain and shields apply. | Line up two targets rather than just finding one firing lane. |
+| Fault Line (Geomancer) | Raise/Lower also changes the next tile in the dominant cardinal direction away from the caster, if mutable and within height limits. Ties use north/south; self-cast uses facing. | Shape multi-tile routes and lines of sight with one AP. |
+| Bulwark Stance (Vanguard) | Unlock Guard (1 AP). The next direct enemy hit on one adjacent ally is reduced by 2 while the Vanguard remains within one tile and one height level. Expires at the next player phase. Reassigning the link replaces it. | Spend AP on formation and protection instead of immediate damage. |
+
+New expeditions use catalog 2 (seven modifiers); each draft offers at
+least one eligible behavior modifier, if any remain. Existing unversioned
+catalog 1 expeditions retain their original seeded reward choices, including
+previously selected rewards, and do not need to restart. Recovery is unchanged.
+Selected modifiers carry across battles but do not alter other modes.
+
+Each behavior has an isolated **Test scenarios** fixture. Hover/focus legal
+targets to see exact immediate secondary effects, with gold secondary tile
+markers. Guard targets and active guard protection are green. No enemy
+forecast is implied. All simulations, previews and 2D/3D views share the
+same combat rules.
+
+Automated coverage includes all legal actions in all four fixtures,
+preview/commit parity, boundaries, blocked secondary effects, lethal hits,
+shielding, guard expiry, checkpoint validation and a complete seeded
+Aftershock + Ricochet expedition. The same existing audit policies yield
+1/12 recovery-first and 0/12 draft-first wins with the greedy opening;
+8/12 and 3/12 respectively with the authored opening. These policies
+do not deliberately plan future secondary effects or use Guard. This is
+a regression check, not proof of modifier balance.
+
+Next playtest: whether each modifier leads to a different plan, whether
+the reward choice feels meaningful relative to healing, and whether new
+players can discover compound effects without reading the rules first.
+Do not expand the content pool until these are understood.

@@ -48,6 +48,23 @@ try{
   await p.setViewportSize(viewport);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const box=await p.locator('#flat-board').boundingBox();assert.ok(box.width>100&&box.height>30);assert.ok((await p.locator('#end').boundingBox()).y<viewport.height);
   await p.locator('#encounters').click();await p.locator('[data-mission="capture"]').click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await p.locator('.objective-tile').count(),2);assert.equal(await p.locator('#objective-progress').getAttribute('hidden'),null);assert.match(await p.locator('#objective-progress').textContent(),/0\/2 held/);assert.ok((await p.locator('#end').boundingBox()).y<viewport.height);await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
  }
+ // Behavior fixtures exercise the same action drawer and board previews.
+ await p.setViewportSize({width:1280,height:800});
+ for(const [name,id,a,t,secondary,pattern] of [
+  ['Aftershock · shove downhill','v','shove',key(2,3),key(3,2),/Aftershock/],
+  ['Ricochet · aligned targets','r','shoot',key(3,3),key(5,3),/Ricochet/],
+  ['Fault Line · create a ramp','g','lower',key(2,3),key(2,2),/Fault Line/],
+  ['Bulwark Stance · protect the Ranger','v','guard',key(3,4),null,/guarded/]
+ ]){
+  await p.locator('#debug-toggle').click();await p.getByRole('button',{name,exact:true}).click();
+  await p.locator('[data-unit="'+id+'"]').click();await p.locator('[data-action="'+a+'"]').click();
+  const tile=p.locator('[data-tile="'+t+'"]');await tile.hover();assert.match(await p.locator('#details').textContent(),pattern);
+  if(secondary!==null)assert.ok(await p.locator('[data-tile="'+secondary+'"].secondary-preview').count());
+  await tile.click();assert.match(await p.locator('#details').textContent(),pattern);
+  if(a==='guard')assert.equal(await p.locator('.flat-tile.guarded').count(),1);
+  assert.deepEqual(await state(),saved);
+ }
+ await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();
  // Full expedition through UI, preserving the existing practice checkpoint.
  await p.setViewportSize({width:1280,height:800});
  await p.evaluate(()=>{Object.defineProperty(crypto,'getRandomValues',{value:a=>{a[0]=4;return a;},configurable:true});});
@@ -74,10 +91,10 @@ try{
    if(step.reward==='sight'){await p.locator('[data-unit="r"]').click();assert.match(await p.locator('[data-action="shoot"]').textContent(),/5 range/);}
   }
  }
- const won=await expeditionState();assert.equal(won.status,'victory');assert.equal(won.history.length,3);assert.deepEqual(won.rewards,['sight','reach']);assert.ok(validExpedition(won));
+ const won=await expeditionState();assert.equal(won.status,'victory');assert.equal(won.history.length,3);assert.deepEqual(won.rewards,['aftershock','ricochet']);assert.ok(validExpedition(won));
  await p.locator('#retry').click();await p.getByRole('button',{name:'Return to saved practice battle'}).click();assert.deepEqual(await state(),saved);assert.deepEqual(await expeditionState(),won);
  assert.equal(await p.evaluate(()=>localStorage.getItem('ice-cream-park-v3')),'untouched');assert.deepEqual(errors,[]);
- console.log('Browser: movement, undo, terrain, turn transition, resume, isolated fixtures, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
+ console.log('Browser: movement, undo, terrain, turn transition, resume, isolated behavior fixtures, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
  // Optional real WebGL checks when the runner has WebGL support.
  if(await p.locator('#view-mode').isEnabled()){
   await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);
