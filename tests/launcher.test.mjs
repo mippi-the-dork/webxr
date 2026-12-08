@@ -5,7 +5,12 @@ const html=read('index.html').toString(),css=read('launcher.css').toString();
 assert.match(html,/<title>WebXR Playground<\/title>/);
 assert.match(html,/name="viewport" content="width=device-width/);
 assert.match(html,/<a href="\.\/ice-cream-park\/" class="play-button"/);
-assert.match(html,/class="game-visual" aria-label="Play Ice Cream Park"/);
+assert.match(html,/class="game-visual" aria-label="Play Scoop Loop"/);
+assert.match(html,/<h3>Scoop<br> Loop/);
+assert.match(html,/<span>Play Scoop Loop<\/span>/);
+assert.match(read('ice-cream-park/index.html').toString(),/<title>Scoop Loop<\/title>/);
+assert.match(read('ice-cream-park/creative.html').toString(),/<title>Build a Park · Scoop Loop<\/title>/);
+assert.doesNotMatch(html,/Ice Cream Park/);
 for(const [, target] of html.matchAll(/(?:href|src)="([^"]+)"/g)){
  if(target.startsWith('#'))assert.ok(html.includes('id="'+target.slice(1)+'"'),target);
  else if(target.startsWith('./'))assert.ok(existsSync(new URL(target.split('?')[0].endsWith('/')?target.split('?')[0]+'index.html':target.split('?')[0],root)),target);

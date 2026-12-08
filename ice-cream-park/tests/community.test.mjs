@@ -19,6 +19,7 @@ assert.ok(!finishPark(storage,park,verified,results,4).newBest);assert.equal(pas
 assert.equal(passportEntry(storage,level).completions,2);
 assert.equal(runSummary(level,[results[0]],2),null);assert.equal(runSummary(level,[undefined,results[1]],2),null);assert.equal(runSummary(level,results,1),null);
 assert.ok(compareRuns(win.summary,{...win.summary,attempts:3})>0);
+assert.ok(shareResultText(level,win.summary).startsWith('🍦 Scoop Loop · '));
 assert.ok(shareResultText(level,win.summary).includes('4/4 cones accepted'));
 assert.ok(!finishPark({getItem(){throw Error()},setItem(){throw Error()}},park,verified,results,2).saved);
 assert.equal(parseParkLink(parkURL(base,verified)).fragment,verified);assert.equal(parseParkLink(encodeLevel(level)).park.level.name,level.name);assert.equal(canonicalFragment(readShared(fragment+'&proof=bad'),fragment+'&proof=bad'),fragment);

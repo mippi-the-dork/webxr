@@ -1,4 +1,4 @@
-# Ice Cream Park artwork replacement
+# Scoop Loop artwork replacement
 
 Normal 3D play (including AR) and the workshop 3D preview use imported glTF
 2.0 binary models from `models/`. The old forced procedural mode has been

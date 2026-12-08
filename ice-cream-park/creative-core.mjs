@@ -64,7 +64,7 @@ export function recordTest(storage,id,code,index,layout){
  if(draft.manualCode!==code){draft.manualCode=code;draft.manualOrders=[];}draft.manualOrders[index]=true;
  const previous=draft.proof[index]&&replayOrder(level,index,draft.proof[index]);if(!previous||!previous.mastery.perfect||result.mastery.perfect)draft.proof[index]=layout;return storeLibrary(storage,all);
 }
-export function resultText(level,results){const wins=results.length,perfect=results.filter(r=>r.mastery.perfect).length,medals=results.reduce((n,r)=>n+Object.values(r.mastery).filter(Boolean).length,0);return '🍦 Ice Cream Park · '+level.name+(level.creator?' by '+level.creator:'')+'\nOrders '+wins+'/'+level.orders.length+' · Perfect '+perfect+'/'+level.orders.length+' · Mastery '+medals+'/'+(level.orders.length*4);}
+export function resultText(level,results){const wins=results.length,perfect=results.filter(r=>r.mastery.perfect).length,medals=results.reduce((n,r)=>n+Object.values(r.mastery).filter(Boolean).length,0);return '🍦 Scoop Loop · '+level.name+(level.creator?' by '+level.creator:'')+'\nOrders '+wins+'/'+level.orders.length+' · Perfect '+perfect+'/'+level.orders.length+' · Mastery '+medals+'/'+(level.orders.length*4);}
 
 // All requirements apply to each order on the current authored revision.
 export function verificationRequirements(level,draft){

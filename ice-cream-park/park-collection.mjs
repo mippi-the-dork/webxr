@@ -2,6 +2,8 @@ import {newPark,sharedFragment,validateProof} from './creative-core.mjs?v=202612
 import {LEVEL_DEFS} from './campaign.mjs';
 import {validateLevel} from './level-codec.mjs?v=20261208-25';
 const order=(recipe,extra={})=>({recipe,count:3,pace:1,gap:4,required:3,par:4,cartPar:3,...extra});
+// Keep the original creator attribution in these canonical park codes so existing links,
+// proofs and saved community runs remain compatible with Scoop Loop.
 const base=()=>({...newPark(),creator:'Ice Cream Park',upgrades:false,obstacles:[[0,1]],props:[{x:0,z:1,type:'tree'}]});
 const entry=(id,theme,description,level,proof)=>({id,theme,description,level:validateLevel(level),proof});
 export const PARK_COLLECTION=[

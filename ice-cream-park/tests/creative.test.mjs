@@ -14,7 +14,9 @@ assert.ok(next(g));assert.equal(g.wave,1);assert.equal(g.credits,6);assert.equal
 assert.ok(start(g));for(let n=0;n<500&&g.phase==='run';n++)step(g,1);assert.equal(g.phase,'won');proof.push(proofLayout(g));assert.ok(validateProof(level,proof).perfect);
 const link=sharedFragment(level,proof);assert.deepEqual(readShared(link).level,level);assert.ok(readShared(link).verification.perfect);assert.equal(readShared(sharedFragment(level)).verification,null);
 assert.equal(validateProof(level,[{lane:0,carts:[]},proof[1]]),null);assert.equal(readShared(link.replace(/&proof=.*/,'&proof=bad')).verification,null);
-assert.ok(resultText(level,[replayOrder(level,0,proof[0]),replayOrder(level,1,proof[1])]).includes('2/2'));
+const sharedText=resultText(level,[replayOrder(level,0,proof[0]),replayOrder(level,1,proof[1])]);
+assert.ok(sharedText.startsWith('🍦 Scoop Loop · '));
+assert.ok(sharedText.includes('2/2'));
 const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};storeLibrary(storage,[{id:'draft',park:level}]);assert.ok(recordTest(storage,'draft',encodeLevel(level),0,proof[0]));assert.ok(recordTest(storage,'draft',encodeLevel(level),1,proof[1]));assert.ok(validateProof(level,loadLibrary(storage)[0].proof).perfect);assert.ok(!recordTest(storage,'draft','wrong',1,proof[1]));assert.ok(!canCreate(save));save.records[49]={};assert.ok(canCreate(save));
 const level2=validateLevel({...newPark(),extraPaths:[[[-3,2],[2,2]]],fixtures:[{x:-3,z:-1,type:'mango'}],logs:[{route:0,s:2}],birds:[{route:1,phase:2,period:8,drops:[1,2]}],orders:[{...newPark().orders[0],inputs:[{stack:['mango'],recipe:['mango','cherry'],pace:.5,route:0,phase:1},{stack:[],recipe:['blueberry'],pace:2,route:1,phase:3}]}]});
 assert.equal(boardFor(fresh(0,level2)).routes.length,2);
