@@ -1,3 +1,4 @@
+import {validateImageTarget} from '../shared/ar/image-target.mjs';
 import {createMindARRealm} from '../shared/ar/image.mjs';
 const $=id=>document.getElementById(id);
 let sourceUrl=null,resultBlob=null,active=null;
@@ -21,6 +22,7 @@ $('compile').onclick=async()=>{
     const interrupted=new Promise((_,reject)=>{abort=()=>reject(Error('Compilation canceled.'));controller.signal.addEventListener('abort',abort,{once:true});timer=setTimeout(()=>reject(Error('Compilation timed out. Try a smaller image.')),120000);if(controller.signal.aborted)abort();});
     await Promise.race([compiler.compileImageTargets([canvas],p=>{if(active===controller){$('progress').value=p;$('status').textContent='Compiling: '+Math.round(p)+'%';}}),interrupted]);
     const data=compiler.exportData();if(data.byteLength>16*1024*1024)throw Error('Compiled target exceeds 16 MiB. Try a smaller image.');
+    validateImageTarget(data);
     resultBlob=new Blob([data],{type:'application/octet-stream'});
     $('download').hidden=false;$('progress').value=100;$('status').textContent='Compiled successfully. Download the target file.';
   }catch(e){$('status').textContent=controller.signal.aborted?'Compilation canceled.':'Compilation failed: '+e.message;}

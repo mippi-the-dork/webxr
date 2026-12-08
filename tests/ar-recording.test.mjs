@@ -14,3 +14,12 @@ test('consented bounded recording preserves engine inputs, not the mutable captu
  r.discard();assert.equal(r.bytes,0);assert.throws(()=>r.exportBlob(),/Stop/);
 });
 test('recording refuses invalid motion order and mismatched frame dimensions',()=>{const r=make();assert.ok(r.capture(sample(new Uint8Array(1024),100)));assert.equal(r.capture({...sample(new Uint8Array(1024),200),motion:[{t:90,accel:[0,0,9.81],gyro:[0,0,0]}]}),false);assert.equal(r.reason,'invalid motion order');const s=make();assert.equal(s.capture({...sample(new Uint8Array(1024),100),width:64}),false);assert.equal(s.state,'finished');});
+test('recording parser rejects hostile manifest and sensor values before starting WASM',async()=>{
+ const r=make();r.capture(sample(new Uint8Array(1024),100));r.finish();
+ const original=new Uint8Array(await r.exportBlob().arrayBuffer()),n=new DataView(original.buffer).getUint32(8,true),json=JSON.parse(new TextDecoder().decode(original.subarray(12,12+n)));
+ function encode(modify){const header=structuredClone(json);const value=modify(header)??header;const data=new TextEncoder().encode(JSON.stringify(value));const b=new Uint8Array(12+data.length+1024);b.set(original.subarray(0,8));new DataView(b.buffer).setUint32(8,data.length,true);b.set(data,12);return b;}
+ for(const modify of [r=>{r.calibration.k1='x';},r=>{r.calibration.fx=1e100;},r=>{r.imu[0].gyro[0]=1e100;},r=>{r.imu[0].t=99;},r=>{r.frames[0].t=-1;},r=>{r.frames[0].markerReset='yes';},r=>{r.frames[0].marker={state:'tracking',cameraMatrix:Array(16).fill(0)};},r=>{r.frames[0].observed.quaternion=[0,0,0];},r=>{r.width=90000;},r=>{r.frames[0]=null;}]){
+  assert.throws(()=>parseSensorRecording(encode(modify)));
+ }
+ let seed=7;for(let i=0;i<1000;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const b=original.slice();b[seed%12]^=1<<(seed%8);assert.throws(()=>parseSensorRecording(b));}
+});

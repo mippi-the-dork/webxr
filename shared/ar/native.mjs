@@ -1,3 +1,4 @@
+import {graphicsState} from './graphics.mjs';
 import {horizontalHit,rigidMatrix} from './math.mjs';
 import {checkAbort,abortError} from './lifecycle.mjs';
 export async function nativeSupported(xr=globalThis.navigator?.xr,secure=globalThis.isSecureContext) {
@@ -35,9 +36,9 @@ export class NativeProvider {
   constructor({renderer,overlay,onEnd=()=>{},xr}){Object.assign(this,{renderer,overlay,onEnd,xr});this.session=null;this.hitSource=null;this.closed=false;}
   available(){return nativeSupported(this.xr);}
   async start(signal){
-    checkAbort(signal);if(this.closed)throw abortError();
+    checkAbort(signal);if(this.closed)throw abortError();this.graphicsRevision=graphicsState(this.renderer).revision;if(graphicsState(this.renderer).lost)throw Error('Graphics context lost. Restart AR.');
     const s=await requestNativeSession(this.overlay,this.xr);
-    if(signal?.aborted||this.closed){try{await s.end();}catch{}throw abortError();}
+    if(signal?.aborted||this.closed||this.graphicsInterrupted()){try{await s.end();}catch{}if(this.graphicsInterrupted())throw Error('Graphics context lost. Restart AR.');throw abortError();}
     this.session=s;this.previousEnabled=this.renderer.xr.enabled;
     this.endHandler=()=>{if(this.session!==s)return;this.closed=true;this.releaseHit();this.session=null;this.renderer.xr.enabled=this.previousEnabled;this.onEnd();};
     s.addEventListener('end',this.endHandler,{once:true});
@@ -45,15 +46,23 @@ export class NativeProvider {
     try{
       checkAbort(signal);if(this.closed)throw abortError();
       this.renderer.xr.enabled=true;this.renderer.xr.setReferenceSpaceType('local');
-      await this.renderer.xr.setSession(s);checkAbort(signal);if(this.closed||this.session!==s)throw abortError();
+      await this.renderer.xr.setSession(s);checkAbort(signal);if(this.graphicsInterrupted())throw Error('Graphics context lost. Restart AR.');if(this.closed||this.session!==s)throw abortError();
       const hit=await createNativeHitSource(s);
-      if(signal?.aborted||this.closed||this.session!==s){try{hit.cancel();}catch{}throw abortError();}
+      if(signal?.aborted||this.closed||this.session!==s||this.graphicsInterrupted()){try{hit.cancel();}catch{}if(this.graphicsInterrupted())throw Error('Graphics context lost. Restart AR.');throw abortError();}
       this.hitSource=hit;
     }catch(e){await this.stop();throw e;}
     finally{signal?.removeEventListener('abort',abort);}
   }
   releaseHit(){const hit=this.hitSource;this.hitSource=null;if(hit)try{hit.cancel();}catch{}}
-  sample(frame){return this.closed||!this.session?readNativeFrame(null):readNativeFrame(frame,this.renderer.xr.getReferenceSpace(),this.hitSource);}
+  graphicsInterrupted(){const graphics=graphicsState(this.renderer);return graphics.lost||graphics.revision!==this.graphicsRevision;}
+  sample(frame){
+    if(!this.graphicsFailed&&(this.closed||!this.session))return readNativeFrame(null);
+    if(this.graphicsFailed||this.graphicsInterrupted()){
+      if(!this.graphicsFailed){this.graphicsFailed=true;void this.stop().catch(()=>{});}
+      return {...readNativeFrame(null),tracking:'restart required',error:'Graphics context lost. Restart AR.'};
+    }
+    return readNativeFrame(frame,this.renderer.xr.getReferenceSpace(),this.hitSource);
+  }
   async stop(){
     this.closed=true;this.releaseHit();
     const s=this.session;if(!s)return;

@@ -1,0 +1,12 @@
+{
+  "checks": [
+    "renderer GPU loss closed tracking and released camera",
+    "graphics restored only via new session",
+    "isolated tracker GPU loss blocked placement and released camera",
+    "all realms cleaned",
+    "new tracking session after both faults",
+    "pagehide lifecycle event released camera and realm"
+  ],
+  "errors": [],
+  "note": "Actual WEBGL_lose_context on desktop software GPU, synthetic video."
+}

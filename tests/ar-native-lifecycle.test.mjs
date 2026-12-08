@@ -29,3 +29,10 @@ test('native invalid or expired frame is fail closed',()=>{
 test('native cancel during renderer setup ends the session immediately',async()=>{
  const s=new Session(),binding=defer();const {raw}=setup(s,undefined,()=>binding.promise),p=new ManagedProvider(raw),startup=p.start();await tick();await p.stop();await assert.rejects(startup,{name:'AbortError'});assert.equal(s.ends,1);binding.resolve();await tick();assert.equal(p.state,'stopped');
 });
+test('native graphics loss rejects a late permission grant and ends an active session',async()=>{
+ const grant=defer(),s=new Session();let bound=0;const {raw,renderer}=setup(s,()=>grant.promise,async()=>bound++);renderer.domElement=new EventTarget();
+ const started=raw.start();renderer.domElement.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));renderer.domElement.dispatchEvent(new Event('webglcontextrestored'));grant.resolve(s);
+ await assert.rejects(started,/Graphics context lost/);assert.equal(s.ends,1);assert.equal(bound,0);
+ const active=new Session(),{raw:provider,renderer:r}=setup(active);r.domElement=new EventTarget();assert.equal(provider.sample().tracking,'searching');await provider.start();
+ r.domElement.dispatchEvent(new Event('webglcontextlost',{cancelable:true}));assert.equal(provider.sample().tracking,'restart required');await tick();assert.equal(active.ends,1);assert.equal(active.hits,1);assert.equal(provider.sample().tracking,'restart required');
+});

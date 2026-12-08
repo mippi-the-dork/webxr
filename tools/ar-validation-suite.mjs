@@ -22,7 +22,7 @@ if(!argv.has('--unit-only')){
  });
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port,env={AR_BASE:base,AR_BROWSER:'chromium',AR_DURATION_SECONDS:'10'};
  try{
-  for(const name of ['ar-render-browser-check','ar-preflight-browser-check','ar-timing-browser-check','ar-image-fault-browser-check','ar-surface-fault-browser-check','ar-browser-check','ar-tactical-browser-check','ar-compiler-browser-check','ar-guide-browser-check','ar-calibration-browser-check','ar-marker-browser-check']){
+  for(const name of ['ar-render-browser-check','ar-preflight-browser-check','ar-timing-browser-check','ar-image-fault-browser-check','ar-graphics-browser-check','ar-surface-fault-browser-check','ar-browser-check','ar-tactical-browser-check','ar-compiler-browser-check','ar-guide-browser-check','ar-calibration-browser-check','ar-marker-browser-check']){
    await check(name,['tools/'+name+'.mjs'],env);
   }
   await check('ar-timing fallback',['tools/ar-timing-browser-check.mjs'],{...env,AR_TIMING_FALLBACK:'1'});

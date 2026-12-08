@@ -153,3 +153,15 @@ produces local files. Test a compiled .mind file directly in the tracking lab
 without adding it to a game or uploading it. See VALIDATION.md for the
 repeatable developer screening suite and observed results. No new remote
 service, dependency, provider preference or save schema was introduced.
+
+### Fault isolation and imported tracking data
+
+The shared browser compositor and managed native provider treat graphics
+context loss as a restart-required condition, not fresh tracking. The lab
+also stops camera capture on renderer loss; a restored GPU requires a new
+session. Image tracking monitors graphics contexts inside its disposable
+engine realm. Imported .mind files are bounded and checked for the pinned
+compiler's v2 format before camera startup, and the compiler checks exported
+targets before offering downloads. The offline sensor replay parser rejects
+malformed calibration, timestamps and observed poses before running WASM.
+See VALIDATION.md for the repeated-session, corruption and graphics tests.

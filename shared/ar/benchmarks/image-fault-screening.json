@@ -24,7 +24,7 @@
     "fresh-frame reconfirmation",
     "visibility interruption",
     "latched zoom change",
-    "worker timeout",
+    "worker timeout released camera",
     "stop during hung worker",
     "all realms, videos and tracks released"
   ],

@@ -16,8 +16,11 @@ try{
  await p.locator('#compile').click();
  await p.waitForFunction(()=>document.querySelector('#status').textContent.includes('Compiled successfully')||document.querySelector('#status').textContent.includes('Compilation failed'),{},{timeout:120000});assert.match(await p.locator('#status').textContent(),/Compiled successfully/);
  const pending=p.waitForEvent('download');await p.locator('#download').click();const bytes=readFileSync(await (await pending).path());assert.ok(bytes.length>1000&&bytes.length<16*1024*1024);
- await p.goto(base+'/ar-lab/');await p.locator('input[value=mindar]').check();await p.locator('#target-file').setInputFiles({name:'compiled.mind',mimeType:'application/octet-stream',buffer:bytes});await p.locator('#start').click();
+ await p.goto(base+'/ar-lab/');await p.locator('input[value=mindar]').check();
+ await p.locator('#target-file').setInputFiles({name:'invalid.mind',mimeType:'application/octet-stream',buffer:Buffer.from([0xdd,255,255,255,255])});await p.locator('#start').click();
+ await p.waitForFunction(()=>document.getElementById('availability').textContent.includes('Invalid or unsupported compiled image target'));assert.equal(await p.evaluate(()=>tracks.length),0);assert.equal(await p.locator('iframe').count(),0);
+ await p.locator('#target-file').setInputFiles({name:'compiled.mind',mimeType:'application/octet-stream',buffer:bytes});await p.locator('#start').click();
  await p.waitForFunction(()=>!document.getElementById('place').disabled,{},{timeout:40000});await p.locator('#place').click();await p.waitForFunction(()=>document.getElementById('report').textContent.includes('Placed: yes'));
  await p.locator('#stop').click();assert.ok(await p.evaluate(()=>tracks.every(t=>t.readyState==='ended')));assert.equal(await p.locator('iframe').count(),0);assert.deepEqual(errors,[]);assert.deepEqual(external,[]);
- console.log(JSON.stringify({compiledBytes:bytes.length,invalidInputHandled:true,canceledAndCleaned:true,compiledLocally:true,localFileRecognized:true,boardPlaced:true,cameraReleased:true,externalRequests:external},null,2));
+ console.log(JSON.stringify({compiledBytes:bytes.length,invalidInputHandled:true,malformedTargetRejectedBeforeCamera:true,canceledAndCleaned:true,compiledLocally:true,localFileRecognized:true,boardPlaced:true,cameraReleased:true,externalRequests:external},null,2));
 }finally{await b.close();}

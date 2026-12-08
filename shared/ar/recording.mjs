@@ -1,5 +1,6 @@
 // Explicitly enabled, in-memory recording of the exact synchronized engine inputs.
 // No audio, network, localStorage, device identifier or wall-clock date.
+import {rigidMatrix} from './math.mjs';
 import {validateRecording} from './replay.mjs';
 export const recordingLimits=Object.freeze({bytes:64*1024*1024,seconds:30,frames:900,imu:12000,headerBytes:4*1024*1024});
 const magic=new Uint8Array([65,82,82,69,67,49,10,0]);
@@ -45,9 +46,17 @@ export function parseSensorRecording(data){
  if(bytes.length<12||bytes.length>12+recordingLimits.headerBytes+recordingLimits.bytes||!magic.every((v,i)=>bytes[i]===v))throw Error('Invalid AR recording file');
  const n=new DataView(bytes.buffer,bytes.byteOffset+8,4).getUint32(0,true);
  if(n===0||n>recordingLimits.headerBytes||12+n>bytes.length)throw Error('Invalid recording header size');
- const recording=JSON.parse(new TextDecoder().decode(bytes.subarray(12,12+n)));
- if(recording.schema!=='arrec-1'||recording.clock!=='page-relative'||!Array.isArray(recording.frames)||recording.frames.length>recordingLimits.frames||!Array.isArray(recording.imu)||recording.imu.length>recordingLimits.imu)throw Error('Unsupported recording format');
- validateRecording(recording);const stride=recording.width*recording.height,offset=12+n;
+ const recording=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(12,12+n)));
+ if(!recording||recording.schema!=='arrec-1'||recording.clock!=='page-relative'||!Array.isArray(recording.frames)||recording.frames.length>recordingLimits.frames||!Array.isArray(recording.imu)||recording.imu.length>recordingLimits.imu)throw Error('Unsupported recording format');
+ validateRecording(recording);
+ if(recording.frames[0].t<0||recording.frames.at(-1).t-recording.frames[0].t>recordingLimits.seconds+1e-6||recording.imu.some(s=>s.t<0||s.t>recording.frames.at(-1).t))throw Error('Invalid recording time range');
+ if(recording.markerWidthMeters!=null&&(!Number.isFinite(recording.markerWidthMeters)||recording.markerWidthMeters<.02||recording.markerWidthMeters>1))throw Error('Invalid marker width');
+ for(const f of recording.frames){
+  if(f.markerReset!=null&&typeof f.markerReset!=='boolean')throw Error('Invalid marker reset');
+  if(f.marker!=null&&(typeof f.marker.state!=='string'||f.marker.state.length>128||(f.marker.cameraMatrix!=null&&!rigidMatrix(f.marker.cameraMatrix))||(f.marker.scale!=null&&(!Number.isFinite(f.marker.scale)||f.marker.scale<=0))))throw Error('Invalid observed marker');
+  const o=f.observed;if(o!=null&&(typeof o.delivered!=='boolean'||typeof o.ready!=='boolean'||(o.position!=null&&!finite(o.position,3))||(o.quaternion!=null&&!finite(o.quaternion,4))||['status','confidence','reason'].some(k=>o[k]!=null&&!Number.isInteger(o[k]))))throw Error('Invalid observed pose');
+ }
+ const stride=recording.width*recording.height,offset=12+n;
  if(stride*recording.frames.length>recordingLimits.bytes||offset+stride*recording.frames.length!==bytes.length)throw Error('Recording payload size does not match manifest');
  const indexes=new Map(recording.frames.map((f,i)=>[f,i]));
  return {recording,frame:f=>{const i=indexes.get(f);if(i===undefined)throw Error('Unknown recording frame');return bytes.subarray(offset+i*stride,offset+(i+1)*stride);}};

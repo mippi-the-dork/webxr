@@ -1,0 +1,24 @@
+{
+  "shapes": [
+    [
+      320,
+      240
+    ],
+    [
+      1024,
+      280
+    ],
+    [
+      280,
+      1024
+    ],
+    [
+      512,
+      512
+    ]
+  ],
+  "bytes": 1309672,
+  "targets": 4,
+  "errors": [],
+  "note": "Actual compiler multi-target output with wide, tall, square and small synthetic image sources."
+}

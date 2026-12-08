@@ -42,3 +42,19 @@ const aborter=new AbortController(),playing=playVideo({play:()=>new Promise(()=>
 {
  const {startCameraSession}=await import('../shared/ar/camera.mjs');let stopped=0;await startCameraSession({start:async()=>{},stop:()=>stopped++});assert.equal(stopped,0);
 }
+// Seeded permission/stop races beyond the 100 immediate successful cycles.
+// Deferred provider grants stand in for OS permission UI and asynchronous setup.
+{
+ let seed=20261208;const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed;};
+ for(let i=0;i<1000;i++){
+  const permission=deferred(),cleanup=deferred();let stops=0,resources=0;
+  const raw={start:async()=>{await permission.promise;resources++;},sample:()=>({tracking:'tracking'}),stop:async()=>{stops++;await cleanup.promise;resources=0;}};
+  const p=new ManagedProvider(raw),started=p.start().then(()=>true,()=>false),scenario=next()%4;
+  if(scenario===0){await p.stop();permission.resolve();cleanup.resolve();assert.equal(await started,false);}
+  if(scenario===1){permission.reject(Error('denied'));cleanup.resolve();assert.equal(await started,false);}
+  if(scenario===2){permission.resolve();assert.equal(await started,true);const ending=Promise.all([p.stop(),p.stop()]);cleanup.resolve();await ending;}
+  if(scenario===3){permission.resolve();const ending=p.stop();cleanup.resolve();await ending;assert.equal(await started,false);}
+  await p.pending.catch(()=>{});assert.equal(stops,1);assert.equal(resources,0);assert.equal(p.state,'stopped');assert.equal(p.sample().tracking,'searching');
+ }
+ console.log('1,000 seeded asynchronous permission, denial, stop and late-grant races passed.');
+}

@@ -3,16 +3,17 @@
 import {cameraFromDeviceQuat} from './vendor/viro/dist/arSession.js';
 const finite=(a,n)=>Array.isArray(a)&&a.length===n&&a.every(Number.isFinite);
 export function validateRecording(r){
+ if(!r||typeof r!=='object')throw Error('Invalid recording manifest');
  const {width:w,height:h,calibration:c,frames,imu}=r;
- if(!Number.isInteger(w)||!Number.isInteger(h)||w<16||h<16||w*h>4000000||!c||![c.fx,c.fy,c.cx,c.cy].every(Number.isFinite)||c.fx<=0||c.fy<=0)throw Error('Invalid recording calibration');
+ if(!Number.isInteger(w)||!Number.isInteger(h)||w<16||h<16||w>8192||h>8192||w*h>4000000||!c||![c.fx,c.fy,c.cx,c.cy].every(Number.isFinite)||c.fx<=0||c.fy<=0||c.fx>1e6||c.fy>1e6||Math.abs(c.cx)>1e6||Math.abs(c.cy)>1e6||['k1','k2','p1','p2'].some(k=>c[k]!=null&&(!Number.isFinite(c[k])||Math.abs(c[k])>100)))throw Error('Invalid recording calibration');
  if(!finite(r.cameraFromImu??cameraFromDeviceQuat(0),4)||Math.abs(Math.hypot(...(r.cameraFromImu??cameraFromDeviceQuat(0)))-1)>1e-3)throw Error('Invalid camera-from-IMU quaternion');
  if(!Array.isArray(frames)||!frames.length||!Array.isArray(imu))throw Error('Recording requires frames and IMU samples');
  for(const [name,list] of [['frames',frames],['imu',imu]]){
-  let prev=-Infinity;for(const x of list){if(!Number.isFinite(x.t)||x.t<=prev)throw Error(name+' timestamps must increase');prev=x.t;}
+  let prev=-Infinity;for(const x of list){if(!x||!Number.isFinite(x.t)||x.t<=prev)throw Error(name+' timestamps must increase');prev=x.t;}
  }
- for(const v of imu)if(!finite(v.accel,3)||!finite(v.gyro,3)||(v.up&&!finite(v.up,3)))throw Error('Invalid IMU vector');
- for(const f of frames)if(f.up&&!finite(f.up,3))throw Error('Invalid frame orientation');
- for(const f of frames)if(f.truth&&(!finite(f.truth.position,3)||!finite(f.truth.quaternion,4)))throw Error('Invalid ground truth');
+ for(const v of imu)if(!finite(v.accel,3)||!finite(v.gyro,3)||[...v.accel,...v.gyro].some(n=>Math.abs(n)>1e5)||(v.up!=null&&(!finite(v.up,3)||Math.hypot(...v.up)>2)))throw Error('Invalid IMU vector');
+ for(const f of frames)if(f.up!=null&&(!finite(f.up,3)||Math.hypot(...f.up)>2))throw Error('Invalid frame orientation');
+ for(const f of frames)if(f.truth&&(!finite(f.truth.position,3)||!finite(f.truth.quaternion,4)||Math.hypot(...f.truth.quaternion)<1e-6))throw Error('Invalid ground truth');
  return r;
 }
 const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));

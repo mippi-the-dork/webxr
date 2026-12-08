@@ -1,3 +1,4 @@
+import {graphicsState} from './graphics.mjs';
 import {rigidMatrix} from './math.mjs';
 // Common camera compositor for browser tracking providers. The video and
 // transparent WebGL canvas fill the same viewport using centered cover crop.
@@ -12,9 +13,14 @@ export class BrowserARView {
     Object.assign(this,{provider,canvas,renderer});
     this.camera=new THREE.PerspectiveCamera();this.camera.matrixAutoUpdate=false;
     this.pointer=new THREE.Vector2();this.raycaster=new THREE.Raycaster();
-    this.width=0;this.height=0;
+    this.width=0;this.height=0;const graphics=graphicsState(renderer,canvas);this.graphicsRevision=graphics.revision-Number(graphics.lost);this.graphicsFailed=false;
   }
   sample(){
+    const graphics=graphicsState(this.renderer,this.canvas);
+    if(!this.graphicsFailed&&(graphics.lost||graphics.revision!==this.graphicsRevision)){
+      this.graphicsFailed=true;try{void Promise.resolve(this.provider.stop?.()).catch(()=>{});}catch{}
+    }
+    if(this.graphicsFailed)return {tracking:'restart required',metric:false,cameraMatrix:null,placementMatrix:null,ray:null,error:'Graphics context lost. Exit and restart AR.'};
     const width=this.canvas.clientWidth,height=this.canvas.clientHeight;
     if(width>0&&height>0&&(width!==this.width||height!==this.height)){
       this.width=width;this.height=height;this.renderer.setSize(width,height,false);

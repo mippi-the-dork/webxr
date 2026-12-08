@@ -2,6 +2,7 @@ import {checkAbort,abortError,cameraInterrupted,cameraEnded} from './lifecycle.m
 import {cameraAvailable,openVideo,stopVideo} from './camera.mjs';
 import {rigidMatrix} from './math.mjs';
 import {VideoFreshness,videoConfiguration,sameVideoConfiguration} from './video-freshness.mjs';
+import {validateImageTarget} from './image-target.mjs';
 import {ImageFrameLoop} from './image-loop.mjs';
 // Image target coordinates are pixels, XY plane, normal +Z. Convert into
 // a metre-scaled, centered XZ surface; invert to obtain camera world pose.
@@ -54,24 +55,32 @@ export class ImageProvider {
     this.configurationInvalidated=false;this.error=null;
     try{
       const buffer=await loadImageTarget(this.targetUrl,signal);
+      const manifest=validateImageTarget(buffer);if(this.targetIndex>=manifest.targets)throw Error('Image target index not found.');
       checkAbort(signal);this.video=await openVideo(this.container,signal);checkAbort(signal);
       this.videoSize=[this.video.videoWidth,this.video.videoHeight];this.configuration=videoConfiguration(this.video);
       const {iframe,Controller}=await createMindARRealm(signal);this.realm=iframe;checkAbort(signal);
+      this.trackerGraphics=iframe.contentWindow.imageGraphicsState;
       const controller=new Controller({inputWidth:this.videoSize[0],inputHeight:this.videoSize[1],maxTrack:1});
       this.controller=controller;
       const {dimensions}=controller.addImageTargetsFromBuffer(buffer);
       this.dimensions=dimensions[this.targetIndex];if(!this.dimensions?.every(v=>Number.isFinite(v)&&v>0))throw new Error('Image target index not found.');
       const p=controller.getProjectionMatrix();this.projection=Array.from(p);
       const near=.01,far=100;this.projection[10]=-(far+near)/(far-near);this.projection[14]=-2*far*near/(far-near);
-      controller.dummyRun(this.video);checkAbort(signal);
+      controller.dummyRun(this.video);checkAbort(signal);if(this.trackerGraphics?.lost())throw Error('Image tracker graphics context lost. Restart AR.');
       this.freshness=new VideoFreshness(this.video,{onInterrupt:()=>this.loop?.reset()});this.freshness.start();
-      this.loop=new ImageFrameLoop({controller,video:this.video,freshness:this.freshness,targetIndex:this.targetIndex,THREE:this.THREE,convert:m=>targetCameraMatrix(this.THREE,m,...this.dimensions,this.widthMeters),onError:e=>{this.error=String(e?.message??e);}});
-      controller.worker.addEventListener('error',()=>{this.error='Image tracking worker failed. Restart AR.';void this.loop?.stop();});
+      this.loop=new ImageFrameLoop({controller,video:this.video,freshness:this.freshness,targetIndex:this.targetIndex,THREE:this.THREE,convert:m=>targetCameraMatrix(this.THREE,m,...this.dimensions,this.widthMeters),onError:e=>this.failTracking(String(e?.message??e))});
+      controller.worker.addEventListener('error',()=>this.failTracking('Image tracking worker failed. Restart AR.'));
       this.loop.start();
     }catch(e){await this.stop();throw e;}
   }
+  failTracking(message){
+    if(this.error)return;this.error=message;void this.loop?.stop();this.freshness?.stop();stopVideo(this.video);
+  }
   sample(){
     this.configurationInvalidated||=!!this.video&&!sameVideoConfiguration(this.configuration,videoConfiguration(this.video));
+    if(this.trackerGraphics?.lost()){
+      this.failTracking('Image tracker graphics context lost. Restart AR.');
+    }
     const interrupted=cameraInterrupted(this.video);if(interrupted)this.freshness?.invalidate('camera interrupted');
     const data=this.loop?.sample(),changed=this.configurationInvalidated||cameraEnded(this.video)||!!this.error;
     if(changed)void this.loop?.stop();
@@ -80,6 +89,6 @@ export class ImageProvider {
   }
   async stop(){
     const c=this.controller;this.controller=null;await this.loop?.stop();this.loop=null;this.freshness?.stop();this.freshness=null;
-    try{if(c){try{c.dispose();}finally{c.worker?.terminate();}}}finally{this.realm?.remove();this.realm=null;stopVideo(this.video);this.video=null;}
+    try{if(c){try{c.dispose();}finally{c.worker?.terminate();}}}finally{this.realm?.remove();this.realm=null;this.trackerGraphics=null;stopVideo(this.video);this.video=null;}
   }
 }

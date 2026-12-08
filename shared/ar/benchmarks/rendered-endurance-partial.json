@@ -1,6 +1,6 @@
 {
   "requestedSeconds": 3600,
-  "elapsedSeconds": 360.715589965,
+  "elapsedSeconds": 1293.075169046,
   "completed": false,
   "samples": [
     {
@@ -16,85 +16,7 @@
         "recoveries": 0,
         "renderFps": 59.80324731632927,
         "frameP95Ms": 16.799999999999272,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 453,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 453,
-            "generation": 0,
-            "ageMs": 19.099999999813008,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 453,
-            "processed": 453,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 2453,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 0,
-            "frameAgeMs": 19.099999999813008,
-            "motionAgeMs": 5.499999999814463,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 449,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 4.300000000745058,
-              "maxMs": 30,
-              "budgetMs": 20,
-              "overBudget": 1
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 19.099999999813008,
-            "detectionMs": 5.8999999994412065,
-            "processing": {
-              "calls": 449,
-              "windowSamples": 120,
-              "p50Ms": 6.099999999627471,
-              "p95Ms": 7.2000000001862645,
-              "maxMs": 80.1000000005588,
-              "budgetMs": 12,
-              "overBudget": 18
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 11389580,
@@ -121,85 +43,7 @@
         "recoveries": 0,
         "renderFps": 59.408293397758335,
         "frameP95Ms": 16.799999999995634,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 901,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 901,
-            "generation": 0,
-            "ageMs": 50.499999999810825,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 901,
-            "processed": 901,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 4964,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 3,
-            "frameAgeMs": 50.499999999810825,
-            "motionAgeMs": 7.599999999816646,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 900,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 5.699999999254942,
-              "maxMs": 30,
-              "budgetMs": 20,
-              "overBudget": 1
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 50.499999999810825,
-            "detectionMs": 5.7999999998137355,
-            "processing": {
-              "calls": 900,
-              "windowSamples": 120,
-              "p50Ms": 6.099999999627471,
-              "p95Ms": 8.899999999441206,
-              "maxMs": 80.1000000005588,
-              "budgetMs": 12,
-              "overBudget": 20
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 11605464,
@@ -226,85 +70,7 @@
         "recoveries": 0,
         "renderFps": 57.602580595610696,
         "frameP95Ms": 16.80000000000291,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 1347,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 1347,
-            "generation": 0,
-            "ageMs": 33.799999999813735,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 1347,
-            "processed": 1347,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 7416,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 4,
-            "frameAgeMs": 33.799999999813735,
-            "motionAgeMs": 9.799999999813735,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 1340,
-              "windowSamples": 120,
-              "p50Ms": 3.7000000001862645,
-              "p95Ms": 9.200000000186265,
-              "maxMs": 30,
-              "budgetMs": 20,
-              "overBudget": 2
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 33.799999999813735,
-            "detectionMs": 6.400000000372529,
-            "processing": {
-              "calls": 1340,
-              "windowSamples": 120,
-              "p50Ms": 6.2000000001862645,
-              "p95Ms": 12.700000000186265,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 39
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 8659408,
@@ -331,85 +97,7 @@
         "recoveries": 0,
         "renderFps": 59.80324731632923,
         "frameP95Ms": 16.70000000001164,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 1794,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 1794,
-            "generation": 0,
-            "ageMs": 20.10000000000582,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 1794,
-            "processed": 1794,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 9905,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 0,
-            "frameAgeMs": 20.10000000000582,
-            "motionAgeMs": 5.199999999807915,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 1787,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 4.599999999627471,
-              "maxMs": 30.799999999813735,
-              "budgetMs": 20,
-              "overBudget": 4
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 20.10000000000582,
-            "detectionMs": 7.5,
-            "processing": {
-              "calls": 1787,
-              "windowSamples": 120,
-              "p50Ms": 5.5,
-              "p95Ms": 7.5,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 50
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 6203120,
@@ -436,85 +124,7 @@
         "recoveries": 0,
         "renderFps": 59.4082933977583,
         "frameP95Ms": 16.79999999998836,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 2240,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 2240,
-            "generation": 0,
-            "ageMs": 50.30000000036671,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 2240,
-            "processed": 2240,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 12550,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 4,
-            "frameAgeMs": 50.30000000036671,
-            "motionAgeMs": 7.399999999819556,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 2234,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 4.300000000745058,
-              "maxMs": 30.799999999813735,
-              "budgetMs": 20,
-              "overBudget": 6
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 50.30000000036671,
-            "detectionMs": 3.3999999994412065,
-            "processing": {
-              "calls": 2234,
-              "windowSamples": 120,
-              "p50Ms": 3.599999999627471,
-              "p95Ms": 4.699999999254942,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 56
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 13887548,
@@ -541,85 +151,7 @@
         "recoveries": 0,
         "renderFps": 59.31080840631868,
         "frameP95Ms": 16.79999999998836,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 2689,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 2689,
-            "generation": 0,
-            "ageMs": 20.099999999802094,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 2689,
-            "processed": 2689,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 15180,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 0,
-            "frameAgeMs": 20.099999999802094,
-            "motionAgeMs": 9.400000000197906,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 2683,
-              "windowSamples": 120,
-              "p50Ms": 3.599999999627471,
-              "p95Ms": 5.6000000005587935,
-              "maxMs": 30.799999999813735,
-              "budgetMs": 20,
-              "overBudget": 7
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 20.099999999802094,
-            "detectionMs": 4.7999999998137355,
-            "processing": {
-              "calls": 2683,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 4.7999999998137355,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 59
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 13872656,
@@ -646,85 +178,7 @@
         "recoveries": 0,
         "renderFps": 59.1162126213114,
         "frameP95Ms": 16.79999999998836,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 3134,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 3134,
-            "generation": 0,
-            "ageMs": 52.00000000055297,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 3134,
-            "processed": 3134,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 17762,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 4,
-            "frameAgeMs": 52.00000000055297,
-            "motionAgeMs": 4.899999999819556,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 3129,
-              "windowSamples": 120,
-              "p50Ms": 3.699999999254942,
-              "p95Ms": 5.400000000372529,
-              "maxMs": 30.799999999813735,
-              "budgetMs": 20,
-              "overBudget": 7
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 52.00000000055297,
-            "detectionMs": 3.6000000005587935,
-            "processing": {
-              "calls": 3129,
-              "windowSamples": 120,
-              "p50Ms": 3.599999999627471,
-              "p95Ms": 5.199999999254942,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 63
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 13830284,
@@ -751,85 +205,7 @@
         "recoveries": 0,
         "renderFps": 59.017941454201946,
         "frameP95Ms": 16.79999999998836,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 3582,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 3582,
-            "generation": 0,
-            "ageMs": 19.100000000558794,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 3582,
-            "processed": 3582,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 20357,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 1,
-            "frameAgeMs": 19.100000000558794,
-            "motionAgeMs": 3.7999999998137355,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 3578,
-              "windowSamples": 120,
-              "p50Ms": 3.7000000001862645,
-              "p95Ms": 6.6000000005587935,
-              "maxMs": 30.799999999813735,
-              "budgetMs": 20,
-              "overBudget": 7
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 19.100000000558794,
-            "detectionMs": 3.599999999627471,
-            "processing": {
-              "calls": 3578,
-              "windowSamples": 120,
-              "p50Ms": 3.7999999998137355,
-              "p95Ms": 6.7999999998137355,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 65
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 6103664,
@@ -856,85 +232,7 @@
         "recoveries": 0,
         "renderFps": 56.87419428224779,
         "frameP95Ms": 16.79999999998836,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 4019,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 4019,
-            "generation": 0,
-            "ageMs": 8.900000000023283,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 4019,
-            "processed": 4019,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 22951,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 0,
-            "frameAgeMs": 8.900000000023283,
-            "motionAgeMs": 5.899999999790452,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 4015,
-              "windowSamples": 120,
-              "p50Ms": 3.400000000372529,
-              "p95Ms": 4.5,
-              "maxMs": 30.799999999813735,
-              "budgetMs": 20,
-              "overBudget": 7
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 8.900000000023283,
-            "detectionMs": 3.3999999994412065,
-            "processing": {
-              "calls": 4015,
-              "windowSamples": 120,
-              "p50Ms": 3.400000000372529,
-              "p95Ms": 4.7000000001862645,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 76
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 13742668,
@@ -961,85 +259,7 @@
         "recoveries": 0,
         "renderFps": 58.25468950250508,
         "frameP95Ms": 16.70000000001164,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 4464,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 4464,
-            "generation": 0,
-            "ageMs": 50.40000000037253,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 4464,
-            "processed": 4464,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 25528,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 5,
-            "frameAgeMs": 50.40000000037253,
-            "motionAgeMs": 1.2000000001862645,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 4463,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 6.2000000001862645,
-              "maxMs": 30.799999999813735,
-              "budgetMs": 20,
-              "overBudget": 7
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 50.40000000037253,
-            "detectionMs": 3.7000000001862645,
-            "processing": {
-              "calls": 4463,
-              "windowSamples": 120,
-              "p50Ms": 3.599999999627471,
-              "p95Ms": 6.2999999998137355,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 84
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 6205364,
@@ -1066,85 +286,7 @@
         "recoveries": 0,
         "renderFps": 57.97325500502415,
         "frameP95Ms": 16.79999999998836,
-        "errorCount": null,
-        "errors": [],
-        "lastSample": {
-          "tracking": "tracking",
-          "metric": true,
-          "confidence": 0,
-          "quality": 0,
-          "reason": 2,
-          "videoSize": [
-            640,
-            480
-          ],
-          "calibrationSource": "estimated",
-          "processedFrames": 4898,
-          "cameraFreshness": {
-            "fresh": true,
-            "sequence": 4898,
-            "generation": 0,
-            "ageMs": 17.000000000174623,
-            "scheduler": "video callback"
-          },
-          "imageTracking": null,
-          "timing": {
-            "scheduler": "video callback",
-            "observed": 4898,
-            "processed": 4898,
-            "duplicates": 0,
-            "busy": 0,
-            "clockRejected": 0,
-            "lateMotion": 0,
-            "queueDropped": 0,
-            "invalidMotion": 1,
-            "engineRejected": 0,
-            "eventClock": 28109,
-            "arrivalClock": 0,
-            "source": "callback arrival",
-            "queuedMotion": 2,
-            "frameAgeMs": 17.000000000174623,
-            "motionAgeMs": 3.499999999825377,
-            "readiness": {
-              "ready": false,
-              "reason": "unreliable pose",
-              "consecutive": 0,
-              "losses": 0,
-              "recoveries": 0,
-              "recoveryStepM": null,
-              "recoveryStepDeg": null
-            },
-            "processing": {
-              "calls": 4891,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 5.599999999627471,
-              "maxMs": 35,
-              "budgetMs": 20,
-              "overBudget": 13
-            }
-          },
-          "marker": {
-            "state": "marker",
-            "reason": "move sideways with marker visible",
-            "recoveries": 0,
-            "scale": null,
-            "fitError": null,
-            "pairs": 0,
-            "markerAgeMs": 17.000000000174623,
-            "detectionMs": 3.2999999998137355,
-            "processing": {
-              "calls": 4891,
-              "windowSamples": 120,
-              "p50Ms": 3.5,
-              "p95Ms": 4.7999999998137355,
-              "maxMs": 84.29999999981374,
-              "budgetMs": 12,
-              "overBudget": 97
-            },
-            "widthMeters": 0.15
-          }
-        }
+        "errors": []
       },
       "heap": {
         "usedSize": 6150556,
@@ -1171,7 +313,843 @@
         "recoveries": 0,
         "renderFps": 59.80324731632948,
         "frameP95Ms": 16.70000000001164,
-        "errorCount": null,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6218204,
+        "totalSize": 41271296,
+        "embedderHeapUsedSize": 1634368,
+        "backingStorageSize": 69696789
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 445,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 390.76943768900003,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 391376,
+        "frames": 23037,
+        "trackedFrames": 23027,
+        "trackingPercent": 99.9565915700829,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.11563017261744,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6200232,
+        "totalSize": 71942144,
+        "embedderHeapUsedSize": 1863352,
+        "backingStorageSize": 88138325
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 498,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 420.83057096000005,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 421451,
+        "frames": 24805,
+        "trackedFrames": 24795,
+        "trackingPercent": 99.95968554726869,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.310808406318856,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21472120,
+        "totalSize": 72204288,
+        "embedderHeapUsedSize": 1950440,
+        "backingStorageSize": 97344789
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 525,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 450.89455109700003,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 451501,
+        "frames": 26577,
+        "trackedFrames": 26567,
+        "trackingPercent": 99.96237348082929,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 58.92231093303466,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 5984260,
+        "totalSize": 72466432,
+        "embedderHeapUsedSize": 1247872,
+        "backingStorageSize": 106551161
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 358,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 480.958162193,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 481552,
+        "frames": 28370,
+        "trackedFrames": 28360,
+        "trackingPercent": 99.96475149806133,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.70386881069872,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 28892140,
+        "totalSize": 71942144,
+        "embedderHeapUsedSize": 1490456,
+        "backingStorageSize": 55877557
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 403,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 510.99475160900005,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 511599,
+        "frames": 30155,
+        "trackedFrames": 30145,
+        "trackingPercent": 99.96683800364782,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.604820043114216,
+        "frameP95Ms": 16.70000000001164,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13851468,
+        "totalSize": 71942144,
+        "embedderHeapUsedSize": 1902536,
+        "backingStorageSize": 83516021
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 486,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 541.0423269969999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 541652,
+        "frames": 31949,
+        "trackedFrames": 31939,
+        "trackingPercent": 99.96870011580957,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.90235915457775,
+        "frameP95Ms": 16.70000000006985,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13881892,
+        "totalSize": 71942144,
+        "embedderHeapUsedSize": 2042952,
+        "backingStorageSize": 101948021
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 538,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 571.096758409,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 571698,
+        "frames": 33741,
+        "trackedFrames": 33731,
+        "trackingPercent": 99.97036246702824,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.80265125087212,
+        "frameP95Ms": 16.70000000006985,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 29059172,
+        "totalSize": 72466432,
+        "embedderHeapUsedSize": 1431472,
+        "backingStorageSize": 49733557
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 389,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 601.139044506,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 601751,
+        "frames": 35531,
+        "trackedFrames": 35521,
+        "trackingPercent": 99.97185556274802,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.11563017261778,
+        "frameP95Ms": 16.70000000006985,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6144372,
+        "totalSize": 72466432,
+        "embedderHeapUsedSize": 1555992,
+        "backingStorageSize": 63562325
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 424,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 631.191625962,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 631825,
+        "frames": 37316,
+        "trackedFrames": 37306,
+        "trackingPercent": 99.97320184371316,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 58.92231093303466,
+        "frameP95Ms": 16.70000000006985,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13731336,
+        "totalSize": 72204288,
+        "embedderHeapUsedSize": 1801360,
+        "backingStorageSize": 77372021
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 465,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 661.2696705049999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 661900,
+        "frames": 39111,
+        "trackedFrames": 39101,
+        "trackingPercent": 99.97443174554473,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.506099375185954,
+        "frameP95Ms": 16.79999999993015,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21495772,
+        "totalSize": 72466432,
+        "embedderHeapUsedSize": 1913080,
+        "backingStorageSize": 91200789
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 508,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 691.365723145,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 691984,
+        "frames": 40804,
+        "trackedFrames": 40794,
+        "trackingPercent": 99.97549259876483,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.212474094542586,
+        "frameP95Ms": 16.70000000006985,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 29032984,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 2178056,
+        "backingStorageSize": 98885557
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 528,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 721.454390943,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 722082,
+        "frames": 42536,
+        "trackedFrames": 42526,
+        "trackingPercent": 99.97649050216287,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 57.973255005024484,
+        "frameP95Ms": 16.70000000006985,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6103968,
+        "totalSize": 75350016,
+        "embedderHeapUsedSize": 1250472,
+        "backingStorageSize": 101947998
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 359,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 751.5272000709999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 752149,
+        "frames": 44251,
+        "trackedFrames": 44241,
+        "trackingPercent": 99.97740164064089,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 53.41404789459628,
+        "frameP95Ms": 33.40000000002328,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6146316,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1573824,
+        "backingStorageSize": 63562325
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 409,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 781.596551117,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 782235,
+        "frames": 45982,
+        "trackedFrames": 45972,
+        "trackingPercent": 99.97825235961898,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 57.69508149430261,
+        "frameP95Ms": 16.79999999993015,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 5977352,
+        "totalSize": 75350016,
+        "embedderHeapUsedSize": 963584,
+        "backingStorageSize": 88119157
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 503,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 811.683661657,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 812379,
+        "frames": 47760,
+        "trackedFrames": 47750,
+        "trackingPercent": 99.97906197654942,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.212474094542586,
+        "frameP95Ms": 16.79999999993015,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21422232,
+        "totalSize": 74825728,
+        "embedderHeapUsedSize": 1715168,
+        "backingStorageSize": 66624789
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 437,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 841.8258473679999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 842423,
+        "frames": 49399,
+        "trackedFrames": 49389,
+        "trackingPercent": 99.97975667523635,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 47.30816538934603,
+        "frameP95Ms": 50,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6254452,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1550864,
+        "backingStorageSize": 65103093
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 425,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 871.865972159,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 872471,
+        "frames": 51080,
+        "trackedFrames": 51070,
+        "trackingPercent": 99.98042286609241,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 53.09922475131874,
+        "frameP95Ms": 33.300000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 29099444,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1874584,
+        "backingStorageSize": 81994325
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 480,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 901.915681075,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 902517,
+        "frames": 52800,
+        "trackedFrames": 52785,
+        "trackingPercent": 99.9715909090909,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 55.90235721606262,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21352124,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1865656,
+        "backingStorageSize": 92741659
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 495,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 931.9584949129999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 932565,
+        "frames": 54543,
+        "trackedFrames": 54528,
+        "trackingPercent": 99.9724987624443,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 59.2130584531574,
+        "frameP95Ms": 16.79999999993015,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21347212,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1947896,
+        "backingStorageSize": 91200891
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 512,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 962.0266071169999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 962801,
+        "frames": 56312,
+        "trackedFrames": 56297,
+        "trackingPercent": 99.97336269356443,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 58.16095073767498,
+        "frameP95Ms": 16.79999999993015,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6062352,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1425288,
+        "backingStorageSize": 107799204
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 359,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 992.24538124,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 992864,
+        "frames": 57982,
+        "trackedFrames": 57967,
+        "trackingPercent": 99.9741299023835,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 56.16399887672002,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13721208,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1335688,
+        "backingStorageSize": 41736923
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 361,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1022.3054211299999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1022954,
+        "frames": 59548,
+        "trackedFrames": 59533,
+        "trackingPercent": 99.97481023711964,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 57.41846577859452,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6244644,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 2052160,
+        "backingStorageSize": 103195995
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 526,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1052.419160708,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1053077,
+        "frames": 61314,
+        "trackedFrames": 61299,
+        "trackingPercent": 99.97553576670907,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 58.159823194138006,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21318576,
+        "totalSize": 74825728,
+        "embedderHeapUsedSize": 1374120,
+        "backingStorageSize": 43277691
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 363,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1082.523075366,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1083206,
+        "frames": 63077,
+        "trackedFrames": 63062,
+        "trackingPercent": 99.97621954119568,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 58.53944094833894,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13753040,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1457640,
+        "backingStorageSize": 54024923
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 393,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1112.685029054,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1113319,
+        "frames": 64827,
+        "trackedFrames": 64812,
+        "trackingPercent": 99.97686149289648,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 58.634404714206674,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13805288,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1675424,
+        "backingStorageSize": 71228123
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 452,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1142.7864019639999,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1143409,
+        "frames": 66540,
+        "trackedFrames": 66525,
+        "trackingPercent": 99.97745716862038,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 55.98999645396714,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13799056,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1742784,
+        "backingStorageSize": 77372123
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 470,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1172.8554571710001,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1173460,
+        "frames": 68256,
+        "trackedFrames": 68241,
+        "trackingPercent": 99.97802390998594,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 58.06751316196939,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21354092,
+        "totalSize": 74825728,
+        "embedderHeapUsedSize": 1671320,
+        "backingStorageSize": 72768891
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 449,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1202.9024639969998,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1203505,
+        "frames": 70049,
+        "trackedFrames": 70034,
+        "trackingPercent": 99.97858641807878,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 59.31022211678156,
+        "frameP95Ms": 16.799999999813735,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 21475628,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1819224,
+        "backingStorageSize": 85056891
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 489,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1232.9459857240001,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1233561,
+        "frames": 71827,
+        "trackedFrames": 71812,
+        "trackingPercent": 99.97911648822866,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 59.018521979482315,
+        "frameP95Ms": 16.799999999813735,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 6353828,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 2047328,
+        "backingStorageSize": 101967195
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 536,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1263.0060650179998,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1263633,
+        "frames": 73612,
+        "trackedFrames": 73597,
+        "trackingPercent": 99.97962288757267,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 58.730251952781146,
+        "frameP95Ms": 16.799999999813735,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13760116,
+        "totalSize": 74825728,
+        "embedderHeapUsedSize": 1410592,
+        "backingStorageSize": 46652123
+      },
+      "dom": {
+        "documents": 1,
+        "nodes": 376,
+        "jsEventListeners": 57
+      }
+    },
+    {
+      "elapsedSeconds": 1293.075169046,
+      "diagnostic": {
+        "provider": "marker",
+        "durationMs": 1293689,
+        "frames": 75395,
+        "trackedFrames": 75380,
+        "trackingPercent": 99.98010478148419,
+        "firstTrackingMs": 429.1999999996275,
+        "losses": 1,
+        "recoveries": 1,
+        "renderFps": 59.50727972388595,
+        "frameP95Ms": 16.700000000186265,
         "errors": [],
         "lastSample": {
           "tracking": "tracking",
@@ -1184,32 +1162,32 @@
             480
           ],
           "calibrationSource": "estimated",
-          "processedFrames": 5346,
+          "processedFrames": 19099,
           "cameraFreshness": {
             "fresh": true,
-            "sequence": 5346,
+            "sequence": 19099,
             "generation": 0,
-            "ageMs": 50.60000000020955,
+            "ageMs": 50.49999999976717,
             "scheduler": "video callback"
           },
           "imageTracking": null,
           "timing": {
             "scheduler": "video callback",
-            "observed": 5346,
-            "processed": 5346,
+            "observed": 19099,
+            "processed": 19099,
             "duplicates": 0,
             "busy": 0,
             "clockRejected": 0,
-            "lateMotion": 0,
+            "lateMotion": 1,
             "queueDropped": 0,
             "invalidMotion": 1,
             "engineRejected": 0,
-            "eventClock": 30661,
+            "eventClock": 109374,
             "arrivalClock": 0,
             "source": "callback arrival",
             "queuedMotion": 4,
-            "frameAgeMs": 50.60000000020955,
-            "motionAgeMs": 8.899999999790452,
+            "frameAgeMs": 50.49999999976717,
+            "motionAgeMs": 1.5999999998603016,
             "readiness": {
               "ready": false,
               "reason": "unreliable pose",
@@ -1220,46 +1198,46 @@
               "recoveryStepDeg": null
             },
             "processing": {
-              "calls": 5341,
+              "calls": 19094,
               "windowSamples": 120,
-              "p50Ms": 4,
-              "p95Ms": 6.2000000001862645,
-              "maxMs": 35,
+              "p50Ms": 3.5,
+              "p95Ms": 5.599999999627471,
+              "maxMs": 89.90000000037253,
               "budgetMs": 20,
-              "overBudget": 14
+              "overBudget": 71
             }
           },
           "marker": {
             "state": "marker",
             "reason": "move sideways with marker visible",
-            "recoveries": 0,
+            "recoveries": 1,
             "scale": null,
             "fitError": null,
             "pairs": 0,
-            "markerAgeMs": 50.60000000020955,
-            "detectionMs": 3.2999999998137355,
+            "markerAgeMs": 50.49999999976717,
+            "detectionMs": 7.7000000001862645,
             "processing": {
-              "calls": 5341,
+              "calls": 19094,
               "windowSamples": 120,
-              "p50Ms": 3.900000000372529,
-              "p95Ms": 5.7999999998137355,
+              "p50Ms": 3.599999999627471,
+              "p95Ms": 5.2999999998137355,
               "maxMs": 84.29999999981374,
               "budgetMs": 12,
-              "overBudget": 101
+              "overBudget": 384
             },
             "widthMeters": 0.15
           }
         }
       },
       "heap": {
-        "usedSize": 6218204,
-        "totalSize": 41271296,
-        "embedderHeapUsedSize": 1634368,
-        "backingStorageSize": 69696789
+        "usedSize": 29003624,
+        "totalSize": 75087872,
+        "embedderHeapUsedSize": 1563104,
+        "backingStorageSize": 55877659
       },
       "dom": {
         "documents": 1,
-        "nodes": 445,
+        "nodes": 410,
         "jsEventListeners": 57
       }
     }

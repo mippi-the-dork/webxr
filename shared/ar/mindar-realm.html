@@ -1,4 +1,19 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><title>Local image tracking engine</title><script type="module">
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Local image tracking engine</title><script>
+// The tracking engine creates detached GPU canvases. Observe its own realm
+// only, without altering the game's WebGL renderer or vendored code.
+const contexts=new Set();let lost=false;
+for(const Canvas of [window.HTMLCanvasElement,window.OffscreenCanvas]){
+ if(!Canvas)continue;const get=Canvas.prototype.getContext;
+ Canvas.prototype.getContext=function(...args){
+  const context=get.apply(this,args);
+  if(context?.isContextLost&&!contexts.has(context)){
+   contexts.add(context);this.addEventListener?.('webglcontextlost',e=>{e.preventDefault();lost=true;});
+  }
+  return context;
+ };
+}
+window.imageGraphicsState={lost:()=>lost||[...contexts].some(c=>c.isContextLost())};
+</script><script type="module">
 import {Controller,Compiler} from './vendor/mindar/mindar-image.prod.js';
 window.ImageTrackingController=Controller;window.ImageTrackingCompiler=Compiler;
 </script></html>

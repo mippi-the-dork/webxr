@@ -1,0 +1,17 @@
+{
+  "webgl2": true,
+  "wasm": true,
+  "worker": true,
+  "videoFrame": "function",
+  "trackGenerator": "undefined",
+  "videoTrackGenerator": "undefined",
+  "videoCaptureStream": "undefined",
+  "controller": true,
+  "successfulPoses": 5,
+  "target": {
+    "targets": 1
+  },
+  "realmsRemaining": 0,
+  "errors": [],
+  "note": "Direct image canvas input, actual local WebKit engine, no browser camera or iOS hardware verification."
+}

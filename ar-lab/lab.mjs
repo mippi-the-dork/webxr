@@ -1,3 +1,4 @@
+import {graphicsState} from '../shared/ar/graphics.mjs';
 import {ManagedProvider} from '../shared/ar/lifecycle.mjs';
 import {ARDiagnostics,capabilityReport} from '../shared/ar/diagnostics.mjs';
 import * as T from 'three';
@@ -10,7 +11,7 @@ import {SensorRecording} from '../shared/ar/recording.mjs';
 import {cameraAvailable} from '../shared/ar/camera.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
 let renderer,provider=null,starting=false,cancelStart=false,placed=false,latest=null,lastTime=0,fps=0,frames=0,diagnosticTime=0,rayValid=false,taps=0,report='',error='',lastSize='';
-let recording=null,customTargetUrl=null;
+let recording=null,customTargetUrl=null,ending=false,graphicsLost=false;
 let diagnostics=null,lastReport=null,anchorConfirmation=new TrackingGate();
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.01,100),board=new T.Group(),ray=new T.Raycaster();
 scene.add(new T.HemisphereLight(0xffffff,0x667766,2),board);
@@ -24,7 +25,17 @@ const pole=new T.Mesh(new T.BoxGeometry(.022,.09,.022),new T.MeshStandardMateria
 board.matrixAutoUpdate=false;board.visible=false;
 const ring=new T.Mesh(new T.RingGeometry(.025,.032,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xbaff83,side:T.DoubleSide}));
 ring.matrixAutoUpdate=false;ring.visible=false;scene.add(ring);
+canvas.addEventListener('webglcontextlost',event=>{
+ event.preventDefault();graphicsLost=true;rayValid=false;anchorConfirmation.interrupt();$('place').disabled=true;
+ diagnostics?.event('graphics context lost');diagnostics?.error('Graphics context lost.');
+ if(provider||starting)void end('Graphics context lost. Wait for recovery, then restart tracking.');
+ else $('availability').textContent='Graphics context lost. Wait for recovery, then restart tracking.';
+});
+canvas.addEventListener('webglcontextrestored',()=>{
+ graphicsLost=false;if(!starting&&!ending&&!provider)$('availability').textContent='Graphics recovered. Start a new tracking session.';
+});
 function initRenderer(){
+ if(graphicsLost||graphicsState(renderer,canvas).lost)throw Error('Graphics context lost. Wait for recovery.');
  if(renderer)return;
  renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);
  renderer.xr.getController(0).addEventListener('select',interact);
@@ -81,6 +92,7 @@ function updateDiagnostic(time,sample){
 }
 function render(time,frame){
  if(!provider)return;
+ if(graphicsLost||graphicsState(renderer,canvas).lost){rayValid=false;void end('Graphics context lost. Restart tracking.');return;}
  frames++;if(lastTime){const dt=time-lastTime;if(dt>=1)fps=fps?fps*.92+1000/dt*.08:1000/dt;}lastTime=time;
  try{
   latest=provider.sample(frame);resizeView(latest);
@@ -97,7 +109,7 @@ function render(time,frame){
  }catch(e){error=e.message;diagnostics?.error(error);void end(error);}
 }
 function interact(){
- if(!rayValid||!latest||anchorConfirmation.pending)return;
+ if(graphicsLost||graphicsState(renderer,canvas).lost||!rayValid||!latest||anchorConfirmation.pending)return;
  if(!placed){const anchor=anchorConfirmation.update(latest,false).placementMatrix;if(anchor){board.matrix.fromArray(anchor);board.matrixWorldNeedsUpdate=true;placed=true;anchorConfirmation.update(latest,true);}return;}
  if(provider.id==='native'){const r=cameraRay(latest.cameraMatrix);if(!r)return;ray.set(new T.Vector3(...r.origin),new T.Vector3(...r.direction).normalize());}else ray.setFromCamera(new T.Vector2(0,0),camera);board.updateMatrixWorld(true);
  const hit=ray.intersectObjects(tiles)[0];if(hit){hit.object.material.color.setHex(hit.object.material.color.getHex()===0xeca7d8?0x88c267:0xeca7d8);taps++;if(diagnostics)diagnostics.taps++;}
@@ -106,16 +118,17 @@ $('place').onclick=interact;canvas.addEventListener('pointerup',()=>{if(provider
 $('confirm-anchor').onclick=()=>{if(anchorConfirmation.confirm(rayValid))$('confirm-anchor').hidden=true;};
 $('reset').onclick=()=>{placed=false;board.visible=false;anchorConfirmation.update(latest,false);$('confirm-anchor').hidden=true;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
 async function end(message='Tracking stopped.'){
+ if(ending)return;
  if(starting){cancelStart=true;void provider?.stop();experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
- recording?.finish('session ended');recordingUI();const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
+ ending=true;rayValid=false;recording?.finish('session ended');recordingUI();const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
  if(customTargetUrl){URL.revokeObjectURL(customTargetUrl);customTargetUrl=null;}
  if(diagnostics){diagnostics.event('stop',message);lastReport=diagnostics.snapshot();$('download-last').disabled=false;}
- experience.hidden=true;board.visible=false;ring.visible=false;latest=null;rayValid=false;placed=false;lastSize='';canvas.removeAttribute('style');$('start').disabled=false;$('availability').textContent=message;
+ experience.hidden=true;board.visible=false;ring.visible=false;latest=null;rayValid=false;placed=false;lastSize='';canvas.removeAttribute('style');$('start').disabled=false;$('availability').textContent=message;ending=false;
 }
 $('stop').onclick=()=>void end();window.addEventListener('pagehide',()=>{void end();});
 experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hud,.diagnostics'))e.preventDefault();});
 $('start').onclick=async()=>{
- if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new TrackingGate();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
+ if(starting||ending||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new TrackingGate();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
  try{
   initRenderer();const id=selected();if(id==='mindar'){const file=$('target-file').files[0];if(file){if(file.size>16*1024*1024||!file.size)throw Error('Choose a compiled .mind file of up to 16 MiB.');customTargetUrl=URL.createObjectURL(file);}}const capture=['tinyvio','marker'].includes(id)&&$('record-sensors').checked&&!recording?new SensorRecording({consent:true}):null;if(capture){recording=capture;$('record-sensors').checked=false;recordingUI();}diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking',marker:'Marker-assisted surface'}[id];
   if(id==='native'){const managed=new ManagedProvider(new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider===managed)void end('Native AR session ended.');}}));provider=managed;}

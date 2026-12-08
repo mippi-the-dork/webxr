@@ -31,11 +31,11 @@ try{
    await p.evaluate(()=>window.zoom=2);assert.equal((await sample()).tracking,'restart required');await p.evaluate(()=>window.zoom=1);assert.equal((await sample()).tracking,'restart required');
   }else if(i===1){
    await p.evaluate(()=>{raw.loop.timeout=250;raw.controller._trackAndUpdate=()=>new Promise(()=>{});});
-   await p.waitForFunction(()=>sample().tracking==='restart required',{},{timeout:10000});assert.match((await sample()).error,/timed out/);
+   await p.waitForFunction(()=>sample().tracking==='restart required',{},{timeout:10000});assert.match((await sample()).error,/timed out/);assert.ok(await p.evaluate(()=>tracks.every(t=>t.readyState==='ended')));
   }else{
    await p.evaluate(()=>{raw.controller._trackAndUpdate=()=>new Promise(()=>{});});await p.waitForFunction(()=>!!raw.loop.cancelWorker);const t=Date.now();await stop();assert.ok(Date.now()-t<2000);
   }
   await stop();assert.equal(await p.locator('iframe').count(),0);assert.equal(await p.locator('video.ar-camera').count(),0);assert.ok(await p.evaluate(()=>tracks.every(t=>t.readyState==='ended')));sessions.push({iteration:i,initialFrames:initial.processedFrames,tracking:true,cleaned:true});
  }
- assert.deepEqual(errors,[]);console.log(JSON.stringify({sessions,checks:['frozen camera stopped solver and input','fresh-frame reconfirmation','visibility interruption','latched zoom change','worker timeout','stop during hung worker','all realms, videos and tracks released'],note:'Synthetic camera, actual WASM/TF GPU image engine (software renderer), no physical truth.'},null,2));
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({sessions,checks:['frozen camera stopped solver and input','fresh-frame reconfirmation','visibility interruption','latched zoom change','worker timeout released camera','stop during hung worker','all realms, videos and tracks released'],note:'Synthetic camera, actual WASM/TF GPU image engine (software renderer), no physical truth.'},null,2));
 }finally{await b.close();}

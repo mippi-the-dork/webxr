@@ -383,3 +383,67 @@ results. [Partial rendered run](./benchmarks/rendered-endurance-partial.json)
 is not a completed endurance run; software WebGL and generated stationary
 marker cannot establish real-world stability, total GPU memory, thermals
 or battery life.
+
+## Graphics, imported data and repeated-session screening
+
+- Graphics failure is fail closed. The shared compositor discards its ray,
+  placement matrix and camera pose, stops the provider, and latches restart
+  required even if the WebGL context subsequently recovers. The lab also
+  immediately interrupts input and stops the active session on context loss.
+  The isolated image engine monitors its own HTML and offscreen canvas
+  contexts. NativeProvider rejects a late permission grant following context
+  loss and releases active sessions/hit sources. Native WebXR lifecycle
+  tests use simulated sessions, not a phone's compositor.
+- [Actual graphics fault screening](./benchmarks/graphics-context-screening.json):
+  Chromium software WebGL's WEBGL_lose_context extension interrupted both the
+  displayed renderer and the isolated MindAR tracker. Camera tracks ended,
+  placement was blocked, isolated realms were removed, and new sessions
+  acquired tracking after each failure. A dispatched page-hide lifecycle
+  event also released the camera and realm. This is real browser context loss,
+  not a simulation of a mobile GPU driver or operating system.
+- Untrusted compiled image targets are checked before camera permission,
+  realm creation or vendor decoding. The bounded MessagePack v2 reader
+  rejects oversized containers, excessive nesting and node count, malformed
+  and duplicate keys, unsupported extension types, nonfinite metadata,
+  inconsistent image dimensions/data length and invalid feature/cluster
+  indexes. It accepts the pinned compiler format, not arbitrary future
+  MindAR versions. The compiler validates its own exported data too.
+  5,000 seeded random headers, 60 truncated files, 150 bit mutations and
+  targeted malformed containers were tested; some pixel/descriptor mutations
+  legitimately remain valid data. 1,000 additional recording-header
+  corruptions and explicit malformed sensor/calibration/pose manifests were
+  rejected before WASM replay. This is bounded parser testing, not a formal
+  security audit. All three previously downloaded independent recordings
+  still pass manifest validation and replayed 185, 411 and 589 frames
+  without engine errors. All still fail the provisional trajectory screen;
+  no change to the default game provider is justified.
+- [Compiler compatibility](./benchmarks/target-compatibility-screening.json):
+  actual pinned compiler output for four targets (320x240, 1024x280,
+  280x1024 and 512x512), 1,309,672 bytes, passed the validator. The UI
+  round-trip also rejects malformed .mind data before acquiring camera
+  permission and still recognizes a locally compiled file offline.
+- [Repeated-session screening](./benchmarks/session-churn-screening.json):
+  100 real browser sessions on one page across 320x240, 640x480 and 1280x720
+  synthetic feeds, with 1x/2x/4x CPU throttling. 50 image and 42 marker
+  sessions acquired tracking, eight intentional denials were handled; all
+  camera tracks, videos, isolated realms and workers were released after
+  every cycle. Post-GC JavaScript heap at cycles 30 and 100 was approximately
+  3.54 and 3.58 MB; there is no evidence of a growing JS heap over the second
+  half of this run. Neither those measurements nor desktop software WebGL
+  characterize GPU/OS memory, mobile battery or thermal behavior.
+  Additional 1,000 deterministic asynchronous startup/stop races passed.
+- [WebKit direct image engine](./benchmarks/webkit-engine-screening.json):
+  the actual pinned controller processed five direct canvas images and
+  returned five rigid poses in desktop WebKit, with the local worker and
+  WebGL2 available and the realm removed at shutdown. This bypasses the
+  host's separately reproducible MediaStream delivery limitation; it does
+  not establish Safari/iOS camera delivery, motion permission or tracking
+  accuracy. The alternate track-generator/video capture APIs are absent
+  in this desktop WebKit build.
+
+Reproduce with the regular validation suite, plus optional long-running
+`tools/ar-session-churn.mjs` (AR_CYCLES=100 or 200, AR_CHECKPOINT_FILE),
+`tools/ar-target-compatibility-check.mjs` and
+`tools/ar-webkit-engine-check.mjs` against the local static server. The
+latter requires a working desktop Playwright WebKit installation. Neither
+tool is a runtime dependency.
