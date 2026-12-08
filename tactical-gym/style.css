@@ -19,3 +19,13 @@
 
 .impact-number{position:absolute;right:1px;top:1px;z-index:2;padding:1px 3px;background:#653a2f;color:#fff2cf;border-radius:3px;font-size:10px;line-height:1.1;font-weight:600;pointer-events:none}
 @media(max-height:500px) and (orientation:landscape){.impact-number{font-size:8px;padding:0 2px}}
+
+.objective-tile{box-shadow:inset 0 0 0 2px #f9d575}
+.objective-mark{position:absolute;bottom:1px;right:3px;font-size:12px;line-height:1;color:#ffe38a;text-shadow:0 1px 3px #1a241c;pointer-events:none}
+.courier-tile .token{outline:2px solid #ffe38a;outline-offset:1px}
+#objective-progress{color:#ffe38a}
+.mission-choice{display:block;text-align:left;width:100%;margin:0 0 7px}
+.mission-choice strong,.mission-choice span{display:block}
+.mission-choice strong{font-weight:600;font-size:14px}
+.mission-choice span{font-size:12px;margin-top:4px;color:#e0e5d8}
+@media(max-width:760px){.objective{max-width:55%}.objective-mark{font-size:9px}#objective-progress{font-size:10px}}

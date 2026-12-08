@@ -30,11 +30,24 @@ try{
  await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Ledge · Shove the adjacent enemy east'}).click();await p.locator('[data-action="shove"]').click();assert.equal(await p.locator('[data-tile="'+key(3,4)+'"] .impact-number').textContent(),'−3');await p.locator('[data-tile="'+key(3,4)+'"]').hover();assert.match(await p.locator('#details').textContent(),/Fall/);await p.locator('[data-tile="'+key(3,4)+'"]').click();assert.match(await p.locator('#details').textContent(),/Fall/);assert.deepEqual(await state(),saved);
  if(process.env.TACTICAL_SCREENSHOT)await p.screenshot({path:process.env.TACTICAL_SCREENSHOT});
  await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
+ // Complete the authored courier route using the real board and UI.
+ await p.locator('#encounters').click();await p.locator('[data-mission="escort"]').click();
+ assert.match(await p.locator('#objective-goal').textContent(),/Deliver/);assert.equal(await p.locator('.objective-tile').count(),1);assert.equal(await p.locator('.courier-tile').count(),1);
+ assert.match(await p.locator('#save-status').textContent(),/not saved/);
+ const courierRoute=[['g','lower',24],['g','move',25],['v','move',32],['r','move',24],['end'],['r','reposition',39],['g','move',10],['g','move',12]];
+ for(const [id,a,t] of courierRoute){
+  if(id==='end'){await p.locator('#end').click();await p.waitForFunction(()=>!document.getElementById('end').disabled);continue;}
+  await p.locator('[data-unit="'+id+'"]').click();await p.locator('[data-action="'+a+'"]').click();await p.locator('[data-tile="'+t+'"]').click();
+ }
+ assert.equal(await p.locator('#result-title').textContent(),'Victory');assert.match(await p.locator('#result-detail').textContent(),/Courier reached the exit/);assert.deepEqual(await state(),saved);
+ await p.locator('#encounters').click();await p.locator('[data-mission="capture"]').click();assert.equal(await p.locator('.objective-tile').count(),2);assert.match(await p.locator('#objective-progress').textContent(),/0\/2 held/);
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
  for(const viewport of [{width:390,height:844},{width:844,height:390}]){
   await p.setViewportSize(viewport);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const box=await p.locator('#flat-board').boundingBox();assert.ok(box.width>100&&box.height>30);assert.ok((await p.locator('#end').boundingBox()).y<viewport.height);
+  await p.locator('#encounters').click();await p.locator('[data-mission="capture"]').click();assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);assert.equal(await p.locator('.objective-tile').count(),2);assert.equal(await p.locator('#objective-progress').getAttribute('hidden'),null);assert.match(await p.locator('#objective-progress').textContent(),/0\/2 held/);assert.ok((await p.locator('#end').boundingBox()).y<viewport.height);await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
  }
  assert.equal(await p.evaluate(()=>localStorage.getItem('ice-cream-park-v3')),'untouched');assert.deepEqual(errors,[]);
- console.log('Browser: movement, undo, terrain, turn transition, resume, isolated fixtures, mobile orientation and Scoop Loop storage isolation passed.');
+ console.log('Browser: movement, undo, terrain, turn transition, resume, isolated fixtures, courier victory, objective markers, mobile orientation and Scoop Loop storage isolation passed.');
  // Optional real WebGL checks when the runner has WebGL support.
  if(await p.locator('#view-mode').isEnabled()){
   await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);

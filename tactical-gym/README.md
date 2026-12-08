@@ -1,6 +1,6 @@
 # Tactical Gym
 
-Prototype 03, working title. The purpose is to validate spatial reasoning,
+Prototype 04, working title. The purpose is to validate spatial reasoning,
 terrain manipulation, and squad synergy, not a complete rogue-lite.
 
 ## Play
@@ -37,7 +37,7 @@ Physical Android/iOS validation remains required. Experimental providers
 are not advertised as verified compatibility.
 
 ## Testing
-Run `node --test tactical-gym/tests/sim.test.mjs tests/*.test.mjs`.
+Run `node --test tactical-gym/tests/*.test.mjs tests/*.test.mjs`.
 Browser smoke (Playwright installed separately):
 `node tactical-gym/tests/browser-check.mjs`.
 Set TACTICAL_CHROMIUM to an executable, TACTICAL_NO_GPU=1 for the
@@ -108,3 +108,53 @@ human discovery or robust terrain usage. Crossfire is a stress case, not a
 balanced campaign encounter. No balance conclusion from simulated policies
 alone. Human testing should measure initial action comprehension, discovery of
 combinations, and decision time before encounter objectives or progression.
+
+
+## Prototype 04: Objective encounters
+
+**Encounters** opens four standalone practice missions. They share the same
+combat rules, squad, AP, elevation, previews and renderers as Ridge Crossing.
+They do not modify or replace the main checkpoint. Return to saved encounter
+restores the original saved Ridge Crossing battle. Test scenarios remains
+separate for mechanical diagnostics. Practice missions are intentionally not
+saved on reload yet.
+
+| Mission | Victory | Defeat |
+|---|---|---|
+| Gate Watch | Complete 3 enemy phases | Enemy enters the marked gate, or squad defeated |
+| Twin Stones | Control at least one marked tile with no enemies on either for 2 consecutive enemy-phase completions | 5 enemy phases expire without capture, or squad defeated |
+| Courier Crossing | Geomancer reaches marked exit alive within 4 rounds | Geomancer dies, or round 4 enemy phase expires |
+| Last Light | At least one squad member survives 3 enemy phases | Squad defeated |
+
+Elimination alone does not satisfy a non-elimination mission. Defend and
+survive count full enemy phases; capture is evaluated after all enemy actions
+and resets if control is interrupted at that checkpoint. Escort ends on arrival,
+including displacement; an escort-finishing move cannot be undone.
+Gold tile corner markers in 3D, gold diamonds and inset outlines in 2D, a
+courier ring, objective-specific HUD progress and explicit terminal reasons
+communicate these rules. The gate is fixed terrain to avoid a trivial two-raise
+gate lock; adjacent terrain is mutable. Courier Crossing's central ridge can
+be lowered to open a route, while the Ranger traverses two-level steps.
+Enemy AI prioritizes reachable gate entry, contesting capture points and the
+courier when attackable. Survive retains normal combat AI.
+
+Run `node tactical-gym/tests/objective-audit.mjs` for a comparison between a
+damage-only greedy policy and an objective-aware greedy policy (8 tie-break
+seeds each, 64 runs total). Results:
+
+| Mission | Damage-only wins | Objective-aware wins |
+|---|---:|---:|
+| Gate Watch | 0/8 | 7/8 |
+| Twin Stones | 0/8 | 4/8 |
+| Courier Crossing | 0/8 | 3/8 |
+| Last Light | 8/8 | 8/8 |
+
+Last Light mean surviving HP: 8 vs 16.25. Courier policy used one terrain
+change per attempt on average. These are diagnostic policies, not optimal
+solvers or human difficulty measurements. All four missions have explicit
+replayable winning traces in objectives.test.mjs, including a two-round
+terrain-assisted courier win with 23/29 HP.
+The test suite also checks objective timing, failure precedence, undo,
+checkpoint compatibility, preview purity and 80 seeded randomized runs.
+Browser smoke plays the full courier route and checks objective markers,
+progress, checkpoint isolation and mobile layouts.

@@ -55,6 +55,58 @@ export function fresh(){
  Object.assign(unit(s,'b2'),{pos:key(5,1),face:3,hp:0});
  return s;
 }
+// Objective encounters are standalone practice missions; the main checkpoint is untouched.
+export const MISSIONS={
+ defend:{name:'Gate Watch',goal:'Protect the gate for 3 rounds',brief:'Keep enemies off the gold gate tile until three enemy phases are completed. An enemy entering the gate loses the battle immediately.'},
+ capture:{name:'Twin Stones',goal:'Control the stones for 2 consecutive rounds',brief:'At the end of each enemy phase, occupy at least one gold tile with a squad member and allow no enemy on either tile. Hold for two consecutive rounds within five rounds.'},
+ escort:{name:'Courier Crossing',goal:'Deliver the Geomancer to the exit',brief:'Get the Geomancer onto the gold exit tile alive within four rounds. Losing the Geomancer loses the battle. Other squad members can fight or open a route.'},
+ survive:{name:'Last Light',goal:'Survive 3 enemy phases',brief:'Keep at least one squad member alive through three enemy phases. You do not need to defeat every enemy.'}
+};
+export function mission(name){
+ if(!Object.hasOwn(MISSIONS,name))throw new Error('Unknown mission '+name);
+ const s=legacyEncounter();s.encounter=name;
+ for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+ const heights=(entries)=>{for(const [x,z,h] of entries)s.tiles[key(x,z)].h=h;};
+ const walls=(entries)=>{for(const [x,z] of entries)Object.assign(s.tiles[key(x,z)],{wall:true,immutable:true});};
+ const place=(id,x,z,face)=>Object.assign(unit(s,id),{pos:key(x,z),face});
+ if(name==='defend'){
+  s.objective={kind:name,zone:[key(3,6)],limit:3,held:0};s.tiles[key(3,6)].immutable=true;
+  heights([[2,4,1],[3,4,1],[4,4,1],[2,5,1],[4,5,1]]);
+  walls([[1,4],[5,4]]);
+  place('v',3,5,0);place('r',4,5,0);place('g',2,5,0);
+  place('b',3,2,2);place('m',5,2,2);place('b2',1,2,2);
+ }else if(name==='capture'){
+  s.objective={kind:name,zone:[key(3,3),key(4,3)],limit:5,held:0};
+  heights([[3,3,1],[4,3,1],[2,3,1],[2,4,1],[4,2,1],[5,2,1]]);
+  walls([[3,2],[1,3],[5,1],[6,1]]);
+  place('v',2,5,0);place('r',4,5,0);place('g',3,4,0);
+  place('b',4,3,2);place('m',6,0,2);place('b2',5,4,3);unit(s,'b2').hp=0;
+ }else if(name==='escort'){
+  s.objective={kind:name,zone:[key(5,1)],limit:4,held:0,escort:'g'};
+  heights([[2,3,2],[3,3,2],[4,3,2],[4,2,1],[5,2,1],[5,1,1]]);
+  walls([[1,3],[5,3],[0,3],[6,3]]);
+  place('v',2,5,0);place('r',4,5,0);place('g',3,5,0);
+  place('b',5,0,2);place('m',0,0,2);place('b2',2,1,2);unit(s,'b2').hp=0;
+ }else{
+  s.objective={kind:name,zone:[],limit:3,held:0};
+  heights([[2,5,1],[3,5,1],[4,5,1],[3,4,1],[3,6,2],[2,6,1],[4,6,1]]);
+  walls([[1,5],[5,5]]);
+  place('v',3,4,0);place('r',4,6,0);place('g',2,6,0);
+  place('b',2,2,2);place('m',4,2,2);place('b2',3,1,2);
+ }
+ return s;
+}
+export function objectiveStatus(s){
+ const o=s.objective;
+ if(!o)return {name:s.encounter,goal:'Defeat the enemy squad',progress:alive(s).filter(u=>u.team==='enemy').length+' enemies remaining',zone:[]};
+ const z=o.zone,allies=z.some(p=>occupant(s,p)?.team==='player'),enemies=z.some(p=>occupant(s,p)?.team==='enemy');
+ const completed=Math.min(o.limit,s.round-1+(s.outcome&&s.phase==='enemy'&&s.outcome==='victory'?1:0));
+ let progress;
+ if(o.kind==='capture')progress=o.held+'/2 held · '+(enemies?(allies?'Contested':'Enemy controlled'):allies?'Controlled':'Unoccupied')+' · Round '+Math.min(s.round,o.limit)+'/'+o.limit;
+ else if(o.kind==='escort')progress='Courier '+unit(s,o.escort).hp+' HP · Round '+Math.min(s.round,o.limit)+'/'+o.limit;
+ else progress=completed+'/'+o.limit+' rounds completed';
+ return {name:MISSIONS[o.kind].name,goal:MISSIONS[o.kind].goal,progress,zone:z,brief:MISSIONS[o.kind].brief,escort:o.escort};
+}
 export function reachable(s,u,action='move'){
  const spec=ACTIONS[action],maxStep=action==='reposition'?2:1, paths=new Map([[u.pos,[]]]),queue=[u.pos];
  while(queue.length){const p=queue.shift(),path=paths.get(p);if(path.length>=spec.range)continue;
@@ -104,7 +156,30 @@ function damage(s,v,n,source,{direct=false}={}){
  if(v.hp===0)event(s,'death',CLASSES[v.kind].name+' defeated',{id:v.id});
  return amount;
 }
-function checkOutcome(s){if(!alive(s).some(u=>u.team==='player'))s.outcome='defeat';else if(!alive(s).some(u=>u.team==='enemy'))s.outcome='victory';}
+function finish(s,outcome,message){s.outcome=outcome;s.undo=null;s.resultReason=message;event(s,'objective',message);}
+function checkOutcome(s,roundEnded=false){
+ if(s.outcome)return;
+ const o=s.objective;
+ if(!alive(s).some(u=>u.team==='player')){finish(s,'defeat','Squad defeated');return;}
+ if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');return;}
+ if(o.kind==='defend'&&o.zone.some(p=>occupant(s,p)?.team==='enemy')){finish(s,'defeat','Gate breached');return;}
+ if(o.kind==='escort'){
+  const courier=unit(s,o.escort);
+  if(!courier.hp){finish(s,'defeat','Courier defeated');return;}
+  if(o.zone.includes(courier.pos)){finish(s,'victory','Courier reached the exit');return;}
+ }
+ if(!roundEnded)return;
+ if(o.kind==='capture'){
+  const controlled=o.zone.some(p=>occupant(s,p)?.team==='player')&&!o.zone.some(p=>occupant(s,p)?.team==='enemy');
+  o.held=controlled?o.held+1:0;
+  event(s,'objective',controlled?'Stones held '+o.held+'/2':'Control interrupted · hold reset');
+  if(o.held>=2){finish(s,'victory','Stones secured');return;}
+ }
+ if(s.round>=o.limit){
+  if(o.kind==='defend'||o.kind==='survive')finish(s,'victory',o.kind==='defend'?'Gate protected':'Squad survived');
+  else finish(s,'defeat','Objective deadline expired');
+ }
+}
 export function act(s,id,action,target){
  const error=reason(s,id,action,target);if(error)return {ok:false,error};
  const u=unit(s,id),a=ACTIONS[action],v=occupant(s,target);
@@ -135,7 +210,7 @@ export function previewAction(s,id,action,target){
  let summary=impacts.map(e=>e.message).join(' · ');
  if(ACTIONS[action].target==='tile'){
   const path=reachable(s,unit(s,id),action).get(target);
-  summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h;
+  summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h+(next.outcome?' · '+next.resultReason:'');
  }
  if(ACTIONS[action].target==='terrain'){
   const lanes=state=>new Set(alive(state).filter(u=>u.team===s.phase&&CLASSES[u.kind].actions.includes('shoot')).flatMap(u=>alive(state).filter(v=>v.team!==u.team&&distance(u.pos,v.pos)<=ACTIONS.shoot.range&&clearLine(state,u.pos,v.pos)).map(v=>u.id+':'+v.id)));
@@ -151,14 +226,27 @@ export function orient(s,id,face){const u=unit(s,id);if(s.phase!=='player'||s.ou
 export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;s.phase='enemy';for(const u of alive(s))if(u.team==='enemy')u.ap=MAX_AP;event(s,'phase','Enemy phase');return true;}
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
- const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);if(!u){s.round++;s.phase='player';for(const v of alive(s))if(v.team==='player')v.ap=MAX_AP;event(s,'phase','Round '+s.round);return null;}
+ const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);if(!u){checkOutcome(s,true);if(s.outcome)return null;s.round++;s.phase='player';for(const v of alive(s))if(v.team==='player')v.ap=MAX_AP;event(s,'phase','Round '+s.round);return null;}
  const attack=u.kind==='marksman'?'shoot':'strike',foes=alive(s).filter(v=>v.team==='player');
- const aim=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>a.hp-b.hp||a.id.localeCompare(b.id))[0];
+ const o=s.objective,moves=[...reachable(s,u).keys()];
+ const zone=o?.kind==='defend'||o?.kind==='capture'?o.zone:null;
+ const toZone=p=>Math.min(...zone.map(z=>distance(p,z)));
+ if(zone&&!zone.includes(u.pos)){
+  const entry=moves.filter(p=>zone.includes(p)).sort((a,b)=>a-b)[0];
+  if(entry!==undefined){act(s,u.id,'move',entry);return {id:u.id,action:'move'};}
+  if(o.kind==='defend'){
+   const advance=moves.sort((a,b)=>toZone(a)-toZone(b)||a-b)[0];
+   if(advance!==undefined&&toZone(advance)<toZone(u.pos)){act(s,u.id,'move',advance);return {id:u.id,action:'move'};}
+  }
+ }
+ const priority=v=>v.id===o?.escort?0:zone?.includes(v.pos)?1:2;
+ const aim=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>priority(a)-priority(b)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
  if(aim){act(s,u.id,attack,aim.pos);return {id:u.id,action:attack};}
- const moves=[...reachable(s,u).keys()],range=ACTIONS[attack].range;
+ if(o?.kind==='capture'&&zone.includes(u.pos)){u.ap=0;event(s,'wait',CLASSES[u.kind].name+' holds the stones');return {id:u.id,action:'wait'};}
+ const range=ACTIONS[attack].range,focus=o?.escort?foes.filter(v=>v.id===o.escort):foes;
  // Score legal positions by attack availability, distance and role; prefer stable ties.
  const score=p=>{const shot=foes.some(v=>distance(p,v.pos)<=range&&(attack==='shoot'?clearLine(s,p,v.pos):distance(p,v.pos)===1&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1));
-  return (shot?100:0)-Math.min(...foes.map(v=>distance(p,v.pos)))*5+(attack==='shoot'?tile(s,p).h*3:0);};
+  return (shot?100:0)-Math.min(...focus.map(v=>distance(p,v.pos)))*5+(zone?-toZone(p)*7:0)+(attack==='shoot'?tile(s,p).h*3:0);};
  moves.sort((a,b)=>score(b)-score(a)||a-b);
  if(moves.length&&score(moves[0])>score(u.pos)){act(s,u.id,'move',moves[0]);return {id:u.id,action:'move'};}
  // Route around terrain instead of waiting indefinitely at a local scoring minimum.
@@ -171,13 +259,19 @@ export function enemyAction(s){
  u.ap=0;event(s,'wait',CLASSES[u.kind].name+' holds position');return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
-export function fixture(name){if(name==='crossfire'){const s=fresh();s.encounter='crossfire';unit(s,'b2').hp=CLASSES.bulwark.hp;return s;}const s=legacyEncounter();if(name==='legacy')return s;s.encounter=name;if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
+export function fixture(name){if(Object.hasOwn(MISSIONS,name))return mission(name);if(name==='crossfire'){const s=fresh();s.encounter='crossfire';unit(s,'b2').hp=CLASSES.bulwark.hp;return s;}const s=legacyEncounter();if(name==='legacy')return s;s.encounter=name;if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
  if(name==='sight'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,2)});Object.assign(unit(s,'m'),{hp:6,pos:key(3,2)});}
  if(name==='terrain'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'g'),{hp:9,pos:key(1,4)});Object.assign(unit(s,'r'),{hp:8,pos:key(2,4)});Object.assign(unit(s,'m'),{hp:6,pos:key(5,4)});}
  if(name==='ridge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,4)});Object.assign(unit(s,'g'),{hp:9,pos:key(1,5)});Object.assign(unit(s,'m'),{hp:6,pos:key(4,4)});for(const [x,z,h] of [[1,4,0],[2,4,1],[3,4,0],[4,4,0]])s.tiles[key(x,z)].h=h;}
  if(name==='collision'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(1,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(2,4),face:3});Object.assign(unit(s,'m'),{hp:6,pos:key(3,4)});for(const x of [1,2,3])s.tiles[key(x,4)].h=1;}
  return s;}
 export const SAVE_KEY='webxr-tactical-gym-v1';
+function validObjective(s){
+ const o=s.objective;if(!o)return !Object.hasOwn(MISSIONS,s.encounter);
+ if(!Object.hasOwn(MISSIONS,o.kind)||s.encounter!==o.kind)return false;
+ const expected=mission(o.kind).objective;
+ return o.limit===expected.limit&&Array.isArray(o.zone)&&o.zone.length===expected.zone.length&&o.zone.every((p,i)=>p===expected.zone[i]&&!tile(s,p).wall)&&o.escort===expected.escort&&Number.isInteger(o.held)&&o.held>=0&&o.held<=(o.kind==='capture'?2:0);
+}
 export function validSave(s){
- return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]));
+ return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s);
 }
