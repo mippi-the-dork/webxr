@@ -1,16 +1,22 @@
 import {WAVES,coneSpec} from './sim.mjs?v=20261208-25';
 export const MODIFIER_LESSONS={
- slow:['Slow cones · ½×','A ½× cone travels half a tile per beat. At halfway it counts as being on the next tile. It may stay in a stand’s pattern until the next trigger, four beats later.'],
+ slow:['Slow cones · ½×','A ½× cone travels half a tile per beat. Halfway between tiles, it counts as being on the next tile. It may still be in reach when the stand triggers four beats later.'],
  fast:['Fast cones · 2×','A 2× cone travels two tiles per beat. It skips every other tile center at trigger time, so it may pass a stand without receiving a scoop.'],
  loaded:['Preloaded cones','IN always shows a cone icon. Scoops beside it are already on the cone; a bare cone starts empty. Compare it with OUT.'],
  mixed:['Mixed orders · 1, 2…','CONE ORDER shows the numbered types in entrance order, not exit order. Serve each type’s own OUT recipe.'],
- shifted:['Different entry beats','The Beat label with an entrance arrow tells you when that cone spawns. Even Beat 1 is shown. Path tile flashes are a reference for 1× cones entering on Beat 1.'],
+ shifted:['Different entry beats','The Beat label tells you when the cone enters. The arrow matches its entrance. Path flashes show the reference rhythm for 1× cones entering on Beat 1.'],
  lane:['Two paths','The green entry arrow means Path A (green IN, pink OUT); blue means Path B (blue IN, orange OUT). Choose a path above Start Order only when the order allows it.']
 };
-export function modifiersFor(w){
+// Derive all teaching facts from the authored cone slots, including overrides.
+export function orderTeachingFacts(w){
  const specs=Array.from({length:w.count},(_,i)=>coneSpec(w,i));
- return Object.keys(MODIFIER_LESSONS).filter(k=>({slow:specs.some(s=>s.pace===.5),fast:specs.some(s=>s.pace===2),loaded:specs.some(s=>s.stack.length),mixed:new Set(specs.map(s=>JSON.stringify(s))).size>1,shifted:specs.some(s=>s.phase!==1),lane:specs.some(s=>s.route===1)||w.inputs?.some(s=>s.route==='choice')}[k]));
+ return {specs,slow:specs.some(s=>s.pace===.5),fast:specs.some(s=>s.pace===2),loaded:specs.some(s=>s.stack.length),
+  mixed:new Set(specs.map(s=>JSON.stringify(s))).size>1,shifted:specs.some(s=>s.phase!==1),
+  lane:specs.some(s=>s.route===1)||!!w.inputs?.some(s=>s.route==='choice'),
+  cherry:specs.some(s=>s.stack.includes('cherry')||s.recipe.includes('cherry')),
+  removal:specs.some(s=>s.stack.some((k,i)=>s.recipe[i]!==k))};
 }
+export function modifiersFor(w){const facts=orderTeachingFacts(w);return Object.keys(MODIFIER_LESSONS).filter(k=>facts[k]);}
 export function lessonsThrough(wave){return [...new Set(WAVES.slice(0,wave+1).flatMap(modifiersFor))];}
 const KEY='ice-cream-park-modifiers-v1';
 export function loadModifiers(storage){try{const v=JSON.parse(storage?.getItem(KEY));return Array.isArray(v)?v.filter(k=>k in MODIFIER_LESSONS):[];}catch{return [];}}

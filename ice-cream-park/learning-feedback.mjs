@@ -26,3 +26,12 @@ export function diagnoseCone(result){
 export function orderDiagnosis(results){const counts={};for(const r of results)if(!r.ok){const d=diagnoseCone(r);counts[d.kind]=(counts[d.kind]||0)+1;}return counts;}
 export function traceLocations(history,indices){const ids=new Set();for(const i of indices){const h=history[i];if(!h)continue;for(const id of [h.tile,h.slot])if(Number.isInteger(id)&&id>=0)ids.add(id);}return [...ids];}
 export const DIAGNOSIS_LABELS={missing:'Missing scoops',extra:'Extra scoops',wrong:'Wrong flavors',sequence:'Wrong scoop order',spoiled:'Spoiled scoops'};
+
+export function traceActionLabel(h){
+ if(h.reason==='log')return h.changed?'Top scoop knocked off':'Log crossed · cone empty';
+ if(h.reason==='bird')return h.changed?'Top scoop spoiled':h.before?.length?'Already spoiled · no change':'Bird drop · cone empty';
+ if(h.reason==='clash')return 'Clash: all cancel';
+ if(h.reason==='capped')return 'Blocked by Cherry';
+ if(h.reason==='empty')return h.type==='reclaim'?'No scoop to remove':h.type==='cherry'?'Cherry needs a scoop':'Nothing to process';
+ return h.type==='reclaim'?'Removed':'Added';
+}

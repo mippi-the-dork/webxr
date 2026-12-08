@@ -1,5 +1,5 @@
 import {summaryForDraft} from './shared-analysis.mjs?v=20261208-36';
-import {WORKSHOP_GUIDE,workshopHelp} from './help-content.mjs?v=20261208-guide5';
+import {WORKSHOP_GUIDE,workshopHelp} from './help-content.mjs?v=20261208-teach2';
 import {installContextHelp} from './context-help.mjs?v=20261208-guide5';
 import {addBird,toggleBirdDrop,filterBirdDrops,DEFAULT_BIRD_PERIOD} from './bird-drop.mjs?v=20261208-32';
 import {paintServiceTile,pathBeatColorHex} from './path-visuals.mjs?v=20261208-visual1';

@@ -1,21 +1,21 @@
 // Order-specific teaching, independent of layouts, solutions and player progress.
 import {WAVES,ORDERS_PER_LEVEL} from './sim.mjs?v=20261208-25';
-import {modifiersFor} from './modifier-guide.mjs?v=20261208-brief1';
+import {modifiersFor} from './modifier-guide.mjs?v=20261208-teach2';
 
 // Each entry was reviewed against the actual incoming cones, recipe and park.
 const FOCUS=[
  // Sundae School
  'Match Mango’s beat 1 to a cone inside its highlighted pattern.',
- 'Meet Apple: it triggers on beat 2. Mango goes underneath Apple.',
+ 'Apple triggers on beat 2. This order wants Mango underneath Apple.',
  'Same flavors, different stack! This time Apple goes underneath Mango.',
- 'The ½× badge means these cones move half a tile per beat. A stand may reach the same cone again four beats later.',
- 'Meet Blueberry: it triggers on beat 3. Combine the three flavors in the ticket’s order.',
+ 'The ½× badge means half a tile per beat. The cones land on the same beat as before, but move a shorter distance. A stand may serve them again four beats later.',
+ 'Blueberry triggers on beat 3. Combine the three flavors in the ticket’s order.',
  // Cherry on Top
  'The cones arrive with Mango already on them. Add the Cherry topping on beat 4.',
  'A Cherry needs a scoop underneath and blocks any further scoops. Finish the flavors before topping.',
  'Some cones arrive empty; others are already finished. The same layout must serve both types.',
  'Half-speed cones may collect a flavor more than once before they are topped.',
- 'The 2× badge means these cones travel two tiles per beat. Think about which part of the path is in reach when a stand triggers.',
+ 'The 2× badge means two tiles per beat. The cones land on the beat as before, but travel farther between landings.',
  // Berry Beat Junction
  'Mango and Blackberry both trigger on beat 1. They need separate chances to serve the same cone.',
  'Reverse the two beat-1 flavors. The position of each stand matters as much as its beat.',
@@ -31,7 +31,7 @@ const FOCUS=[
  // Scoop Salvage
  'The incoming Mango is not part of the requested stack. The Unscooper removes the top layer.',
  'Different incoming stacks share the same bottom scoop. Check what each type needs removed.',
- 'The slow cone enters with an extra Blueberry; the fast cone enters with Mango only.',
+ 'The slow cone enters with an extra Blueberry; the fast cone enters with Mango only. Both need the same OUT stack.',
  'The incoming top layer varies. Even a Cherry can be removed by the Unscooper.',
  'Some cones need the full four-layer recipe; the preloaded, capped cones are already finished.',
  // Mango Mainstay
@@ -47,16 +47,16 @@ const FOCUS=[
  'Fast and normal cones need different stacks. A longer pattern reaches farther from its stand.',
  'Plan around the fixed Apple and the limited build plots. Check the order of all four layers.',
  // Rocky Road
- 'The log removes the top scoop as a cone crosses it. Hazards trigger before Ice Cream Stands.',
+ 'The log removes the top scoop once as each cone crosses it. If crossing happens on a beat, the log acts first.',
  'Both cone types cross the log, but they enter with different stacks and speeds.',
  'Slow cones have more time in reach, but the log still removes one top layer.',
  'The two incoming stacks differ, yet both must match the same recipe after crossing the log.',
  'All five layers must be correct at OUT. Remember that the log can remove a scoop you wanted to keep.',
  // Birds & Berries
  'Bird droppings spoil the top scoop at marked tiles. A spoiled scoop must be removed.',
- 'Compare the green entry arrows: some cones enter on Beat 3 instead of Beat 1. They reach the bird’s drop tiles at different times.',
+ 'Compare the Beat labels: some cones enter on Beat 3 instead of Beat 1. They reach the bird’s drop tiles at different times.',
  'These three cone types vary in speed, recipe or entry beat. Check each numbered recipe.',
- 'The speed badge is 2× and the entry arrow says Beat 2. Empty cones are safe from bird droppings.',
+ 'The speed badge is 2× and the entrance label says Beat 2. Empty cones are safe from bird droppings.',
  'The fixed Blueberry is not requested. Watch for its trigger as well as bird droppings.',
  // Double Dip Drive
  'Choose Path A or Path B before starting. Each path has its own hazards and stands in reach.',

@@ -28,19 +28,19 @@ export const LEVEL_DEFS=[
 // The first screen teaches only what is available now; help accumulates these lessons.
 export const LEVEL_LESSONS=[
  {title:'Welcome to Sundae School!',steps:[
-  'Your job is to serve cones that match OUT on the order ticket. IN shows what arrives; NEED tells you how many must be correct.',
+  'Serve cones that match OUT on the ticket. IN is what arrives; NEED is how many must be correct.',
   'Pick an Ice Cream Stand, preview its pattern, and build on light grass.',
-  'Start Order sends cones along the path. A stand adds a scoop only when a cone is in reach on its trigger beat.',
-  'Two stands targeting the same cone on the same beat cancel, even if they are the same flavor.',
+  'Start Order sends cones through IN on their entry beat. A stand can add a scoop only when a cone is in reach on its trigger beat.',
+  'Two or more stands targeting the same cone on the same beat cancel, even if one would do nothing.',
   'Select a placed stand, then empty grass to move it. Select another ready, movable stand to swap. While placing a new stand, select an occupied tile to cancel. Double tap to sell.'
  ]},
  {title:'Cherry on top!',steps:[
-  'A Cherry needs at least one scoop underneath it. It blocks any new scoops.',
+  'A Cherry needs at least one scoop underneath it. It blocks new scoops, not hazards or removal.',
   'Look beside the cone icon at IN: any scoops shown are already on the cone.'
  ]},
  {title:'Meet Blackberry!',steps:[
   'Blackberry and Mango both trigger on beat 1.',
-  'Two stands targeting the same cone on the same beat cancel each other. Keep their timing or coverage separate.'
+  'Two stands targeting the same cone on the same beat cancel each other. Separate their coverage or serve the cone on different four-beat cycles.'
  ]},
  {title:'Two new flavors!',steps:[
   'Strawberry triggers on beat 2 with Apple. Tangerine triggers on beat 3 with Blueberry.',
@@ -55,13 +55,13 @@ export const LEVEL_LESSONS=[
   'Use their scoops or plan how to remove them.'
  ]},
  {title:'Mix up your patterns!',steps:[
-  'Only light, marked grass plots are buildable.',
+  'Only light, marked grass plots are buildable. N, E, S and W on the map match pattern directions.',
   'Hold a flavor button or a player-placed stand to choose a different pattern for $2 extra.',
   'The dot shows the stand; colored tiles show its reach.'
  ]},
  {title:'Rocky Road!',steps:[
-  'A log knocks off the top scoop as a cone crosses it, even a Cherry.',
-  'Hazards trigger before Ice Cream Stands. Add a spare scoop or replace the missing one after the log.'
+  'A log knocks off the top scoop once per cone as it crosses, even a Cherry.',
+  'If crossing happens on a beat, the log acts before Ice Cream Stands. Think about which scoop is on top at the log.'
  ]},
  {title:'Watch out for birds!',steps:[
   'Birds fly from OUT toward IN. The white splatters mark where they drop.',
@@ -70,6 +70,6 @@ export const LEVEL_LESSONS=[
  ]},
  {title:'Double the paths, double the fun!',steps:[
   'Some orders send different cone types along two paths. Each type has its own recipe.',
-  'Check each recipe’s speed badge and entry arrow: green is Path A, blue is Path B.'
+  'Check each recipe’s speed badge and entry arrow: green is Path A, blue is Path B. Select a path before starting only if the order offers a choice.'
  ]}
 ];

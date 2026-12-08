@@ -11,8 +11,8 @@ export const WORKSHOP_GUIDE={
  ]},
  rules:{intro:'Choose the resources, stand types and hazards the player must work with.',topics:[
   ['Money and available stands',['Starting money is the initial player budget, not a mastery requirement. Normally the player earns $1 on completing an order. Independent order budgets are set in Orders.','Choose the stand types the player may purchase. Allow upgrades enables alternate coverage patterns, which cost $2 extra.']],
-  ['Stand timing and fixtures',['A stand acts on its assigned beat in each four-beat segment. Mango and Blackberry: 1; Apple and Strawberry: 2; Blueberry and Tangerine: 3; Cherry and Unscooper: 4.','Fixed stands use the same coverage and timing rules, but the player cannot move, sell or upgrade them. They cost the player nothing. Select a fixed stand and pattern, then paint its tile.']],
-  ['Logs and birds',['Paint logs on interior path tiles. A log knocks off the top scoop once per cone.','Choose Bird drops and tap an interior path tile to create a bird automatically. Tap more path tiles to add drops, or tap a marked tile to remove it. Birds fly from OUT toward IN. The splatter marks where they drop; only a cone there at that beat is affected.','Flight start beat is the first departure beat. Repeat every is the interval between new flights, not between individual drops. Default: 4 beats (one segment). Each bird can have multiple drop tiles.']],
+  ['Stand timing and fixtures',['A stand acts on its assigned beat in each four-beat segment. Mango and Blackberry: 1; Apple and Strawberry: 2; Blueberry and Tangerine: 3; Cherry and Unscooper: 4.','Fixed stands use the same coverage and timing rules, but cannot be moved, swapped, sold or upgraded. They cost the player nothing. Select a fixed stand and pattern, then paint its tile.']],
+  ['Logs and birds',['Paint logs on interior path tiles. A log knocks off the top scoop once per cone as it crosses. Empty cones are safe.','Choose Bird drops and tap an interior path tile to create a bird automatically. Tap more path tiles to add drops, or tap a marked tile to remove it. Birds fly from OUT toward IN. The splatter marks where they drop; only a cone there at that beat is affected.','Flight start beat is the first departure beat. Repeat every is the interval between new flights, not between individual drops. Default: 4 beats (one segment). Each bird can have multiple drop tiles.']],
   ['Check the rules',['Make sure the available stands and fixed stands can provide every needed flavor. A hazard or same-beat conflict can spoil otherwise correct recipes. Analysis and playtesting confirm whether a static layout works.']]
  ]},
  orders:{intro:'Define what enters, what leaves, and how many successful cones the player needs.',topics:[
@@ -133,23 +133,23 @@ export const WORKSHOP_ACTIONS={
 
 export function cartHelp(type,{locked=false,custom=false,patterns=true,editor=false}={}){
  const v=TYPES[type];if(!v)return null;
- const action=type==='cherry'?'Adds a Cherry to a nonempty cone. It blocks further additions.':type==='reclaim'?'Removes the top scoop, including a Cherry or spoiled scoop.':'Adds one '+v.name+' scoop to each cone in reach, unless capped by a Cherry.';
+ const action=type==='cherry'?'Adds a Cherry to a nonempty cone. It blocks further additions, but not removal or hazards.':type==='reclaim'?'Removes one top scoop, including a Cherry or spoiled scoop. Empty cones are unaffected.':'Adds one '+v.name+' scoop to each cone in reach, unless capped by a Cherry.';
  const lock=locked?(custom?' Not available in this park.':' Unlocks at Level '+UNLOCK_LEVEL[type]+'.'):'';
  return tip(v.name+' Ice Cream Stand · Beat '+v.beat+' · $'+v.cost,action+' Stands targeting the same cone on the same beat cancel, even if one would do nothing.'+lock+(editor?' Toggle whether players may buy this stand.':!locked&&patterns?' Hold to choose a coverage pattern.':''));
 }
 export function patternHelp(id){const p=PATTERNS[id];return p?tip(p.name,'Colored squares mark the stand’s coverage. The dot is its position. '+(id==='area'?'Default reach; no upgrade cost.':'Alternative reach; costs $'+UPGRADE_COST+' extra.')):null;}
 
 export const GAME_IDS={
- start:tip('Start / advance order','Run the current order when ready. On completion, advance to the next order or return to the editor.'),
+ start:tip('Start / advance order','Waits for stands to be ready and the first entry beat. On completion, advance to the next order or return to the editor.'),
  speed:tip('Playback speed','Cycle 1×, 2× and 4×. This speeds up the whole game clock, not a cone’s movement per beat. The ticket stopwatch shows that cone’s speed.'),
  auto:tip('Auto speed','When enabled, travel speeds up to 4× after remaining stands and hazards cannot affect the cones. Turn AUTO OFF to keep your chosen playback speed.'),
  pause:tip('Pause / resume','Freeze production and input; tap again to resume.'),
  stop:tip('Stop order','Stop production and discard this attempt’s results. Keep the current layout and money to retry.'),
  fit:tip('Reset camera','Fit the park into view; in AR, scan for a new placement surface.'),
  help:tip('Game guide','Learn how to read the ticket, place stands, use the controls and practice mechanics.'),
- hint:tip('Order hint','Get a clue about the current puzzle without revealing an exact layout.'),
+ hint:tip('Order hint','Reveal up to three clues: the rule, a nudge for this order, and where to look. No solution layout is shown.'),
  ar:tip('Augmented reality','Choose surface or experimental image tracking, or leave AR and return to 3D.'),
- 'view-mode':tip('2D / 3D view','Switch between the top-down and rotatable park views between orders. Exiting AR is required first.'),
+ 'view-mode':tip('2D / 3D view','Switch between top-down and rotatable views between orders. Your layout and audio settings stay the same. Exit AR first.'),
  welcome:tip('Order introduction','Reopen the current order introduction with its illustrated ticket and mechanic lessons.'),
  'order-report-close':tip('Close attempt report','Collapse the result into a small report button.'),
  'order-report-open':tip('Attempt report','Reopen the most recent attempt report. Select a cone to see why it was accepted or rejected.'),
@@ -162,19 +162,19 @@ export const GAME_IDS={
  'clear-layout':tip('Clear layout','Sell all player stands and refund their full cost. Fixed stands remain.'),
  levels:tip('Levels / park','Open the campaign order picker or custom park menu.'),
  'order-info':tip('Solution information','View static layout counts and any Gold benchmark for this order.'),
- 'segment-fill':tip('Segment rhythm','The bar fills across four beats. Each stand pair triggers on its highlighted beat.'),
+ 'segment-fill':tip('Segment rhythm','The bar fills across four beats. Each stand pair triggers on its highlighted beat. Cones land from their hop at each beat.'),
  'route-a':tip('Path A','Green entrance to pink exit. Choose it before starting if the order allows path selection.'),
  'route-b':tip('Path B','Blue entrance to orange exit. Choose it before starting if the order allows path selection.'),
- 'credits':tip('Money','Available money to buy or upgrade stands. Selling returns their cost.'),
+ 'credits':tip('Money','Money available to buy or upgrade stands. Selling refunds their full cost; moving and swapping are free. Passing earns $1.'),
  'good':tip('Accepted cones','Number of cones matching the required recipe at their exit.'),
  'bad':tip('Rejected cones','Number of cones that did not match their recipe. Inspect a rejected result to see why.'),
  recipe:tip('Order recipe · OUT','IN shows the starting cone and any preloaded scoops. OUT shows the required stack, read left to right (bottom to top). Check the entry arrow and cone speed.'),
  incoming:tip('Entrance sequence','CONE ORDER lists numbered recipes in entrance order, not exit order. Faster cones may exit first.'),
- mastery:tip('Mastery targets','Optional medals: every cone correct, peak spending within target, peak stand count within target, and no production edits.'),
- 'order-results':tip('Arrival results','Each marker is one arrival. Any accepted cones count toward NEED, regardless of arrival order. Select completed markers to inspect their history.'),
+ mastery:tip('Mastery targets','Optional medals: all cones correct, peak player stand value and count within targets, no production edits. Fixed stands count toward neither limit.'),
+ 'order-results':tip('Arrival results','Each marker is one arrival. Any accepted cones count toward NEED. An order stops early if NEED is impossible. Select completed markers for their history.'),
  'hazard-hint':tip('Bird launch beat','This is when a bird starts flying from OUT toward IN, not its drop beat. Drops happen at the splatter-marked tiles when the bird reaches them.'),
  mode:tip('AR tracking','Follow the scan or tracking instructions here. Use the camera button to place the park again.'),
- inspect:tip('Selected Ice Cream Stand','Tap empty grass to move. Tap another ready, movable stand to swap. Tap an occupied tile while placing a new stand to cancel. Double tap to sell. Hold to choose another pattern when unlocked.'),
+ inspect:tip('Selected Ice Cream Stand','Tap empty grass to move or another ready, movable stand to swap, for free. Tap the selected stand again to deselect. Double tap to sell; hold for patterns when unlocked.'),
  trace:tip('Cone history','Review the actions and hazards that affected this cone. Choose an event to highlight its location.'),
  'test':tip('Test cone','Run an isolated test cone without spending money or changing order progress.'),
  'test-variant':tip('Test input','Select which incoming cone type to test.'),
@@ -229,20 +229,23 @@ export function gameHelp(el,ctx={}){
  if(d.patternCancel!==undefined)return tip('Cancel pattern choice','Close the pattern picker without spending money.');
  if(d.difficulty)return difficultyTip;
  if(d.arrival!==undefined||d.result!==undefined)return tip(titleText(el)||'Cone result','Select to inspect this cone’s recipe, stand actions and hazards.');
+ if(d.traceCause!==undefined)return tip('Observed event','Highlight the locations of these observed actions. They may help explain the result, but are not automatically the cause of rejection.');
+ if(d.practiceOpen!==undefined)return tip('Practice park','Try the mechanic in a separate editable park. Your current park and progress are preserved.');
+ if(d.lessonBeat!==undefined)return tip('Example beat '+d.lessonBeat,'Step through the illustrated example, not your current park.');
  if(d.trace!==undefined)return tip('Trace event','Select this action to highlight the affected tile and stack layer.');
  if(d.closeTrace!==undefined)return tip('Close history','Hide the cone history panel.');
  if(d.order!==undefined)return tip(titleText(el)||'Select order','Play an unlocked order. Earn mastery and Gold by improving your layout.');
  if(d.picker!==undefined)return tip(d.picker==='bonus'?'Bonus orders':'Campaign','Switch between the 50 campaign orders and the bonus orders unlocked after completing the campaign.');
  if(d.guideTab!==undefined)return tip('Help topic','Read the controls or game rules for this topic.');
  if(classes?.contains('order-cone')||classes?.contains('order-input-label'))return tip('Incoming cone · IN','This is what arrives at the entrance. A cone icon alone means it starts empty; any scoops shown after it are already on the cone.');
- if(classes?.contains('order-entry-beat'))return tip(titleText(el)||'Entry beat','The cone enters on this beat of the four-beat loop. The arrow matches the color of its entrance.');
- if(classes?.contains('order-speed'))return tip(titleText(el)||'Cone speed','½× moves half a tile, 1× one tile, 2× two tiles per beat. The playback stopwatch by the camera is separate.');
+ if(classes?.contains('order-entry-beat'))return tip(titleText(el)||'Entry beat','The cone enters on this beat of the four-beat loop. Its arrow matches the entrance color. The path flashes are the 1×, Beat 1 reference.');
+ if(classes?.contains('order-speed'))return tip(titleText(el)||'Cone speed','½× moves half a tile, 1× one tile, 2× two tiles per beat. All land from their hop on each beat. Playback speed is separate.');
  if(classes?.contains('order-path'))return tip('Assigned path','The route this cone travels through the park.');
  if(classes?.contains('order-marker'))return tip(titleText(el)||el.getAttribute('aria-label')||'Pending arrival','Markers fill in actual exit order. Completed results can be inspected.');
  if(classes?.contains('mastery-chip'))return tip('Mastery progress',titleText(el.parentElement)||GAME_IDS.mastery.body);
  if(classes?.contains('mastery-badge')||classes?.contains('level-medal')){
   const name=titleText(el)||txt;
-  return tip(name||'Mastery medal',/gold/i.test(name)?'Every cone correct; improve the verified reference cost or stand count without exceeding the other.':/budget|\$/i.test(name)?'Peak spending meets the order’s budget target.':/compact|cart/i.test(name)?'Peak player stand count meets the stand target.':/steady|changes/i.test(name)?'No layout changes during production.':'Every cone was accepted.');
+  return tip(name||'Mastery medal',/gold/i.test(name)?'Every cone correct; improve the verified reference cost or stand count without exceeding the other.':/budget|\$/i.test(name)?'Peak player stand value meets the order’s budget target.':/compact|cart/i.test(name)?'Peak player stand count meets the stand target.':/steady|changes/i.test(name)?'No placement, movement, swap, sale or upgrade during production.':'Every cone was accepted.');
  }
  if(classes?.contains('segment-track')||classes?.contains('machine-pair'))return GAME_IDS['segment-fill'];
  if(el.parentElement?.id==='stats-panel'){const stat=el.querySelector?.('strong')?.id;if(stat)return own(GAME_IDS,stat);}
@@ -250,7 +253,7 @@ export function gameHelp(el,ctx={}){
  if(id==='ar'&&d.unsupported)return tip('AR unavailable','This device or view does not support immersive AR. You can continue in 2D or 3D.');
  if(id==='view-mode'&&el.disabled)return tip('View switching locked','Switch between orders; exit AR and finish any running order or test first.');
  if(id==='view')return null;
- if(classes?.contains('shape')&&titleText(el))return tip(titleText(el), 'A scoop flavor or topping. A ruined scoop must be removed before the recipe can be accepted.');
+ if(classes?.contains('shape')&&titleText(el))return tip(titleText(el), 'A scoop flavor or topping. A spoiled scoop must be removed before the recipe can be accepted.');
  return own(GAME_IDS,id)||(el.tagName==='BUTTON'?own(GAME_ACTIONS,txt):null);
 }
 
