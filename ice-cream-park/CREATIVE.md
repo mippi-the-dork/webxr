@@ -201,3 +201,12 @@ revealing example layouts.
 The optional new fields extend v1 share codes without invalidating older
 links. `node tests/creator-parity.test.mjs` verifies copies of all 80 orders
 against their reference solutions, as well as the new rules, Gold and census.
+
+## Contextual help
+
+The Guide follows the selected editor stage and contains expandable reference topics.
+Hover or keyboard-focus a control to read its tooltip. On a touch device, select
+Tooltips (ⓘ in the game), then tap any covered control to inspect it without
+activating it. Select the toggle again or press Escape to leave information mode.
+In information mode board painting and game control actions are blocked;
+production continues normally until you pause or stop it after exiting the mode.

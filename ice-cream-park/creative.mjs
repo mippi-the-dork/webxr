@@ -1,3 +1,5 @@
+import {WORKSHOP_GUIDE,workshopHelp} from './help-content.mjs?v=20261208-35';
+import {installContextHelp} from './context-help.mjs?v=20261208-35';
 import {addBird,toggleBirdDrop,filterBirdDrops,DEFAULT_BIRD_PERIOD} from './bird-drop.mjs?v=20261208-32';
 import {paintServiceTile} from './path-visuals.mjs?v=20261208-25';
 import {campaignTemplate} from './creator-templates.mjs?v=20261208-25';
@@ -41,12 +43,10 @@ function init(){
  function goStage(s){stage=s;if(stage!=='share'){if(analysisActive)analysisActive.stop=true;shownSolution=null;shownProof=null;$('hide-solution').hidden=true;}tool=stage==='rules'?'fixture':'path';render();}
  function renderGuide(){const root=$('creator-onboarding');root.hidden=!guideVisible;$('creator-guide').setAttribute('aria-expanded',String(guideVisible));if(!guideVisible)return;const stages=['board','rules','orders','share'],labels=['Park','Rules','Orders','Test & share'],i=stages.indexOf(stage);
  $('guide-steps').replaceChildren(...labels.map((label,j)=>{const b=el('button',(j+1)+'. '+label,{'aria-current':j===i?'step':'false'});b.classList.toggle('active',j===i);b.onclick=()=>goStage(stages[j]);return b;}));
- const guide=[
- 'Start with a simple path. Draw from entrance to exit, keeping at least one free tile behind the entrance. Leave grass near the path so carts have somewhere to build.',
- 'Choose the starting money and available carts. Leave fixtures, hazards and upgrades off until your first puzzle works. Add new rules one at a time. To add a bird, choose Bird drops and tap the path. Set its timing in Birds & drop tiles.',
- 'Choose incoming and wanted scoops, then set the cone count and speed. All cones share those settings unless you customize them individually. Add an optional hint that points toward a rule, not a placement.',
- 'Play the actual order. Refine the puzzle if it fails, then verify every order and copy a verified link. Analyze an order to find playable examples and count static solutions. Only a completed zero count proves no static layout works.'
- ];$('guide-instruction').textContent=guide[i];const next=$('guide-next');next.textContent=i<3?'Next: '+labels[i+1]:'Finish guide';next.onclick=()=>i<3?goStage(stages[i+1]):setGuide(false);
+ const guide=WORKSHOP_GUIDE[stage];$('guide-instruction').textContent=guide.intro;
+ const details=$('guide-details');
+ if(details.dataset.stage!==stage){details.dataset.stage=stage;details.replaceChildren(...guide.topics.map(([title,paragraphs],j)=>{const d=el('details','',{class:'guide-topic'});d.open=j===0;d.append(el('summary',title),...paragraphs.map(text=>el('p',text)));return d;}));}
+ const next=$('guide-next');next.textContent=i<3?'Next: '+labels[i+1]:'Finish guide';next.onclick=()=>i<3?goStage(stages[i+1]):setGuide(false);
  let status='';try{const p=normalized();status='✓ Structurally valid';if(i===3){const v=verification(p);status=v?'✓ All orders verified':'Playtest and verify each order';}}catch{status='Fix the draft warning below';}$('guide-check').textContent=status;
  }
  $('creator-guide').onclick=()=>setGuide(!guideVisible);$('hide-guide').onclick=()=>setGuide(false);
@@ -255,5 +255,5 @@ function init(){
  board.addEventListener('pointermove',e=>{if(painting===e.pointerId)paintAt(e.clientX,e.clientY);});
  function end(e){if(painting!==e.pointerId)return;painting=null;lastTile=null;save();render();}
  board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);board.addEventListener('click',e=>{if(e.detail===0&&['board','rules'].includes(stage)){const b=e.target.closest('[data-tile]');if(b)change(()=>applyTile(b.dataset.tile.split(',').map(Number)));}});
- save();restoreSavedAnalysis();render();
+ installContextHelp({resolver:workshopHelp});save();restoreSavedAnalysis();render();
 }

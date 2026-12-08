@@ -778,3 +778,9 @@ button:disabled{opacity:.48;box-shadow:none}
 /* The square medal must have the same optical weight as the check/dollar/diamond. */
 .level-select .level-medal.cart-limit-medal{font-size:17px;line-height:11px;min-width:9px}
 .cart-limit-medal{display:inline-flex;justify-content:center;align-items:center;font-size:1.35em;line-height:1;vertical-align:-.02em}
+
+/* Info targets are passive HUD surfaces; they never move or mutate the board. */
+.dialog-actions{display:flex;align-items:stretch;gap:8px;flex:none;margin-top:12px}
+.dialog-actions #closeHelp{flex:1;margin-top:0}.dialog-actions [data-tooltip-toggle]{min-width:0}
+@media(hover:hover){#recipe,#incoming,#mastery,#order-difficulty,#order-results,#hazard-hint,#stats-panel>div{pointer-events:auto}}
+.tooltip-inspecting #recipe,.tooltip-inspecting #incoming,.tooltip-inspecting #mastery,.tooltip-inspecting #order-difficulty,.tooltip-inspecting #order-results,.tooltip-inspecting #hazard-hint,.tooltip-inspecting #stats-panel>div{pointer-events:auto}

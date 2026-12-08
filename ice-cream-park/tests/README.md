@@ -119,3 +119,8 @@ path choice and truly unsolvable static orders. Workshop Analyze order / Analyze
 counts saturate at 100,001 passing (100,000+) and 1,001 mastery (1,000+),
 while the campaign census
 and player-facing count retain their existing one-million cap.
+
+Contextual help: `node tests/context-help.test.mjs` validates guide coverage,
+cart and pattern help, popup viewport clamping, delegated hover/focus, touch
+inspection suppression and restoring normal controls. Browser/AR appearance
+and device interaction still require manual verification.
