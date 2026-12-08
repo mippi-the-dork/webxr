@@ -70,3 +70,46 @@ export function orderHint(game,order,board){
  if(order.recipe.includes('cherry'))return 'A Cherry stops additional flavors from being added.';
  return 'Follow the path flashes and think about the order of the scoops.';
 }
+
+// Three levels of help: rule, authored nudge, and a general way to investigate.
+// No solution layouts, tile coordinates, or future cone positions are consulted.
+const TOPIC_HINTS={
+ timing:['A stand triggers once every four beats.','Watch the repeating beat numbers. Compare the stand’s trigger beat with the part of the path inside its pattern.'],
+ stack:['The ticket reads from bottom scoop to top scoop.','Compare the first required scoop with the first action in a rejected cone’s history. Think about the sequence of stands along the route.'],
+ slow:['A slow cone travels half a tile per beat.','Look at how many triggers a cone experiences while inside one pattern. Consider whether a wider or narrower reach helps.'],
+ fast:['A fast cone travels two tiles per beat.','Watch which tiles the cone crosses between triggers. Try a different part of the path or a different pattern if unlocked.'],
+ cherry:['A Cherry blocks any additional scoops.','Decide when the recipe should become protected. Check whether other stands or hazards act before or after that point.'],
+ conflict:['Stands sharing a trigger beat can conflict.','Compare the coverage of stands in the same beat group. A cone can collect both flavors only at separate triggers.'],
+ loaded:['IN shows what the cone already has.','Compare IN with OUT from bottom to top. Identify what is already correct and what actually needs to change.'],
+ remove:['The Unscooper removes only the top layer.','Think about which layer must be exposed before the removal. Check the sequence of additions and removals.'],
+ fixed:['Fixed stands cannot be moved or sold.','Start by observing what the fixed stand does to each cone. Decide whether that action helps or needs to be corrected later.'],
+ pattern:['A pattern changes reach, not the trigger beat.','Inspect a stand’s pattern options. Consider whether it needs wider, narrower, or differently positioned coverage.'],
+ log:['Logs remove one top layer as a cone crosses.','Inspect the stack before and after the log. Consider which layer can be replaced after the hazard.'],
+ bird:['Birds spoil only the top layer on a drop tile.','Check a rejected cone’s history for bird encounters. An empty cone is safe, but a spoiled scoop must be removed.'],
+ mixed:['Different cone types may need different recipes.','Read each numbered ticket separately. Compare the histories of two different cone types to find where their needs diverge.'],
+ lane:['Each cone follows its assigned path.','Read the path label on each ticket. Check whether the same stands need to reach both paths or serve them separately.'],
+ shifted:['Entry beat affects which stands a cone encounters.','Compare the entry beat and speed of each type. The printed path rhythm is only a reference for normal-speed cones.']
+};
+const campaignTopics=[
+ 'timing','stack','stack','slow','timing','loaded','cherry','cherry','slow','fast',
+ 'conflict','timing','slow','fast','mixed','conflict','fast','slow','conflict','loaded',
+ 'remove','remove','mixed','remove','cherry','fixed','fixed','slow','fast','cherry',
+ 'pattern','pattern','slow','fast','fixed','log','log','log','mixed','log',
+ 'bird','shifted','fast','bird','fixed','lane','lane','lane','lane','mixed'
+];
+function hintTopic(game,order,board){
+ if(!game.customLevel&&game.wave<50)return campaignTopics[game.wave]||'timing';
+ if(board.birds?.length)return 'bird';
+ if(board.logs?.length)return 'log';
+ if(order.inputs?.some(c=>c.route==='choice'||c.route===1))return 'lane';
+ if(order.inputs?.length>1)return 'mixed';
+ if(board.fixtures?.length)return 'fixed';
+ if(order.pace===.5)return 'slow';if(order.pace===2)return 'fast';
+ if(order.pre||order.inputs?.some(c=>c.stack?.length))return 'loaded';
+ if(order.recipe.includes('cherry'))return 'cherry';
+ return 'timing';
+}
+export function progressiveHints(game,order,board){
+ const [observation,direction]=TOPIC_HINTS[hintTopic(game,order,board)],application=orderHint(game,order,board);
+ return [{label:'Observation',text:observation},{label:'Apply the rule',text:application},{label:'Where to look',text:direction}];
+}

@@ -842,3 +842,32 @@ body.ar-browser #game{position:relative;background:#141414}
 .lesson-cone i{width:20px;height:17px;background:#ffd34e;border:1px solid #b68a40;border-radius:50% 50% 35% 35%;z-index:1}
 .lesson-cone b{width:15px;height:17px;background:#c68d4c;clip-path:polygon(0 0,100% 0,50% 100%);margin-top:-2px}
 .lesson-card .lesson-sequence{margin-top:6px}
+
+/* Learning tools: separate practice boards and observed production feedback. */
+.guide-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+.practice-launch{background:#f8dfaa!important}
+.practice-list{display:grid;gap:6px}
+.practice-list button{display:grid;text-align:left;gap:3px}
+.practice-list small{font-weight:400;line-height:1.35}
+.practice-ticket,.practice-status{display:flex;align-items:center;flex-wrap:wrap;gap:5px;padding:8px;background:#fff4d8;border:1px solid #d8bc8c;border-radius:8px;margin:8px 0}
+.practice-ticket small,.practice-status small{font-size:10px;font-weight:700}
+.practice-board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;padding:6px;background:#c5d8a3;border:1px solid #88a46b;border-radius:9px;max-width:100%;margin:8px 0}
+.practice-cell{position:relative;aspect-ratio:1;min-width:0;border-radius:3px;background:#b1ca83;display:flex;align-items:center;justify-content:center;font-size:clamp(8px,2.5vw,12px);font-weight:700}
+.practice-cell.practice-path{background:#f1dfb9;border:2px solid var(--reach,#c9ae81)}
+.practice-cell.practice-cone{outline:2px solid #604c37;outline-offset:1px;z-index:1}
+.practice-cell b{display:block;color:#694727;font-size:22px;text-shadow:0 1px #fff;line-height:1}
+.practice-cell span{display:flex;align-items:center;justify-content:center}
+.practice-cell .shape{width:22px;height:24px}
+.practice-cell small{position:absolute;right:1px;bottom:1px;background:#fff7dd;border-radius:4px;padding:1px 3px;font-size:10px}
+.practice-history p{display:flex;flex-wrap:wrap;align-items:center;gap:3px;font-size:11px;margin:4px 0}
+.practice-status strong{flex-basis:100%}
+.practice-status>div{display:flex;align-items:center;gap:2px}
+.practice-list button:focus-visible,.practice-launch:focus-visible,.trace-causes button:focus-visible{outline:3px solid #70452b;outline-offset:2px}
+.modal button[data-practice-choice][aria-pressed=true]{background:#dcecc5;border-color:#668349}
+.hint-tier{margin:8px 0;padding:9px;border:1px solid #e2c69e;border-radius:8px;background:#fff7e4}
+.hint-tier small{font-weight:700;color:#765031}
+.trace-causes{display:grid;gap:3px;margin:4px 0}
+.trace-causes button{font-size:11px;text-align:left;min-height:30px}
+.trace-causes button.chosen{background:#e2edda;border-color:#487b57}
+.diagnosis-summary{font-size:11px;padding:4px 0;font-weight:600}
+@media(prefers-reduced-motion:reduce){.practice-board,.practice-cell,.practice-status,.trace-causes button{animation:none!important;transition:none!important}}

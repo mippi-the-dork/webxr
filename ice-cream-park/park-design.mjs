@@ -10,12 +10,12 @@ export function orderComplexity(level,index){
  if(unique(specs.map(s=>s.recipe.join(','))).size>1)add(2,'Multiple recipes');
  if(specs.some(s=>s.stack.length))add(1,'Incoming scoops');
  if(specs.some(s=>s.stack.some((k,i)=>s.recipe[i]!==k)))add(2,'Existing scoops must change');
- if(specs.some(s=>{const types=[...unique(s.recipe)];return unique(types.map(k=>TYPES[k]?.beat)).size<types.length;}))add(1,'Scoops share activation beats');
+ if(specs.some(s=>{const types=[...unique(s.recipe)];return unique(types.map(k=>TYPES[k]?.beat)).size<types.length;}))add(1,'Flavors share trigger beats');
  if(unique(specs.map(s=>s.pace)).size>1)add(2,'Mixed speeds');else if(specs.some(s=>s.pace!==1))add(1,'Modified cone speed');
  if(specs.some(s=>s.phase!==1))add(1,'Alternate entry beats');
  if(unique(specs.map(s=>s.phase)).size>1)add(1,'Mixed entry beats');
  if(unique(specs.map(s=>s.route)).size>1||w.inputs?.some(s=>s.route==='choice'))add(2,'Multiple lanes');
- if(level.fixtures?.length)add(1,'Fixed carts');
+ if(level.fixtures?.length)add(1,'Fixed stands');
  if(level.logs?.length)add(1,'Logs');
  if(level.birds?.length)add(2,'Birds');
  if(level.lots?.length)add(1,'Restricted plots');
@@ -33,18 +33,23 @@ export function diagnoseOrder(level,index){
    for(const type of available)if(!set.has(type)&&['area',...(level.upgrades===false?[]:patternOptions(type))].some(p=>placementCost(type,p)<=budget&&b.coverage[p][id].some(t=>t.route===route)))set.add(type);
   }return set;
  });
- const need=w.required??w.count,missing=new Map();let blocked=0;
+ const need=w.required??w.count,missing=new Map();let blocked=0,immutable=0;
  for(let i=0;i<w.count;i++){
-  const spec=coneSpec(w,i),choice=w.inputs?.[i%w.inputs.length]?.route==='choice',routes=choice?reachable:[reachable[spec.route]];
-  const possible=routes.some(set=>[...unique(spec.recipe)].every(k=>count(spec.recipe,k)<=count(spec.stack,k)||set?.has(k)));
-  if(!possible){blocked++;for(const k of unique(spec.recipe))if(count(spec.recipe,k)>count(spec.stack,k)&&!routes.some(s=>s?.has(k)))missing.set(k,(missing.get(k)||0)+1);}
+  const spec=coneSpec(w,i),choice=w.inputs?.[i%w.inputs.length]?.route==='choice',routes=choice?reachable.map((_,i)=>i):[spec.route];
+  const supply=route=>[...unique(spec.recipe)].every(k=>count(spec.recipe,k)<=count(spec.stack,k)||reachable[route]?.has(k));
+  const needsRemoval=spec.stack.some((k,j)=>k!==spec.recipe[j]);
+  const removal=route=>!needsRemoval||reachable[route]?.has('reclaim')||b.logs.some(l=>(l.route||0)===route);
+  if(!routes.some(supply)){blocked++;for(const k of unique(spec.recipe))if(count(spec.recipe,k)>count(spec.stack,k)&&!routes.some(r=>reachable[r]?.has(k)))missing.set(k,(missing.get(k)||0)+1);}
+  else if(!routes.some(r=>supply(r)&&removal(r))){immutable++;}
+
  }
- if(blocked)issues.push({kind:blocked>w.count-need?'blocker':'warning',text:blocked+' of '+w.count+' cones need flavors that no affordable, reachable cart can supply on their route.'+(missing.size?' Missing: '+[...missing.keys()].map(k=>TYPES[k].name).join(', ')+'.':'')});
+ if(blocked)issues.push({kind:blocked>w.count-need?'blocker':'warning',text:blocked+' of '+w.count+' cones need flavors that no affordable, reachable Ice Cream Stand can supply on their route.'+(missing.size?' Missing: '+[...missing.keys()].map(k=>TYPES[k].name).join(', ')+'.':'')});
+ if(immutable)issues.push({kind:blocked+immutable>w.count-need?'blocker':'warning',text:immutable+' of '+w.count+' cones arrive with a stack that must change, but have no affordable reachable Unscooper or log on a route that can supply the recipe.'});
  if(w.inputs?.some(s=>s.route==='choice')&&b.routes.length>1)issues.push({kind:'note',text:'Player-choice lanes use one lane for the whole order. Test both choices.'});
- if(level.birds?.length)issues.push({kind:'note',text:'Birds act before carts on the same beat. Check whether the cone can be empty at a drop.'});
+ if(level.birds?.length)issues.push({kind:'note',text:'Birds trigger before Ice Cream Stands on the same beat. Check whether the cone can be empty at a drop.'});
  if(level.logs?.length)issues.push({kind:'note',text:'Logs remove the top scoop as the cone crosses them.'});
  if(!level.upgrades&&level.upgrades!==undefined)issues.push({kind:'note',text:'Only the default coverage pattern is available.'});
- return {blocked,issues,budget,difficulty:orderComplexity(level,index)};
+ return {blocked:blocked+immutable,issues,budget,difficulty:orderComplexity(level,index)};
 }
 export function summarizeMiss(results){
  const rejected=results.find(r=>!r.ok);if(!rejected)return null;
