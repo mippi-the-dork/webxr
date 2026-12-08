@@ -1,5 +1,7 @@
 // Optional orbit preview: actual park geometry, no gameplay state or animation loop.
 import * as T from 'three';
+import {birdDropGeometry} from './bird-drop-geometry.mjs';
+import {BIRD_DROP_OFFSET} from './bird-drop.mjs';
 import {OrbitControls} from './vendor/OrbitControls.js';
 import {artGeometry,cartArt,cartDecorations,gatewayArt,recolorGateGeometry,roundedTileGeometry} from './park-art.mjs?v=20261208-25';
 import {TYPES} from './sim.mjs?v=20261208-25';
@@ -23,8 +25,8 @@ export function createPreview(host,onTile){
  renderer.domElement.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const d=down;down=null;if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)return;const b=renderer.domElement.getBoundingClientRect();pointer.set((e.clientX-b.left)/b.width*2-1,-(e.clientY-b.top)/b.height*2+1);ray.setFromCamera(pointer,camera);const hit=ray.intersectObjects(tiles)[0];if(hit)onTile?.(hit.object.userData.tile);});
  renderer.domElement.addEventListener('pointercancel',()=>down=null);
  controls.addEventListener('change',render);new ResizeObserver(render).observe(host);let dims='';
- const pickMat=new T.MeshBasicMaterial({visible:false});
- function clear(){for(const child of [...root.children]){child.traverse(o=>{releaseModelNode(o);if(o.isMesh&&!models.sharedGeometry.has(o.geometry)&&!o.isInstancedMesh&&o.geometry!==box&&o.geometry!==ring&&o.geometry!==arrowGeo&&o.geometry!==roundedTileGeometry&&!Object.values(artGeometry).includes(o.geometry)&&!Object.values(cartDecorations).includes(o.geometry)&&!Object.values(cartArt).flatMap(Object.values).includes(o.geometry)&&!gates.flat().some(g=>Object.values(g).includes(o.geometry)))o.geometry.dispose();});child.removeFromParent();}}
+ const pickMat=new T.MeshBasicMaterial({visible:false}),dropMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide});
+ function clear(){for(const child of [...root.children]){child.traverse(o=>{releaseModelNode(o);if(o.isMesh&&!models.sharedGeometry.has(o.geometry)&&!o.isInstancedMesh&&o.geometry!==birdDropGeometry&&o.geometry!==box&&o.geometry!==ring&&o.geometry!==arrowGeo&&o.geometry!==roundedTileGeometry&&!Object.values(artGeometry).includes(o.geometry)&&!Object.values(cartDecorations).includes(o.geometry)&&!Object.values(cartArt).flatMap(Object.values).includes(o.geometry)&&!gates.flat().some(g=>Object.values(g).includes(o.geometry)))o.geometry.dispose();});child.removeFromParent();}}
  const mount=(key,parent,fallback,options={})=>models.mount(key,parent,fallback,{...options,onAttach:o=>{options.onAttach?.(o);render();}});
  return {update(data,w,h,limitedLots=false,gateVariant=0,service=[]){clear();tiles=[];const minX=-Math.floor(w/2),minZ=-Math.floor(h/2),cx=minX+(w-1)/2,cz=minZ+(h-1)/2;
  const terrain={width:w,height:h,minX,minZ,maxX:minX+w-1,maxZ:minZ+h-1,tiles:data.map((d,id)=>({...d,id,kind:d.prop?'obstacle':d.bare?'lawn':d.kind}))};
@@ -38,7 +40,8 @@ export function createPreview(host,onTile){
  if(d.prop){const slot=mount('prop/'+d.prop,parent,()=>new T.Mesh(artGeometry[d.prop],vertex));slot.group.rotation.y=(data.indexOf(d)%4)*Math.PI/2;}
  if(d.fixture){if(!d.suggested)mount('prop/fixturePlinth',parent,()=>new T.Mesh(artGeometry.fixturePlinth,vertex));const slot=mount('cart/'+d.fixture,parent,()=>{const f=new T.Group();mesh(cartArt[d.fixture].base,vertex,0,0,0,f);mesh(cartArt[d.fixture].color,mat(TYPES[d.fixture].color),0,0,0,f);mesh(cartDecorations[d.fixture],vertex,0,0,0,f);if(['cherry','reclaim'].includes(d.fixture))mesh(artGeometry[d.fixture+'Crest'],vertex,0,0,0,f);return f;});slot.group.position.y=d.suggested?0:.15;}
  if(d.log){const slot=mount('prop/fallenLog',parent,()=>new T.Mesh(artGeometry.fallenLog,vertex));slot.group.position.y=.06;slot.group.rotation.y=d.dx?Math.PI/2:0;}
- if(d.bird){const drop=mesh(box,mat(0xfff6dc),.25,.075,.25,parent);drop.scale.set(.15,.02,.13);}
+ if(d.bird)mesh(birdDropGeometry,dropMat,BIRD_DROP_OFFSET[0],.116,BIRD_DROP_OFFSET[1],parent);
+ if(d.birdSelected)mesh(ring,mat(0x8c3e50),0,.125,0,parent);
  for(const [i,t] of d.coverage.entries()){const a=mesh(ring,mat(TYPES[t].color),0,.077+i*.001,0,parent);a.scale.setScalar(1-i*.12);}
  }
  for(const [x,z] of service)mountPaver(models,root,x,z,{onAttach:render,fallback:()=>{const m=new T.Mesh(roundedTileGeometry,mat(0xa9aca3));m.position.y=.08;return m;}});

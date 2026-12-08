@@ -2,7 +2,7 @@ import {serviceSites,servicePaverCells,paintServiceTile} from './path-visuals.mj
 import {deliveryPoint} from './delivery.mjs?v=20261208-25';
 // Small static preview using the same tile and prop art as the workshop.
 import {fresh,boardFor,pathDirection,pathAt} from './sim.mjs?v=20261208-25';
-import {tilePreview} from './park-2d.mjs?v=20261208-25';
+import {tilePreview} from './park-2d.mjs?v=20261208-30';
 export function drawParkThumbnail(ctx,level,cell=20){
  const g=fresh(0,level),b=boardFor(g),service=new Set(servicePaverCells(serviceSites(b,pathAt,(board,lane)=>deliveryPoint(board,lane,g.machines))).filter(site=>site.id!==undefined&&!g.machines[site.id]).map(site=>site.id));ctx.canvas.width=b.width*cell;ctx.canvas.height=b.height*cell;
  for(const t of b.tiles){const dir=pathDirection(t,b)??pathDirection(b.tiles.find(q=>q.route===t.route&&q.s===t.s-1),b)??{dx:1,dz:0},fixture=g.machines[t.id],prop=b.props?.find(p=>p.x===t.x&&p.z===t.z);

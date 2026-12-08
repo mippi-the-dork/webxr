@@ -1,3 +1,5 @@
+import {birdDropGeometry} from './bird-drop-geometry.mjs';
+import {BIRD_DROP_OFFSET} from './bird-drop.mjs';
 import {countStaticLayouts,censusText,censusProgressText} from './creator-census.mjs?v=20261208-28';
 import {saveCreatorReport} from './creator-report.mjs?v=20261208-25';
 import {VIEW_KEY,preferredView,viewSwitchAllowed,viewTarget,saveViewHandoff,takeViewHandoff} from './view-mode.mjs?v=20261208-25';
@@ -10,10 +12,10 @@ import {orderHint,ORDER_OF_OPERATIONS} from './hints.mjs?v=20261208-25';
 import {parkComplexity,orderComplexity} from './park-design.mjs?v=20261208-25';
 import {difficultyBadge,difficultyMarkup} from './difficulty.mjs?v=20261208-25';
 import {featuredParks} from './park-collection.mjs?v=20261208-25';
-import {parkThumbnail} from './park-card.mjs?v=20261208-25';
+import {parkThumbnail} from './park-card.mjs?v=20261208-30';
 import {visitPark,finishPark,passportEntry,loadPassport,creditText,parkURL,remixURL,parseParkLink,canonicalFragment,shareResultText,saveParkRun,resumeParkRun,discardParkRun,parkRunStatus} from './community.mjs?v=20261208-25';
 import {Feedback2D,cartMotion,scoopMotion,feedbackSample} from './feedback-2d.mjs?v=20261208-25';
-import {tileArt,cartArt2D,propArt2D,gateArt2D,logArt2D,birdArt2D,coneArt,arrowArt,animatedCart2D,ghostCone2D,flyingBird2D,scoopEffect2D,splat2D} from './park-2d.mjs?v=20261208-25';
+import {tileArt,cartArt2D,propArt2D,gateArt2D,logArt2D,birdArt2D,coneArt,arrowArt,animatedCart2D,ghostCone2D,flyingBird2D,scoopEffect2D,splat2D,birdDropArt2D} from './park-2d.mjs?v=20261208-30';
 import {encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
 import {ACCESS_KEY,canCreate,readShared,proofLayout,recordTest,loadStaticLayout} from './creative-core.mjs?v=20261208-25';
 import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './asset-models.mjs?v=20261208-25';
@@ -121,7 +123,7 @@ const scoopSparkGeo=new T.RingGeometry(.16,.20,12).rotateX(-Math.PI/2);
 const shadowGeo=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2);
 const shadowMaterial=new T.MeshBasicMaterial({color:0x4d3825,transparent:true,opacity:.36,depthWrite:false});
 if(renderer){const c=document.createElement('canvas');c.width=c.height=48;const ctx=c.getContext('2d'),g=ctx.createRadialGradient(24,24,4,24,24,23);g.addColorStop(0,'#fff');g.addColorStop(.48,'#ffffffc0');g.addColorStop(1,'#ffffff00');ctx.fillStyle=g;ctx.fillRect(0,0,48,48);shadowMaterial.map=new T.CanvasTexture(c);}
-const extraGeo=new Set([shadowGeo,scoopSparkGeo,flagGeo,stemGeo,dirtGeo,windGeo,birdBody,wingGeo,beakGeo,splatGeo]);
+const extraGeo=new Set([shadowGeo,scoopSparkGeo,flagGeo,stemGeo,dirtGeo,windGeo,birdBody,wingGeo,beakGeo,splatGeo,birdDropGeometry]);
 const cherryGeo=new T.SphereGeometry(.115,12,8),coneGeo=coneGeometry;
 const geo=Object.fromEntries(Object.keys(TYPES).map(k=>[k,k==='reclaim'?new T.TorusGeometry(.20,.055,8,24):k==='cherry'?cherryGeo:scoopGeo]));
 const coneMaterial=mat(0xffffff,.88);
@@ -156,7 +158,7 @@ function buildBoard(){if(!renderer)return;
  if(t.kind==='entrance'||t.kind==='exit'){const circle=mesh(new T.CircleGeometry(.38,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false,side:T.DoubleSide}),g,0,.105,0);circle.rotation.x=-Math.PI/2;tileViews[t.id].indicator=circle;}
  }
  for(const l of board.logs){const v=tileViews[l.tile],t=TILES[l.tile],d=pathDirection(t)||{dx:1,dz:0};const log=modelSlot('prop/fallenLog',v.g,()=>new T.Mesh(artGeometry.fallenLog,parkMaterial)).group;log.position.y=.06;log.rotation.y=Math.abs(d.dx)>0?Math.PI/2:0;v.log=log;}
- for(const b of board.birds)for(const s of b.drops){const q=pathAt(s,b.route||0),t=tileAt(q.x,q.z),v=tileViews[t.id];const mark=mesh(splatGeo,new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.48,depthWrite:false}),v.g,.31,.115,.28);mark.scale.setScalar(.42);v.dropMark=mark;}
+ for(const b of board.birds)for(const s of b.drops){const q=pathAt(s,b.route||0),t=tileAt(q.x,q.z),v=tileViews[t.id];if(v.dropMark)continue;v.dropMark=mesh(birdDropGeometry,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),v.g,BIRD_DROP_OFFSET[0],.116,BIRD_DROP_OFFSET[1]);}
  // Distinct pebble pavers at both preview positions and at the result apron.
  for(const site of paverSites){const pad=servicePad(boardGroup,site.x,site.z);pad.visible=false;serviceViews.push({site,pad});}
 }
@@ -623,7 +625,7 @@ function drawFallback(covers,preview){const ctx=canvas.getContext('2d'),d=device
  if(m.fixed){for(const dx of [-.37,.37])for(const dz of [-.33,.33])circ(t.x+dx,t.z+dz,.048,'#d3b271','#77664c');}else if(m.level===2){ctx.fillStyle='#ffe0a0';ctx.font='bold .18px system-ui';ctx.textAlign='center';ctx.fillText('◆',t.x+.27,t.z-.27);}}
  if(preview?.valid&&!preview.upgrade){const t=TILES[preview.id],{progress,flash}=preview.timing;ring(t.x,t.z,.44,1,'#fff4d7',.035,.85,true);animatedCart2D(ctx,preview.type,t.x,t.z,cartMotion({charge:progress,flash,ghost:true}));ring(t.x,t.z,.47,flash>0?1:progress,flash>0?'#fff':hex(TYPES[preview.type].color),.062,flash>0?1:.90);if(previewConfirmed===t.id){ring(t.x,t.z,.54,1,'#fff9df',.045,1,true);}}else if(preview&&!preview.valid&&TILES[preview.id]){const t=TILES[preview.id];ctx.save();ctx.strokeStyle='#b82943';ctx.lineWidth=.065;ctx.beginPath();ctx.moveTo(t.x-.20,t.z-.20);ctx.lineTo(t.x+.20,t.z+.20);ctx.moveTo(t.x+.20,t.z-.20);ctx.lineTo(t.x-.20,t.z+.20);ctx.stroke();ctx.restore();}
  for(const l of board.logs){const t=TILES[l.tile];logArt2D(ctx,t.x,t.z,pathDirection(t)?.dx);}
- for(const b of board.birds)for(const s of b.drops){const t=pathAt(s,b.route||0);const on=beatNumber(game.pulse)===b.phase;ctx.save();ctx.globalAlpha=on?.93:.64;splat2D(ctx,t.x+.32,t.z+.31,'#fff9e9',on?.55:.43);ctx.restore();}
+ {const seen=new Set();for(const b of board.birds)for(const s of b.drops){const t=pathAt(s,b.route||0),key=t.x+','+t.z;if(seen.has(key))continue;seen.add(key);birdDropArt2D(ctx,t.x+BIRD_DROP_OFFSET[0],t.z+BIRD_DROP_OFFSET[1]);}}
  for(const bird of birdsFor(game)){const t=pathAt(bird.s,bird.route);flyingBird2D(ctx,t.x,t.z,t.dx,t.dz,game.pulse+game.beatTime/BEAT);}
  for(const c of [...previews(game).map((c,i)=>({...c,ghost:true,opacity:i?.25:.49})),...game.carriers]){const at=c.ghost?pathAt(c.s,c.route):displayConePosition(c,game.carriers,pathAt);ctx.globalAlpha=c.ghost?c.opacity:1;const x=at.x,y=at.z;const rim={express:'#ffb54a',cluster:'#a795ff',preloaded:'#55e0b8',standard:'#e4bf86'}[c.type];if(!c.ghost&&c.type==='express'){ctx.strokeStyle='#fff9de';ctx.lineCap='round';for(let i=0;i<3;i++){const q=speedStreakSample(game.pulse+game.beatTime/BEAT,i),a=pathAt(c.s-q.lag,c.route),b=pathAt(c.s-q.lag-q.length,c.route),dx=a.x-b.x,dz=a.z-b.z,len=Math.hypot(dx,dz)||.001;ctx.globalAlpha=q.fade;ctx.lineWidth=.045*q.fade;ctx.beginPath();ctx.moveTo(a.x-dz/len*(q.side+(at.side||0)),a.z+dx/len*(q.side+(at.side||0)));ctx.lineTo(b.x-dz/len*(q.side+(at.side||0)),b.z+dx/len*(q.side+(at.side||0)));ctx.stroke();}ctx.globalAlpha=1;}const f=game.beatTime/BEAT,{from,bounce}=scoopMotion(c.stack,beatNumber(game.pulse),f,TYPES,flavorOf),opts={rim,flavor:flavorOf,dirty:isDirty};if(c.ghost){ctx.globalAlpha=1;const rank=c.opacity<.4;ring(x,y+.10,.34,1,'#fff6da',.024,rank?.33:.70,true);ghostCone2D(ctx,x,y,c.stack,opts,rank?.32:.62,rank?.84:1);}else coneArt(ctx,x,y,c.stack,{...opts,pop:fallbackFeedback.pop(c.id),bounce:i=>i>=from&&from>=0?bounce:0});ctx.globalAlpha=1;}
  for(const t of TILES.filter(t=>t.kind==='entrance'||t.kind==='exit')){const color=gateColor(t.route,t.kind),d=t.kind==='entrance'?pathDirection(t):pathDirection(TILES.find(q=>q.route===t.route&&q.s===board.routes[t.route].length-1));gateArt2D(ctx,t.x,t.z,d?.dx,t.kind==='entrance',t.route);ctx.save();ctx.translate(t.x,t.z);if(d?.dx)ctx.rotate(Math.PI/2);const wave=Math.sin((game.pulse+game.beatTime/BEAT)*4)*.035;ctx.strokeStyle='#805b42';ctx.lineWidth=.025;ctx.beginPath();ctx.moveTo(-.40,-.25);ctx.lineTo(-.40,-.51);ctx.stroke();ctx.fillStyle=color;ctx.beginPath();ctx.moveTo(-.40,-.51);ctx.lineTo(-.17,-.49+wave);ctx.lineTo(-.21,-.41+wave);ctx.lineTo(-.40,-.43);ctx.closePath();ctx.fill();ctx.restore();}

@@ -67,3 +67,9 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .report-cone.rejected strong{color:#a33f4b}.report-cone.accepted strong{color:#387346}.report-cone.unserved strong{color:#856b4a}
 .report-cone span,.preview-cone-type span{color:#65452e;font-weight:500;overflow-wrap:anywhere}
 .creator-report .row button{width:auto;flex:1;font-size:.76rem;min-height:38px}
+.bird-editor{padding:10px;margin-top:10px;border:1px solid #caa77b;border-radius:10px;background:#fff9eb}
+.bird-editor h3{margin:0 0 4px}
+.bird-editor .row{margin-top:8px;flex-wrap:wrap}
+.bird-editor #paint-drops{width:100%;margin:4px 0}
+.bird-editor #paint-drops[aria-pressed=true]{background:#8c3e50;color:#fff9e9;border-color:#71364a}
+.tile.bird-drop-selected{outline:2px solid #8c3e50;outline-offset:-3px;z-index:1}

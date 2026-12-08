@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {registerHooks} from 'node:module';
+import {addBird,toggleBirdDrop,filterBirdDrops,BIRD_DROP_OFFSET,BIRD_DROP_SHAPES,dropContour} from '../bird-drop.mjs';
+import {tilePreview,birdDropArt2D} from '../park-2d.mjs';
+registerHooks({resolve(s,c,next){return next(s==='three'?new URL('../vendor/three.module.js',import.meta.url).href:s,c)}});
+const {birdDropGeometry}=await import('../bird-drop-geometry.mjs');
+const park={birds:[]};
+let r=toggleBirdDrop(park,0,0,3);
+assert.deepEqual(park.birds,[{route:0,phase:2,period:8,drops:[3]}]);assert.equal(r.index,0);
+toggleBirdDrop(park,0,0,5);assert.deepEqual(park.birds[0].drops,[3,5]);
+r=toggleBirdDrop(park,0,1,2);assert.equal(r.index,1);assert.deepEqual(park.birds[1].drops,[2]);
+r=toggleBirdDrop(park,1,0,5);assert.equal(r.index,0);assert.deepEqual(park.birds[0].drops,[3]);
+r=toggleBirdDrop(park,0,0,3);assert.equal(park.birds.length,1);assert.equal(park.birds[0].route,1);
+const i=addBird(park,1);assert.equal(i,1);toggleBirdDrop(park,i,0,4);assert.equal(park.birds[i].route,0);
+assert.equal(park.birds[0].route,1);
+filterBirdDrops(park,0,s=>s!==4);assert.equal(park.birds.length,1);
+for(let n=0;n<3;n++)addBird(park,1);assert.equal(addBird(park),-1);
+const limit={birds:[{route:0,phase:2,period:8,drops:Array.from({length:12},(_,i)=>i+1)}]};
+toggleBirdDrop(limit,0,0,13);assert.equal(limit.birds[0].drops.length,12);
+for(const shape of BIRD_DROP_SHAPES)for(const [x,z] of dropContour(shape,true)){assert.ok(Math.abs(x+BIRD_DROP_OFFSET[0])<.49);assert.ok(Math.abs(z+BIRD_DROP_OFFSET[1])<.49);}
+assert.ok(birdDropGeometry.attributes.position.count>90);assert.equal(birdDropGeometry.attributes.position.count,birdDropGeometry.attributes.color.count);
+assert.ok([...birdDropGeometry.attributes.position.array].every(Number.isFinite));
+const calls=new Set(),ctx=new Proxy({},{get(o,k){if(k in o)return o[k];return (...args)=>{calls.add(k);assert.ok(args.filter(v=>typeof v==='number').every(Number.isFinite));};}});
+tilePreview(ctx,{kind:'path',bird:true});birdDropArt2D(ctx,0,0);assert.ok(calls.has('closePath'));
+console.log('Bird drop art, editor auto-create, path switching, erase and limits passed.');
