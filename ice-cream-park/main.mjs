@@ -11,7 +11,7 @@ import {cameraAvailable} from '../shared/ar/camera.mjs';
 import {nativeSupported,requestNativeSession,createNativeHitSource,readNativeFrame} from '../shared/ar/native.mjs';
 import {bonusSolutionCounts,bonusCountLabel} from './bonus-census.mjs?v=20261208-38';
 import {PASS_CAP,MASTERY_CAP,sharedCountLabel} from './shared-analysis.mjs?v=20261208-36';
-import {gameHelp} from './help-content.mjs?v=20261208-brief1';
+import {gameHelp} from './help-content.mjs?v=20261208-ticket3';
 import {installContextHelp,createDwellHelp} from './context-help.mjs?v=20261208-hud2';
 import {birdDropGeometry} from './bird-drop-geometry.mjs';
 import {BIRD_DROP_OFFSET} from './bird-drop.mjs';
@@ -38,7 +38,7 @@ import {encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
 import {ACCESS_KEY,canCreate,readShared,proofLayout,recordTest,loadStaticLayout} from './creative-core.mjs?v=20261208-39';
 import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './asset-models.mjs?v=20261208-25';
 import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=20261208-visual1';
-import {MODIFIER_LESSONS,modifiersFor,lessonsThrough,loadModifiers,markModifiers,orderSpeedMarkup} from './modifier-guide.mjs?v=20261208-brief1';
+import {MODIFIER_LESSONS,modifiersFor,lessonsThrough,loadModifiers,markModifiers,orderSpeedMarkup,orderInputMarkup} from './modifier-guide.mjs?v=20261208-ticket3';
 import {segmentDisplay,beatBob,sfxVolume,speedStreakSample,rejectionReason,arrivalMarkers,displayConePosition,interactionCue,cueStyles,cueSample,paintCue,orderSequence} from './presentation.mjs?v=20261208-hop1';
 import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261208-onboarding1';
 import {loadProgress,saveProgress,checkpoint,resume,record,bonusUnlocked,canSelectOrder} from './progression.mjs?v=20261208-25';
@@ -502,8 +502,8 @@ function updateOrderResults(){
 $('order-results').addEventListener('click',e=>{if(paused||testOriginal)return;const b=e.target.closest('[data-arrival]');if(!b)return;const r=game.results.find(r=>r.id===Number(b.dataset.arrival));if(r)trace(r);});
 function updateStats(){const shown=deliveries.visible(game.results);for(const [id,value] of [['credits','$'+game.credits],['good',String(shown.filter(r=>r.ok).length)],['bad',String(shown.filter(r=>!r.ok).length)]]){const el=$(id);if(el.textContent!==value)el.textContent=value;}updateOrderResults();}
 function refresh(){updateViewButton();if(pendingOrderFeedback&&game.phase!=='run')return;const w=orderFor(game);const planning=['plan','failed'].includes(game.phase)&&!testOriginal;const specs=specsFor(w);if(!testOriginal&&!specs.some(s=>s.i===testIndex))testIndex=0;
- const multi=specs.length>1||board.routes.length>1;const modifier=s=>[s.stack.length?'IN '+s.stack.map(shape).join(''):'',s.phase!==1?'Beat '+s.phase:'',board.routes.length>1?'<span class="order-path path-'+(s.route===0?'a':'b')+'">PATH '+PATH_IDENTITIES[s.route].letter+'</span>':''].filter(Boolean).join(' · ');
- $('hazard-hint').hidden=!board.birds.length;$('hazard-hint').textContent=board.birds.length?'Bird: beat '+board.birds.map(b=>b.phase).join(', '):'';$('recipe').classList.toggle('multi-recipe',multi);$('recipe').innerHTML=specs.map((s,i)=>'<section class="order-spec" style="--scoops:'+s.recipe.length+'"><div class="lane-recipe"><small class="recipe-goal-label">OUT</small>'+(multi?'<b>'+String(i+1)+'</b>':'')+stackText(s.recipe)+'</div>'+(modifier(s)?'<div class="order-modifiers">'+(multi?'<b>'+String(i+1)+'</b>':'')+modifier(s)+'</div>':'')+orderSpeedMarkup(s.pace)+'</section>').join('');
+ const multi=specs.length>1||board.routes.length>1;const modifier=s=>[orderInputMarkup(s.stack,shape),s.phase!==1?'Beat '+s.phase:'',board.routes.length>1?'<span class="order-path path-'+(s.route===0?'a':'b')+'">PATH '+PATH_IDENTITIES[s.route].letter+'</span>':''].filter(Boolean).join(' · ');
+ $('hazard-hint').hidden=!board.birds.length;$('hazard-hint').textContent=board.birds.length?'Bird: beat '+board.birds.map(b=>b.phase).join(', '):'';$('recipe').classList.toggle('multi-recipe',multi);$('recipe').innerHTML=specs.map((s,i)=>'<section class="order-spec" style="--scoops:'+s.recipe.length+'"><div class="lane-recipe"><small class="recipe-goal-label">OUT</small>'+(multi?'<b>'+String(i+1)+'</b>':'')+stackText(s.recipe)+'</div><div class="order-modifiers">'+(multi?'<b>'+String(i+1)+'</b>':'')+modifier(s)+'</div>'+orderSpeedMarkup(s.pace)+'</section>').join('');
  const sequence=orderSequence(Array.from({length:w.count},(_,i)=>coneSpec(w,i,game.routeChoice))).map(v=>String(v.charCodeAt(0)-64));
  $('incoming').hidden=specs.length<2;
  $('incoming').innerHTML=specs.length<2?'':'<span class="queue-label">CONE ORDER</span><span class="queue-chips" aria-label="Spawn sequence '+sequence.join(', ')+'">'+sequence.map(v=>'<b>'+v+'</b>').join('')+'</span>';

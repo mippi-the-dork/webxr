@@ -232,6 +232,7 @@ export function gameHelp(el,ctx={}){
  if(d.order!==undefined)return tip(titleText(el)||'Select order','Play an unlocked order. Earn mastery and Gold by improving your layout.');
  if(d.picker!==undefined)return tip(d.picker==='bonus'?'Bonus orders':'Campaign','Switch between the 50 campaign orders and the bonus orders unlocked after completing the campaign.');
  if(d.guideTab!==undefined)return tip('Help topic','Read the controls or game rules for this topic.');
+ if(classes?.contains('order-cone')||classes?.contains('order-input-label'))return tip('Incoming cone · IN','This is what arrives at the entrance. A cone icon alone means it starts empty; any scoops shown after it are already on the cone.');
  if(classes?.contains('order-speed'))return tip(titleText(el)||'Cone speed','Movement distance per beat. This is independent of the global playback speed.');
  if(classes?.contains('order-path'))return tip('Assigned path','The route this cone travels through the park.');
  if(classes?.contains('order-marker'))return tip(titleText(el)||el.getAttribute('aria-label')||'Pending arrival','Markers fill in actual exit order. Completed results can be inspected.');

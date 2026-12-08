@@ -96,7 +96,7 @@ console.log('Flavor finials, persistent stopwatch icon and speed label validated
  // entry, corners and lane. It never affects simulation or pulse timing.
 const {pathBeatColors,tileBeat,coneGeometry,coneBandGeometry,coneProfile,paintWaffle}=await import('../park-art.mjs');
 const {pathFlash}=await import('../sim.mjs');
-const {orderSpeedMarkup}=await import('../modifier-guide.mjs');
+const {orderSpeedMarkup,orderInputMarkup}=await import('../modifier-guide.mjs');
 assert.equal(new Set(pathBeatColors).size,4);
 for(const b of LEVELS)for(const t of b.tiles){
  if(t.s===undefined){assert.equal(tileBeat(t),null);continue;}
@@ -202,3 +202,13 @@ assert.match(actionCss,/\.actions #fit\{grid-column:5;grid-row:1\}/);
 assert.match(actionCss,/#recipe \.order-speed\{grid-column:2;grid-row:1\/span 2/);
 assert.match(actionCss,/#hint\{color:var\(--sundae-ink\)\}/);
 assert.match(actionCss,/#order-report-open,#order-report-close\{[^}]*color:var\(--sundae-ink\)/);
+
+// Every ticket has an incoming cone icon, with preloaded scoops in their actual order.
+const testShape=k=>'<i data-flavor="'+k+'"></i>';
+assert.match(orderInputMarkup([],testShape),/IN <span class="order-cone"[^>]+title="Empty incoming cone"/);
+assert.doesNotMatch(orderInputMarkup([],testShape),/data-flavor/);
+assert.match(orderInputMarkup(['mango','cherry'],testShape),/IN <span class="order-cone"[^>]+title="Incoming cone"[^]*data-flavor="mango"[^]*data-flavor="cherry"/);
+assert.equal((orderInputMarkup(['mango','cherry'],testShape).match(/class="order-cone"/g)||[]).length,1);
+assert.match(source,/const modifier=s=>\[orderInputMarkup\(s.stack,shape\)/);
+assert.match(source,/stackText\(s.recipe\)\+'<\/div><div class="order-modifiers">/);
+assert.match(actionCss,/#recipe \.order-speed\{grid-column:2;[^}]*margin-inline-end:7px/);

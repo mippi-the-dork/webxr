@@ -73,3 +73,5 @@ const titleOnly=new Node('BUTTON','extra');titleOnly.setAttribute('title','Extra
 event('pointerover',titleOnly,{pointerType:'mouse'});for(const f of [...timers.values()])f();
 assert.equal(fixed.hidden,false);assert.equal(fixed.children[0].textContent,'Extra information');assert.equal(titleOnly.getAttribute('title'),'');
 event('pointerout',titleOnly,{relatedTarget:null});assert.equal(fixed.hidden,true);
+
+assert.match(gameHelp({classList:{contains:k=>k==='order-cone'}}).body,/starts empty/);

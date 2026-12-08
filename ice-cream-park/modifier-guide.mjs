@@ -18,3 +18,9 @@ export function markModifiers(storage,seen,keys){const next=[...new Set([...seen
 
 // Same stopwatch motif as the global playback speed control, but describes cone pace.
 export function orderSpeedMarkup(pace){const value=pace===.5?'½×':pace===2?'2×':'1×',description=pace===.5?'Half speed cone':pace===2?'Double speed cone':'Normal speed cone';return '<span class="order-speed" title="'+description+'" aria-label="'+description+'"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="14" r="8"/><path d="M12 6V2m-3 0h6m4 5 2-2m-9 5v4l3 2"/></svg>'+value+'</span>';}
+
+// IN always names the cone itself, even before any scoops are present.
+export function orderInputMarkup(stack,shape){
+ const cone='<span class="order-cone" role="img" aria-label="Cone" title="'+(stack.length?'Incoming cone':'Empty incoming cone')+'"><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M2.5 5.5 9.3 20q.7 1.4 1.4 0l6.8-14.5Z" fill="#e7b574" stroke="#99643d" stroke-width="1.2" stroke-linejoin="round"/><path d="m5 8 9 5M7 13l4.7 3m3-8-8.4 5M13 13l-4.1 2.5" fill="none" stroke="#b88047" stroke-width=".9" stroke-linecap="round"/><ellipse cx="10" cy="5.5" rx="7.5" ry="3.1" fill="#f5d49e" stroke="#99643d" stroke-width="1.2"/><ellipse cx="10" cy="5.3" rx="4.8" ry="1.45" fill="#c18c52"/></svg></span>';
+ return '<span class="order-input-label">IN '+cone+'</span>'+stack.map(shape).join('');
+}
