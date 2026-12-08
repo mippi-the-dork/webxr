@@ -1,6 +1,8 @@
-@font-face{font-family:Fredoka;src:url("./assets/fonts/Fredoka.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-@font-face{font-family:Nunito;src:url("./assets/fonts/Nunito.woff2") format("woff2");font-weight:400 900;font-style:normal;font-display:swap}
-:root{font-family:Nunito,ui-rounded,system-ui,sans-serif}
-h1,h2,h3,.order-toast-title,#order-toast-title,.park-title,.menu-title,.creator-ticket-preview summary{font-family:Fredoka,Nunito,ui-rounded,system-ui,sans-serif;font-weight:600}
+/* Ice cream shop display lettering + hand-drawn, readable UI lettering. */
+@font-face{font-family:Chewy;src:url("./assets/fonts/Chewy-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Balsamiq Sans";src:url("./assets/fonts/BalsamiqSans-400.woff2") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Balsamiq Sans";src:url("./assets/fonts/BalsamiqSans-700.woff2") format("woff2");font-weight:700;font-style:normal;font-display:swap}
+:root{--park-body-font:"Balsamiq Sans",ui-rounded,system-ui,sans-serif;--park-display-font:Chewy,var(--park-body-font);font-family:var(--park-body-font)}
+h1,h2,h3,.modal article h2,.order-toast-title,#order-toast-title,.brand strong,.park-title,.menu-title,.creator-ticket-preview summary,.primary,.primary:hover{font-family:var(--park-display-font);font-weight:400;letter-spacing:.025em}
 button,input,select,textarea{font-family:inherit}
-.context-tooltip,.dwell-help{font-family:Nunito,ui-rounded,system-ui,sans-serif}
+.context-tooltip,.dwell-help{font-family:var(--park-body-font)}
