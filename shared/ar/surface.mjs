@@ -5,6 +5,8 @@ import {ViroArSession,requestDeviceMotionPermission} from './vendor/viro/dist/ar
 import {cameraAvailable} from './camera.mjs';
 import {projectionFromIntrinsics} from './math.mjs';
 import {synchronizedSession} from './synchronized-session.mjs';
+import {SquareMarkerDetector,markerCamera} from './marker.mjs';
+import {MarkerBridge} from './marker-bridge.mjs';
 import {cameraIdentity,matchCalibration} from './calibration.mjs';
 const orientationAngle=()=>globalThis.screen?.orientation?.angle??globalThis.orientation??0;
 // Resolve only after the camera stream has opened, before WASM configuration.
@@ -48,7 +50,7 @@ export function boundedPlaneHit(T,hit,planes){
 }
 export class SurfaceProvider {
   id='tinyvio';mode='surface';
-  constructor({THREE,container,calibrationProfile=null,synchronizedTiming=false}){Object.assign(this,{THREE,container,calibrationProfile,synchronizedTiming});}
+  constructor({THREE,container,calibrationProfile=null,synchronizedTiming=false,markerWidthMeters=null}){Object.assign(this,{THREE,container,calibrationProfile,synchronizedTiming,markerWidthMeters});if(markerWidthMeters!==null){if(!Number.isFinite(markerWidthMeters)||markerWidthMeters<.02||markerWidthMeters>1)throw new Error('Marker width must be 2–100 cm.');this.id='marker';this.synchronizedTiming=true;}}
   available(){return cameraAvailable()&&!!globalThis.DeviceMotionEvent;}
   async start(signal){
     checkAbort(signal);
@@ -61,8 +63,17 @@ export class SurfaceProvider {
       arSetCameraIntrinsics:(fx,fy,cx,cy,width,height)=>{this.calibration={fx,fy,cx,cy,width,height};return true;},
       arSetPose:(qx,qy,qz,qw,px,py,pz,state)=>{this.pose={state,matrix:new T.Matrix4().compose(new T.Vector3(px,py,pz),new T.Quaternion(qx,qy,qz,qw),new T.Vector3(1,1,1)).toArray(),time:performance.now()};}
     };
+    if(this.markerWidthMeters!==null){this.markerBridge=new MarkerBridge(T);this.markerDetector=new SquareMarkerDetector();this.markerVisibility=()=>{if(document.hidden)this.markerBridge?.invalidate('page hidden');};globalThis.document?.addEventListener('visibilitychange',this.markerVisibility);}
+    const markerOptions=this.markerBridge?{poseSmoothing:false,onProcessedFrame:({gray,width,height,time,pose,ready})=>{
+      if(globalThis.document?.hidden){this.markerBridge.invalidate('page hidden');return;}
+      const started=performance.now(),corners=this.markerDetector.detect(gray,width,height);
+      const matrix=corners&&markerCamera(T,corners,this.calibration,this.markerWidthMeters);
+      const vio=ready&&pose?new T.Matrix4().compose(new T.Vector3(...pose.position),new T.Quaternion(...pose.quaternion),new T.Vector3(1,1,1)).toArray():null;
+      this.markerBridge.update({time,markerCamera:matrix,vioCamera:vio,vioReady:ready});
+      this.markerDetectionMs=performance.now()-started;
+    }}:{};
     const Session=this.synchronizedTiming?SynchronizedViroSession:CalibratedViroSession;
-    const session=new Session({sceneApi,detectPlanes:true,showCameraBackground:false,hideContentWhenLost:false,
+    const session=new Session({sceneApi,detectPlanes:true,showCameraBackground:false,hideContentWhenLost:false,...markerOptions,
       onStatus:(state,quality,detail)=>{this.status={state,quality,...detail};}},this.calibrationProfile);
     this.session=session;
     try{
@@ -92,7 +103,15 @@ export class SurfaceProvider {
       const hit=this.session.hitTest(cal.width/2,cal.height/2,cal.width,cal.height).find(h=>boundedPlaneHit(T,h,planes));
       if(hit)placementMatrix=new T.Matrix4().compose(new T.Vector3(...hit.position),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...hit.normal).normalize()),new T.Vector3(1,1,1)).toArray();
     }
-    return {tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,timing:this.session?.timingReport?.(now)??null,processedFrames:this.session?.timing?.stats.processed??null,calibrationSource:this.session?.calibrationSource??'estimated',cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
+    const base={tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,timing:this.session?.timingReport?.(now)??null,processedFrames:this.session?.timing?.stats.processed??null,calibrationSource:this.session?.calibrationSource??'estimated',cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
+    if(!this.markerBridge)return base;
+    if(changed||cameraInterrupted(video)||globalThis.document?.hidden)this.markerBridge.invalidate('camera interrupted');
+    const {cameraMatrix,...marker}=this.markerBridge.sample(now);
+    const tracking=base.tracking==='restart required'?'restart required':cameraMatrix?'tracking':'searching';
+    return {...base,tracking,metric:tracking==='tracking',cameraMatrix:tracking==='tracking'?cameraMatrix:null,
+      placementMatrix:tracking!=='tracking'?null:marker.state==='marker'?new T.Matrix4().toArray():valid&&placementMatrix?this.markerBridge.transform(placementMatrix):null,
+      marker:{...marker,detectionMs:this.markerDetectionMs??null,widthMeters:this.markerWidthMeters}};
+
   }
-  async stop(){this.session?.stop();this.session=null;this.video=null;this.pose=null;this.calibration=null;}
+  async stop(){this.session?.stop();if(this.markerVisibility)globalThis.document?.removeEventListener('visibilitychange',this.markerVisibility);this.markerVisibility=null;this.markerBridge?.invalidate();this.markerBridge=null;this.markerDetector=null;this.session=null;this.video=null;this.pose=null;this.calibration=null;}
 }

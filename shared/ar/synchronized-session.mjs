@@ -70,6 +70,7 @@ export const synchronizedSession=Base=>class extends Base{
   const valid=!!pose&&pose.state===3&&e.getStatus()===2&&e.poseConfidence()===3&&e.trackingReason()===0;
   const raw=pose?{position:[e.posePx(),e.posePy(),e.posePz()],quaternion:[e.poseQx(),e.poseQy(),e.poseQz(),e.poseQw()]}:{};
   this.readiness.frame({time:f.t,valid,...raw,motionAgeMs:this.timing.latest.motionAgeMs});
+  this.opts.onProcessedFrame?.({gray,width:w,height:h,time:f.t,pose,ready:this.readiness.ready});
  }
  stop(){
   if(this.videoCallback!==null)this.video?.cancelVideoFrameCallback?.(this.videoCallback);

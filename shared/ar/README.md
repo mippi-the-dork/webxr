@@ -83,3 +83,35 @@ and GPL dependencies for this implementation.
 `ManagedProvider` wraps browser providers with cancelable startup, late cleanup and background input suppression. The browser app can return to 3D even if the OS permission prompt is still open; a later grant is cleaned up without reviving the old session. The tracking lab includes bounded, local-only JSON diagnostics and a separate raw-sensor WASM replay page. See [VALIDATION.md](./VALIDATION.md) for test commands, recording format, dataset options, limitations and physical release gates.
 
 The lab also has an opt-in synchronized timing path (SurfaceProvider option synchronizedTiming: true) with fresh camera scheduling, causal motion queues and pose readiness. A recovered pose does not prove anchor continuity; use AnchorConfirmation from timing.mjs to block input until alignment is checked. The default game path is unchanged pending device validation. See VALIDATION.md for the timing matrix and limits.
+
+## Experimental marker-assisted surface mode
+
+The lab's fourth provider is an opt-in hybrid, using the same camera frame and
+intrinsics for the square fiducial detector and synchronized tinyvio. No second
+camera stream, new tracking dependency, cloud service or game integration.
+The reusable entry point is `makeProvider('marker', {THREE, container,
+markerWidthMeters: .15, calibrationProfile})`. The original provider IDs and
+game defaults remain unchanged. This is a single known square marker, not
+arbitrary-image hunting or a general replacement for MindAR.
+
+Print [marker-target.svg](../../ar-lab/marker-target.svg) at actual size (measure
+the **black square**, not the paper or white margin). Lay it flat on a textured
+surface, leave it stationary, and enter the measured width. With the marker
+visible, place the board at its center. Move sideways while maintaining sight
+of the marker and wait for scale lock. The direct pose uses marker corners,
+physical width and camera intrinsics. Local calibration is recommended:
+estimated intrinsics still permit testing but do not establish accurate camera
+geometry. A moving marker invalidates the stationary-world assumption.
+
+A similarity transform maps same-frame full-confidence VIO poses into marker
+coordinates, with a fitted scale, rotation and translation. It requires at
+least six spatially distinct paired observations, a minimum 8 cm marker-space
+baseline, stable gravity alignment and a hold-out check. Rigid pose matrices
+and board dimensions are preserved; only the VIO translations are scaled.
+While the marker is visible, direct marker pose is used rather than extrapolation.
+When it leaves view, the transformed VIO pose and bounded surface hit can be
+used for at most 3 seconds or 50 cm from the last observation, whichever comes
+first. VIO loss, stale frames, a conflicting marker observation or a camera
+configuration change invalidates the bridge; return to the marker. On recovery,
+check previously placed content before resuming interaction. These conservative
+lab thresholds are engineering guards, not measurements of tracking accuracy.

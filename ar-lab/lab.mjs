@@ -30,9 +30,9 @@ function initRenderer(){
 }
 const selected=()=>document.querySelector('input[name=provider]:checked').value;
 function setAvailability(){
- const name=selected();$('target-options').hidden=name!=='mindar';$('calibration-options').hidden=name!=='tinyvio';
+ const name=selected();$('target-options').hidden=name!=='mindar';$('calibration-options').hidden=!['tinyvio','marker'].includes(name);$('marker-options').hidden=name!=='marker';$('sync-timing-option').hidden=name==='marker';
  const profile=readCalibration();$('use-calibration').disabled=!profile;$('calibration-status').textContent=profile?'Local profile available. It applies only if the camera, resolution, orientation and zoom match.':'No saved profile. Estimated intrinsics will be used.';
- $('availability').textContent=name==='native'?'Native AR requires a compatible WebXR device.':name==='tinyvio'?'Allow camera and motion access. Use a well-lit, textured surface.':'Allow camera access. Keep the printed target in view.';
+ $('availability').textContent=name==='native'?'Native AR requires a compatible WebXR device.':name==='marker'?'Allow camera and motion access. Keep the printed square flat and stationary.':name==='tinyvio'?'Allow camera and motion access. Use a well-lit, textured surface.':'Allow camera access. Keep the printed target in view.';
 }
 document.querySelectorAll('input[name=provider]').forEach(x=>x.addEventListener('change',setAvailability));setAvailability();
 nativeSupported().then(ok=>{if(!ok&&selected()==='native'){document.querySelector('input[value=tinyvio]').checked=true;setAvailability();}document.querySelector('input[value=native]').disabled=!ok;});
@@ -57,6 +57,7 @@ function updateDiagnostic(time,sample){
  `Camera: ${matrix?matrix.slice(12,15).map(n=>n.toFixed(3)).join(', '):'—'}`,
  `Video: ${sample?.videoSize?.join(' × ')??'native'} | tile taps: ${taps}`,
  `Calibration: ${sample?.calibrationSource??'provider supplied'}`,
+ sample?.marker?`Marker: ${sample.marker.state} | ${sample.marker.reason} | scale: ${sample.marker.scale?.toFixed(3)??'not locked'} | pairs: ${sample.marker.pairs} | fit error: ${sample.marker.fitError==null?'n/a':(1000*sample.marker.fitError).toFixed(1)+' mm'} | detection: ${sample.marker.detectionMs?.toFixed(1)??'n/a'} ms`:'',
  sample?.timing?`Timing: ${sample.timing.scheduler} / ${sample.timing.source??'waiting'} | frame age: ${sample.timing.frameAgeMs?.toFixed(0)??'n/a'} ms | motion age: ${sample.timing.motionAgeMs?.toFixed(0)??'n/a'} ms | dropped: ${sample.timing.busy+sample.timing.clockRejected+sample.timing.engineRejected} | readiness: ${sample.timing.readiness.reason}`:'',
  `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,`Tracking: ${stats?.trackingPercent?.toFixed(1)??'0'}% | lost: ${stats?.losses??0} | recovered: ${stats?.recoveries??0}`,
  `Frame p95: ${stats?.frameP95Ms?.toFixed(1)??'n/a'} ms | motion events: ${diagnostics?.motionEvents??0}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
@@ -73,9 +74,9 @@ function render(time,frame){
   }
   rayValid=latest.tracking==='tracking'&&!!latest.cameraMatrix;
   ring.visible=rayValid&&!placed&&!!latest.placementMatrix;if(ring.visible){ring.matrix.fromArray(latest.placementMatrix);ring.matrixWorldNeedsUpdate=true;}
-  board.visible=placed&&rayValid;const alignment=anchorConfirmation.update(latest.timing?.readiness.recoveries??0,placed);$('confirm-anchor').hidden=!alignment||!rayValid;
+  board.visible=placed&&rayValid;const alignment=anchorConfirmation.update(latest.marker?.recoveries??latest.timing?.readiness.recoveries??0,placed);$('confirm-anchor').hidden=!alignment||!rayValid;
   $('place').disabled=!ring.visible;$('place').hidden=placed;
-  $('instruction').textContent=latest.tracking==='restart required'?'Camera configuration changed. Exit and restart tracking.':!rayValid?(provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):alignment?'Tracking recovered. Check that the board is still aligned, then Confirm board alignment or Reposition.':'Aim at a tile and tap the view. Move around the board to test stability.';
+  $('instruction').textContent=latest.tracking==='restart required'?'Camera configuration changed. Exit and restart tracking.':!rayValid?(provider.id==='marker'?'Aim at the complete stationary square marker.':provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):alignment?'Tracking recovered. Check that the board is still aligned, then Confirm board alignment or Reposition.':provider.id==='marker'&&!latest.marker?.scale?'Marker aligned. Move sideways with the marker visible to lock scale.':'Aim at a tile and tap the view. Move around the board to test stability.';
   updateDiagnostic(time,latest);renderer.render(scene,camera);
  }catch(e){error=e.message;diagnostics?.error(error);void end(error);}
 }
@@ -87,7 +88,7 @@ function interact(){
 }
 $('place').onclick=interact;canvas.addEventListener('pointerup',()=>{if(provider?.id!=='native')interact();});
 $('confirm-anchor').onclick=()=>{if(anchorConfirmation.confirm(rayValid))$('confirm-anchor').hidden=true;};
-$('reset').onclick=()=>{placed=false;board.visible=false;anchorConfirmation.update(latest?.timing?.readiness.recoveries??0,false);$('confirm-anchor').hidden=true;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
+$('reset').onclick=()=>{placed=false;board.visible=false;anchorConfirmation.update(latest?.marker?.recoveries??latest?.timing?.readiness.recoveries??0,false);$('confirm-anchor').hidden=true;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
 async function end(message='Tracking stopped.'){
  if(starting){cancelStart=true;void provider?.stop();experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
  const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
@@ -99,9 +100,9 @@ experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hu
 $('start').onclick=async()=>{
  if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new AnchorConfirmation();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
  try{
-  initRenderer();const id=selected();diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking'}[id];
+  initRenderer();const id=selected();diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking',marker:'Marker-assisted surface'}[id];
   if(id==='native')provider=new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider?.id==='native')void end('Native AR session ended.');}});
-  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,synchronizedTiming:$('sync-timing').checked}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
+  else{renderer.xr.enabled=false;provider=new ManagedProvider(['tinyvio','marker'].includes(id)?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,synchronizedTiming:$('sync-timing').checked,markerWidthMeters:id==='marker'?Number($('marker-width').value)/100:null}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
   await provider.start();if(cancelStart){starting=false;await end('Startup cancelled.');return;}renderer.setAnimationLoop(render);$('stop').disabled=false;
  }catch(e){starting=false;if(!cancelStart)diagnostics?.error(e.message);await end(cancelStart?'Startup canceled.':'Could not start: '+(e?.message||String(e)));}
  finally{starting=false;$('stop').disabled=false;}

@@ -165,3 +165,27 @@ Stationary drift windows use independent truth: at least 0.5 s of consecutive me
 - `node --test tests/ar-timing.test.mjs`: clock normalization, duplicate-frame rejection, causal draining, bounded buffers, stale/invalid/jumping pose, distinct-frame readiness, recovery confirmation and referenced stability metrics.
 - `node tools/ar-timing-browser-check.mjs`: actual tinyvio WASM with a real browser canvas camera stream and synthetic motion DOM events. With Chromium the test processed 22 unique frames in the initial measurement, then held its processing count at 23 while the camera stream was frozen and reported stale frame age (>1 s). Resuming the stream while stopping motion events advanced processing to 36 frames but reported motion age >850 ms and no ready pose. Cleanup stopped all tracks, game save unchanged. This browser test invokes SurfaceProvider directly without WebGL because the host's graphics initialization failed. No physical metric pose or rendered-anchor UX was tested.
 - A second Chromium test disabled requestVideoFrameCallback (`AR_TIMING_FALLBACK=1`). The delivered-frame counter fallback observed 92 render polls, processed 24 camera frames and rejected 68 duplicate polls. While frozen, 61 additional polls did not process a new image. Resuming only camera frames still reported stale motion and no ready pose. Browsers without either a frame callback or a usable delivered-frame counter remain searching rather than trusting a moving media clock.
+
+### Marker-assisted surface checks
+
+- `node --test tests/ar-marker.test.mjs` exercises the printable grid, rigid
+  metric pose geometry, rotated/oblique/noisy raster input, wrong/mirrored/
+  clipped/occluded/duplicate markers, movement baseline, known similarity
+  transform and scale, transformed placement, loss/expiry/recovery, stale
+  frames and opt-in provider selection. The samples and known pose pairs are
+  synthetic, not physical device recordings.
+- `tools/ar-marker-browser-check.mjs` exercises the real browser camera
+  stream API and pinned tinyvio WASM with a generated canvas camera, including
+  marker detection, pose loss, reacquisition, stale frame suppression, cleanup
+  and preservation of the game storage key. It does not require WebGL or test
+  rendered overlays. Run with Playwright and a local HTTP server as for
+  ar-timing-browser-check.mjs.
+- On physical Android Chrome and iOS Safari: print/measure the marker; compare
+  a 20 cm board against a ruler and check orientation, jitter and drift with
+  marker visible; lock scale while translating; move off marker and compare
+  alignment on nearby textured surfaces. Reacquire, deliberately lose VIO,
+  hide the tab, interrupt the camera, rotate the device, and verify placement
+  and input suppression and alignment confirmation. Repeat at different angles,
+  light levels, distances, camera profiles, and after device sleep. Report
+  marker detection time, scale, pair count, fitted residual and recovery counts.
+  No physical validation has been completed; do not enable by default.
