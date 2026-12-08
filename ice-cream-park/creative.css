@@ -69,7 +69,14 @@ body{padding-top:16px}header{background:#fff1d8;border:1px solid #c99e70;border-
 .creator-report .row button{width:auto;flex:1;font-size:.76rem;min-height:38px}
 .bird-editor{padding:10px;margin-top:10px;border:1px solid #caa77b;border-radius:10px;background:#fff9eb}
 .bird-editor h3{margin:0 0 4px}
-.bird-editor .row{margin-top:8px;flex-wrap:wrap}
+.bird-controls,.bird-fields{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.bird-controls label,.bird-fields label{min-width:0;align-content:start}
+.bird-editor select,.bird-editor input[type=number]{width:100%;min-width:0;max-width:100%}
+.bird-actions,.bird-timing{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end}
+.bird-actions button{min-width:0;min-height:44px;height:100%}
+.bird-timing label{height:100%;grid-template-rows:1fr auto}
+.bird-fields .note{margin:0}
+.bird-timing{grid-template-columns:repeat(auto-fit,minmax(min(100%,125px),1fr))}
 .bird-editor #paint-drops{width:100%;margin:4px 0}
 .bird-editor #paint-drops[aria-pressed=true]{background:#8c3e50;color:#fff9e9;border-color:#71364a}
 .tile.bird-drop-selected{outline:2px solid #8c3e50;outline-offset:-3px;z-index:1}

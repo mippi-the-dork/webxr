@@ -2,8 +2,14 @@ import assert from 'node:assert/strict';
 import {registerHooks} from 'node:module';
 import {addBird,toggleBirdDrop,filterBirdDrops,BIRD_DROP_OFFSET,BIRD_DROP_SHAPES,dropContour} from '../bird-drop.mjs';
 import {tilePreview,birdDropArt2D} from '../park-2d.mjs';
+import {LEVEL_DEFS} from '../campaign.mjs';
 registerHooks({resolve(s,c,next){return next(s==='three'?new URL('../vendor/three.module.js',import.meta.url).href:s,c)}});
 const {birdDropGeometry}=await import('../bird-drop-geometry.mjs');
+// Workshop defaults intentionally remain distinct from the campaign cadence.
+assert.deepEqual(LEVEL_DEFS.flatMap((level,i)=>(level.birds??[]).map(b=>[i+1,b.phase,b.period])),[[9,2,4],[10,3,4]]);
+const existing={birds:[{route:0,phase:3,period:4,drops:[2]}]};
+toggleBirdDrop(existing,0,0,3);
+assert.deepEqual(existing.birds,[{route:0,phase:3,period:4,drops:[2,3]}]);
 const park={birds:[]};
 let r=toggleBirdDrop(park,0,0,3);
 assert.deepEqual(park.birds,[{route:0,phase:2,period:8,drops:[3]}]);assert.equal(r.index,0);
