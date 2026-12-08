@@ -122,4 +122,4 @@ All 30 bonus orders use the current ticket, current board rules and matching mod
 
 ## Verification
 
-The regression suite checks all 80 tickets, exact first-use positions, speed-specific illustrations, route choices, shifted entry beats, report collapse/reopen/timeout and existing simulation replays. This is a content and rules audit, not a substitute for usability testing with new players.
+The regression suite checks all 80 tickets, exact first-use positions, speed-specific illustrations, route choices, shifted entry beats, detailed report collapse/reopen and independent celebration timeout and existing simulation replays. This is a content and rules audit, not a substitute for usability testing with new players.

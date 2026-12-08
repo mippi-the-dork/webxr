@@ -7,7 +7,7 @@ import {LEVEL_LESSONS} from '../campaign.mjs';
 import {BONUS_ORDERS} from '../bonus-orders.mjs';
 import {modifiersFor,MODIFIER_LESSONS} from '../modifier-guide.mjs';
 import {orderLesson,modifierVisual} from '../onboarding.mjs';
-import {emptyReport,newReport,collapseReport,reopenReport,tickReport} from '../attempt-report.mjs';
+import {resultReportVisibility} from '../attempt-report.mjs';
 const stack=items=>items.join(' › ')||'EMPTY';
 const all=Object.keys(MODIFIER_LESSONS);
 const firstUses={slow:3,loaded:5,mixed:7,fast:9,shifted:41,lane:45};
@@ -55,18 +55,16 @@ test('all 30 bonus orders derive their active modifiers from the actual ticket; 
  assert.match(orderLesson(WAVES[46],stack),/Path A[\s\S]*Path B/);
  assert.deepEqual(modifiersFor({recipe:['mango'],count:2,pace:1,mixed:true}),['loaded','mixed']);
 });
-test('both outcomes can collapse and reopen, timeout preserves data, new attempts reset state',()=>{
- for(const ok of [true,false]){
-  const event={ok,correct:ok?3:1,total:3,required:2};
-  const shown=newReport(event,2.6);assert.equal(shown.mode,'expanded');
-  let r=collapseReport(shown);assert.equal(r.mode,'collapsed');assert.equal(r.event,event);
-  r=reopenReport(r);assert.equal(r.mode,'expanded');assert.equal(r.event,event);
-  r=tickReport(r,5);assert.equal(r.mode,'expanded','reopened report stays open');
-  r=collapseReport(r);assert.equal(r.mode,'collapsed');assert.equal(r.remaining,0);
-  const expired=tickReport(shown,3);assert.equal(expired.mode,'collapsed');assert.equal(expired.event,event);
-  assert.equal(reopenReport(expired).mode,'expanded');assert.equal(emptyReport().event,null);
+test('the detailed report stays expanded until dismissed and can be reopened for every finished outcome',()=>{
+ for(const phase of ['failed','complete','won']){
+  const outcome=phase==='failed'?'fail':'pass';
+  assert.deepEqual(resultReportVisibility(phase,false),{panel:true,button:false,outcome});
+  assert.deepEqual(resultReportVisibility(phase,true),{panel:false,button:true,outcome});
+  assert.deepEqual(resultReportVisibility(phase,false),{panel:true,button:false,outcome});
  }
- assert.equal(reopenReport(emptyReport()).mode,'hidden');
+ for(const phase of ['plan','run'])for(const collapsed of [true,false]){
+  assert.deepEqual(resultReportVisibility(phase,collapsed),{panel:false,button:false,outcome:'pass'});
+ }
 });
 test('the UI uses one briefing path and provides labeled, accessible report controls',()=>{
  const main=read('main.mjs'),html=read('index.html'),css=read('style.css');
@@ -77,7 +75,15 @@ test('the UI uses one briefing path and provides labeled, accessible report cont
   assert.match(html,new RegExp('id="'+id+'"[^>]*aria-label='));
   assert.ok(css.includes('#'+id));assert.ok(main.includes("$('"+id+"').onclick"));
  }
- assert.match(main,/function clearOrderFeedback\(\)\{attemptReport=emptyReport/);
- assert.match(main,/tickReport\(attemptReport,dt\)/);
- assert.match(main,/if\(restore\)return;/);
+ assert.match(html,/<div id="results"[^>]*><div id="results-content"><\/div><button id="order-report-close"/);
+ assert.match(html,/id="order-report-open"[^>]*aria-controls="results"/);
+ const celebration=html.match(/<div id="order-toast".*?(?=\n)/)[0];
+ assert.doesNotMatch(celebration,/order-report-(?:close|open)/);
+ assert.match(main,/function clearOrderFeedback\(\)\{\s*reportCollapsed=false/);
+ assert.match(main,/resultReportVisibility\(game.phase,reportCollapsed\)/);
+ assert.match(main,/renderAttemptReport\(\);if\(\['failed','complete','won'\]\.includes\(game.phase\)\)\{\$\('results-content'\)\.innerHTML=/);
+ assert.match(main,/orderToastLife=milestone\?4:2.6/);
+ assert.match(main,/if\(orderToastLife<=0\)\{\$\('order-toast'\)\.hidden=true;\$\('confetti'\)\.replaceChildren\(\);\}/);
+ assert.match(main,/reportCollapsed=saved.reportCollapsed/);
+ assert.match(main,/reportCollapsed=!!viewHandoff\?\.reportCollapsed/);
 });
