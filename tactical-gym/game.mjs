@@ -1,0 +1,154 @@
+import * as T from 'three';
+import {OrbitControls} from '../ice-cream-park/vendor/OrbitControls.js';
+import {NativeProvider,nativeSupported,BrowserARView,ManagedProvider} from '../shared/ar/index.mjs';
+import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reason,act,undoMove,orient,beginEnemy,enemyAction,fresh,fixture,validSave,SAVE_KEY} from './sim.mjs';
+const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('view'),dialog=$('dialog');
+let s=fresh(),selected='v',mode=null,inspection=null,busy=false,scenario='main',provider=null,arView=null,latest=null,placed=false,starting=false,trackingLost=false,alignment=false,overview=false,epoch=0;
+try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY));if(validSave(raw)){s=raw;s.undo=null;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);}}catch{}
+function save(){if(scenario!=='main'){$('save-status').textContent='Test scenario · not saved';return;}try{localStorage.setItem(SAVE_KEY,JSON.stringify({...s,undo:null}));$('save-status').textContent='Saved locally';}catch{$('save-status').textContent='Save unavailable';}}
+let renderer,flat=false,SurfaceProvider,ImageProvider,arPending=null;
+try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});}catch(e){flat=true;}
+if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.xr.enabled=false;}
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.01,100),anchor=new T.Group(),board=new T.Group(),raycaster=new T.Raycaster();
+scene.add(anchor,new T.HemisphereLight(0xfff4dd,0x637d69,2.2));anchor.add(board);
+const sun=new T.DirectionalLight(0xffe5bd,2);sun.position.set(4,9,6);scene.add(sun);
+const control=new OrbitControls(camera,canvas);control.enableDamping=true;control.enablePan=false;control.minDistance=6;control.maxDistance=24;control.maxPolarAngle=Math.PI*.47;control.minPolarAngle=.05;
+function recenter(){overview=false;camera.position.set(8,10,11);control.target.set(0,.3,0);control.update();$('overview').classList.remove('active');}
+recenter();
+const geom={tile:new T.BoxGeometry(.96,1,.96),disk:new T.CylinderGeometry(.29,.33,.08,16),body:new T.CylinderGeometry(.19,.24,.40,10),head:new T.SphereGeometry(.18,12,8),arrow:new T.ConeGeometry(.10,.24,3),wall:new T.BoxGeometry(.83,1.08,.83),base:new T.BoxGeometry(7.25,.2,7.25),ring:new T.RingGeometry(.33,.40,24).rotateX(-Math.PI/2),bar:new T.BoxGeometry(.60,.055,.055)};
+const mats=new Map();function mat(color,roughness=.8){if(!mats.has(color))mats.set(color,new T.MeshStandardMaterial({color,roughness}));return mats.get(color);}
+function mesh(g,c,parent,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(g,mat(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
+const step=.72,top=i=>s.tiles[i].h*step+.18;
+function pos(i){const [x,z]=coords(i);return [x-3,z-3];}
+let picks=[],labels=[];
+function rebuild(){
+ const legalFlat=new Set(mode&&selected?targets(s,selected,mode):[]);
+ if(flat){
+  $('flat-board').replaceChildren(...s.tiles.map((t,i)=>{const b=document.createElement('button'),u=occupant(s,i),[x,z]=coords(i);b.dataset.tile=i;b.className='flat-tile '+t.surface+(t.wall?' wall':'')+(legalFlat.has(i)?' legal '+ACTIONS[mode].target:'')+(u?.id===selected?' selected':'');b.setAttribute('aria-label',`Tile ${x+1},${z+1}, height ${t.h}${u?', '+CLASSES[u.kind].name+', '+u.hp+' HP':''}`);b.title=b.getAttribute('aria-label');b.disabled=!canPlay();const level=document.createElement('small');level.textContent='H'+t.h;b.append(level);if(u){const token=document.createElement('span');token.className='token '+u.team;token.textContent=({vanguard:'V',ranger:'R',geomancer:'G',bulwark:'B',marksman:'M'})[u.kind]+' '+['↑','→','↓','←'][u.face];b.append(token);const hp=document.createElement('span');hp.className='flat-hp';hp.textContent=u.hp+' HP';b.append(hp);}else if(t.wall)b.append('▧');b.onclick=()=>hitTile(i);return b;}));
+  return;
+ }
+ board.clear();picks=[];labels=[];const legal=new Set(mode&&selected?targets(s,selected,mode):[]);
+ mesh(geom.base,0x735a40,board,0,-.12,0);
+ s.tiles.forEach((t,i)=>{const [x,z]=pos(i),y=top(i),color=t.surface==='water'?0x4389a4:((x+z+6)%2?0x819b70:0x92a77c);
+ const block=mesh(geom.tile,color,board,x,y/2,z,1,y,1);block.userData.tile=i;picks.push(block);
+ if(t.wall){const wall=mesh(geom.wall,0x7c8580,board,x,y+.54,z);wall.userData.tile=i;picks.push(wall);}
+ if(legal.has(i)||inspection===i){const h=mesh(geom.tile,legal.has(i)?(ACTIONS[mode].target==='tile'?0x79b9e8:ACTIONS[mode].target==='terrain'?0xc3a1ed:0xe99966):0xeacf80,board,x,y+.015,z,.91,.028,.91);h.userData.tile=i;picks.push(h);}
+ });
+ for(const u of alive(s)){const [x,z]=pos(u.pos),y=top(u.pos),g=new T.Group();g.position.set(x,y,z);board.add(g);
+ const friendly=u.team==='player',color=friendly?({vanguard:0x5c9bd3,ranger:0x64ad99,geomancer:0xa68ac9}[u.kind]):0xc46a59;
+ mesh(geom.disk,friendly?0x406a9c:0x9a4c40,g,0,.045,0);
+ if(u.id===selected)mesh(geom.ring,0xe6c577,g,0,.012,0);
+ mesh(geom.body,color,g,0,.29,0);mesh(geom.head,0xe6bf92,g,0,.59,0);
+ const turn=new T.Group();turn.rotation.y=-u.face*Math.PI/2;g.add(turn);
+ const arrow=mesh(geom.arrow,0xf7e5b4,turn,0,.12,-.37);arrow.rotation.x=-Math.PI/2;
+ if(u.kind==='bulwark'||u.kind==='vanguard')mesh(geom.wall,0xa3abad,turn,0,.30,-.24,.52,.36,.14);
+ if(u.kind==='ranger'||u.kind==='marksman')mesh(geom.wall,0x6d4733,turn,.23,.40,0,.08,.42,.12);
+ if(u.kind==='geomancer')mesh(geom.wall,0xd9c1e7,turn,.25,.42,0,.09,.75,.09);
+ const label=new T.Group();label.position.set(0,.91,0);g.add(label);mesh(geom.bar,0x27342c,label,0,0,0);mesh(geom.bar,friendly?0x96d99c:0xf08872,label,-.3*(1-u.hp/CLASSES[u.kind].hp),0,.035,u.hp/CLASSES[u.kind].hp,1,1);labels.push(label);
+ g.traverse(o=>{if(o.isMesh){o.userData.tile=u.pos;picks.push(o);}});
+ }
+}
+function setFlat(on){flat=on||!renderer;canvas.hidden=flat;$('flat-board').hidden=!flat;$('view-mode').textContent=flat?'3D':'2D';$('view-mode').disabled=!renderer||!!provider;$('overview').disabled=flat;$('recenter').disabled=flat;$('ar').disabled=!renderer;$('hint').textContent=flat?'Tap a tile or unit · H = elevation':'Drag to orbit · Pinch or scroll to zoom';control.enabled=!flat;update();}
+$('view-mode').onclick=()=>setFlat(!flat);
+function canPlay(){return !document.hidden&&!busy&&!s.outcome&&s.phase==='player'&&(!provider||(!starting&&placed&&latest?.tracking==='tracking'&&!alignment));}
+function message(t){$('details').textContent=t;}
+function update({rebuildBoard=true}={}){
+ if(!unit(s,selected)?.hp){selected=alive(s).find(u=>u.team==='player')?.id??null;mode=null;}
+ if(mode&&(!unit(s,selected)||!targets(s,selected,mode).length))mode=null;
+ const u=unit(s,selected),play=canPlay();
+ $('round').textContent='Round '+s.round+' · '+(s.outcome?s.outcome:s.phase==='player'?'Your phase':'Enemy phase');
+ $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>{const b=document.createElement('button');b.dataset.unit=v.id;b.classList.toggle('active',v.id===selected);b.disabled=!v.hp||!play;b.innerHTML='<i class="unit-dot"></i><span class="unit-name">'+CLASSES[v.kind].name+'</span><span class="unit-hp">'+v.hp+'/'+CLASSES[v.kind].hp+' HP</span><span class="ap">'+ '●'.repeat(v.ap)+'○'.repeat(2-v.ap)+'</span>';b.onclick=()=>select(v.id);return b;}));
+ $('selected-info').textContent=u?CLASSES[u.kind].description:'No squad members remain.';
+ $('actions').replaceChildren(...(u?CLASSES[u.kind].actions:[]).map(a=>{const spec=ACTIONS[a],b=document.createElement('button');b.dataset.action=a;b.innerHTML=spec.name+'<small>'+spec.cost+' AP · '+spec.range+' range</small>';b.title=spec.description;b.disabled=!play||u.ap<spec.cost||!targets(s,u.id,a).length;b.classList.toggle('active',mode===a);b.onclick=()=>{mode=mode===a?null:a;inspection=null;message(mode?spec.description:'Select an action.');update();};return b;}));
+ $('end').disabled=!play;$('undo').disabled=!play||!s.undo;$('cancel').disabled=!play||!mode;
+ document.querySelectorAll('[data-face]').forEach(b=>{b.disabled=!play||!u;b.classList.toggle('active',u?.face===Number(b.dataset.face));});
+ $('result').hidden=!s.outcome;$('result-title').textContent=s.outcome==='victory'?'Victory':'Defeat';$('result-detail').textContent='Round '+s.round+' · '+s.stats.actions+' actions · '+s.stats.terrain+' terrain changes';
+ if(rebuildBoard)rebuild();
+}
+function select(id){selected=id;mode=null;inspection=null;message(CLASSES[unit(s,id).kind].description);update();}
+function hitTile(i){
+ if(!canPlay())return;const v=occupant(s,i);
+ if(mode){const error=reason(s,selected,mode,i);if(error){if(v?.team==='player'&&v.id!==selected){select(v.id);return;}message(error);return;}
+  const before=s.events.length;act(s,selected,mode,i);message(s.events.slice(Math.min(before,Math.max(0,s.events.length-3))).slice(-3).map(e=>e.message).join(' · '));mode=null;inspection=null;save();update();return;
+ }
+ if(v?.team==='player'){select(v.id);return;}
+ inspection=i;message(v?CLASSES[v.kind].name+' · '+v.hp+'/'+CLASSES[v.kind].hp+' HP · '+CLASSES[v.kind].description:'Tile '+(i+1)+' · Elevation '+s.tiles[i].h+' · '+s.tiles[i].surface+(s.tiles[i].wall?' · Solid obstacle':''));update();
+}
+function pick(ray){raycaster.ray.copy(ray);board.updateWorldMatrix(true,true);const hit=raycaster.intersectObjects(picks,false)[0];if(hit)hitTile(hit.object.userData.tile);}
+let pointer=null;canvas.addEventListener('pointerdown',e=>{if(pointer)pointer.moved=true;else pointer={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};});
+canvas.addEventListener('pointermove',e=>{if(pointer&&Math.hypot(e.clientX-pointer.x,e.clientY-pointer.y)>7)pointer.moved=true;});
+canvas.addEventListener('pointercancel',()=>pointer=null);
+canvas.addEventListener('pointerup',e=>{if(!pointer||pointer.id!==e.pointerId)return;const moved=pointer.moved;pointer=null;if(moved||provider?.id==='native'||!canPlay())return;const r=canvas.getBoundingClientRect();raycaster.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),provider?arView.camera:camera);pick(raycaster.ray);});
+$('cancel').onclick=()=>{mode=null;message('Targeting canceled.');update();};
+$('undo').onclick=()=>{if(canPlay()&&undoMove(s)){mode=null;message('Movement undone.');save();update();}};
+document.querySelectorAll('[data-face]').forEach(b=>b.onclick=()=>{if(canPlay()&&orient(s,selected,Number(b.dataset.face))){save();update();}});
+$('overview').onclick=()=>{overview=!overview;camera.position.set(overview?0:8,overview?15:10,overview?.1:11);control.update();$('overview').classList.toggle('active',overview);};$('recenter').onclick=recenter;
+$('end').onclick=async()=>{if(!canPlay()||!beginEnemy(s))return;busy=true;mode=null;save();update();const run=++epoch;
+ while(s.phase==='enemy'&&!s.outcome&&run===epoch){if(provider&&(!placed||latest?.tracking!=='tracking'||alignment)){await new Promise(r=>setTimeout(r,120));continue;}
+  enemyAction(s);message(s.events.at(-1)?.message??'Enemy phase');save();update();await new Promise(r=>setTimeout(r,160));}
+ if(run!==epoch)return;busy=false;save();update();};
+function reset(name='main') {epoch++;busy=false;scenario=name;s=name==='main'?fresh():fixture(name);selected='v';mode=null;inspection=null;save();update();message('Choose a unit and action.');}
+$('retry').onclick=()=>{if(!provider||placed&&latest?.tracking==='tracking'&&!alignment)reset(scenario);};$('restart').onclick=()=>openDialog('Restart encounter',container=>{const p=document.createElement('p');p.textContent='Restart this encounter? Current encounter progress will be replaced.';container.append(p);addButton(container,'Restart',()=>{dialog.close();reset(scenario);});});
+function addButton(c,text,fn){const b=document.createElement('button');b.textContent=text;b.onclick=fn;c.append(b);}
+function openDialog(title,build){$('dialog-title').textContent=title;const c=$('dialog-content');c.replaceChildren();build(c);dialog.showModal();}
+$('close').onclick=()=>dialog.close();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+$('help').onclick=()=>openDialog('How to play',c=>{c.innerHTML='<p>Defeat the enemy squad. Each adventurer has two action points per round. Switch between them freely before ending your phase.</p><p>Choose an action, then tap a highlighted tile or character. Blue shows movement, amber shows attacks, purple shows terrain changes. A shield blocks two points of frontal direct damage. Shoves ignore shields, and collisions or falls cause damage.</p><p>Raise or lower terrain to change movement and firing lines. Move normally across one elevation step; the Ranger can Reposition across two. Inspect an enemy or tile without an active action.</p><p>Drag to orbit, pinch or scroll to zoom. Overview provides a top-down tactical view. North is the initial far edge of the board; facing arrows show the current orientation.</p>';});
+$('log-toggle').onclick=()=>openDialog('Combat log',c=>{for(const e of [...s.events].reverse()){const p=document.createElement('p');p.textContent=e.message;c.append(p);}if(!s.events.length)c.textContent='No actions yet.';});
+$('debug-toggle').onclick=()=>openDialog('Test scenarios',c=>{for(const [n,t] of [['ledge','Ledge · Shove the adjacent enemy east'],['sight','Line of sight · Obstruction'],['terrain','Terrain · Raise or lower a firing position']])addButton(c,t,()=>{dialog.close();reset(n);});addButton(c,'Return to saved encounter',()=>{dialog.close();try{const raw=JSON.parse(localStorage.getItem(SAVE_KEY));if(validSave(raw)){epoch++;busy=false;s=raw;scenario='main';mode=null;inspection=null;selected='v';while(s.phase==='enemy'&&!s.outcome)enemyAction(s);save();update();return;}}catch{}reset();});const p=document.createElement('p');p.textContent=JSON.stringify(s.stats);c.append(p);});
+const nativeOK=!!renderer&&await nativeSupported();
+$('ar').onclick=()=>{if(provider){void stopAR();return;}if(!renderer||arPending)return;openDialog('Choose AR tracking',c=>{
+ const p=document.createElement('p');p.textContent='AR is optional. Experimental camera providers require physical device validation. Your encounter stays intact when switching modes.';c.append(p);
+ if(nativeOK)addButton(c,'Native WebXR · Recommended',()=>{dialog.close();void startAR('native');});
+ const surfaceButton=document.createElement('button');surfaceButton.textContent='Surface tracking · Experimental';surfaceButton.disabled=!SurfaceProvider;surfaceButton.onclick=()=>{dialog.close();void startAR('tinyvio');};c.append(surfaceButton);if(!SurfaceProvider)import('../shared/ar/surface.mjs').then(m=>{SurfaceProvider=m.SurfaceProvider;surfaceButton.disabled=false;}).catch(()=>surfaceButton.textContent='Surface tracking unavailable');
+ const link=document.createElement('a');link.href='../ar-lab/target.png';link.target='_blank';link.rel='noopener';link.textContent='Open printable image target (print 15 cm wide)';c.append(link);
+ const imageButton=document.createElement('button');imageButton.textContent='Image tracking · Experimental';imageButton.disabled=!ImageProvider;imageButton.onclick=()=>{dialog.close();void startAR('mindar');};c.append(imageButton);if(!ImageProvider)import('../shared/ar/image.mjs').then(m=>{ImageProvider=m.ImageProvider;imageButton.disabled=false;}).catch(()=>imageButton.textContent='Image tracking unavailable');
+});};
+function status(t){$('tracking-status').textContent=t;}
+function anchorAt(matrix){anchor.matrixAutoUpdate=false;anchor.matrix.fromArray(matrix).multiply(new T.Matrix4().makeScale(.04,.04,.04));anchor.matrixWorldNeedsUpdate=true;placed=true;alignment=false;trackingLost=false;update();}
+async function startAR(id){
+ if(provider||busy||arPending||!renderer)return;
+ const returnFlat=flat;if(flat)setFlat(false);
+ let raw;
+ if(id==='native')raw=new NativeProvider({renderer,overlay:$('game'),onEnd:()=>{if(provider===managed)void stopAR();}});
+ else if(id==='tinyvio')raw=new SurfaceProvider({THREE:T,container:stage});
+ else raw=new ImageProvider({THREE:T,container:stage,targetUrl:new URL('../ar-lab/target.mind',import.meta.url).href,widthMeters:.15});
+ const managed=new ManagedProvider(raw);managed.returnFlat=returnFlat;provider=managed;starting=true;latest=null;placed=false;alignment=false;trackingLost=false;mode=null;control.enabled=false;anchor.visible=false;document.body.classList.add('ar-active');$('view-mode').disabled=true;$('ar').textContent='Exit AR';$('tracking').hidden=false;status('Starting tracking…');update();
+ try{await managed.start();if(provider!==managed)return;starting=false;if(id!=='native')arView=new BrowserARView({THREE:T,provider:managed,canvas,renderer});status('Move slowly to acquire tracking.');}
+ catch(e){if(provider===managed){await stopAR();message('AR unavailable: '+e.message);}}
+}
+async function stopAR(){
+ const old=provider;if(!old)return;const pending=old.state==='starting';arPending=true;provider=null;starting=false;latest=null;arView=null;placed=false;alignment=false;trackingLost=false;
+ anchor.visible=true;anchor.matrixAutoUpdate=true;anchor.position.set(0,0,0);anchor.scale.set(1,1,1);anchor.quaternion.identity();anchor.updateMatrix();control.enabled=true;document.body.classList.remove('ar-active');$('ar').textContent='AR';$('tracking').hidden=true;$('place').hidden=true;$('confirm').hidden=true;$('relocate').hidden=true;
+ try{await old.stop();}catch(e){message('Tracking stopped: '+e.message);}if(pending&&old.pending){arPending=old.pending.catch(()=>{}).finally(()=>{arPending=null;$('ar').disabled=!renderer;renderer.xr.enabled=false;});}else arPending=null;renderer.xr.enabled=false;setFlat(old.returnFlat);$('ar').disabled=!!arPending;resize();update();
+}
+$('place').onclick=()=>{if(latest?.tracking==='tracking'&&latest.placementMatrix&&!placed)anchorAt(latest.placementMatrix);};
+$('confirm').onclick=()=>{if(latest?.tracking==='tracking'){alignment=false;trackingLost=false;update();}};
+$('relocate').onclick=()=>{placed=false;anchor.visible=false;alignment=false;trackingLost=false;update();};
+$('game').addEventListener('beforexrselect',e=>{if(e.target.closest('button,a,dialog,#hud,header,footer'))e.preventDefault();});
+const controller=renderer?.xr.getController(0);controller?.addEventListener('select',()=>{if(provider?.id!=='native'||latest?.tracking!=='tracking')return;if(!placed){if(latest.placementMatrix)anchorAt(latest.placementMatrix);return;}if(!canPlay())return;const m=new T.Matrix4().fromArray(latest.cameraMatrix);pick(new T.Ray(new T.Vector3().setFromMatrixPosition(m),new T.Vector3(0,0,-1).transformDirection(m)));});if(controller)scene.add(controller);
+function resize(){if(provider||!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();const aspect=w/h;camera.fov=aspect<1?Math.min(80,39/aspect):39;camera.updateProjectionMatrix();}
+new ResizeObserver(resize).observe(stage);resize();
+const worldQ=new T.Quaternion(),parentQ=new T.Quaternion();
+function faceLabels(cam){cam.getWorldQuaternion(worldQ);for(const label of labels){label.parent.getWorldQuaternion(parentQ);label.quaternion.copy(parentQ.invert().multiply(worldQ));}}
+let wasPlay=canPlay();
+renderer?.setAnimationLoop((time,frame)=>{
+ if(provider){
+  if(starting)return;
+  try{
+   latest=provider.id==='native'?provider.sample(frame):arView.sample();
+   const valid=!document.hidden&&latest.tracking==='tracking'&&!!latest.cameraMatrix;
+   if(placed&&!valid)trackingLost=true;
+   if(valid&&trackingLost&&provider.id!=='mindar')alignment=true;
+   if(valid&&provider.id==='mindar')trackingLost=false;
+   anchor.visible=placed&&valid&&!alignment;
+   if(alignment&&valid)anchor.visible=placed; // visible for alignment inspection, input still blocked
+   $('place').hidden=placed||!valid||!latest.placementMatrix;$('confirm').hidden=!valid||!alignment;$('relocate').hidden=!placed;
+   $('tracking').hidden=placed&&valid&&!alignment;
+   status(latest.tracking==='restart required'?'Tracking configuration changed. Exit AR and restart.':!valid?'Acquiring tracking. Keep the target or textured surface in view.':alignment?'Tracking recovered. Check board alignment before continuing.':!placed?'Place the board on the tracked surface.':'Tracking');
+   const play=canPlay();if(play!==wasPlay){wasPlay=play;update();}
+   if(provider.id==='native'){faceLabels(renderer.xr.getCamera());renderer.render(scene,camera);}else{faceLabels(arView.camera);renderer.render(scene,arView.camera);}
+  }catch(e){void stopAR();message('AR stopped: '+e.message);}
+ }else if(!flat){control.update();faceLabels(camera);renderer.render(scene,camera);}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&provider){latest=null;trackingLost=true;anchor.visible=false;update();}});
+window.addEventListener('pagehide',()=>{void stopAR();});save();setFlat(flat||new URLSearchParams(location.search).get('view')==='2d');

@@ -1,0 +1,44 @@
+// Optional browser smoke test. Playwright and the executable are test-only.
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {readFile} from 'node:fs/promises';
+import {fileURLToPath} from 'node:url';
+import {fresh,key,SAVE_KEY} from '../sim.mjs';
+const require=createRequire(import.meta.url),{chromium}=require('playwright');
+const executablePath=process.env.TACTICAL_CHROMIUM||undefined;
+const args=['--no-sandbox','--enable-unsafe-swiftshader'];
+if(process.env.TACTICAL_NO_GPU)args.push('--disable-gpu','--disable-software-rasterizer','--no-zygote','--single-process');
+const browser=await chromium.launch({headless:true,executablePath,args});
+try{
+ const p=await browser.newPage({viewport:{width:1280,height:800}}),errors=[];
+ p.on('pageerror',e=>errors.push(e.message));
+ const root=new URL('../../',import.meta.url);
+ const contentTypes={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
+ await p.route('https://tactical.test/**',async route=>{try{const path=new URL(route.request().url()).pathname.replace(/^\//,'');const name=path.endsWith('/')?path+'index.html':path;const content=await readFile(new URL(name,root));const ext=name.slice(name.lastIndexOf('.'));await route.fulfill({body:content,contentType:contentTypes[ext]||'application/octet-stream'});}catch{await route.fulfill({status:404,body:'Not found'});}});
+ await p.addInitScript(({key,scoop})=>{localStorage.setItem('ice-cream-park-v3',scoop);},{key:SAVE_KEY,scoop:'untouched'});
+ await p.goto('https://tactical.test/tactical-gym/?view=2d');
+ await p.waitForSelector('[data-unit="v"]');
+ const state=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEY);
+ const initial=await state();assert.equal(initial.round,1);
+ await p.locator('[data-action="move"]').click();
+ await p.locator('[data-tile="'+key(0,5)+'"]').click();
+ let s=await state();assert.equal(s.units.find(u=>u.id==='v').pos,key(0,5));assert.equal(s.units.find(u=>u.id==='v').ap,1);
+ await p.locator('#undo').click();assert.equal((await state()).units.find(u=>u.id==='v').pos,initial.units[0].pos);
+ await p.locator('[data-unit="g"]').click();await p.locator('[data-action="raise"]').click();await p.locator('[data-tile="'+key(1,5)+'"]').click();assert.equal((await state()).tiles[key(1,5)].h,1);
+ await p.locator('#end').click();await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).round===2,SAVE_KEY);await p.waitForFunction(()=>!document.getElementById('end').disabled);
+ const saved=await state();await p.reload();await p.waitForSelector('[data-unit="v"]');assert.deepEqual(await state(),saved);
+ await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Ledge · Shove the adjacent enemy east'}).click();await p.locator('[data-action="shove"]').click();await p.locator('[data-tile="'+key(3,4)+'"]').click();assert.match(await p.locator('#details').innerText(),/Fall/);assert.deepEqual(await state(),saved);
+ if(process.env.TACTICAL_SCREENSHOT)await p.screenshot({path:process.env.TACTICAL_SCREENSHOT});
+ await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
+ for(const viewport of [{width:390,height:844},{width:844,height:390}]){
+  await p.setViewportSize(viewport);await p.waitForTimeout(150);assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);const box=await p.locator('#flat-board').boundingBox();assert.ok(box.width>100&&box.height>30);assert.ok((await p.locator('#end').boundingBox()).y<viewport.height);
+ }
+ assert.equal(await p.evaluate(()=>localStorage.getItem('ice-cream-park-v3')),'untouched');assert.deepEqual(errors,[]);
+ console.log('Browser: movement, undo, terrain, turn transition, resume, isolated fixtures, mobile orientation and Scoop Loop storage isolation passed.');
+ // Optional real WebGL checks when the runner has WebGL support.
+ if(await p.locator('#view-mode').isEnabled()){
+  await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);
+  await p.locator('#overview').click();await p.locator('#ar').click();await p.getByRole('button',{name:'Image tracking · Experimental'}).waitFor();await p.locator('#close').click();assert.deepEqual(errors,[]);
+  console.log('3D renderer, overview and AR chooser smoke passed.');
+ }else console.log('WebGL unavailable on runner; 3D and device AR not tested.');
+}finally{await browser.close();}
