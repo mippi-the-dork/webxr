@@ -1,7 +1,7 @@
 // Local community passport. Share fragments are data, not a hosted leaderboard.
-import {encodeLevel,decodeLevel,validateLevel} from './level-codec.mjs?v=20261207-8';
-import {readShared,sharedFragment,proofLayout} from './creative-core.mjs?v=20261207-8';
-import {TYPES,PATTERNS,fresh,build,boardFor,expeditePlanning} from './sim.mjs?v=20261207-4';
+import {encodeLevel,decodeLevel,validateLevel} from './level-codec.mjs?v=20261208-25';
+import {readShared,sharedFragment,proofLayout} from './creative-core.mjs?v=20261208-25';
+import {customOrderBudget,resetsCustomLayout,TYPES,PATTERNS,fresh,build,boardFor,expeditePlanning} from './sim.mjs?v=20261208-25';
 export const PARK_RUNS_KEY='ice-cream-park-runs-v1';
 export const PASSPORT_KEY='ice-cream-park-passport-v1',MAX_PARKS=24;
 const medals=['perfect','efficient','compact','steady'];
@@ -15,7 +15,7 @@ export function creditText(level){return level.remixOf?'Remix of '+level.remixOf
 function normalizedOrders(level,results,count){
  if(!Array.isArray(results)||results.length!==count)return null;
  const orders=[];for(let i=0;i<results.length;i++){const r=results[i],w=level.orders[i];if(!r||!w||r.total!==w.count||!Number.isInteger(r.correct)||r.correct<(w.required??w.count)||r.correct>w.count||!r.mastery)return null;
- const mastery=Object.fromEntries(medals.map(k=>[k,k==='perfect'?r.correct===r.total:r.mastery[k]===true]));orders.push({correct:r.correct,total:r.total,mastery});}
+ const mastery=Object.fromEntries(medals.map(k=>[k,k==='perfect'?r.correct===r.total:r.mastery[k]===true]));if(mastery.perfect&&r.mastery.gold===true)mastery.gold=true;orders.push({correct:r.correct,total:r.total,mastery});}
  return orders;
 }
 export function runSummary(level,results,attempts){
@@ -23,7 +23,7 @@ export function runSummary(level,results,attempts){
  if(!orders||!Number.isSafeInteger(attempts)||attempts<orders.length)return null;
  return {orders,perfect:orders.filter(r=>r.mastery.perfect).length,correct:orders.reduce((n,r)=>n+r.correct,0),total:orders.reduce((n,r)=>n+r.total,0),medals:orders.reduce((n,r)=>n+medals.filter(k=>r.mastery[k]).length,0),attempts};
 }
-export function compareRuns(a,b){if(!b)return 1;if(!a)return -1;return a.perfect-b.perfect||a.correct-b.correct||a.medals-b.medals||b.attempts-a.attempts;}
+export function compareRuns(a,b){if(!b)return 1;if(!a)return -1;return a.perfect-b.perfect||a.correct-b.correct||a.medals-b.medals||a.orders.filter(r=>r.mastery.gold).length-b.orders.filter(r=>r.mastery.gold).length||b.attempts-a.attempts;}
 export function loadPassport(storage){try{const a=JSON.parse(storage?.getItem(PASSPORT_KEY));if(!Array.isArray(a))return [];return a.slice(0,MAX_PARKS).flatMap(e=>{
  if(typeof e?.code!=='string'||typeof e.fragment!=='string'||e.fragment.length>31000||!(e.fragment==='#level='+e.code||e.fragment.startsWith('#level='+e.code+'&proof=')))return [];
  try{const level=decodeLevel(e.code);const best=e.best?runSummary(level,e.best.orders,e.best.attempts):null;return [{code:e.code,fragment:e.fragment,name:level.name,creator:level.creator||'',remixOf:level.remixOf,verification:['perfect','verified'].includes(e.verification)?e.verification:'draft',best,visits:Number.isSafeInteger(e.visits)&&e.visits>0?e.visits:1,completions:Number.isSafeInteger(e.completions)&&e.completions>=0?e.completions:0}];}catch{return [];}
@@ -65,7 +65,7 @@ export function saveParkRun(storage,g,results){
  if(g.phase==='won')return discardParkRun(storage,level);
  const wave=g.wave+(g.phase==='complete'?1:0),orders=normalizedOrders(level,results,wave);
  if(!orders||wave<0||wave>=level.orders.length||!Number.isSafeInteger(g.attempts)||g.attempts<wave)return false;
- const layout=proofLayout(g);if(g.phase==='complete')layout.lane=0;
+ const layout=proofLayout(g);if(g.phase==='complete'){layout.lane=0;if(resetsCustomLayout(level,wave))layout.carts=[];}
  const code=encodeLevel(level),runs=storedRuns(storage);
  // Merely visiting a park isn't an unfinished run.
  if(!wave&&!g.attempts&&!layout.carts.length&&!layout.lane)return discardParkRun(storage,level);
@@ -79,7 +79,7 @@ export function resumeParkRun(storage,level){
   const {wave,attempts,layout}=saved;
   if(!Number.isInteger(wave)||wave<0||wave>=level.orders.length||!Number.isSafeInteger(attempts)||attempts<wave||!layout||!Array.isArray(layout.carts)||layout.carts.length>160)return null;
   const orders=normalizedOrders(level,saved.orders,wave);if(!orders)return null;
-  const game=fresh(0,level);game.wave=wave;game.credits+=wave;
+  const game=fresh(0,level);game.wave=wave;game.credits=customOrderBudget(level,wave);
   if(!Number.isInteger(layout.lane)||layout.lane<0||layout.lane>=boardFor(game).routes.length)return null;
   game.routeChoice=layout.lane;
   // Build through actual placement and cost rules. Never trust saved money,

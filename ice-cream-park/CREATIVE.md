@@ -149,3 +149,40 @@ be retried; live-edited layouts can be viewed but cannot reproduce the edits.
 Reports are local draft data, not verification proofs or shared-link data.
 A report is shown only for the exact draft revision it tested. Return to the
 workshop after a single order or the whole park to review the report.
+
+## Full authoring parity
+
+The Park palette includes explicitly placed bushes, flower patches and tall
+grass tufts (blocking scenery), as well as restricted bare grass. Tall grass
+terrain retains its automatic vegetation. The gate appearance can also be
+chosen. Workshop grid, thumbnail, orbit preview and game use the same
+authored scenery; preview service pavers are presentation only and don't
+reserve an otherwise legal lot.
+
+New → Campaign and bonus puzzles can copy any of the ten five-order campaign
+parks, or any of the thirty individual bonus orders. Copies contain the actual
+paths, restrictions, fixture patterns, hazards, available carts, upgrade
+permission and order specs, but no campaign progress or solution proof.
+
+Orders may have a title, an independent starting budget (including zero), or
+a fresh player-cart layout. An independent budget always resets the player
+carts while leaving fixtures in place. A reset without an independent budget
+keeps the accumulated order budget, including previous +$1 rewards. The same
+budget rules apply to playtests, resumed community runs, validation and solving.
+
+Verified links carry the reference layout for each order. A perfect verified
+layout supplies Gold's two reference values (cost and cart count). A player
+earns Gold by serving every cone while beating either reference value without
+exceeding the other, including peak exposure during live edits. Draft or
+non-perfect reference orders don't offer Gold.
+
+Count static solutions on a test ticket, or open the order information
+dialog in a community park. Enumeration includes every legal cart, lot,
+pattern and player-selectable route, including inert placements. Small
+puzzles receive exact counts. Large puzzles are bounded to 1,200 replayed
+layouts per request; the result gives a lower bound plus the exact count
+of structurally legal configurations, not a claim of exhaustive solving.
+
+The optional new fields extend v1 share codes without invalidating older
+links. `node tests/creator-parity.test.mjs` verifies copies of all 80 orders
+against their reference solutions, as well as the new rules, Gold and census.

@@ -1,7 +1,7 @@
 // Versioned custom park data; campaign saves remain independent.
 // Only data is serialized. A versioned, bounded URL fragment can be validated
 // before a custom board is instantiated. No eval, remote fetching, or HTML.
-import {TYPES,patternOptions,createBoard} from './sim.mjs?v=20261207-4';
+import {TYPES,patternOptions,createBoard} from './sim.mjs?v=20261208-25';
 export const LEVEL_CODE_VERSION=1, MAX_LEVEL_CODE=12000;
 const fail=message=>{throw new Error('Invalid custom level: '+message);};
 const object=(value,label)=>{if(!value||typeof value!=='object'||Array.isArray(value))fail(label);return value;};
@@ -15,7 +15,7 @@ const pace=value=>{if(![.5,1,2].includes(value))fail('cone speed');return value;
 const optional=(src,dst,key,fn)=>{if(src[key]!==undefined)dst[key]=fn(src[key]);};
 const unique=(a,label,key=x=>JSON.stringify(x))=>{if(new Set(a.map(key)).size!==a.length)fail('duplicate '+label);return a;};
 export function validateLevel(raw){
- const d=object(raw,'level');safeKeys(d,['name','creator','remixOf','width','height','money','path','extraPaths','obstacles','props','fixtures','lots','logs','birds','orders','machines','upgrades'],'level');
+ const d=object(raw,'level');safeKeys(d,['name','creator','remixOf','width','height','money','path','extraPaths','obstacles','props','fixtures','lots','bare','logs','birds','orders','machines','upgrades','gateStyle'],'level');
  const width=int(d.width,6,16,'width'),height=int(d.height,5,10,'height'),money=int(d.money,1,24,'budget');
  const minX=-Math.floor(width/2),minZ=-Math.floor(height/2),maxX=minX+width-1,maxZ=minZ+height-1;
  const point=p=>{list(p,2,2,'tile coordinate');return [int(p[0],minX,maxX,'x coordinate'),int(p[1],minZ,maxZ,'z coordinate')];};
@@ -34,19 +34,22 @@ export function validateLevel(raw){
  optional(d,out,'creator',v=>string(v,48,'creator'));
  optional(d,out,'remixOf',v=>{object(v,'remix credit');safeKeys(v,['name','creator'],'remix credit');const r={name:string(v.name,48,'original park')};optional(v,r,'creator',c=>string(c,48,'original creator'));return r;});
  optional(d,out,'machines',v=>unique(list(v,0,8,'available machines').map(k=>{if(!Object.hasOwn(TYPES,k))fail('machine type');return k;}),'machine'));
+ optional(d,out,'gateStyle',v=>int(v,0,2,'gate style'));
  optional(d,out,'upgrades',v=>{if(typeof v!=='boolean')fail('upgrades');return v;});
  const obstacles=new Set(out.obstacles.map(key));
- optional(d,out,'props',v=>unique(list(v,0,160,'scenery').map(p=>{object(p,'scenery');safeKeys(p,['x','z','type'],'scenery');const [x,z]=point([p.x,p.z]);if(!obstacles.has(key([x,z]))||!['tree','statue','picnic','fountain'].includes(p.type))fail('scenery type or location');return {x,z,type:p.type};}),'scenery',p=>key([p.x,p.z])));
+ optional(d,out,'props',v=>unique(list(v,0,160,'scenery').map(p=>{object(p,'scenery');safeKeys(p,['x','z','type'],'scenery');const [x,z]=point([p.x,p.z]);if(!obstacles.has(key([x,z]))||!['tree','statue','picnic','fountain','shrub','flowers','tallgrass'].includes(p.type))fail('scenery type or location');return {x,z,type:p.type};}),'scenery',p=>key([p.x,p.z])));
  const buildable=(p,label)=>{available(p,label);if(obstacles.has(key(p)))fail(label+' overlaps obstacle');return p;};
  if(d.lots!==undefined)out.lots=unique(list(d.lots,0,160,'buildable lots').map(p=>buildable(point(p),'lot')),'lots');
  const lots=out.lots?new Set(out.lots.map(key)):null;
+ optional(d,out,'bare',v=>unique(list(v,0,160,'bare grass').map(p=>{const q=buildable(point(p),'bare grass');if(!lots||lots.has(key(q)))fail('bare grass must be restricted');return q;}),'bare grass'));
  out.fixtures=unique(list(d.fixtures??[],0,24,'fixtures').map(f=>{object(f,'fixture');safeKeys(f,['x','z','type','pattern'],'fixture');const [x,z]=buildable(point([f.x,f.z]),'fixture');if(lots&&!lots.has(key([x,z])))fail('fixture outside buildable lots');if(!Object.hasOwn(TYPES,f.type))fail('fixture type');const result={x,z,type:f.type};optional(f,result,'pattern',p=>{if(p!=='area'&&!patternOptions(f.type).includes(p))fail('fixture pattern');return p;});return result;}),'fixtures',f=>key([f.x,f.z]));
  const routeIndex=v=>int(v,0,routes.length-1,'route index'),entry=v=>int(v,1,4,'entry beat');
  if(d.logs!==undefined)out.logs=unique(list(d.logs,0,12,'logs').map(v=>{object(v,'log');safeKeys(v,['route','s'],'log');const route=routeIndex(v.route??0);return {route,s:int(v.s,1,routeLengths[route]-1,'log tile')};}),'logs');
  if(d.birds!==undefined)out.birds=list(d.birds,0,4,'birds').map(v=>{object(v,'bird');safeKeys(v,['route','phase','period','drops'],'bird');const route=routeIndex(v.route??0);return {route,phase:entry(v.phase),period:int(v.period??8,4,16,'bird period'),drops:unique(list(v.drops,1,12,'bird drops').map(s=>int(s,1,routeLengths[route]-1,'drop tile')),'drops')};});
  out.orders=list(d.orders,1,5,'orders').map(w=>{
-  object(w,'order');safeKeys(w,['recipe','count','pace','gap','required','par','cartPar','inputs','pre','mixed','phase','idea'],'order');
+  object(w,'order');safeKeys(w,['recipe','count','pace','gap','required','par','cartPar','inputs','pre','mixed','phase','idea','title','money','resetLayout'],'order');
   const count=int(w.count,1,12,'cone count'),order={recipe:stack(w.recipe,1,'recipe'),count,pace:pace(w.pace),gap:int(w.gap??4,1,16,'spawn gap'),required:int(w.required??count,1,count,'accepted quota'),par:int(w.par??money,0,64,'money par'),cartPar:int(w.cartPar??8,0,32,'cart par')};
+  optional(w,order,'title',v=>string(v,48,'order name'));optional(w,order,'money',v=>int(v,0,24,'order budget'));optional(w,order,'resetLayout',v=>{if(typeof v!=='boolean')fail('layout reset');return v;});
   optional(w,order,'pre',v=>scoop(v,'preloaded scoop'));optional(w,order,'mixed',v=>{if(typeof v!=='boolean')fail('mixed flag');return v;});
   optional(w,order,'phase',entry);optional(w,order,'idea',v=>string(v,240,'hint'));
   optional(w,order,'inputs',items=>list(items,1,count,'input variants').map(v=>{object(v,'input');safeKeys(v,['stack','pace','recipe','route','phase'],'input');const r={};optional(v,r,'stack',a=>stack(a,0,'incoming stack'));optional(v,r,'pace',pace);optional(v,r,'recipe',a=>stack(a,1,'variant recipe'));optional(v,r,'route',a=>a==='choice'&&routes.length===2?a:routeIndex(a));optional(v,r,'phase',entry);return r;}));

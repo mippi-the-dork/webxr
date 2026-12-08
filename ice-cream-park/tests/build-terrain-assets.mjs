@@ -3,7 +3,7 @@ import {registerHooks,createRequire} from 'node:module';
 import {writeFileSync,mkdirSync} from 'node:fs';
 registerHooks({resolve(s,c,next){return next(s==='three'?new URL('../vendor/three.module.js',import.meta.url).href:s,c)}});
 const T=await import('three'),{mergeVertices}=await import('../vendor/utils/BufferGeometryUtils.js');
-const {roundedTileGeometry,boardSkirt,parkDetails,servicePaverGeometry}=await import('../park-art.mjs');
+const {roundedTileGeometry,boardSkirt,parkDetails,servicePaverGeometry,artGeometry}=await import('../park-art.mjs');
 const {paintServiceTile}=await import('../path-visuals.mjs');
 const {createCanvas}=createRequire(import.meta.url)('@napi-rs/canvas');
 const dir=new URL('../assets/models/terrain/',import.meta.url);mkdirSync(dir,{recursive:true});
@@ -23,6 +23,7 @@ function writeGLB(filename,parts){
  j.buffers[0].byteLength=size;let json=Buffer.from(JSON.stringify(j));json=Buffer.concat([json,Buffer.alloc((4-json.length%4)%4,32)]);const bin=Buffer.concat([...buffers,Buffer.alloc((4-size%4)%4)]);
  const h=Buffer.alloc(12);h.write('glTF');h.writeUInt32LE(2,4);h.writeUInt32LE(28+json.length+bin.length,8);const chunk=(len,type)=>{const b=Buffer.alloc(8);b.writeUInt32LE(len,0);b.writeUInt32LE(type,4);return b;};const result=Buffer.concat([h,chunk(json.length,0x4e4f534a),json,chunk(bin.length,0x004e4942),bin]);writeFileSync(new URL(filename,dir),result);console.log(filename,result.length);
 }
+if(process.argv.includes('--scenery')){for(const name of ['shrub','flowers','tallgrass'])writeGLB('../props/'+name+'.glb',[[name,artGeometry[name].clone(),0xffffff]]);process.exit(0);}
 const parts=[['Tile',roundedTileGeometry.clone(),0xffffff],['Base',new T.BoxGeometry(1,1,1),0x86603f]];
 for(let i=0;i<3;i++)parts.push(['Skirt'+i,boardSkirt({minX:0,maxX:0,minZ:0,maxZ:0,tiles:[{x:0,z:0,id:i}]}),0xffffff]);
 for(const [label,kind,limited] of [['Grass','empty',false],['Lot','empty',true],['Lawn','lawn',false],['Obstacle','obstacle',false],['Path','path',false]])for(let i=0;i<3;i++){const id=[0,3,7][i];parts.push([label+i,parkDetails([{x:0,z:0,id,kind}],limited),0xffffff]);}

@@ -1,5 +1,5 @@
 import {isBonusWave,bonusWave,bonusLevelIndex,bonusOrderIndex,bonusOrder,BONUS_PER_LEVEL} from './bonus-orders.mjs';
-import {LEVEL_DEFS} from './campaign.mjs?v=20261207-4';
+import {LEVEL_DEFS} from './campaign.mjs';
 export const TYPES={mango:{name:'Mango',color:0xffd34e,cost:1,beat:1},blackberry:{name:'Blackberry',color:0x9966e8,cost:2,beat:1},apple:{name:'Apple',color:0x81d65a,cost:1,beat:2},strawberry:{name:'Strawberry',color:0xff6c98,cost:2,beat:2},blueberry:{name:'Blueberry',color:0x4ba5ff,cost:1,beat:3},tangerine:{name:'Tangerine',color:0xff8a35,cost:2,beat:3},cherry:{name:'Cherry',color:0xf33145,cost:1,beat:4},reclaim:{name:'Unscooper',color:0xc4cfda,cost:2,beat:4}};
 export const BEAT=1, UPGRADE=3, UNDO=8;
 export const PLAN_BUILD_SECONDS=.35;
@@ -54,6 +54,7 @@ export function createBoard(def,index){
  const pathMap=new Map();for(const [route,r] of routes.entries())for(let i=0;i<=r.length;i++){const p=pathAt(i,r),k=key(p.x,p.z);if(pathMap.has(k))throw Error('Crossing paths '+index);pathMap.set(k,{s:i,route});}
  const blocked=new Set(obstacles.map(([x,z])=>key(x,z))),approaches=new Set(routes.map(r=>{const a=pathAt(-1,r);return key(a.x,a.z);}));
  board.tiles=Array.from({length:height},(_,row)=>Array.from({length:width},(_,col)=>{let x=col+minX,z=row+minZ,k=key(x,z),loc=pathMap.get(k),s=loc?.s,route=loc?.route;return {id:row*width+col,x,z,s,route,kind:s===0?'entrance':loc&&s===routes[route].length?'exit':s!==undefined?'path':approaches.has(k)?'approach':blocked.has(k)?'obstacle':def.lots&&!def.lots.some(([a,b])=>a===x&&b===z)?'lawn':'empty'};})).flat();
+ if(def.bare){const bare=new Set(def.bare.map(p=>key(...p)));for(const t of board.tiles)if(t.kind==='lawn'&&bare.has(key(t.x,t.z)))t.bare=true;}
  board.byKey=new Map(board.tiles.map(t=>[key(t.x,t.z),t]));
  for(const [r,route] of routes.entries())for(let i=0;i<=route.length;i++){const q=pathAt(i,route);if(!board.byKey.has(key(q.x,q.z)))throw Error('Path outside board '+(index+1));}
  board.logs=(def.logs||[]).map(l=>({...l,tile:tileAtPath(l.s, { ...routes[l.route||0],byKey:board.byKey}).id}));
@@ -94,7 +95,9 @@ export function testGame(g,index=0){const w=orderFor(g),copy=structuredClone(g),
 export function layoutSnapshot(g){return {machines:structuredClone(g.machines),credits:g.credits,serial:g.serial,routeChoice:g.routeChoice||0};}
 export function restoreLayout(g,s){if(!['plan','failed'].includes(g.phase))return false;Object.assign(g,structuredClone(s),{undo:null});expeditePlanning(g);return true;}
 
-export function fresh(level=0,customLevel=null){const b=customLevel?boardFor({customLevel}):LEVELS[level];const g={...(customLevel?{customLevel}:{}),wave:customLevel?0:level*ORDERS_PER_LEVEL,credits:b.money,machines:Array(b.tiles.length).fill(null),phase:'plan',time:0,pulse:0,beatTime:0,nextSpawn:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],score:0,attempts:0,undo:null,serial:0,routeChoice:0,runEdits:0,earnedMastery:null};installFixtures(g);return g;}
+export function customOrderBudget(level,index){let budget=level.money;for(let j=0;j<=index;j++){if(j>0)budget++;if(level.orders[j].money!==undefined)budget=level.orders[j].money;}return budget;}
+export const resetsCustomLayout=(level,index)=>!!(level?.orders[index]&&(level.orders[index].resetLayout||level.orders[index].money!==undefined));
+export function fresh(level=0,customLevel=null){const b=customLevel?boardFor({customLevel}):LEVELS[level];const g={...(customLevel?{customLevel}:{}),wave:customLevel?0:level*ORDERS_PER_LEVEL,credits:customLevel?customOrderBudget(customLevel,0):b.money,machines:Array(b.tiles.length).fill(null),phase:'plan',time:0,pulse:0,beatTime:0,nextSpawn:0,spawned:0,carriers:[],correct:0,failed:0,results:[],events:[],score:0,attempts:0,undo:null,serial:0,routeChoice:0,runEdits:0,earnedMastery:null};installFixtures(g);return g;}
 export function freshBonus(level,index){if(!Number.isInteger(level)||level<0||level>=LEVELS.length||!Number.isInteger(index)||index<0||index>=BONUS_PER_LEVEL)throw new RangeError('Invalid bonus order');const g=fresh(level);g.wave=bonusWave(level,index);g.credits=bonusOrder(g.wave).money;return g;}
 export const editable=g=>!g.testOrder&&['plan','failed','run'].includes(g.phase);
 export const canPlace=(g,id)=>boardFor(g).tiles[id]?.kind==='empty'&&!g.machines[id];
@@ -117,7 +120,7 @@ export function installFixtures(g){for(let i=0;i<g.machines.length;i++)if(g.mach
  const board=boardFor(g);for(const f of board.fixtures){const t=tileAt(f.x,f.z,board);if(t?.kind!=='empty'||!TYPES[f.type]||!PATTERNS[f.pattern||'area'])throw Error('Invalid fixture');const old=g.machines[t.id];if(old)g.credits+=TYPES[old.type].cost+(old.level-1)*UPGRADE_COST;g.machines[t.id]={uid:++g.serial,type:f.type,level:1,pattern:f.pattern||'area',fixed:true,begin:g.pulse,finish:g.pulse,action:'fixture'};}
  g.undo=null;
 }
-export function next(g){if(g.phase!=='complete')return false;const previous=levelIndex(g);g.wave++;if(levelIndex(g)!==previous){const board=boardFor(g);g.machines=Array(board.tiles.length).fill(null);g.credits=board.money;installFixtures(g);}g.undo=null;g.routeChoice=0;g.phase='plan';g.earnedMastery=null;g.correct=g.failed=g.spawned=0;g.results=[];g.events=[];expeditePlanning(g);return true;}
+export function next(g){if(g.phase!=='complete')return false;const previous=levelIndex(g);g.wave++;if(resetsCustomLayout(g.customLevel,g.wave)){g.machines=Array(boardFor(g).tiles.length).fill(null);g.credits=customOrderBudget(g.customLevel,g.wave);installFixtures(g);}else if(levelIndex(g)!==previous){const board=boardFor(g);g.machines=Array(board.tiles.length).fill(null);g.credits=board.money;installFixtures(g);}g.undo=null;g.routeChoice=0;g.phase='plan';g.earnedMastery=null;g.correct=g.failed=g.spawned=0;g.results=[];g.events=[];expeditePlanning(g);return true;}
 export function previews(g){if(!['plan','run','failed'].includes(g.phase))return[];const w=orderFor(g),first=g.phase==='run'?g.spawned:0;return Array.from({length:Math.min(2,w.count-first)},(_,i)=>{const id=first+i;const progress=g.phase==='run'?Math.min(.8,Math.max(0,1-(g.nextSpawn-g.pulse-g.beatTime/BEAT)/w.gap))*.55:0;return {id,s:-1-(i*1.1)+progress,stack:inputStack(w,id),pace:coneSpec(w,id,g.routeChoice).pace,route:coneSpec(w,id,g.routeChoice).route,type:transporterType(w,id),eta:g.phase==='run'?Math.max(0,g.nextSpawn-g.pulse+i*w.gap):prepareStart(g)-g.pulse+i*w.gap};});}
 function harm(g,c,kind,tile){const before=[...c.stack],k=c.stack.at(-1);if(kind==='log'){if(k!==undefined)c.stack.pop();}else if(k!==undefined&&!isDirty(k))c.stack[c.stack.length-1]='dirty:'+k;
  const changed=!equal(before,c.stack);c.history.push({type:kind,slot:tile.id,tile:tile.id,pulse:g.pulse-c.spawnPulse,beat:beatNumber(g.pulse),before,after:[...c.stack],reason:kind,changed});

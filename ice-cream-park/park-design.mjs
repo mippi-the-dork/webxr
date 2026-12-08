@@ -1,5 +1,5 @@
-import {difficultyTier} from './difficulty.mjs?v=20261207-23';
-import {TYPES,patternOptions,placementCost,coneSpec,fresh,boardFor,machineCover} from './sim.mjs?v=20261207-4';
+import {difficultyTier} from './difficulty.mjs?v=20261208-25';
+import {customOrderBudget,resetsCustomLayout,TYPES,patternOptions,placementCost,coneSpec,fresh,boardFor,machineCover} from './sim.mjs?v=20261208-25';
 const unique=a=>new Set(a);
 const count=(a,k)=>a.filter(x=>x===k).length;
 export function orderComplexity(level,index){
@@ -25,7 +25,7 @@ export function orderComplexity(level,index){
 export function parkComplexity(level){const orders=level.orders.map((_,i)=>orderComplexity(level,i)),hardest=orders.reduce((a,b)=>b.score>a.score?b:a);return {...hardest,orders};}
 // Necessary-condition checks only. A cart having coverage doesn't guarantee the correct beat.
 export function diagnoseOrder(level,index){
- const g=fresh(0,level),b=boardFor(g),w=level.orders[index],budget=level.money+index,available=level.machines??Object.keys(TYPES),issues=[];
+ const g=fresh(0,level),b=boardFor(g),w=level.orders[index],budget=customOrderBudget(level,index),available=level.machines??Object.keys(TYPES),issues=[];
  const reachable=b.routes.map((_,route)=>{
   const set=new Set();for(let id=0;id<g.machines.length;id++){
    const m=g.machines[id];if(m?.fixed&&machineCover(id,m,b).some(t=>t.route===route))set.add(m.type);

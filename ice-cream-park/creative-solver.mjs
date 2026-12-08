@@ -1,9 +1,9 @@
-import {summarizeMiss} from './park-design.mjs?v=20261207-9';
-import {TYPES,patternOptions,placementCost,fresh,boardFor,coneSpec,build,start,step,mastery} from './sim.mjs?v=20261207-4';
-import {replayOrder} from './creative-core.mjs?v=20261207-8';
+import {summarizeMiss} from './park-design.mjs?v=20261208-25';
+import {customOrderBudget,resetsCustomLayout,TYPES,patternOptions,placementCost,fresh,boardFor,coneSpec,build,start,step,mastery} from './sim.mjs?v=20261208-25';
+import {replayOrder} from './creative-core.mjs?v=20261208-25';
 function stackScore(a,b){let prefix=0;while(prefix<a.length&&prefix<b.length&&a[prefix]===b[prefix])prefix++;let same=0;for(let i=0;i<Math.min(a.length,b.length);i++)if(a[i]===b[i])same++;return prefix*3+same-Math.abs(a.length-b.length)*1.25-(a.length-prefix)*.65;}
 function evaluate(level,index,layout){
- const g=fresh(0,level);g.wave=index;g.credits+=index;g.routeChoice=layout.lane;
+ const g=fresh(0,level);g.wave=index;g.credits=customOrderBudget(level,index);g.routeChoice=layout.lane;
  for(const c of layout.carts)if(!build(g,...c))return null;
  if(!start(g))return null;
  for(let i=0;i<500&&g.phase==='run';i++)step(g,1);
@@ -16,9 +16,9 @@ export async function findLayout(level,index,{limit=1800,yieldEvery=20,cancel=()
  const g=fresh(0,level),board=boardFor(g),w=level.orders[index],needed=new Set(),incoming=new Set();
  for(let i=0;i<w.count;i++){const spec=coneSpec(w,i);spec.recipe.forEach(k=>needed.add(k));spec.stack.forEach(k=>incoming.add(k));}
  const types=(level.machines??Object.keys(TYPES)).filter(t=>needed.has(t)||t==='reclaim'||t==='cherry'||incoming.has(t));
- const candidates=[];for(const t of board.tiles){if(t.kind!=='empty'||g.machines[t.id])continue;for(const type of types)for(const pattern of ['area',...(level.upgrades===false?[]:patternOptions(type))]){const cover=board.coverage[pattern][t.id];if(!cover.length)continue;const cost=placementCost(type,pattern);if(cost>level.money+index)continue;candidates.push({cart:[t.id,type,pattern],cost,rank:(needed.has(type)?4:0)+cover.length*.2-cost*.1});}}
+ const candidates=[];for(const t of board.tiles){if(t.kind!=='empty'||g.machines[t.id])continue;for(const type of types)for(const pattern of ['area',...(level.upgrades===false?[]:patternOptions(type))]){const cover=board.coverage[pattern][t.id];if(!cover.length)continue;const cost=placementCost(type,pattern);if(cost>customOrderBudget(level,index))continue;candidates.push({cart:[t.id,type,pattern],cost,rank:(needed.has(type)?4:0)+cover.length*.2-cost*.1});}}
  candidates.sort((a,b)=>b.rank-a.rank||a.cart[0]-b.cart[0]);let checked=0,best=null,partial=null;
- const seen=new Set(),budget=level.money+index,base=board.routes.map((_,lane)=>({lane,carts:[],cost:0,indices:[]}));
+ const seen=new Set(),budget=customOrderBudget(level,index),base=board.routes.map((_,lane)=>({lane,carts:[],cost:0,indices:[]}));
  function remember(q,r){const layout={lane:q.lane,carts:q.carts};if(!partial||r.score>partial.score)partial=r;if(r.pass&&(!best||r.correct>best.correct||r.correct===best.correct&&q.cost<best.cost||r.correct===best.correct&&q.cost===best.cost&&q.carts.length<best.layout.carts.length))best={layout,perfect:r.perfect,correct:r.correct,total:r.total,cost:q.cost,checked,miss:r.miss};return r.perfect&&r.pass;}
  async function visit(q){if(checked>=limit||cancel())return null;const key=q.lane+':'+q.indices.join(',');if(seen.has(key))return null;seen.add(key);const r=evaluate(level,index,{lane:q.lane,carts:q.carts});checked++;if(checked%yieldEvery===0){onProgress(checked,limit);await new Promise(r=>setTimeout(r,0));}if(!r)return null;remember(q,r);return {...q,...r};}
  let beam=[];for(const q of base){const r=await visit(q);if(r)beam.push(r);if(best?.perfect)return {...best,checked};}

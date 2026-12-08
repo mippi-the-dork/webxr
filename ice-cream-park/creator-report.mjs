@@ -1,8 +1,8 @@
 // Creator-only local feedback. Reports never enter shared links, campaign saves,
 // or the verification proof. A failed report is not a passing proof.
-import {loadLibrary,storeLibrary,proofLayout} from './creative-core.mjs?v=20261207-21';
-import {encodeLevel,validateLevel} from './level-codec.mjs?v=20261207-8';
-import {coneSpec,orderFor,machineCost,cartCount,mastery} from './sim.mjs?v=20261207-4';
+import {loadLibrary,storeLibrary,proofLayout} from './creative-core.mjs?v=20261208-25';
+import {encodeLevel,validateLevel} from './level-codec.mjs?v=20261208-25';
+import {coneSpec,orderFor,machineCost,cartCount,mastery} from './sim.mjs?v=20261208-25';
 const REASONS=new Set(['clash','capped','bird','log','empty']);
 export function playtestReport(g){
  if(!g?.customLevel||!['complete','won','failed'].includes(g.phase)||g.testOrder)return null;

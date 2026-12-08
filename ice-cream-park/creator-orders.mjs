@@ -1,6 +1,6 @@
 // Authoring helpers use the existing v1 share schema. A single input variant
 // repeats for every cone, so uniform incoming stacks need no format migration.
-import {coneSpec,phaseAfter} from './sim.mjs?v=20261207-4';
+import {coneSpec,phaseAfter} from './sim.mjs?v=20261208-25';
 export const creatorSpec=(order,index=0)=>coneSpec(order,index,'choice');
 export function usesIndividualCones(order){
  if(order.count<=1)return false;

@@ -1,6 +1,6 @@
 // Procedural park art. All static decoration is baked into shared colored meshes.
 import * as T from 'three';
-import {gateColor} from './path-visuals.mjs?v=20261207-12';
+import {gateColor} from './path-visuals.mjs?v=20261208-25';
 export const parkTileColors={empty:0x82b945,lawn:0x72a945,path:0xdcb77d,entrance:0xe7bd81,exit:0xe7bd81,obstacle:0x83b648,approach:0xdfb678};
 const cream=0xffedce,wood=0xc18b52,darkWood=0x805030,metal=0x644332,green=0x7eaa58,gold=0xd5a55d;
 function part(geo,color,x=0,y=0,z=0,rx=0,ry=0,rz=0){geo.rotateX(rx);geo.rotateY(ry);geo.rotateZ(rz);geo.translate(x,y,z);return {geo,color};}
@@ -169,7 +169,10 @@ export function recolorGateGeometry(geometry,kind,style,route){
  attr.needsUpdate=true;return copy;
 }
 export const gateStyle=level=>Math.min(2,Math.floor(level/4));
-export const artGeometry={cartBase:cartArt.mango.base,cartColor:cartArt.mango.color,fallenLog,tree,statue,picnic,fountain,fixturePlinth,cherryCrest,reclaimCrest,...gatewayArt[0]};
+const shrub=bake([ball(.22,0x508442,-.16,.19,.04,1,.75,1),ball(.25,0x619a47,.15,.22,.03,1,.8,1),ball(.25,0x80b452,0,.30,-.13,1,.82,1),ball(.14,0x96c461,-.05,.38,-.02,1,.65,1)]);
+const flowers=bake(Array.from({length:5},(_,i)=>{const x=Math.cos(i*2.4)*.25,z=Math.sin(i*2.4)*.25,y=.16+(i%3)*.025;return [cy(.013,.018,y,0x548c42,x,y/2+.05,z,6),...Array.from({length:5},(_,j)=>ball(.043,i%2?0xffacc2:0xfff3d1,x+Math.cos(j*1.256)*.042,y+.05,z+Math.sin(j*1.256)*.042,1,.43,1)),ball(.035,0xe9ac40,x,y+.065,z,1,.55,1)];}).flat());
+const tallgrass=bake(Array.from({length:12},(_,i)=>{const a=i*2.4,x=Math.sin(a)*.24,z=Math.cos(a)*.24,h=.16+(i%4)*.045;return ball(.09,i%2?0x679b42:0x4d793d,x,.06+h*.5,z,.32,h/.18,.30);}));
+export const artGeometry={shrub,flowers,tallgrass,cartBase:cartArt.mango.base,cartColor:cartArt.mango.color,fallenLog,tree,statue,picnic,fountain,fixturePlinth,cherryCrest,reclaimCrest,...gatewayArt[0]};
 // A broad, dark scooped-out bowl and a long molded grip read as a utensil,
 // even at tabletop scale. Both cabinet faces show the same silhouette outward.
 function scoopBadge(face,sign){
@@ -234,6 +237,7 @@ export function flavorIcon(key,color){
 
 // Stable, irregular patches at tile edges leave the cart footprint and timing outline readable.
 export function vegetationFor(t){
+ if(t.bare)return [];
  if(t.kind!=='empty'&&t.kind!=='obstacle'&&t.kind!=='lawn')return [];
  let seed=(t.id+1)*0x45d9f3b;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
  const spots=[[-.34,-.32],[.33,-.31],[-.31,.34],[.33,.32]];

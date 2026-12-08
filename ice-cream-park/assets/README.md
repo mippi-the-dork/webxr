@@ -69,3 +69,11 @@ seed source using `node tests/build-terrain-assets.mjs` (requires Node and
 Browser console: `iceCreamArtStats()` shows imported, loading and failed
 slot counts, renderer draw calls, triangles and memory counts. Real device
 AR frame times require device testing. 
+
+### Additional creator scenery
+The replaceable files `props/shrub.glb`, `props/flowers.glb` and
+`props/tallgrass.glb` are static vertex-colored seed models, centered on a
+single tile with their bases at ground height. They are blocking scenery,
+not carts. The existing automatic lawn vegetation is part of the terrain
+kit. The source exporter can regenerate the three new files with
+`node tests/build-terrain-assets.mjs --scenery`.

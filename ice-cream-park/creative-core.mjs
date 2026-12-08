@@ -1,6 +1,6 @@
 // Custom parks use the same simulation and a bounded, replayable proof.
-import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261207-8';
-import {TYPES,PATTERNS,fresh,build,start,step,mastery,orderFor,boardFor} from './sim.mjs?v=20261207-4';
+import {validateLevel,encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
+import {customOrderBudget,resetsCustomLayout,TYPES,PATTERNS,fresh,build,start,step,mastery,orderFor,boardFor} from './sim.mjs?v=20261208-25';
 export const DRAFTS_KEY='ice-cream-park-creations-v1', ACCESS_KEY='ice-cream-park-creative-access';
 export const canCreate=p=>!!p?.records?.[49];
 export const newPark=()=>({name:'My Sundae Park',width:8,height:6,money:6,path:[[-3,-2], [2,-2],[2,1]],obstacles:[],props:[],fixtures:[],logs:[],birds:[],machines:Object.keys(TYPES),upgrades:true,orders:[{recipe:['mango'],count:2,pace:1,gap:4,required:2,par:3,cartPar:2}]});
@@ -12,7 +12,7 @@ export function storeLibrary(storage,a){try{storage.setItem(DRAFTS_KEY,JSON.stri
 export function proofLayout(g){return {lane:g.routeChoice||0,carts:g.machines.flatMap((m,id)=>m&&!m.fixed?[[id,m.type,m.pattern||'area']]:[])};}
 export function loadStaticLayout(level,index,layout){
  if(!Number.isInteger(index)||index<0||index>=level.orders.length||!layout||!Array.isArray(layout.carts)||layout.carts.length>160||![0,1].includes(layout.lane)||layout.lane>=1+(level.extraPaths?.length||0))return null;
- const g=fresh(0,level);g.wave=index;g.credits+=index;g.routeChoice=layout.lane;
+ const g=fresh(0,level);g.wave=index;g.credits=customOrderBudget(level,index);g.routeChoice=layout.lane;
  for(const c of layout.carts){if(!Array.isArray(c)||c.length!==3||!Number.isInteger(c[0])||c[0]<0||c[0]>=g.machines.length||!Object.hasOwn(TYPES,c[1])||!Object.hasOwn(PATTERNS,c[2])||!build(g,...c))return null;}
  return g;
 }
@@ -21,7 +21,7 @@ export function replayOrder(level,index,layout){
  // Max path=100, slow speed .5, 12 cones with gap<=16 and phase waits <=3.
  for(let i=0;i<500&&g.phase==='run';i++)step(g,1);
  if(!['complete','won'].includes(g.phase))return null;
- return {correct:g.correct,total:orderFor(g).count,mastery:mastery(g)};
+ return {correct:g.correct,total:orderFor(g).count,mastery:mastery(g),cost:g.peakCost,carts:g.peakCarts};
 }
 export function validateProof(level,proof){
  if(!Array.isArray(proof)||proof.length!==level.orders.length)return null;

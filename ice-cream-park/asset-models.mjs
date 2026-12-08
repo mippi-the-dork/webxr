@@ -1,12 +1,12 @@
 // Rendering-only, lazy GLB catalog. Gameplay coordinates are not read from models.
 import * as T from 'three';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
-import {TERRAIN_OVERRIDES} from './asset-overrides.mjs?v=20261207-24';
-export const MODEL_REVISION='20261207-24';
+import {TERRAIN_OVERRIDES} from './asset-overrides.mjs?v=20261208-25';
+export const MODEL_REVISION='20261208-25';
 const flavors=['mango','blackberry','apple','strawberry','blueberry','tangerine','cherry','reclaim'];
 export const MODEL_FILES=Object.freeze({...Object.fromEntries([
  ...flavors.map(t=>['cart/'+t,'carts/'+(t==='reclaim'?'unscooper':t)+'.glb']),
- ...['tree','statue','picnic','fountain','fallenLog','fixturePlinth','bird'].map(t=>['prop/'+t,'props/'+({fallenLog:'fallenlog',fixturePlinth:'fixture-plinth'}[t]||t)+'.glb']),
+ ...['tree','statue','picnic','fountain','fallenLog','fixturePlinth','bird','shrub','flowers','tallgrass'].map(t=>['prop/'+t,'props/'+({fallenLog:'fallenlog',fixturePlinth:'fixture-plinth'}[t]||t)+'.glb']),
  ...['entrance','exit'].flatMap(t=>[1,2,3].map(n=>['gate/'+t+'/'+n,'props/'+t+'-arch-'+n+'.glb'])),
  ...['standard','express','cluster','preloaded'].map(t=>['cone/'+t,'cones/'+t+'.glb']),
  ...flavors.filter(t=>t!=='reclaim').map(t=>['scoop/'+t,'cones/scoops/'+t+'.glb']),

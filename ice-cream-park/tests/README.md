@@ -100,3 +100,8 @@ not observed completion rates or exhaustive solution counts. The common
 meter is separate from earned mastery, and is shared by the game and workshop.
 Run `node tests/difficulty.test.mjs` to verify all 80 authored ratings,
 community estimates, and consistent per-order badge rendering.
+
+Creator parity: `node tests/creator-parity.test.mjs` replays all 80 campaign
+and bonus reference solutions through copied custom parks; validates authored
+scenery and gate selection, independent order budgets, reset transitions,
+checkpoint restoration, verified Gold, exact and bounded solution counting.

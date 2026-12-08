@@ -2,7 +2,7 @@
 // A service apron may use unused ground, but never reserves a cart lot.
 // Ages are simulation seconds, not wall-clock seconds. OUT remains the last
 // playable tile; the presentation continues one tile at the cone's own pace.
-import {BEAT} from './sim.mjs?v=20261207-4';
+import {BEAT} from './sim.mjs?v=20261208-25';
 export const DELIVERY_STAMP=BEAT;
 const EPS=1e-8;
 export function deliveryTiming(point){

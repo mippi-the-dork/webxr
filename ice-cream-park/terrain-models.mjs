@@ -1,7 +1,7 @@
 // Runtime assembly of the shared, replaceable kit. No gameplay state comes from GLB.
 import * as T from 'three';
-import {namedNode} from './asset-models.mjs?v=20261207-24';
-import {tileColor,recolorGateGeometry} from './park-art.mjs?v=20261207-13';
+import {namedNode} from './asset-models.mjs?v=20261208-25';
+import {tileColor,recolorGateGeometry} from './park-art.mjs?v=20261208-25';
 export const TERRAIN_NAMES=Object.freeze(['Tile','Base','Skirt0','Skirt1','Skirt2','Grass0','Grass1','Grass2','Lot0','Lot1','Lot2','Lawn0','Lawn1','Lawn2','Obstacle0','Obstacle1','Obstacle2','Path0','Path1','Path2','PathTrim']);
 const matrix=(x,y,z,rotation=0,sx=1,sy=1,sz=1)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rotation),new T.Vector3(sx,sy,sz));
 function meshesFor(template,name){
@@ -25,6 +25,7 @@ export function assembleTerrain(template,board,{serviceIds=new Set(),limitedLots
  for(const t of tiles){
   queue('Tile',matrix(t.x,.02,t.z),t.base??tileColor(t));
   if(t.x===board.minX||t.x===board.maxX||t.z===board.minZ||t.z===board.maxZ)queue('Skirt'+t.id%3,matrix(t.x,0,t.z));
+  if(t.bare)continue;
   const label={empty:limitedLots?'Lot':'Grass',lawn:'Lawn',obstacle:'Obstacle',path:'Path'}[t.kind];if(!label)continue;
   const name=label+(t.id%3),m=matrix(t.x,0,t.z);
   if(serviceIds.has(t.id)&&['empty','lawn','obstacle'].includes(t.kind)){const g=new T.Group();add(g,name,[{m,color:null}]);group.add(g);details.set(t.id,g);}
