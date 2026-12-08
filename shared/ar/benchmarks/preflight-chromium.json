@@ -1,0 +1,127 @@
+{
+  "browser": "chromium",
+  "elapsedEnduranceSeconds": 10,
+  "repeatFailures": [],
+  "diagnostic": {
+    "schema": 1,
+    "provider": "marker",
+    "capabilities": {
+      "secure": true,
+      "camera": true,
+      "motion": true,
+      "motionPermission": false,
+      "orientation": true,
+      "webXR": true,
+      "wasm": true,
+      "videoFrame": true,
+      "worker": true,
+      "webgl2": true,
+      "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.7339.0 Safari/537.36"
+    },
+    "durationMs": 10780,
+    "frames": 97,
+    "trackedFrames": 97,
+    "trackingPercent": 100,
+    "firstTrackingMs": 768.4000000003725,
+    "losses": 0,
+    "recoveries": 0,
+    "renderFps": 9.68786897157234,
+    "frameP95Ms": 108.10000000009313,
+    "maxPlanes": 0,
+    "placementFrames": 97,
+    "motionEvents": 0,
+    "orientationEvents": 0,
+    "taps": 0,
+    "lastSample": {
+      "tracking": "tracking",
+      "metric": true,
+      "confidence": 0,
+      "quality": 0,
+      "reason": 2,
+      "videoSize": [
+        640,
+        480
+      ],
+      "calibrationSource": "estimated",
+      "processedFrames": 158,
+      "timing": {
+        "scheduler": "video callback",
+        "observed": 158,
+        "processed": 158,
+        "duplicates": 0,
+        "busy": 0,
+        "clockRejected": 0,
+        "lateMotion": 0,
+        "queueDropped": 0,
+        "invalidMotion": 1,
+        "engineRejected": 0,
+        "eventClock": 1009,
+        "arrivalClock": 0,
+        "source": "callback arrival",
+        "queuedMotion": 3,
+        "frameAgeMs": 32.1000000001859,
+        "motionAgeMs": 4.4999999999072315,
+        "readiness": {
+          "ready": false,
+          "reason": "unreliable pose",
+          "consecutive": 0,
+          "losses": 0,
+          "recoveries": 0,
+          "recoveryStepM": null,
+          "recoveryStepDeg": null
+        },
+        "processing": {
+          "calls": 153,
+          "windowSamples": 120,
+          "p50Ms": 3.599999999627471,
+          "p95Ms": 5.899999999906868,
+          "maxMs": 32.5,
+          "budgetMs": 20,
+          "overBudget": 1
+        }
+      },
+      "marker": {
+        "state": "marker",
+        "reason": "move sideways with marker visible",
+        "recoveries": 2,
+        "scale": null,
+        "fitError": null,
+        "pairs": 0,
+        "markerAgeMs": 32.1000000001859,
+        "detectionMs": 5.2999999998137355,
+        "processing": {
+          "calls": 153,
+          "windowSamples": 120,
+          "p50Ms": 4,
+          "p95Ms": 5.5,
+          "maxMs": 110.6999999997206,
+          "budgetMs": 12,
+          "overBudget": 7
+        },
+        "widthMeters": 0.15
+      }
+    },
+    "errors": [],
+    "events": [
+      {
+        "atMs": 768,
+        "kind": "tracking",
+        "detail": "tracking"
+      }
+    ],
+    "note": "Timing measures rendered browser frames, not sensor or tracker accuracy. No drift or physical accuracy is measured without a reference."
+  },
+  "checksAttempted": [
+    "denial",
+    "marker loss/recovery",
+    "background fixture",
+    "ended track",
+    "portrait/landscape restart and configuration invalidation",
+    "stalled startup timeout",
+    "post-timeout restart",
+    "progress unchanged",
+    "guided report export"
+  ],
+  "status": "pass",
+  "note": "Synthetic canvas camera and motion. Provider sampled directly, no rendered WebGL overlay; diagnostic FPS and frame intervals are polling cadence, not rendering performance. Not physical device evidence."
+}

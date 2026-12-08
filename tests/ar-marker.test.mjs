@@ -66,3 +66,20 @@ test('bridge rejects inconsistent observations, stops on loss, expiry, distance 
  b=lock();assert.equal(b.sample(time+251).state,'searching');assert.equal(b.sample(time+251).scale,null);
 });
 test('provider is opt-in and validates physical width',()=>{assert.equal(new SurfaceProvider({}).id,'tinyvio');const p=new SurfaceProvider({markerWidthMeters:.15});assert.equal(p.id,'marker');assert.equal(p.synchronizedTiming,true);assert.throws(()=>new SurfaceProvider({markerWidthMeters:0}));});
+test('unconfirmed marker cannot extend bridge lifetime or preserve conflicting fit',()=>{
+ let b=lock();const trustedAt=time;
+ for(let i=0;i<74;i++)pair(b,.20,{marker:false});
+ assert.equal(b.sample(time).state,'bridged');
+ pair(b,.20);assert.equal(b.sample(time).state,'searching');
+ pair(b,.20,{marker:false});assert.ok(time-trustedAt>3000);assert.equal(b.sample(time).state,'searching');
+ b=lock();pair(b,.20,{marker:false});pair(b,.20,{offset:.12});assert.equal(b.sample(time).scale,null);
+ pair(b,.20,{marker:false});assert.equal(b.sample(time).state,'searching');
+});
+test('incorrect physical width produces proportionate translation error; calibration is observable but not self-certified',()=>{
+ const c=camera(.05,.4,.08),quad=corners(c),truth=pos(c.toArray());
+ for(const scale of [.8,1.2]){
+  const p=markerCamera(T,quad,cal,size*scale);assert.ok(p);assert.ok(pos(p).distanceTo(truth.clone().multiplyScalar(scale))<1e-6);
+ }
+ const front=camera(0,.4,0),q=corners(front),wrong=markerCamera(T,q,{...cal,fx:cal.fx*1.15,fy:cal.fy*1.15},size);
+ assert.ok(wrong);assert.ok(Math.abs(wrong[13]-.46)<1e-6);
+});

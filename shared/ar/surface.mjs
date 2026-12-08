@@ -2,11 +2,12 @@ import {checkAbort,cameraInterrupted,cameraEnded} from './lifecycle.mjs';
 // tinyvio via the pinned MIT Viro 1.4.1 session. The scene API adapter
 // receives tracking data only; no Viro renderer or React dependency is loaded.
 import {ViroArSession,requestDeviceMotionPermission} from './vendor/viro/dist/arSession.js';
-import {cameraAvailable} from './camera.mjs';
+import {cameraAvailable,startCameraSession} from './camera.mjs';
 import {projectionFromIntrinsics} from './math.mjs';
 import {synchronizedSession} from './synchronized-session.mjs';
 import {SquareMarkerDetector,markerCamera} from './marker.mjs';
 import {MarkerBridge} from './marker-bridge.mjs';
+import {ProcessingWindow} from './performance.mjs';
 import {cameraIdentity,matchCalibration} from './calibration.mjs';
 const orientationAngle=()=>globalThis.screen?.orientation?.angle??globalThis.orientation??0;
 // Resolve only after the camera stream has opened, before WASM configuration.
@@ -63,21 +64,21 @@ export class SurfaceProvider {
       arSetCameraIntrinsics:(fx,fy,cx,cy,width,height)=>{this.calibration={fx,fy,cx,cy,width,height};return true;},
       arSetPose:(qx,qy,qz,qw,px,py,pz,state)=>{this.pose={state,matrix:new T.Matrix4().compose(new T.Vector3(px,py,pz),new T.Quaternion(qx,qy,qz,qw),new T.Vector3(1,1,1)).toArray(),time:performance.now()};}
     };
-    if(this.markerWidthMeters!==null){this.markerBridge=new MarkerBridge(T);this.markerDetector=new SquareMarkerDetector();this.markerVisibility=()=>{if(document.hidden)this.markerBridge?.invalidate('page hidden');};globalThis.document?.addEventListener('visibilitychange',this.markerVisibility);}
+    if(this.markerWidthMeters!==null){this.markerBridge=new MarkerBridge(T);this.markerCost=new ProcessingWindow({budgetMs:12});this.markerDetector=new SquareMarkerDetector();this.markerVisibility=()=>{if(document.hidden)this.markerBridge?.invalidate('page hidden');};globalThis.document?.addEventListener('visibilitychange',this.markerVisibility);}
     const markerOptions=this.markerBridge?{poseSmoothing:false,onProcessedFrame:({gray,width,height,time,pose,ready})=>{
       if(globalThis.document?.hidden){this.markerBridge.invalidate('page hidden');return;}
       const started=performance.now(),corners=this.markerDetector.detect(gray,width,height);
       const matrix=corners&&markerCamera(T,corners,this.calibration,this.markerWidthMeters);
       const vio=ready&&pose?new T.Matrix4().compose(new T.Vector3(...pose.position),new T.Quaternion(...pose.quaternion),new T.Vector3(1,1,1)).toArray():null;
       this.markerBridge.update({time,markerCamera:matrix,vioCamera:vio,vioReady:ready});
-      this.markerDetectionMs=performance.now()-started;
+      this.markerDetectionMs=performance.now()-started;this.markerCost.add(this.markerDetectionMs);
     }}:{};
     const Session=this.synchronizedTiming?SynchronizedViroSession:CalibratedViroSession;
     const session=new Session({sceneApi,detectPlanes:true,showCameraBackground:false,hideContentWhenLost:false,...markerOptions,
       onStatus:(state,quality,detail)=>{this.status={state,quality,...detail};}},this.calibrationProfile);
     this.session=session;
     try{
-      await session.start();checkAbort(signal);
+      await startCameraSession(session,signal);checkAbort(signal);
       // The pinned session owns the video; attach it to the caller's stage.
       this.video=session.video;
       if(!this.video)throw new Error('Tracking session did not expose its camera.');
@@ -110,8 +111,8 @@ export class SurfaceProvider {
     const tracking=base.tracking==='restart required'?'restart required':cameraMatrix?'tracking':'searching';
     return {...base,tracking,metric:tracking==='tracking',cameraMatrix:tracking==='tracking'?cameraMatrix:null,
       placementMatrix:tracking!=='tracking'?null:marker.state==='marker'?new T.Matrix4().toArray():valid&&placementMatrix?this.markerBridge.transform(placementMatrix):null,
-      marker:{...marker,detectionMs:this.markerDetectionMs??null,widthMeters:this.markerWidthMeters}};
+      marker:{...marker,detectionMs:this.markerDetectionMs??null,processing:this.markerCost.snapshot(now),widthMeters:this.markerWidthMeters}};
 
   }
-  async stop(){this.session?.stop();if(this.markerVisibility)globalThis.document?.removeEventListener('visibilitychange',this.markerVisibility);this.markerVisibility=null;this.markerBridge?.invalidate();this.markerBridge=null;this.markerDetector=null;this.session=null;this.video=null;this.pose=null;this.calibration=null;}
+  async stop(){this.session?.stop();if(this.markerVisibility)globalThis.document?.removeEventListener('visibilitychange',this.markerVisibility);this.markerVisibility=null;this.markerBridge?.invalidate();this.markerBridge=null;this.markerCost=null;this.markerDetector=null;this.session=null;this.video=null;this.pose=null;this.calibration=null;}
 }

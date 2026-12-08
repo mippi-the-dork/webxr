@@ -1,0 +1,633 @@
+{
+  "limitations": "Actual rectified camera and IMU WASM replay; oracle stands in for marker pose, not marker detection. Scores use identical off-marker bridge frames only. No native WebXR, MindAR, browser scheduling, physical marker, or surface boundary evidence.",
+  "results": [
+    {
+      "variant": "calibrated",
+      "raw": {
+        "complete": true,
+        "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, updown.zip; camera 0 rectified to pinhole",
+        "frames": 185,
+        "imuSamples": 3417,
+        "metricFrames": 92,
+        "firstMetricSeconds": 1.731843392,
+        "losses": 0,
+        "recoveries": 0,
+        "p95ProcessingMs": 7.432765999999901,
+        "metricCoverageAfterInit": 1,
+        "trajectory": {
+          "samples": 92,
+          "segments": 1,
+          "positionRMSEM": 0.2686416788956272,
+          "rotationRMSEDeg": 0.6887916283230627,
+          "maxPositionErrorM": 0.29069914346350606,
+          "referenceExcursionM": 0.19335846333371995,
+          "referencePathM": 0.20784799623350436,
+          "estimatedPathM": 0.6085604161002015,
+          "pathLengthRatio": 2.927910911474564,
+          "estimatedScale": 2.50017666165427,
+          "diagnosticScaleCorrection": 0.3982460997447548,
+          "scaleFitRMSEM": 0.011692117370745748
+        },
+        "stability": {
+          "stationaryWindows": [
+            {
+              "start": 2.7312153919999997,
+              "durationSeconds": 0.684755,
+              "positionRMSEM": 0.0018931663234021468,
+              "rotationRMSEDeg": 0.02988422694246113,
+              "maxPositionErrorM": 0.0031468268363323395,
+              "referenceExcursionM": 0.0006193002512458411
+            }
+          ],
+          "recoveries": [],
+          "unrecoveredLoss": false
+        },
+        "maxPlanes": 1,
+        "errors": 0,
+        "evaluation": {
+          "thresholds": {
+            "minExcursionM": 0.1,
+            "maxPositionRMSEM": 0.05,
+            "maxScaleError": 0.1,
+            "maxRotationRMSEDeg": 2,
+            "minTrackingCoverage": 0.9,
+            "maxInitSeconds": 3
+          },
+          "checks": {
+            "complete": "pass",
+            "initialization": "pass",
+            "trackingCoverage": "pass",
+            "position": "fail",
+            "rotation": "pass",
+            "scale": "fail",
+            "processing": "pass"
+          },
+          "trajectoryScreen": "fail",
+          "surfacePlacement": "not evaluated"
+        }
+      },
+      "oracle": [
+        {
+          "oracleNoise": "none",
+          "truthFrames": 90,
+          "readyFrames": 90,
+          "visibleFrames": 82,
+          "offMarkerFrames": 8,
+          "bridgedFrames": 8,
+          "lockFrames": 76,
+          "firstLockSeconds": 0.25909999999999966,
+          "sharedOffMarkerRaw": {
+            "samples": 8,
+            "positionRMSEM": 0.22450264032765932,
+            "rotationRMSEDeg": 0.6044242886230214,
+            "maxPositionErrorM": 0.22549718161481205
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 8,
+            "positionRMSEM": 0.0044808476688309945,
+            "rotationRMSEDeg": 0.2235473134678446,
+            "maxPositionErrorM": 0.004865917189390563
+          }
+        },
+        {
+          "oracleNoise": "3 mm per axis, 1 degree yaw",
+          "truthFrames": 90,
+          "readyFrames": 90,
+          "visibleFrames": 82,
+          "offMarkerFrames": 8,
+          "bridgedFrames": 8,
+          "lockFrames": 76,
+          "firstLockSeconds": 0.25909999999999966,
+          "sharedOffMarkerRaw": {
+            "samples": 8,
+            "positionRMSEM": 0.22450264032765932,
+            "rotationRMSEDeg": 0.6044242886230214,
+            "maxPositionErrorM": 0.22549718161481205
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 8,
+            "positionRMSEM": 0.0035645024313833472,
+            "rotationRMSEDeg": 0.18711206823849372,
+            "maxPositionErrorM": 0.003919270975464033
+          }
+        }
+      ]
+    },
+    {
+      "variant": "estimated",
+      "raw": {
+        "complete": true,
+        "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, updown.zip; camera 0 rectified to pinhole",
+        "frames": 185,
+        "imuSamples": 3417,
+        "metricFrames": 0,
+        "firstMetricSeconds": null,
+        "losses": 0,
+        "recoveries": 0,
+        "p95ProcessingMs": 7.07452400000011,
+        "metricCoverageAfterInit": null,
+        "trajectory": null,
+        "stability": {
+          "stationaryWindows": [],
+          "recoveries": [],
+          "unrecoveredLoss": false
+        },
+        "maxPlanes": 0,
+        "errors": 0,
+        "evaluation": {
+          "thresholds": {
+            "minExcursionM": 0.1,
+            "maxPositionRMSEM": 0.05,
+            "maxScaleError": 0.1,
+            "maxRotationRMSEDeg": 2,
+            "minTrackingCoverage": 0.9,
+            "maxInitSeconds": 3
+          },
+          "checks": {
+            "complete": "pass",
+            "initialization": "fail",
+            "trackingCoverage": "not evaluated",
+            "position": "not evaluated",
+            "rotation": "not evaluated",
+            "scale": "not evaluated",
+            "processing": "pass"
+          },
+          "trajectoryScreen": "fail",
+          "surfacePlacement": "not evaluated"
+        }
+      },
+      "oracle": [
+        {
+          "oracleNoise": "none",
+          "truthFrames": 0,
+          "readyFrames": 0,
+          "visibleFrames": 0,
+          "offMarkerFrames": 0,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        },
+        {
+          "oracleNoise": "3 mm per axis, 1 degree yaw",
+          "truthFrames": 0,
+          "readyFrames": 0,
+          "visibleFrames": 0,
+          "offMarkerFrames": 0,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        }
+      ]
+    },
+    {
+      "variant": "calibrated",
+      "raw": {
+        "complete": true,
+        "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, panorama.zip; camera 0 rectified to pinhole",
+        "frames": 411,
+        "imuSamples": 7592,
+        "metricFrames": 192,
+        "firstMetricSeconds": 4.055378999,
+        "losses": 0,
+        "recoveries": 0,
+        "p95ProcessingMs": 6.9342280000000756,
+        "metricCoverageAfterInit": 1,
+        "trajectory": {
+          "samples": 192,
+          "segments": 1,
+          "positionRMSEM": 0.1180946391728533,
+          "rotationRMSEDeg": 6.2033942101108135,
+          "maxPositionErrorM": 0.13820389544164732,
+          "referenceExcursionM": 0.547344499520018,
+          "referencePathM": 0.5920349011400888,
+          "estimatedPathM": 0.8019460895395876,
+          "pathLengthRatio": 1.3545588072515153,
+          "estimatedScale": 1.0223414935665482,
+          "diagnosticScaleCorrection": 0.9297449450208987,
+          "scaleFitRMSEM": 0.11210660092658573
+        },
+        "stability": {
+          "stationaryWindows": [
+            {
+              "start": 5.739507999000001,
+              "durationSeconds": 1.850689,
+              "positionRMSEM": 0.000932788182727256,
+              "rotationRMSEDeg": 0.05700741805297732,
+              "maxPositionErrorM": 0.0020701310745251146,
+              "referenceExcursionM": 0.002409775271352451
+            }
+          ],
+          "recoveries": [],
+          "unrecoveredLoss": false
+        },
+        "maxPlanes": 3,
+        "errors": 0,
+        "evaluation": {
+          "thresholds": {
+            "minExcursionM": 0.1,
+            "maxPositionRMSEM": 0.05,
+            "maxScaleError": 0.1,
+            "maxRotationRMSEDeg": 2,
+            "minTrackingCoverage": 0.9,
+            "maxInitSeconds": 3
+          },
+          "checks": {
+            "complete": "pass",
+            "initialization": "fail",
+            "trackingCoverage": "pass",
+            "position": "fail",
+            "rotation": "fail",
+            "scale": "pass",
+            "processing": "pass"
+          },
+          "trajectoryScreen": "fail",
+          "surfacePlacement": "not evaluated"
+        }
+      },
+      "oracle": [
+        {
+          "oracleNoise": "none",
+          "truthFrames": 190,
+          "readyFrames": 190,
+          "visibleFrames": 109,
+          "offMarkerFrames": 81,
+          "bridgedFrames": 81,
+          "lockFrames": 158,
+          "firstLockSeconds": 0.5922220000000005,
+          "sharedOffMarkerRaw": {
+            "samples": 81,
+            "positionRMSEM": 0.1046823096107479,
+            "rotationRMSEDeg": 6.431825081549048,
+            "maxPositionErrorM": 0.1090715936084525
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 81,
+            "positionRMSEM": 0.02248617392369401,
+            "rotationRMSEDeg": 2.066953769396672,
+            "maxPositionErrorM": 0.023318464444435798
+          }
+        },
+        {
+          "oracleNoise": "3 mm per axis, 1 degree yaw",
+          "truthFrames": 190,
+          "readyFrames": 190,
+          "visibleFrames": 109,
+          "offMarkerFrames": 81,
+          "bridgedFrames": 0,
+          "lockFrames": 7,
+          "firstLockSeconds": 0.5922220000000005,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        }
+      ]
+    },
+    {
+      "variant": "estimated",
+      "raw": {
+        "complete": true,
+        "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, panorama.zip; camera 0 rectified to pinhole",
+        "frames": 411,
+        "imuSamples": 7592,
+        "metricFrames": 0,
+        "firstMetricSeconds": null,
+        "losses": 0,
+        "recoveries": 0,
+        "p95ProcessingMs": 7.426955999999336,
+        "metricCoverageAfterInit": null,
+        "trajectory": null,
+        "stability": {
+          "stationaryWindows": [],
+          "recoveries": [],
+          "unrecoveredLoss": false
+        },
+        "maxPlanes": 0,
+        "errors": 0,
+        "evaluation": {
+          "thresholds": {
+            "minExcursionM": 0.1,
+            "maxPositionRMSEM": 0.05,
+            "maxScaleError": 0.1,
+            "maxRotationRMSEDeg": 2,
+            "minTrackingCoverage": 0.9,
+            "maxInitSeconds": 3
+          },
+          "checks": {
+            "complete": "pass",
+            "initialization": "fail",
+            "trackingCoverage": "not evaluated",
+            "position": "not evaluated",
+            "rotation": "not evaluated",
+            "scale": "not evaluated",
+            "processing": "pass"
+          },
+          "trajectoryScreen": "fail",
+          "surfacePlacement": "not evaluated"
+        }
+      },
+      "oracle": [
+        {
+          "oracleNoise": "none",
+          "truthFrames": 0,
+          "readyFrames": 0,
+          "visibleFrames": 0,
+          "offMarkerFrames": 0,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        },
+        {
+          "oracleNoise": "3 mm per axis, 1 degree yaw",
+          "truthFrames": 0,
+          "readyFrames": 0,
+          "visibleFrames": 0,
+          "offMarkerFrames": 0,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        }
+      ]
+    },
+    {
+      "variant": "calibrated",
+      "raw": {
+        "complete": true,
+        "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, backandforth.zip; camera 0 rectified to pinhole",
+        "frames": 589,
+        "imuSamples": 10923,
+        "metricFrames": 157,
+        "firstMetricSeconds": 8.03350865,
+        "losses": 0,
+        "recoveries": 0,
+        "p95ProcessingMs": 8.223105000000032,
+        "metricCoverageAfterInit": 1,
+        "trajectory": {
+          "samples": 157,
+          "segments": 1,
+          "positionRMSEM": 0.01684031837792676,
+          "rotationRMSEDeg": 0.06493884594292898,
+          "maxPositionErrorM": 0.0221466602912213,
+          "referenceExcursionM": 0.011600866800842526,
+          "referencePathM": 0.01907981344585957,
+          "estimatedPathM": 0.26676592936156446,
+          "pathLengthRatio": 13.981579543140356,
+          "estimatedScale": null,
+          "diagnosticScaleCorrection": null,
+          "scaleFitRMSEM": null
+        },
+        "stability": {
+          "stationaryWindows": [
+            {
+              "start": 8.237083649999999,
+              "durationSeconds": 2.6835000000000004,
+              "positionRMSEM": 0.004304269968439087,
+              "rotationRMSEDeg": 0.0686687163754296,
+              "maxPositionErrorM": 0.00642543656295191,
+              "referenceExcursionM": 0.0008147616107199228
+            }
+          ],
+          "recoveries": [],
+          "unrecoveredLoss": false
+        },
+        "maxPlanes": 2,
+        "errors": 0,
+        "evaluation": {
+          "thresholds": {
+            "minExcursionM": 0.1,
+            "maxPositionRMSEM": 0.05,
+            "maxScaleError": 0.1,
+            "maxRotationRMSEDeg": 2,
+            "minTrackingCoverage": 0.9,
+            "maxInitSeconds": 3
+          },
+          "checks": {
+            "complete": "pass",
+            "initialization": "fail",
+            "trackingCoverage": "pass",
+            "position": "pass",
+            "rotation": "pass",
+            "scale": "not evaluated",
+            "processing": "pass"
+          },
+          "trajectoryScreen": "fail",
+          "surfacePlacement": "not evaluated"
+        }
+      },
+      "oracle": [
+        {
+          "oracleNoise": "none",
+          "truthFrames": 155,
+          "readyFrames": 155,
+          "visibleFrames": 82,
+          "offMarkerFrames": 73,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        },
+        {
+          "oracleNoise": "3 mm per axis, 1 degree yaw",
+          "truthFrames": 155,
+          "readyFrames": 155,
+          "visibleFrames": 82,
+          "offMarkerFrames": 73,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        }
+      ]
+    },
+    {
+      "variant": "estimated",
+      "raw": {
+        "complete": true,
+        "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, backandforth.zip; camera 0 rectified to pinhole",
+        "frames": 589,
+        "imuSamples": 10923,
+        "metricFrames": 166,
+        "firstMetricSeconds": 7.86694865,
+        "losses": 0,
+        "recoveries": 0,
+        "p95ProcessingMs": 7.682278000000224,
+        "metricCoverageAfterInit": 1,
+        "trajectory": {
+          "samples": 166,
+          "segments": 1,
+          "positionRMSEM": 0.3266934007348944,
+          "rotationRMSEDeg": 0.9479506965141041,
+          "maxPositionErrorM": 0.3438413862136617,
+          "referenceExcursionM": 0.014905509906425482,
+          "referencePathM": 0.025111927360491844,
+          "estimatedPathM": 0.9235194453013683,
+          "pathLengthRatio": 36.77612761632647,
+          "estimatedScale": null,
+          "diagnosticScaleCorrection": null,
+          "scaleFitRMSEM": null
+        },
+        "stability": {
+          "stationaryWindows": [
+            {
+              "start": 8.237083649999999,
+              "durationSeconds": 2.6835000000000004,
+              "positionRMSEM": 0.006287355398484905,
+              "rotationRMSEDeg": 0.13417788539058362,
+              "maxPositionErrorM": 0.01224396898777444,
+              "referenceExcursionM": 0.0008147616107199228
+            }
+          ],
+          "recoveries": [],
+          "unrecoveredLoss": false
+        },
+        "maxPlanes": 2,
+        "errors": 0,
+        "evaluation": {
+          "thresholds": {
+            "minExcursionM": 0.1,
+            "maxPositionRMSEM": 0.05,
+            "maxScaleError": 0.1,
+            "maxRotationRMSEDeg": 2,
+            "minTrackingCoverage": 0.9,
+            "maxInitSeconds": 3
+          },
+          "checks": {
+            "complete": "pass",
+            "initialization": "fail",
+            "trackingCoverage": "pass",
+            "position": "fail",
+            "rotation": "pass",
+            "scale": "not evaluated",
+            "processing": "pass"
+          },
+          "trajectoryScreen": "fail",
+          "surfacePlacement": "not evaluated"
+        }
+      },
+      "oracle": [
+        {
+          "oracleNoise": "none",
+          "truthFrames": 164,
+          "readyFrames": 161,
+          "visibleFrames": 83,
+          "offMarkerFrames": 81,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        },
+        {
+          "oracleNoise": "3 mm per axis, 1 degree yaw",
+          "truthFrames": 164,
+          "readyFrames": 161,
+          "visibleFrames": 83,
+          "offMarkerFrames": 81,
+          "bridgedFrames": 0,
+          "lockFrames": 0,
+          "firstLockSeconds": null,
+          "sharedOffMarkerRaw": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          },
+          "sharedOffMarkerCorrected": {
+            "samples": 0,
+            "positionRMSEM": null,
+            "rotationRMSEDeg": null,
+            "maxPositionErrorM": null
+          }
+        }
+      ]
+    }
+  ]
+}

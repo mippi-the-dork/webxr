@@ -115,3 +115,19 @@ first. VIO loss, stale frames, a conflicting marker observation or a camera
 configuration change invalidates the bridge; return to the marker. On recovery,
 check previously placed content before resuming interaction. These conservative
 lab thresholds are engineering guards, not measurements of tracking accuracy.
+
+### Shared interaction policy and device validation
+
+Consumers can opt into `TrackingGate` from `shared/ar/index.mjs`. For each
+provider sample call `gate.update(sample, placed)` and render from
+`visible`/ `placementMatrix`. Use `canInteract` for placed-board input,
+`needsConfirmation` to inspect an anchor after loss, and `gate.confirm()`
+only following explicit user confirmation. Call `gate.interrupt()` on
+backgrounding. The gate does not own the board, save data or provider
+selection, and is not an automatic switch between coordinate systems.
+The lab uses this policy; game integrations are unchanged.
+
+The [guided validation page](../../ar-lab/validate.html) supports measured
+physical board and drift observations and aggregated diagnostic JSON export
+across the modes. Use it alongside the lab. See VALIDATION.md for the
+stress, oracle, virtual endurance and browser test results and release gates.

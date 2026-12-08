@@ -23,8 +23,8 @@ function fit(T,pairs){
  return f;
 }
 export class MarkerBridge{
- constructor(T){this.T=T;this.pairs=[];this.fit=null;this.lastMarker=null;this.lastFrame=null;this.streak=0;this.recoveries=0;this.ever=false;this.state='searching';this.camera=null;this.reason='scan marker';}
- invalidate(reason='camera interrupted'){this.pairs=[];this.fit=null;this.streak=0;this.lastMarker=null;this.camera=null;this.state='searching';this.reason=reason;this.lastFrame=null;}
+ constructor(T){this.T=T;this.pairs=[];this.fit=null;this.lastMarker=null;this.candidate=null;this.lastFrame=null;this.streak=0;this.recoveries=0;this.ever=false;this.state='searching';this.camera=null;this.reason='scan marker';}
+ invalidate(reason='camera interrupted'){this.pairs=[];this.fit=null;this.streak=0;this.lastMarker=null;this.candidate=null;this.camera=null;this.state='searching';this.reason=reason;this.lastFrame=null;}
  update({time,markerCamera,vioCamera,vioReady}){
   if(!Number.isFinite(time)||this.lastFrame!==null&&time<=this.lastFrame)return;
   if(this.lastFrame!==null&&time-this.lastFrame>FRESH)this.invalidate('frame gap');
@@ -32,11 +32,14 @@ export class MarkerBridge{
   const previous=this.state;this.state='searching';this.camera=null;this.reason='scan marker';
   if(!v){this.fit=null;this.pairs=[];}
   if(m){
-   if(this.lastMarker&&time-this.lastMarker.time<=FRESH&&difference(m,this.lastMarker.pose)<.15&&angle(m,this.lastMarker.pose)<.6)this.streak++;else this.streak=1;
-   this.lastMarker={time,pose:m};
+   // Check conflicts BEFORE confirmation: a single inconsistent marker
+   // observation must never extend the trust window of a previous fit.
+   if(v&&this.fit){const p=map(this.fit,v);if(difference(p,m)>.04||angle(p,m)>.105){this.fit=null;this.pairs=[];if(previous!=='searching')this.recoveries++;}}
+   if(this.candidate&&time-this.candidate.time<=FRESH&&difference(m,this.candidate.pose)<.15&&angle(m,this.candidate.pose)<.6)this.streak++;else this.streak=1;
+   this.candidate={time,pose:m};
    if(this.streak<3){this.reason='confirming marker';return;}
+   this.lastMarker={time,pose:m};
    if(v){
-    if(this.fit){const p=map(this.fit,v);if(difference(p,m)>.04||angle(p,m)>.105){this.fit=null;this.pairs=[];if(previous!=='searching')this.recoveries++;}}
     this.pairs=this.pairs.filter(x=>time-x.time<10000);
     if(!this.pairs.length||difference(m,this.pairs.at(-1).m)>.012){this.pairs.push({time,m,v});if(this.pairs.length>20)this.pairs.shift();}
     const candidate=fit(T,this.pairs.slice(0,-1)),last=this.pairs.at(-1);
@@ -44,7 +47,7 @@ export class MarkerBridge{
    }
    this.state='marker';this.camera=pack(T,m);this.reason=this.fit?'scale locked':'move sideways with marker visible';
   }else{
-   this.streak=0;
+   this.streak=0;this.candidate=null;
    if(this.fit&&v&&this.lastMarker&&time-this.lastMarker.time<=MAX_AGE){
     const p=map(this.fit,v);if(difference(p,this.lastMarker.pose)<=MAX_TRAVEL){this.state='bridged';this.camera=pack(T,p);this.reason='bounded surface tracking';}
    }

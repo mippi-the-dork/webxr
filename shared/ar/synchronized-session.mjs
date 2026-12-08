@@ -2,9 +2,10 @@
 // acquisition, luma reading, raw engine, pose conventions and plane adapter.
 import {deviceGyro} from './vendor/viro/dist/arSession.js';
 import {FrameTiming,PoseReadiness,eventClock} from './timing.mjs';
+import {ProcessingWindow} from './performance.mjs';
 export const synchronizedSession=Base=>class extends Base{
  constructor(opts,profile){
-  super(opts,profile);this.timing=new FrameTiming();this.readiness=new PoseReadiness();this.videoCallback=null;this.pendingFrame=null;this.scheduler=null;
+  super(opts,profile);this.timing=new FrameTiming();this.processing=new ProcessingWindow({budgetMs:20});this.readiness=new PoseReadiness();this.videoCallback=null;this.pendingFrame=null;this.scheduler=null;
   this.loop=()=>this.scheduleFrame();
  }
  scheduleFrame(){
@@ -60,10 +61,11 @@ export const synchronizedSession=Base=>class extends Base{
   // the callback for this synchronous call to detect errors without a second solve.
   const api=this.opts.sceneApi,inject=api.arSetPose;let pose=null;
   api.arSetPose=(qx,qy,qz,qw,px,py,pz,state)=>{pose={position:[px,py,pz],quaternion:[qx,qy,qz,qw],state};inject(qx,qy,qz,qw,px,py,pz,state);};
+  const started=performance.now();
   try{
    if(!this.readiness.ready)this.poseFilter?.reset();
    super.track(gray,w,h,f.t/1000,rgba,source);
-  }finally{api.arSetPose=inject;}
+  }finally{api.arSetPose=inject;this.processing.add(performance.now()-started);}
   // Use raw pose for jump detection, not smoothed pose. The render pose
   // remains the vendor's normal result. Exact vendor confidence/status.
   if(!pose)this.timing.stats.engineRejected++;
@@ -76,5 +78,5 @@ export const synchronizedSession=Base=>class extends Base{
   if(this.videoCallback!==null)this.video?.cancelVideoFrameCallback?.(this.videoCallback);
   this.videoCallback=null;this.pendingFrame=null;this.readiness.invalidate('stopped');super.stop();
  }
- timingReport(now=performance.now()){return {scheduler:this.scheduler,...this.timing.snapshot(now),readiness:this.readiness.snapshot()};}
+ timingReport(now=performance.now()){return {scheduler:this.scheduler,...this.timing.snapshot(now),readiness:this.readiness.snapshot(),processing:this.processing.snapshot(now)};}
 };

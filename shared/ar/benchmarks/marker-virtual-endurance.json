@@ -1,0 +1,40 @@
+{
+  "sessions": [
+    {
+      "virtualMinutes": 30,
+      "frames": 27000,
+      "actualElapsedMs": 125.63515299999997,
+      "heapChangeBytes": 455016,
+      "bridgeFrames": 5625,
+      "untrackedFrames": 6302,
+      "confirmations": 225,
+      "lifecycleCycles": 30,
+      "diagnosticIntervals": 600,
+      "diagnosticEvents": 100
+    },
+    {
+      "virtualMinutes": 60,
+      "frames": 54000,
+      "actualElapsedMs": 187.99016,
+      "heapChangeBytes": 95448,
+      "bridgeFrames": 11250,
+      "untrackedFrames": 12602,
+      "confirmations": 450,
+      "lifecycleCycles": 60,
+      "diagnosticIntervals": 600,
+      "diagnosticEvents": 100
+    }
+  ],
+  "detector": {
+    "frames": 600,
+    "resolution": [
+      640,
+      480
+    ],
+    "p50Ms": 3.7423000000003412,
+    "p95Ms": 5.3650380000001405,
+    "maxMs": 45.12917099999993,
+    "workingBufferBytes": 1536000
+  },
+  "limitations": "Accelerated virtual 30/60-minute state-machine sessions, not elapsed or physical endurance; detector CPU measured on this host; no GPU, battery, or thermals."
+}

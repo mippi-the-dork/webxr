@@ -1,0 +1,93 @@
+{
+  "seed": 927154,
+  "resolution": [
+    240,
+    180
+  ],
+  "cases": {
+    "clean": {
+      "count": 160,
+      "detected": 160,
+      "poseAccepted": 160,
+      "largeError": 0,
+      "maxPositionErrorM": 0.021746082336253848,
+      "maxRotationErrorDeg": 2.9141307264644287,
+      "wrongCodeAccepted": 0
+    },
+    "noise": {
+      "count": 160,
+      "detected": 160,
+      "poseAccepted": 160,
+      "largeError": 0,
+      "maxPositionErrorM": 0.02064246817502296,
+      "maxRotationErrorDeg": 3.066763524150376,
+      "wrongCodeAccepted": 0
+    },
+    "shadow": {
+      "count": 160,
+      "detected": 103,
+      "poseAccepted": 103,
+      "largeError": 0,
+      "maxPositionErrorM": 0.013689702341354491,
+      "maxRotationErrorDeg": 2.0644101347267547,
+      "wrongCodeAccepted": 0
+    },
+    "dim": {
+      "count": 160,
+      "detected": 140,
+      "poseAccepted": 140,
+      "largeError": 0,
+      "maxPositionErrorM": 0.018316978613459982,
+      "maxRotationErrorDeg": 2.4653455867859058,
+      "wrongCodeAccepted": 0
+    },
+    "blur": {
+      "count": 160,
+      "detected": 160,
+      "poseAccepted": 160,
+      "largeError": 0,
+      "maxPositionErrorM": 0.025290794667731157,
+      "maxRotationErrorDeg": 3.5234126943778947,
+      "wrongCodeAccepted": 0
+    },
+    "occlusion": {
+      "count": 160,
+      "detected": 0,
+      "poseAccepted": 0,
+      "largeError": 0,
+      "maxPositionErrorM": 0,
+      "maxRotationErrorDeg": 0,
+      "wrongCodeAccepted": 0
+    },
+    "nearCode": {
+      "count": 400,
+      "detected": 0,
+      "poseAccepted": 0,
+      "largeError": 0,
+      "maxPositionErrorM": 0,
+      "maxRotationErrorDeg": 0,
+      "wrongCodeAccepted": 0
+    },
+    "randomCode": {
+      "count": 400,
+      "detected": 0,
+      "poseAccepted": 0,
+      "largeError": 0,
+      "maxPositionErrorM": 0,
+      "maxRotationErrorDeg": 0,
+      "wrongCodeAccepted": 0
+    },
+    "clutter": {
+      "count": 400,
+      "detected": 0,
+      "poseAccepted": 0,
+      "largeError": 0,
+      "maxPositionErrorM": 0,
+      "maxRotationErrorDeg": 0,
+      "wrongCodeAccepted": 0
+    }
+  },
+  "total": 2160,
+  "p95DetectionMs": 1.3489220000001296,
+  "limitations": "Synthetic projected raster, not physical marker data; accepted pose error includes rasterization."
+}

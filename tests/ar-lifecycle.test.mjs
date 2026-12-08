@@ -26,3 +26,19 @@ console.log('Cancellation, late resolution, denial, camera interruption and 100 
 const {playVideo}=await import('../shared/ar/camera.mjs');
 await assert.rejects(playVideo({play:()=>new Promise(()=>{})},undefined,5),/did not start/);
 const aborter=new AbortController(),playing=playVideo({play:()=>new Promise(()=>{})},aborter.signal);aborter.abort();await assert.rejects(playing,{name:'AbortError'});
+{
+ const {startCameraSession}=await import('../shared/ar/camera.mjs');
+ let stopped=0,removed=0;const video={srcObject:{getTracks:()=>[]},pause(){},remove(){removed++;}};
+ const s={stream:null,video:null,start(){this.stream=video.srcObject;return new Promise(()=>{});},stop(){stopped++;this.stream=null;this.video=null;}};
+ await assert.rejects(startCameraSession(s,undefined,{timeout:8,pollMs:2,findVideo:()=>video}),/did not start/);
+ assert.ok(stopped>=1);assert.ok(removed>=1);
+}
+{
+ const {startCameraSession}=await import('../shared/ar/camera.mjs');let resolve,stopped=0;
+ const video={srcObject:null,remove(){}};const s={stream:null,start(){return new Promise(r=>{resolve=r;});},stop(){stopped++;this.stream=null;}};
+ const cancel=new AbortController(),pending=startCameraSession(s,cancel.signal,{pollMs:2,findVideo:()=>video});
+ await tick();cancel.abort();s.stream={};await assert.rejects(pending,{name:'AbortError'});resolve();await tick();assert.ok(stopped>=1);
+}
+{
+ const {startCameraSession}=await import('../shared/ar/camera.mjs');let stopped=0;await startCameraSession({start:async()=>{},stop:()=>stopped++});assert.equal(stopped,0);
+}

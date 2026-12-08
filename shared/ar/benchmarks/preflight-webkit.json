@@ -1,0 +1,136 @@
+{
+  "browser": "webkit",
+  "elapsedEnduranceSeconds": 5,
+  "repeatFailures": [
+    {
+      "step": "landscape restart",
+      "error": "page.evaluate: Error: Camera did not start delivering video. Try again."
+    },
+    {
+      "step": "post-timeout restart",
+      "error": "page.evaluate: Error: Camera did not start delivering video. Try again."
+    }
+  ],
+  "diagnostic": {
+    "schema": 1,
+    "provider": "marker",
+    "capabilities": {
+      "secure": true,
+      "camera": true,
+      "motion": true,
+      "motionPermission": false,
+      "orientation": true,
+      "webXR": false,
+      "wasm": true,
+      "videoFrame": true,
+      "worker": true,
+      "webgl2": true,
+      "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.5 Safari/605.1.15"
+    },
+    "durationMs": 5698,
+    "frames": 48,
+    "trackedFrames": 48,
+    "trackingPercent": 100,
+    "firstTrackingMs": 665,
+    "losses": 0,
+    "recoveries": 0,
+    "renderFps": 9.533468559837727,
+    "frameP95Ms": 112,
+    "maxPlanes": 0,
+    "placementFrames": 48,
+    "motionEvents": 0,
+    "orientationEvents": 0,
+    "taps": 0,
+    "lastSample": {
+      "tracking": "tracking",
+      "metric": true,
+      "confidence": 0,
+      "quality": 0,
+      "reason": 2,
+      "videoSize": [
+        640,
+        480
+      ],
+      "calibrationSource": "estimated",
+      "processedFrames": 82,
+      "timing": {
+        "scheduler": "video callback",
+        "observed": 82,
+        "processed": 82,
+        "duplicates": 0,
+        "busy": 0,
+        "clockRejected": 0,
+        "lateMotion": 0,
+        "queueDropped": 0,
+        "invalidMotion": 0,
+        "engineRejected": 0,
+        "eventClock": 387,
+        "arrivalClock": 0,
+        "source": "capture metadata",
+        "queuedMotion": 6,
+        "frameAgeMs": 68,
+        "motionAgeMs": 11,
+        "readiness": {
+          "ready": false,
+          "reason": "unreliable pose",
+          "consecutive": 0,
+          "losses": 0,
+          "recoveries": 0,
+          "recoveryStepM": null,
+          "recoveryStepDeg": null
+        },
+        "processing": {
+          "calls": 79,
+          "windowSamples": 79,
+          "p50Ms": 4,
+          "p95Ms": 6,
+          "maxMs": 10,
+          "budgetMs": 20,
+          "overBudget": 0
+        }
+      },
+      "marker": {
+        "state": "marker",
+        "reason": "move sideways with marker visible",
+        "recoveries": 2,
+        "scale": null,
+        "fitError": null,
+        "pairs": 0,
+        "markerAgeMs": 68,
+        "detectionMs": 5,
+        "processing": {
+          "calls": 79,
+          "windowSamples": 79,
+          "p50Ms": 6,
+          "p95Ms": 12,
+          "maxMs": 37,
+          "budgetMs": 12,
+          "overBudget": 4
+        },
+        "widthMeters": 0.15
+      }
+    },
+    "errors": [],
+    "events": [
+      {
+        "atMs": 665,
+        "kind": "tracking",
+        "detail": "tracking"
+      }
+    ],
+    "note": "Timing measures rendered browser frames, not sensor or tracker accuracy. No drift or physical accuracy is measured without a reference."
+  },
+  "checksAttempted": [
+    "denial",
+    "marker loss/recovery",
+    "background fixture",
+    "ended track",
+    "portrait/landscape restart and configuration invalidation",
+    "stalled startup timeout",
+    "post-timeout restart",
+    "progress unchanged",
+    "guided report export"
+  ],
+  "status": "partial failure",
+  "note": "Synthetic canvas camera and motion. Provider sampled directly, no rendered WebGL overlay; diagnostic FPS and frame intervals are polling cadence, not rendering performance. Not physical device evidence."
+}

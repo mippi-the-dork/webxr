@@ -4,12 +4,12 @@ import * as T from 'three';
 import {NativeProvider,nativeSupported,cameraRay,containRect} from '../shared/ar/index.mjs';
 import {SurfaceProvider} from '../shared/ar/surface.mjs';
 import {ImageProvider} from '../shared/ar/image.mjs';
-import {AnchorConfirmation} from '../shared/ar/timing.mjs';
+import {TrackingGate} from '../shared/ar/tracking-gate.mjs';
 import {readCalibration} from '../shared/ar/calibration.mjs';
 import {cameraAvailable} from '../shared/ar/camera.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
 let renderer,provider=null,starting=false,cancelStart=false,placed=false,latest=null,lastTime=0,fps=0,frames=0,diagnosticTime=0,rayValid=false,taps=0,report='',error='',lastSize='';
-let diagnostics=null,lastReport=null,anchorConfirmation=new AnchorConfirmation();
+let diagnostics=null,lastReport=null,anchorConfirmation=new TrackingGate();
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.01,100),board=new T.Group(),ray=new T.Raycaster();
 scene.add(new T.HemisphereLight(0xffffff,0x667766,2),board);
 const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1,2,1);scene.add(sun);
@@ -57,8 +57,8 @@ function updateDiagnostic(time,sample){
  `Camera: ${matrix?matrix.slice(12,15).map(n=>n.toFixed(3)).join(', '):'—'}`,
  `Video: ${sample?.videoSize?.join(' × ')??'native'} | tile taps: ${taps}`,
  `Calibration: ${sample?.calibrationSource??'provider supplied'}`,
- sample?.marker?`Marker: ${sample.marker.state} | ${sample.marker.reason} | scale: ${sample.marker.scale?.toFixed(3)??'not locked'} | pairs: ${sample.marker.pairs} | fit error: ${sample.marker.fitError==null?'n/a':(1000*sample.marker.fitError).toFixed(1)+' mm'} | detection: ${sample.marker.detectionMs?.toFixed(1)??'n/a'} ms`:'',
- sample?.timing?`Timing: ${sample.timing.scheduler} / ${sample.timing.source??'waiting'} | frame age: ${sample.timing.frameAgeMs?.toFixed(0)??'n/a'} ms | motion age: ${sample.timing.motionAgeMs?.toFixed(0)??'n/a'} ms | dropped: ${sample.timing.busy+sample.timing.clockRejected+sample.timing.engineRejected} | readiness: ${sample.timing.readiness.reason}`:'',
+ sample?.marker?`Marker: ${sample.marker.state} | ${sample.marker.reason} | scale: ${sample.marker.scale?.toFixed(3)??'not locked'} | pairs: ${sample.marker.pairs} | fit error: ${sample.marker.fitError==null?'n/a':(1000*sample.marker.fitError).toFixed(1)+' mm'} | detection p95: ${sample.marker.processing?.p95Ms?.toFixed(1)??'n/a'} ms`:'',
+ sample?.timing?`Timing: ${sample.timing.scheduler} / ${sample.timing.source??'waiting'} | frame age: ${sample.timing.frameAgeMs?.toFixed(0)??'n/a'} ms | motion age: ${sample.timing.motionAgeMs?.toFixed(0)??'n/a'} ms | dropped: ${sample.timing.busy+sample.timing.clockRejected+sample.timing.engineRejected} | readiness: ${sample.timing.readiness.reason} | tracking p95: ${sample.timing.processing?.p95Ms?.toFixed(1)??'n/a'} ms`:'',
  `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,`Tracking: ${stats?.trackingPercent?.toFixed(1)??'0'}% | lost: ${stats?.losses??0} | recovered: ${stats?.recoveries??0}`,
  `Frame p95: ${stats?.frameP95Ms?.toFixed(1)??'n/a'} ms | motion events: ${diagnostics?.motionEvents??0}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
  $('report').textContent=report;
@@ -72,9 +72,9 @@ function render(time,frame){
    camera.matrixAutoUpdate=false;camera.matrix.fromArray(latest.cameraMatrix);camera.matrixWorldNeedsUpdate=true;
    camera.projectionMatrix.fromArray(latest.projection);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld(true);
   }
-  rayValid=latest.tracking==='tracking'&&!!latest.cameraMatrix;
-  ring.visible=rayValid&&!placed&&!!latest.placementMatrix;if(ring.visible){ring.matrix.fromArray(latest.placementMatrix);ring.matrixWorldNeedsUpdate=true;}
-  board.visible=placed&&rayValid;const alignment=anchorConfirmation.update(latest.marker?.recoveries??latest.timing?.readiness.recoveries??0,placed);$('confirm-anchor').hidden=!alignment||!rayValid;
+  const guarded=anchorConfirmation.update(latest,placed);rayValid=guarded.tracking==='tracking';
+  ring.visible=!!guarded.placementMatrix;if(ring.visible){ring.matrix.fromArray(guarded.placementMatrix);ring.matrixWorldNeedsUpdate=true;}
+  board.visible=guarded.visible;const alignment=guarded.needsConfirmation;$('confirm-anchor').hidden=!alignment;
   $('place').disabled=!ring.visible;$('place').hidden=placed;
   $('instruction').textContent=latest.tracking==='restart required'?'Camera configuration changed. Exit and restart tracking.':!rayValid?(provider.id==='marker'?'Aim at the complete stationary square marker.':provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):alignment?'Tracking recovered. Check that the board is still aligned, then Confirm board alignment or Reposition.':provider.id==='marker'&&!latest.marker?.scale?'Marker aligned. Move sideways with the marker visible to lock scale.':'Aim at a tile and tap the view. Move around the board to test stability.';
   updateDiagnostic(time,latest);renderer.render(scene,camera);
@@ -82,13 +82,13 @@ function render(time,frame){
 }
 function interact(){
  if(!rayValid||!latest||anchorConfirmation.pending)return;
- if(!placed){if(latest.placementMatrix){board.matrix.fromArray(latest.placementMatrix);board.matrixWorldNeedsUpdate=true;placed=true;}return;}
+ if(!placed){const anchor=anchorConfirmation.update(latest,false).placementMatrix;if(anchor){board.matrix.fromArray(anchor);board.matrixWorldNeedsUpdate=true;placed=true;anchorConfirmation.update(latest,true);}return;}
  const r=cameraRay(latest.cameraMatrix);if(!r)return;ray.set(new T.Vector3(...r.origin),new T.Vector3(...r.direction).normalize());board.updateMatrixWorld(true);
  const hit=ray.intersectObjects(tiles)[0];if(hit){hit.object.material.color.setHex(hit.object.material.color.getHex()===0xeca7d8?0x88c267:0xeca7d8);taps++;if(diagnostics)diagnostics.taps++;}
 }
 $('place').onclick=interact;canvas.addEventListener('pointerup',()=>{if(provider?.id!=='native')interact();});
 $('confirm-anchor').onclick=()=>{if(anchorConfirmation.confirm(rayValid))$('confirm-anchor').hidden=true;};
-$('reset').onclick=()=>{placed=false;board.visible=false;anchorConfirmation.update(latest?.marker?.recoveries??latest?.timing?.readiness.recoveries??0,false);$('confirm-anchor').hidden=true;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
+$('reset').onclick=()=>{placed=false;board.visible=false;anchorConfirmation.update(latest,false);$('confirm-anchor').hidden=true;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
 async function end(message='Tracking stopped.'){
  if(starting){cancelStart=true;void provider?.stop();experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
  const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
@@ -98,7 +98,7 @@ async function end(message='Tracking stopped.'){
 $('stop').onclick=()=>void end();window.addEventListener('pagehide',()=>{void end();});
 experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hud,.diagnostics'))e.preventDefault();});
 $('start').onclick=async()=>{
- if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new AnchorConfirmation();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
+ if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new TrackingGate();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
  try{
   initRenderer();const id=selected();diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking',marker:'Marker-assisted surface'}[id];
   if(id==='native')provider=new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider?.id==='native')void end('Native AR session ended.');}});
@@ -113,5 +113,5 @@ $('download').onclick=()=>downloadReport(diagnostics?.snapshot());
 $('download-last').onclick=()=>downloadReport(lastReport);
 window.addEventListener('devicemotion',()=>{if(provider&&diagnostics)diagnostics.motionEvents++;});
 window.addEventListener('deviceorientation',()=>{if(provider&&diagnostics)diagnostics.orientationEvents++;});
-document.addEventListener('visibilitychange',()=>{if(provider&&diagnostics)diagnostics.event('visibility',document.hidden?'hidden':'visible');});
+document.addEventListener('visibilitychange',()=>{if(provider&&diagnostics){diagnostics.event('visibility',document.hidden?'hidden':'visible');if(document.hidden){anchorConfirmation.interrupt();rayValid=false;}}});
 window.addEventListener('orientationchange',()=>{if(provider&&diagnostics)diagnostics.event('orientation',String(window.screen?.orientation?.angle??window.orientation??'unknown'));});

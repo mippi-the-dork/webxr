@@ -189,3 +189,48 @@ Stationary drift windows use independent truth: at least 0.5 s of consecutive me
   light levels, distances, camera profiles, and after device sleep. Report
   marker detection time, scale, pair count, fitted residual and recovery counts.
   No physical validation has been completed; do not enable by default.
+
+## Pre-device validation pass
+
+The following results are separate evidence classes, not a device certification.
+
+### Marker robustness and bridge recovery
+
+Run `node tools/ar-marker-stress.mjs`. The seeded [2,160-image matrix](./benchmarks/marker-stress.json) tested a 240×180 projected raster with controlled perspective/rotation, clean input, noise, shadows, low illumination, horizontal blur, occlusion and wrong codes. 160/160 clean, noisy and blurred cases gave accepted poses; shadows 103/160, dim 140/160. All 160 deliberately occluded markers and all 1,200 one-bit-flipped, random-code and clutter cases were rejected. No accepted pose exceeded the synthetic 5 cm / 10° screen (worst accepted translation error 2.53 cm). This does not bound real-world false-positive rate. A measured marker width error directly scales the estimated translation; wrong focal length can produce a plausible but wrong pose. The lab therefore retains measured-width and local-calibration guidance.
+
+An unconfirmed marker observation no longer refreshes the trusted marker timestamp or position. A conflicting observation invalidates the existing bridge before three-frame confirmation. A reacquired anchor needs explicit alignment confirmation.
+
+### Comparative real-recording replay with simulated marker observations
+
+```sh
+node tools/ar-hybrid-benchmark.mjs /tmp/updown/recording.json /tmp/panorama/recording.json /tmp/backandforth/recording.json
+```
+
+[Results](./benchmarks/monado-hybrid-oracle.json) use the same three Monado CC BY 4.0 sequences from the earlier replay, converted with the same calibration. Original sequence archive SHA-256 checks: up/down `14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898`, panorama `9ca151d8dc5cb84dafecdb8595a22116e0f95162e8a1794eb2ca779bedfe60c4`, back-and-forth `b36a2cb4019a15f25b4242743b8d025af7bbbe81deddc0222c85df535b17bb8b`; calibration `d7d24cc7091b2ba2e1e755309d225b738cf0fff5d9a7ee640601d46dee0186d0`. Actual WASM processing consumes raw camera and IMU. A simulated marker observation is derived from independent truth, rigidly aligned to the first ready pose, on a fixed 1.5s visible/1.5s hidden schedule; no future frame or fitted scale is used. Compare only the same hidden-marker frames on which the bridge actually yielded a pose. Raw and corrected coverage are not equivalent.
+
+| Calibrated recording | Ideal oracle bridge frames / available hidden frames | Shared-frame raw position RMS | Corrected position RMS | Noisy oracle bridged frames |
+| --- | ---: | ---: | ---: | ---: |
+| Up/down | 8 / 8 | 22.45 cm | 0.45 cm | 8 / 8 |
+| Panorama | 81 / 81 | 10.47 cm | 2.25 cm | 0 / 81 |
+| Back-and-forth | 0 / 73 | not evaluated | not evaluated | 0 / 73 |
+
+The noisy oracle adds 3 mm periodic offset per axis and up to 1° yaw. Up/down corrected RMS is 0.36 cm on the eight shared frames; the panorama sometimes locked but never yielded an accepted hidden pose. Back-and-forth initialized too late for the movement baseline. Estimated intrinsics produced zero metric frames in two recordings and no usable hidden bridge in the third. Keep the acceptance thresholds conservative. These are oracle-assisted upper-bound experiments; no physical marker in the recordings, no native WebXR or MindAR trajectory comparison, no proof of surface boundaries or absolute camera accuracy.
+
+### Endurance and performance
+
+`node --expose-gc tools/ar-endurance.mjs` runs the [30/60-minute virtual clock workload](./benchmarks/marker-virtual-endurance.json): 27,000 and 54,000 state-machine frames, 90 managed lifecycle cycles, repeated losses and confirmations, bounded 20-pair fit, 600-frame diagnostic and 100-event buffers. It also measures 600 actual 640×480 detector calls (host p95 5.37 ms, peak 45.13 ms, 1.54 MB working typed-array buffers). Virtual tests are not 30/60 minutes of elapsed runtime, browser memory, thermals or battery evidence. GC heap deltas are host observations, not leak certification.
+
+New synchronized tracking reports actual processing-call count, recent p50/p95, max and over-budget count, rather than counting renderer polls as work. Provisional rolling-window targets: 20 ms for WASM/plane processing and 12 ms for marker detection. These are independent budgets, not a measured combined phone frame budget. The lab also retains frame intervals, first-tracking time, loss, recovery and rendered FPS. Use `AR_DURATION_SECONDS=1800` or `3600` with `node tools/ar-preflight-browser-check.mjs` for wall-clock browser endurance. Unthrottled host time is not mobile performance; native, GPU, heat, power and sustained device runs remain physical gates.
+
+### Shared lifecycle and physical guide
+
+`TrackingGate` is a provider-independent opt-in placement/interaction guard. It validates finite rigid camera/anchor matrices, rejects unsupported placement, blocks input during loss or after silent recovery until confirmed, and offers interruption on page visibility loss. The lab uses it with every provider; games can opt in later without changing progression or switching provider implementations. Vendor code remains pinned. Browser surface startup now bounds the camera playback stage after permission has granted, removes the session-owned video and releases the camera on timeout or cancellation. The operating-system permission prompt itself is not silently timed out.
+
+[Guided physical-device validation](../../ar-lab/validate.html) collects user-reported passes, fails/skips, physical width, drift and duration plus bounded imported lab JSON reports by provider/mode, and exports one local comparison report. Unknown/raw frame and pose fields are not imported. Capability probes and human observations are labeled separately; missing evidence cannot pass. No uploads, account, save access or automated support claim. Open the lab in another tab; keep the guide open while performing tests. Use `node tools/ar-guide-browser-check.mjs` to exercise the guide with a simulated imported report, including export on a narrow viewport.
+
+### Executed browser preflight
+
+- [Chromium result](./benchmarks/preflight-chromium.json): actual pinned WASM and synthetic canvas camera, denial, marker loss/recovery, background visibility fixture, ended track, alternate resolutions, orientation configuration invalidation, forced video-play stall with bounded timeout, camera release, successful restart after timeout, preserved game progress and combined guided-report export. The final integrated smoke used 10 seconds of wall-clock sampling; an earlier 60-second provider run completed but the subsequent cleanup assertion was incorrectly counting the calibration page's unused static video, so it is not a full integrated pass.
+- [Desktop WebKit result](./benchmarks/preflight-webkit.json): initial camera and marker acquisition, marker loss/recovery, visibility fixture, ended stream and guide export succeeded. A landscape restart and restart after timeout failed to deliver video and timed out. The forced stall released its camera and removed its owned video. This is a **partial failure**, not iOS compatibility. Underlying repeated canvas camera delivery remains unresolved.
+- The guided report flow completed on desktop WebKit and Chromium with the fixture. The Chromium headless host required direct DOM input-event injection for number controls (its keyboard text injection did not populate them); actual touch and numeric entry must still be checked on phones.
+- Both preflight runs sample the provider directly without rendering an AR overlay. Their diagnostic FPS is polling cadence, not render performance. The longer 30/60-minute actual elapsed browser runs are available, but have not been completed.

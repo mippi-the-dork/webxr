@@ -10,3 +10,4 @@ export async function makeProvider(id,options){
 }
 export {BrowserARView,coverProjection} from './browser-view.mjs';
 export {ManagedProvider,cameraInterrupted} from './lifecycle.mjs';
+export {TrackingGate,rigidMatrix} from './tracking-gate.mjs';
