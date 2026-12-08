@@ -1,0 +1,94 @@
+import * as T from 'three';
+import {NativeProvider,nativeSupported,cameraRay,containRect} from '../shared/ar/index.mjs';
+import {SurfaceProvider} from '../shared/ar/surface.mjs';
+import {ImageProvider} from '../shared/ar/image.mjs';
+import {cameraAvailable} from '../shared/ar/camera.mjs';
+const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
+let renderer,provider=null,starting=false,cancelStart=false,placed=false,latest=null,lastTime=0,fps=0,frames=0,diagnosticTime=0,rayValid=false,taps=0,report='',error='',lastSize='';
+const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.01,100),board=new T.Group(),ray=new T.Raycaster();
+scene.add(new T.HemisphereLight(0xffffff,0x667766,2),board);
+const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1,2,1);scene.add(sun);
+const tiles=[];
+for(let z=0;z<5;z++)for(let x=0;x<5;x++){
+  const tile=new T.Mesh(new T.BoxGeometry(.037,.012,.037),new T.MeshStandardMaterial({color:(x+z)%2?0x88c267:0xbedb83}));
+  tile.position.set((x-2)*.04,.006,(z-2)*.04);board.add(tile);tiles.push(tile);
+}
+const pole=new T.Mesh(new T.BoxGeometry(.022,.09,.022),new T.MeshStandardMaterial({color:0xffa260}));pole.position.set(-.08,.05,-.08);board.add(pole);
+board.matrixAutoUpdate=false;board.visible=false;
+const ring=new T.Mesh(new T.RingGeometry(.025,.032,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0xbaff83,side:T.DoubleSide}));
+ring.matrixAutoUpdate=false;ring.visible=false;scene.add(ring);
+function initRenderer(){
+ if(renderer)return;
+ renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);
+ renderer.xr.getController(0).addEventListener('select',interact);
+ scene.add(renderer.xr.getController(0));
+}
+const selected=()=>document.querySelector('input[name=provider]:checked').value;
+function setAvailability(){
+ const name=selected();$('target-options').hidden=name!=='mindar';
+ $('availability').textContent=name==='native'?'Native AR requires a compatible WebXR device.':name==='tinyvio'?'Allow camera and motion access. Use a well-lit, textured surface.':'Allow camera access. Keep the printed target in view.';
+}
+document.querySelectorAll('input[name=provider]').forEach(x=>x.addEventListener('change',setAvailability));setAvailability();
+nativeSupported().then(ok=>{if(!ok&&selected()==='native'){document.querySelector('input[value=tinyvio]').checked=true;setAvailability();}document.querySelector('input[value=native]').disabled=!ok;});
+function resizeView(sample){
+ if(!renderer||provider?.id==='native')return;
+ const [sw,sh]=sample?.videoSize||[stage.clientWidth,stage.clientHeight];
+ if(!sw||!sh)return;
+ const r=containRect(stage.clientWidth,stage.clientHeight,sw,sh),key=JSON.stringify(r);
+ if(key===lastSize)return;lastSize=key;
+ const style={left:r.x+'px',top:r.y+'px',width:r.width+'px',height:r.height+'px'};
+ Object.assign(canvas.style,style);if(provider?.video)Object.assign(provider.video.style,style);
+ renderer.setSize(r.width,r.height,false);
+}
+function updateDiagnostic(time,sample){
+ if(time-diagnosticTime<300)return;diagnosticTime=time;
+ const matrix=sample?.cameraMatrix;
+ report=[`Provider: ${provider?.id||'none'}`,`Tracking: ${sample?.tracking||'starting'}`,`FPS: ${fps.toFixed(1)} | metric: ${sample?.metric?'yes':'no'}`,
+ `Surfaces: ${sample?.planes??(sample?.placementMatrix&&provider?.mode==='surface'?'hit':'—')} | Images: ${sample?.images??'—'}`,
+ `Confidence: ${sample?.confidence??'—'} | quality: ${sample?.quality?.toFixed(2)??'—'} | reason: ${['none','no gravity','move sideways','too few features','low light','excessive motion','pose failed'][sample?.reason]??'—'}`,
+ `Camera: ${matrix?matrix.slice(12,15).map(n=>n.toFixed(3)).join(', '):'—'}`,
+ `Video: ${sample?.videoSize?.join(' × ')??'native'} | tile taps: ${taps}`,
+ `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
+ $('report').textContent=report;
+}
+function render(time,frame){
+ if(!provider)return;
+ frames++;if(lastTime){const dt=time-lastTime;if(dt>=1)fps=fps?fps*.92+1000/dt*.08:1000/dt;}lastTime=time;
+ try{
+  latest=provider.sample(frame);resizeView(latest);
+  if(provider.id!=='native'&&latest.cameraMatrix&&latest.projection){
+   camera.matrixAutoUpdate=false;camera.matrix.fromArray(latest.cameraMatrix);camera.matrixWorldNeedsUpdate=true;
+   camera.projectionMatrix.fromArray(latest.projection);camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();camera.updateMatrixWorld(true);
+  }
+  rayValid=latest.tracking==='tracking'&&!!latest.cameraMatrix;
+  ring.visible=rayValid&&!placed&&!!latest.placementMatrix;if(ring.visible){ring.matrix.fromArray(latest.placementMatrix);ring.matrixWorldNeedsUpdate=true;}
+  board.visible=placed&&rayValid;$('place').disabled=!ring.visible;$('place').hidden=placed;
+  $('instruction').textContent=latest.tracking==='restart required'?'Device orientation changed. Exit and restart tracking.':!rayValid?(provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):'Aim at a tile and tap the view. Move around the board to test stability.';
+  updateDiagnostic(time,latest);renderer.render(scene,camera);
+ }catch(e){error=e.message;void end(error);}
+}
+function interact(){
+ if(!rayValid||!latest)return;
+ if(!placed){if(latest.placementMatrix){board.matrix.fromArray(latest.placementMatrix);board.matrixWorldNeedsUpdate=true;placed=true;}return;}
+ const r=cameraRay(latest.cameraMatrix);if(!r)return;ray.set(new T.Vector3(...r.origin),new T.Vector3(...r.direction).normalize());board.updateMatrixWorld(true);
+ const hit=ray.intersectObjects(tiles)[0];if(hit){hit.object.material.color.setHex(hit.object.material.color.getHex()===0xeca7d8?0x88c267:0xeca7d8);taps++;}
+}
+$('place').onclick=interact;canvas.addEventListener('pointerup',()=>{if(provider?.id!=='native')interact();});
+$('reset').onclick=()=>{placed=false;board.visible=false;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
+async function end(message='Tracking stopped.'){
+ if(starting){cancelStart=true;experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
+ const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
+ experience.hidden=true;board.visible=false;ring.visible=false;latest=null;rayValid=false;placed=false;lastSize='';canvas.removeAttribute('style');$('start').disabled=false;$('availability').textContent=message;
+}
+$('stop').onclick=()=>void end();window.addEventListener('pagehide',()=>{void end();});
+experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hud,.diagnostics'))e.preventDefault();});
+$('start').onclick=async()=>{
+ if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
+ try{
+  initRenderer();const id=selected();$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking'}[id];
+  if(id==='native')provider=new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider?.id==='native')void end('Native AR session ended.');}});
+  else{renderer.xr.enabled=false;provider=id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100});}
+  await provider.start();if(cancelStart){starting=false;await end('Startup cancelled.');return;}renderer.setAnimationLoop(render);$('stop').disabled=false;
+ }catch(e){starting=false;await end('Could not start: '+(e?.message||String(e)));}
+ finally{starting=false;$('stop').disabled=false;}
+};

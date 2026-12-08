@@ -1,0 +1,74 @@
+# Shared AR tracking
+
+One tracking contract for current and future WebXR Playground games. No game
+progress, storage, URL changes, network API, account or cloud tracking service.
+Three.js remains the game renderer; tracking providers are independent.
+
+## Providers
+
+- **native**: WebXR immersive AR with hit test and DOM overlay; renderer owns
+  its XR loop and camera. Shared native helpers are used by Scoop Loop.
+- **tinyvio**: experimental camera + motion based world/surface tracking,
+  using Viro Web Renderer 1.4.1's tracking-only session. Our scene adapter
+  consumes poses and calibration rather than creating a Viro renderer.
+- **mindar**: experimental image tracking with MindAR 1.2.5's low-level
+  controller, not its bundled Three.js renderer (which uses obsolete Three
+  exports). Uses a local .mind target and a measured printed width.
+
+Both fallback providers have local dependencies. They run separately, not as a
+simultaneous tracking fusion engine. Camera and motion permission require a
+secure context; request motion permission directly from a gesture. Do not load
+or start a provider before the user chooses AR. Native is preferred if supported.
+
+## Contract
+
+Import from shared/ar/index.mjs (or provider modules directly for gesture-safe
+preloading). Construct with {renderer, overlay, onEnd} (native), or
+{THREE, container} (tinyvio), or {THREE, container, targetUrl, widthMeters,
+targetIndex} (image). Start from a user gesture, await start(), poll sample(frame)
+during rendering, then await stop() to release resources. Each provider exposes
+id, mode, available(), start(), sample(), stop(). Use one at a time.
+
+Frames use a right-handed Y-up, metre-based Three.js/WebXR convention,
+column-major matrices, with camera looking down -Z. Native uses the XR
+renderer camera; its sample additionally exposes the native viewer pose.
+Camera providers return cameraMatrix, projection (WebGL projection),
+videoSize and placementMatrix (Y-up world anchor). Fit the video and canvas to
+the same rectangle; the lab uses contain rather than crop. For image tracking
+the image is the origin: a centered horizontal XZ board, with +Y out of the
+image. The physical image width establishes the scale.
+
+Only render/place/interact when tracking is 'tracking'; hide content and
+disable input otherwise. The tinyvio provider requires full metric confidence.
+Reposition/exit/restart on rotation or tracking failure. Tinyvio's intrinsics are
+estimated when uncalibrated, its planes may be inferred, and drift is possible;
+its hit testing uses the plane equation, not verified physical boundaries.
+Image tracking requires the target to remain visible. No fallback from one
+provider to another automatically; anchors cannot be assumed to share origins.
+
+## Integration and testing
+
+The standalone AR Tracking Lab at /ar-lab/ is the first consumer. It has a
+20 cm reference board, 25 interactive tiles, reticle placement and copyable
+diagnostics. It does not touch Scoop Loop storage. The local compiler at /ar-lab/compiler.html
+creates .mind files from user-provided images without uploading them. The existing Scoop Loop
+native AR path shares the native session and frame helpers; fallback providers
+remain outside production gameplay until tested on physical Android and iOS
+devices. No save schema or progression keys changed.
+
+On an Android Chrome and iOS Safari device: start, allow permissions, scan a
+textured table, place the board, check scale against a ruler, walk around,
+tap tiles, lose tracking, recover, rotate, stop and start again. For image tests
+print the target (default width 15 cm), verify actual width, then enter it in
+the lab. Cover/uncover the image and verify content/input are disabled when
+lost. Copy reports for failures. Do not advertise fallback support until
+validated on physical devices.
+
+## Licenses and supply chain
+
+Local vendor snapshots are pinned, not fetched from a CDN at runtime.
+See vendor/README.md for sources and scope. MIT license notices must be retained.
+Viro's README identifies its bundled tinyvio engine as MIT, but a public
+standalone source repository has not been verified. Treat the source availability
+as an outstanding dependency risk, and avoid the proprietary 8th Wall binary
+and GPL dependencies for this implementation.
