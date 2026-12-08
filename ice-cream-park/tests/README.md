@@ -84,8 +84,11 @@ reference layouts at two step sizes, including cart-by-cart removal tests,
 unlocking, completion, economy, and save/resume. Reference layouts are stored
 in `bonus-solutions.json`; their costs and cart counts define mastery targets.
 These are known working layouts, not an exhaustive search of all alternatives.
-The original campaign census is unchanged; bonus order info reports the verified
-lower bound until an exact bonus census is computed.
+The original campaign census is unchanged. Bonus counts are stored in
+`bonus-solution-census.json` and published as exact, capped (100,000+ passing,
+1,000+ mastery), or confirmed lower bounds (≥). Offline counting uses the actual
+bonus boards and budgets. Run `node tests/bonus-census-run.mjs [zero-based bonus index] [optional timeout ms]`
+to update incomplete searches; completed results are retained.
 
 ## Shared difficulty rating
 

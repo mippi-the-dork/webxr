@@ -1,0 +1,185 @@
+{
+  "notes": "Static passing and mastery layouts saturate at 100001 and 1001. Exact or capped counts have Done=true; incomplete results are confirmed lower bounds. Every order has a separately replay-verified mastery reference.",
+  "orders": {
+    "0": {
+      "passing": 26,
+      "passingDone": true,
+      "mastery": 26,
+      "masteryDone": true
+    },
+    "1": {
+      "passing": 8,
+      "passingDone": true,
+      "mastery": 8,
+      "masteryDone": true
+    },
+    "2": {
+      "passing": 1604,
+      "passingDone": true,
+      "mastery": 90,
+      "masteryDone": true
+    },
+    "3": {
+      "passing": 1779,
+      "passingDone": true,
+      "mastery": 12,
+      "masteryDone": true
+    },
+    "4": {
+      "passing": 100001,
+      "passingDone": true,
+      "mastery": 1001,
+      "masteryDone": true
+    },
+    "5": {
+      "passing": 100001,
+      "passingDone": true,
+      "mastery": 1001,
+      "masteryDone": true
+    },
+    "6": {
+      "passing": 1,
+      "passingDone": true,
+      "mastery": 1,
+      "masteryDone": true
+    },
+    "7": {
+      "passing": 23,
+      "passingDone": true,
+      "mastery": 23,
+      "masteryDone": true
+    },
+    "8": {
+      "passing": 100001,
+      "passingDone": true,
+      "mastery": 296,
+      "masteryDone": true
+    },
+    "9": {
+      "passing": 11,
+      "passingDone": true,
+      "mastery": 11,
+      "masteryDone": true
+    },
+    "10": {
+      "passing": 12309,
+      "passingDone": false,
+      "mastery": 471,
+      "masteryDone": true
+    },
+    "11": {
+      "passing": 81838,
+      "passingDone": false,
+      "mastery": 658,
+      "masteryDone": false
+    },
+    "12": {
+      "passing": 2,
+      "passingDone": true,
+      "mastery": 2,
+      "masteryDone": true
+    },
+    "13": {
+      "passing": 11,
+      "passingDone": true,
+      "mastery": 11,
+      "masteryDone": true
+    },
+    "14": {
+      "passing": 140,
+      "passingDone": false,
+      "mastery": 88,
+      "masteryDone": false
+    },
+    "15": {
+      "passing": 22,
+      "passingDone": true,
+      "mastery": 22,
+      "masteryDone": true
+    },
+    "16": {
+      "passing": 256,
+      "passingDone": true,
+      "mastery": 256,
+      "masteryDone": true
+    },
+    "17": {
+      "passing": 100001,
+      "passingDone": true,
+      "mastery": 1001,
+      "masteryDone": true
+    },
+    "18": {
+      "passing": 6,
+      "passingDone": true,
+      "mastery": 6,
+      "masteryDone": true
+    },
+    "19": {
+      "passing": 28,
+      "passingDone": true,
+      "mastery": 28,
+      "masteryDone": true
+    },
+    "20": {
+      "passing": 88,
+      "passingDone": true,
+      "mastery": 42,
+      "masteryDone": true
+    },
+    "21": {
+      "passing": 1,
+      "passingDone": true,
+      "mastery": 1,
+      "masteryDone": true
+    },
+    "22": {
+      "passing": 10241,
+      "passingDone": true,
+      "mastery": 531,
+      "masteryDone": true
+    },
+    "23": {
+      "passing": 343,
+      "passingDone": false,
+      "mastery": 32,
+      "masteryDone": false
+    },
+    "24": {
+      "passing": 2664,
+      "passingDone": true,
+      "mastery": 112,
+      "masteryDone": true
+    },
+    "25": {
+      "passing": 100001,
+      "passingDone": true,
+      "mastery": 1001,
+      "masteryDone": true
+    },
+    "26": {
+      "passing": 100001,
+      "passingDone": true,
+      "mastery": 1001,
+      "masteryDone": true
+    },
+    "27": {
+      "passing": 15,
+      "passingDone": true,
+      "mastery": 15,
+      "masteryDone": true
+    },
+    "28": {
+      "passing": 2634,
+      "passingDone": true,
+      "mastery": 516,
+      "masteryDone": true
+    },
+    "29": {
+      "passing": 2063,
+      "passingDone": true,
+      "mastery": 42,
+      "masteryDone": true
+    }
+  }
+}

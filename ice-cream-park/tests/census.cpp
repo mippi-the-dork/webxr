@@ -2,14 +2,16 @@
 #include <bits/stdc++.h>
 using namespace std;
 using U=unsigned long long;
-constexpr U LIMIT=1000001;
+U LIMIT=1000001;
 U bounded(U a,U b,U w){return min(LIMIT,a+b*w);}
 struct Counts {U pass=0,perfect=0,mastery=0,better=0;void add(const Counts& a,U w=1){pass=bounded(pass,a.pass,w);perfect=bounded(perfect,a.perfect,w);mastery=bounded(mastery,a.mastery,w);better=bounded(better,a.better,w);}};
 struct Opt{int cost,cart,type,weight;vector<int> ev;};
 struct Lot{int first;vector<Opt> opts;};
 struct Event{int j,log,drop,fixed;};
 int budget,par,cartPar,refCost,refCarts,need,nSpec,nEvent,nLot,cap,total;
-bool passOnly=false,perfectOnly=false;
+bool passOnly=false,perfectOnly=false,masteryOnly=false,bonusMode=false,interrupted=false;
+U confirmed=0,visits=0;long long timeoutMs=0;
+chrono::steady_clock::time_point began;
 uint64_t pendingBits[4]={},mandatoryBits[4]={};
 vector<int> weights;
 vector<string> stackv,recipe;
@@ -80,31 +82,38 @@ Counts finishKnown(int k,int cost,int carts){
  if(good<need)return {};bool p=good==total;
  return {1,(U)p,(U)(!passOnly&&p&&cost<=par&&carts<=cartPar),(U)(!passOnly&&p&&cost<=refCost&&carts<=refCarts&&(cost<refCost||carts<refCarts))};
 }
-Counts eval(int k,int i,int cost,int carts){
- if(cost==budget)return finishKnown(k,cost,carts);
+// Count disjoint physical prefixes at leaves and full memo hits. This
+// exposes a confirmed lower bound when a bonus search is stopped early.
+Counts tally(Counts r,U prefix){if(bonusMode)confirmed=bounded(confirmed,r.pass,prefix);return r;}
+Counts eval(int k,int i,int cost,int carts,U prefix=1){
+ if(bonusMode){
+  if(interrupted||confirmed>=LIMIT)return {};
+  if(timeoutMs>0&&++visits%4096==0&&chrono::duration_cast<chrono::milliseconds>(chrono::steady_clock::now()-began).count()>=timeoutMs){interrupted=true;return {};}
+ }
+ if(cost==budget)return tally(finishKnown(k,cost,carts),prefix);
  // Resolve the events before the next lot enters the frontier.
  if(k<nEvent&&(i==nLot||lots[i].first>k)){
   int j=events[k].j;string old=stackv[j];if(old!=DEAD){stackv[j]=canonical(action(hazard(old,events[k]),combine(events[k].fixed,pending[k])),j);if(!possible(nextEvent[k],stackv[j],j))stackv[j]=DEAD;}
   int possibleCount=0;for(int j=0;j<nSpec;j++)if(stackv[j]!=DEAD)possibleCount+=weights[j];
-  Counts r;if(possibleCount>=need)r=eval(k+1,i,cost,carts);
+  Counts r;if(possibleCount>=need)r=eval(k+1,i,cost,carts,prefix);
   stackv[j]=old;return r;
  }
  if(i==nLot){
   int good=0;for(int j=0;j<nSpec;j++)if(stackv[j]==recipe[j])good+=weights[j];if(good<need)return {};
-  bool p=good==total;return {1,(U)p,(U)(!passOnly&&p&&cost<=par&&carts<=cartPar),(U)(!passOnly&&p&&cost<=refCost&&carts<=refCarts&&(cost<refCost||carts<refCarts))};
+  bool p=good==total;return tally({1,(U)p,(U)(!passOnly&&p&&cost<=par&&carts<=cartPar),(U)(!passOnly&&p&&cost<=refCost&&carts<=refCarts&&(cost<refCost||carts<refCarts))},prefix);
  }
  // k equals next lot's first event. Only future, live-cone actions matter.
  string key;key+=char(cost);if(!passOnly)key+=char(carts);
  for(const auto&s:stackv){key+=char(s.size());key+=s;}
  for(int block=k/64;block<(nEvent+63)/64;block++){uint64_t bits=pendingBits[block];if(block==k/64)bits&=~uint64_t(0)<<(k%64);while(bits){int e=block*64+__builtin_ctzll(bits);bits&=bits-1;if(stackv[events[e].j]!=DEAD){key+=char(e+1);key+=char(combine(events[e].fixed,pending[e]));}}}
- auto &m=cache[i];auto it=m.find(key);if(it!=m.end())return it->second;
+ auto &m=cache[i];auto it=m.find(key);if(it!=m.end())return tally(it->second,prefix);
  int still=0;for(int j=0;j<nSpec;j++)if(stackv[j]!=DEAD&&bounds(k,i,j,stackv[j])&&(i<nLot/2||strongBounds(k,i,j,stackv[j])))still+=weights[j];if(still<need)return {};
- Counts r;for(auto&o:lots[i].opts){if(cost+o.cost>budget)continue;vector<int> old;old.reserve(o.ev.size());for(int e:o.ev){old.push_back(pending[e]);if(!pending[e])pendingBits[e/64]|=uint64_t(1)<<(e%64);pending[e]=combine(pending[e],norm(e,o.type));}
-  r.add(eval(k,i+1,cost+o.cost,min(cap,carts+o.cart)),o.weight);
+ Counts r;for(auto&o:lots[i].opts){if(cost+o.cost>budget||(masteryOnly&&carts+o.cart>cartPar))continue;vector<int> old;old.reserve(o.ev.size());for(int e:o.ev){old.push_back(pending[e]);if(!pending[e])pendingBits[e/64]|=uint64_t(1)<<(e%64);pending[e]=combine(pending[e],norm(e,o.type));}
+  r.add(eval(k,i+1,cost+o.cost,min(cap,carts+o.cart),bonusMode?min(LIMIT,prefix*U(o.weight)):1),o.weight);
   for(int j=0;j<(int)o.ev.size();j++){int e=o.ev[j];pending[e]=old[j];if(!pending[e])pendingBits[e/64]&=~(uint64_t(1)<<(e%64));}
-  if(passOnly&&r.pass>=LIMIT)break;
+  if((passOnly||masteryOnly)&&r.pass>=LIMIT||bonusMode&&(interrupted||confirmed>=LIMIT))break;
  }
- ++states;if(states<25000000)m.emplace(move(key),r);return r;
+ ++states;if(!interrupted&&(!bonusMode||confirmed<LIMIT)&&states<(bonusMode?3000000:25000000))m.emplace(move(key),r);return r;
 }
 // For orders that require every input class, count by remaining cost using a
 // generating function. A cached larger budget answers all smaller budgets.
@@ -129,10 +138,11 @@ Poly polyEval(int k,int i,int r){
  }
  ++states;if(states<16000000)m.insert_or_assign(move(key),p);return p;
 }
-int main(int argc,char**argv){ios::sync_with_stdio(false);cin.tie(nullptr);perfectOnly=argc>1&&string(argv[1])=="perfect";passOnly=argc>1&&(string(argv[1])=="pass"||perfectOnly);
- cin>>budget>>par>>cartPar>>refCost>>refCarts>>need>>nSpec>>nEvent>>nLot;cap=passOnly?0:max(cartPar,refCarts)+1;if(argc>1&&string(argv[1])=="mastery")budget=min(budget,max(par,refCost));
+int main(int argc,char**argv){ios::sync_with_stdio(false);cin.tie(nullptr);perfectOnly=argc>1&&string(argv[1])=="perfect";passOnly=argc>1&&(string(argv[1])=="pass"||string(argv[1])=="bonus-pass"||perfectOnly);
+ masteryOnly=argc>1&&string(argv[1])=="bonus-mastery";if(masteryOnly)LIMIT=1001;else if(argc>1&&string(argv[1])=="bonus-pass")LIMIT=100001;bonusMode=masteryOnly||LIMIT==100001;if(bonusMode&&argc>2)timeoutMs=stoll(argv[2]);began=chrono::steady_clock::now();
+ cin>>budget>>par>>cartPar>>refCost>>refCarts>>need>>nSpec>>nEvent>>nLot;cap=passOnly?0:max(cartPar,refCarts)+1;if(argc>1&&string(argv[1])=="mastery")budget=min(budget,max(par,refCost));if(masteryOnly)budget=min(budget,par);
  weights.resize(nSpec);stackv.resize(nSpec);recipe.resize(nSpec);for(int i=0;i<nSpec;i++){int n,v;cin>>weights[i]>>n;total+=weights[i];while(n--){cin>>v;stackv[i]+=char(v);}cin>>n;while(n--){cin>>v;recipe[i]+=char(v);}}
- if(perfectOnly)need=total;
+ if(perfectOnly||masteryOnly)need=total;
  events.resize(nEvent);for(auto&e:events)cin>>e.j>>e.log>>e.drop>>e.fixed;
  lots.resize(nLot);for(auto&l:lots){int n;cin>>l.first>>n;l.opts.resize(n);for(auto&o:l.opts){int n;cin>>o.cost>>o.cart>>o.type>>o.weight>>n;o.ev.resize(n);for(int&e:o.ev)cin>>e;}}
  pending.resize(nEvent);allowed.resize(nEvent);nextEvent.resize(nEvent);maxRemove.resize(nEvent+1);maxAdd.resize(nEvent+1);cache.resize(nLot);reach.resize(nEvent);
@@ -146,5 +156,5 @@ int main(int argc,char**argv){ios::sync_with_stdio(false);cin.tie(nullptr);perfe
  for(int i=nLot-1;i>=0;i--){futureTypes[i]=futureTypes[i+1];futureLots[i]=futureLots[i+1];set<int> touched;for(auto&o:lots[i].opts)for(int e:o.ev){futureTypes[i][e]|=1<<norm(e,o.type);touched.insert(e);}for(int e:touched)futureLots[i][e]++;}
  Counts r;
  if(argc>1&&string(argv[1])=="poly"){if(need<=total-*min_element(weights.begin(),weights.end())||budget>=12){cerr<<"Unsupported poly input";return 2;}polyCache.resize(nLot);auto p=polyEval(0,0,budget);for(int t=0;t<=budget;t++)r.pass+=p.a[t];r.perfect=r.pass;}else r=eval(0,0,0,0);
- cout<<"{\"pass\":"<<r.pass<<",\"perfect\":"<<r.perfect<<",\"mastery\":"<<r.mastery<<",\"better\":"<<r.better<<",\"states\":"<<states<<"}"<<endl;
+ cout<<"{\"pass\":"<<(bonusMode?confirmed:r.pass)<<",\"perfect\":"<<r.perfect<<",\"mastery\":"<<r.mastery<<",\"better\":"<<r.better<<",\"states\":"<<states<<",\"complete\":"<<(!interrupted||confirmed>=LIMIT?"true":"false")<<"}"<<endl;
 }

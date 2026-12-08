@@ -1,3 +1,4 @@
+import {bonusSolutionCounts,bonusCountLabel} from './bonus-census.mjs?v=20261208-38';
 import {PASS_CAP,MASTERY_CAP,sharedCountLabel} from './shared-analysis.mjs?v=20261208-36';
 import {gameHelp} from './help-content.mjs?v=20261208-36';
 import {installContextHelp,createDwellHelp} from './context-help.mjs?v=20261208-36';
@@ -557,7 +558,7 @@ window.addEventListener('pointercancel',()=>cancelHelpHold(true));window.addEven
 helpButton.addEventListener('contextmenu',e=>e.preventDefault());
 $('order-info').onclick=()=>{
  if(paused||testOriginal||!$('dialog').hidden)return;
- const sharedCounts=game.customLevel?sharedPark?.analysis?.[game.wave]:null,counts=sharedCounts?{passing:sharedCounts[0],mastery:sharedCounts[1]}:orderSolutionCounts(game);if(!counts&&!isBonus(game)&&!game.customLevel)return;
+ const sharedCounts=game.customLevel?sharedPark?.analysis?.[game.wave]:null,bonusCounts=bonusSolutionCounts(game),counts=sharedCounts?{passing:sharedCounts[0],mastery:sharedCounts[1]}:bonusCounts??orderSolutionCounts(game);if(!counts&&!isBonus(game)&&!game.customLevel)return;
  const w=orderFor(game),budget=game.customLevel?customOrderBudget(game.customLevel,game.wave):isBonus(game)?w.money:board.money+orderIndex(game);
  guideMode=null;guideAfter=()=>$('order-info').focus?.();guideFirst=null;
  const body=menuBase('POSSIBLE SOLUTIONS',game.customLevel?(w.title||game.customLevel.name)+' · Order '+String(game.wave+1):'Level '+String(levelIndex(game)+1).padStart(2,'0')+(isBonus(game)?' · Bonus ':' · Order ')+String(orderIndex(game)+1).padStart(2,'0'));
@@ -567,9 +568,9 @@ $('order-info').onclick=()=>{
   ['Passing layouts',counts?.passing,'At least '+need(w)+'/'+w.count+' cones correct, within $'+budget+'.'],
   ['Full mastery',counts?.mastery,'All '+w.count+' cones correct, at most $'+w.par+' and '+w.cartPar+' '+(w.cartPar===1?'cart':'carts')+'.']
  ]){
-  const card=menuNode('section','','solution-count-card');card.append(menuNode('h3',label),menuNode('strong',value===undefined?(game.customLevel?'Not counted':'1+ verified'):sharedCounts?sharedCountLabel(value,label==='Passing layouts'?PASS_CAP:MASTERY_CAP,sharedCounts[label==='Passing layouts'?2:3]):formatSolutionCount(value)),menuNode('p',detail));cards.append(card);
+  const card=menuNode('section','','solution-count-card');card.append(menuNode('h3',label),menuNode('strong',value===undefined?(game.customLevel?'Not counted':'1+ verified'):sharedCounts?sharedCountLabel(value,label==='Passing layouts'?PASS_CAP:MASTERY_CAP,sharedCounts[label==='Passing layouts'?2:3]):bonusCounts?bonusCountLabel(bonusCounts,label==='Passing layouts'?'passing':'mastery'):formatSolutionCount(value)),menuNode('p',detail));cards.append(card);
  }
- body.append(cards,menuNode('p','Only static layouts count. No moving, adding, selling or upgrading carts during production. Different path-reaching tiles and patterns count separately, even if they do the same thing. Carts that cannot reach any playable path are excluded. '+(sharedCounts?'Creator analysis: counts are capped at 100,000+ passing and 1,000+ mastery. ≥ means the search was stopped or incomplete.':'Counts above one million display as 1,000,000+.'),'solution-count-note'));
+ body.append(cards,menuNode('p','Only static layouts count. No moving, adding, selling or upgrading carts during production. Different path-reaching tiles and patterns count separately, even if they do the same thing. Carts that cannot reach any playable path are excluded. '+(sharedCounts?'Creator analysis: counts are capped at 100,000+ passing and 1,000+ mastery. ≥ means the search was stopped or incomplete.':bonusCounts?'Bonus census: counts are capped at 100,000+ passing and 1,000+ mastery. ≥ means the count is a confirmed lower bound.':'Counts above one million display as 1,000,000+.'),'solution-count-note'));
  if(!counts&&!game.customLevel)body.append(menuNode('p','At least one full-mastery static layout has been verified. The total number of layouts has not yet been counted.','solution-count-note'));
  if(w.inputs?.some(s=>s.route==='choice'))body.append(menuNode('p','Both selectable paths are included.','solution-count-note'));
  if(game.customLevel&&!sharedCounts){let running=false,stop=false,last='';const count=menuButton(body,'Count static layouts',async()=>{if(running){stop=true;count.disabled=true;count.textContent='Stopping…';return;}running=true;stop=false;last='';count.textContent='Cancel counting';out.textContent='Counting layouts…';try{const r=await countStaticLayouts(game.customLevel,game.wave,{cancel:()=>stop||$('dialog').hidden||!out.isConnected,onProgress:(n,t,kind,p)=>{last=censusProgressText(p);out.textContent=last;}});if(out.isConnected)out.textContent=(r.cancelled?'Counting stopped. ':'')+censusText(r);}catch(e){out.textContent='Counting interrupted: '+e.message+(last?' · '+last:'');}finally{running=false;count.disabled=false;count.textContent='Count static layouts';}});const out=menuNode('p','Counts run in the background. Large parks may take time.','solution-count-note');out.setAttribute('role','status');body.append(out);}

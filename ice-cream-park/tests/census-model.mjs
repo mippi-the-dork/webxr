@@ -1,6 +1,6 @@
 // Compile static layouts to per-cone event sequences. All candidate patterns,
 // that can reach a playable path are counted. No mutation during production.
-import {LEVELS,WAVES,TYPES,UNLOCK_LEVEL,patternOptions,placementCost,coneSpec,beatNumber,tileAtPath,machineCover,phaseAfter,fresh,build,start,step,mastery} from '../sim.mjs';
+import {LEVELS,WAVES,TYPES,UNLOCK_LEVEL,patternOptions,placementCost,coneSpec,beatNumber,tileAtPath,machineCover,phaseAfter,fresh,freshBonus,boardFor,orderFor,build,start,step,mastery} from '../sim.mjs';
 import fs from 'node:fs';
 import {censusPlacements} from '../census-placements.mjs';
 import {compileCensus,evaluateModel} from '../census-events.mjs';
@@ -9,6 +9,22 @@ export function model(i,lane=0){
  const b=LEVELS[Math.floor(i/5)],w=WAVES[i];
  const reference=JSON.parse(fs.readFileSync(new URL('./solutions.json',import.meta.url)))[i],refCost=reference.reduce((n,m)=>n+placementCost(m.type,m.pattern),0);
  return {...compileCensus(b,w,lane,{types:Object.keys(TYPES).filter(t=>UNLOCK_LEVEL[t]<=b.index+1),upgrades:b.index>=6,budget:b.money+i%5}),i,lane,refCost,refCarts:reference.length};
+}
+export function bonusModel(i){
+ const g=freshBonus(Math.floor(i/3),i%3),b=boardFor(g),w=orderFor(g);
+ const reference=JSON.parse(fs.readFileSync(new URL('./bonus-solutions.json',import.meta.url)))[i];
+ const m={...compileCensus(b,w,0,{types:Object.keys(TYPES),upgrades:true,budget:g.credits}),i,lane:0,refCost:w.par,refCarts:w.cartPar};
+ if(!evaluateModel(m,reference).perfect)throw Error('Bonus reference does not match census model '+i);
+ // Visit the known reference first. This changes enumeration order, never
+ // the set of physical configurations, and helps time-limited lower bounds.
+ const preferred=new Map(reference.map(c=>[c.id,c]));
+ for(const l of m.lots){
+  const c=preferred.get(l.id),score=o=>c?Number(o.variants.some(v=>v&&v[0]===c.type&&v[1]===c.pattern)):Number(!o.cart);
+  l.opts.sort((a,b)=>score(b)-score(a));
+ }
+
+ if(m.events.length>=256||m.specs.length>=8)throw Error('Bonus model exceeds native census limits '+i);
+ return m;
 }
 export function textModel(m){
  const lines=[[
