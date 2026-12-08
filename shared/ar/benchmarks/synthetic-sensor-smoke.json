@@ -1,0 +1,109 @@
+{
+  "note": "Analytic fixture had zero metric poses in all 13 cases, including the unmodified baseline. This is a runtime smoke screen, not accuracy evidence. See monado-sensor-stress for a real reference trajectory.",
+  "results": [
+    {
+      "variant": "baseline",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "noise-low",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "noise-high",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "bias",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "jitter-plus-minus-3ms",
+      "frames": 160,
+      "imuSamples": 1590,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "imu-drop-25-percent",
+      "frames": 160,
+      "imuSamples": 1182,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "imu-blackout-500ms",
+      "frames": 160,
+      "imuSamples": 1491,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "camera-drop-25-percent",
+      "frames": 115,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "camera-blackout-500ms",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "principal-point-offset-12px",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "anisotropic-focal-error",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "barrel-k1-minus-0.15",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    },
+    {
+      "variant": "pincushion-k1-plus-0.15",
+      "frames": 160,
+      "imuSamples": 1591,
+      "metricFrames": 0,
+      "errors": 0,
+      "complete": true
+    }
+  ]
+}

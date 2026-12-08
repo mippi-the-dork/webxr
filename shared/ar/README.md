@@ -175,3 +175,12 @@ retain estimated intrinsics. The lab exposes this option for image
 tracking and reports the calibration source. Synthetic visual stress
 benchmarks quantify the effects of focal and principal-point mismatch,
 lighting, obstruction, noise and rapid motion in VALIDATION.md.
+
+For timing and recovery regression, `tools/ar-recovery-cycles.mjs` runs
+repeated visual obstruction, frozen feed and delayed capture metadata
+through the real image and marker providers; `tools/ar-sensor-stress.mjs`
+replays seeded timing, noise and optics errors against a recording.
+Freshness diagnostics expose the selected timestamp source and rejected
+delivery counts. Callback arrival is still a best-effort fallback on
+browsers without usable timestamps; it is not measured sensor latency.
+See VALIDATION.md for results and limitations.

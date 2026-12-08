@@ -1,0 +1,713 @@
+{
+  "mode": "marker",
+  "cycles": 100,
+  "records": [
+    {
+      "kind": "blank",
+      "lossMs": 67.79999999998836,
+      "recoveryMs": 178,
+      "heldPolls": 11,
+      "revision": 1
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.89999999996508,
+      "recoveryMs": 248.19999999995343,
+      "heldPolls": 12,
+      "revision": 2
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 248.59999999997672,
+      "heldPolls": 12,
+      "revision": 3
+    },
+    {
+      "kind": "blank",
+      "lossMs": 60.40000000002328,
+      "recoveryMs": 168.70000000001164,
+      "heldPolls": 11,
+      "revision": 4
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 241.79999999998836,
+      "recoveryMs": 267.4000000000233,
+      "heldPolls": 12,
+      "revision": 5
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.399999999965075,
+      "recoveryMs": 245.89999999996508,
+      "heldPolls": 12,
+      "revision": 6
+    },
+    {
+      "kind": "blank",
+      "lossMs": 70.79999999998836,
+      "recoveryMs": 203.70000000001164,
+      "heldPolls": 11,
+      "revision": 7
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.90000000002328,
+      "recoveryMs": 257.5,
+      "heldPolls": 12,
+      "revision": 8
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.5,
+      "recoveryMs": 238.59999999997672,
+      "heldPolls": 12,
+      "revision": 9
+    },
+    {
+      "kind": "blank",
+      "lossMs": 67,
+      "recoveryMs": 152.29999999998836,
+      "heldPolls": 10,
+      "revision": 10
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242,
+      "recoveryMs": 273.8999999999651,
+      "heldPolls": 12,
+      "revision": 11
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 231.5,
+      "heldPolls": 12,
+      "revision": 12
+    },
+    {
+      "kind": "blank",
+      "lossMs": 66.70000000001164,
+      "recoveryMs": 247.10000000003492,
+      "heldPolls": 12,
+      "revision": 13
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 204.5,
+      "recoveryMs": 258.79999999998836,
+      "heldPolls": 12,
+      "revision": 14
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.59999999997672,
+      "recoveryMs": 233.5,
+      "heldPolls": 12,
+      "revision": 15
+    },
+    {
+      "kind": "blank",
+      "lossMs": 62.79999999998836,
+      "recoveryMs": 201.79999999998836,
+      "heldPolls": 12,
+      "revision": 16
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.60000000003492,
+      "recoveryMs": 266.5,
+      "heldPolls": 12,
+      "revision": 17
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.800000000046566,
+      "recoveryMs": 225.10000000003492,
+      "heldPolls": 12,
+      "revision": 18
+    },
+    {
+      "kind": "blank",
+      "lossMs": 66.09999999997672,
+      "recoveryMs": 161.40000000002328,
+      "heldPolls": 12,
+      "revision": 19
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.70000000001164,
+      "recoveryMs": 262.20000000001164,
+      "heldPolls": 12,
+      "revision": 20
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.70000000001164,
+      "recoveryMs": 236.89999999996508,
+      "heldPolls": 12,
+      "revision": 21
+    },
+    {
+      "kind": "blank",
+      "lossMs": 68.09999999997672,
+      "recoveryMs": 152,
+      "heldPolls": 12,
+      "revision": 22
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 243.09999999997672,
+      "recoveryMs": 267.20000000001164,
+      "heldPolls": 12,
+      "revision": 23
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.70000000001164,
+      "recoveryMs": 259.0999999999767,
+      "heldPolls": 12,
+      "revision": 24
+    },
+    {
+      "kind": "blank",
+      "lossMs": 48.40000000002328,
+      "recoveryMs": 248.19999999995343,
+      "heldPolls": 10,
+      "revision": 25
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 222.30000000004657,
+      "recoveryMs": 258.20000000001164,
+      "heldPolls": 12,
+      "revision": 26
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.70000000001164,
+      "recoveryMs": 238.60000000003492,
+      "heldPolls": 12,
+      "revision": 27
+    },
+    {
+      "kind": "blank",
+      "lossMs": 65.70000000001164,
+      "recoveryMs": 156.20000000001164,
+      "heldPolls": 11,
+      "revision": 28
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.90000000002328,
+      "recoveryMs": 331.80000000004657,
+      "heldPolls": 12,
+      "revision": 29
+    },
+    {
+      "kind": "delay",
+      "lossMs": 20.29999999998836,
+      "recoveryMs": 241.89999999996508,
+      "heldPolls": 12,
+      "revision": 30
+    },
+    {
+      "kind": "blank",
+      "lossMs": 176.29999999998836,
+      "recoveryMs": 260.30000000004657,
+      "heldPolls": 9,
+      "revision": 31
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 282.0999999999767,
+      "recoveryMs": 479.29999999998836,
+      "heldPolls": 11,
+      "revision": 32
+    },
+    {
+      "kind": "delay",
+      "lossMs": 20.29999999998836,
+      "recoveryMs": 244.29999999998836,
+      "heldPolls": 12,
+      "revision": 33
+    },
+    {
+      "kind": "blank",
+      "lossMs": 41.199999999953434,
+      "recoveryMs": 260.4000000000233,
+      "heldPolls": 11,
+      "revision": 34
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 212.20000000001164,
+      "recoveryMs": 285.70000000001164,
+      "heldPolls": 12,
+      "revision": 35
+    },
+    {
+      "kind": "delay",
+      "lossMs": 89.60000000003492,
+      "recoveryMs": 240.39999999996508,
+      "heldPolls": 12,
+      "revision": 36
+    },
+    {
+      "kind": "blank",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 163.20000000001164,
+      "heldPolls": 11,
+      "revision": 37
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 223.29999999998836,
+      "recoveryMs": 272.29999999998836,
+      "heldPolls": 12,
+      "revision": 38
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 149.5,
+      "heldPolls": 9,
+      "revision": 39
+    },
+    {
+      "kind": "blank",
+      "lossMs": 71.19999999995343,
+      "recoveryMs": 172.30000000004657,
+      "heldPolls": 10,
+      "revision": 40
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 222.5,
+      "recoveryMs": 275,
+      "heldPolls": 12,
+      "revision": 41
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 226.59999999997672,
+      "heldPolls": 12,
+      "revision": 42
+    },
+    {
+      "kind": "blank",
+      "lossMs": 83.20000000001164,
+      "recoveryMs": 194.79999999998836,
+      "heldPolls": 11,
+      "revision": 43
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 241.70000000001164,
+      "recoveryMs": 267.6000000000349,
+      "heldPolls": 12,
+      "revision": 44
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.399999999965075,
+      "recoveryMs": 246.09999999997672,
+      "heldPolls": 12,
+      "revision": 45
+    },
+    {
+      "kind": "blank",
+      "lossMs": 62.20000000001164,
+      "recoveryMs": 216,
+      "heldPolls": 11,
+      "revision": 46
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 241.89999999996508,
+      "recoveryMs": 269.70000000001164,
+      "heldPolls": 12,
+      "revision": 47
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.70000000001164,
+      "recoveryMs": 291.5999999999767,
+      "heldPolls": 12,
+      "revision": 48
+    },
+    {
+      "kind": "blank",
+      "lossMs": 47.29999999998836,
+      "recoveryMs": 237,
+      "heldPolls": 7,
+      "revision": 49
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 214.20000000001164,
+      "recoveryMs": 241.5,
+      "heldPolls": 12,
+      "revision": 50
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.79999999998836,
+      "recoveryMs": 243.5,
+      "heldPolls": 12,
+      "revision": 51
+    },
+    {
+      "kind": "blank",
+      "lossMs": 65.10000000003492,
+      "recoveryMs": 203.79999999998836,
+      "heldPolls": 12,
+      "revision": 52
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.20000000001164,
+      "recoveryMs": 255.59999999997672,
+      "heldPolls": 12,
+      "revision": 53
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 238.79999999998836,
+      "heldPolls": 12,
+      "revision": 54
+    },
+    {
+      "kind": "blank",
+      "lossMs": 67.09999999997672,
+      "recoveryMs": 166.29999999998836,
+      "heldPolls": 12,
+      "revision": 55
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 244.5,
+      "recoveryMs": 257.1000000000349,
+      "heldPolls": 12,
+      "revision": 56
+    },
+    {
+      "kind": "delay",
+      "lossMs": 61.399999999965075,
+      "recoveryMs": 231.20000000001164,
+      "heldPolls": 12,
+      "revision": 57
+    },
+    {
+      "kind": "blank",
+      "lossMs": 62.59999999997672,
+      "recoveryMs": 173.20000000001164,
+      "heldPolls": 10,
+      "revision": 58
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 246.69999999995343,
+      "recoveryMs": 247.20000000001164,
+      "heldPolls": 12,
+      "revision": 59
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 236.70000000001164,
+      "heldPolls": 12,
+      "revision": 60
+    },
+    {
+      "kind": "blank",
+      "lossMs": 64.79999999998836,
+      "recoveryMs": 156.40000000002328,
+      "heldPolls": 12,
+      "revision": 61
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.29999999998836,
+      "recoveryMs": 246.09999999997672,
+      "heldPolls": 11,
+      "revision": 62
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 241.80000000004657,
+      "heldPolls": 12,
+      "revision": 63
+    },
+    {
+      "kind": "blank",
+      "lossMs": 60.399999999965075,
+      "recoveryMs": 163.80000000004657,
+      "heldPolls": 12,
+      "revision": 64
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 244.90000000002328,
+      "recoveryMs": 247.70000000001164,
+      "heldPolls": 12,
+      "revision": 65
+    },
+    {
+      "kind": "delay",
+      "lossMs": 61.09999999997672,
+      "recoveryMs": 239.59999999997672,
+      "heldPolls": 12,
+      "revision": 66
+    },
+    {
+      "kind": "blank",
+      "lossMs": 62.600000000034925,
+      "recoveryMs": 167.40000000002328,
+      "heldPolls": 11,
+      "revision": 67
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.20000000001164,
+      "recoveryMs": 272.79999999998836,
+      "heldPolls": 12,
+      "revision": 68
+    },
+    {
+      "kind": "delay",
+      "lossMs": 61,
+      "recoveryMs": 221.79999999998836,
+      "heldPolls": 12,
+      "revision": 69
+    },
+    {
+      "kind": "blank",
+      "lossMs": 69.5,
+      "recoveryMs": 167.60000000003492,
+      "heldPolls": 11,
+      "revision": 70
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242,
+      "recoveryMs": 259.29999999998836,
+      "heldPolls": 12,
+      "revision": 71
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.59999999997672,
+      "recoveryMs": 245.79999999998836,
+      "heldPolls": 12,
+      "revision": 72
+    },
+    {
+      "kind": "blank",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 276.69999999995343,
+      "heldPolls": 12,
+      "revision": 73
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 270.5,
+      "recoveryMs": 272.29999999998836,
+      "heldPolls": 12,
+      "revision": 74
+    },
+    {
+      "kind": "delay",
+      "lossMs": 40.5,
+      "recoveryMs": 225.79999999998836,
+      "heldPolls": 12,
+      "revision": 75
+    },
+    {
+      "kind": "blank",
+      "lossMs": 61.29999999998836,
+      "recoveryMs": 158.19999999995343,
+      "heldPolls": 12,
+      "revision": 76
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.5,
+      "recoveryMs": 258.20000000001164,
+      "heldPolls": 12,
+      "revision": 77
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.70000000001164,
+      "recoveryMs": 218.09999999997672,
+      "heldPolls": 12,
+      "revision": 78
+    },
+    {
+      "kind": "blank",
+      "lossMs": 60.59999999997672,
+      "recoveryMs": 164.20000000001164,
+      "heldPolls": 12,
+      "revision": 79
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.60000000003492,
+      "recoveryMs": 269.0999999999767,
+      "heldPolls": 12,
+      "revision": 80
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.5,
+      "recoveryMs": 222.40000000002328,
+      "heldPolls": 12,
+      "revision": 81
+    },
+    {
+      "kind": "blank",
+      "lossMs": 71.5,
+      "recoveryMs": 162.40000000002328,
+      "heldPolls": 12,
+      "revision": 82
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.89999999996508,
+      "recoveryMs": 262.79999999998836,
+      "heldPolls": 12,
+      "revision": 83
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.90000000002328,
+      "recoveryMs": 282.9000000000233,
+      "heldPolls": 12,
+      "revision": 84
+    },
+    {
+      "kind": "blank",
+      "lossMs": 65.5,
+      "recoveryMs": 153.59999999997672,
+      "heldPolls": 11,
+      "revision": 85
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 224,
+      "recoveryMs": 278.0999999999767,
+      "heldPolls": 12,
+      "revision": 86
+    },
+    {
+      "kind": "delay",
+      "lossMs": 60.600000000034925,
+      "recoveryMs": 281.20000000001164,
+      "heldPolls": 12,
+      "revision": 87
+    },
+    {
+      "kind": "blank",
+      "lossMs": 44.70000000001164,
+      "recoveryMs": 256.5,
+      "heldPolls": 9,
+      "revision": 88
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 206.79999999998836,
+      "recoveryMs": 287.6000000000349,
+      "heldPolls": 12,
+      "revision": 89
+    },
+    {
+      "kind": "delay",
+      "lossMs": 63.59999999997672,
+      "recoveryMs": 254.20000000001164,
+      "heldPolls": 12,
+      "revision": 90
+    },
+    {
+      "kind": "blank",
+      "lossMs": 62.5,
+      "recoveryMs": 207.10000000003492,
+      "heldPolls": 10,
+      "revision": 91
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 243.29999999998836,
+      "recoveryMs": 306.29999999998836,
+      "heldPolls": 12,
+      "revision": 92
+    },
+    {
+      "kind": "delay",
+      "lossMs": 20.29999999998836,
+      "recoveryMs": 247.10000000003492,
+      "heldPolls": 12,
+      "revision": 93
+    },
+    {
+      "kind": "blank",
+      "lossMs": 73.89999999996508,
+      "recoveryMs": 190.60000000003492,
+      "heldPolls": 9,
+      "revision": 94
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.29999999998836,
+      "recoveryMs": 278.5,
+      "heldPolls": 12,
+      "revision": 95
+    },
+    {
+      "kind": "delay",
+      "lossMs": 20.20000000001164,
+      "recoveryMs": 268.30000000004657,
+      "heldPolls": 12,
+      "revision": 96
+    },
+    {
+      "kind": "blank",
+      "lossMs": 67.90000000002328,
+      "recoveryMs": 173,
+      "heldPolls": 11,
+      "revision": 97
+    },
+    {
+      "kind": "freeze",
+      "lossMs": 242.40000000002328,
+      "recoveryMs": 272.20000000001164,
+      "heldPolls": 12,
+      "revision": 98
+    },
+    {
+      "kind": "delay",
+      "lossMs": 40.29999999998836,
+      "recoveryMs": 256,
+      "heldPolls": 12,
+      "revision": 99
+    },
+    {
+      "kind": "blank",
+      "lossMs": 78.20000000001164,
+      "recoveryMs": 198.79999999998836,
+      "heldPolls": 10,
+      "revision": 100
+    }
+  ],
+  "processedFrames": 563,
+  "staleDeliveries": 165,
+  "clockRejected": 0,
+  "trackEnded": true,
+  "ownedElements": 0,
+  "errors": [],
+  "note": "Generated camera inputs and real pinned engine; per-cycle timings are desktop host observations, not physical device performance."
+}

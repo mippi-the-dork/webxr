@@ -1,7 +1,8 @@
 // Optional lab path. Keep the pinned vendor files untouched: reuse its camera
 // acquisition, luma reading, raw engine, pose conventions and plane adapter.
 import {deviceGyro} from './vendor/viro/dist/arSession.js';
-import {FrameTiming,PoseReadiness,eventClock} from './timing.mjs';
+import {FrameTiming,PoseReadiness,eventClock,timingLimits} from './timing.mjs';
+import {deliveredFrameTime} from './video-freshness.mjs';
 import {ProcessingWindow} from './performance.mjs';
 export const synchronizedSession=Base=>class extends Base{
  constructor(opts,profile){
@@ -14,7 +15,9 @@ export const synchronizedSession=Base=>class extends Base{
    this.scheduler='video callback';
    this.videoCallback=video.requestVideoFrameCallback((now,m)=>{
     this.videoCallback=null;if(!this.running)return;
-    this.captureFrame(Number.isFinite(m.presentedFrames)?m.presentedFrames:m.mediaTime,now,m.captureTime);
+    const delivery=deliveredFrameTime(now,m);
+    if(now-delivery.time>timingLimits.frameAgeMs){this.timing.stats.clockRejected++;this.readiness.invalidate('delayed camera frame');}
+    else this.captureFrame(Number.isFinite(m.presentedFrames)?m.presentedFrames:m.mediaTime,now,m.captureTime);
     this.scheduleFrame();
    });
   }else{

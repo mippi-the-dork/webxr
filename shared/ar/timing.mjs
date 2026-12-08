@@ -10,6 +10,7 @@ export class FrameTiming {
  // Key refers to a frame sequence or media timestamp, not wall clock.
  frame(key,arrival,captureTime){
   this.stats.observed++;
+  if(!Number.isFinite(arrival)||arrival<0){this.stats.clockRejected++;return null;}
   if(!Number.isFinite(key)||key<= (this.lastKey??-Infinity)){this.stats.duplicates++;return null;}
   this.lastKey=key;
   const capture=Number.isFinite(captureTime)&&captureTime>=0&&captureTime<=arrival&&arrival-captureTime<=timingLimits.frameAgeMs;
@@ -20,13 +21,13 @@ export class FrameTiming {
  }
  enqueue(kind,sample,arrival){
   const q=kind==='motion'?this.motion:this.orientation,k=kind==='motion'?'lastMotion':'lastOrientation';
-  if(!Number.isFinite(sample.t)||sample.t<=this[k]||sample.t<=this.lastFrame){if(kind==='motion')this.stats.lateMotion++;return false;}
+  if(!Number.isFinite(arrival)||!Number.isFinite(sample.t)||sample.t<0||sample.t>arrival||sample.t<=this[k]||sample.t<=this.lastFrame){if(kind==='motion')this.stats.lateMotion++;return false;}
   this[k]=sample.t;q.push(sample);
   while(q.length>timingLimits.queueLimit||q[0]?.t<arrival-timingLimits.queueAgeMs){q.shift();this.stats.queueDropped++;}
   return true;
  }
  drain(frame,feed,up,now){
-  if(!frame||frame.t<=this.lastFrame||now-frame.t>timingLimits.frameAgeMs){this.stats.clockRejected++;return false;}
+  if(!frame||!Number.isFinite(now)||!Number.isFinite(frame.t)||frame.t<0||frame.t>now||frame.t<=this.lastFrame||now-frame.t>timingLimits.frameAgeMs){this.stats.clockRejected++;return false;}
   while(this.motion.length&&this.motion[0].t<=frame.t){const s=this.motion.shift();feed(s);this.lastFed=s.t;}
   let lastUp;while(this.orientation.length&&this.orientation[0].t<=frame.t)lastUp=this.orientation.shift();if(lastUp)up(lastUp);
   this.lastFrame=frame.t;this.stats.processed++;

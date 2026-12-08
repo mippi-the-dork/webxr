@@ -595,3 +595,83 @@ test passed after changing the fixture to explicitly deliver distinct
 frames and allowing a longer startup interval. Other browser
 scenarios passed. Keep this as evidence of load sensitivity, not a
 completed all-green combined run or proof of a game-side defect.
+
+### Delayed delivery, sensor fault and repeated recovery
+
+Video freshness previously trusted the new delivered-frame counter and the
+callback's current time even when available capture metadata described an
+old frame. Freshness now uses capture metadata first, then presentation
+metadata, then callback arrival if neither timestamp is usable. It rejects
+over-age frames and non-increasing timestamps during uninterrupted delivery,
+and consumes rejected counters rather than accepting the same frame twice.
+Presentation is not physical exposure time; the fallback is best effort.
+The synchronized surface path also rejects delayed delivery before advancing
+the estimator, using its existing 250 ms limit; presentation time is not
+substituted into the IMU synchronization clock. Nonfinite or future causal
+queue timestamps and malformed frame timestamps fail closed. No thresholds,
+game defaults, vendor code or progress data changed.
+
+The seeded timing regression ran 1,000 loss/recovery cycles, with 3,000
+accepted camera frames and out-of-order sensor input; every stale frame
+was rejected and no later valid sample was poisoned.
+
+Actual browser tests:
+[marker](./benchmarks/marker-recovery-cycles.json) and
+[image](./benchmarks/image-recovery-cycles.json) ran 100 complete recovery
+cycles each. Each includes 34 visual blackouts, 33 frozen camera feeds and
+33 artificially delayed capture timestamps (one second old, even though
+fresh pixels were delivered). Each failure was held for at least 300 ms
+after observed loss. Every fault suppressed camera/placement matrices,
+every recovery advanced the provider revision, and all camera tracks
+and owned elements were released. Zero runtime errors. Both providers
+rejected 165 stale deliveries. Median observed loss/recovery in ms:
+marker blank 65/173, freeze 242/267, delay 61/240;
+image blank 55/204, freeze 466/307, delay 40/258. This uses generated
+pixels and software WebGL, not physical camera qualification.
+
+Reproduce with a local HTTP server, installed Playwright and
+`AR_RECOVERY_CYCLES=100 AR_SOAK_PROVIDER=marker node tools/ar-recovery-cycles.mjs`;
+repeat with `AR_SOAK_PROVIDER=mindar`. The script exercises the actual
+providers, not a simulated pose, and fails if interaction becomes possible
+during a sustained fault. The prior requested one-hour rendered marker
+soak was interrupted at the environment boundary and remains incomplete;
+do not sum separate sessions as one continuous soak.
+
+[Sensor and optical stress](./benchmarks/monado-sensor-stress.json) extends
+the previously cited CC BY 4.0 Monado MIO09 reference (archive/calibration
+checksums match previous runs). Replay includes seeded Gaussian
+accelerometer and gyro noise, bias, IMU timestamp jitter, dropped samples,
+blackouts, principal-point offset, anisotropic focal error and simulated
+radial image distortion. No runtime errors across 13 variants; 11 failed
+the trajectory screen and two were inconclusive. Baseline position RMS
+26.9 cm; high added noise 20.6 cm and bias 18.2 cm. Lower error on
+incorrect inputs is not evidence for improved calibration or tuning.
+Anisotropic focal error and barrel distortion yielded no metric poses.
+Both low-error variants (principal-point offset and pincushion distortion)
+initialized late and had insufficient reference excursion. The separate
+[analytic smoke](./benchmarks/synthetic-sensor-smoke.json) had zero metric
+poses even in baseline; no comparative accuracy conclusions are drawn.
+Run `node tools/ar-sensor-stress.mjs /path/to/recording.json` against a
+prepared Monado manifest (or omit the path for analytic smoke). Noise,
+bias and distortion magnitudes are deliberate inputs, not measurements
+from phones. These tests reaffirm the experimental markerless status.
+
+Scoop Loop's placement regression now logs mode/feedback transitions and
+only retries taps while the game is waiting for placement, rather than
+tapping a placed board with disabled Start during tracking loss.
+A separate [4x CPU throttle run](./benchmarks/scoop-loop-placement-4x.json)
+passed permission denial/cancellation, actual image pose acquisition,
+placement, freeze/recovery during an active order, checkpoint checks,
+return to 3D and replay. The default 2x run also passed. These are host
+tests, not proof that the previous intermittent failure is impossible.
+Use AR_GAME_CPU_RATE=4 with tools/ar-browser-check.mjs to repeat.
+
+All 13 browser scenarios in the combined regression passed, including the
+previously intermittent Scoop Loop placement. During concurrent recovery
+stress the first combined unit run passed 152/153 tests; Scoop Loop's
+unrelated census-worker cancellation test failed its timing-sensitive
+assertion. On an isolated rerun after merging the latest Tactical Gym
+changes, 168/168 tests passed (including census cancellation, the new
+timestamp scheduler regression and added Tactical Gym fixtures).
+Tactical Gym's browser integration also passed independently on the
+merged revision. Neither game's files were modified in this AR pass.

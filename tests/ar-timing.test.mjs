@@ -34,3 +34,30 @@ assert.equal(stabilityMetrics([row(0,0),row(.1,0,0,2)]).unrecoveredLoss,true);
 assert.equal(stabilityMetrics([row(0,0),{...row(.1,0),truth:null}]).stationaryWindows.length,0);
 assert.equal(stabilityMetrics([row(0,0),{...row(.1,0),truth:null}]).unrecoveredLoss,false);
 console.log('Clock normalization, duplicate rejection, bounded causal IMU queue, timestamp source lock, fresh-frame readiness, jumps, losses and truth-based drift/recovery passed.');
+// Adversarial timestamps must not poison the next legitimate sensor/frame.
+const clockFaults=new FrameTiming();
+assert.equal(clockFaults.frame(1,NaN,10),null);
+assert.equal(clockFaults.enqueue('motion',s(999),100),false);
+assert.equal(clockFaults.enqueue('motion',s(-1),100),false);
+assert.ok(clockFaults.enqueue('motion',s(95),100));
+assert.equal(clockFaults.drain({t:1000},()=>assert.fail(),()=>assert.fail(),100),false);
+assert.equal(clockFaults.drain({t:NaN},()=>assert.fail(),()=>assert.fail(),100),false);
+assert.ok(clockFaults.drain(clockFaults.frame(1,100,99),v=>assert.equal(v.t,95),()=>assert.fail(),101));
+// Repeated, seeded dropout bursts with bounded jitter and out-of-order packets.
+let seed=0x4EED,advance=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/2**32);
+const stressed=new FrameTiming(),readiness=new PoseReadiness();
+let clock=1000,lastFed=-Infinity,frames=0;
+for(let i=0;i<1000;i++){
+ for(let j=0;j<3;j++){
+  const gap=15+advance()*10;clock+=gap;
+  assert.ok(stressed.enqueue('motion',s(clock-1),clock));assert.equal(stressed.enqueue('motion',s(clock-5),clock),false);
+  const f=stressed.frame(++frames,clock,clock-.5);
+  assert.ok(stressed.drain(f,v=>{assert.ok(v.t>lastFed&&v.t<=f.t);lastFed=v.t;},()=>{},clock));
+  const ready=readiness.frame({time:f.t,valid:true,position:[0,0,0],quaternion:[0,0,0,1],motionAgeMs:stressed.latest.motionAgeMs});
+  assert.equal(ready,j===2);
+ }
+ clock+=251+advance()*500;
+ assert.equal(readiness.sample(clock),false);
+ assert.equal(stressed.drain(stressed.frame(++frames,clock,clock-1),()=>assert.fail(),()=>assert.fail(),clock+251),false);
+}
+assert.equal(readiness.losses,1000);assert.equal(readiness.recoveries,999);assert.equal(stressed.stats.processed,3000);

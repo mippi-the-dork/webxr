@@ -16,3 +16,34 @@ test('counter fallback fails closed if no delivered frame counter is exposed',()
  count=1;cb(now+=16);count=2;cb(now+=16);assert.equal(m.sample().fresh,true);m.stop();
  assert.ok(sameVideoConfiguration([640,480,0,'rear','environment',1],[640,480,0,'rear','environment',1]));assert.ok(!sameVideoConfiguration([640,480,0,'rear','environment',1],[640,480,0,'rear','environment',2]));
 });
+test('new frame counters do not make old exposure or presentation metadata fresh',()=>{
+ let cb,now=1000,interrupts=0;const v={requestVideoFrameCallback:f=>{cb=f;return 1}};
+ const m=new VideoFreshness(v,{document:null,now:()=>now,onInterrupt:()=>interrupts++});m.start();
+ cb(now,{presentedFrames:1,captureTime:980});now+=33;cb(now,{presentedFrames:2,captureTime:1013});
+ assert.equal(m.sample().fresh,true);assert.equal(m.sample().ageMs,20);assert.equal(m.sample().timeSource,'capture metadata');
+ now+=33;cb(now,{presentedFrames:3,captureTime:400,presentationTime:now});
+ assert.equal(m.sample().fresh,false);assert.equal(m.sample().staleDeliveries,1);assert.equal(interrupts,1);
+ now+=33;cb(now,{presentedFrames:3,captureTime:now});assert.equal(m.sample().fresh,false);
+ cb(now,{presentedFrames:4,presentationTime:now-10});now+=33;cb(now,{presentedFrames:5,presentationTime:now-10});
+ assert.equal(m.sample().fresh,true);assert.equal(m.sample().timeSource,'presentation metadata');
+ now+=33;cb(now,{presentedFrames:6,presentationTime:now-100});assert.equal(m.sample().fresh,false);assert.equal(m.sample().clockRejected,1);
+ now+=33;cb(now,{presentedFrames:7,captureTime:now+100});now+=33;cb(now,{presentedFrames:8});
+ assert.equal(m.sample().fresh,true);assert.equal(m.sample().timeSource,'callback arrival');
+ now+=33;cb(now,{presentedFrames:9,presentationTime:1});assert.equal(m.sample().fresh,false);assert.equal(m.sample().staleDeliveries,2);
+ m.stop();
+});
+test('synchronized surface scheduler refuses stale metadata before processing pixels',async()=>{
+ const {synchronizedSession}=await import('../shared/ar/synchronized-session.mjs');
+ let cb,processed=0;
+ class Base{
+  constructor(){this.running=true;this.video={readyState:2,HAVE_CURRENT_DATA:2,requestVideoFrameCallback:f=>{cb=f;return 1}};}
+  processFrame(){processed++;}
+ }
+ const Session=synchronizedSession(Base),session=new Session({});
+ session.scheduleFrame();
+ cb(1000,{presentedFrames:1,captureTime:500,presentationTime:990});assert.equal(processed,0);
+ cb(1030,{presentedFrames:2,presentationTime:700});assert.equal(processed,0);
+ cb(1060,{presentedFrames:3,captureTime:1050});assert.equal(processed,1);
+ assert.equal(session.timing.stats.clockRejected,2);
+ assert.equal(session.pendingFrame.t,1050);
+});

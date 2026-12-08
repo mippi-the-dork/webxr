@@ -1,0 +1,58 @@
+{
+  "cpuThrottlingRate": 4,
+  "testsPassed": true,
+  "initialPlacement": [
+    {
+      "ms": 1,
+      "mode": "POINT AT THE PRINTED IMAGE \u00b7 TAP TO PLACE",
+      "disabled": true,
+      "feedback": "Point at the printed target and tap the green marker."
+    },
+    {
+      "ms": 213,
+      "mode": "POINT AT THE PRINTED IMAGE \u00b7 TAP TO PLACE",
+      "disabled": true,
+      "feedback": "Keep the printed target in view."
+    },
+    {
+      "ms": 812,
+      "mode": "AIM AT A TILE \u00b7 TAP TO SELECT \u00b7 HOLD TO UPGRADE",
+      "disabled": false,
+      "feedback": "Aim the center dot at the park, then tap anywhere outside the UI."
+    }
+  ],
+  "throttledPlacement": [
+    {
+      "ms": 8,
+      "mode": "STARTING AR\u2026",
+      "disabled": true,
+      "feedback": "Choose an Ice Cream Stand, then tap an empty grass tile."
+    },
+    {
+      "ms": 1410,
+      "mode": "POINT AT THE PRINTED IMAGE \u00b7 TAP TO PLACE",
+      "disabled": true,
+      "feedback": "Point at the printed target and tap the green marker."
+    },
+    {
+      "ms": 1771,
+      "mode": "POINT AT THE PRINTED IMAGE \u00b7 TAP TO PLACE",
+      "disabled": true,
+      "feedback": "Keep the printed target in view."
+    },
+    {
+      "ms": 2366,
+      "mode": "AIM AT A TILE \u00b7 TAP TO SELECT \u00b7 HOLD TO UPGRADE",
+      "disabled": false,
+      "feedback": "Aim the center dot at the park, then tap anywhere outside the UI."
+    }
+  ],
+  "checks": [
+    "Camera denial restores 3D without modifying campaign checkpoint.",
+    "Unanswered permission cancels immediately; late camera grant released.",
+    "Actual MindAR recognition, board placement, tracking loss/recovery, 3D return, unchanged checkpoint and camera cleanup passed.",
+    "Active order froze on loss, resumed on recovery, and returned to 3D under 4x CPU throttling.",
+    "Browser WASM replay and downloadable report passed."
+  ],
+  "note": "Actual Scoop Loop 3D integration with generated camera and pinned image tracker under desktop software WebGL. CPU throttle is an emulation, not mobile performance. Fixture observes placement transitions and does not tap when board is placed but tracking is lost."
+}
