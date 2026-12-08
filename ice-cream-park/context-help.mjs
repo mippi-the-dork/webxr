@@ -10,12 +10,20 @@ export function tooltipPosition(anchor,popup,viewport,margin=8,gap=8){
  return {left:x,top:clamp(y,margin,h-popup.height-margin)};
 }
 
-export function installContextHelp({root=document.body,resolver,context=()=>({})}){
+export function installContextHelp({root=document.body,resolver,context=()=>({}),strip=null}){
  const doc=root.ownerDocument,win=doc.defaultView;
  const panel=doc.createElement('aside');panel.id='context-tooltip';panel.className='context-tooltip';panel.hidden=true;panel.setAttribute('role','tooltip');
- const heading=doc.createElement('strong'),body=doc.createElement('span');panel.append(heading,body);root.append(panel);
+ const heading=doc.createElement('strong'),body=doc.createElement('span');panel.append(heading,body);(strip||root).append(panel);
  let anchor=null,described=null,point=null,timer=0,visible=false;
- const find=(target,event)=>resolveHelp(target,resolver,context(event));
+ const find=(target,event)=>{
+  const hit=resolveHelp(target,resolver,context(event));if(hit||!strip)return hit;
+  // Title-only help in the game also belongs in the shared strip.
+  for(let el=target;el?.nodeType===1;el=el.parentElement){
+   const title=el.getAttribute('title')||el.dataset?.nativeTip;
+   if(title)return {el,info:{title,body:''}};
+  }
+  return null;
+ };
  function hide(){
   win.clearTimeout(timer);timer=0;
   if(described){const ids=(described.getAttribute('aria-describedby')||'').split(/\s+/).filter(id=>id&&id!==panel.id);if(ids.length)described.setAttribute('aria-describedby',ids.join(' '));else described.removeAttribute('aria-describedby');}
@@ -23,6 +31,7 @@ export function installContextHelp({root=document.body,resolver,context=()=>({})
  }
  function position(){
   if(!anchor?.isConnected){hide();return;}
+  if(strip)return;
   const r=point??anchor.getBoundingClientRect(),p=panel.getBoundingClientRect(),v={width:doc.documentElement.clientWidth,height:doc.documentElement.clientHeight},pos=tooltipPosition(r,p,v);
   panel.style.left=pos.left+'px';panel.style.top=pos.top+'px';
  }
@@ -30,7 +39,7 @@ export function installContextHelp({root=document.body,resolver,context=()=>({})
   hide();if(!hit?.el?.isConnected)return;
   anchor=hit.el;point=hit.info.point??null;heading.textContent=hit.info.title;body.textContent=hit.info.body;
   // Suppress competing native browser tooltips only where our own help exists.
-  const native=anchor.getAttribute('title');if(native){anchor.dataset.nativeTip=native;anchor.removeAttribute('title');}
+  const native=anchor.getAttribute('title');if(native){anchor.dataset.nativeTip=native;if(strip)anchor.setAttribute('title','');else anchor.removeAttribute('title');}
   described=source?.isConnected?source:anchor;
   const ids=new Set((described.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean));ids.add(panel.id);described.setAttribute('aria-describedby',[...ids].join(' '));
   panel.hidden=false;visible=true;position();

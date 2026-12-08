@@ -187,10 +187,18 @@ paver.dispose();
 console.log('Pebble slab has only one physical top face and retains its two draw calls.');
 
 // The persistent playback speed button occupies the same grid slot and width
-// during both planning and production; hidden pause/auto slots are reserved.
+// during both planning and production; Start spans the pause/auto slots.
 const actions=html.match(/<div class="actions">(.*?)<\/div>/)[1];
-assert.deepEqual([...actions.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1]),['start','stop','speed','pause','auto','fit']);
+assert.deepEqual([...actions.matchAll(/<button id="([^"]+)"/g)].map(m=>m[1]),['start','stop','pause','auto','speed','fit']);
 const actionCss=(await import('node:fs')).readFileSync(new URL('../style.css',import.meta.url),'utf8');
-assert.match(actionCss,/grid-template-columns:minmax\(0,1fr\) var\(--playback-speed\) var\(--playback-pause\) var\(--playback-auto\) var\(--playback-camera\)/);
-assert.match(actionCss,/\.actions #start,\.actions #stop\{grid-column:1;grid-row:1\}/);
-assert.match(actionCss,/\.actions #speed\{grid-column:2;grid-row:1;width:100%;height:var\(--playback-height\)/);
+assert.match(actionCss,/grid-template-columns:minmax\(0,1fr\) var\(--playback-pause\) var\(--playback-auto\) var\(--playback-speed\) var\(--playback-camera\)/);
+assert.match(actionCss,/\.actions #start\{grid-column:1\/4;grid-row:1\}/);
+assert.match(actionCss,/\.actions #speed\{grid-column:4;grid-row:1;width:100%;height:var\(--playback-height\)/);
+
+assert.match(actionCss,/\.actions #stop\{grid-column:1;grid-row:1\}/);
+assert.match(actionCss,/\.actions #pause\{grid-column:2;grid-row:1\}/);
+assert.match(actionCss,/\.actions #auto\{grid-column:3;grid-row:1\}/);
+assert.match(actionCss,/\.actions #fit\{grid-column:5;grid-row:1\}/);
+assert.match(actionCss,/#recipe \.order-speed\{grid-column:2;grid-row:1\/span 2/);
+assert.match(actionCss,/#hint\{color:var\(--sundae-ink\)\}/);
+assert.match(actionCss,/#order-report-open,#order-report-close\{[^}]*color:var\(--sundae-ink\)/);

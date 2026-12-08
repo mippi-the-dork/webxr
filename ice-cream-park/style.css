@@ -658,7 +658,7 @@ button:disabled{opacity:.48;box-shadow:none}
 
 /* Hint and curated park cards */
 .utility-left{display:flex;align-items:center;gap:6px;pointer-events:none}
-#hint{color:#916024}
+#hint{color:var(--sundae-ink)}
 .order-hint-text{font-size:clamp(17px,3vw,21px);font-weight:700;line-height:1.45;padding:10px 0}
 .operation-step{display:grid;grid-template-columns:26px 1fr;gap:8px;align-items:start;margin:8px 0}
 .operation-step>b{background:#f0c888;border-radius:50%;color:#704b31;text-align:center;line-height:26px}
@@ -882,13 +882,13 @@ body.ar-browser #game{position:relative;background:#141414}
 #results{position:relative;max-height:none;overflow:visible;padding-right:48px;min-height:48px}
 #results-content{overflow:auto;min-width:0}
 @media(max-width:800px){#results-content{max-height:110px}}
-#order-report-open,#order-report-close{display:grid;place-items:center;padding:0;border-radius:50%;pointer-events:auto;color:#85543d;background:linear-gradient(#fffdf4,#f7e6c8);border:1px solid #c49a70;line-height:1}
+#order-report-open,#order-report-close{display:grid;place-items:center;padding:0;border-radius:50%;pointer-events:auto;color:var(--sundae-ink);background:linear-gradient(#fffdf4,#f7e6c8);border:1px solid #c49a70;line-height:1}
 #order-report-close{position:absolute;right:5px;top:5px;width:38px;height:38px;min-width:38px;min-height:38px;z-index:2}
 #order-report-close svg{width:20px;height:20px}
 #order-report-open{justify-self:end;width:44px;height:44px;min-width:44px;min-height:44px;box-shadow:0 2px 0 #a4764d,0 4px 10px #71493536}
 #order-report-open svg{width:24px;height:24px}
-#order-report-open[data-outcome=pass]{color:#43743b;background:#e1edc8;border-color:#9bb885}
-#order-report-open[data-outcome=fail]{color:#a83b49;background:#ffebdc;border-color:#d68b88}
+#order-report-open[data-outcome=pass]{background:#e1edc8;border-color:#9bb885}
+#order-report-open[data-outcome=fail]{background:#ffebdc;border-color:#d68b88}
 #order-report-open:hover,#order-report-close:hover{filter:brightness(1.06);outline:1px solid currentColor}
 #order-report-open[hidden],#results[hidden]{display:none}
 @media(orientation:landscape) and (max-height:500px){#results-content{max-height:64px}}
@@ -896,14 +896,14 @@ body.ar-browser #game{position:relative;background:#141414}
 .lesson-cone-type+.lesson-cone-type{border-top:1px solid #e3c9a9;margin-top:8px;padding-top:8px}
 .lesson-spec{text-align:center;font-size:11px;font-weight:750;color:#80563d;margin:0 0 5px}
 
-/* Fixed playback slots: Start/Stop share one cell; Speed never moves when
-   production-only controls appear. Reserve the pause and auto slots in planning. */
+/* Start spans all three production-action slots. Speed and camera stay anchored. */
 .actions{--playback-speed:66px;--playback-pause:42px;--playback-auto:78px;--playback-camera:44px;--playback-height:42px;
- display:grid;grid-template-columns:minmax(0,1fr) var(--playback-speed) var(--playback-pause) var(--playback-auto) var(--playback-camera);grid-template-rows:var(--playback-height);align-items:stretch}
-.actions #start,.actions #stop{grid-column:1;grid-row:1}
-.actions #speed{grid-column:2;grid-row:1;width:100%;height:var(--playback-height);min-width:0;min-height:0}
-.actions #pause{grid-column:3;grid-row:1}
-.actions #auto{grid-column:4;grid-row:1}
+ display:grid;grid-template-columns:minmax(0,1fr) var(--playback-pause) var(--playback-auto) var(--playback-speed) var(--playback-camera);grid-template-rows:var(--playback-height);align-items:stretch}
+.actions #start{grid-column:1/4;grid-row:1}
+.actions #stop{grid-column:1;grid-row:1}
+.actions #speed{grid-column:4;grid-row:1;width:100%;height:var(--playback-height);min-width:0;min-height:0}
+.actions #pause{grid-column:2;grid-row:1}
+.actions #auto{grid-column:3;grid-row:1}
 .actions #fit{grid-column:5;grid-row:1}
 .actions>button{height:var(--playback-height);min-height:0;min-width:0}
 .actions>button[hidden]{display:none}
@@ -915,3 +915,46 @@ body.ar-browser #game{position:relative;background:#141414}
 /* Developer test-cone mode can show both main buttons at once. */
 body.test-active .actions{display:flex}
 body.test-active .actions #speed{width:var(--playback-speed)}
+
+
+/* A dedicated right-hand pace column on every ticket recipe. */
+.top-hud{grid-template-columns:minmax(0,1.15fr) minmax(0,1.25fr) minmax(0,1fr)}
+.top-hud .order{width:min(310px,100%)}
+#recipe .order-spec{grid-template-columns:minmax(0,1fr) auto;column-gap:6px;align-items:center}
+#recipe .lane-recipe,#recipe .order-modifiers{grid-column:1}
+#recipe .order-speed{grid-column:2;grid-row:1/span 2;align-self:center;justify-content:center;min-width:53px;min-height:30px;gap:4px;padding:4px 6px;font-size:17px;font-weight:800;background:#f4e2c3;border-color:#c49a70;color:var(--sundae-ink);border-radius:8px}
+#recipe .order-speed svg{width:15px;height:15px}
+@media(orientation:portrait){
+ .top-hud{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+ .top-hud .order{width:100%}
+}
+@media(max-width:600px),(orientation:landscape) and (max-height:500px){
+ #recipe .order-spec{column-gap:3px}
+ #recipe .order-speed{min-width:38px;min-height:24px;padding:2px 3px;gap:2px;font-size:13px}
+ #recipe .order-speed svg{width:11px;height:11px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .top-hud .order{width:min(250px,100%)}
+}
+
+/* One shared location for temporary feedback, stand inspection and hover/dwell help.
+   Hover help wins temporarily, then the still-current status is restored. */
+body:not(.ar-active) #mode{display:none}
+#context-strip{position:relative;width:100%;min-width:0;min-height:46px;pointer-events:none}
+#context-strip>*{position:static;inset:auto;transform:none;margin:0;width:100%;max-width:none;max-height:none;min-height:40px;overflow-wrap:break-word;overflow:visible;box-sizing:border-box;padding:7px 10px;border:1px solid #c5a276;border-radius:12px;background:#fff5e1;color:#70472e;box-shadow:0 2px 4px #6f472b26;font:13px/1.3 var(--park-body-font,system-ui);text-align:center;pointer-events:none}
+#context-strip #inspect{display:flex;justify-content:center;align-content:center;align-items:center;flex-wrap:wrap;gap:3px 7px}
+#context-strip #inspect .gesture-hints{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:3px 7px}
+#context-strip #inspect strong{color:var(--sundae-ink);margin:0}
+#context-strip #ar-dwell-help strong,#context-strip #context-tooltip strong{display:inline;color:var(--sundae-ink);font-size:inherit;margin:0 5px 0 0}
+#context-strip #ar-dwell-help span,#context-strip #context-tooltip span{display:inline;color:#70472e;font-weight:400}
+#context-strip:has(#context-tooltip:not([hidden])){z-index:1000}
+#context-strip:has(#context-tooltip:not([hidden]))> :not(#context-tooltip),#context-strip:has(#ar-dwell-help:not([hidden]))> :not(#context-tooltip):not(#ar-dwell-help),#context-strip:has(#feedback:not([hidden]))>#inspect{display:none}
+@media(max-width:600px),(orientation:landscape) and (max-height:500px){
+ #context-strip{min-height:40px}
+ #context-strip>*{font-size:11px;padding:5px 6px;min-height:34px;line-height:1.25}
+}
+
+/* The footer cannot be compressed by taller tickets or the planning tools. */
+.top-hud{min-height:0}
+.bottom,.utility-row{flex-shrink:0}
+@media(min-width:1100px) and (orientation:landscape){.bottom{width:min(880px,calc(100% - 590px))}}

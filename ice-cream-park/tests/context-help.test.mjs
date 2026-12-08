@@ -53,3 +53,23 @@ dwell.reset();assert.equal(dwell.update(1,4002),false);assert.equal(dwell.update
 for(const name of ['index.html','creative.html']){assert.match(file(name),/context-help.css\?v=20261208-36/);assert.doesNotMatch(file(name),/data-tooltip-toggle=/);}
 assert.doesNotMatch(file('main.mjs'),/hudTips\?\.inspecting/);
 console.log('Context help coverage, passive hover/focus and reticle dwell passed.');
+
+// The game mounts the same delegated tooltip in its fixed top HUD strip.
+// The workshop keeps its existing floating help presentation.
+const strip=new Node(),gameButton=new Node('BUTTON','speed');root.append(strip,gameButton);
+installContextHelp({root,strip,resolver:gameHelp});
+const fixed=strip.children.at(-1);assert.equal(fixed.id,'context-tooltip');
+event('pointerover',gameButton,{pointerType:'mouse'});for(const f of [...timers.values()])f();
+assert.equal(fixed.hidden,false);assert.equal(fixed.style.left,undefined);assert.equal(fixed.style.top,undefined);
+assert.equal(gameButton.getAttribute('aria-describedby'),'context-tooltip');
+event('pointerout',gameButton,{relatedTarget:null});assert.equal(fixed.hidden,true);assert.equal(gameButton.getAttribute('aria-describedby'),null);
+const gameHTML=file('index.html'),top=gameHTML.split('<section class="order panel"')[0],bottom=gameHTML.split('id="bottom-hud"')[1];
+for(const id of ['context-strip','feedback','inspect','ar-dwell-help']){assert.ok(top.includes('id="'+id+'"'));assert.ok(!bottom.includes('id="'+id+'"'));}
+assert.doesNotMatch(gameHTML,/DRAG TO ORBIT/);
+assert.match(file('main.mjs'),/strip:\$\('context-strip'\)/);
+assert.match(file('style.css'),/#context-strip:has\(#context-tooltip:not\(\[hidden\]\)\)/);
+
+const titleOnly=new Node('BUTTON','extra');titleOnly.setAttribute('title','Extra information');root.append(titleOnly);
+event('pointerover',titleOnly,{pointerType:'mouse'});for(const f of [...timers.values()])f();
+assert.equal(fixed.hidden,false);assert.equal(fixed.children[0].textContent,'Extra information');assert.equal(titleOnly.getAttribute('title'),'');
+event('pointerout',titleOnly,{relatedTarget:null});assert.equal(fixed.hidden,true);
