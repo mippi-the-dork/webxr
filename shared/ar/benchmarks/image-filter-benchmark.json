@@ -1,0 +1,329 @@
+{
+  "results": [
+    {
+      "kind": "motion-slow",
+      "hz": 10,
+      "variant": "unfiltered",
+      "options": null,
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.00634710009589846,
+      "rotationRMSEDeg": 3.7712840701384014,
+      "maxPositionM": 0.009310439678058509,
+      "maxRotationDeg": 4.7569717757482435
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 10,
+      "variant": "pinned-default",
+      "options": {},
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.008581104550166519,
+      "rotationRMSEDeg": 2.0553284409238652,
+      "maxPositionM": 0.012415596186420923,
+      "maxRotationDeg": 3.057995733833339
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 10,
+      "variant": "responsive",
+      "options": {
+        "minCutoff": 3,
+        "beta": 1.6
+      },
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.006531841507981671,
+      "rotationRMSEDeg": 1.5138881377184565,
+      "maxPositionM": 0.008866397792809752,
+      "maxRotationDeg": 2.0589399430038555
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 10,
+      "variant": "high-response",
+      "options": {
+        "minCutoff": 6,
+        "beta": 2.5
+      },
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.006101520269172893,
+      "rotationRMSEDeg": 1.3408300471040675,
+      "maxPositionM": 0.007817302282733793,
+      "maxRotationDeg": 1.7130394895698433
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 15,
+      "variant": "unfiltered",
+      "options": null,
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.00634710009589846,
+      "rotationRMSEDeg": 3.7712840701384014,
+      "maxPositionM": 0.009310439678058509,
+      "maxRotationDeg": 4.7569717757482435
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 15,
+      "variant": "pinned-default",
+      "options": {},
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.010929899284178125,
+      "rotationRMSEDeg": 2.453324451312412,
+      "maxPositionM": 0.015669957497808588,
+      "maxRotationDeg": 3.781234366462831
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 15,
+      "variant": "responsive",
+      "options": {
+        "minCutoff": 3,
+        "beta": 1.6
+      },
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.007356613948287131,
+      "rotationRMSEDeg": 1.6932213541867704,
+      "maxPositionM": 0.010519374840415145,
+      "maxRotationDeg": 2.4902340494647626
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 15,
+      "variant": "high-response",
+      "options": {
+        "minCutoff": 6,
+        "beta": 2.5
+      },
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.006244870948418259,
+      "rotationRMSEDeg": 1.4088443981318555,
+      "maxPositionM": 0.008268666842053041,
+      "maxRotationDeg": 1.862749733878525
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 30,
+      "variant": "unfiltered",
+      "options": null,
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.00634710009589846,
+      "rotationRMSEDeg": 3.7712840701384014,
+      "maxPositionM": 0.009310439678058509,
+      "maxRotationDeg": 4.7569717757482435
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 30,
+      "variant": "pinned-default",
+      "options": {},
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.016938243831694177,
+      "rotationRMSEDeg": 3.3163755011460223,
+      "maxPositionM": 0.023771257121008194,
+      "maxRotationDeg": 5.332296767526031
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 30,
+      "variant": "responsive",
+      "options": {
+        "minCutoff": 3,
+        "beta": 1.6
+      },
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.01043965835358403,
+      "rotationRMSEDeg": 2.1795112030651316,
+      "maxPositionM": 0.015372093478114945,
+      "maxRotationDeg": 3.6024846069333782
+    },
+    {
+      "kind": "motion-slow",
+      "hz": 30,
+      "variant": "high-response",
+      "options": {
+        "minCutoff": 6,
+        "beta": 2.5
+      },
+      "samples": 24,
+      "losses": 0,
+      "positionRMSEM": 0.007309258989074748,
+      "rotationRMSEDeg": 1.6518810874703393,
+      "maxPositionM": 0.010513079733729256,
+      "maxRotationDeg": 2.4849541512394286
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 10,
+      "variant": "unfiltered",
+      "options": null,
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.005484478398539909,
+      "rotationRMSEDeg": 1.9888501415863444,
+      "maxPositionM": 0.015654212465182574,
+      "maxRotationDeg": 4.714802510079072
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 10,
+      "variant": "pinned-default",
+      "options": {},
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.017975418830051996,
+      "rotationRMSEDeg": 3.934508153532136,
+      "maxPositionM": 0.034468056011474964,
+      "maxRotationDeg": 7.805750190645841
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 10,
+      "variant": "responsive",
+      "options": {
+        "minCutoff": 3,
+        "beta": 1.6
+      },
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.012777848907196415,
+      "rotationRMSEDeg": 2.8466852283993416,
+      "maxPositionM": 0.024220088970300008,
+      "maxRotationDeg": 5.253076350649361
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 10,
+      "variant": "high-response",
+      "options": {
+        "minCutoff": 6,
+        "beta": 2.5
+      },
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.00912046818423563,
+      "rotationRMSEDeg": 2.244007916839113,
+      "maxPositionM": 0.016759714748978187,
+      "maxRotationDeg": 4.714802510079072
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 15,
+      "variant": "unfiltered",
+      "options": null,
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.005484478398539909,
+      "rotationRMSEDeg": 1.9888501415863444,
+      "maxPositionM": 0.015654212465182574,
+      "maxRotationDeg": 4.714802510079072
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 15,
+      "variant": "pinned-default",
+      "options": {},
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.021105834036535372,
+      "rotationRMSEDeg": 4.604148377515996,
+      "maxPositionM": 0.04066429936768822,
+      "maxRotationDeg": 9.289395452065504
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 15,
+      "variant": "responsive",
+      "options": {
+        "minCutoff": 3,
+        "beta": 1.6
+      },
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.015574071884295668,
+      "rotationRMSEDeg": 3.3524113534795594,
+      "maxPositionM": 0.029640655939580814,
+      "maxRotationDeg": 6.456224599458956
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 15,
+      "variant": "high-response",
+      "options": {
+        "minCutoff": 6,
+        "beta": 2.5
+      },
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.011071419996670509,
+      "rotationRMSEDeg": 2.5592280848754303,
+      "maxPositionM": 0.02081818444874763,
+      "maxRotationDeg": 4.714802510079072
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 30,
+      "variant": "unfiltered",
+      "options": null,
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.005484478398539909,
+      "rotationRMSEDeg": 1.9888501415863444,
+      "maxPositionM": 0.015654212465182574,
+      "maxRotationDeg": 4.714802510079072
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 30,
+      "variant": "pinned-default",
+      "options": {},
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.026028057734839148,
+      "rotationRMSEDeg": 5.8142161511322445,
+      "maxPositionM": 0.050293814924308566,
+      "maxRotationDeg": 11.933553378629252
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 30,
+      "variant": "responsive",
+      "options": {
+        "minCutoff": 3,
+        "beta": 1.6
+      },
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.020928554438284785,
+      "rotationRMSEDeg": 4.474904753559294,
+      "maxPositionM": 0.0403097568941517,
+      "maxRotationDeg": 8.985750098163908
+    },
+    {
+      "kind": "motion-fast",
+      "hz": 30,
+      "variant": "high-response",
+      "options": {
+        "minCutoff": 6,
+        "beta": 2.5
+      },
+      "samples": 14,
+      "losses": 9,
+      "positionRMSEM": 0.01565760855043028,
+      "rotationRMSEDeg": 3.4063179318891974,
+      "maxPositionM": 0.029810458100510705,
+      "maxRotationDeg": 6.589917745519286
+    }
+  ],
+  "note": "Known synthetic camera path and actual raw tracker poses. Filter time is modeled at nominal frame cadence; reset on invalid pose. Does not include browser delivery lag, stationary noise tradeoff or physical-device performance. No default changed."
+}

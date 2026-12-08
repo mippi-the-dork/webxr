@@ -19,7 +19,21 @@
       "cleaned": true
     }
   ],
+  "calibrationChecks": [
+    {
+      "kind": "matched",
+      "source": "local profile",
+      "tracking": true
+    },
+    {
+      "kind": "mismatched",
+      "source": "profile mismatch",
+      "tracking": true
+    }
+  ],
+  "labCalibrationUI": true,
   "checks": [
+    "full visual obstruction with fresh video blocked placement and recovered",
     "frozen camera stopped solver and input",
     "fresh-frame reconfirmation",
     "visibility interruption",

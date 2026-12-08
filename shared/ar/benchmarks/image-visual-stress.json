@@ -1,0 +1,3543 @@
+{
+  "seed": 813734,
+  "resolution": [
+    640,
+    480
+  ],
+  "targetMeters": [
+    0.15,
+    0.1
+  ],
+  "stats": {
+    "clean": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 10,
+      "within5cm10deg": 10,
+      "falsePoses": 0,
+      "maxPositionM": 0.0072285839302048535,
+      "maxRotationDeg": 2.8302017899123593
+    },
+    "dim": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 12,
+      "within5cm10deg": 12,
+      "falsePoses": 0,
+      "maxPositionM": 0.01086754262707625,
+      "maxRotationDeg": 3.40383080103883
+    },
+    "glare": {
+      "attempts": 12,
+      "detected": 11,
+      "valid": 9,
+      "within5cm10deg": 9,
+      "falsePoses": 0,
+      "maxPositionM": 0.010471856408199148,
+      "maxRotationDeg": 3.876438607518485
+    },
+    "shadow": {
+      "attempts": 12,
+      "detected": 11,
+      "valid": 10,
+      "within5cm10deg": 10,
+      "falsePoses": 0,
+      "maxPositionM": 0.00827094656680297,
+      "maxRotationDeg": 3.2580035645602043
+    },
+    "noise": {
+      "attempts": 12,
+      "detected": 11,
+      "valid": 10,
+      "within5cm10deg": 10,
+      "falsePoses": 0,
+      "maxPositionM": 0.023380314796909735,
+      "maxRotationDeg": 4.77521898412452
+    },
+    "blur": {
+      "attempts": 12,
+      "detected": 6,
+      "valid": 5,
+      "within5cm10deg": 5,
+      "falsePoses": 0,
+      "maxPositionM": 0.019190311511754904,
+      "maxRotationDeg": 2.4597487314452597
+    },
+    "occlusion25": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 10,
+      "within5cm10deg": 10,
+      "falsePoses": 0,
+      "maxPositionM": 0.015828798893518427,
+      "maxRotationDeg": 4.459019899126739
+    },
+    "occlusion50": {
+      "attempts": 12,
+      "detected": 8,
+      "valid": 6,
+      "within5cm10deg": 6,
+      "falsePoses": 0,
+      "maxPositionM": 0.044357706540162634,
+      "maxRotationDeg": 7.43422879209007
+    },
+    "offscreen": {
+      "attempts": 12,
+      "detected": 3,
+      "valid": 3,
+      "within5cm10deg": 3,
+      "falsePoses": 0,
+      "maxPositionM": 0.010282727453152814,
+      "maxRotationDeg": 5.63987025215088
+    },
+    "focal-minus": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 11,
+      "within5cm10deg": 2,
+      "falsePoses": 0,
+      "maxPositionM": 0.064373892832566,
+      "maxRotationDeg": 8.46038415039997
+    },
+    "focal-plus": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 12,
+      "within5cm10deg": 12,
+      "falsePoses": 0,
+      "maxPositionM": 0.048452278435257415,
+      "maxRotationDeg": 3.096147057911579
+    },
+    "principal-offset": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 11,
+      "within5cm10deg": 11,
+      "falsePoses": 0,
+      "maxPositionM": 0.03344949553758923,
+      "maxRotationDeg": 4.398118063339991
+    },
+    "blank": {
+      "attempts": 12,
+      "detected": 0,
+      "valid": 0,
+      "within5cm10deg": 0,
+      "falsePoses": 0,
+      "maxPositionM": 0,
+      "maxRotationDeg": 0
+    },
+    "clutter": {
+      "attempts": 12,
+      "detected": 0,
+      "valid": 0,
+      "within5cm10deg": 0,
+      "falsePoses": 0,
+      "maxPositionM": 0,
+      "maxRotationDeg": 0
+    },
+    "mirrored": {
+      "attempts": 12,
+      "detected": 0,
+      "valid": 0,
+      "within5cm10deg": 0,
+      "falsePoses": 0,
+      "maxPositionM": 0,
+      "maxRotationDeg": 0
+    },
+    "motion-slow": {
+      "attempts": 24,
+      "valid": 24,
+      "within5cm10deg": 24,
+      "maxPositionM": 0.009310439678058509,
+      "maxRotationDeg": 4.7569717757482435
+    },
+    "motion-fast": {
+      "attempts": 24,
+      "valid": 14,
+      "within5cm10deg": 14,
+      "maxPositionM": 0.015654212465182574,
+      "maxRotationDeg": 4.714802510079072
+    },
+    "calibrated-focal-minus": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 11,
+      "within5cm10deg": 11,
+      "maxPositionM": 0.01435529237094292,
+      "maxRotationDeg": 5.708197297930133,
+      "intrinsics": {
+        "fx": 492.49956672411145,
+        "fy": 492.4995667241114,
+        "cx": 320,
+        "cy": 240
+      }
+    },
+    "calibrated-focal-plus": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 12,
+      "within5cm10deg": 12,
+      "maxPositionM": 0.018782435764963783,
+      "maxRotationDeg": 8.92285147715598,
+      "intrinsics": {
+        "fx": 666.3229432149742,
+        "fy": 666.3229432149742,
+        "cx": 320,
+        "cy": 240
+      }
+    },
+    "calibrated-principal-offset": {
+      "attempts": 12,
+      "detected": 12,
+      "valid": 12,
+      "within5cm10deg": 12,
+      "maxPositionM": 0.020941496311467404,
+      "maxRotationDeg": 5.190084277847382,
+      "intrinsics": {
+        "fx": 579.4112549695428,
+        "fy": 579.4112549695428,
+        "cx": 358.40000000000003,
+        "cy": 264
+      }
+    }
+  },
+  "rows": [
+    {
+      "kind": "clean",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.006265443700838393,
+      "rotationDeg": 1.4577305709741768,
+      "ms": 218.40000000037253
+    },
+    {
+      "kind": "clean",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.0029085891787869033,
+      "rotationDeg": 0,
+      "ms": 162.10000000149012
+    },
+    {
+      "kind": "clean",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.0072285839302048535,
+      "rotationDeg": 0,
+      "ms": 100.89999999850988
+    },
+    {
+      "kind": "clean",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.005211143507447137,
+      "rotationDeg": 0,
+      "ms": 106.5
+    },
+    {
+      "kind": "clean",
+      "i": 4,
+      "valid": false,
+      "ms": 105
+    },
+    {
+      "kind": "clean",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.000777920136392997,
+      "rotationDeg": 2.555138643647552,
+      "ms": 92.79999999888241
+    },
+    {
+      "kind": "clean",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.006179043827599946,
+      "rotationDeg": 0.9197619775339607,
+      "ms": 85.70000000111759
+    },
+    {
+      "kind": "clean",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.006136870357245077,
+      "rotationDeg": 1.566947083704182,
+      "ms": 77.20000000111759
+    },
+    {
+      "kind": "clean",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.006131707686864296,
+      "rotationDeg": 2.8302017899123593,
+      "ms": 118.59999999962747
+    },
+    {
+      "kind": "clean",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.0024724020650094213,
+      "rotationDeg": 0.3696186386273612,
+      "ms": 120.90000000037253
+    },
+    {
+      "kind": "clean",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.003623296507814501,
+      "rotationDeg": 1.456896785610381,
+      "ms": 103.40000000037253
+    },
+    {
+      "kind": "clean",
+      "i": 11,
+      "valid": false,
+      "ms": 110.79999999888241
+    },
+    {
+      "kind": "dim",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.0032168854672793516,
+      "rotationDeg": 0.686169180794606,
+      "ms": 211.2000000011176
+    },
+    {
+      "kind": "dim",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.005703452998094912,
+      "rotationDeg": 2.1486426480463727,
+      "ms": 128.69999999925494
+    },
+    {
+      "kind": "dim",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.0058113636128990145,
+      "rotationDeg": 3.40383080103883,
+      "ms": 194.09999999962747
+    },
+    {
+      "kind": "dim",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.004824032654231034,
+      "rotationDeg": 1.7410767314456312,
+      "ms": 159.80000000074506
+    },
+    {
+      "kind": "dim",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.010036594675632315,
+      "rotationDeg": 3.0685011803227535,
+      "ms": 160.5
+    },
+    {
+      "kind": "dim",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.0024116575095086273,
+      "rotationDeg": 0,
+      "ms": 144.69999999925494
+    },
+    {
+      "kind": "dim",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.00916240328559064,
+      "rotationDeg": 1.5868533946820298,
+      "ms": 199.40000000037253
+    },
+    {
+      "kind": "dim",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.006858045910241489,
+      "rotationDeg": 1.8261237326593551,
+      "ms": 181.80000000074506
+    },
+    {
+      "kind": "dim",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.005366338299280154,
+      "rotationDeg": 0,
+      "ms": 102.69999999925494
+    },
+    {
+      "kind": "dim",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.005991547197128638,
+      "rotationDeg": 0,
+      "ms": 110.40000000037253
+    },
+    {
+      "kind": "dim",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.01086754262707625,
+      "rotationDeg": 0,
+      "ms": 112.09999999962747
+    },
+    {
+      "kind": "dim",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.004242575934236981,
+      "rotationDeg": 3.3879927404654073,
+      "ms": 124.39999999850988
+    },
+    {
+      "kind": "glare",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.003017899038904904,
+      "rotationDeg": 0.6824123691146374,
+      "ms": 160
+    },
+    {
+      "kind": "glare",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.0013742030760424085,
+      "rotationDeg": 0,
+      "ms": 85.59999999962747
+    },
+    {
+      "kind": "glare",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.004395532187487688,
+      "rotationDeg": 2.568261002108047,
+      "ms": 88.60000000149012
+    },
+    {
+      "kind": "glare",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.009482165063897551,
+      "rotationDeg": 1.330964832499019,
+      "ms": 131.39999999850988
+    },
+    {
+      "kind": "glare",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.0036938510260633205,
+      "rotationDeg": 0,
+      "ms": 95.20000000111759
+    },
+    {
+      "kind": "glare",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.007182498147482776,
+      "rotationDeg": 0,
+      "ms": 117.69999999925494
+    },
+    {
+      "kind": "glare",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.009529463990009498,
+      "rotationDeg": 3.876438607518485,
+      "ms": 101.10000000149012
+    },
+    {
+      "kind": "glare",
+      "i": 7,
+      "valid": false,
+      "ms": 91.59999999962747
+    },
+    {
+      "kind": "glare",
+      "i": 8,
+      "valid": false,
+      "ms": 108.90000000037253
+    },
+    {
+      "kind": "glare",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.010471856408199148,
+      "rotationDeg": 2.329861569070955,
+      "ms": 138.40000000037253
+    },
+    {
+      "kind": "glare",
+      "i": 10,
+      "valid": false,
+      "ms": 139.2999999988824
+    },
+    {
+      "kind": "glare",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.0009369263583502083,
+      "rotationDeg": 2.6325231751241365,
+      "ms": 118
+    },
+    {
+      "kind": "shadow",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.004221858034161317,
+      "rotationDeg": 0.9063393011436814,
+      "ms": 191.69999999925494
+    },
+    {
+      "kind": "shadow",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.0038377620809495246,
+      "rotationDeg": 0,
+      "ms": 86.5
+    },
+    {
+      "kind": "shadow",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.006236971812727371,
+      "rotationDeg": 0.42923949670196254,
+      "ms": 94.30000000074506
+    },
+    {
+      "kind": "shadow",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.0048472110600923145,
+      "rotationDeg": 3.2580035645602043,
+      "ms": 115.30000000074506
+    },
+    {
+      "kind": "shadow",
+      "i": 4,
+      "valid": false,
+      "ms": 116.59999999962747
+    },
+    {
+      "kind": "shadow",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.0005986244665795215,
+      "rotationDeg": 2.5708143872042184,
+      "ms": 94.59999999962747
+    },
+    {
+      "kind": "shadow",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.00827094656680297,
+      "rotationDeg": 0,
+      "ms": 90.80000000074506
+    },
+    {
+      "kind": "shadow",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.005726493828805799,
+      "rotationDeg": 1.7579937935443286,
+      "ms": 99.09999999962747
+    },
+    {
+      "kind": "shadow",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.002094080024199919,
+      "rotationDeg": 0,
+      "ms": 127
+    },
+    {
+      "kind": "shadow",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.0016379135586754082,
+      "rotationDeg": 0.778412656023613,
+      "ms": 100.5
+    },
+    {
+      "kind": "shadow",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.004097082809312259,
+      "rotationDeg": 1.5592264826901048,
+      "ms": 109.40000000037253
+    },
+    {
+      "kind": "shadow",
+      "i": 11,
+      "valid": false,
+      "ms": 131.90000000037253
+    },
+    {
+      "kind": "noise",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.006086950797378749,
+      "rotationDeg": 1.3011748302306363,
+      "ms": 133.2999999988824
+    },
+    {
+      "kind": "noise",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.00310952055155673,
+      "rotationDeg": 1.6802292537927397,
+      "ms": 128.7000000011176
+    },
+    {
+      "kind": "noise",
+      "i": 2,
+      "valid": false,
+      "ms": 205
+    },
+    {
+      "kind": "noise",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.005019930682685819,
+      "rotationDeg": 4.77521898412452,
+      "ms": 112.59999999962747
+    },
+    {
+      "kind": "noise",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.0026619530399221592,
+      "rotationDeg": 3.7900519626173073,
+      "ms": 147.40000000037253
+    },
+    {
+      "kind": "noise",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.006257890513673827,
+      "rotationDeg": 1.358676150259794,
+      "ms": 99.60000000149012
+    },
+    {
+      "kind": "noise",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.007423095242086241,
+      "rotationDeg": 0,
+      "ms": 219
+    },
+    {
+      "kind": "noise",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.003237343628647321,
+      "rotationDeg": 1.9671902288593088,
+      "ms": 167.5
+    },
+    {
+      "kind": "noise",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.007395869779386797,
+      "rotationDeg": 0,
+      "ms": 185.5
+    },
+    {
+      "kind": "noise",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.023380314796909735,
+      "rotationDeg": 4.742787855049436,
+      "ms": 229.7999999988824
+    },
+    {
+      "kind": "noise",
+      "i": 10,
+      "valid": false,
+      "ms": 144.2999999988824
+    },
+    {
+      "kind": "noise",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.010188415197734486,
+      "rotationDeg": 4.093374656338967,
+      "ms": 197.39999999850988
+    },
+    {
+      "kind": "blur",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.004897287792102727,
+      "rotationDeg": 0.5294575969921778,
+      "ms": 335.7999999988824
+    },
+    {
+      "kind": "blur",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.019190311511754904,
+      "rotationDeg": 2.4597487314452597,
+      "ms": 174
+    },
+    {
+      "kind": "blur",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.0037201489413395527,
+      "rotationDeg": 1.4153919014062077,
+      "ms": 173.19999999925494
+    },
+    {
+      "kind": "blur",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.008219373227562776,
+      "rotationDeg": 0,
+      "ms": 226.90000000037253
+    },
+    {
+      "kind": "blur",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.004758782151355925,
+      "rotationDeg": 0.7853413223034317,
+      "ms": 188.7999999988824
+    },
+    {
+      "kind": "blur",
+      "i": 5,
+      "valid": false,
+      "ms": 182.7000000011176
+    },
+    {
+      "kind": "blur",
+      "i": 6,
+      "valid": false,
+      "ms": 121.09999999962747
+    },
+    {
+      "kind": "blur",
+      "i": 7,
+      "valid": false,
+      "ms": 179.69999999925494
+    },
+    {
+      "kind": "blur",
+      "i": 8,
+      "valid": false,
+      "ms": 249.5
+    },
+    {
+      "kind": "blur",
+      "i": 9,
+      "valid": false,
+      "ms": 195.7999999988824
+    },
+    {
+      "kind": "blur",
+      "i": 10,
+      "valid": false,
+      "ms": 154.40000000037253
+    },
+    {
+      "kind": "blur",
+      "i": 11,
+      "valid": false,
+      "ms": 197.80000000074506
+    },
+    {
+      "kind": "occlusion25",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.011669715664104612,
+      "rotationDeg": 2.706461563946099,
+      "ms": 228
+    },
+    {
+      "kind": "occlusion25",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.0026088784203031784,
+      "rotationDeg": 0,
+      "ms": 225.09999999962747
+    },
+    {
+      "kind": "occlusion25",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.015828798893518427,
+      "rotationDeg": 0,
+      "ms": 152.80000000074506
+    },
+    {
+      "kind": "occlusion25",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.006699588997490072,
+      "rotationDeg": 0,
+      "ms": 144.60000000149012
+    },
+    {
+      "kind": "occlusion25",
+      "i": 4,
+      "valid": false,
+      "ms": 141.5
+    },
+    {
+      "kind": "occlusion25",
+      "i": 5,
+      "valid": false,
+      "ms": 151.2000000011176
+    },
+    {
+      "kind": "occlusion25",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.014523038432950974,
+      "rotationDeg": 2.6820392657272967,
+      "ms": 162.40000000037253
+    },
+    {
+      "kind": "occlusion25",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.007777439419456809,
+      "rotationDeg": 1.8923739876106016,
+      "ms": 132.80000000074506
+    },
+    {
+      "kind": "occlusion25",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.007658654975404775,
+      "rotationDeg": 4.459019899126739,
+      "ms": 113.90000000037253
+    },
+    {
+      "kind": "occlusion25",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.0097080238693169,
+      "rotationDeg": 1.7413097803757427,
+      "ms": 148.5
+    },
+    {
+      "kind": "occlusion25",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.006206141475502494,
+      "rotationDeg": 1.649873400784206,
+      "ms": 112
+    },
+    {
+      "kind": "occlusion25",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.005822038892357356,
+      "rotationDeg": 2.8401486391803314,
+      "ms": 136.19999999925494
+    },
+    {
+      "kind": "occlusion50",
+      "i": 0,
+      "valid": false,
+      "ms": 119
+    },
+    {
+      "kind": "occlusion50",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.015232634519717814,
+      "rotationDeg": 3.7926136107542296,
+      "ms": 150
+    },
+    {
+      "kind": "occlusion50",
+      "i": 2,
+      "valid": false,
+      "ms": 89
+    },
+    {
+      "kind": "occlusion50",
+      "i": 3,
+      "valid": false,
+      "ms": 123.80000000074506
+    },
+    {
+      "kind": "occlusion50",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.010433567147767496,
+      "rotationDeg": 3.6204180087189486,
+      "ms": 90.69999999925494
+    },
+    {
+      "kind": "occlusion50",
+      "i": 5,
+      "valid": false,
+      "ms": 59.30000000074506
+    },
+    {
+      "kind": "occlusion50",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.005748811253860109,
+      "rotationDeg": 0,
+      "ms": 79.90000000037253
+    },
+    {
+      "kind": "occlusion50",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.005108366764229495,
+      "rotationDeg": 1.1774318112608866,
+      "ms": 86.90000000037253
+    },
+    {
+      "kind": "occlusion50",
+      "i": 8,
+      "valid": false,
+      "ms": 88.70000000111759
+    },
+    {
+      "kind": "occlusion50",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.044357706540162634,
+      "rotationDeg": 7.43422879209007,
+      "ms": 125.09999999962747
+    },
+    {
+      "kind": "occlusion50",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.02783781241866043,
+      "rotationDeg": 5.696899196466591,
+      "ms": 147.80000000074506
+    },
+    {
+      "kind": "occlusion50",
+      "i": 11,
+      "valid": false,
+      "ms": 92.70000000111759
+    },
+    {
+      "kind": "offscreen",
+      "i": 0,
+      "valid": false,
+      "ms": 64.59999999962747
+    },
+    {
+      "kind": "offscreen",
+      "i": 1,
+      "valid": false,
+      "ms": 61.59999999962747
+    },
+    {
+      "kind": "offscreen",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.010282727453152814,
+      "rotationDeg": 4.0345270368545725,
+      "ms": 106.20000000111759
+    },
+    {
+      "kind": "offscreen",
+      "i": 3,
+      "valid": false,
+      "ms": 91.19999999925494
+    },
+    {
+      "kind": "offscreen",
+      "i": 4,
+      "valid": false,
+      "ms": 64.80000000074506
+    },
+    {
+      "kind": "offscreen",
+      "i": 5,
+      "valid": false,
+      "ms": 76.09999999962747
+    },
+    {
+      "kind": "offscreen",
+      "i": 6,
+      "valid": false,
+      "ms": 66.69999999925494
+    },
+    {
+      "kind": "offscreen",
+      "i": 7,
+      "valid": false,
+      "ms": 59.30000000074506
+    },
+    {
+      "kind": "offscreen",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.00703301495774642,
+      "rotationDeg": 5.63987025215088,
+      "ms": 103.80000000074506
+    },
+    {
+      "kind": "offscreen",
+      "i": 9,
+      "valid": false,
+      "ms": 95.69999999925494
+    },
+    {
+      "kind": "offscreen",
+      "i": 10,
+      "valid": false,
+      "ms": 91.59999999962747
+    },
+    {
+      "kind": "offscreen",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.0015995757739429338,
+      "rotationDeg": 0,
+      "ms": 150.40000000037253
+    },
+    {
+      "kind": "focal-minus",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.043819903806355996,
+      "rotationDeg": 0.19966290404304712,
+      "ms": 123.19999999925494
+    },
+    {
+      "kind": "focal-minus",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.05066240081417091,
+      "rotationDeg": 0,
+      "ms": 90
+    },
+    {
+      "kind": "focal-minus",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.050576112175826644,
+      "rotationDeg": 0,
+      "ms": 90.19999999925494
+    },
+    {
+      "kind": "focal-minus",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.05056215722762846,
+      "rotationDeg": 8.46038415039997,
+      "ms": 86.59999999962747
+    },
+    {
+      "kind": "focal-minus",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.050891016644029737,
+      "rotationDeg": 4.28019140949636,
+      "ms": 75.40000000037253
+    },
+    {
+      "kind": "focal-minus",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.05384105874252942,
+      "rotationDeg": 0,
+      "ms": 110.09999999962747
+    },
+    {
+      "kind": "focal-minus",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.064373892832566,
+      "rotationDeg": 0,
+      "ms": 69.29999999888241
+    },
+    {
+      "kind": "focal-minus",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.044201412342639926,
+      "rotationDeg": 2.7445887334231007,
+      "ms": 84.19999999925494
+    },
+    {
+      "kind": "focal-minus",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.054977990324398734,
+      "rotationDeg": 0,
+      "ms": 118.59999999962747
+    },
+    {
+      "kind": "focal-minus",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.05934883363031212,
+      "rotationDeg": 2.3584162341302797,
+      "ms": 171.90000000037253
+    },
+    {
+      "kind": "focal-minus",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.06132046654301134,
+      "rotationDeg": 2.6025539283939003,
+      "ms": 124.29999999888241
+    },
+    {
+      "kind": "focal-minus",
+      "i": 11,
+      "valid": false,
+      "ms": 136.5
+    },
+    {
+      "kind": "focal-plus",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.032882602835090514,
+      "rotationDeg": 0.7825708059800385,
+      "ms": 141.5
+    },
+    {
+      "kind": "focal-plus",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.03844053995069866,
+      "rotationDeg": 1.7157015313872432,
+      "ms": 81.29999999888241
+    },
+    {
+      "kind": "focal-plus",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.0370867009364362,
+      "rotationDeg": 0,
+      "ms": 113
+    },
+    {
+      "kind": "focal-plus",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.035742281141165975,
+      "rotationDeg": 0,
+      "ms": 113
+    },
+    {
+      "kind": "focal-plus",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.036724030783391044,
+      "rotationDeg": 0,
+      "ms": 116.69999999925494
+    },
+    {
+      "kind": "focal-plus",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.03957519895887829,
+      "rotationDeg": 1.3373528053123673,
+      "ms": 102.09999999962747
+    },
+    {
+      "kind": "focal-plus",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.048452278435257415,
+      "rotationDeg": 1.115607972547475,
+      "ms": 100
+    },
+    {
+      "kind": "focal-plus",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.032198101228976136,
+      "rotationDeg": 1.3176844009344133,
+      "ms": 175.09999999962747
+    },
+    {
+      "kind": "focal-plus",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.04010542520296803,
+      "rotationDeg": 3.096147057911579,
+      "ms": 130.30000000074506
+    },
+    {
+      "kind": "focal-plus",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.042632622240639476,
+      "rotationDeg": 1.7233694157520234,
+      "ms": 151.90000000037253
+    },
+    {
+      "kind": "focal-plus",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.044546934745897555,
+      "rotationDeg": 0,
+      "ms": 119.30000000074506
+    },
+    {
+      "kind": "focal-plus",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.04466246997212961,
+      "rotationDeg": 0,
+      "ms": 110.5
+    },
+    {
+      "kind": "principal-offset",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.012415294451864725,
+      "rotationDeg": 2.4696931055516003,
+      "ms": 110.5
+    },
+    {
+      "kind": "principal-offset",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.02231273965374148,
+      "rotationDeg": 2.0997782200392594,
+      "ms": 103.70000000111759
+    },
+    {
+      "kind": "principal-offset",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.021617225714070546,
+      "rotationDeg": 1.4546781400221815,
+      "ms": 107.40000000037253
+    },
+    {
+      "kind": "principal-offset",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.019597921110794125,
+      "rotationDeg": 3.7257760052388598,
+      "ms": 145.80000000074506
+    },
+    {
+      "kind": "principal-offset",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.024264462755562065,
+      "rotationDeg": 1.4324575679969946,
+      "ms": 113.09999999962747
+    },
+    {
+      "kind": "principal-offset",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.024985630630110823,
+      "rotationDeg": 2.574570477940634,
+      "ms": 105.39999999850988
+    },
+    {
+      "kind": "principal-offset",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.03196234875210445,
+      "rotationDeg": 0,
+      "ms": 165.09999999962747
+    },
+    {
+      "kind": "principal-offset",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.02211957231825598,
+      "rotationDeg": 0,
+      "ms": 159.19999999925494
+    },
+    {
+      "kind": "principal-offset",
+      "i": 8,
+      "valid": false,
+      "ms": 183.80000000074506
+    },
+    {
+      "kind": "principal-offset",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.026973974942454376,
+      "rotationDeg": 0,
+      "ms": 157
+    },
+    {
+      "kind": "principal-offset",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.01831932396726379,
+      "rotationDeg": 4.398118063339991,
+      "ms": 70.59999999962747
+    },
+    {
+      "kind": "principal-offset",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.03344949553758923,
+      "rotationDeg": 0,
+      "ms": 92.90000000037253
+    },
+    {
+      "kind": "blank",
+      "i": 0,
+      "valid": false,
+      "ms": 71.19999999925494
+    },
+    {
+      "kind": "blank",
+      "i": 1,
+      "valid": false,
+      "ms": 73.90000000037253
+    },
+    {
+      "kind": "blank",
+      "i": 2,
+      "valid": false,
+      "ms": 71.79999999888241
+    },
+    {
+      "kind": "blank",
+      "i": 3,
+      "valid": false,
+      "ms": 81.10000000149012
+    },
+    {
+      "kind": "blank",
+      "i": 4,
+      "valid": false,
+      "ms": 67.90000000037253
+    },
+    {
+      "kind": "blank",
+      "i": 5,
+      "valid": false,
+      "ms": 69.30000000074506
+    },
+    {
+      "kind": "blank",
+      "i": 6,
+      "valid": false,
+      "ms": 119.70000000111759
+    },
+    {
+      "kind": "blank",
+      "i": 7,
+      "valid": false,
+      "ms": 84.90000000037253
+    },
+    {
+      "kind": "blank",
+      "i": 8,
+      "valid": false,
+      "ms": 103
+    },
+    {
+      "kind": "blank",
+      "i": 9,
+      "valid": false,
+      "ms": 116
+    },
+    {
+      "kind": "blank",
+      "i": 10,
+      "valid": false,
+      "ms": 71.80000000074506
+    },
+    {
+      "kind": "blank",
+      "i": 11,
+      "valid": false,
+      "ms": 105
+    },
+    {
+      "kind": "clutter",
+      "i": 0,
+      "valid": false,
+      "ms": 110.5
+    },
+    {
+      "kind": "clutter",
+      "i": 1,
+      "valid": false,
+      "ms": 118
+    },
+    {
+      "kind": "clutter",
+      "i": 2,
+      "valid": false,
+      "ms": 108.80000000074506
+    },
+    {
+      "kind": "clutter",
+      "i": 3,
+      "valid": false,
+      "ms": 89.19999999925494
+    },
+    {
+      "kind": "clutter",
+      "i": 4,
+      "valid": false,
+      "ms": 146.19999999925494
+    },
+    {
+      "kind": "clutter",
+      "i": 5,
+      "valid": false,
+      "ms": 138
+    },
+    {
+      "kind": "clutter",
+      "i": 6,
+      "valid": false,
+      "ms": 83.30000000074506
+    },
+    {
+      "kind": "clutter",
+      "i": 7,
+      "valid": false,
+      "ms": 83
+    },
+    {
+      "kind": "clutter",
+      "i": 8,
+      "valid": false,
+      "ms": 100.19999999925494
+    },
+    {
+      "kind": "clutter",
+      "i": 9,
+      "valid": false,
+      "ms": 71.5
+    },
+    {
+      "kind": "clutter",
+      "i": 10,
+      "valid": false,
+      "ms": 105.20000000111759
+    },
+    {
+      "kind": "clutter",
+      "i": 11,
+      "valid": false,
+      "ms": 79.19999999925494
+    },
+    {
+      "kind": "mirrored",
+      "i": 0,
+      "valid": false,
+      "ms": 94.80000000074506
+    },
+    {
+      "kind": "mirrored",
+      "i": 1,
+      "valid": false,
+      "ms": 81.90000000037253
+    },
+    {
+      "kind": "mirrored",
+      "i": 2,
+      "valid": false,
+      "ms": 73.69999999925494
+    },
+    {
+      "kind": "mirrored",
+      "i": 3,
+      "valid": false,
+      "ms": 98.09999999962747
+    },
+    {
+      "kind": "mirrored",
+      "i": 4,
+      "valid": false,
+      "ms": 69.40000000037253
+    },
+    {
+      "kind": "mirrored",
+      "i": 5,
+      "valid": false,
+      "ms": 79.5
+    },
+    {
+      "kind": "mirrored",
+      "i": 6,
+      "valid": false,
+      "ms": 65.40000000037253
+    },
+    {
+      "kind": "mirrored",
+      "i": 7,
+      "valid": false,
+      "ms": 84.59999999962747
+    },
+    {
+      "kind": "mirrored",
+      "i": 8,
+      "valid": false,
+      "ms": 81.80000000074506
+    },
+    {
+      "kind": "mirrored",
+      "i": 9,
+      "valid": false,
+      "ms": 79.69999999925494
+    },
+    {
+      "kind": "mirrored",
+      "i": 10,
+      "valid": false,
+      "ms": 67.70000000111759
+    },
+    {
+      "kind": "mirrored",
+      "i": 11,
+      "valid": false,
+      "ms": 88.40000000037253
+    },
+    {
+      "kind": "motion-slow",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.006696590066903511,
+      "rotationDeg": 1.4565154138755085,
+      "ms": 130.2999999988824,
+      "pose": [
+        0.9997340110239847,
+        0.025484565214063105,
+        0.002533116977414203,
+        0,
+        -0.011189533387120403,
+        0.2052302944731194,
+        -0.9786979757548803,
+        0,
+        -0.023770139754489193,
+        0.9783815490252783,
+        0.20526625114558295,
+        0,
+        -0.006655170287803903,
+        0.26040652955368776,
+        0.05437729566690015,
+        0.9999999999999999
+      ],
+      "truth": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0.2069585910443914,
+        -0.9783497031189412,
+        0,
+        0,
+        0.9783497031189412,
+        0.2069585910443914,
+        0,
+        0,
+        0.26,
+        0.055,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.0050637138748205746,
+      "rotationDeg": 1.6255272894240436,
+      "ms": 55.40000000037253,
+      "pose": [
+        0.998904556142407,
+        -0.010673503586945802,
+        -0.046901349479476384,
+        0,
+        -0.05236799088535912,
+        0.1940589254971897,
+        -0.9796392877682846,
+        0,
+        0.021235454296324625,
+        0.9809310717377236,
+        0.19301035427334487,
+        0,
+        0.005590338825846222,
+        0.26361082941767233,
+        0.051729090149962,
+        0.9999999999999998
+      ],
+      "truth": [
+        0.9982847665981398,
+        -0.02546545966177656,
+        -0.052716554727258585,
+        0,
+        -0.0463930255904038,
+        0.20513948149733807,
+        -0.9776325896304661,
+        0,
+        0.035710109978348656,
+        0.9784014020304843,
+        0.20360619968487337,
+        0,
+        0.00957697658311355,
+        0.2623942441457784,
+        0.05460447497196264,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.0023072150121780746,
+      "rotationDeg": 1.828216142092367,
+      "ms": 51.19999999925494,
+      "pose": [
+        0.9940090400934519,
+        -0.042014564626476826,
+        -0.10151244808208364,
+        0,
+        -0.09950871969885086,
+        0.2011468818873806,
+        -0.9745421251975334,
+        0,
+        0.06302014552138613,
+        0.9786623709614415,
+        0.19539225624114587,
+        0,
+        0.016875328054762297,
+        0.2652849707981039,
+        0.05274683835925623,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.9932388607092475,
+        -0.05022072343526064,
+        -0.10466348224015454,
+        0,
+        -0.09243317937363137,
+        0.20332730937313015,
+        -0.9747379712589254,
+        0,
+        0.07023299030995456,
+        0.9778220104910312,
+        0.1973105239752796,
+        0,
+        0.019016210114170765,
+        0.2647540525285427,
+        0.05342358861686163,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.004668874474733335,
+      "rotationDeg": 2.350426886115126,
+      "ms": 62,
+      "pose": [
+        0.9873226866564927,
+        -0.05787561724397112,
+        -0.14821706341008875,
+        0,
+        -0.14176696169265995,
+        0.2066548313840181,
+        -0.9681375503572412,
+        0,
+        0.08829589525514452,
+        0.9767081469404995,
+        0.19538357008090662,
+        0,
+        0.023853127249781,
+        0.2670412304810562,
+        0.053223542990314815,
+        0.9999999999999998
+      ],
+      "truth": [
+        0.9851272638170558,
+        -0.07407855186439163,
+        -0.1550375510577853,
+        0,
+        -0.1374781685531489,
+        0.2014429357984866,
+        -0.969804360058336,
+        0,
+        0.10307292202898262,
+        0.9766949942385091,
+        0.1882627445190519,
+        0,
+        0.028181938662007196,
+        0.2670454846655018,
+        0.05147432530228641,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.003942895381089832,
+      "rotationDeg": 2.611666568553206,
+      "ms": 63.09999999962747,
+      "pose": [
+        0.9763982114503759,
+        -0.08506712707996926,
+        -0.19883181111367249,
+        0,
+        -0.18800889716041072,
+        0.19247427550463964,
+        -0.9631722146278595,
+        0,
+        0.12180836828250707,
+        0.9776048329927454,
+        0.17140951199391566,
+        0,
+        0.033609236351643305,
+        0.27061200363918153,
+        0.04719024548047917,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.9743593674412063,
+        -0.09689940537996597,
+        -0.2030623754332183,
+        0,
+        -0.18089094248511364,
+        0.19932990842521192,
+        -0.9630919242388256,
+        0,
+        0.13379943948469886,
+        0.9751297825644571,
+        0.17669073871987384,
+        0,
+        0.036942334043318634,
+        0.26923558351082966,
+        0.04878472075286063,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.004732757415952418,
+      "rotationDeg": 2.9192998468915805,
+      "ms": 62.70000000111759,
+      "pose": [
+        0.9644841214169517,
+        -0.10700420195897924,
+        -0.24175287556008265,
+        0,
+        -0.22765627187432347,
+        0.18628628202920303,
+        -0.9558056550249461,
+        0,
+        0.1488842570446863,
+        0.9766408817443356,
+        0.15471190964599849,
+        0,
+        0.04130145629297284,
+        0.27256452256099833,
+        0.04298402061154159,
+        1.0000000000000002
+      ],
+      "truth": [
+        0.9614716938188089,
+        -0.11859161545985861,
+        -0.24800848922529162,
+        0,
+        -0.22206255536545258,
+        0.19676295567404234,
+        -0.9549725445157992,
+        0,
+        0.16205062014616262,
+        0.9732524687957568,
+        0.1628472550987834,
+        0,
+        0.045171397871602834,
+        0.2712928494679007,
+        0.04539345882003231,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.006251130740122944,
+      "rotationDeg": 3.2655844879165588,
+      "ms": 42.80000000074506,
+      "pose": [
+        0.9502742430562788,
+        -0.1290042689591062,
+        -0.28365601371735244,
+        0,
+        -0.26778273610075537,
+        0.17586835005549006,
+        -0.9473421435093017,
+        0,
+        0.1736370990983808,
+        0.9758989650378526,
+        0.1319131408585212,
+        0,
+        0.048943917181147246,
+        0.27543801351078867,
+        0.036931109798333306,
+        1
+      ],
+      "truth": [
+        0.9471041946533901,
+        -0.13910498701553894,
+        -0.2892117685319186,
+        0,
+        -0.2604332326970933,
+        0.19345978134724628,
+        -0.9459111186089405,
+        0,
+        0.18753179937518594,
+        0.971196744016619,
+        0.1469990089579606,
+        0,
+        0.05275077375771785,
+        0.27318769343942945,
+        0.04134931510274923,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.007255240166341219,
+      "rotationDeg": 3.5429574211964265,
+      "ms": 129.19999999925494,
+      "pose": [
+        0.9370227069646223,
+        -0.1428423153799671,
+        -0.31891768861801545,
+        0,
+        -0.302061654382556,
+        0.17137910429696374,
+        -0.937807211923479,
+        0,
+        0.1901237816548285,
+        0.9747613131210711,
+        0.11671777485954993,
+        0,
+        0.05388499601962616,
+        0.27755346643427464,
+        0.03307398161471733,
+        0.9999999999999998
+      ],
+      "truth": [
+        0.9319711811695033,
+        -0.15841820923609715,
+        -0.326088007218832,
+        0,
+        -0.295508421174714,
+        0.18909534887850277,
+        -0.9364388512056434,
+        0,
+        0.21001069135724681,
+        0.9690957744283819,
+        0.129417500751273,
+        0,
+        0.059571449597668746,
+        0.2748928623994172,
+        0.036710455421271944,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.007532734658572443,
+      "rotationDeg": 3.7535721314159756,
+      "ms": 69.89999999850988,
+      "pose": [
+        0.9216920732550159,
+        -0.1649362039149888,
+        -0.35128868937223107,
+        0,
+        -0.3340407803798034,
+        0.16215008180552398,
+        -0.928557222354853,
+        0,
+        0.2115895395679733,
+        0.972831619153588,
+        0.0935853428525779,
+        0,
+        0.060552009804887647,
+        0.27916064254365835,
+        0.026624455389671293,
+        1
+      ],
+      "truth": [
+        0.9168285588758764,
+        -0.17652107020775754,
+        -0.3581420184819027,
+        0,
+        -0.3268673625036851,
+        0.18331779535147064,
+        -0.9271204416025789,
+        0,
+        0.22931009781400408,
+        0.9670754353617841,
+        0.1103720134832542,
+        0,
+        0.06553532546407986,
+        0.27638383136601996,
+        0.03154359923398512,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.005906343534754099,
+      "rotationDeg": 3.812126037159539,
+      "ms": 42.100000001490116,
+      "pose": [
+        0.9083070619222641,
+        -0.17434099783850554,
+        -0.3804043510249253,
+        0,
+        -0.36066675830843153,
+        0.17032177450846703,
+        -0.917062914828214,
+        0,
+        0.22611911956896658,
+        0.9698028652808062,
+        0.09100689608434484,
+        0,
+        0.06514306200621414,
+        0.27999997312249414,
+        0.025992180871106985,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.9024393510161142,
+        -0.19339295877631968,
+        -0.38497062385765934,
+        0,
+        -0.35416299875982526,
+        0.1757653381481208,
+        -0.9185178910696977,
+        0,
+        0.24529938452238867,
+        0.9652490400934973,
+        0.09012492747026135,
+        0,
+        0.0705566245507958,
+        0.27763915613769896,
+        0.0259230600295557,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.004718187397211116,
+      "rotationDeg": 3.917581131286528,
+      "ms": 50.600000001490116,
+      "pose": [
+        0.8928617279630939,
+        -0.2028558897174916,
+        -0.4022081492082908,
+        0,
+        -0.3846813392261829,
+        0.1532755965325242,
+        -0.9102863647953839,
+        0,
+        0.2477191281592734,
+        0.9670597711460021,
+        0.05796845220863006,
+        0,
+        0.0715221260797995,
+        0.27957759681753247,
+        0.016446002582640288,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8895394138777025,
+        -0.2089794935355041,
+        -0.4062600182638671,
+        0,
+        -0.3771134619455094,
+        0.16608395398907283,
+        -0.911153970000037,
+        0,
+        0.2578857653644076,
+        0.9637134903637073,
+        0.06892924280313795,
+        0,
+        0.07456312687737811,
+        0.27864078171934453,
+        0.01992967649621705,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.007835776138006886,
+      "rotationDeg": 4.239127059929021,
+      "ms": 32.399999998509884,
+      "pose": [
+        0.8847257459758321,
+        -0.20716459560376196,
+        -0.4176926588769706,
+        0,
+        -0.4049184871407392,
+        0.13492963526272986,
+        -0.9043945043360047,
+        0,
+        0.24511400557319182,
+        0.9688397393625341,
+        0.03461780727046569,
+        0,
+        0.07127318381825766,
+        0.28220673442096106,
+        0.009823654918463775,
+        1
+      ],
+      "truth": [
+        0.8788048267694878,
+        -0.22316936297489406,
+        -0.4217789846306126,
+        0,
+        -0.39548672905715154,
+        0.15394607871906485,
+        -0.9054782448997318,
+        0,
+        0.26700622387188977,
+        0.9625466431692562,
+        0.04702803565184066,
+        0,
+        0.07749720800946122,
+        0.2793743020023653,
+        0.013649649840880521,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 12,
+      "valid": true,
+      "positionM": 0.006888153768969079,
+      "rotationDeg": 4.301216177618164,
+      "ms": 56.30000000074506,
+      "pose": [
+        0.875214801141575,
+        -0.23166349378157605,
+        -0.4248000118355731,
+        0,
+        -0.41601434861725833,
+        0.1181698422817068,
+        -0.9016997046097557,
+        0,
+        0.26046604399733103,
+        0.9654269083988619,
+        0.006167117658093153,
+        0,
+        0.07586511913976669,
+        0.28166491798861043,
+        0.0015020173554966413,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8708218309213769,
+        -0.23577362577757227,
+        -0.43137006870949934,
+        0,
+        -0.4090810477607682,
+        0.13907093708116058,
+        -0.9018381067699012,
+        0,
+        0.2726206799817156,
+        0.9618056310123501,
+        0.02465548618952329,
+        0,
+        0.07931666785533492,
+        0.27982916696383375,
+        0.007173303980598005,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 13,
+      "valid": true,
+      "positionM": 0.008743650843247592,
+      "rotationDeg": 4.524295923348043,
+      "ms": 36.09999999962747,
+      "pose": [
+        0.873154891628833,
+        -0.23525878070012785,
+        -0.427057155275504,
+        0,
+        -0.424272223604028,
+        0.0958341796480127,
+        -0.9005016920933198,
+        0,
+        0.2541499167921145,
+        0.9669787521816297,
+        -0.017018269601590974,
+        0,
+        0.07417262078770301,
+        0.28283754442579573,
+        -0.005278957740944665,
+        0.9999999999999998
+      ],
+      "truth": [
+        0.8660595901112689,
+        -0.24650983772635227,
+        -0.43494101471398217,
+        0,
+        -0.4177043859200841,
+        0.12124722728949677,
+        -0.9004566374111161,
+        0,
+        0.27470681163638155,
+        0.9615258757718049,
+        0.002039083577723866,
+        0,
+        0.0799953376183973,
+        0.27999883440459933,
+        0.0005937864382047066,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 14,
+      "valid": true,
+      "positionM": 0.005049396848922396,
+      "rotationDeg": 4.387147549368077,
+      "ms": 36.600000001490116,
+      "pose": [
+        0.8705836728458228,
+        -0.2432098102779404,
+        -0.42785164403414616,
+        0,
+        -0.42685648915498675,
+        0.08981957968635215,
+        -0.8999002099926924,
+        0,
+        0.2586610174818868,
+        0.9655681114072013,
+        -0.02650300256911611,
+        0,
+        0.07534535458380819,
+        0.2818745585135617,
+        -0.008010470268739548,
+        1
+      ],
+      "truth": [
+        0.8648456383344563,
+        -0.2549934527172616,
+        -0.43245850774981465,
+        0,
+        -0.4211564463771158,
+        0.10035866133486859,
+        -0.901418541394658,
+        0,
+        0.27325678313422785,
+        0.9617205821684398,
+        -0.02059738587128712,
+        0,
+        0.07952345617584608,
+        0.2798808640439615,
+        -0.005994271373192911,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 15,
+      "valid": true,
+      "positionM": 0.005318936958445835,
+      "rotationDeg": 4.474589298324018,
+      "ms": 47.5,
+      "pose": [
+        0.8717467285967806,
+        -0.2518343041191654,
+        -0.4204296576045777,
+        0,
+        -0.42669290632702545,
+        0.06276978610097536,
+        -0.902267989466921,
+        0,
+        0.25498171623412486,
+        0.9654225090457795,
+        -0.05360421896142593,
+        0,
+        0.07403284337026882,
+        0.28068430742558925,
+        -0.015933849157901078,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8673438079655776,
+        -0.26073896246942313,
+        -0.4239456477358153,
+        0,
+        -0.4192167682671721,
+        0.07641225615653136,
+        -0.9046648375573668,
+        0,
+        0.26827601455851274,
+        0.9623805695043087,
+        -0.04303044797771993,
+        0,
+        0.07790781047025562,
+        0.2794769526175639,
+        -0.012496115208119779,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 16,
+      "valid": true,
+      "positionM": 0.006473376245664646,
+      "rotationDeg": 4.567038407713349,
+      "ms": 29.59999999962747,
+      "pose": [
+        0.8793538301931229,
+        -0.2529732923064872,
+        -0.40356576570390235,
+        0,
+        -0.41735985121481756,
+        0.03148999378537874,
+        -0.9082475114521307,
+        0,
+        0.24385582479572443,
+        0.9665743770879227,
+        -0.07872749930427202,
+        0,
+        0.07053616061479485,
+        0.28008816821735777,
+        -0.02314711695077696,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8735347713209662,
+        -0.2631731156907201,
+        -0.4094837169789124,
+        0,
+        -0.4116421466745587,
+        0.04956829510820149,
+        -0.9099965534007407,
+        0,
+        0.2597840379515036,
+        0.9634743874632604,
+        -0.06503351695784709,
+        0,
+        0.07517163789482599,
+        0.2787929094737065,
+        -0.018818230813299402,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 17,
+      "valid": true,
+      "positionM": 0.007475492853483146,
+      "rotationDeg": 4.6316368093230205,
+      "ms": 37.5,
+      "pose": [
+        0.8885426089257928,
+        -0.24786887632378998,
+        -0.38623441692475186,
+        0,
+        -0.40644667191065326,
+        0.0008176698073239171,
+        -0.9137258021323936,
+        0,
+        0.22820440944075024,
+        0.9683422162180839,
+        -0.10082563502433627,
+        0,
+        0.06575659414546217,
+        0.2798182198193868,
+        -0.029411689558865174,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8832000773090937,
+        -0.2616621670200849,
+        -0.38921784875769,
+        0,
+        -0.3981760356507092,
+        0.020169605554143488,
+        -0.9170872541068681,
+        0,
+        0.24781740874017716,
+        0.9649487537492046,
+        -0.0863738071591178,
+        0,
+        0.07135429207627036,
+        0.2778385730190676,
+        -0.024869688917750158,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 18,
+      "valid": true,
+      "positionM": 0.009310439678058509,
+      "rotationDeg": 4.7569717757482435,
+      "ms": 35.70000000111759,
+      "pose": [
+        0.8973163958190421,
+        -0.2636479156781782,
+        -0.35417091198565775,
+        0,
+        -0.3849869430366421,
+        -0.03955932768900677,
+        -0.9221250026204374,
+        0,
+        0.2305284290602797,
+        0.9632298797215427,
+        -0.13774814366457094,
+        0,
+        0.0658288412124124,
+        0.27525839434301347,
+        -0.03974737777500243,
+        1.0000000000000002
+      ],
+      "truth": [
+        0.8959116325185693,
+        -0.25555429069056224,
+        -0.36336531373750525,
+        0,
+        -0.378571689411779,
+        -0.011233628946066387,
+        -0.9255037987802177,
+        0,
+        0.23243455572230132,
+        0.9667294399625708,
+        -0.10680995841133312,
+        0,
+        0.06651067686229464,
+        0.2766276692155737,
+        -0.030563453043783696,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 19,
+      "valid": true,
+      "positionM": 0.007659263392916037,
+      "rotationDeg": 4.557516304024184,
+      "ms": 41.69999999925494,
+      "pose": [
+        0.9143325602198845,
+        -0.2420214338411786,
+        -0.32487777305794097,
+        0,
+        -0.3582457084187329,
+        -0.06862833238628319,
+        -0.9311522816205114,
+        0,
+        0.2045223093027089,
+        0.9672406352134969,
+        -0.15015288031100618,
+        0,
+        0.05797049490712894,
+        0.27456968255995645,
+        -0.0429441553421942,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.9110297700178134,
+        -0.2442368977420954,
+        -0.3322244661710022,
+        0,
+        -0.3526294355767123,
+        -0.0438686515236959,
+        -0.9347341988920392,
+        0,
+        0.21372234161673287,
+        0.9687228082350545,
+        -0.1260907669064264,
+        0,
+        0.06071045665447376,
+        0.27517761416361847,
+        -0.035817631329015005,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 20,
+      "valid": true,
+      "positionM": 0.006396533148273706,
+      "rotationDeg": 4.351870156955187,
+      "ms": 46.69999999925494,
+      "pose": [
+        0.930236181905848,
+        -0.22357300403864444,
+        -0.29120393246356113,
+        0,
+        -0.3267072801565339,
+        -0.09703764396630404,
+        -0.9401810761336538,
+        0,
+        0.18343558454372708,
+        0.969226482478583,
+        -0.16395463049791392,
+        0,
+        0.05158083167665106,
+        0.27312472272204724,
+        -0.04645027245729045,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.9277140620592798,
+        -0.22720652325449792,
+        -0.29618206368393424,
+        0,
+        -0.3202465635860094,
+        -0.07674057389368882,
+        -0.9442208549009176,
+        0,
+        0.1918039560823051,
+        0.9708182528718087,
+        -0.14395541782825205,
+        0,
+        0.05403705444409208,
+        0.273509263611023,
+        -0.0405566543547685,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 21,
+      "valid": true,
+      "positionM": 0.006338960510880412,
+      "rotationDeg": 4.157490775487351,
+      "ms": 24.700000001117587,
+      "pose": [
+        0.9472426805667009,
+        -0.19872614442361408,
+        -0.25172047230849487,
+        0,
+        -0.2880697764908865,
+        -0.12860838924830553,
+        -0.9489837160147129,
+        0,
+        0.15774728384457706,
+        0.9709646672143575,
+        -0.17964720520337513,
+        0,
+        0.04388208530376829,
+        0.2710349994413742,
+        -0.050412778709763954,
+        0.9999999999999998
+      ],
+      "truth": [
+        0.9449514471262385,
+        -0.20414624688915367,
+        -0.2557167817236493,
+        0,
+        -0.281475843390309,
+        -0.10865463462061409,
+        -0.9533968323647687,
+        0,
+        0.16684757163873265,
+        0.9728918132333796,
+        -0.1601355912398128,
+        0,
+        0.04658645196192655,
+        0.27164661299048165,
+        -0.04471236204049395,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 22,
+      "valid": true,
+      "positionM": 0.005053580018491525,
+      "rotationDeg": 3.815902237073837,
+      "ms": 27.40000000037253,
+      "pose": [
+        0.962804755473921,
+        -0.17519933291622905,
+        -0.2060004105005326,
+        0,
+        -0.24181317767466473,
+        -0.15427553176554065,
+        -0.9580291512135666,
+        0,
+        0.13763488633250756,
+        0.9717774422082013,
+        -0.19140258555186093,
+        0,
+        0.03793690942816557,
+        0.2687082041187342,
+        -0.05316806208934157,
+        1
+      ],
+      "truth": [
+        0.9616055766773219,
+        -0.17500255587151206,
+        -0.21139730448024474,
+        0,
+        -0.23658585503671856,
+        -0.1382652201881076,
+        -0.9617223414701762,
+        0,
+        0.13907497294488247,
+        0.9748111788058095,
+        -0.1743597361078748,
+        0,
+        0.03846580919909189,
+        0.269616452299773,
+        -0.04822498397168547,
+        1
+      ]
+    },
+    {
+      "kind": "motion-slow",
+      "i": 23,
+      "valid": true,
+      "positionM": 0.006069795851642801,
+      "rotationDeg": 3.5326223630106193,
+      "ms": 50.90000000037253,
+      "pose": [
+        0.977119032723961,
+        -0.1418851189149728,
+        -0.15884263112575045,
+        0,
+        -0.19202660091008528,
+        -0.18364660173696862,
+        -0.9641027525046426,
+        0,
+        0.10922687262033054,
+        0.9721649756883207,
+        -0.20710977576860676,
+        0,
+        0.029859715649078526,
+        0.26630818644593846,
+        -0.057005433009389754,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.9764891191792657,
+        -0.14005074462924008,
+        -0.1638743087042542,
+        0,
+        -0.1861135976100217,
+        -0.16415370819265074,
+        -0.9687183743850722,
+        0,
+        0.10876915421734581,
+        0.9764421892848534,
+        -0.1863596578539619,
+        0,
+        0.029791923154004456,
+        0.2674479807885011,
+        -0.051043999061513294,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.0015152122021481378,
+      "rotationDeg": 0.2761981138359499,
+      "ms": 106,
+      "pose": [
+        1.0000621230922337,
+        -0.005068231565066509,
+        -0.0050602024002420415,
+        0,
+        0.005299712381404143,
+        0.20409367379975,
+        -0.97901285023239,
+        0,
+        0.004035259014707667,
+        0.9789369119434322,
+        0.20376491939100747,
+        0,
+        0.0010138524505405437,
+        0.26045406970019164,
+        0.05396956711356856,
+        1
+      ],
+      "truth": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0.2069585910443914,
+        -0.9783497031189412,
+        0,
+        0,
+        0.9783497031189412,
+        0.2069585910443914,
+        0,
+        0,
+        0.26,
+        0.055,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 1,
+      "valid": false,
+      "ms": 33.80000000074506
+    },
+    {
+      "kind": "motion-fast",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.0037613460226192078,
+      "rotationDeg": 0,
+      "ms": 130.69999999925494,
+      "pose": [
+        0.9235032279052996,
+        -0.24072508087174155,
+        -0.2911815761599694,
+        0,
+        -0.324572223089528,
+        -0.07545177061806735,
+        -0.945514429759004,
+        0,
+        0.20424589261208392,
+        0.9676602352055397,
+        -0.1463462218033468,
+        0,
+        0.05740129638088459,
+        0.2720082105482093,
+        -0.04131589067846317,
+        1
+      ],
+      "truth": [
+        0.9277140620592798,
+        -0.22720652325449792,
+        -0.29618206368393424,
+        0,
+        -0.3202465635860094,
+        -0.07674057389368882,
+        -0.9442208549009176,
+        0,
+        0.1918039560823051,
+        0.9708182528718087,
+        -0.14395541782825205,
+        0,
+        0.05403705444409208,
+        0.273509263611023,
+        -0.0405566543547685,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 3,
+      "valid": false,
+      "ms": 43.09999999962747
+    },
+    {
+      "kind": "motion-fast",
+      "i": 4,
+      "valid": false,
+      "ms": 161.90000000037253
+    },
+    {
+      "kind": "motion-fast",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.0025708958144636342,
+      "rotationDeg": 0,
+      "ms": 109.80000000074506,
+      "pose": [
+        0.9903105157764653,
+        0.05072825629714179,
+        0.11456965304757875,
+        0,
+        0.11639135584553442,
+        0.2114679121234379,
+        -0.9723862721258328,
+        0,
+        -0.07573498599014596,
+        0.9760878940305335,
+        0.2043653134253821,
+        0,
+        -0.01985077018907401,
+        0.25382570068144217,
+        0.052870744358876766,
+        1
+      ],
+      "truth": [
+        0.9905207246622497,
+        0.06153780685014747,
+        0.12280794902059769,
+        0,
+        0.10734121489853511,
+        0.2111007453542192,
+        -0.9715525404706632,
+        0,
+        -0.08571206215392488,
+        0.9755252808815192,
+        0.20249412031551595,
+        0,
+        -0.02235323985591407,
+        0.2544116900360215,
+        0.05280936576577013,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 6,
+      "valid": false,
+      "ms": 40
+    },
+    {
+      "kind": "motion-fast",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.015654212465182574,
+      "rotationDeg": 4.714802510079072,
+      "ms": 131.59999999962747,
+      "pose": [
+        0.901529872286343,
+        -0.22845556506676068,
+        -0.3909103348944612,
+        0,
+        -0.36761248674075064,
+        0.04782175248118552,
+        -0.9195757196566163,
+        0,
+        0.22982812240361944,
+        0.9723808108940349,
+        -0.04569957542643958,
+        0,
+        0.06585083490352932,
+        0.2793233135428195,
+        -0.013272323724639748,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8910219595886236,
+        -0.258322023964209,
+        -0.37329559261513384,
+        0,
+        -0.38634796894619317,
+        0.00025476237923161005,
+        -0.9223530679665365,
+        0,
+        0.23835921300004465,
+        0.9660588320755447,
+        -0.09957519041826957,
+        0,
+        0.06836791264706243,
+        0.2770919781617656,
+        -0.028560875976417707,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 8,
+      "valid": false,
+      "ms": 49.80000000074506
+    },
+    {
+      "kind": "motion-fast",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.002400262667409411,
+      "rotationDeg": 1.6044834357472495,
+      "ms": 124.59999999962747,
+      "pose": [
+        0.8567716507711078,
+        0.2912362070851887,
+        0.4304245891646989,
+        0,
+        0.41392110848197194,
+        0.10399271173809042,
+        -0.9020551103197793,
+        0,
+        -0.3075884043672543,
+        0.9509834964624628,
+        -0.03303749371234706,
+        0,
+        -0.07818597939363194,
+        0.24125945327620688,
+        -0.008473062397740826,
+        1
+      ],
+      "truth": [
+        0.8539042741192497,
+        0.29774457180053865,
+        0.42684383631978484,
+        0,
+        0.417980357425551,
+        0.09628849142758444,
+        -0.9033387776604129,
+        0,
+        -0.3100643666197165,
+        0.9497771824917223,
+        -0.04223022816419775,
+        0,
+        -0.0784748984053193,
+        0.24038127539867019,
+        -0.01068814485504351,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.006649176008860351,
+      "rotationDeg": 2.7471803875141303,
+      "ms": 41.30000000074506,
+      "pose": [
+        0.9643737316829741,
+        0.11877298703681495,
+        0.24498530574347366,
+        0,
+        0.2157523690021558,
+        0.19080193346394497,
+        -0.9554549322976947,
+        0,
+        -0.16069270441481381,
+        0.9744948062274237,
+        0.15687396348529964,
+        0,
+        -0.04171061099914643,
+        0.25122561646382907,
+        0.040174609784019606,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.964229341292349,
+        0.12225623373340583,
+        0.23519181683095486,
+        0,
+        0.20590944726136062,
+        0.21328156423989497,
+        -0.9550456920398649,
+        0,
+        -0.16692236794223697,
+        0.9693112955437517,
+        0.18047862868453446,
+        0,
+        -0.0429258334400348,
+        0.24926854163999132,
+        0.046411967730287065,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 11,
+      "valid": false,
+      "ms": 29.40000000037253
+    },
+    {
+      "kind": "motion-fast",
+      "i": 12,
+      "valid": true,
+      "positionM": 0.005162201956723926,
+      "rotationDeg": 1.8384667998663196,
+      "ms": 103.20000000111759,
+      "pose": [
+        0.8731960778876763,
+        -0.24613522557706316,
+        -0.42456078409393394,
+        0,
+        -0.4144233606834295,
+        0.07920781895539894,
+        -0.9047343019224791,
+        0,
+        0.25657568315145807,
+        0.9660018585130287,
+        -0.03437139912471068,
+        0,
+        0.07438437922042017,
+        0.280449386720612,
+        -0.010151054934586741,
+        1
+      ],
+      "truth": [
+        0.8687119644100054,
+        -0.2617815399411662,
+        -0.4204877504005809,
+        0,
+        -0.41767326041179503,
+        0.06917046060001353,
+        -0.9059605371744196,
+        0,
+        0.2662490759193174,
+        0.9626452475997654,
+        -0.04924994259586479,
+        0,
+        0.07725262212394224,
+        0.27931315553098557,
+        -0.014289954591756478,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 13,
+      "valid": false,
+      "ms": 40.5
+    },
+    {
+      "kind": "motion-fast",
+      "i": 14,
+      "valid": true,
+      "positionM": 0.0008067455776030587,
+      "rotationDeg": 0.6593387780147215,
+      "ms": 88.70000000111759,
+      "pose": [
+        0.874166090228625,
+        0.29271495511420315,
+        0.3883615189621477,
+        0,
+        0.3985168969481975,
+        0.023577076127179214,
+        -0.9164571981447942,
+        0,
+        -0.2775277105541839,
+        0.9559091945671724,
+        -0.0963303454339004,
+        0,
+        -0.07059412554859226,
+        0.2421282553660046,
+        -0.024653783479746432,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8731736162853877,
+        0.2964048860543569,
+        0.3869263228913255,
+        0,
+        0.3990499728623812,
+        0.021087020148934377,
+        -0.9166866731548853,
+        0,
+        -0.2798695320709838,
+        0.9548295560487967,
+        -0.09986773209614053,
+        0,
+        -0.07100536268652037,
+        0.24224865932836992,
+        -0.02533732230762494,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 15,
+      "valid": true,
+      "positionM": 0.0029289473405508227,
+      "rotationDeg": 0.9578964202042913,
+      "ms": 39.09999999962747,
+      "pose": [
+        0.9283829304080632,
+        0.17953814344347077,
+        0.3264111781779325,
+        0,
+        0.29002708957229173,
+        0.19817902514790978,
+        -0.9358818050421666,
+        0,
+        -0.2328572461429952,
+        0.9635919980197771,
+        0.13164922371922885,
+        0,
+        -0.05965763730756862,
+        0.24574765337161444,
+        0.033522369237367254,
+        0.9999999999999998
+      ],
+      "truth": [
+        0.9275404279756335,
+        0.17882094763815082,
+        0.32816432340608304,
+        0,
+        0.28998301596948295,
+        0.20954917943634077,
+        -0.9338088625874132,
+        0,
+        -0.23575115041081163,
+        0.9613075522866497,
+        0.14251029786169433,
+        0,
+        -0.06007897974173409,
+        0.2449802550645665,
+        0.03631741895342441,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 16,
+      "valid": false,
+      "ms": 26.799999998882413
+    },
+    {
+      "kind": "motion-fast",
+      "i": 17,
+      "valid": true,
+      "positionM": 0.004724840469004726,
+      "rotationDeg": 1.5456663642266169,
+      "ms": 189,
+      "pose": [
+        0.8709152928525382,
+        -0.23695975979771228,
+        -0.43322581587346265,
+        0,
+        -0.41581656457583144,
+        0.11177248339723944,
+        -0.9012867697345667,
+        0,
+        0.2619475285863898,
+        0.9650677922070453,
+        -0.002022417033442373,
+        0,
+        0.0760216595245857,
+        0.28161626818098334,
+        -0.0008813902675779752,
+        1
+      ],
+      "truth": [
+        0.8663121287662054,
+        -0.24573170445987763,
+        -0.43487840251708154,
+        0,
+        -0.4172044431893655,
+        0.12277806025133053,
+        -0.9004809828663635,
+        0,
+        0.274670253459702,
+        0.9615307989576641,
+        0.003843763808958678,
+        0,
+        0.07998343201141354,
+        0.27999585800285337,
+        0.0011192963832425639,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 18,
+      "valid": false,
+      "ms": 40.399999998509884
+    },
+    {
+      "kind": "motion-fast",
+      "i": 19,
+      "valid": true,
+      "positionM": 0.0012512366853391873,
+      "rotationDeg": 1.487152061552892,
+      "ms": 97.39999999850988,
+      "pose": [
+        0.9117721826947389,
+        0.2660116401975156,
+        0.3186952006695366,
+        0,
+        0.3409384038936001,
+        -0.06507973164645013,
+        -0.9357329530397165,
+        0,
+        -0.22895520352519386,
+        0.9617718472374176,
+        -0.1514063453885119,
+        0,
+        -0.05873965890281311,
+        0.24553334578804167,
+        -0.03887690490459994,
+        1
+      ],
+      "truth": [
+        0.9112682526251666,
+        0.2637262164691364,
+        0.31628887824953567,
+        0,
+        0.3436738518673499,
+        -0.06386677688376596,
+        -0.9369147871354886,
+        0,
+        -0.226888640747249,
+        0.9624809180224578,
+        -0.14883557082402143,
+        0,
+        -0.0578795804835396,
+        0.2455301048791151,
+        -0.03796814319108649,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 20,
+      "valid": true,
+      "positionM": 0.0037366498466764207,
+      "rotationDeg": 0,
+      "ms": 37,
+      "pose": [
+        0.8925059351636526,
+        0.21990060595635094,
+        0.3984146282253963,
+        0,
+        0.35033409614994726,
+        0.2077003200598276,
+        -0.9111515374771435,
+        0,
+        -0.28387968643453354,
+        0.9530569282782775,
+        0.10697788497744708,
+        0,
+        -0.0722676059551583,
+        0.24180820511631515,
+        0.027061359189170436,
+        1
+      ],
+      "truth": [
+        0.8899720748004414,
+        0.2284862334365862,
+        0.39464382321957026,
+        0,
+        0.3554273550326695,
+        0.194626571857901,
+        -0.9142165459131232,
+        0,
+        -0.28569406953921583,
+        0.9538944064501075,
+        0.09200195635593045,
+        0,
+        -0.07244626896052991,
+        0.24188843275986754,
+        0.023329845403534836,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 21,
+      "valid": false,
+      "ms": 38.79999999888241
+    },
+    {
+      "kind": "motion-fast",
+      "i": 22,
+      "valid": true,
+      "positionM": 0.003839955275303254,
+      "rotationDeg": 1.8215578817918212,
+      "ms": 101.09999999962747,
+      "pose": [
+        0.887231409492162,
+        -0.2071933303825125,
+        -0.41738981200906256,
+        0,
+        -0.3827592650546458,
+        0.16843662868650436,
+        -0.9060515326801395,
+        0,
+        0.25787171412567805,
+        0.9636737417002342,
+        0.06908619296577174,
+        0,
+        0.0744609165261806,
+        0.2789830883623001,
+        0.019785010818279887,
+        0.9999999999999999
+      ],
+      "truth": [
+        0.8832161142252395,
+        -0.21711489684866087,
+        -0.41568066726667,
+        0,
+        -0.3879886430229513,
+        0.15960268902326114,
+        -0.907739937725422,
+        0,
+        0.26342761521540886,
+        0.9630099185485783,
+        0.05672555261064405,
+        0,
+        0.07634280755941576,
+        0.27908570188985393,
+        0.016439384850045938,
+        1
+      ]
+    },
+    {
+      "kind": "motion-fast",
+      "i": 23,
+      "valid": true,
+      "positionM": 0.0038154107757942973,
+      "rotationDeg": 3.2092523871959586,
+      "ms": 30.700000001117587,
+      "pose": [
+        0.9396252288874778,
+        -0.21063508629620173,
+        -0.2775971811322172,
+        0,
+        -0.29482979488271277,
+        -0.0807798817185265,
+        -0.9499236471945716,
+        0,
+        0.1776143601134324,
+        0.9741959632428089,
+        -0.13904376192429993,
+        0,
+        0.04945844358635928,
+        0.2724741231689624,
+        -0.03917819923985641,
+        1
+      ],
+      "truth": [
+        0.9373780207219269,
+        -0.21503453944266573,
+        -0.2740120309660206,
+        0,
+        -0.29929121942132764,
+        -0.09482957337056863,
+        -0.9494377904800557,
+        0,
+        0.17817747401043016,
+        0.9719915117227291,
+        -0.15324910731950747,
+        0,
+        0.04995017083331153,
+        0.27248754270832787,
+        -0.04296176681803117,
+        1
+      ]
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.0011594442614036122,
+      "rotationDeg": 0.2862416753919329,
+      "ms": 160.69999999925494
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.001915141944340287,
+      "rotationDeg": 0,
+      "ms": 95.40000000037253
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.001199220266038301,
+      "rotationDeg": 0,
+      "ms": 101.69999999925494
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.006571807046789499,
+      "rotationDeg": 5.708197297930133,
+      "ms": 109.19999999925494
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.011159978637325268,
+      "rotationDeg": 5.2113622275633835,
+      "ms": 105
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.0016736689021536802,
+      "rotationDeg": 0,
+      "ms": 86.79999999888241
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.01435529237094292,
+      "rotationDeg": 0,
+      "ms": 89.69999999925494
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.006276064042510494,
+      "rotationDeg": 2.261035880378175,
+      "ms": 93.89999999850988
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.005831583343719311,
+      "rotationDeg": 0,
+      "ms": 83.39999999850988
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.012109642884071422,
+      "rotationDeg": 2.242910671290229,
+      "ms": 97.30000000074506
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.0019387583874025994,
+      "rotationDeg": 2.192867856397971,
+      "ms": 75.79999999888241
+    },
+    {
+      "kind": "calibrated-focal-minus",
+      "i": 11,
+      "valid": false,
+      "ms": 99
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.00650899220706716,
+      "rotationDeg": 1.5512438316696422,
+      "ms": 140
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.006969414358371132,
+      "rotationDeg": 1.100879800723996,
+      "ms": 177.7000000011176
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.003377958912618174,
+      "rotationDeg": 0,
+      "ms": 142.90000000037253
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.0027790466593967723,
+      "rotationDeg": 0,
+      "ms": 120.29999999888241
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.002850432766181306,
+      "rotationDeg": 1.9578062208406295,
+      "ms": 96.09999999962747
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.012085151637948634,
+      "rotationDeg": 3.138554263630826,
+      "ms": 120.90000000037253
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.005064742362351228,
+      "rotationDeg": 0,
+      "ms": 110.40000000037253
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.004123853889727459,
+      "rotationDeg": 2.317475878615117,
+      "ms": 117.90000000037253
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.002962925166190895,
+      "rotationDeg": 0,
+      "ms": 113.90000000037253
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.018782435764963783,
+      "rotationDeg": 3.9582131434616676,
+      "ms": 95.69999999925494
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.004021399102086917,
+      "rotationDeg": 2.5014450760999707,
+      "ms": 74.30000000074506
+    },
+    {
+      "kind": "calibrated-focal-plus",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.018379261619731056,
+      "rotationDeg": 8.92285147715598,
+      "ms": 73
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 0,
+      "valid": true,
+      "positionM": 0.001096972153161332,
+      "rotationDeg": 0.3337174907427131,
+      "ms": 165.7000000011176
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 1,
+      "valid": true,
+      "positionM": 0.002508981398965422,
+      "rotationDeg": 0,
+      "ms": 126.30000000074506
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 2,
+      "valid": true,
+      "positionM": 0.0057785305704852324,
+      "rotationDeg": 1.5566367633832832,
+      "ms": 76.90000000037253
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 3,
+      "valid": true,
+      "positionM": 0.0028467858853498513,
+      "rotationDeg": 0,
+      "ms": 107.40000000037253
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 4,
+      "valid": true,
+      "positionM": 0.0048178941029604185,
+      "rotationDeg": 2.3580656335418824,
+      "ms": 80.90000000037253
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 5,
+      "valid": true,
+      "positionM": 0.020941496311467404,
+      "rotationDeg": 0,
+      "ms": 68.59999999962747
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 6,
+      "valid": true,
+      "positionM": 0.004281531364668194,
+      "rotationDeg": 5.190084277847382,
+      "ms": 77.19999999925494
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 7,
+      "valid": true,
+      "positionM": 0.0005557488923997576,
+      "rotationDeg": 0,
+      "ms": 73.40000000037253
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 8,
+      "valid": true,
+      "positionM": 0.004195142284856385,
+      "rotationDeg": 3.3352315184810806,
+      "ms": 90
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 9,
+      "valid": true,
+      "positionM": 0.008478478858963466,
+      "rotationDeg": 0,
+      "ms": 291.2000000011176
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 10,
+      "valid": true,
+      "positionM": 0.006290554787042818,
+      "rotationDeg": 0.5993934127021503,
+      "ms": 100.59999999962747
+    },
+    {
+      "kind": "calibrated-principal-offset",
+      "i": 11,
+      "valid": true,
+      "positionM": 0.011797562596614755,
+      "rotationDeg": 0,
+      "ms": 80
+    }
+  ],
+  "projection": [
+    1.8106601717798214,
+    0,
+    0,
+    0,
+    0,
+    2.414213562373095,
+    0,
+    0,
+    0,
+    0,
+    -1.0002000200020003,
+    -1,
+    0,
+    0,
+    -0.020002000200020003,
+    0
+  ],
+  "limitations": "Synthetic pinhole projection (matched except named focal/principal-point perturbations), real MindAR worker and renderer. Per-frame raw pose, not filtered game output; no physical optics, actual camera motion timing or mobile performance claims.",
+  "engine": "chromium",
+  "errors": []
+}

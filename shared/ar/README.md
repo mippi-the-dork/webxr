@@ -165,3 +165,13 @@ compiler's v2 format before camera startup, and the compiler checks exported
 targets before offering downloads. The offline sensor replay parser rejects
 malformed calibration, timestamps and observed poses before running WASM.
 See VALIDATION.md for the repeated-session, corruption and graphics tests.
+
+### Image tracking optics (experimental)
+
+The existing local camera-calibration profile can also be used by
+ImageProvider through the optional calibrationProfile parameter.
+Only an exactly matching profile is used; default game callers
+retain estimated intrinsics. The lab exposes this option for image
+tracking and reports the calibration source. Synthetic visual stress
+benchmarks quantify the effects of focal and principal-point mismatch,
+lighting, obstruction, noise and rapid motion in VALIDATION.md.

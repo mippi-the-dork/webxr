@@ -1,0 +1,893 @@
+{
+  "dataset": "https://huggingface.co/datasets/collabora/monado-slam-datasets",
+  "license": "CC BY 4.0",
+  "sequence": "MIO08_mapping_hard",
+  "archiveSha256": "f7bf00039d0eb254cce422feca60313ddf559bfccf69634c0d00db7a990ecbc1",
+  "calibrationSha256": "d7d24cc7091b2ba2e1e755309d225b738cf0fff5d9a7ee640601d46dee0186d0",
+  "report": {
+    "complete": true,
+    "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, mapping-hard.zip; camera 0 rectified to pinhole",
+    "frames": 1516,
+    "imuSamples": 28063,
+    "metricFrames": 591,
+    "firstMetricSeconds": 4.334574068,
+    "losses": 13,
+    "recoveries": 13,
+    "p95ProcessingMs": 12.775336000000607,
+    "metricCoverageAfterInit": 0.4609984399375975,
+    "trajectory": {
+      "samples": 591,
+      "segments": 14,
+      "positionRMSEM": 0.27677529833628123,
+      "rotationRMSEDeg": 7.9413710234603165,
+      "maxPositionErrorM": 0.5232647201417647,
+      "referenceExcursionM": 1.478656141755703,
+      "referencePathM": 1.967923500839565,
+      "estimatedPathM": 3.7287847809242014,
+      "pathLengthRatio": 1.8947813669247862,
+      "estimatedScale": 0.9910757279082812,
+      "diagnosticScaleCorrection": 0.9616515299176278,
+      "scaleFitRMSEM": 0.2724115388707935
+    },
+    "stability": {
+      "stationaryWindows": [
+        {
+          "start": 22.193690068,
+          "durationSeconds": 0.5366990000000023,
+          "positionRMSEM": 0.00252617025729619,
+          "rotationRMSEDeg": 0.024475732984796668,
+          "maxPositionErrorM": 0.004524133957849332,
+          "referenceExcursionM": 0.004668068396217775
+        },
+        {
+          "start": 23.655733068,
+          "durationSeconds": 1.4620399999999982,
+          "positionRMSEM": 0.002528031631394211,
+          "rotationRMSEDeg": 0.036661391811225665,
+          "maxPositionErrorM": 0.004720221173275621,
+          "referenceExcursionM": 0.002718224348187071
+        },
+        {
+          "start": 25.136281068,
+          "durationSeconds": 2.924082000000002,
+          "positionRMSEM": 0.005822017553497438,
+          "rotationRMSEDeg": 0.06517331132614217,
+          "maxPositionErrorM": 0.015530688271633921,
+          "referenceExcursionM": 0.0010808970632703043
+        }
+      ],
+      "recoveries": [
+        {
+          "lostAtSeconds": 5.907656068,
+          "recoveredAtSeconds": 6.388838068,
+          "durationSeconds": 0.48118200000000044,
+          "positionErrorM": 0.0909517436848017,
+          "rotationErrorDeg": 1.730898909538624,
+          "referenceMotionM": 0.2641691732459963,
+          "estimatedMotionM": 0.2778012783573096
+        },
+        {
+          "lostAtSeconds": 6.407342068,
+          "recoveredAtSeconds": 12.051933068,
+          "durationSeconds": 5.644591,
+          "positionErrorM": 0.28305146706074646,
+          "rotationErrorDeg": 2.8925482925499506,
+          "referenceMotionM": 0.32777236876603905,
+          "estimatedMotionM": 0.5480398485058057
+        },
+        {
+          "lostAtSeconds": 12.144466068,
+          "recoveredAtSeconds": 12.237002068,
+          "durationSeconds": 0.09253600000000084,
+          "positionErrorM": 0.15559822730708556,
+          "rotationErrorDeg": 2.7049003513352603,
+          "referenceMotionM": 0.0546835625240749,
+          "estimatedMotionM": 0.14641863234571445
+        },
+        {
+          "lostAtSeconds": 12.255509068,
+          "recoveredAtSeconds": 12.348042068,
+          "durationSeconds": 0.09253299999999953,
+          "positionErrorM": 0.0610587576995988,
+          "rotationErrorDeg": 0.5346626862238938,
+          "referenceMotionM": 0.06420013368480089,
+          "estimatedMotionM": 0.0886208039126239
+        },
+        {
+          "lostAtSeconds": 12.459084068,
+          "recoveredAtSeconds": 12.477590068,
+          "durationSeconds": 0.018506000000000355,
+          "positionErrorM": 0.040516679502010676,
+          "rotationErrorDeg": 0.2553713141442767,
+          "referenceMotionM": 0.012046541842175544,
+          "estimatedMotionM": 0.04581179250724284
+        },
+        {
+          "lostAtSeconds": 12.829222068,
+          "recoveredAtSeconds": 18.011142068,
+          "durationSeconds": 5.181920000000002,
+          "positionErrorM": 0.6583760426155697,
+          "rotationErrorDeg": 6.575735081577091,
+          "referenceMotionM": 0.5185026426019843,
+          "estimatedMotionM": 1.1371295062094202
+        },
+        {
+          "lostAtSeconds": 18.288744068,
+          "recoveredAtSeconds": 19.066031068,
+          "durationSeconds": 0.7772870000000012,
+          "positionErrorM": 0.43885885158881577,
+          "rotationErrorDeg": 5.1576996059735105,
+          "referenceMotionM": 0.6659840983187852,
+          "estimatedMotionM": 1.0500501381733764
+        },
+        {
+          "lostAtSeconds": 19.917346068,
+          "recoveredAtSeconds": 20.009882068,
+          "durationSeconds": 0.09253599999999906,
+          "positionErrorM": 0.16715500883511178,
+          "rotationErrorDeg": 3.135450911970981,
+          "referenceMotionM": 0.055253796944523,
+          "estimatedMotionM": 0.19651021711055203
+        },
+        {
+          "lostAtSeconds": 20.028388067999998,
+          "recoveredAtSeconds": 20.120922068,
+          "durationSeconds": 0.09253400000000056,
+          "positionErrorM": 0.30627712691234443,
+          "rotationErrorDeg": 3.152800477185562,
+          "referenceMotionM": 0.0688122892597276,
+          "estimatedMotionM": 0.25093832953824635
+        },
+        {
+          "lostAtSeconds": 20.139430068,
+          "recoveredAtSeconds": 20.231963068,
+          "durationSeconds": 0.09253299999999953,
+          "positionErrorM": 0.13974495995942438,
+          "rotationErrorDeg": 2.3191198386795873,
+          "referenceMotionM": 0.07674242440790474,
+          "estimatedMotionM": 0.11934896221786924
+        },
+        {
+          "lostAtSeconds": 20.250470068,
+          "recoveredAtSeconds": 20.343004068,
+          "durationSeconds": 0.09253400000000056,
+          "positionErrorM": 0.11688421704826263,
+          "rotationErrorDeg": 1.1726814505825307,
+          "referenceMotionM": 0.04001494864429758,
+          "estimatedMotionM": 0.13282599500424816
+        },
+        {
+          "lostAtSeconds": 20.361512068,
+          "recoveredAtSeconds": 20.454046068,
+          "durationSeconds": 0.09253400000000056,
+          "positionErrorM": 0.17968962719236717,
+          "rotationErrorDeg": 3.65533912691228,
+          "referenceMotionM": 0.05978786768696039,
+          "estimatedMotionM": 0.19261835810407832
+        },
+        {
+          "lostAtSeconds": 20.472552068,
+          "recoveredAtSeconds": 20.509567068,
+          "durationSeconds": 0.03701500000000024,
+          "positionErrorM": 0.021762899943241064,
+          "rotationErrorDeg": 0.2261865681562963,
+          "referenceMotionM": 0.028071775622643468,
+          "estimatedMotionM": 0.04619737017976319
+        }
+      ],
+      "unrecoveredLoss": false
+    },
+    "maxPlanes": 2,
+    "errors": 0,
+    "evaluation": {
+      "thresholds": {
+        "minExcursionM": 0.1,
+        "maxPositionRMSEM": 0.05,
+        "maxScaleError": 0.1,
+        "maxRotationRMSEDeg": 2,
+        "minTrackingCoverage": 0.9,
+        "maxInitSeconds": 3
+      },
+      "checks": {
+        "complete": "pass",
+        "initialization": "fail",
+        "trackingCoverage": "fail",
+        "position": "fail",
+        "rotation": "fail",
+        "scale": "pass",
+        "processing": "pass"
+      },
+      "trajectoryScreen": "fail",
+      "surfacePlacement": "not evaluated"
+    }
+  },
+  "variants": [
+    {
+      "variant": "calibrated",
+      "calibration": {
+        "fx": 240,
+        "fy": 240,
+        "cx": 240,
+        "cy": 180
+      },
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, mapping-hard.zip; camera 0 rectified to pinhole",
+      "frames": 1516,
+      "imuSamples": 28063,
+      "metricFrames": 591,
+      "firstMetricSeconds": 4.334574068,
+      "losses": 13,
+      "recoveries": 13,
+      "p95ProcessingMs": 13.118371999999908,
+      "metricCoverageAfterInit": 0.4609984399375975,
+      "trajectory": {
+        "samples": 591,
+        "segments": 14,
+        "positionRMSEM": 0.27677529833628123,
+        "rotationRMSEDeg": 7.9413710234603165,
+        "maxPositionErrorM": 0.5232647201417647,
+        "referenceExcursionM": 1.478656141755703,
+        "referencePathM": 1.967923500839565,
+        "estimatedPathM": 3.7287847809242014,
+        "pathLengthRatio": 1.8947813669247862,
+        "estimatedScale": 0.9910757279082812,
+        "diagnosticScaleCorrection": 0.9616515299176278,
+        "scaleFitRMSEM": 0.2724115388707935
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 22.193690068,
+            "durationSeconds": 0.5366990000000023,
+            "positionRMSEM": 0.00252617025729619,
+            "rotationRMSEDeg": 0.024475732984796668,
+            "maxPositionErrorM": 0.004524133957849332,
+            "referenceExcursionM": 0.004668068396217775
+          },
+          {
+            "start": 23.655733068,
+            "durationSeconds": 1.4620399999999982,
+            "positionRMSEM": 0.002528031631394211,
+            "rotationRMSEDeg": 0.036661391811225665,
+            "maxPositionErrorM": 0.004720221173275621,
+            "referenceExcursionM": 0.002718224348187071
+          },
+          {
+            "start": 25.136281068,
+            "durationSeconds": 2.924082000000002,
+            "positionRMSEM": 0.005822017553497438,
+            "rotationRMSEDeg": 0.06517331132614217,
+            "maxPositionErrorM": 0.015530688271633921,
+            "referenceExcursionM": 0.0010808970632703043
+          }
+        ],
+        "recoveries": [
+          {
+            "lostAtSeconds": 5.907656068,
+            "recoveredAtSeconds": 6.388838068,
+            "durationSeconds": 0.48118200000000044,
+            "positionErrorM": 0.0909517436848017,
+            "rotationErrorDeg": 1.730898909538624,
+            "referenceMotionM": 0.2641691732459963,
+            "estimatedMotionM": 0.2778012783573096
+          },
+          {
+            "lostAtSeconds": 6.407342068,
+            "recoveredAtSeconds": 12.051933068,
+            "durationSeconds": 5.644591,
+            "positionErrorM": 0.28305146706074646,
+            "rotationErrorDeg": 2.8925482925499506,
+            "referenceMotionM": 0.32777236876603905,
+            "estimatedMotionM": 0.5480398485058057
+          },
+          {
+            "lostAtSeconds": 12.144466068,
+            "recoveredAtSeconds": 12.237002068,
+            "durationSeconds": 0.09253600000000084,
+            "positionErrorM": 0.15559822730708556,
+            "rotationErrorDeg": 2.7049003513352603,
+            "referenceMotionM": 0.0546835625240749,
+            "estimatedMotionM": 0.14641863234571445
+          },
+          {
+            "lostAtSeconds": 12.255509068,
+            "recoveredAtSeconds": 12.348042068,
+            "durationSeconds": 0.09253299999999953,
+            "positionErrorM": 0.0610587576995988,
+            "rotationErrorDeg": 0.5346626862238938,
+            "referenceMotionM": 0.06420013368480089,
+            "estimatedMotionM": 0.0886208039126239
+          },
+          {
+            "lostAtSeconds": 12.459084068,
+            "recoveredAtSeconds": 12.477590068,
+            "durationSeconds": 0.018506000000000355,
+            "positionErrorM": 0.040516679502010676,
+            "rotationErrorDeg": 0.2553713141442767,
+            "referenceMotionM": 0.012046541842175544,
+            "estimatedMotionM": 0.04581179250724284
+          },
+          {
+            "lostAtSeconds": 12.829222068,
+            "recoveredAtSeconds": 18.011142068,
+            "durationSeconds": 5.181920000000002,
+            "positionErrorM": 0.6583760426155697,
+            "rotationErrorDeg": 6.575735081577091,
+            "referenceMotionM": 0.5185026426019843,
+            "estimatedMotionM": 1.1371295062094202
+          },
+          {
+            "lostAtSeconds": 18.288744068,
+            "recoveredAtSeconds": 19.066031068,
+            "durationSeconds": 0.7772870000000012,
+            "positionErrorM": 0.43885885158881577,
+            "rotationErrorDeg": 5.1576996059735105,
+            "referenceMotionM": 0.6659840983187852,
+            "estimatedMotionM": 1.0500501381733764
+          },
+          {
+            "lostAtSeconds": 19.917346068,
+            "recoveredAtSeconds": 20.009882068,
+            "durationSeconds": 0.09253599999999906,
+            "positionErrorM": 0.16715500883511178,
+            "rotationErrorDeg": 3.135450911970981,
+            "referenceMotionM": 0.055253796944523,
+            "estimatedMotionM": 0.19651021711055203
+          },
+          {
+            "lostAtSeconds": 20.028388067999998,
+            "recoveredAtSeconds": 20.120922068,
+            "durationSeconds": 0.09253400000000056,
+            "positionErrorM": 0.30627712691234443,
+            "rotationErrorDeg": 3.152800477185562,
+            "referenceMotionM": 0.0688122892597276,
+            "estimatedMotionM": 0.25093832953824635
+          },
+          {
+            "lostAtSeconds": 20.139430068,
+            "recoveredAtSeconds": 20.231963068,
+            "durationSeconds": 0.09253299999999953,
+            "positionErrorM": 0.13974495995942438,
+            "rotationErrorDeg": 2.3191198386795873,
+            "referenceMotionM": 0.07674242440790474,
+            "estimatedMotionM": 0.11934896221786924
+          },
+          {
+            "lostAtSeconds": 20.250470068,
+            "recoveredAtSeconds": 20.343004068,
+            "durationSeconds": 0.09253400000000056,
+            "positionErrorM": 0.11688421704826263,
+            "rotationErrorDeg": 1.1726814505825307,
+            "referenceMotionM": 0.04001494864429758,
+            "estimatedMotionM": 0.13282599500424816
+          },
+          {
+            "lostAtSeconds": 20.361512068,
+            "recoveredAtSeconds": 20.454046068,
+            "durationSeconds": 0.09253400000000056,
+            "positionErrorM": 0.17968962719236717,
+            "rotationErrorDeg": 3.65533912691228,
+            "referenceMotionM": 0.05978786768696039,
+            "estimatedMotionM": 0.19261835810407832
+          },
+          {
+            "lostAtSeconds": 20.472552068,
+            "recoveredAtSeconds": 20.509567068,
+            "durationSeconds": 0.03701500000000024,
+            "positionErrorM": 0.021762899943241064,
+            "rotationErrorDeg": 0.2261865681562963,
+            "referenceMotionM": 0.028071775622643468,
+            "estimatedMotionM": 0.04619737017976319
+          }
+        ],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 2,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "fail",
+          "position": "fail",
+          "rotation": "fail",
+          "scale": "pass",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "focal-minus-15%",
+      "calibration": {
+        "fx": 204,
+        "fy": 204,
+        "cx": 240,
+        "cy": 180
+      },
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, mapping-hard.zip; camera 0 rectified to pinhole",
+      "frames": 1516,
+      "imuSamples": 28063,
+      "metricFrames": 350,
+      "firstMetricSeconds": 21.601473068,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 12.608016000000134,
+      "metricCoverageAfterInit": 1,
+      "trajectory": {
+        "samples": 350,
+        "segments": 1,
+        "positionRMSEM": 0.3818122692697599,
+        "rotationRMSEDeg": 1.895882170983893,
+        "maxPositionErrorM": 0.44525590071109933,
+        "referenceExcursionM": 0.03947252264419476,
+        "referencePathM": 0.0928625539243,
+        "estimatedPathM": 1.429085890765349,
+        "pathLengthRatio": 15.389258967940037,
+        "estimatedScale": null,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 22.193690068,
+            "durationSeconds": 0.5366990000000023,
+            "positionRMSEM": 0.013889796551459421,
+            "rotationRMSEDeg": 0.059677715644410045,
+            "maxPositionErrorM": 0.02641678484966162,
+            "referenceExcursionM": 0.004668068396217775
+          },
+          {
+            "start": 23.655733068,
+            "durationSeconds": 1.4620399999999982,
+            "positionRMSEM": 0.01183826335991574,
+            "rotationRMSEDeg": 0.08360006764870484,
+            "maxPositionErrorM": 0.03804323366191743,
+            "referenceExcursionM": 0.002718224348187071
+          },
+          {
+            "start": 25.136281068,
+            "durationSeconds": 2.924082000000002,
+            "positionRMSEM": 0.005381151896005103,
+            "rotationRMSEDeg": 0.04001766871635339,
+            "maxPositionErrorM": 0.009619626023546471,
+            "referenceExcursionM": 0.0010808970632703043
+          }
+        ],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 1,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "pass",
+          "position": "fail",
+          "rotation": "pass",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "focal-plus-15%",
+      "calibration": {
+        "fx": 276,
+        "fy": 276,
+        "cx": 240,
+        "cy": 180
+      },
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, mapping-hard.zip; camera 0 rectified to pinhole",
+      "frames": 1516,
+      "imuSamples": 28063,
+      "metricFrames": 299,
+      "firstMetricSeconds": 20.898212068,
+      "losses": 19,
+      "recoveries": 19,
+      "p95ProcessingMs": 13.131299000000581,
+      "metricCoverageAfterInit": 0.770618556701031,
+      "trajectory": {
+        "samples": 299,
+        "segments": 20,
+        "positionRMSEM": 0.6124939375027632,
+        "rotationRMSEDeg": 2.961698089898914,
+        "maxPositionErrorM": 0.761184032743833,
+        "referenceExcursionM": 0.12554813419373817,
+        "referencePathM": 0.14524839327394584,
+        "estimatedPathM": 1.46419664225761,
+        "pathLengthRatio": 10.080639167526355,
+        "estimatedScale": -3.3492808526973286,
+        "diagnosticScaleCorrection": null,
+        "scaleFitRMSEM": null
+      },
+      "stability": {
+        "stationaryWindows": [
+          {
+            "start": 25.062255068,
+            "durationSeconds": 2.998108000000002,
+            "positionRMSEM": 0.15629330446707065,
+            "rotationRMSEDeg": 0.6014367461922022,
+            "maxPositionErrorM": 0.15936528818361564,
+            "referenceExcursionM": 0.0010326895793754585
+          }
+        ],
+        "recoveries": [
+          {
+            "lostAtSeconds": 21.379388068,
+            "recoveredAtSeconds": 21.471923068,
+            "durationSeconds": 0.09253499999999804,
+            "positionErrorM": 0.02438019503571125,
+            "rotationErrorDeg": 0.1506358490802782,
+            "referenceMotionM": 0.006201355832908063,
+            "estimatedMotionM": 0.02019200843264389
+          },
+          {
+            "lostAtSeconds": 21.656991068,
+            "recoveredAtSeconds": 21.749526068,
+            "durationSeconds": 0.09253500000000159,
+            "positionErrorM": 0.008504693977488145,
+            "rotationErrorDeg": 0.15453403483876962,
+            "referenceMotionM": 0.003995428870579189,
+            "estimatedMotionM": 0.009739324562594989
+          },
+          {
+            "lostAtSeconds": 22.711882068,
+            "recoveredAtSeconds": 22.804417068,
+            "durationSeconds": 0.09253499999999804,
+            "positionErrorM": 0.004873903509876986,
+            "rotationErrorDeg": 0.33110201209810597,
+            "referenceMotionM": 0.006463701765195563,
+            "estimatedMotionM": 0.007337398299023129
+          },
+          {
+            "lostAtSeconds": 22.822923068,
+            "recoveredAtSeconds": 22.915458068,
+            "durationSeconds": 0.09253499999999804,
+            "positionErrorM": 0.043978158913668054,
+            "rotationErrorDeg": 0.3577326111570875,
+            "referenceMotionM": 0.009223852619969166,
+            "estimatedMotionM": 0.04601307122145336
+          },
+          {
+            "lostAtSeconds": 22.933964068,
+            "recoveredAtSeconds": 23.026499068,
+            "durationSeconds": 0.09253499999999804,
+            "positionErrorM": 0.03413112159986499,
+            "rotationErrorDeg": 0.11892381865817532,
+            "referenceMotionM": 0.0035363430295351746,
+            "estimatedMotionM": 0.03497094918051907
+          },
+          {
+            "lostAtSeconds": 23.045006068,
+            "recoveredAtSeconds": 23.137541068,
+            "durationSeconds": 0.09253500000000159,
+            "positionErrorM": 0.011703147448763596,
+            "rotationErrorDeg": 0.2782795090003312,
+            "referenceMotionM": 0.00783641692262394,
+            "estimatedMotionM": 0.016325321471594892
+          },
+          {
+            "lostAtSeconds": 23.156048068,
+            "recoveredAtSeconds": 23.248583068,
+            "durationSeconds": 0.09253499999999804,
+            "positionErrorM": 0.004088646914329334,
+            "rotationErrorDeg": 0.037126319358411125,
+            "referenceMotionM": 0.0032387293601772596,
+            "estimatedMotionM": 0.006018472416531568
+          },
+          {
+            "lostAtSeconds": 23.267087068,
+            "recoveredAtSeconds": 23.359623068,
+            "durationSeconds": 0.09253600000000262,
+            "positionErrorM": 0.003610532066861976,
+            "rotationErrorDeg": 0.1042765115967143,
+            "referenceMotionM": 0.0020507885516795926,
+            "estimatedMotionM": 0.005535283251881601
+          },
+          {
+            "lostAtSeconds": 23.378128068,
+            "recoveredAtSeconds": 23.470663068,
+            "durationSeconds": 0.09253500000000159,
+            "positionErrorM": 0.0031785775610916403,
+            "rotationErrorDeg": 0.16751010106676387,
+            "referenceMotionM": 0.004643802736304318,
+            "estimatedMotionM": 0.0057862637631541595
+          },
+          {
+            "lostAtSeconds": 23.507677068,
+            "recoveredAtSeconds": 23.600212068,
+            "durationSeconds": 0.09253500000000159,
+            "positionErrorM": 0.3704990048947109,
+            "rotationErrorDeg": 0.40969359204904926,
+            "referenceMotionM": 0.0010247280505748784,
+            "estimatedMotionM": 0.3695911265151254
+          },
+          {
+            "lostAtSeconds": 23.618719068,
+            "recoveredAtSeconds": 23.711252068,
+            "durationSeconds": 0.09253299999999953,
+            "positionErrorM": 0.010492757483695426,
+            "rotationErrorDeg": 0.025847591540119855,
+            "referenceMotionM": 0.0006371236697530415,
+            "estimatedMotionM": 0.010851266956851338
+          },
+          {
+            "lostAtSeconds": 23.729759068,
+            "recoveredAtSeconds": 23.822293068,
+            "durationSeconds": 0.09253400000000056,
+            "positionErrorM": 0.0029924363867473557,
+            "rotationErrorDeg": 0.04557311837549492,
+            "referenceMotionM": 0.00027289118399438677,
+            "estimatedMotionM": 0.0028301037783532465
+          },
+          {
+            "lostAtSeconds": 23.840800068,
+            "recoveredAtSeconds": 23.933335068,
+            "durationSeconds": 0.09253500000000159,
+            "positionErrorM": 0.0041444845314951625,
+            "rotationErrorDeg": 0.05972851721583205,
+            "referenceMotionM": 0.0006376290413330685,
+            "estimatedMotionM": 0.004335305011405444
+          },
+          {
+            "lostAtSeconds": 24.173923068,
+            "recoveredAtSeconds": 24.247953068,
+            "durationSeconds": 0.07403000000000048,
+            "positionErrorM": 0.005497340838079727,
+            "rotationErrorDeg": 0.01834969705608836,
+            "referenceMotionM": 0.000101018503091213,
+            "estimatedMotionM": 0.005547395526851649
+          },
+          {
+            "lostAtSeconds": 24.266458068,
+            "recoveredAtSeconds": 24.284964068,
+            "durationSeconds": 0.018506000000002132,
+            "positionErrorM": 0.0012447679176522293,
+            "rotationErrorDeg": 0.003858658307029675,
+            "referenceMotionM": 2.5618540563996537e-05,
+            "estimatedMotionM": 0.0012569795481428283
+          },
+          {
+            "lostAtSeconds": 24.303472068,
+            "recoveredAtSeconds": 24.377501068,
+            "durationSeconds": 0.07402899999999946,
+            "positionErrorM": 0.005429565105103728,
+            "rotationErrorDeg": 0.025219141766285477,
+            "referenceMotionM": 0.00023554656278138283,
+            "estimatedMotionM": 0.005630787128183081
+          },
+          {
+            "lostAtSeconds": 24.747636068,
+            "recoveredAtSeconds": 24.840171068,
+            "durationSeconds": 0.09253500000000159,
+            "positionErrorM": 0.015706262808895605,
+            "rotationErrorDeg": 0.047042695999401,
+            "referenceMotionM": 0.00017204452390744642,
+            "estimatedMotionM": 0.01584492813763148
+          },
+          {
+            "lostAtSeconds": 24.858679068,
+            "recoveredAtSeconds": 24.951211068,
+            "durationSeconds": 0.0925319999999985,
+            "positionErrorM": 0.0054247949734972664,
+            "rotationErrorDeg": 0.02728863399670415,
+            "referenceMotionM": 7.484837788463042e-05,
+            "estimatedMotionM": 0.0054342879089364655
+          },
+          {
+            "lostAtSeconds": 24.969720068,
+            "recoveredAtSeconds": 25.062255068,
+            "durationSeconds": 0.09253499999999804,
+            "positionErrorM": 0.0025499943538582525,
+            "rotationErrorDeg": 0.113749549078635,
+            "referenceMotionM": 0.0005154411032649346,
+            "estimatedMotionM": 0.0030481173293067077
+          }
+        ],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 3,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "fail",
+          "position": "fail",
+          "rotation": "fail",
+          "scale": "fail",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "browser-estimated-focal",
+      "calibration": {
+        "fx": 339.35999999999996,
+        "fy": 339.35999999999996,
+        "cx": 240,
+        "cy": 180
+      },
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, mapping-hard.zip; camera 0 rectified to pinhole",
+      "frames": 1516,
+      "imuSamples": 28063,
+      "metricFrames": 152,
+      "firstMetricSeconds": 4.019957068,
+      "losses": 6,
+      "recoveries": 5,
+      "p95ProcessingMs": 21.667435000003024,
+      "metricCoverageAfterInit": 0.1170130869899923,
+      "trajectory": {
+        "samples": 152,
+        "segments": 6,
+        "positionRMSEM": 0.5625551083005202,
+        "rotationRMSEDeg": 13.18777197427064,
+        "maxPositionErrorM": 4.707142583683038,
+        "referenceExcursionM": 0.9485557756692208,
+        "referencePathM": 1.0925218611332514,
+        "estimatedPathM": 2.1489958583117623,
+        "pathLengthRatio": 1.9670049037578536,
+        "estimatedScale": 0.914911862387582,
+        "diagnosticScaleCorrection": 0.32434210205992897,
+        "scaleFitRMSEM": 0.3343382326083268
+      },
+      "stability": {
+        "stationaryWindows": [],
+        "recoveries": [
+          {
+            "lostAtSeconds": 6.018699068,
+            "recoveredAtSeconds": 10.645413068,
+            "durationSeconds": 4.626714,
+            "positionErrorM": 0.9455042835332296,
+            "rotationErrorDeg": 2.932247518525315,
+            "referenceMotionM": 0.6656347591663633,
+            "estimatedMotionM": 1.0900519605147436
+          },
+          {
+            "lostAtSeconds": 10.663918068,
+            "recoveredAtSeconds": 11.977905068,
+            "durationSeconds": 1.313987000000001,
+            "positionErrorM": 5.184088516904299,
+            "rotationErrorDeg": 3.776053778260296,
+            "referenceMotionM": 0.5041589106318676,
+            "estimatedMotionM": 5.2943006913057244
+          },
+          {
+            "lostAtSeconds": 11.996413068,
+            "recoveredAtSeconds": 12.311028068,
+            "durationSeconds": 0.31461499999999987,
+            "positionErrorM": 4.68716017471497,
+            "rotationErrorDeg": 18.81921071972961,
+            "referenceMotionM": 0.15893573793043617,
+            "estimatedMotionM": 4.676883149391342
+          },
+          {
+            "lostAtSeconds": 12.829222068,
+            "recoveredAtSeconds": 17.992637068,
+            "durationSeconds": 5.1634150000000005,
+            "positionErrorM": 0.16985453013280744,
+            "rotationErrorDeg": 2.8415394908748435,
+            "referenceMotionM": 0.5261585955937739,
+            "estimatedMotionM": 0.369721606696966
+          },
+          {
+            "lostAtSeconds": 18.011142068,
+            "recoveredAtSeconds": 18.529332068,
+            "durationSeconds": 0.518189999999997,
+            "positionErrorM": 0.3282106838443356,
+            "rotationErrorDeg": 5.558858049548918,
+            "referenceMotionM": 0.26982976953185733,
+            "estimatedMotionM": 0.22012909235683226
+          }
+        ],
+        "unrecoveredLoss": true
+      },
+      "maxPlanes": 4,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "fail",
+          "position": "fail",
+          "rotation": "fail",
+          "scale": "pass",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    },
+    {
+      "variant": "half-camera-rate",
+      "calibration": {
+        "fx": 240,
+        "fy": 240,
+        "cx": 240,
+        "cy": 180
+      },
+      "complete": true,
+      "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, mapping-hard.zip; camera 0 rectified to pinhole",
+      "frames": 758,
+      "imuSamples": 28044,
+      "metricFrames": 0,
+      "firstMetricSeconds": null,
+      "losses": 0,
+      "recoveries": 0,
+      "p95ProcessingMs": 17.086170999995375,
+      "metricCoverageAfterInit": null,
+      "trajectory": null,
+      "stability": {
+        "stationaryWindows": [],
+        "recoveries": [],
+        "unrecoveredLoss": false
+      },
+      "maxPlanes": 0,
+      "errors": 0,
+      "evaluation": {
+        "thresholds": {
+          "minExcursionM": 0.1,
+          "maxPositionRMSEM": 0.05,
+          "maxScaleError": 0.1,
+          "maxRotationRMSEDeg": 2,
+          "minTrackingCoverage": 0.9,
+          "maxInitSeconds": 3
+        },
+        "checks": {
+          "complete": "pass",
+          "initialization": "fail",
+          "trackingCoverage": "not evaluated",
+          "position": "not evaluated",
+          "rotation": "not evaluated",
+          "scale": "not evaluated",
+          "processing": "pass"
+        },
+        "trajectoryScreen": "fail",
+        "surfacePlacement": "not evaluated"
+      }
+    }
+  ]
+}

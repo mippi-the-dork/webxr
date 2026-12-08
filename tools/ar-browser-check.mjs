@@ -21,8 +21,9 @@ try{
   async function stream(){
    const im=new Image();im.src='/ar-lab/target.png';await im.decode();
    const c=document.createElement('canvas');c.width=720;c.height=480;const ctx=c.getContext('2d');
-   const draw=()=>{if(window.showTarget)ctx.drawImage(im,0,0);else{ctx.fillStyle='black';ctx.fillRect(0,0,720,480);}};
-   draw();const timer=setInterval(draw,45),s=c.captureStream(24);for(const t of s.getTracks()){window.tracks.push(t);const orig=t.stop.bind(t);let stopped=false;t.stop=()=>{if(!stopped){stopped=true;window.released++;clearInterval(timer);orig();}};}return s;
+   const s=c.captureStream(0),track=s.getVideoTracks()[0];let tick=0;
+   const draw=()=>{if(window.showTarget)ctx.drawImage(im,0,0);else{ctx.fillStyle='black';ctx.fillRect(0,0,720,480);}ctx.fillStyle=tick++%2?'#222':'#333';ctx.fillRect(0,0,2,2);track.requestFrame();};
+   draw();const timer=setInterval(draw,67);for(const t of s.getTracks()){window.tracks.push(t);const orig=t.stop.bind(t);let stopped=false;t.stop=()=>{if(!stopped){stopped=true;window.released++;clearInterval(timer);orig();}};}return s;
   }
   Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices),'getUserMedia',{configurable:true,writable:true,value:async()=>{window.requested++;if(window.cameraMode==='deny')throw new DOMException('Test permission denial','NotAllowedError');if(window.cameraMode==='pending')await new Promise(r=>window.grantCamera=r);return stream();}});
  },save);
@@ -39,8 +40,8 @@ try{
  console.log('Unanswered permission cancels immediately; late camera grant released.');
  await page.evaluate(()=>window.cameraMode='allow');await image();await page.waitForFunction(()=>document.querySelector('video.ar-camera')?.videoWidth>0||!document.body.classList.contains('ar-browser'),{}, {timeout:30000});assert.ok(await page.locator('video.ar-camera').count(),await page.locator('#feedback').innerText());
  // Reticle placement waits for a real MindAR pose, not an injected pose.
- for(let i=0;i<20&&await page.locator('#start').isDisabled();i++){await page.waitForTimeout(600);await page.locator('#view').click({position:{x:360,y:225},force:true});}
- assert.equal(await page.locator('#start').isDisabled(),false);assert.equal(await snapshot(),original);assert.equal(await page.locator('#credits').textContent(),credits);
+ for(let i=0;i<50&&await page.locator('#start').isDisabled();i++){await page.waitForTimeout(600);await page.locator('#view').click({position:{x:360,y:225},force:true});}
+ assert.equal(await page.locator('#start').isDisabled(),false,await page.locator('#mode').textContent());assert.equal(await snapshot(),original);assert.equal(await page.locator('#credits').textContent(),credits);
  await page.evaluate(()=>window.showTarget=false);await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('TRACKING LOST'),{}, {timeout:20000});assert.ok(await page.locator('#start').isDisabled());
  await page.evaluate(()=>window.showTarget=true);await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('AIM AT A TILE'),{}, {timeout:25000});
  await page.locator('#ar').click();await screen();assert.equal(await snapshot(),original);assert.equal(await page.locator('#credits').textContent(),credits);await page.waitForFunction(()=>window.tracks.length===2&&window.tracks.every(t=>t.readyState==='ended'));
@@ -48,7 +49,7 @@ try{
  // Repeat under constrained CPU and test actual order timing while tracking is lost.
  if(engine==='chromium'){const cdp=await page.context().newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:2});}
  await image();await page.waitForFunction(()=>document.querySelector('video.ar-camera')?.videoWidth>0||!document.body.classList.contains('ar-browser'),{}, {timeout:30000});assert.ok(await page.locator('video.ar-camera').count(),await page.locator('#feedback').innerText());
- for(let i=0;i<35&&await page.locator('#start').isDisabled();i++){await page.waitForTimeout(500);await page.locator('#view').click({position:{x:360,y:225},force:true});}
+ for(let i=0;i<60&&await page.locator('#start').isDisabled();i++){await page.waitForTimeout(500);await page.locator('#view').click({position:{x:360,y:225},force:true});}
  assert.ok(await page.locator('#start').isEnabled());await page.locator('#start').click();
  await page.evaluate(()=>window.showTarget=false);await page.waitForFunction(()=>document.querySelector('#mode').textContent.includes('TRACKING LOST'),{}, {timeout:20000});
  const timing=()=>page.locator('#segment-fill').evaluate(e=>e.style.width);

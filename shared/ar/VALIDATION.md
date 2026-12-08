@@ -447,3 +447,151 @@ Reproduce with the regular validation suite, plus optional long-running
 `tools/ar-webkit-engine-check.mjs` against the local static server. The
 latter requires a working desktop Playwright WebKit installation. Neither
 tool is a runtime dependency.
+
+## Expanded image optics and visual robustness
+
+[Image stress benchmark](./benchmarks/image-visual-stress.json) renders the
+known 15 x 10 cm target at seeded camera poses using the actual pinhole
+projection, then runs the pinned MindAR detector, GPU tracker and worker
+on those pixels. Camera truth is the renderer's independently specified
+world pose, not the tracker's output. Static poses are independently
+detected each time; motion sweeps retain the preceding transform. This is
+a raw solver benchmark, not filtered live camera timing or physical optics.
+
+| Condition | Accepted poses / attempts | Within 5 cm / 10 degrees |
+|---|---:|---:|
+| Clean | 10/12 | 10 |
+| Dim (35% brightness) | 12/12 | 12 |
+| Glare | 9/12 | 9 |
+| Gradient shadow | 10/12 | 10 |
+| Seeded luminance noise | 10/12 | 10 |
+| 3px blur | 5/12 | 5 |
+| 25% projected bounding-box obstruction | 10/12 | 10 |
+| 50% projected bounding-box obstruction | 6/12 | 6 |
+| Partial offscreen target | 3/12 | 3 |
+| Slow sweep | 24/24 | 24 |
+| Fast sweep | 14/24 | 14 |
+| Blank, clutter, mirrored (negative controls) | 0/36 | 0 |
+
+The distinct camera poses and image content remain synthetic. These small
+samples expose weaknesses but do not estimate population-wide recall or
+false-positive rates. 264 attempts include the following paired
+intrinsics challenge. The nominal camera projection is deliberately
+perturbed while the rendered world pose remains known.
+
+| Actual camera vs estimated intrinsics | Accepted / within threshold | Worst position error | With correct intrinsics: accepted / within threshold | Worst position error |
+|---|---:|---:|---:|---:|
+| Focal -15% | 11 / 2 | 64.4 mm | 11 / 11 | 14.4 mm |
+| Focal +15% | 12 / 12 | 48.5 mm | 12 / 12 | 18.8 mm |
+| Offset principal point (+38.4, +24 px) | 11 / 11 | 33.4 mm | 12 / 12 | 20.9 mm |
+
+Correct intrinsics reduced worst position error in all three cases; this
+does not establish a guaranteed improvement in every rotation metric.
+The actual pinned controller accepts asymmetric camera intrinsics before
+target setup, so both its matching worker and GPU tracker use the
+calibrated pixel-space transform. The renderer uses our shared
+projection helper. The lab can now opt into a previously measured,
+exactly matching local camera profile for MindAR; absent/mismatched
+profiles retain the pinned engine's estimated projection. Profile
+identity, zoom, dimensions and orientation are checked, and changes
+require restart. Games remain unchanged. A browser fixture verified
+matched and mismatched profiles, actual camera delivery and cleanup;
+full obstruction with fresh camera delivery suppressed placement before
+reacquisition. This does not establish physical calibration accuracy.
+
+Reproduce with `node tools/ar-image-stress.mjs` against the local server
+with the same Playwright Chromium software WebGL setup. Set
+`AR_BROWSER=webkit` to run the same direct-pixel benchmark in desktop
+WebKit; [WebKit results](./benchmarks/image-visual-stress-webkit.json)
+cover 264 more attempts, 189 accepted raw poses and 180 within the
+screening threshold (Chromium 182 and 173). Both engines scored
+24/24 slow-sweep, 14/24 fast-sweep, zero accepted negative controls,
+and 2/11 to 11/11 within-threshold poses for focal -15% after
+calibration. Filter implementations differ: blurred images yielded
+11/12 accepted in WebKit and 5/12 in Chromium, not a controlled
+comparison of physical optics. Direct pixels bypass the desktop
+WebKit MediaStream limitation; this is not iPhone camera validation.
+
+### Independent mapping sequence
+
+The fourth independent reference is Monado's
+[MIO08_mapping_hard](https://huggingface.co/datasets/collabora/monado-slam-datasets/blob/main/M_monado_datasets/MI_valve_index/MIO_others/MIO08_mapping_hard.zip),
+CC BY 4.0, using the same published camera calibration and converter.
+[Replay summary and checksums](./benchmarks/monado-mapping-hard.json):
+1,516 images with reference poses, 28,089 available IMU samples,
+28,063 consumed, 591 metric frames, first metric pose at 4.33 s,
+46.1% coverage after initialization, 13 losses and recoveries.
+Position RMS error is 27.7 cm, rotation RMS 7.94 degrees, scale 0.991,
+zero engine errors. The trajectory screen fails, despite correct
+global scale: local trajectory errors and intermittent metric
+tracking remain substantial. Two planes were reported, but their
+geometry was not independently validated. The archive and camera
+recordings are not redistributed. The five-variant calibration matrix
+also failed every full trajectory screen: calibrated, focal -15%,
+focal +15%, estimated focal and half camera rate. The latter produced
+zero metric frames. A superficially 100% post-initialization coverage
+in the -15% variant is misleading: it initialized late, and reference
+excursion was too small to evaluate scale. No tuning value is selected
+from these failed variants.
+
+### Extended rendered soak checkpoints
+
+The previous marker run stopped at 1,683.8 seconds (28.1 minutes),
+98,500 rendered frames, 98,485 tracking frames, one recovered loss and
+zero reported errors. It did not complete the requested hour. The
+rendered endurance runner now supports `AR_SOAK_PROVIDER=mindar` in
+addition to the default marker path. New image (900-second requested)
+and marker (3,600-second requested) runs use independent checkpoints:
+[image](./benchmarks/image-endurance.json) and
+[marker retry](./benchmarks/marker-endurance-retry-partial.json).
+The 900-second image run completed at 900.13 seconds:
+47,892 rendered frames, 47,878 tracking frames, 13,082 processed
+camera frames, zero tracking losses or reported errors, all camera
+tracks ended and all owned video/iframe elements removed.
+Post-GC JS heap was 5.37 MB after teardown (2.89 MB before initial
+lab startup; warmed renderer resources remain). The marker retry
+remains partial. The two workloads overlapped other tests on the desktop host;
+do not interpret these results as a phone's real frame rate, thermal
+performance, power, GPU memory or physical tracking stability.
+
+### Live image pose stability and reacquisition
+
+[Live image stress](./benchmarks/image-live-stress.json) feeds an actual
+canvas camera stream with independently specified 45-degree pinhole
+camera poses through ImageProvider, including the production freshness
+gate and pose filter. Stationary comparisons exclude the first second
+after each stimulus change. Clean stationary position RMS was 6.1 mm
+and orientation RMS 1.10 degrees; dim, noise and blur stages also
+retained tracking. Rapid movement remained classified as tracking,
+but comparison against the latest drawn pose revealed 74.1 mm position
+and 13.8 degree rotation RMS (delivery and filter lag included, not
+time-aligned trajectory accuracy). Tracking availability alone is
+therefore insufficient to establish accurate alignment while moving.
+Blank and offscreen stages blocked tracking within approximately
+217 and 169 ms respectively; the corresponding recovery stages
+reacquired in approximately 360 and 475 ms. No stale placement matrix
+was exposed after tracking was unavailable. All camera tracks and
+realms were released. The observed results are host-specific and
+synthetic, not phone recovery times.
+
+Reproduce using `node tools/ar-image-live-stress.mjs`.
+
+[Filter benchmark](./benchmarks/image-filter-benchmark.json) replays the
+actual raw synthetic-path camera poses through the pinned One Euro
+filter at nominal 10, 15 and 30 Hz. At 15 Hz, rapid-sweep RMS
+position error was 5.5 mm unfiltered, 21.1 mm with the default filter,
+15.6 mm with a more responsive option and 11.1 mm with a high-response
+option. Nine transitions to loss occurred regardless of filtering.
+These are same-frame reference comparisons, not real delivery latency.
+The modeled cadence and single motion trajectory cannot measure the
+stationary-noise tradeoff on actual phones. No default is changed.
+Run `node tools/ar-image-filter-benchmark.mjs report.json` with
+a raw-pose report from `tools/ar-image-stress.mjs`.
+
+The combined browser regression was run while both endurance sessions
+were active. The Scoop Loop placement test intermittently entered
+"TRACKING LOST / ORDER PAUSED" under this contention; its standalone
+test passed after changing the fixture to explicitly deliver distinct
+frames and allowing a longer startup interval. Other browser
+scenarios passed. Keep this as evidence of load sensitivity, not a
+completed all-green combined run or proof of a game-side defect.

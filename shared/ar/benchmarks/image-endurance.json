@@ -1,0 +1,882 @@
+{
+  "provider": "mindar",
+  "requestedSeconds": 900,
+  "elapsedSeconds": 900.131364738,
+  "completed": true,
+  "samples": [
+    {
+      "elapsedSeconds": 30.001814226,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 31900,
+        "frames": 1800,
+        "trackedFrames": 1786,
+        "trackingPercent": 99.22222222222223,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.70386881069892,
+        "frameP95Ms": 16.799999999999272,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 14896496,
+        "totalSize": 25767936,
+        "embedderHeapUsedSize": 6091392,
+        "backingStorageSize": 6635278
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1272,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 60.052530397999995,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 61966,
+        "frames": 3598,
+        "trackedFrames": 3584,
+        "trackingPercent": 99.61089494163424,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.90295720932092,
+        "frameP95Ms": 16.700000000004366,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 16178404,
+        "totalSize": 25505792,
+        "embedderHeapUsedSize": 5637128,
+        "backingStorageSize": 6619038
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1118,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 90.113885054,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 92034,
+        "frames": 5391,
+        "trackedFrames": 5377,
+        "trackingPercent": 99.74030792060842,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.7038688106989,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 20056380,
+        "totalSize": 35991552,
+        "embedderHeapUsedSize": 6645408,
+        "backingStorageSize": 6636675
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1289,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 120.18570271,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 122080,
+        "frames": 7075,
+        "trackedFrames": 7061,
+        "trackingPercent": 99.80212014134275,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 58.7302519527809,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 12340636,
+        "totalSize": 38612992,
+        "embedderHeapUsedSize": 5115184,
+        "backingStorageSize": 6606515
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1000,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 150.229541272,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 152135,
+        "frames": 8857,
+        "trackedFrames": 8843,
+        "trackingPercent": 99.84193293440217,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.01852197948113,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 9942356,
+        "totalSize": 18165760,
+        "embedderHeapUsedSize": 2689744,
+        "backingStorageSize": 6558259
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 535,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 180.293567852,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 182285,
+        "frames": 10509,
+        "trackedFrames": 10495,
+        "trackingPercent": 99.86678085450566,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 50.21130591238128,
+        "frameP95Ms": 33.39999999999418,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 12805172,
+        "totalSize": 19476480,
+        "embedderHeapUsedSize": 7140408,
+        "backingStorageSize": 6654771
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1337,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 210.45097703899998,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 212411,
+        "frames": 12268,
+        "trackedFrames": 12254,
+        "trackingPercent": 99.88588196935116,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.1162126213114,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 18786624,
+        "totalSize": 27602944,
+        "embedderHeapUsedSize": 12836280,
+        "backingStorageSize": 6743458
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 2292,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 240.605051791,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 242561,
+        "frames": 13864,
+        "trackedFrames": 13850,
+        "trackingPercent": 99.89901904212348,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 49.04805892306815,
+        "frameP95Ms": 33.39999999999418,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 12994304,
+        "totalSize": 26292224,
+        "embedderHeapUsedSize": 4994512,
+        "backingStorageSize": 6614403
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 988,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 270.721980419,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 272624,
+        "frames": 15447,
+        "trackedFrames": 15433,
+        "trackingPercent": 99.90936751472778,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 55.47234703500299,
+        "frameP95Ms": 33.29999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 10757804,
+        "totalSize": 18952192,
+        "embedderHeapUsedSize": 5462808,
+        "backingStorageSize": 6617187
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1059,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 300.774435115,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 302709,
+        "frames": 17083,
+        "trackedFrames": 17069,
+        "trackingPercent": 99.91804718140841,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 52.55689283649546,
+        "frameP95Ms": 33.300000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 11828296,
+        "totalSize": 19738624,
+        "embedderHeapUsedSize": 5559864,
+        "backingStorageSize": 6623219
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1086,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 330.90501623299997,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 332803,
+        "frames": 18347,
+        "trackedFrames": 18333,
+        "trackingPercent": 99.92369324685235,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 55.64365801407803,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 10617460,
+        "totalSize": 15806464,
+        "embedderHeapUsedSize": 3362656,
+        "backingStorageSize": 6575427
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 694,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 360.954720991,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 362870,
+        "frames": 20012,
+        "trackedFrames": 19998,
+        "trackingPercent": 99.93004197481511,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 54.21964377694022,
+        "frameP95Ms": 33.29999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 11336892,
+        "totalSize": 19738624,
+        "embedderHeapUsedSize": 3468704,
+        "backingStorageSize": 6579603
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 720,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 391.01878605,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 392988,
+        "frames": 21367,
+        "trackedFrames": 21353,
+        "trackingPercent": 99.934478401273,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 40.54218414260031,
+        "frameP95Ms": 50,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13056624,
+        "totalSize": 22097920,
+        "embedderHeapUsedSize": 3504856,
+        "backingStorageSize": 6589347
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 726,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 421.200999626,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 423188,
+        "frames": 22818,
+        "trackedFrames": 22804,
+        "trackingPercent": 99.93864492944166,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 52.100971683122,
+        "frameP95Ms": 33.399999999965075,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 14118544,
+        "totalSize": 25767936,
+        "embedderHeapUsedSize": 6959888,
+        "backingStorageSize": 6647811
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1324,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 451.379981309,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 453338,
+        "frames": 24404,
+        "trackedFrames": 24390,
+        "trackingPercent": 99.94263235535158,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 50.70565368038536,
+        "frameP95Ms": 33.40000000002328,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 11247620,
+        "totalSize": 25767936,
+        "embedderHeapUsedSize": 4671104,
+        "backingStorageSize": 6608371
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 935,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 481.519211352,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 483418,
+        "frames": 26103,
+        "trackedFrames": 26089,
+        "trackingPercent": 99.94636631804774,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 57.694526712565676,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 22507036,
+        "totalSize": 31797248,
+        "embedderHeapUsedSize": 4609192,
+        "backingStorageSize": 6600483
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 933,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 511.567541235,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 513505,
+        "frames": 27860,
+        "trackedFrames": 27846,
+        "trackingPercent": 99.94974874371859,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 58.825836307306304,
+        "frameP95Ms": 16.79999999998836,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 13980112,
+        "totalSize": 39399424,
+        "embedderHeapUsedSize": 2756992,
+        "backingStorageSize": 6562899
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 582,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 541.6598959419999,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 543580,
+        "frames": 29319,
+        "trackedFrames": 29305,
+        "trackingPercent": 99.95224939459054,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 45.51385138210419,
+        "frameP95Ms": 50.09999999997672,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 16317744,
+        "totalSize": 39137280,
+        "embedderHeapUsedSize": 5825192,
+        "backingStorageSize": 6635283
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1131,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 571.7294647150001,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 573681,
+        "frames": 31011,
+        "trackedFrames": 30997,
+        "trackingPercent": 99.95485472896713,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 56.076862686455684,
+        "frameP95Ms": 33.29999999993015,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 18544144,
+        "totalSize": 39399424,
+        "embedderHeapUsedSize": 3804792,
+        "backingStorageSize": 6584243
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 767,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 601.8726690259999,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 603813,
+        "frames": 32301,
+        "trackedFrames": 32287,
+        "trackingPercent": 99.95665768861645,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 38.05633606281838,
+        "frameP95Ms": 66.69999999995343,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 18678408,
+        "totalSize": 39137280,
+        "embedderHeapUsedSize": 6097416,
+        "backingStorageSize": 6649667
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1151,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 632.027848458,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 633970,
+        "frames": 33404,
+        "trackedFrames": 33390,
+        "trackingPercent": 99.95808885163453,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 47.74751116098082,
+        "frameP95Ms": 33.40000000002328,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 12947036,
+        "totalSize": 39923712,
+        "embedderHeapUsedSize": 7444520,
+        "backingStorageSize": 6679363
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1410,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 662.123412972,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 664030,
+        "frames": 34625,
+        "trackedFrames": 34611,
+        "trackingPercent": 99.95956678700361,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 42.35463536188513,
+        "frameP95Ms": 50,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 17099620,
+        "totalSize": 39399424,
+        "embedderHeapUsedSize": 3345904,
+        "backingStorageSize": 6577283
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 693,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 692.1840974879999,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 694206,
+        "frames": 36325,
+        "trackedFrames": 36311,
+        "trackingPercent": 99.96145905024088,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 56.69577049552079,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 20826064,
+        "totalSize": 38875136,
+        "embedderHeapUsedSize": 4461976,
+        "backingStorageSize": 6593987
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 873,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 722.393246467,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 724411,
+        "frames": 37776,
+        "trackedFrames": 37762,
+        "trackingPercent": 99.96293943244387,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 44.4457613558921,
+        "frameP95Ms": 50,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 36120240,
+        "totalSize": 63778816,
+        "embedderHeapUsedSize": 7357792,
+        "backingStorageSize": 6669619
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1384,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 752.680584369,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 754586,
+        "frames": 39253,
+        "trackedFrames": 39239,
+        "trackingPercent": 99.96433393625965,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 55.98947397889173,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 15843208,
+        "totalSize": 65089536,
+        "embedderHeapUsedSize": 3124752,
+        "backingStorageSize": 6571251
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 657,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 782.7379631489999,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 784742,
+        "frames": 40971,
+        "trackedFrames": 40957,
+        "trackingPercent": 99.96582948915086,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 56.25193366021932,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 33633744,
+        "totalSize": 65089536,
+        "embedderHeapUsedSize": 7645376,
+        "backingStorageSize": 6653843
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1423,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 812.9039286230001,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 814804,
+        "frames": 42734,
+        "trackedFrames": 42720,
+        "trackingPercent": 99.9672392006365,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 57.973255005024484,
+        "frameP95Ms": 16.800000000046566,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 22729864,
+        "totalSize": 65613824,
+        "embedderHeapUsedSize": 4774056,
+        "backingStorageSize": 6603267
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 959,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 842.955008082,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 844902,
+        "frames": 44513,
+        "trackedFrames": 44499,
+        "trackingPercent": 99.96854851391728,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.506099375185954,
+        "frameP95Ms": 16.70000000006985,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 12866824,
+        "totalSize": 65613824,
+        "embedderHeapUsedSize": 2523936,
+        "backingStorageSize": 6557331
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 535,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 873.061908911,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 875007,
+        "frames": 46292,
+        "trackedFrames": 46278,
+        "trackingPercent": 99.96975719346756,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.31022211678156,
+        "frameP95Ms": 16.79999999993015,
+        "errors": []
+      },
+      "heap": {
+        "usedSize": 30577304,
+        "totalSize": 65613824,
+        "embedderHeapUsedSize": 6803312,
+        "backingStorageSize": 6638531
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 1311,
+        "jsEventListeners": 62
+      }
+    },
+    {
+      "elapsedSeconds": 900.131364738,
+      "diagnostic": {
+        "provider": "mindar",
+        "durationMs": 902032,
+        "frames": 47892,
+        "trackedFrames": 47878,
+        "trackingPercent": 99.97076756034411,
+        "firstTrackingMs": 1792.1999999988825,
+        "losses": 0,
+        "recoveries": 0,
+        "renderFps": 59.310808406318856,
+        "frameP95Ms": 16.70000000006985,
+        "errors": [],
+        "lastSample": {
+          "tracking": "tracking",
+          "metric": true,
+          "confidence": null,
+          "quality": null,
+          "reason": null,
+          "videoSize": [
+            640,
+            480
+          ],
+          "calibrationSource": null,
+          "processedFrames": 13082,
+          "cameraFreshness": {
+            "fresh": true,
+            "sequence": 13083,
+            "generation": 0,
+            "ageMs": 50.30000000074506,
+            "scheduler": "video callback"
+          },
+          "imageTracking": {
+            "recoveries": 0,
+            "dropped": 0,
+            "processing": {
+              "calls": 13077,
+              "windowSamples": 120,
+              "p50Ms": 20.799999998882413,
+              "p95Ms": 29.199999999254942,
+              "maxMs": 309.1000000014901,
+              "budgetMs": 33,
+              "overBudget": 3180
+            }
+          },
+          "timing": null,
+          "marker": null
+        }
+      },
+      "heap": {
+        "usedSize": 15451528,
+        "totalSize": 65613824,
+        "embedderHeapUsedSize": 3255704,
+        "backingStorageSize": 6569395
+      },
+      "dom": {
+        "documents": 2,
+        "nodes": 650,
+        "jsEventListeners": 62
+      }
+    }
+  ],
+  "note": "Actual rendered lab on desktop software WebGL with generated stationary target. Heap is JS heap only, no mobile thermals, sensor accuracy, battery or total GPU memory.",
+  "before": {
+    "heap": {
+      "usedSize": 2892068,
+      "totalSize": 5505024,
+      "embedderHeapUsedSize": 1607600,
+      "backingStorageSize": 3848340
+    },
+    "dom": {
+      "documents": 3,
+      "nodes": 217,
+      "jsEventListeners": 24
+    }
+  },
+  "errors": [],
+  "after": {
+    "heap": {
+      "usedSize": 5371784,
+      "totalSize": 6668288,
+      "embedderHeapUsedSize": 1357032,
+      "backingStorageSize": 3849506
+    },
+    "dom": {
+      "documents": 1,
+      "nodes": 219,
+      "jsEventListeners": 55
+    }
+  },
+  "tracksReleased": true
+}
