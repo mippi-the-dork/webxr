@@ -183,7 +183,7 @@ patterns are excluded; carts that merely miss cones due to timing still
 count. Small puzzles replay layouts directly; larger puzzles group equivalent
 event signatures and count by their multiplicities. Each result stops at a
 proven 1,000,001 (displayed as 1,000,000+) or exhausts its search. A large
-search can take time; closing the panel cancels it.
+search can take time. The counter runs in a Web Worker with bounded count-only caches, and shows confirmed passing and mastery lower bounds throughout the search. Cancel counting (or closing its panel) stops the worker.
 
 The optional new fields extend v1 share codes without invalidating older
 links. `node tests/creator-parity.test.mjs` verifies copies of all 80 orders

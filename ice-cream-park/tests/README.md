@@ -105,3 +105,9 @@ Creator parity: `node tests/creator-parity.test.mjs` replays all 80 campaign
 and bonus reference solutions through copied custom parks; validates authored
 scenery and gate selection, independent order budgets, reset transitions,
 checkpoint restoration, verified Gold, exact and bounded solution counting.
+
+Census responsiveness: `node tests/census-progress.test.mjs` verifies
+monotonic confirmed lower bounds, bounded memo caches, native campaign count
+parity, the one-million cap and cancellation beyond 100k grouped visits.
+`node tests/census-worker.test.mjs` runs the production worker in a Node
+thread and verifies progress, cancellation, parent responsiveness and disposal.
