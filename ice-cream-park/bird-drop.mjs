@@ -15,9 +15,11 @@ export function dropContour(points,outline=false){
  const cx=points.reduce((a,p)=>a+p[0],0)/points.length,cz=points.reduce((a,p)=>a+p[1],0)/points.length;
  return points.map(([x,z])=>{const dx=x-cx,dz=z-cz,n=Math.hypot(dx,dz)||1;return outline?[x+.012*dx/n,z+.012*dz/n]:[x,z];});
 }
+// New workshop birds match the campaign cadence. Existing authored periods are retained.
+export const DEFAULT_BIRD_PERIOD=4;
 export function addBird(park,route=0){
  if(park.birds.length>=4)return -1;
- park.birds.push({route,phase:2,period:8,drops:[]});
+ park.birds.push({route,phase:2,period:DEFAULT_BIRD_PERIOD,drops:[]});
  return park.birds.length-1;
 }
 // Painting creates a bird only when an actual drop is added. Existing birds

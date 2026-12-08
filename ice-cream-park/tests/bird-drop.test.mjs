@@ -5,19 +5,19 @@ import {tilePreview,birdDropArt2D} from '../park-2d.mjs';
 import {LEVEL_DEFS} from '../campaign.mjs';
 registerHooks({resolve(s,c,next){return next(s==='three'?new URL('../vendor/three.module.js',import.meta.url).href:s,c)}});
 const {birdDropGeometry}=await import('../bird-drop-geometry.mjs');
-// Workshop defaults intentionally remain distinct from the campaign cadence.
+// Workshop defaults match the campaign cadence; existing authored periods remain unchanged.
 assert.deepEqual(LEVEL_DEFS.flatMap((level,i)=>(level.birds??[]).map(b=>[i+1,b.phase,b.period])),[[9,2,4],[10,3,4]]);
-const existing={birds:[{route:0,phase:3,period:4,drops:[2]}]};
+const existing={birds:[{route:0,phase:3,period:8,drops:[2]}]};
 toggleBirdDrop(existing,0,0,3);
-assert.deepEqual(existing.birds,[{route:0,phase:3,period:4,drops:[2,3]}]);
+assert.deepEqual(existing.birds,[{route:0,phase:3,period:8,drops:[2,3]}]);
 const park={birds:[]};
 let r=toggleBirdDrop(park,0,0,3);
-assert.deepEqual(park.birds,[{route:0,phase:2,period:8,drops:[3]}]);assert.equal(r.index,0);
+assert.deepEqual(park.birds,[{route:0,phase:2,period:4,drops:[3]}]);assert.equal(r.index,0);
 toggleBirdDrop(park,0,0,5);assert.deepEqual(park.birds[0].drops,[3,5]);
 r=toggleBirdDrop(park,0,1,2);assert.equal(r.index,1);assert.deepEqual(park.birds[1].drops,[2]);
 r=toggleBirdDrop(park,1,0,5);assert.equal(r.index,0);assert.deepEqual(park.birds[0].drops,[3]);
 r=toggleBirdDrop(park,0,0,3);assert.equal(park.birds.length,1);assert.equal(park.birds[0].route,1);
-const i=addBird(park,1);assert.equal(i,1);toggleBirdDrop(park,i,0,4);assert.equal(park.birds[i].route,0);
+const i=addBird(park,1);assert.equal(i,1);assert.deepEqual(park.birds[i],{route:1,phase:2,period:4,drops:[]});toggleBirdDrop(park,i,0,4);assert.equal(park.birds[i].route,0);
 assert.equal(park.birds[0].route,1);
 filterBirdDrops(park,0,s=>s!==4);assert.equal(park.birds.length,1);
 for(let n=0;n<3;n++)addBird(park,1);assert.equal(addBird(park),-1);
