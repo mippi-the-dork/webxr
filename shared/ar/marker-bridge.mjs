@@ -23,8 +23,8 @@ function fit(T,pairs){
  return f;
 }
 export class MarkerBridge{
- constructor(T){this.T=T;this.pairs=[];this.fit=null;this.lastMarker=null;this.candidate=null;this.lastFrame=null;this.streak=0;this.recoveries=0;this.ever=false;this.state='searching';this.camera=null;this.reason='scan marker';}
- invalidate(reason='camera interrupted'){this.pairs=[];this.fit=null;this.streak=0;this.lastMarker=null;this.candidate=null;this.camera=null;this.state='searching';this.reason=reason;this.lastFrame=null;}
+ constructor(T){this.T=T;this.resetSerial=0;this.pairs=[];this.fit=null;this.lastMarker=null;this.candidate=null;this.lastFrame=null;this.streak=0;this.recoveries=0;this.ever=false;this.state='searching';this.camera=null;this.reason='scan marker';}
+ invalidate(reason='camera interrupted'){this.resetSerial++;this.pairs=[];this.fit=null;this.streak=0;this.lastMarker=null;this.candidate=null;this.camera=null;this.state='searching';this.reason=reason;this.lastFrame=null;}
  update({time,markerCamera,vioCamera,vioReady}){
   if(!Number.isFinite(time)||this.lastFrame!==null&&time<=this.lastFrame)return;
   if(this.lastFrame!==null&&time-this.lastFrame>FRESH)this.invalidate('frame gap');

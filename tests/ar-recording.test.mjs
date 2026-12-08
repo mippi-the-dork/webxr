@@ -7,9 +7,9 @@ const make=limits=>{const r=new SensorRecording({consent:true,limits});r.configu
 const sample=(gray,time)=>({gray,width:32,height:32,time,motion:[{t:time-1,accel:[0,0,9.81],gyro:[0,0,0]}],up:[0,0,1],raw:{status:1,confidence:0,reason:1},ready:false});
 test('consented bounded recording preserves engine inputs, not the mutable capture buffer',async()=>{
  assert.throws(()=>new SensorRecording(),/consent/);const r=make({...recordingLimits,frames:2}),pixel=new Uint8Array(1024).fill(17);
- assert.ok(r.capture(sample(pixel,100)));pixel.fill(42);assert.ok(r.capture(sample(pixel,170)));assert.equal(r.capture(sample(pixel,240)),false);assert.equal(r.state,'finished');
+ assert.ok(r.capture(sample(pixel,100)));pixel.fill(42);assert.ok(r.capture({...sample(pixel,170),markerReset:true}));assert.equal(r.capture(sample(pixel,240)),false);assert.equal(r.state,'finished');
  const bytes=new Uint8Array(await r.exportBlob().arrayBuffer()),{recording,frame}=parseSensorRecording(bytes);
- assert.equal(recording.frames.length,2);assert.equal(recording.imu.length,2);assert.deepEqual(recording.frames[0].up,[0,0,1]);assert.equal(frame(recording.frames[0])[0],17);assert.equal(frame(recording.frames[1])[0],42);assert.equal(recording.frames[0].truth,undefined);assert.throws(()=>parseSensorRecording(bytes.subarray(0,-1)),/size/);
+ assert.equal(recording.frames.length,2);assert.equal(recording.frames[1].markerReset,true);assert.equal(recording.imu.length,2);assert.deepEqual(recording.frames[0].up,[0,0,1]);assert.equal(frame(recording.frames[0])[0],17);assert.equal(frame(recording.frames[1])[0],42);assert.equal(recording.frames[0].truth,undefined);assert.throws(()=>parseSensorRecording(bytes.subarray(0,-1)),/size/);
  const {report}=await replayRecording(await loadEngine(),recording,frame);assert.equal(report.frames,2);assert.equal(report.liveComparison.frames,2);assert.equal(report.trajectory,null);
  r.discard();assert.equal(r.bytes,0);assert.throws(()=>r.exportBlob(),/Stop/);
 });

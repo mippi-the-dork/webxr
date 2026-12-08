@@ -44,10 +44,11 @@ try{
  });
  for(const p of pixels){assert.ok(p.projectionPixel[1]>240&&p.projectionPixel[0]<10,JSON.stringify(p));assert.ok(p.centerPixel[2]>240&&p.centerPixel[1]<10,JSON.stringify(p));}
  await page.locator('input[value=marker]').check();await page.locator('#record-sensors').check();await page.locator('#start').click();
- await page.waitForFunction(()=>!document.getElementById('place').disabled,{},{timeout:25000});await page.locator('#place').click();
+ await page.waitForFunction(()=>!document.getElementById('place').disabled,{},{timeout:25000});await page.locator('#place').click();await page.waitForFunction(()=>document.getElementById('place').hidden);
+ await page.waitForFunction(()=>/Marker aligned|Aim at a tile/.test(document.getElementById('instruction').textContent)||!document.getElementById('confirm-anchor').hidden);if(await page.locator('#confirm-anchor').isVisible())await page.locator('#confirm-anchor').click();
  const tap=()=>page.locator('#view').evaluate(e=>e.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})));
  const waitTaps=n=>page.waitForFunction(n=>document.querySelector('#report').textContent.includes('tile taps: '+n),n,{timeout:10000});
- await tap();await waitTaps(1);await page.evaluate(()=>window.showMarker=false);await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Tracking: searching'));
+ await tap();try{await waitTaps(1);}catch(e){console.error(await page.locator('#report').textContent(),await page.locator('#instruction').textContent());throw e;}await page.evaluate(()=>window.showMarker=false);await page.waitForFunction(()=>document.querySelector('#report').textContent.includes('Tracking: searching'));
  await tap();await waitTaps(1);await page.evaluate(()=>window.showMarker=true);await page.locator('#confirm-anchor').waitFor({state:'visible'});await tap();await waitTaps(1);
  await page.locator('#confirm-anchor').click();await tap();await waitTaps(2);
  await page.locator('#stop-recording').click();await page.locator('#stop').click();await page.locator('#download-recording').waitFor({state:'visible'});

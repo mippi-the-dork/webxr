@@ -1,0 +1,32 @@
+{
+  "sessions": [
+    {
+      "iteration": 0,
+      "initialFrames": 3,
+      "tracking": true,
+      "cleaned": true
+    },
+    {
+      "iteration": 1,
+      "initialFrames": 3,
+      "tracking": true,
+      "cleaned": true
+    },
+    {
+      "iteration": 2,
+      "initialFrames": 3,
+      "tracking": true,
+      "cleaned": true
+    }
+  ],
+  "checks": [
+    "frozen camera stopped solver and input",
+    "fresh-frame reconfirmation",
+    "visibility interruption",
+    "latched zoom change",
+    "worker timeout",
+    "stop during hung worker",
+    "all realms, videos and tracks released"
+  ],
+  "note": "Synthetic camera, actual WASM/TF GPU image engine (software renderer), no physical truth."
+}

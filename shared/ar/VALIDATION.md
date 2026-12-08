@@ -314,3 +314,72 @@ reference measurements; leave unknown measurements blank. The lab report
 also distinguishes post-provider-start acquisition, observed time from loss
 to recovery, and recent frame cadence. They are not automatic substitutes for
 the human measurements. Skipped or missing checks cannot pass.
+
+## Additional failure-oriented screening
+
+This pass exercises runtime failure cases rather than relying on successful
+startup alone. `node tools/ar-validation-suite.mjs --unit-only` runs all
+repository unit/game regression tests. `--browser-only` starts a local static
+server on a free port and runs the complete synthetic browser suite in
+sequence; with no argument it runs both. Playwright and a Chromium binary
+are developer-only requirements (use AR_BROWSER_EXECUTABLE or the existing
+AR_CHROMIUM_HELPER override when needed). A failure in one check is recorded
+without skipping the remaining checks.
+
+### New guards and independently tested failure modes
+
+- Native XR cancellation, late permission, end during hit-source setup,
+  renderer setup failure, simultaneous stops, expired XRFrame and non-rigid
+  pose are covered by deterministic simulated XR session tests. Real XR
+  compositor and device hit-test behavior remain physical gates.
+- `video-freshness.mjs` rejects duplicate camera deliveries, counter resets,
+  stale feeds, and backgrounding. No moving playback clock can authorize
+  tracking. Surface configuration changes are latched even in the original
+  provider. Legacy motion must be recent; the synchronized path retains
+  its stricter causal timing gate.
+- [Image fault screening](./benchmarks/image-fault-screening.json): three
+  actual MindAR sessions with synthetic camera, zero duplicate solves when
+  delivery froze, reacquisition after new images, visibility interruption,
+  latched zoom change, hung worker timeout and cancel during a hung worker.
+  All video tracks ended and all isolated realms and videos were removed.
+  DOM/worker cleanup is not a measurement of total GPU memory.
+- [Surface fault screening](./benchmarks/surface-fault-screening.json):
+  genuine tinyvio/canvas sessions for the original surface and hybrid
+  provider, frozen camera rejection, recovery, latched zoom change and
+  camera release. The original path used a deliberately injected metric
+  pose to prove that stale video and stale motion cannot be masked by a
+  solver reporting good confidence. It is not a metric VIO accuracy test.
+- [Rendered replay screening](./benchmarks/rendered-freshness-screening.json):
+  compiled WebGL pixel and reticle tests, actual lab board and interaction
+  loss/recovery, capture and offline replay. Bridge resets between processed
+  camera frames are now captured explicitly; the new replay matched all
+  21 recorded marker states. This is replay agreement, not physical truth.
+- [Updated Chromium integration](./benchmarks/preflight-freshness-screening.json):
+  full startup, failure, recovery, orientation and report-export fixtures
+  passed, including a 10-second real provider-polling window. Both video
+  callbacks and delivered-frame-counter fallback passed stale motion tests.
+- Actual Scoop Loop image recognition, camera denial and canceled permission,
+  board placement, freeze/resume of an active order under 2x CPU throttling,
+  and 3D return with unchanged checkpoint passed. [Tactical Gym integration](./benchmarks/tactical-game-ar-screening.json)
+  additionally checked denial, 2D-to-AR placement, frozen-feed input block,
+  recovery, return to 2D, no save mutation or live tracks. All HTTP(S)
+  requests outside the local static server were blocked in that check.
+- [Image compiler round trip](./benchmarks/compiler-roundtrip-screening.json): invalid input and explicit cancellation cleaned up, then a locally compiled 391,068-byte .mind target was downloaded, selected in the rendered lab, recognized, placed and exited. No external HTTP(S) requests. The original anchor download failed in this headless host; a button-driven local download now passed.
+- Vendor SHA-256 manifest and integrity test cover all pinned tracking
+  engine files and license notices. MindAR's internal frame APIs are
+  deliberately locked to the tested snapshot. Update the manifest only
+  following an intentional dependency update and rerun the suite.
+
+### Actual elapsed endurance
+
+The earlier provider-only 3,600-second request reached
+[720 seconds (12 minutes)](./benchmarks/wall-endurance-partial.json), with
+6,894/6,894 tracking polls and no reported errors. The process did not
+complete the requested 30/60-minute checkpoints. A new
+`tools/ar-rendered-endurance.mjs` records actual renderer frame cadence,
+provider diagnostics, JS heap and DOM counters every 30 seconds. Set
+AR_DURATION_SECONDS=3600 and AR_CHECKPOINT_FILE to retain incremental
+results. [Partial rendered run](./benchmarks/rendered-endurance-partial.json)
+is not a completed endurance run; software WebGL and generated stationary
+marker cannot establish real-world stability, total GPU memory, thermals
+or battery life.

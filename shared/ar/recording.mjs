@@ -16,7 +16,7 @@ export class SensorRecording{
   this.config={width,height,calibration:{fx:calibration.fx,fy:calibration.fy,cx:calibration.cx,cy:calibration.cy},cameraFromImu:[...cameraFromImu],orientation:Number.isFinite(orientation)?orientation:0,videoSize:vec(videoSize,2),markerWidthMeters:Number.isFinite(markerWidthMeters)?markerWidthMeters:null,calibrationSource:String(calibrationSource??'unknown'),...(tuning?{tuning:{...tuning}}:{})};
   this.state='recording';
  }
- capture({gray,width,height,time,motion=[],up,raw,pose,ready,marker,timingSource}){
+ capture({gray,width,height,time,motion=[],up,raw,pose,ready,marker,markerReset=false,timingSource}){
   if(this.state!=='recording')return false;
   const {width:w,height:h}=this.config;
   if(width!==w||height!==h||!(gray instanceof Uint8Array)||gray.length!==w*h){this.finish('camera configuration changed');return false;}
@@ -25,7 +25,7 @@ export class SensorRecording{
   const normalized=motion.map(s=>({t:s.t/1000,accel:vec(s.accel,3),gyro:vec(s.gyro,3)}));
   if(normalized.some((s,i)=>!Number.isFinite(s.t)||s.t>time/1000||!s.accel||!s.gyro||s.t<=(i?normalized[i-1].t:this.imu.at(-1)?.t??-Infinity))){this.finish('invalid motion order');return false;}
   const observed={delivered:!!pose,ready:!!ready,status:raw?.status??null,confidence:raw?.confidence??null,reason:raw?.reason??null,position:vec(raw?.position,3),quaternion:vec(raw?.quaternion,4)};
-  const entry={t:time/1000,up:vec(up,3),observed,marker:marker?{state:String(marker.state??''),cameraMatrix:vec(marker.cameraMatrix,16),scale:Number.isFinite(marker.scale)?marker.scale:null}:null};
+  const entry={t:time/1000,...(markerReset?{markerReset:true}:{}),up:vec(up,3),observed,marker:marker?{state:String(marker.state??''),cameraMatrix:vec(marker.cameraMatrix,16),scale:Number.isFinite(marker.scale)?marker.scale:null}:null};
   this.timingSource??=timingSource??null;this.frames.push(entry);this.imu.push(...normalized);this.pixels.push(gray.slice());this.bytes+=gray.length;return true;
  }
  finish(reason='stopped by tester'){if(this.state==='armed'||this.state==='recording'){this.state='finished';this.reason=reason;}}

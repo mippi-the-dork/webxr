@@ -10,7 +10,7 @@ import {SensorRecording} from '../shared/ar/recording.mjs';
 import {cameraAvailable} from '../shared/ar/camera.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
 let renderer,provider=null,starting=false,cancelStart=false,placed=false,latest=null,lastTime=0,fps=0,frames=0,diagnosticTime=0,rayValid=false,taps=0,report='',error='',lastSize='';
-let recording=null;
+let recording=null,customTargetUrl=null;
 let diagnostics=null,lastReport=null,anchorConfirmation=new TrackingGate();
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.01,100),board=new T.Group(),ray=new T.Raycaster();
 scene.add(new T.HemisphereLight(0xffffff,0x667766,2),board);
@@ -72,6 +72,8 @@ function updateDiagnostic(time,sample){
  `Calibration: ${sample?.calibrationSource??'provider supplied'}`,
  recording&&['armed','recording'].includes(recording.state)?`Raw capture: ${recording.frames.length} frames · ${(recording.bytes/1048576).toFixed(1)} MiB · Stop capture to finish`:'',
  sample?.marker?`Marker: ${sample.marker.state} | ${sample.marker.reason} | scale: ${sample.marker.scale?.toFixed(3)??'not locked'} | pairs: ${sample.marker.pairs} | fit error: ${sample.marker.fitError==null?'n/a':(1000*sample.marker.fitError).toFixed(1)+' mm'} | detection p95: ${sample.marker.processing?.p95Ms?.toFixed(1)??'n/a'} ms`:'',
+ sample?.cameraFreshness?`Camera delivery: ${sample.cameraFreshness.fresh?'fresh':'waiting'} · ${sample.cameraFreshness.ageMs?.toFixed(0)??'n/a'} ms · ${sample.cameraFreshness.scheduler??'waiting'}`:'',
+ sample?.imageTracking?`Image solver: ${sample.imageTracking.recoveries} recoveries · ${sample.imageTracking.dropped} dropped · p95 ${sample.imageTracking.processing?.p95Ms?.toFixed(1)??'n/a'} ms`:'',
  sample?.timing?`Timing: ${sample.timing.scheduler} / ${sample.timing.source??'waiting'} | frame age: ${sample.timing.frameAgeMs?.toFixed(0)??'n/a'} ms | motion age: ${sample.timing.motionAgeMs?.toFixed(0)??'n/a'} ms | dropped: ${sample.timing.busy+sample.timing.clockRejected+sample.timing.engineRejected} | readiness: ${sample.timing.readiness.reason} | tracking p95: ${sample.timing.processing?.p95Ms?.toFixed(1)??'n/a'} ms`:'',
  `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,`Tracking: ${stats?.trackingPercent?.toFixed(1)??'0'}% | lost: ${stats?.losses??0} | recovered: ${stats?.recoveries??0}`,
  `Frame p95: ${stats?.frameP95Ms?.toFixed(1)??'n/a'} ms | motion events: ${diagnostics?.motionEvents??0}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
@@ -90,7 +92,7 @@ function render(time,frame){
   ring.visible=!!guarded.placementMatrix;if(ring.visible){ring.matrix.fromArray(guarded.placementMatrix);ring.matrixWorldNeedsUpdate=true;}
   board.visible=guarded.visible;const alignment=guarded.needsConfirmation;$('confirm-anchor').hidden=!alignment;
   $('place').disabled=!ring.visible;$('place').hidden=placed;
-  $('instruction').textContent=latest.tracking==='restart required'?'Camera configuration changed. Exit and restart tracking.':!rayValid?(placed?'Tracking lost. Input is blocked. '+(provider.id==='marker'?'Return to the stationary square marker.':provider.mode==='image'?'Return to the printed image.':'Keep the board area in view and move slowly.'):provider.id==='marker'?'Aim at the complete stationary square marker.':provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):alignment?'Tracking recovered. Check that the board is still aligned, then Confirm board alignment or Reposition.':provider.id==='marker'&&!latest.marker?.scale?'Marker aligned. Move sideways with the marker visible to lock scale.':'Aim at a tile and tap the view. Move around the board to test stability.';
+  $('instruction').textContent=latest.tracking==='restart required'?(latest.error||'Camera configuration changed. Exit and restart tracking.'):!rayValid?(placed?'Tracking lost. Input is blocked. '+(provider.id==='marker'?'Return to the stationary square marker.':provider.mode==='image'?'Return to the printed image.':'Keep the board area in view and move slowly.'):provider.id==='marker'?'Aim at the complete stationary square marker.':provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):alignment?'Tracking recovered. Check that the board is still aligned, then Confirm board alignment or Reposition.':provider.id==='marker'&&!latest.marker?.scale?'Marker aligned. Move sideways with the marker visible to lock scale.':'Aim at a tile and tap the view. Move around the board to test stability.';
   updateDiagnostic(time,latest);renderer.render(scene,camera);
  }catch(e){error=e.message;diagnostics?.error(error);void end(error);}
 }
@@ -106,6 +108,7 @@ $('reset').onclick=()=>{placed=false;board.visible=false;anchorConfirmation.upda
 async function end(message='Tracking stopped.'){
  if(starting){cancelStart=true;void provider?.stop();experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
  recording?.finish('session ended');recordingUI();const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
+ if(customTargetUrl){URL.revokeObjectURL(customTargetUrl);customTargetUrl=null;}
  if(diagnostics){diagnostics.event('stop',message);lastReport=diagnostics.snapshot();$('download-last').disabled=false;}
  experience.hidden=true;board.visible=false;ring.visible=false;latest=null;rayValid=false;placed=false;lastSize='';canvas.removeAttribute('style');$('start').disabled=false;$('availability').textContent=message;
 }
@@ -114,9 +117,9 @@ experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hu
 $('start').onclick=async()=>{
  if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new TrackingGate();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
  try{
-  initRenderer();const id=selected();const capture=['tinyvio','marker'].includes(id)&&$('record-sensors').checked&&!recording?new SensorRecording({consent:true}):null;if(capture){recording=capture;$('record-sensors').checked=false;recordingUI();}diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking',marker:'Marker-assisted surface'}[id];
-  if(id==='native')provider=new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider?.id==='native')void end('Native AR session ended.');}});
-  else{renderer.xr.enabled=false;provider=new ManagedProvider(['tinyvio','marker'].includes(id)?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,synchronizedTiming:$('sync-timing').checked,recorder:capture,markerWidthMeters:id==='marker'?Number($('marker-width').value)/100:null}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
+  initRenderer();const id=selected();if(id==='mindar'){const file=$('target-file').files[0];if(file){if(file.size>16*1024*1024||!file.size)throw Error('Choose a compiled .mind file of up to 16 MiB.');customTargetUrl=URL.createObjectURL(file);}}const capture=['tinyvio','marker'].includes(id)&&$('record-sensors').checked&&!recording?new SensorRecording({consent:true}):null;if(capture){recording=capture;$('record-sensors').checked=false;recordingUI();}diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking',marker:'Marker-assisted surface'}[id];
+  if(id==='native'){const managed=new ManagedProvider(new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider===managed)void end('Native AR session ended.');}}));provider=managed;}
+  else{renderer.xr.enabled=false;provider=new ManagedProvider(['tinyvio','marker'].includes(id)?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,synchronizedTiming:$('sync-timing').checked,recorder:capture,markerWidthMeters:id==='marker'?Number($('marker-width').value)/100:null}):new ImageProvider({THREE:T,container:stage,targetUrl:customTargetUrl??new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
   await provider.start();if(cancelStart){starting=false;await end('Startup cancelled.');return;}diagnostics.cameraReady();renderer.setAnimationLoop(render);$('stop').disabled=false;
  }catch(e){starting=false;if(!cancelStart)diagnostics?.error(e.message);await end(cancelStart?'Startup canceled.':'Could not start: '+(e?.message||String(e)));}
  finally{starting=false;$('stop').disabled=false;}

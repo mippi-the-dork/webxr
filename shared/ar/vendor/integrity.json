@@ -1,0 +1,15 @@
+{
+  "shared/ar/vendor/mindar/APACHE-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+  "shared/ar/vendor/mindar/LICENSE": "4f3aa5215ac0346a823170c9f9677da25c3e8bdb8243693118a3711e157d7fff",
+  "shared/ar/vendor/mindar/controller-mGt1s8dJ.js": "98a90806c01077a46fc5a3daddc6441ac9d61c5b85b3cc09d3f0b2087d228713",
+  "shared/ar/vendor/mindar/mindar-image.prod.js": "a21eef9a98ed73aee589a219b35e580c50b501c6f50f88d6eed16dcef9b8dec2",
+  "shared/ar/vendor/mindar/ui-fBadYuor.js": "aed9538fec28fecfb0a564da48fbf053ac2549d3314746e67182d381b3a24c31",
+  "shared/ar/vendor/viro/LICENSE": "277cbe967cb05e11296ba9d38d11e8127b5d449aeab0f475e330c1bf01785b51",
+  "shared/ar/vendor/viro/THIRD-PARTY-LICENSES.md": "ee738ea391bbd57bbb0560d93d5da7f89375961c5d6b0883e648d14fe8af3487",
+  "shared/ar/vendor/viro/dist/arSession.js": "e66ddef86a7d0eb7676981b18db5efaa41bce9653b6b93e1de5f272e5dba327f",
+  "shared/ar/vendor/viro/dist/poseFilter.js": "c3197329116c3b84dc151c4763467d90087b99dce5273fb6913f2632584c3e9a",
+  "shared/ar/vendor/viro/dist/sceneApi.js": "187ec1f940f253ecb2437927e20eedcc2629588f5a99a0e7dc14ec6260d4c657",
+  "shared/ar/vendor/viro/dist/slamLoader.js": "4210aea966eebb5b8ef51d309ccb17d60a9b114e6fe61cbba279398b80b13bbe",
+  "shared/ar/vendor/viro/slam/tinyvio-slam.js": "ac76e15448a117fc2b1a60bc66d7d5c0421971d6f9ee92a10410f0ca8cee635c",
+  "shared/ar/vendor/viro/slam/tinyvio-slam.wasm": "b4a8498e74de7e50af5a9ffc22588c1c57cc35a851a7e03af12dc8468d4f4c50"
+}

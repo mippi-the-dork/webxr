@@ -1,0 +1,45 @@
+// Distinguish delivered camera images from video playback time and tracker polls.
+// No inferred frames from currentTime. A frozen frame must never authorize input.
+export class VideoFreshness {
+ constructor(video,{now=()=>performance.now(),requestFrame=fn=>requestAnimationFrame(fn),cancelFrame=id=>cancelAnimationFrame(id),document=globalThis.document,maxAge=500,onInterrupt=()=>{}}={}){
+  Object.assign(this,{video,now,requestFrame,cancelFrame,document,maxAge,onInterrupt});this.sequence=0;this.generation=0;this.lastTime=-Infinity;this.lastKey=null;this.count=0;this.running=false;this.interrupted=true;
+ }
+ start(){
+  if(this.running)return;this.running=true;this.visibility=()=>{if(this.document?.hidden)this.invalidate('page hidden');};this.document?.addEventListener('visibilitychange',this.visibility);
+  this.schedule();
+ }
+ schedule(){
+  if(!this.running)return;
+  const v=this.video;
+  if(typeof v.requestVideoFrameCallback==='function'){
+   this.scheduler='video callback';this.handle=v.requestVideoFrameCallback((now,meta)=>{this.handle=null;if(!this.running)return;this.observe(meta.presentedFrames??meta.mediaTime,now);this.schedule();});
+  }else{
+   this.scheduler='video frame counter';this.handle=this.requestFrame(now=>{this.handle=null;if(!this.running)return;const n=v.getVideoPlaybackQuality?.().totalVideoFrames;if(Number.isFinite(n)&&n>0)this.observe(n,now);this.schedule();});
+  }
+ }
+ observe(key,now=this.now()){
+  if(!this.running||this.document?.hidden||!Number.isFinite(key)||!Number.isFinite(now))return;
+  if(this.lastKey!==null&&key<this.lastKey){this.invalidate('camera counter reset');this.lastKey=null;}
+  if(key===this.lastKey)return;
+  if(now-this.lastTime>this.maxAge&&!this.interrupted)this.invalidate('camera frozen');
+  this.lastKey=key;this.lastTime=now;this.sequence++;this.count++;this.interrupted=false;
+ }
+ invalidate(reason){
+  if(!this.interrupted){this.generation++;this.onInterrupt(reason);}
+  this.lastTime=-Infinity;this.count=0;this.interrupted=true;
+ }
+ sample(now=this.now()){
+  if(!this.running||this.document?.hidden||now-this.lastTime>this.maxAge)this.invalidate('camera frame stale');
+  return {fresh:!this.interrupted&&this.count>=2,sequence:this.sequence,generation:this.generation,ageMs:Number.isFinite(this.lastTime)?Math.max(0,now-this.lastTime):null,scheduler:this.scheduler};
+ }
+ stop(){
+  if(!this.running)return;this.running=false;this.document?.removeEventListener('visibilitychange',this.visibility);
+  if(this.handle!=null){if(this.scheduler==='video callback')this.video.cancelVideoFrameCallback?.(this.handle);else this.cancelFrame(this.handle);}this.handle=null;this.invalidate('stopped');
+ }
+}
+export const screenAngle=()=>globalThis.screen?.orientation?.angle??globalThis.orientation??0;
+export function videoConfiguration(video){
+ const track=video?.srcObject?.getVideoTracks?.()[0],s=track?.getSettings?.()??{};
+ return [video?.videoWidth,video?.videoHeight,screenAngle(),s.deviceId??null,s.facingMode??null,Number.isFinite(s.zoom)?s.zoom:null];
+}
+export function sameVideoConfiguration(a,b){return !!a&&!!b&&a.length===b.length&&a.every((v,i)=>v===b[i]);}

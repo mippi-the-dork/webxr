@@ -16,7 +16,7 @@ export class ARDiagnostics{
   else if(this.state==='tracking'){this.losses++;this.lostAt=now;}
   if(next!==this.state){this.event('tracking',next,now);this.state=next;}
   if(next==='tracking'&&sample?.placementMatrix)this.placementFrames++;
-  this.maxPlanes=Math.max(this.maxPlanes,sample?.planes||0);this.lastSample={tracking:next,metric:!!sample?.metric,confidence:sample?.confidence??null,quality:sample?.quality??null,reason:sample?.reason??null,videoSize:sample?.videoSize??null,calibrationSource:sample?.calibrationSource??null,processedFrames:sample?.processedFrames??null,timing:sample?.timing??null,marker:sample?.marker??null};
+  this.maxPlanes=Math.max(this.maxPlanes,sample?.planes||0);this.lastSample={tracking:next,metric:!!sample?.metric,confidence:sample?.confidence??null,quality:sample?.quality??null,reason:sample?.reason??null,videoSize:sample?.videoSize??null,calibrationSource:sample?.calibrationSource??null,processedFrames:sample?.processedFrames??null,cameraFreshness:sample?.cameraFreshness??null,imageTracking:sample?.imageTracking??null,timing:sample?.timing??null,marker:sample?.marker??null};
  }
  error(message,now=performance.now()){this.errors.push(String(message));if(this.errors.length>20)this.errors.shift();this.event('error',message,now);}
  snapshot(now=performance.now()){

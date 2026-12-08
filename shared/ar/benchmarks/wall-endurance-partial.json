@@ -1,5 +1,5 @@
 {
-  "elapsedSeconds": 300.037,
+  "elapsedSeconds": 720.068,
   "requestedSeconds": 3600,
   "diagnostic": {
     "schema": 1,
@@ -17,17 +17,17 @@
       "webgl2": true,
       "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/140.0.7339.0 Safari/537.36"
     },
-    "durationMs": 301082,
-    "frames": 2857,
-    "trackedFrames": 2857,
+    "durationMs": 721113,
+    "frames": 6894,
+    "trackedFrames": 6894,
     "trackingPercent": 100,
     "firstTrackingMs": 1044.2999999998137,
     "losses": 0,
     "recoveries": 0,
-    "renderFps": 9.494376955248281,
-    "frameP95Ms": 115.70000000018626,
+    "renderFps": 9.70344650247354,
+    "frameP95Ms": 110.5,
     "maxPlanes": 0,
-    "placementFrames": 2857,
+    "placementFrames": 6894,
     "motionEvents": 0,
     "orientationEvents": 0,
     "taps": 0,
@@ -42,24 +42,24 @@
         480
       ],
       "calibrationSource": "estimated",
-      "processedFrames": 4480,
+      "processedFrames": 10742,
       "timing": {
         "scheduler": "video callback",
-        "observed": 4480,
-        "processed": 4480,
+        "observed": 10742,
+        "processed": 10742,
         "duplicates": 0,
         "busy": 0,
         "clockRejected": 0,
-        "lateMotion": 14,
+        "lateMotion": 23,
         "queueDropped": 0,
         "invalidMotion": 1,
         "engineRejected": 0,
-        "eventClock": 28252,
+        "eventClock": 68400,
         "arrivalClock": 0,
         "source": "callback arrival",
-        "queuedMotion": 6,
-        "frameAgeMs": 63.99999999982538,
-        "motionAgeMs": 1.199999999429565,
+        "queuedMotion": 1,
+        "frameAgeMs": 12,
+        "motionAgeMs": 4.5,
         "readiness": {
           "ready": false,
           "reason": "unreliable pose",
@@ -70,13 +70,13 @@
           "recoveryStepDeg": null
         },
         "processing": {
-          "calls": 4479,
+          "calls": 10736,
           "windowSamples": 120,
-          "p50Ms": 3.7999999998137355,
-          "p95Ms": 5.7000000001862645,
+          "p50Ms": 3.5,
+          "p95Ms": 4.6000000005587935,
           "maxMs": 71.5,
           "budgetMs": 20,
-          "overBudget": 8
+          "overBudget": 20
         }
       },
       "marker": {
@@ -86,16 +86,16 @@
         "scale": null,
         "fitError": null,
         "pairs": 0,
-        "markerAgeMs": 63.99999999982538,
-        "detectionMs": 4,
+        "markerAgeMs": 12,
+        "detectionMs": 3.5,
         "processing": {
-          "calls": 4479,
+          "calls": 10736,
           "windowSamples": 120,
-          "p50Ms": 3.7999999998137355,
-          "p95Ms": 9.600000000558794,
+          "p50Ms": 3.699999999254942,
+          "p95Ms": 6.199999999254942,
           "maxMs": 98.29999999981374,
           "budgetMs": 12,
-          "overBudget": 88
+          "overBudget": 206
         },
         "widthMeters": 0.15
       }

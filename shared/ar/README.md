@@ -131,3 +131,25 @@ The [guided validation page](../../ar-lab/validate.html) supports measured
 physical board and drift observations and aggregated diagnostic JSON export
 across the modes. Use it alongside the lab. See VALIDATION.md for the
 stress, oracle, virtual endurance and browser test results and release gates.
+
+### Session hardening and custom image targets
+
+All browser providers now require recent distinct delivered camera frames
+(requestVideoFrameCallback, or the delivered-frame counter fallback; never
+the playback clock). The original surface path additionally requires recent
+finite motion events. Camera identity, dimensions, orientation and reported
+zoom changes latch a restart requirement, even when the original values
+return. NativeProvider supports ManagedProvider cancellation and releases late
+sessions and hit sources without attaching a canceled session to the renderer.
+All placement and camera matrices must be finite rigid transforms.
+
+ImageProvider uses the pinned MindAR 1.2.5 detector and tracker with a bounded
+single-frame solver, three distinct valid poses before readiness, rigid pose
+smoothing and an isolated same-origin iframe for its TensorFlow/WebGL caches.
+The worker is stopped, the in-flight input tensor disposed, the realm removed
+and the camera released on exit. A worker timeout requires a restart. The
+image compiler also uses a disposable realm, supports cancel/timeout, and
+produces local files. Test a compiled .mind file directly in the tracking lab
+without adding it to a game or uploading it. See VALIDATION.md for the
+repeatable developer screening suite and observed results. No new remote
+service, dependency, provider preference or save schema was introduced.

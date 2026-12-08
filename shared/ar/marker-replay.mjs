@@ -11,6 +11,7 @@ export function markerReplay(T,recording){
   const time=f.t*1000,valid=row.code===0&&row.status===2&&row.confidence===3&&row.reason===0;
   gate.frame({time,valid,position:row.position,quaternion:row.quaternion,motionAgeMs:row.motionAgeMs});
   const vio=gate.ready?new T.Matrix4().compose(new T.Vector3(...row.position).applyQuaternion(frameQ),frameQ.clone().multiply(new T.Quaternion(...row.quaternion)).multiply(flip),new T.Vector3(1,1,1)).toArray():null;
+  if(f.markerReset===true)bridge.invalidate('recorded interruption');
   const corners=detector.detect(gray,recording.width,recording.height);
   bridge.update({time,markerCamera:corners&&markerCamera(T,corners,cal,recording.markerWidthMeters),vioCamera:vio,vioReady:gate.ready});
   const s=bridge.sample(time);states[s.state]=(states[s.state]??0)+1;
@@ -18,5 +19,5 @@ export function markerReplay(T,recording){
    const a=new T.Matrix4().fromArray(s.cameraMatrix),b=new T.Matrix4().fromArray(f.marker.cameraMatrix),pa=new T.Vector3().setFromMatrixPosition(a),pb=new T.Vector3().setFromMatrixPosition(b);
    squared+=pa.distanceToSquared(pb);angleSquared+=(new T.Quaternion().setFromRotationMatrix(a).angleTo(new T.Quaternion().setFromRotationMatrix(b))*180/Math.PI)**2;poses++;
   }}
- },summary(){return {states,comparedFrames:frames,stateMatches:matches,poseSamples:poses,positionRMSEM:poses?Math.sqrt(squared/poses):null,rotationRMSEDeg:poses?Math.sqrt(angleSquared/poses):null,note:'Recomputed detector and bridge agreement; not physical accuracy. Runtime interruptions outside recorded frames are not reproduced.'};}};
+ },summary(){return {states,comparedFrames:frames,stateMatches:matches,poseSamples:poses,positionRMSEM:poses?Math.sqrt(squared/poses):null,rotationRMSEDeg:poses?Math.sqrt(angleSquared/poses):null,note:'Recomputed detector and bridge agreement; not physical accuracy. Recorded bridge resets are reproduced. Other runtime interruptions outside recorded frames are not reproduced.'};}};
 }

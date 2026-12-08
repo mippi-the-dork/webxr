@@ -1,0 +1,11 @@
+{
+  "denial": true,
+  "flatToAR": true,
+  "placement": true,
+  "frozenInputBlocked": true,
+  "recovery": true,
+  "returnedToFlat": true,
+  "saveUnchanged": true,
+  "allTracksEnded": true,
+  "externalRequests": []
+}

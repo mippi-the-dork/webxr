@@ -1,3 +1,4 @@
+import {VideoFreshness,videoConfiguration,sameVideoConfiguration} from './video-freshness.mjs';
 import {checkAbort,cameraInterrupted,cameraEnded} from './lifecycle.mjs';
 // tinyvio via the pinned MIT Viro 1.4.1 session. The scene API adapter
 // receives tracking data only; no Viro renderer or React dependency is loaded.
@@ -58,26 +59,28 @@ export class SurfaceProvider {
     if(!this.available())throw new Error('Camera and motion sensors are required.');
     // Must run in the user's click handler, before other awaits.
     if(!await requestDeviceMotionPermission())throw new Error('Motion permission denied or unavailable.');
-    checkAbort(signal);const T=this.THREE;this.status={state:1,quality:0,confidence:0,reason:0};this.pose=null;this.calibration=null;this.profileInvalidated=false;this.configurationInvalidated=false;
+    checkAbort(signal);const T=this.THREE;this.status={state:1,quality:0,confidence:0,reason:0};this.pose=null;this.calibration=null;this.lastMotion=-Infinity;this.profileInvalidated=false;this.configurationInvalidated=false;
     const sceneApi={
       initAR(){},getRootNode(){return 0;},setNodeVisible(){},
       arSetCameraIntrinsics:(fx,fy,cx,cy,width,height)=>{this.calibration={fx,fy,cx,cy,width,height};
         if(this.recorder?.state==='armed'){const s=this.session,v=s?.video;this.recorder.configure({width,height,calibration:this.calibration,cameraFromImu:cameraFromDeviceQuat(orientationAngle()),orientation:orientationAngle(),videoSize:v?[v.videoWidth,v.videoHeight]:null,markerWidthMeters:this.markerWidthMeters,calibrationSource:s?.calibrationSource,tuning:s?.tuning});}
         return true;},
-      arSetPose:(qx,qy,qz,qw,px,py,pz,state)=>{this.pose={state,matrix:new T.Matrix4().compose(new T.Vector3(px,py,pz),new T.Quaternion(qx,qy,qz,qw),new T.Vector3(1,1,1)).toArray(),time:performance.now()};}
+      arSetPose:(qx,qy,qz,qw,px,py,pz,state)=>{this.pose={state,matrix:new T.Matrix4().compose(new T.Vector3(px,py,pz),new T.Quaternion(qx,qy,qz,qw),new T.Vector3(1,1,1)).toArray(),time:performance.now(),generation:this.freshness?.generation,sequence:this.freshness?.sequence};}
     };
-    if(this.markerWidthMeters!==null){this.markerBridge=new MarkerBridge(T);this.markerCost=new ProcessingWindow({budgetMs:12});this.markerDetector=new SquareMarkerDetector();this.markerVisibility=()=>{if(document.hidden)this.markerBridge?.invalidate('page hidden');};globalThis.document?.addEventListener('visibilitychange',this.markerVisibility);}
+    if(this.markerWidthMeters!==null){this.markerBridge=new MarkerBridge(T);this.markerResetSerial=0;this.markerResetBeforeFrame=false;this.markerCost=new ProcessingWindow({budgetMs:12});this.markerDetector=new SquareMarkerDetector();this.markerVisibility=()=>{if(document.hidden)this.markerBridge?.invalidate('page hidden');};globalThis.document?.addEventListener('visibilitychange',this.markerVisibility);}
     const markerOptions=this.markerBridge?{poseSmoothing:false,onProcessedFrame:({gray,width,height,time,pose,ready})=>{
       if(globalThis.document?.hidden){this.markerBridge.invalidate('page hidden');return;}
       const started=performance.now(),corners=this.markerDetector.detect(gray,width,height);
       const matrix=corners&&markerCamera(T,corners,this.calibration,this.markerWidthMeters);
       const vio=ready&&pose?new T.Matrix4().compose(new T.Vector3(...pose.position),new T.Quaternion(...pose.quaternion),new T.Vector3(1,1,1)).toArray():null;
-      this.markerBridge.update({time,markerCamera:matrix,vioCamera:vio,vioReady:ready});
+      this.markerResetBeforeFrame=this.markerBridge.resetSerial!==this.markerResetSerial;
+      this.markerBridge.update({time,markerCamera:matrix,vioCamera:vio,vioReady:ready});this.markerResetSerial=this.markerBridge.resetSerial;
       this.markerDetectionMs=performance.now()-started;this.markerCost.add(this.markerDetectionMs);
     }}:{};
+    if(!this.synchronizedTiming){this.motionListener=e=>{const a=e.accelerationIncludingGravity,r=e.rotationRate;if(a&&r&&[a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite)&&!globalThis.document?.hidden)this.lastMotion=performance.now();};globalThis.addEventListener?.('devicemotion',this.motionListener);}
     const Session=this.synchronizedTiming?SynchronizedViroSession:CalibratedViroSession;
     const session=new Session({sceneApi,detectPlanes:true,showCameraBackground:false,hideContentWhenLost:false,...markerOptions,
-      onStatus:(state,quality,detail)=>{this.status={state,quality,...detail};},...(this.recorder?{recordingActive:()=>this.recorder.state==='recording'&&!globalThis.document?.hidden,recordFrame:f=>{const v=this.session?.video,c=this.recorder.config;if(c&&(orientationAngle()!==c.orientation||v?.videoWidth!==c.videoSize?.[0]||v?.videoHeight!==c.videoSize?.[1]||globalThis.document?.hidden||cameraInterrupted(v))){this.recorder.finish('camera configuration or visibility changed');return;}this.recorder.capture({...f,marker:this.markerBridge?.sample(f.time)});}}:{})},this.calibrationProfile);
+      onStatus:(state,quality,detail)=>{this.status={state,quality,...detail};},...(this.recorder?{recordingActive:()=>this.recorder.state==='recording'&&!globalThis.document?.hidden,recordFrame:f=>{const v=this.session?.video,c=this.recorder.config;if(c&&((this.configuration&&!sameVideoConfiguration(this.configuration,videoConfiguration(v)))||orientationAngle()!==c.orientation||v?.videoWidth!==c.videoSize?.[0]||v?.videoHeight!==c.videoSize?.[1]||globalThis.document?.hidden||cameraInterrupted(v))){this.recorder.finish('camera configuration or visibility changed');return;}this.recorder.capture({...f,markerReset:this.markerResetBeforeFrame,marker:this.markerBridge?.sample(f.time)});}}:{})},this.calibrationProfile);
     this.session=session;
     try{
       await startCameraSession(session,signal);checkAbort(signal);
@@ -86,30 +89,33 @@ export class SurfaceProvider {
       if(!this.video)throw new Error('Tracking session did not expose its camera.');
       this.video.removeAttribute('style');this.video.className='ar-camera';this.container.prepend(this.video);
       this.videoSize=[this.video.videoWidth,this.video.videoHeight];
-      this.orientation=globalThis.screen?.orientation?.angle??globalThis.orientation??0;
+      this.orientation=globalThis.screen?.orientation?.angle??globalThis.orientation??0;this.configuration=videoConfiguration(this.video);
+      this.freshness=new VideoFreshness(this.video,{onInterrupt:()=>{this.pose=null;this.session?.readiness?.invalidate('camera interrupted');this.markerBridge?.invalidate('camera interrupted');this.recorder?.finish('camera interrupted');}});this.freshness.start();
     }catch(e){await this.stop();throw e;}
   }
   sample(){
     const T=this.THREE,cal=this.calibration,video=this.video;
     const profileChanged=this.session?.calibrationSource==='local profile'&&!matchCalibration(this.calibrationProfile,cameraIdentity(video,orientationAngle()));
     this.profileInvalidated||=profileChanged;
-    const configurationChanged=this.profileInvalidated||video&&(video.videoWidth!==this.videoSize?.[0]||video.videoHeight!==this.videoSize?.[1]||(globalThis.screen?.orientation?.angle??globalThis.orientation??0)!==this.orientation);
-    if(this.synchronizedTiming&&configurationChanged)this.configurationInvalidated=true;
+    const configurationChanged=this.profileInvalidated||video&&!sameVideoConfiguration(this.configuration,videoConfiguration(video));
+    if(configurationChanged)this.configurationInvalidated=true;
     if(configurationChanged||cameraInterrupted(video)||globalThis.document?.hidden)this.recorder?.finish('camera configuration or visibility changed');
     const changed=this.configurationInvalidated||configurationChanged;
     const metric=this.status?.confidence===3;
-    const now=performance.now(),timingReady=this.session?.readiness?this.session.readiness.sample(now):true;
+    const now=performance.now(),fresh=this.freshness?.sample(now),timingReady=this.session?.readiness?this.session.readiness.sample(now):true;
+    if(cameraInterrupted(video))this.freshness?.invalidate('camera interrupted');
     if(this.session?.readiness&&(changed||cameraInterrupted(video)))this.session.readiness.invalidate('camera interrupted');
-    const valid=timingReady&&!changed&&!cameraInterrupted(video)&&metric&&this.pose?.state===3&&this.status?.state===3&&now-this.pose.time<500&&this.pose.matrix.every(Number.isFinite);
+    const motionFresh=this.synchronizedTiming||now-this.lastMotion<=250;
+    const valid=fresh?.fresh&&motionFresh&&timingReady&&!changed&&!cameraInterrupted(video)&&metric&&this.pose?.generation===fresh.generation&&this.pose?.state===3&&this.status?.state===3&&now-this.pose.time<500&&this.pose.matrix.every(Number.isFinite);
     const planes=this.session?.getPlanes()||[];
     let placementMatrix=null;
     if(valid&&cal){
       const hit=this.session.hitTest(cal.width/2,cal.height/2,cal.width,cal.height).find(h=>boundedPlaneHit(T,h,planes));
       if(hit)placementMatrix=new T.Matrix4().compose(new T.Vector3(...hit.position),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...hit.normal).normalize()),new T.Vector3(1,1,1)).toArray();
     }
-    const base={tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,timing:this.session?.timingReport?.(now)??null,processedFrames:this.session?.timing?.stats.processed??null,calibrationSource:this.session?.calibrationSource??'estimated',cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
+    const base={tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,timing:this.session?.timingReport?.(now)??null,processedFrames:this.session?.timing?.stats.processed??null,cameraFreshness:fresh??null,motionFresh,calibrationSource:this.session?.calibrationSource??'estimated',cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
     if(!this.markerBridge)return base;
-    if(changed||cameraInterrupted(video)||globalThis.document?.hidden)this.markerBridge.invalidate('camera interrupted');
+    if(changed||!fresh?.fresh||cameraInterrupted(video)||globalThis.document?.hidden)this.markerBridge.invalidate('camera interrupted');
     const {cameraMatrix,...marker}=this.markerBridge.sample(now);
     const tracking=base.tracking==='restart required'?'restart required':cameraMatrix?'tracking':'searching';
     return {...base,tracking,metric:tracking==='tracking',cameraMatrix:tracking==='tracking'?cameraMatrix:null,
@@ -117,5 +123,5 @@ export class SurfaceProvider {
       marker:{...marker,detectionMs:this.markerDetectionMs??null,processing:this.markerCost.snapshot(now),widthMeters:this.markerWidthMeters}};
 
   }
-  async stop(){this.recorder?.finish('session ended');this.session?.stop();if(this.markerVisibility)globalThis.document?.removeEventListener('visibilitychange',this.markerVisibility);this.markerVisibility=null;this.markerBridge?.invalidate();this.markerBridge=null;this.markerCost=null;this.markerDetector=null;this.session=null;this.video=null;this.pose=null;this.calibration=null;}
+  async stop(){if(this.motionListener)globalThis.removeEventListener?.('devicemotion',this.motionListener);this.motionListener=null;this.freshness?.stop();this.freshness=null;this.recorder?.finish('session ended');this.session?.stop();if(this.markerVisibility)globalThis.document?.removeEventListener('visibilitychange',this.markerVisibility);this.markerVisibility=null;this.markerBridge?.invalidate();this.markerBridge=null;this.markerCost=null;this.markerDetector=null;this.session=null;this.video=null;this.pose=null;this.calibration=null;}
 }
