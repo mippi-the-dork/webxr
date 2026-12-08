@@ -3,9 +3,10 @@
 import {TYPES,boardFor,fresh,customOrderBudget,coneSpec} from './sim.mjs?v=20261208-25';
 import {replayOrder} from './creative-core.mjs?v=20261208-25';
 import {findLayout} from './creative-solver.mjs?v=20261208-25';
-import {censusPlacements,formatSolutionCount,COUNT_LIMIT} from './census-placements.mjs?v=20261208-26';
+import {censusPlacements,formatSolutionCount,SOLUTION_CAP} from './census-placements.mjs?v=20261208-33';
 import {compileCensus} from './census-events.mjs?v=20261208-26';
-const CAP=Number(COUNT_LIMIT);
+export const WORKSHOP_SOLUTION_CAP=100000;
+const DEFAULT_SOLUTION_CAP=Number(SOLUTION_CAP);
 const pause=()=>new Promise(r=>setTimeout(r,0));
 const combine=(a,b)=>!a?b:!b?a:9;
 function apply(s,e,a){
@@ -37,9 +38,8 @@ function canonical(s,recipe){
  let r=s.slice(0,i);for(;i<s.length;i++)r+=String.fromCharCode((s.charCodeAt(i)&15)===7?23:10);
  return r;
 }
-const sat=(a,b)=>Math.min(CAP,a+b);
-const mul=(a,b)=>Math.min(CAP,a*b);
-function* frontier(m,mastery,stats,cancel,record,already,witness){
+function* frontier(m,mastery,stats,cancel,record,already,witness,CAP){
+ const sat=(a,b)=>Math.min(CAP,a+b),mul=(a,b)=>Math.min(CAP,a*b);
  const budget=mastery?Math.min(m.budget,m.par):m.budget,cartLimit=mastery?m.cartPar:m.lots.length;
  const {lots,events,specs}=m,recipes=specs.map(s=>encode(s.recipe)),stacks=specs.map((s,j)=>canonical(encode(s.stack),recipes[j])),total=specs.reduce((n,s)=>n+s.weight,0),need=mastery?total:m.need;
  const acts=events.map(e=>e.fixed),dead='!',chosen=[];
@@ -100,7 +100,8 @@ function* frontier(m,mastery,stats,cancel,record,already,witness){
  yield* solve(0,0,0,0,1);
  return found;
 }
-export async function countStaticLayoutsLocal(level,index,{limit=Infinity,yieldEvery=20,cancel=()=>false,onProgress=()=>{},frontierOnly=false,progressInterval=150,sliceMs=12,includeExamples=false,quickSearch=false,quickLimit=1800}={}){
+export async function countStaticLayoutsLocal(level,index,{limit=Infinity,yieldEvery=20,cancel=()=>false,onProgress=()=>{},frontierOnly=false,progressInterval=150,sliceMs=12,includeExamples=false,quickSearch=false,quickLimit=1800,countCap=DEFAULT_SOLUTION_CAP}={}){
+ const CAP=countCap+1;
  const w=level.orders[index],g=fresh(0,level),b=boardFor(g),budget=customOrderBudget(level,index),types=level.machines??Object.keys(TYPES),upgrades=level.upgrades!==false;
  const slots=censusPlacements(b,{types,upgrades,budget});
  const lanes=Array.from({length:w.count},(_,i)=>coneSpec(w,i,'choice')).some(s=>s.route==='choice')?[0,1]:[0];
@@ -124,7 +125,7 @@ export async function countStaticLayoutsLocal(level,index,{limit=Infinity,yieldE
   if(!examples.mastery&&fullMastery(r))examples.mastery=proof;
  }
  const currentCounts=()=>({passing:Math.max(passing,mastery,examples.passing?1:0),mastery:Math.max(mastery,examples.mastery?1:0)});
- const extra=()=>includeExamples?{examples:{...examples},quickChecked,quickDiagnostic}:{};
+ const extra=()=>({...(countCap===DEFAULT_SOLUTION_CAP?{}:{countCap}),...(includeExamples?{examples:{...examples},quickChecked,quickDiagnostic}:{})});
  function finalCounts(exact){
   if(exact&&(examples.passing&&!passing||examples.mastery&&!mastery))throw Error('Count did not match the verified example');
   if(includeExamples&&(passing>0&&!examples.passing||mastery>0&&!examples.mastery))throw Error('Positive count has no replayable example');
@@ -167,7 +168,7 @@ export async function countStaticLayoutsLocal(level,index,{limit=Infinity,yieldE
    if(cancel()||(full?mastery:passing)>=CAP)break;
    const it=frontier(m,full,stats,cancel,n=>{if(full)mastery=n;else passing=n;},full?mastery:passing,includeExamples?(carts)=>{
     if(full? !examples.mastery:!examples.passing)remember({lane:lanes[li],carts},full);
-   }:null);
+   }:null,CAP);
    let r=it.next(),slice=performance.now();
    while(!r.done&&!cancel()){
     if(performance.now()-slice>=sliceMs){progress(false,true);await pause();slice=performance.now();}
@@ -190,9 +191,9 @@ export function countStaticLayouts(level,index,opts={}){
  if(typeof Worker==='undefined'||opts.worker===false)return countStaticLayoutsLocal(level,index,opts);
  const {cancel=()=>false,onProgress=()=>{},...settings}=opts;
  activeWorkerCancel?.();
- let worker;try{worker=new Worker(new URL('./creator-census-worker.mjs?v=20261208-28',import.meta.url),{type:'module'});}catch(e){return countStaticLayoutsLocal(level,index,opts);}
+ let worker;try{worker=new Worker(new URL('./creator-census-worker.mjs?v=20261208-33',import.meta.url),{type:'module'});}catch(e){return countStaticLayoutsLocal(level,index,opts);}
  return new Promise((resolve,reject)=>{
-  let latest={checked:0,passing:0,mastery:0,total:'0',weighted:true},finished=false,timer;
+  let latest={checked:0,passing:0,mastery:0,total:'0',weighted:true,...(settings.countCap===undefined||settings.countCap===DEFAULT_SOLUTION_CAP?{}:{countCap:settings.countCap})},finished=false,timer;
   const cleanup=()=>{finished=true;clearInterval(timer);worker.terminate();if(activeWorkerCancel===stop)activeWorkerCancel=null;};
   const stop=()=>{if(finished)return;cleanup();resolve({...latest,exact:false,cancelled:true});};
   activeWorkerCancel=stop;
@@ -208,14 +209,15 @@ export function countStaticLayouts(level,index,opts={}){
   try{worker.postMessage({level,index,settings});}catch(e){cleanup();reject(e);}
  });
 }
-export function analyzeOrder(level,index,opts={}){return countStaticLayouts(level,index,{...opts,includeExamples:true,quickSearch:opts.quickSearch!==false});}
+export function analyzeOrder(level,index,opts={}){return countStaticLayouts(level,index,{...opts,countCap:WORKSHOP_SOLUTION_CAP,includeExamples:true,quickSearch:opts.quickSearch!==false});}
 export function censusProgressText(p){
- const fmt=(n,done)=>n>=CAP||done?formatSolutionCount(n):'≥'+formatSolutionCount(n);
+ const cap=p.countCap??DEFAULT_SOLUTION_CAP;
+ const fmt=(n,done)=>n>cap||done?formatSolutionCount(n,cap):'≥'+formatSolutionCount(n,cap);
  if(p.phase==='quick')return 'Looking for an example · '+(p.quickChecked??0).toLocaleString()+' quick trials…';
  return (p.weighted?'Analyzed '+p.checked.toLocaleString()+' grouped states'+(p.reachChecks?' · '+p.reachChecks.toLocaleString()+' feasibility checks':''):'Checked '+p.checked.toLocaleString()+' layouts')+' · '+fmt(p.passing,p.passingDone)+' passing · '+fmt(p.mastery,p.masteryDone)+' mastery. '+(p.phase==='mastery'?'Counting mastery…':p.phase==='passing'?'Counting passing layouts…':'Checking layouts…');
 }
 
 export function censusText(r){
- const fmt=n=>formatSolutionCount(n);
- return (r.exact?'':'Found at least: ')+fmt(r.passing)+' passing · '+fmt(r.mastery)+' full mastery. '+(r.weighted?'Grouped equivalent layouts. ':fmt(r.checked)+' / '+fmt(r.total)+' layouts checked. ')+(r.exact?'Counts above one million are capped.':'Search incomplete; more may exist.');
+ const cap=r.countCap??DEFAULT_SOLUTION_CAP,fmt=n=>formatSolutionCount(n,cap);
+ return (r.exact?'':'Found at least: ')+fmt(r.passing)+' passing · '+fmt(r.mastery)+' full mastery. '+(r.weighted?'Grouped equivalent layouts. ':fmt(r.checked)+' / '+fmt(r.total)+' layouts checked. ')+(r.exact?'Counts above '+cap.toLocaleString('en-US')+' are capped.':'Search incomplete; more may exist.');
 }

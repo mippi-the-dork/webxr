@@ -115,4 +115,6 @@ thread and verifies progress, cancellation, parent responsiveness and disposal.
 Unified creator analysis: `node tests/creator-analysis.test.mjs` reproduces
 a real 1800-trial heuristic miss on 05:04 and independently replays the
 counter-generated witnesses for passing and mastery, including cancellation,
-path choice and truly unsolvable static orders.
+path choice and truly unsolvable static orders. Workshop Analyze order / Analyze park
+counts saturate at 100,001 (100,000+ in the UI), while the campaign census
+and player-facing count retain their existing one-million cap.

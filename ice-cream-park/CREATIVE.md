@@ -188,8 +188,8 @@ Every legal path-reaching cart type, tile, pattern and selectable route
 counts separately. Geometrically unreachable patterns are excluded; carts
 that merely miss cones due to timing still count. Small puzzles replay
 layouts directly; larger ones group equivalent event signatures and count
-by their multiplicities. Each count stops at a proven 1,000,001 (displayed
-as 1,000,000+) or exhausts its search. An exact zero proves no static layout
+by their multiplicities. Each workshop analysis count stops at a proven 100,001 (displayed
+as 100,000+) or exhausts its search. Passing and mastery are capped independently. An exact zero proves no static layout
 can solve that order, not that live editing is impossible. The search runs
 in a worker with bounded caches; editing or canceling invalidates the
 active job. The player-facing order information retains counts without

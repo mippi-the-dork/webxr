@@ -30,6 +30,7 @@ try{
  assert.equal(created,4);assert.equal(terminated,4);
  const p=campaignTemplate(0),analysis=await analyzeOrder(p,2,{quickSearch:false});
  assert.ok(analysis.exact&&analysis.examples.passing&&analysis.examples.mastery);
+ assert.deepEqual([analysis.countCap,analysis.passing,analysis.mastery],[100000,100001,114]);
  assert.ok(replayOrder(p,2,analysis.examples.mastery.layout)?.mastery.perfect);
  assert.equal(created,5);assert.equal(terminated,5);
  console.log('Isolated worker protocol, responsive parent, cancellation, exact capped result and single active worker validated.');
