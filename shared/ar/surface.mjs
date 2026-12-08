@@ -4,6 +4,33 @@ import {checkAbort,cameraInterrupted,cameraEnded} from './lifecycle.mjs';
 import {ViroArSession,requestDeviceMotionPermission} from './vendor/viro/dist/arSession.js';
 import {cameraAvailable} from './camera.mjs';
 import {projectionFromIntrinsics} from './math.mjs';
+// Viro's hitTest intersects infinite planes. A placement must instead land
+// inside the observed boundary (or finite reported extents when no polygon is
+// available). Never extrapolate from a single feature point or beyond an edge.
+export function boundedPlaneHit(T,hit,planes){
+  const finite=(v,n)=>Array.isArray(v)&&v.length===n&&v.every(Number.isFinite);
+  if(hit?.kind!=='plane'||!finite(hit.position,3)||!finite(hit.normal,3)||!Number.isFinite(hit.distance)||hit.distance<=0)return false;
+  const plane=planes.find(p=>p.id===hit.anchorId);
+  if(!plane||!finite(plane.center,3)||!finite(plane.normal,3))return false;
+  const normal=new T.Vector3(...plane.normal);
+  if(normal.lengthSq()<1e-8||normal.normalize().y<=.85)return false;
+  const hitNormal=new T.Vector3(...hit.normal);
+  if(hitNormal.lengthSq()<1e-8||hitNormal.normalize().dot(normal)<.99)return false;
+  const local=new T.Vector3(...hit.position).sub(new T.Vector3(...plane.center))
+    .applyQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),normal).invert());
+  if(Math.abs(local.y)>.02)return false;
+  const polygon=plane.polygon;
+  if(polygon!==undefined){
+    if(!Array.isArray(polygon)||polygon.length<3||!polygon.every(p=>finite(p,2)))return false;
+    let inside=false,area=0;
+    for(let i=0,j=polygon.length-1;i<polygon.length;j=i++){
+      const [x,z]=polygon[i],[a,b]=polygon[j];area+=a*z-x*b;
+      if((z>local.z)!==(b>local.z)&&local.x<(a-x)*(local.z-z)/(b-z)+x)inside=!inside;
+    }
+    return Math.abs(area)>1e-8&&inside;
+  }
+  return Number.isFinite(plane.width)&&Number.isFinite(plane.height)&&plane.width>0&&plane.height>0&&Math.abs(local.x)<plane.width/2&&Math.abs(local.z)<plane.height/2;
+}
 export class SurfaceProvider {
   id='tinyvio';mode='surface';
   constructor({THREE,container}){Object.assign(this,{THREE,container});}
@@ -40,7 +67,7 @@ export class SurfaceProvider {
     const planes=this.session?.getPlanes()||[];
     let placementMatrix=null;
     if(valid&&cal){
-      const hit=this.session.hitTest(cal.width/2,cal.height/2,cal.width,cal.height).find(h=>h.kind!=='featurePoint'&&h.normal[1]>.85);
+      const hit=this.session.hitTest(cal.width/2,cal.height/2,cal.width,cal.height).find(h=>boundedPlaneHit(T,h,planes));
       if(hit)placementMatrix=new T.Matrix4().compose(new T.Vector3(...hit.position),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...hit.normal).normalize()),new T.Vector3(1,1,1)).toArray();
     }
     return {tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};

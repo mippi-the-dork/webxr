@@ -1,21 +1,58 @@
 {
-  "source": "Monado SLAM Datasets, Collabora/TUM, MIO09_short_1_updown (CC BY 4.0), cam0 rectified to pinhole",
+  "variant": "calibrated",
+  "calibration": {
+    "fx": 240,
+    "fy": 240,
+    "cx": 240,
+    "cy": 180
+  },
+  "source": "Monado SLAM Datasets (Collabora/TUM), CC BY 4.0, MIO09_short_1_updown; camera 0 rectified to pinhole",
   "frames": 185,
   "imuSamples": 3417,
   "metricFrames": 92,
   "firstMetricSeconds": 1.731843392,
   "losses": 0,
   "recoveries": 0,
-  "p95ProcessingMs": 7.73800300000002,
+  "p95ProcessingMs": 8.330476999999973,
+  "metricCoverageAfterInit": 1,
   "trajectory": {
     "samples": 92,
+    "segments": 1,
     "positionRMSEM": 0.2686416788956272,
     "rotationRMSEDeg": 0.6887916283230627,
     "maxPositionErrorM": 0.29069914346350606,
-    "pathLengthRatio": 2.927910911474564
+    "referenceExcursionM": 0.19335846333371995,
+    "referencePathM": 0.20784799623350436,
+    "estimatedPathM": 0.6085604161002015,
+    "pathLengthRatio": 2.927910911474564,
+    "estimatedScale": 2.50017666165427,
+    "diagnosticScaleCorrection": 0.3982460997447548,
+    "scaleFitRMSEM": 0.011692117370745748
   },
-  "maxPlanes": 0,
+  "maxPlanes": 1,
   "errors": 0,
+  "evaluation": {
+    "thresholds": {
+      "minExcursionM": 0.1,
+      "maxPositionRMSEM": 0.05,
+      "maxScaleError": 0.1,
+      "maxRotationRMSEDeg": 2,
+      "minTrackingCoverage": 0.9,
+      "maxInitSeconds": 3
+    },
+    "checks": {
+      "initialization": "pass",
+      "trackingCoverage": "pass",
+      "position": "fail",
+      "rotation": "pass",
+      "scale": "fail",
+      "processing": "pass",
+      "complete": "pass"
+    },
+    "trajectoryScreen": "fail",
+    "surfacePlacement": "not evaluated"
+  },
+  "complete": true,
   "archiveSha256": "14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898",
   "calibrationSha256": "d7d24cc7091b2ba2e1e755309d225b738cf0fff5d9a7ee640601d46dee0186d0",
   "rectified": {
@@ -23,5 +60,5 @@
     "height": 360,
     "focalPx": 240
   },
-  "evaluation": "Metric tracking initialized; trajectory scale error remains unacceptable for verified surface placement. No planes detected; this short headset sequence is not a table placement test. Processing time is host-specific."
+  "interpretation": "Metric tracking initialized, but scale and raw position accuracy fail the provisional trajectory gate. One plane detected after correcting the replay fetch limit; placement accuracy was not measured."
 }

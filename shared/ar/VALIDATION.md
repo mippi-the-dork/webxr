@@ -28,7 +28,7 @@ The manifest below describes a preprocessed recording (not a dataset download). 
 }
 ```
 
-Optional Brown-Conrady distortion coefficients are k1, k2, p1, p2. Leave them zero after rectification. The CLI reads frame files relative to the manifest; the browser matches selected local files by basename (use unique names). The replay reports metric frame count, initialization time, losses, recoveries, plane count, processing time and, only when actual metric poses and truth are present, initial-pose-aligned position and rotation RMSE and path-length ratio. This is not a full SLAM benchmark or surface-boundary accuracy measurement.
+Optional Brown-Conrady distortion coefficients are k1, k2, p1, p2. Leave them zero after rectification. The CLI reads frame files relative to the manifest; the browser matches selected local files by basename (use unique names). The replay reports metric frame count, initialization time, losses, recoveries, plane count, processing time and, only when actual metric poses and truth are present, initial-pose-aligned position and rotation RMSE, path-length ratio, reference excursion, and a diagnostic scale fit. Path lengths exclude intervals with missing truth or lost metric tracking. A fit is withheld when reference excursion is under 10 cm; jitter can make path-length ratios misleading. The diagnostic fit never changes live tracking. This is not a full SLAM benchmark or surface-boundary accuracy measurement.
 
 ### Public dataset candidates
 
@@ -66,7 +66,35 @@ python tools/prepare-monado-replay.py MIO09_short_1_updown.zip calibration.json 
 node tools/ar-replay.mjs /tmp/monado-replay/recording.json /tmp/monado-report.json
 ```
 
-[Executed benchmark summary](./benchmarks/monado-short-updown.json) includes source checksums and measured metrics. 185 frames, 3,417 IMU samples consumed, 92 metric frames, first metric pose after 1.73 s, zero processing errors. Position RMS error after initial-pose alignment was 0.269 m; orientation RMS error 0.69 degrees. Estimated path length was 2.93 times the reference. No planes were detected in this short sequence. This is a **scale-accuracy failure**, not successful surface validation. A headset is not a phone, and the short vertical sequence does not test horizontal placement. Additional recordings, real-phone calibration and plane accuracy tests are necessary before any claim of reliable surface tracking.
+[Executed benchmark summary](./benchmarks/monado-short-updown.json) includes source checksums and measured metrics. 185 frames, 3,417 IMU samples consumed, 92 metric frames, first metric pose after 1.73 s, zero processing errors. Position RMS error after initial-pose alignment was 0.269 m; orientation RMS error 0.69 degrees. Estimated path length was 2.93 times the reference. The corrected replay plane query explicitly requests up to 10 planes and detects one plane. The earlier report of zero planes was caused by omitting that argument, not a demonstrated failure of plane detection. This is a **scale-accuracy failure**, not successful surface validation. A headset is not a phone, and the short vertical sequence does not test horizontal placement. Additional recordings, real-phone calibration and plane accuracy tests are necessary before any claim of reliable surface tracking.
+
+## Calibration sensitivity and additional sequences
+
+The same dataset provides [panorama](https://huggingface.co/datasets/collabora/monado-slam-datasets/resolve/main/M_monado_datasets/MI_valve_index/MIO_others/MIO10_short_2_panorama.zip) and [back-and-forth](https://huggingface.co/datasets/collabora/monado-slam-datasets/resolve/main/M_monado_datasets/MI_valve_index/MIO_others/MIO11_short_3_backandforth.zip) sequences. Prepare them using the same calibration and converter above. Run the matrix against the three local manifests:
+
+```sh
+node tools/ar-benchmark.mjs /tmp/updown/recording.json /tmp/panorama/recording.json /tmp/backandforth/recording.json > results.json
+```
+
+Each recording is tested with correct focal length, focal length ±15%, the pinned browser session's estimated focal length (0.707 times the long image axis), and half the camera frame rate while retaining synchronized IMU samples. Only one input changes per variant. The [matrix results](./benchmarks/monado-calibration-matrix.json) contain measured summaries and source hashes, not camera or IMU recordings.
+
+| Calibrated sequence | First metric pose | Reference excursion after initialization | Raw position RMS | Orientation RMS | Estimated scale |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Up/down | 1.73 s | 19.3 cm | 26.9 cm | 0.69° | 2.50x |
+| Panorama | 4.06 s | 54.7 cm | 11.8 cm | 6.20° | 1.02x |
+| Back-and-forth | 8.03 s | 1.2 cm | 1.7 cm | 0.06° | Not observable |
+
+The apparently low error on the last sequence is not a tracking success: the engine initializes after most motion has ended. Its path-length ratio is almost 14x because the remaining reference path is tiny. The calibrated panorama scale is close to 1, but orientation and translation errors remain high. A single global scale adjustment would make at least one sequence worse.
+
+Estimated focal length prevented metric initialization entirely in two of the three recordings. Changing focal length by ±15% and halving the camera rate also produced significant variation. This is not proof of phone performance: the tested images are rectified headset camera frames, and the actual phone camera calibration is not known. The headset camera is about 14 cm from its IMU; the pinned engine configuration accepts the relative rotation but not the translation. The effect of this limitation is not isolated by these experiments. Do not infer a different phone focal length or tuning from the best individual result.
+
+### Provisional trajectory screening
+
+The replay now scores initialization within 3 seconds, at least 90% metric tracking coverage after initialization, position RMS ≤5 cm, rotation RMS ≤2°, scale within 10% of reference with at least 10 cm reference excursion, and zero engine errors. These are proposed engineering screening thresholds, not a guarantee that a game board will remain stable. A replay stopped early is inconclusive; missing truth cannot pass the trajectory screen. Plane count alone cannot establish placement accuracy, so the surface-placement gate is always marked not evaluated in raw replay. All 15 tested variants fail the full trajectory screen. The calibrated up/down, panorama and back-and-forth runs detected 1, 3 and 2 planes respectively; their geometry was not independently validated. No production scale correction or calibration change is justified by the results.
+
+### Bounded surface placement
+
+The pinned vendor hit test intersects infinite extensions of detected planes. The shared fallback now accepts only hits inside the reported boundary polygon (or finite local extents if no polygon is reported), on a sufficiently horizontal plane. This rejects unsupported placement beyond a table edge and keeps seeking until a supported hit is available. Native WebXR and MindAR are unchanged. The live diagnostic report includes placement-ready frame count separately from tracking count. These safeguards cannot correct metric-scale error or establish actual surface dimensions.
 
 ## Browser integration
 
