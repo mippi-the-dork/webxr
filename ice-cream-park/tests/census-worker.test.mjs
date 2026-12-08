@@ -30,8 +30,14 @@ try{
  assert.equal(created,4);assert.equal(terminated,4);
  const p=campaignTemplate(0),analysis=await analyzeOrder(p,2,{quickSearch:false});
  assert.ok(analysis.exact&&analysis.examples.passing&&analysis.examples.mastery);
- assert.deepEqual([analysis.countCap,analysis.passing,analysis.mastery],[100000,100001,114]);
+ assert.deepEqual([analysis.countCap,analysis.masteryCap,analysis.passing,analysis.mastery],[100000,1000,100001,114]);
  assert.ok(replayOrder(p,2,analysis.examples.mastery.layout)?.mastery.perfect);
  assert.equal(created,5);assert.equal(terminated,5);
+ let snapshot;
+ const stopped=await analyzeOrder(campaignTemplate(4),4,{quickSearch:false,progressInterval:0,sliceMs:1,cancel:()=>snapshot?.mastery>=1001&&snapshot?.phase==='passing',onProgress:(n,t,k,s)=>snapshot=s});
+ assert.ok(stopped.cancelled&&!stopped.exact);assert.ok(stopped.masteryDone);
+ assert.equal(stopped.mastery,1001);assert.ok(stopped.passing>=1001&&stopped.passing<=100001);
+ assert.ok(replayOrder(campaignTemplate(4),4,stopped.examples.mastery.layout));
+ assert.equal(created,6);assert.equal(terminated,6);
  console.log('Isolated worker protocol, responsive parent, cancellation, exact capped result and single active worker validated.');
 }finally{clearInterval(clock);delete globalThis.Worker;}

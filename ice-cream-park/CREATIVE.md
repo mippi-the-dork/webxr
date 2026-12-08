@@ -182,14 +182,17 @@ miss is not a conclusion. The exact counter then supplies a replay-verified
 representative passing and full mastery layout (where each exists), even
 when the quick search misses them. View or playtest the examples; they do
 not modify the park or automatically mark it verified. Progress reports
-confirmed lower bounds and retains examples on cancellation.
+confirmed lower bounds. Stop analyzing keeps counts and replayable examples
+for the current order and earlier orders; completed/stopped results are saved
+locally for the exact draft, including across playtests. Editing invalidates
+results for the changed park.
 
 Every legal path-reaching cart type, tile, pattern and selectable route
 counts separately. Geometrically unreachable patterns are excluded; carts
 that merely miss cones due to timing still count. Small puzzles replay
 layouts directly; larger ones group equivalent event signatures and count
-by their multiplicities. Each workshop analysis count stops at a proven 100,001 (displayed
-as 100,000+) or exhausts its search. Passing and mastery are capped independently. An exact zero proves no static layout
+by their multiplicities. Workshop passing counts stop at a proven 100,001 (100,000+),
+and full mastery counts at 1,001 (1,000+); each otherwise exhausts its search. An exact zero proves no static layout
 can solve that order, not that live editing is impossible. The search runs
 in a worker with bounded caches; editing or canceling invalidates the
 active job. The player-facing order information retains counts without

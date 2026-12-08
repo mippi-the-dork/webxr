@@ -1,7 +1,8 @@
 import {addBird,toggleBirdDrop,filterBirdDrops,DEFAULT_BIRD_PERIOD} from './bird-drop.mjs?v=20261208-32';
 import {paintServiceTile} from './path-visuals.mjs?v=20261208-25';
 import {campaignTemplate} from './creator-templates.mjs?v=20261208-25';
-import {analyzeOrder,censusText,censusProgressText} from './creator-census.mjs?v=20261208-33';
+import {restoreAnalysis,retainAnalysis} from './creator-analysis-state.mjs?v=20261208-34';
+import {analyzeOrder,censusText,censusProgressText,WORKSHOP_SOLUTION_CAP,WORKSHOP_MASTERY_CAP} from './creator-census.mjs?v=20261208-34';
 import {LEVEL_DEFS} from './campaign.mjs';
 import {BONUS_ORDERS} from './bonus-orders.mjs';
 import {creatorReport} from './creator-report.mjs?v=20261208-25';
@@ -61,7 +62,8 @@ function init(){
  function capture(){return {park:structuredClone(park()),proof:structuredClone(draft.proof),proofCode:draft.proofCode};}
  function restore(s){draft.park=s.park;draft.proof=s.proof;draft.proofCode=s.proofCode;}
  function resetSearch(msg='Park edited. Check again if needed.'){solverRun++;if(analysisActive)analysisActive.stop=true;analysisActive=null;suggestions=[];shownSolution=null;shownProof=null;$('share-output').value='';$('solver-result').textContent=msg;$('hide-solution').hidden=true;$('solve').disabled=false;$('cancel-solve').hidden=true;}
- function selectDraft(d){if(!d)return;resetSearch('Analyze an order or the whole park.');draft=d;undo=[];redo=[];lane=0;orderIndex=0;activeSlot=0;editOnly=false;birdIndex=0;lastTile=null;if(save())syncDraftURL();render();}
+ function restoreSavedAnalysis(){try{suggestions=restoreAnalysis(draft,encodeLevel(normalized()));if(suggestions.some(r=>r))$('solver-result').textContent='Saved analysis results · Analyze again if needed.';}catch{suggestions=[];}}
+ function selectDraft(d){if(!d)return;resetSearch('Analyze an order or the whole park.');draft=d;restoreSavedAnalysis();undo=[];redo=[];lane=0;orderIndex=0;activeSlot=0;editOnly=false;birdIndex=0;lastTile=null;if(save())syncDraftURL();render();}
  function snapshot(){resetSearch();undo.push(capture());if(undo.length>50)undo.shift();redo=[];}
  function change(fn){snapshot();try{fn(park());save();render();}catch(e){restore(undo.pop());say(explainError(e.message));render();}}
  function swap(a,b){if(!a.length)return;resetSearch();b.push(capture());restore(a.pop());orderIndex=0;activeSlot=0;editOnly=false;birdIndex=0;save();render();}
@@ -212,10 +214,10 @@ function init(){
  // that reports totals; the quick search is an internal acceleration only.
  function paintAnalysis(i){
   const root=document.querySelector('[data-analysis="'+i+'"]'),btn=document.querySelector('[data-analyze="'+i+'"]'),r=suggestions[i];
-  if(btn){btn.disabled=!!analysisActive&&analysisActive.current!==i||!!analysisActive?.stop;btn.textContent=analysisActive?.current===i?(analysisActive.stop?'Stopping…':'Cancel analysis'):'Analyze order';}
+  if(btn){btn.disabled=!!analysisActive&&analysisActive.current!==i||!!analysisActive?.stop;btn.textContent=analysisActive?.current===i?(analysisActive.stop?'Stopping…':'Stop analyzing'):'Analyze order';}
   if(!root)return;root.hidden=!r;if(!r)return;
   const status=root.querySelector('[data-analysis-status]'),examples=root.querySelector('[data-analysis-examples]');
-  status.textContent=r.error?'Analysis interrupted: '+r.error+(r.passing?' · '+censusProgressText(r):''):r.finished?(r.cancelled?'Analysis stopped. ':r.exact&&r.passing===0?'No static passing layout exists. ':'')+censusText(r):censusProgressText(r);
+  status.textContent=r.error?'Analysis interrupted: '+r.error+(r.passing?' · '+censusProgressText(r):''):r.finished?(r.cancelled?'Analysis stopped. Results kept. ':r.exact&&r.passing===0?'No static passing layout exists. ':'')+censusText(r):censusProgressText(r);
   const key=JSON.stringify([r.examples??{},r.quickDiagnostic]);if(examples.dataset.key===key)return;examples.dataset.key=key;examples.replaceChildren();
   if(!r.examples?.passing&&r.quickDiagnostic&&!r.quickDiagnostic.error){const q=r.quickDiagnostic;examples.append(el('p','Closest quick trial: '+q.correct+'/'+q.total+' accepted. This is not a complete search.',{class:'note'}));if(q.miss){examples.append(el('p','Cone '+q.miss.cone+' wanted '+stackNames(q.miss.expected)+'; received '+stackNames(q.miss.actual)+'.',{class:'note'}));}}
   const list=[['Passing example',r.examples?.passing],['Mastery example',r.examples?.mastery]];
@@ -231,18 +233,18 @@ function init(){
  function stopAnalysis(){if(!analysisActive)return;analysisActive.stop=true;$('solver-result').textContent='Stopping analysis…';paintAnalyses();}
  async function runAnalysis(indices){
   if(analysisActive)return;let p;try{p=normalized();}catch(e){$('solver-result').textContent=explainError(e.message);return;}
-  const token=solverRun,job={current:-1,stop:false};analysisActive=job;
+  const token=solverRun,code=encodeLevel(p),job={current:-1,stop:false};analysisActive=job;
   const out=$('solver-result');let completed=0;paintAnalyses();
   try{
    for(const i of indices){
-    if(job.stop||token!==solverRun)break;job.current=i;suggestions[i]={phase:'quick',quickChecked:0,passing:0,mastery:0,checked:0,total:'0',weighted:false};paintAnalyses();out.textContent='Analyzing order '+(i+1)+' · '+(completed+1)+' / '+indices.length;
+    if(job.stop||token!==solverRun)break;job.current=i;suggestions[i]={phase:'quick',quickChecked:0,passing:0,mastery:0,checked:0,total:'0',weighted:false,countCap:WORKSHOP_SOLUTION_CAP,masteryCap:WORKSHOP_MASTERY_CAP};paintAnalyses();out.textContent='Analyzing order '+(i+1)+' · '+(completed+1)+' / '+indices.length;
     try{
      const r=await analyzeOrder(p,i,{cancel:()=>job.stop||token!==solverRun,onProgress:(n,t,k,s)=>{if(token!==solverRun)return;suggestions[i]=s;paintAnalysis(i);}});
      if(token!==solverRun)return;
-     suggestions[i]={...r,finished:true};paintAnalysis(i);if(r.cancelled){job.stop=true;break;}completed++;
+     suggestions[i]=retainAnalysis(draft,code,i,r);if(!storeLibrary(storage,library))say('Analysis kept for this session; storage unavailable.');paintAnalysis(i);if(r.cancelled){job.stop=true;break;}completed++;
     }catch(e){if(token!==solverRun)return;suggestions[i]={...suggestions[i],error:e.message};paintAnalysis(i);job.stop=true;break;}
    }
-   if(token===solverRun)out.textContent=job.stop?'Analysis stopped. Completed '+completed+' / '+indices.length+' orders.':completed===indices.length?'Analysis complete · '+completed+' '+(completed===1?'order':'orders')+'. Playtest examples to verify and share.':'Analysis interrupted.';
+   if(token===solverRun)out.textContent=job.stop?'Analysis stopped. Results kept, including partial counts. Completed '+completed+' / '+indices.length+' orders.':completed===indices.length?'Analysis complete · '+completed+' '+(completed===1?'order':'orders')+'. Playtest examples to verify and share.':'Analysis interrupted.';
   }finally{if(analysisActive===job){analysisActive=null;paintAnalyses();}}
  }
  $('hide-solution').onclick=()=>{shownProof=null;shownSolution=null;$('hide-solution').hidden=true;grid();};
@@ -253,5 +255,5 @@ function init(){
  board.addEventListener('pointermove',e=>{if(painting===e.pointerId)paintAt(e.clientX,e.clientY);});
  function end(e){if(painting!==e.pointerId)return;painting=null;lastTile=null;save();render();}
  board.addEventListener('pointerup',end);board.addEventListener('pointercancel',end);board.addEventListener('click',e=>{if(e.detail===0&&['board','rules'].includes(stage)){const b=e.target.closest('[data-tile]');if(b)change(()=>applyTile(b.dataset.tile.split(',').map(Number)));}});
- save();render();
+ save();restoreSavedAnalysis();render();
 }

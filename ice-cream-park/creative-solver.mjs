@@ -28,7 +28,7 @@ export async function findLayout(level,index,{limit=1800,yieldEvery=20,cancel=()
   const parents=beam,indices=parents.map(()=>0);let active=true;while(active&&checked<depthBudget&&!cancel()){active=false;for(let j=0;j<parents.length&&checked<depthBudget;j++){const p=parents[j];let n;while(indices[j]<candidates.length){const i=indices[j]++,c=candidates[i];if(p.cost+c.cost>budget||p.carts.some(a=>a[0]===c.cart[0]))continue;const ids=[...p.indices,i].sort((a,b)=>a-b),key=p.lane+':'+ids.join(',');if(seen.has(key))continue;n={lane:p.lane,carts:ids.map(k=>candidates[k].cart),cost:p.cost+c.cost,indices:ids};break;}if(!n)continue;active=true;const r=await visit(n);if(r)next.push(r);if(best?.perfect)return {...best,checked};}}
   if(!next.length)break;next.sort((a,b)=>b.score-a.score||a.cost-b.cost);const diversity=new Map();beam=[];for(const n of next){const sig=n.lane+':'+n.carts.map(c=>c[1]).sort().join(',');const count=diversity.get(sig)||0;if(count>=4)continue;diversity.set(sig,count+1);beam.push(n);if(beam.length>=20)break;}
  }
- if(cancel())return {cancelled:true,checked,layout:null};
+ if(cancel())return best&&replayOrder(level,index,best.layout)?{...best,checked,cancelled:true}:{cancelled:true,checked,layout:null};
  // The independent proof replay is the final authority.
  if(best&&replayOrder(level,index,best.layout))return {...best,checked};
  return {layout:null,perfect:false,checked,correct:partial?.correct??0,total:w.count,miss:partial?.miss??null};

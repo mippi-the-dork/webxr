@@ -24,5 +24,7 @@ const simple=campaignTemplate(0);
 for(const opts of [{frontierOnly:true},{limit:20000,yieldEvery:1000}]){
  const capped=await countStaticLayouts(simple,0,{...opts,countCap:1});
  assert.equal(capped.exact,true);assert.deepEqual([capped.countCap,capped.passing,capped.mastery],[1,2,2]);
+ const split=await countStaticLayouts(simple,0,{...opts,countCap:10,masteryCap:1});assert.equal(split.exact,true);assert.deepEqual([split.passing,split.mastery],[11,2]);
 }
+assert.match(censusText({exact:false,passing:20000,mastery:1001,masteryDone:true,weighted:true,countCap:100000,masteryCap:1000}),/≥20,000 passing · 1,000\+ full mastery/);
 console.log('Census path reach, cap boundary, grouped vs replay counts validated.');
