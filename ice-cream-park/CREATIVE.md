@@ -177,11 +177,13 @@ exceeding the other, including peak exposure during live edits. Draft or
 non-perfect reference orders don't offer Gold.
 
 Count static solutions on a test ticket, or open the order information
-dialog in a community park. Enumeration includes every legal cart, lot,
-pattern and player-selectable route, including inert placements. Small
-puzzles receive exact counts. Large puzzles are bounded to 1,200 replayed
-layouts per request; the result gives a lower bound plus the exact count
-of structurally legal configurations, not a claim of exhaustive solving.
+dialog in a community park. Every legal path-reaching cart type, tile,
+pattern and selectable route counts separately. Geometrically unreachable
+patterns are excluded; carts that merely miss cones due to timing still
+count. Small puzzles replay layouts directly; larger puzzles group equivalent
+event signatures and count by their multiplicities. Each result stops at a
+proven 1,000,001 (displayed as 1,000,000+) or exhausts its search. A large
+search can take time; closing the panel cancels it.
 
 The optional new fields extend v1 share codes without invalidating older
 links. `node tests/creator-parity.test.mjs` verifies copies of all 80 orders

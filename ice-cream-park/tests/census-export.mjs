@@ -11,7 +11,7 @@ export function orderSolutionCounts(game){
  const row=ORDER_COUNTS[game.wave];
  return row?{passing:row[0],mastery:row[1]}:null;
 }
-export const formatSolutionCount=value=>String(value).replace(/\\B(?=(\\d{3})+(?!\\d))/g,',');
+export {formatSolutionCount} from './census-placements.mjs?v=20261208-26';
 `);
  return true;
 }

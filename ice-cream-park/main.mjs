@@ -1,7 +1,7 @@
-import {countStaticLayouts,censusText} from './creator-census.mjs?v=20261208-25';
+import {countStaticLayouts,censusText} from './creator-census.mjs?v=20261208-26';
 import {saveCreatorReport} from './creator-report.mjs?v=20261208-25';
 import {VIEW_KEY,preferredView,viewSwitchAllowed,viewTarget,saveViewHandoff,takeViewHandoff} from './view-mode.mjs?v=20261208-25';
-import {orderSolutionCounts,formatSolutionCount} from './order-census.mjs?v=20261208-25';
+import {orderSolutionCounts,formatSolutionCount} from './order-census.mjs?v=20261208-26';
 import {isBonusWave,bonusWave,bonusLevelIndex,bonusOrderIndex,bonusOrder,BONUS_PER_LEVEL,BONUS_ORDER_COUNT} from './bonus-orders.mjs';
 import {orderBenchmark,referenceBenchmark,goldMastery,levelGold} from './mastery-benchmarks.mjs?v=20261208-25';
 import {PATH_IDENTITIES,pathAssignment,gateColor,serviceSites,servicePaverCells,serviceCellState,paintServiceTile} from './path-visuals.mjs?v=20261208-25';
@@ -558,10 +558,10 @@ $('order-info').onclick=()=>{
  ]){
   const card=menuNode('section','','solution-count-card');card.append(menuNode('h3',label),menuNode('strong',value===undefined?(game.customLevel?'Not counted':'1+ verified'):formatSolutionCount(value)),menuNode('p',detail));cards.append(card);
  }
- body.append(cards,menuNode('p','Only static layouts count. No moving, adding, selling or upgrading carts during production. Different tiles and patterns count separately, even if they do the same thing.','solution-count-note'));
+ body.append(cards,menuNode('p','Only static layouts count. No moving, adding, selling or upgrading carts during production. Different path-reaching tiles and patterns count separately, even if they do the same thing. Carts that cannot reach any playable path are excluded. Counts above one million display as 1,000,000+.','solution-count-note'));
  if(!counts&&!game.customLevel)body.append(menuNode('p','At least one full-mastery static layout has been verified. The total number of layouts has not yet been counted.','solution-count-note'));
  if(w.inputs?.some(s=>s.route==='choice'))body.append(menuNode('p','Both selectable paths are included.','solution-count-note'));
- if(game.customLevel){const count=menuButton(body,'Count static layouts',async()=>{count.disabled=true;out.textContent='Counting layouts…';try{const r=await countStaticLayouts(game.customLevel,game.wave,{cancel:()=>$('dialog').hidden||!out.isConnected,onProgress:(n,t)=>out.textContent='Checked '+n+' / '+t+' layouts…'});if(!r.cancelled)out.textContent=censusText(r);}catch(e){out.textContent='Counting interrupted: '+e.message;}finally{count.disabled=false;}});const out=menuNode('p','Search is bounded on large parks.','solution-count-note');body.append(out);}
+ if(game.customLevel){const count=menuButton(body,'Count static layouts',async()=>{count.disabled=true;out.textContent='Counting layouts…';try{const r=await countStaticLayouts(game.customLevel,game.wave,{cancel:()=>$('dialog').hidden||!out.isConnected,onProgress:(n,t,kind)=>out.textContent=kind==='states'?'Analyzing '+n.toLocaleString()+' grouped states…':'Checked '+n.toLocaleString()+' layouts…'});if(!r.cancelled)out.textContent=censusText(r);}catch(e){out.textContent='Counting interrupted: '+e.message;}finally{count.disabled=false;}});const out=menuNode('p','Large parks may take time. Close this panel to cancel.','solution-count-note');body.append(out);}
  const reference=referenceBenchmark(game);if(reference){const [referenceCost,referenceCarts]=reference,gold=menuNode('section','','solution-count-gold');
  gold.append(menuNode('h3','★ Go for Gold!'),menuNode('p','Get every cone right and beat the verified reference ($'+referenceCost+', '+referenceCarts+' '+(referenceCarts===1?'cart':'carts')+'). Spend less or use fewer carts without exceeding either peak limit. Live changes are allowed.'));
  body.append(gold);}

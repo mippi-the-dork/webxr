@@ -9,13 +9,13 @@ for(let i=0;i<WAVES.length;i++){
  const r=census.orders[i];assert.equal(r.status,'exact');
  assert.deepEqual(orderSolutionCounts(game),{passing:r.pass,mastery:r.mastery});
  assert.ok(BigInt(r.pass)>=BigInt(r.mastery));
- assert.equal(formatSolutionCount(r.pass).replaceAll(',',''),r.pass);
- assert.equal(formatSolutionCount(r.mastery).replaceAll(',',''),r.mastery);
+ assert.equal(formatSolutionCount(r.pass),BigInt(r.pass)>1000000n?'1,000,000+':BigInt(r.pass).toLocaleString('en-US'));
+ assert.equal(formatSolutionCount(r.mastery),BigInt(r.mastery)>1000000n?'1,000,000+':BigInt(r.mastery).toLocaleString('en-US'));
  assert.equal(orderSolutionCounts(testGame(game)),null);
 }
-assert.equal(formatSolutionCount('1681142360487082'),'1,681,142,360,487,082');
-assert.deepEqual(orderSolutionCounts({wave:47}),{passing:'122238',mastery:'1'});
-assert.deepEqual(orderSolutionCounts({wave:42}),{passing:'293953',mastery:'41'});
+assert.equal(formatSolutionCount('1681142360487082'),'1,000,000+');
+assert.deepEqual(orderSolutionCounts({wave:47}),{passing:'109464',mastery:'1'});
+assert.deepEqual(orderSolutionCounts({wave:42}),{passing:'236565',mastery:'41'});
 assert.deepEqual(orderSolutionCounts({wave:45,routeChoice:1}),orderSolutionCounts({wave:45,routeChoice:0}));
 assert.equal(orderSolutionCounts({wave:0,customLevel:LEVELS[0]}),null);
 for(const wave of [-1,50,.5,undefined])assert.equal(orderSolutionCounts({wave}),null);

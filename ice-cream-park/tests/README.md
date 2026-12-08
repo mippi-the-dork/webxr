@@ -67,7 +67,7 @@ frame time requires device testing.
 
 ## Static solution census and Gold
 
-See [solution-census.md](solution-census.md) and [solution-census.json](solution-census.json). The offline enumerator counts physical layouts with all available types and patterns under the actual order budget. It includes inert carts, unlike the reference-layout search. Run `node tests/census-run.mjs [zero-based order]` with C++17 installed. The gold benchmark is the cost and cart count of the replay-verified reference layout, not the more generous par. Gold accepts live editing; it requires every cone correct and at least one strictly improved peak resource without increasing the other.
+See [solution-census.md](solution-census.md) and [solution-census.json](solution-census.json). The offline enumerator counts physical layouts with all available types and patterns under the actual order budget. It excludes geometrically unreachable patterns, retains timing-inert layouts and saturates each count above one million. Run `node tests/census-run.mjs [zero-based order]` with C++17 installed. The gold benchmark is the cost and cart count of the replay-verified reference layout, not the more generous par. Gold accepts live editing; it requires every cone correct and at least one strictly improved peak resource without increasing the other.
 
 ## Post-campaign bonus orders
 

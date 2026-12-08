@@ -2,12 +2,14 @@
 #include <bits/stdc++.h>
 using namespace std;
 using U=unsigned long long;
-struct Counts {U pass=0,perfect=0,mastery=0,better=0;void add(const Counts& a,U w=1){pass+=a.pass*w;perfect+=a.perfect*w;mastery+=a.mastery*w;better+=a.better*w;}};
+constexpr U LIMIT=1000001;
+U bounded(U a,U b,U w){return min(LIMIT,a+b*w);}
+struct Counts {U pass=0,perfect=0,mastery=0,better=0;void add(const Counts& a,U w=1){pass=bounded(pass,a.pass,w);perfect=bounded(perfect,a.perfect,w);mastery=bounded(mastery,a.mastery,w);better=bounded(better,a.better,w);}};
 struct Opt{int cost,cart,type,weight;vector<int> ev;};
 struct Lot{int first;vector<Opt> opts;};
 struct Event{int j,log,drop,fixed;};
 int budget,par,cartPar,refCost,refCarts,need,nSpec,nEvent,nLot,cap,total;
-bool passOnly=false;
+bool passOnly=false,perfectOnly=false;
 uint64_t pendingBits[4]={},mandatoryBits[4]={};
 vector<int> weights;
 vector<string> stackv,recipe;
@@ -100,6 +102,7 @@ Counts eval(int k,int i,int cost,int carts){
  Counts r;for(auto&o:lots[i].opts){if(cost+o.cost>budget)continue;vector<int> old;old.reserve(o.ev.size());for(int e:o.ev){old.push_back(pending[e]);if(!pending[e])pendingBits[e/64]|=uint64_t(1)<<(e%64);pending[e]=combine(pending[e],norm(e,o.type));}
   r.add(eval(k,i+1,cost+o.cost,min(cap,carts+o.cart)),o.weight);
   for(int j=0;j<(int)o.ev.size();j++){int e=o.ev[j];pending[e]=old[j];if(!pending[e])pendingBits[e/64]&=~(uint64_t(1)<<(e%64));}
+  if(passOnly&&r.pass>=LIMIT)break;
  }
  ++states;if(states<25000000)m.emplace(move(key),r);return r;
 }
@@ -126,9 +129,10 @@ Poly polyEval(int k,int i,int r){
  }
  ++states;if(states<16000000)m.insert_or_assign(move(key),p);return p;
 }
-int main(int argc,char**argv){ios::sync_with_stdio(false);cin.tie(nullptr);passOnly=argc>1&&string(argv[1])=="pass";
+int main(int argc,char**argv){ios::sync_with_stdio(false);cin.tie(nullptr);perfectOnly=argc>1&&string(argv[1])=="perfect";passOnly=argc>1&&(string(argv[1])=="pass"||perfectOnly);
  cin>>budget>>par>>cartPar>>refCost>>refCarts>>need>>nSpec>>nEvent>>nLot;cap=passOnly?0:max(cartPar,refCarts)+1;if(argc>1&&string(argv[1])=="mastery")budget=min(budget,max(par,refCost));
  weights.resize(nSpec);stackv.resize(nSpec);recipe.resize(nSpec);for(int i=0;i<nSpec;i++){int n,v;cin>>weights[i]>>n;total+=weights[i];while(n--){cin>>v;stackv[i]+=char(v);}cin>>n;while(n--){cin>>v;recipe[i]+=char(v);}}
+ if(perfectOnly)need=total;
  events.resize(nEvent);for(auto&e:events)cin>>e.j>>e.log>>e.drop>>e.fixed;
  lots.resize(nLot);for(auto&l:lots){int n;cin>>l.first>>n;l.opts.resize(n);for(auto&o:l.opts){int n;cin>>o.cost>>o.cart>>o.type>>o.weight>>n;o.ev.resize(n);for(int&e:o.ev)cin>>e;}}
  pending.resize(nEvent);allowed.resize(nEvent);nextEvent.resize(nEvent);maxRemove.resize(nEvent+1);maxAdd.resize(nEvent+1);cache.resize(nLot);reach.resize(nEvent);
