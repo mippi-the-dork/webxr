@@ -8,3 +8,4 @@ export async function makeProvider(id,options){
   throw new Error('Unknown tracking provider: '+id);
 }
 export {BrowserARView,coverProjection} from './browser-view.mjs';
+export {ManagedProvider,cameraInterrupted} from './lifecycle.mjs';

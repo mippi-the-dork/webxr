@@ -1,3 +1,5 @@
+import {ManagedProvider} from '../shared/ar/lifecycle.mjs';
+import {ARDiagnostics,capabilityReport} from '../shared/ar/diagnostics.mjs';
 import * as T from 'three';
 import {NativeProvider,nativeSupported,cameraRay,containRect} from '../shared/ar/index.mjs';
 import {SurfaceProvider} from '../shared/ar/surface.mjs';
@@ -5,6 +7,7 @@ import {ImageProvider} from '../shared/ar/image.mjs';
 import {cameraAvailable} from '../shared/ar/camera.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
 let renderer,provider=null,starting=false,cancelStart=false,placed=false,latest=null,lastTime=0,fps=0,frames=0,diagnosticTime=0,rayValid=false,taps=0,report='',error='',lastSize='';
+let diagnostics=null,lastReport=null;
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(55,1,.01,100),board=new T.Group(),ray=new T.Raycaster();
 scene.add(new T.HemisphereLight(0xffffff,0x667766,2),board);
 const sun=new T.DirectionalLight(0xffffff,2);sun.position.set(1,2,1);scene.add(sun);
@@ -41,14 +44,17 @@ function resizeView(sample){
  renderer.setSize(r.width,r.height,false);
 }
 function updateDiagnostic(time,sample){
+ diagnostics?.frame(sample,time);
  if(time-diagnosticTime<300)return;diagnosticTime=time;
  const matrix=sample?.cameraMatrix;
+ const stats=diagnostics?.snapshot(time);
  report=[`Provider: ${provider?.id||'none'}`,`Tracking: ${sample?.tracking||'starting'}`,`FPS: ${fps.toFixed(1)} | metric: ${sample?.metric?'yes':'no'}`,
  `Surfaces: ${sample?.planes??(sample?.placementMatrix&&provider?.mode==='surface'?'hit':'—')} | Images: ${sample?.images??'—'}`,
  `Confidence: ${sample?.confidence??'—'} | quality: ${sample?.quality?.toFixed(2)??'—'} | reason: ${['none','no gravity','move sideways','too few features','low light','excessive motion','pose failed'][sample?.reason]??'—'}`,
  `Camera: ${matrix?matrix.slice(12,15).map(n=>n.toFixed(3)).join(', '):'—'}`,
  `Video: ${sample?.videoSize?.join(' × ')??'native'} | tile taps: ${taps}`,
- `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
+ `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,`Tracking: ${stats?.trackingPercent?.toFixed(1)??'0'}% | lost: ${stats?.losses??0} | recovered: ${stats?.recoveries??0}`,
+ `Frame p95: ${stats?.frameP95Ms?.toFixed(1)??'n/a'} ms | motion events: ${diagnostics?.motionEvents??0}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
  $('report').textContent=report;
 }
 function render(time,frame){
@@ -65,19 +71,20 @@ function render(time,frame){
   board.visible=placed&&rayValid;$('place').disabled=!ring.visible;$('place').hidden=placed;
   $('instruction').textContent=latest.tracking==='restart required'?'Device orientation changed. Exit and restart tracking.':!rayValid?(provider.mode==='image'?'Aim at the complete printed image.':'Move slowly sideways over a textured surface to establish metric tracking.'):!placed?(ring.visible?'Surface ready. Tap Place board or the reticle.':'Aim at a horizontal surface.'):'Aim at a tile and tap the view. Move around the board to test stability.';
   updateDiagnostic(time,latest);renderer.render(scene,camera);
- }catch(e){error=e.message;void end(error);}
+ }catch(e){error=e.message;diagnostics?.error(error);void end(error);}
 }
 function interact(){
  if(!rayValid||!latest)return;
  if(!placed){if(latest.placementMatrix){board.matrix.fromArray(latest.placementMatrix);board.matrixWorldNeedsUpdate=true;placed=true;}return;}
  const r=cameraRay(latest.cameraMatrix);if(!r)return;ray.set(new T.Vector3(...r.origin),new T.Vector3(...r.direction).normalize());board.updateMatrixWorld(true);
- const hit=ray.intersectObjects(tiles)[0];if(hit){hit.object.material.color.setHex(hit.object.material.color.getHex()===0xeca7d8?0x88c267:0xeca7d8);taps++;}
+ const hit=ray.intersectObjects(tiles)[0];if(hit){hit.object.material.color.setHex(hit.object.material.color.getHex()===0xeca7d8?0x88c267:0xeca7d8);taps++;if(diagnostics)diagnostics.taps++;}
 }
 $('place').onclick=interact;canvas.addEventListener('pointerup',()=>{if(provider?.id!=='native')interact();});
 $('reset').onclick=()=>{placed=false;board.visible=false;};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(report+'\n'+navigator.userAgent);$('contact').textContent='Report copied.';}catch{$('contact').textContent='Clipboard unavailable.';}};
 async function end(message='Tracking stopped.'){
- if(starting){cancelStart=true;experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
+ if(starting){cancelStart=true;void provider?.stop();experience.hidden=true;$('availability').textContent='Cancelling startup. Dismiss any open camera or motion permission prompt.';return;}
  const old=provider;provider=null;renderer?.setAnimationLoop(null);try{await old?.stop();}catch(e){message+=' '+e.message;}
+ if(diagnostics){diagnostics.event('stop',message);lastReport=diagnostics.snapshot();$('download-last').disabled=false;}
  experience.hidden=true;board.visible=false;ring.visible=false;latest=null;rayValid=false;placed=false;lastSize='';canvas.removeAttribute('style');$('start').disabled=false;$('availability').textContent=message;
 }
 $('stop').onclick=()=>void end();window.addEventListener('pagehide',()=>{void end();});
@@ -85,10 +92,18 @@ experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hu
 $('start').onclick=async()=>{
  if(starting||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
  try{
-  initRenderer();const id=selected();$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking'}[id];
+  initRenderer();const id=selected();diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking'}[id];
   if(id==='native')provider=new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider?.id==='native')void end('Native AR session ended.');}});
-  else{renderer.xr.enabled=false;provider=id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100});}
+  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='tinyvio'?new SurfaceProvider({THREE:T,container:stage}):new ImageProvider({THREE:T,container:stage,targetUrl:new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100}));}
   await provider.start();if(cancelStart){starting=false;await end('Startup cancelled.');return;}renderer.setAnimationLoop(render);$('stop').disabled=false;
- }catch(e){starting=false;await end('Could not start: '+(e?.message||String(e)));}
+ }catch(e){starting=false;if(!cancelStart)diagnostics?.error(e.message);await end(cancelStart?'Startup canceled.':'Could not start: '+(e?.message||String(e)));}
  finally{starting=false;$('stop').disabled=false;}
 };
+
+function downloadReport(data){if(!data)return;const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='ar-tracking-report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('download').onclick=()=>downloadReport(diagnostics?.snapshot());
+$('download-last').onclick=()=>downloadReport(lastReport);
+window.addEventListener('devicemotion',()=>{if(provider&&diagnostics)diagnostics.motionEvents++;});
+window.addEventListener('deviceorientation',()=>{if(provider&&diagnostics)diagnostics.orientationEvents++;});
+document.addEventListener('visibilitychange',()=>{if(provider&&diagnostics)diagnostics.event('visibility',document.hidden?'hidden':'visible');});
+window.addEventListener('orientationchange',()=>{if(provider&&diagnostics)diagnostics.event('orientation',String(window.screen?.orientation?.angle??window.orientation??'unknown'));});

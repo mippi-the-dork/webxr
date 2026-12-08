@@ -77,3 +77,7 @@ Viro's README identifies its bundled tinyvio engine as MIT, but a public
 standalone source repository has not been verified. Treat the source availability
 as an outstanding dependency risk, and avoid the proprietary 8th Wall binary
 and GPL dependencies for this implementation.
+
+## Reliability tools
+
+`ManagedProvider` wraps browser providers with cancelable startup, late cleanup and background input suppression. The browser app can return to 3D even if the OS permission prompt is still open; a later grant is cleaned up without reviving the old session. The tracking lab includes bounded, local-only JSON diagnostics and a separate raw-sensor WASM replay page. See [VALIDATION.md](./VALIDATION.md) for test commands, recording format, dataset options, limitations and physical release gates.

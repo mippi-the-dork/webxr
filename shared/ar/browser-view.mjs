@@ -21,9 +21,14 @@ export class BrowserARView {
     const frame=this.provider.sample(),p=coverProjection(frame.projection,frame.videoSize,width,height);
     const valid=frame.tracking==='tracking'&&p&&frame.cameraMatrix?.length===16&&frame.cameraMatrix.every(Number.isFinite);
     if(!valid)return {...frame,tracking:frame.tracking==='restart required'?'restart required':'searching',placementMatrix:null,ray:null};
-    const c=this.camera;c.matrix.fromArray(frame.cameraMatrix);c.updateMatrixWorld(true);
-    c.projectionMatrix.fromArray(p);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+    const c=this.camera;c.matrix.fromArray(frame.cameraMatrix);c.projectionMatrix.fromArray(p);
+    if(Math.abs(c.matrix.determinant())<1e-10||Math.abs(c.projectionMatrix.determinant())<1e-10)return {...frame,tracking:'searching',placementMatrix:null,ray:null};
+    c.updateMatrixWorld(true);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     this.raycaster.setFromCamera(this.pointer,c);
-    return {...frame,ray:this.raycaster.ray};
+    const ray=this.raycaster.ray;
+    if(![...ray.origin.toArray(),...ray.direction.toArray()].every(Number.isFinite)||ray.direction.lengthSq()<.99)return {...frame,tracking:'searching',placementMatrix:null,ray:null};
+    const anchor=frame.placementMatrix;
+    const placementMatrix=anchor?.length===16&&anchor.every(Number.isFinite)&&anchor[5]>.85?anchor:null;
+    return {...frame,placementMatrix,ray};
   }
 }

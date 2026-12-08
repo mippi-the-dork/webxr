@@ -1,0 +1,27 @@
+{
+  "source": "Monado SLAM Datasets, Collabora/TUM, MIO09_short_1_updown (CC BY 4.0), cam0 rectified to pinhole",
+  "frames": 185,
+  "imuSamples": 3417,
+  "metricFrames": 92,
+  "firstMetricSeconds": 1.731843392,
+  "losses": 0,
+  "recoveries": 0,
+  "p95ProcessingMs": 7.73800300000002,
+  "trajectory": {
+    "samples": 92,
+    "positionRMSEM": 0.2686416788956272,
+    "rotationRMSEDeg": 0.6887916283230627,
+    "maxPositionErrorM": 0.29069914346350606,
+    "pathLengthRatio": 2.927910911474564
+  },
+  "maxPlanes": 0,
+  "errors": 0,
+  "archiveSha256": "14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898",
+  "calibrationSha256": "d7d24cc7091b2ba2e1e755309d225b738cf0fff5d9a7ee640601d46dee0186d0",
+  "rectified": {
+    "width": 480,
+    "height": 360,
+    "focalPx": 240
+  },
+  "evaluation": "Metric tracking initialized; trajectory scale error remains unacceptable for verified surface placement. No planes detected; this short headset sequence is not a table placement test. Processing time is host-specific."
+}

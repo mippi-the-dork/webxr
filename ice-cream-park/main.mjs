@@ -1,4 +1,5 @@
 import {placementCancellation,audioChannel,orderLesson,timingLesson,patternLesson,modifierVisual,mechanicLesson} from './onboarding.mjs?v=20261208-onboarding1';
+import {ManagedProvider} from '../shared/ar/lifecycle.mjs';
 import {SurfaceProvider} from '../shared/ar/surface.mjs';
 import {ImageProvider} from '../shared/ar/image.mjs';
 import {BrowserARView} from '../shared/ar/browser-view.mjs';
@@ -694,23 +695,23 @@ async function startNativeAR(){
 }
 async function startBrowserAR(mode,widthMeters=.15){
  if(session||arStarting)return;
- const options={THREE:T,container:$('game')},provider=mode==='image'?new ImageProvider({...options,targetUrl:'../ar-lab/target.mind',widthMeters}):new SurfaceProvider(options);
+ const options={THREE:T,container:$('game')},provider=new ManagedProvider(mode==='image'?new ImageProvider({...options,targetUrl:'../ar-lab/target.mind',widthMeters}):new SurfaceProvider(options));
  if(!provider.available()){msg('Camera or motion tracking is unavailable. Continue in 3D.');return;}
  arStarting=true;cancelARStart=false;session=provider;browserAR=new BrowserARView({THREE:T,provider,canvas,renderer});prepareAR();renderer.xr.enabled=false;document.body.classList.add('ar-browser');
  try{await provider.start();if(cancelARStart){await provider.stop();exitAR();return;}$('mode').textContent=scanMessage();msg(mode==='image'?'Point at the printed target and tap the green marker.':'Move slowly to find a flat surface.');}
- catch(e){try{await provider.stop();}catch(cleanupError){console.error('AR cleanup error',cleanupError);}exitAR();msg('Experimental AR could not start: '+e.message+' · Continue in 3D.');}
+ catch(e){try{await provider.stop();}catch(cleanupError){console.error('AR cleanup error',cleanupError);}exitAR();msg(cancelARStart?'AR startup canceled. Continue in 3D.':'Experimental AR could not start: '+e.message+' · Continue in 3D.');}
  finally{arStarting=false;cancelARStart=false;}
 }
 async function leaveAR(){
- if(arStarting){if(browserAR){cancelARStart=true;$('mode').textContent='CANCELING AR…';}return;}
- if(arLeaving)return;arLeaving=true;try{if(browserAR){try{await browserAR.provider.stop();}finally{exitAR();}}else if(session)await session.end();}finally{arLeaving=false;}
+ if(arStarting){if(browserAR){cancelARStart=true;$('mode').textContent='CANCELING AR…';await browserAR.provider.stop();}return;}
+ if(arLeaving)return;arLeaving=true;try{if(browserAR){try{await browserAR.provider.stop();}finally{exitAR();}}else if(session)await session.end();}catch(e){console.error('AR cleanup error',e);msg('AR ended with a cleanup error.');}finally{arLeaving=false;}
 }
 $('ar').onclick=()=>{if(paused)return;if(session){leaveAR();return;}if(arStarting)return;if($('ar').dataset.unsupported||controlSeen.ar){openARPicker();return;}showControls('ar',openARPicker,true);};
-window.addEventListener('pagehide',()=>{if(browserAR){if(arStarting)cancelARStart=true;else leaveAR();}});
+window.addEventListener('pagehide',()=>{if(browserAR){leaveAR();}});
 function exitAR(){activePointers.clear();dwellPointer=false;mouseBoard=false;resetDwell();previewConfirmed=-1;hold=null;lastTap=null;arPointer=null;arAnchor=null;aimValid=false;$('aim-crosshair').hidden=true;$('ar').setAttribute('aria-pressed','false');$('ar').setAttribute('aria-label','Enter augmented reality');$('ar').title='Enter augmented reality';hoverTile=-1;hitSource?.cancel();hitSource=null;session=null;browserAR=null;placed=true;root.visible=true;root.position.set(0,0,0);root.quaternion.identity();root.scale.setScalar(1);reticle.visible=false;reticleVisible=false;renderer.xr.enabled=true;renderer.setClearColor(0xbddfef,0);controls.enabled=!paused;document.body.classList.remove('ar-active','ar-browser');$('ar').textContent='AR';$('mode').textContent='DRAG TO ORBIT · PINCH / SCROLL TO ZOOM';resize();refresh();msg('Choose an Ice Cream Stand, then tap an empty grass tile.');fit();}
 function updateBrowserAR(){
  if(!browserAR||arStarting||arLeaving)return;
- let f;try{f=browserAR.sample();}catch(e){console.error('AR tracking error',e);f={tracking:'restart required',ray:null};}const was=aimValid;aimValid=!!f.ray;
+ let f;try{f=browserAR.sample();}catch(e){console.error('AR tracking error',e);f={tracking:'restart required',ray:null};void leaveAR().then(()=>msg('AR tracking failed. Continue in 3D.'));}const was=aimValid;aimValid=!!f.ray;
  root.visible=placed&&aimValid;reticleVisible=!placed&&aimValid&&!!f.placementMatrix;reticle.visible=reticleVisible;
  if(reticleVisible)reticle.matrix.fromArray(f.placementMatrix);
  if(aimValid){aimOrigin.copy(f.ray.origin);aimDirection.copy(f.ray.direction);}
