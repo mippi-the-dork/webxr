@@ -1,0 +1,31 @@
+name: Tactical Gym reward combat comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-reward-combat.yml','tactical-gym/tests/reward-combat-study.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 17, 42, 73, 101, 211, 43, 49]
+        job: [none, guardian, runesmith, elementalist]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run paired combat expeditions
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/reward-combat-study.mjs ${{ matrix.seed }} ${{ matrix.job }} 8 | tee audit-results/comparison.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reward-combat-${{ matrix.seed }}-${{ matrix.job }}
+          path: audit-results/
