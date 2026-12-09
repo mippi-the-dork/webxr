@@ -13,6 +13,8 @@ export const healthTotal=r=>ids.reduce((n,i)=>n+r.hp[i],0);
 const combatReady=r=>r.hp.v>0||r.hp.r>0||r.hp.g>0&&r.modifiers.some(m=>['tremor','elementalist'].includes(m));
 export const expeditionLength=r=>r.catalog>=5?12:r.catalog===4?4:3;
 export const isBossStage=i=>i%4===3;
+export const ACT_POOLS=[['ford','watchtower','orchard','spillway'],['quarry','causeway','switchback','terraces'],['redoubt','ravine','citadel','crownpath']];
+export const actOf=i=>Math.floor(i/4);
 export const bossNode=(r,i)=>r.catalog>=6?['warden','oracle','titan'][Math.floor(i/4)]:['elite','summit','bastion'][Math.floor(i/4)];
 export const rarityOf=id=>MODIFIERS[id]?.rarity??({edge:'common',sight:'common',reach:'common',highground:'uncommon',tremor:'uncommon',stance:'rare',pursuit:'rare',fault:'rare',ricochet:'rare',aftershock:'rare'}[id]??'common');
 export const JOB_STONES=Object.keys(MODIFIERS).filter(id=>MODIFIERS[id].job);
@@ -42,8 +44,8 @@ export function battleFor(id,hp,mods){
 const LEGACY_MODS=['edge','sight','reach'];
 const CATALOG2_MODS=['edge','sight','reach','aftershock','ricochet','fault','stance'];
 const CATALOG3_MODS=[...CATALOG2_MODS,'pursuit','highground','tremor'];
-export function newExpedition(seed=1,catalog=7,startingJob=null){
- if(![1,2,3,4,5,6,7].includes(catalog))throw new Error('Invalid catalog');
+export function newExpedition(seed=1,catalog=8,startingJob=null){
+ if(![1,2,3,4,5,6,7,8].includes(catalog))throw new Error('Invalid catalog');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error('Invalid seed');
  const hp=fullHP();if(startingJob!==null&&(catalog<6||!['guardian','sniper','earthshaper'].includes(startingJob)))throw Error('Invalid starting job');const modifiers=startingJob?[startingJob]:[];
  return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,startingJob,modifiers,history:[],rewards:[],battle:battleFor('ridge',hp,modifiers),reason:null};
@@ -59,7 +61,7 @@ export function rewardOptions(r){
 }
 export function routeOptions(r){
  if(r.status!=='route')return [];
- if(r.catalog>=5){const next=r.stage+1;if(next>=12)return [];if(isBossStage(next))return [bossNode(r,next)];if(next%4===0)return ['marsh','bastion'];if(next%4===2)return ['marsh','bastion'];return ['survive',...seededOrder(['defend','capture',...(r.hp.g>0?['escort']:[])],r.seed+next*7919).slice(0,2)];}
+ if(r.catalog>=5){const next=r.stage+1;if(next>=12)return [];if(isBossStage(next))return [bossNode(r,next)];if(r.catalog>=8&&next%4!==1){const pool=ACT_POOLS[actOf(next)].filter(id=>!r.history?.some(h=>h.node===id));return seededOrder(pool,r.seed+next*104729).slice(0,3);}if(next%4===0)return ['marsh','bastion'];if(next%4===2)return ['marsh','bastion'];return ['survive',...seededOrder(['defend','capture',...(r.hp.g>0?['escort']:[])],r.seed+next*7919).slice(0,2)];}
  if(r.catalog===4){if(r.stage===2)return ['summit'];if(r.stage===1)return ['marsh','bastion'];}
  if(r.stage===1)return ['elite'];
  // Two branches, with an always-available survival route; no dead courier route.
@@ -90,8 +92,8 @@ export function enterNode(r,id){
 const validHP=hp=>hp&&ids.every(i=>Number.isInteger(hp[i])&&hp[i]>=0&&hp[i]<=CLASSES[kinds[i]].hp);
 export function validExpedition(r){
  try{
- if(!r||r.version!==1||![1,2,3,4,5,6,7].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
- const nodesAt=i=>i===0?['ridge']:r.catalog>=5?(isBossStage(i)?[bossNode(r,i)]:i%4===1?Object.keys(MISSIONS):['marsh','bastion']):i===1?Object.keys(MISSIONS):r.catalog===4?(i===2?['marsh','bastion']:['summit']):['elite'];
+ if(!r||r.version!==1||![1,2,3,4,5,6,7,8].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
+ const nodesAt=i=>i===0?['ridge']:r.catalog>=5?(isBossStage(i)?[bossNode(r,i)]:i%4===1?Object.keys(MISSIONS):r.catalog>=8?ACT_POOLS[actOf(i)]:['marsh','bastion']):i===1?Object.keys(MISSIONS):r.catalog===4?(i===2?['marsh','bastion']:['summit']):['elite'];
  const nodes=nodesAt(r.stage);
  if(!nodes.includes(r.node)||r.battle.encounter!==(r.node==='ridge'?'ridge-crossing':r.node==='elite'?'iron-ridge':r.node))return false;
  if(r.battle.units.some(u=>u.role!==undefined&&u.role!==unit(battleFor(r.node,r.hp,r.modifiers),u.id)?.role)||r.battle.units.some(u=>unit(battleFor(r.node,r.hp,r.modifiers),u.id)?.role!==u.role)||r.battle.units.some(u=>ids.includes(u.id)&&(u.team!=='player'||u.kind!==kinds[u.id]))||!ids.every(i=>unit(r.battle,i)))return false;
@@ -101,11 +103,11 @@ export function validExpedition(r){
  if(r.startingJob!=null&&(r.catalog<6||!['guardian','sniper','earthshaper'].includes(r.startingJob)))return false;
  if(!r.rewards.every(m=>m==='recover'||m==='skip'||Object.hasOwn(MODIFIERS,m))||JSON.stringify([...(r.startingJob?[r.startingJob]:[]),...r.rewards.filter(x=>Object.hasOwn(MODIFIERS,x))])!==JSON.stringify(r.modifiers))return false;
  // Replay the strategic choices, not combat, to reject impossible checkpoints.
- const derived={catalog:r.catalog??1,seed:r.seed,stage:0,status:'reward',hp:fullHP(),modifiers:r.startingJob?[r.startingJob]:[],rewards:[],node:'ridge'};
+ const derived={catalog:r.catalog??1,seed:r.seed,stage:0,status:'reward',hp:fullHP(),modifiers:r.startingJob?[r.startingJob]:[],rewards:[],history:[],node:'ridge'};
  for(let i=0;i<r.history.length;i++){
   const h=r.history[i];
   if(h.node!==derived.node||ids.some(id=>h.hp[id]>derived.hp[id]))return false;
-  derived.hp={...h.hp};derived.stage=i;
+  derived.hp={...h.hp};derived.stage=i;derived.history.push(h);
   if(i<r.rewards.length){
    if(h.outcome!=='victory'||(!combatReady(derived)&&!(r.catalog>=6&&i===expeditionLength(r)-1)))return false;
    derived.status='reward';if(!chooseReward(derived,r.rewards[i]))return false;
