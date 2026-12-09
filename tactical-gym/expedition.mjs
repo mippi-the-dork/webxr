@@ -10,10 +10,17 @@ const ids=['v','r','g'],kinds={v:'vanguard',r:'ranger',g:'geomancer'};
 const fullHP=()=>Object.fromEntries(ids.map(i=>[i,CLASSES[kinds[i]].hp]));
 const roster=s=>Object.fromEntries(ids.map(i=>[i,unit(s,i).hp]));
 export const healthTotal=r=>ids.reduce((n,i)=>n+r.hp[i],0);
-const combatReady=r=>r.hp.v>0||r.hp.r>0||r.hp.g>0&&r.modifiers.includes('tremor');
-export const expeditionLength=r=>(r.catalog??1)===4?4:3;
+const combatReady=r=>r.hp.v>0||r.hp.r>0||r.hp.g>0&&r.modifiers.some(m=>['tremor','elementalist'].includes(m));
+export const expeditionLength=r=>r.catalog===5?12:r.catalog===4?4:3;
+export const isBossStage=i=>i%4===3;
+export const rarityOf=id=>MODIFIERS[id]?.rarity??({edge:'common',sight:'common',reach:'common',highground:'uncommon',tremor:'uncommon',stance:'rare',pursuit:'rare',fault:'rare',ricochet:'rare',aftershock:'rare'}[id]??'common');
+export const JOB_STONES=Object.keys(MODIFIERS).filter(id=>MODIFIERS[id].job);
+export const equippedJob=(r,id)=>r.modifiers.find(m=>MODIFIERS[m]?.job&&MODIFIERS[m].unit===id)??null;
+export const eligibleUpgrade=(r,id)=>{const m=MODIFIERS[id];return !!m&&r.hp[m.unit]>0&&!r.modifiers.includes(id)&&(!m.requires||r.modifiers.includes(m.requires))&&(!m.job||!equippedJob(r,m.unit));};
+const rarityWeight={common:60,uncommon:35,rare:18,epic:8,legendary:2};
+function weightedChoices(items,seed,count,boss){const pool=[...items],out=[];let n=seed>>>0;while(pool.length&&out.length<count){const weights=pool.map(id=>rarityWeight[rarityOf(id)]*(boss&&['rare','epic','legendary'].includes(rarityOf(id))?5:1));n=(Math.imul(n,1664525)+1013904223)>>>0;let p=n/4294967296*weights.reduce((a,b)=>a+b,0),i=0;while(i<pool.length-1&&(p-=weights[i])>=0)i++;out.push(pool.splice(i,1)[0]);}return out;}
 export const ROUTE_REWARDS={marsh:'highground',bastion:'pursuit',capture:'tremor',defend:'stance',escort:'reach',survive:'sight'};
-const recoveryAmount=r=>r.catalog===4&&r.node==='survive'?7:5;
+const recoveryAmount=r=>r.catalog>=4&&r.node==='survive'?7:5;
 export const recoveryValue=r=>ids.reduce((n,i)=>n+(r.hp[i]>0?Math.min(recoveryAmount(r),CLASSES[kinds[i]].hp-r.hp[i]):0),0);
 function seededOrder(items,seed){
  const a=[...items];let n=seed>>>0;
@@ -34,14 +41,15 @@ export function battleFor(id,hp,mods){
 const LEGACY_MODS=['edge','sight','reach'];
 const CATALOG2_MODS=['edge','sight','reach','aftershock','ricochet','fault','stance'];
 const CATALOG3_MODS=[...CATALOG2_MODS,'pursuit','highground','tremor'];
-export function newExpedition(seed=1,catalog=4){
- if(![1,2,3,4].includes(catalog))throw new Error('Invalid catalog');
+export function newExpedition(seed=1,catalog=5){
+ if(![1,2,3,4,5].includes(catalog))throw new Error('Invalid catalog');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error('Invalid seed');
  const hp=fullHP();
  return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,modifiers:[],history:[],rewards:[],battle:battleFor('ridge',hp,[]),reason:null};
 }
 export function rewardOptions(r){
  if(r.status!=='reward')return [];
+ if(r.catalog===5){const boss=isBossStage(r.stage),pool=Object.keys(MODIFIERS).filter(id=>eligibleUpgrade(r,id)&&(!MODIFIERS[id].job||boss));const jobs=pool.filter(id=>MODIFIERS[id].job),regular=pool.filter(id=>!MODIFIERS[id].job),selected=weightedChoices(regular,r.seed+r.stage*7919,boss?2:3,boss);if(boss&&jobs.length)selected.unshift(...seededOrder(jobs,r.seed+r.stage*104729).slice(0,2));const favored=ROUTE_REWARDS[r.node];if(!boss&&pool.includes(favored)&&!selected.includes(favored))selected[0]=favored;return ['recover',...selected,'skip'];}
  const mods=((r.catalog??1)===1?LEGACY_MODS:r.catalog===2?CATALOG2_MODS:CATALOG3_MODS).filter(id=>!r.modifiers.includes(id)&&r.hp[MODIFIERS[id].unit]>0);
  const ordered=seededOrder(mods,r.seed+r.stage*7919);
  if(r.catalog>=2){const behavior=ordered.find(id=>!LEGACY_MODS.includes(id));if(behavior)ordered.splice(0,0,...ordered.splice(ordered.indexOf(behavior),1));}
@@ -50,6 +58,7 @@ export function rewardOptions(r){
 }
 export function routeOptions(r){
  if(r.status!=='route')return [];
+ if(r.catalog===5){const next=r.stage+1;if(next>=12)return [];if(isBossStage(next))return [next===3?'elite':next===7?'summit':'bastion'];if(next%4===0)return ['marsh','bastion'];if(next%4===2)return ['marsh','bastion'];return ['survive',...seededOrder(['defend','capture',...(r.hp.g>0?['escort']:[])],r.seed+next*7919).slice(0,2)];}
  if(r.catalog===4){if(r.stage===2)return ['summit'];if(r.stage===1)return ['marsh','bastion'];}
  if(r.stage===1)return ['elite'];
  // Two branches, with an always-available survival route; no dead courier route.
@@ -61,7 +70,7 @@ export function settleBattle(r){
  r.hp=roster(r.battle);
  r.history.push({node:r.node,outcome:r.battle.outcome,hp:{...r.hp},round:r.battle.round,reason:r.battle.resultReason??r.battle.outcome});
  if(r.battle.outcome==='defeat'){r.status='defeat';r.reason=r.battle.resultReason??'Encounter lost';}
- else if(r.stage===expeditionLength(r)-1){r.status='victory';r.reason=r.catalog===4?'Summit guard defeated':'Elite patrol defeated';}
+ else if(r.stage===expeditionLength(r)-1){r.status='victory';r.reason=r.catalog===5?'Expedition completed':r.catalog===4?'Summit guard defeated':'Elite patrol defeated';}
  else if(!combatReady(r)){r.status='defeat';r.reason='No surviving Vanguard or Ranger to defeat the elite patrol';}
  else r.status='reward';
  return true;
@@ -80,8 +89,8 @@ export function enterNode(r,id){
 const validHP=hp=>hp&&ids.every(i=>Number.isInteger(hp[i])&&hp[i]>=0&&hp[i]<=CLASSES[kinds[i]].hp);
 export function validExpedition(r){
  try{
- if(!r||r.version!==1||![1,2,3,4].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
- const nodesAt=i=>i===0?['ridge']:i===1?Object.keys(MISSIONS):r.catalog===4?(i===2?['marsh','bastion']:['summit']):['elite'];
+ if(!r||r.version!==1||![1,2,3,4,5].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
+ const nodesAt=i=>i===0?['ridge']:r.catalog===5?(isBossStage(i)?[i===3?'elite':i===7?'summit':'bastion']:i%4===1?Object.keys(MISSIONS):['marsh','bastion']):i===1?Object.keys(MISSIONS):r.catalog===4?(i===2?['marsh','bastion']:['summit']):['elite'];
  const nodes=nodesAt(r.stage);
  if(!nodes.includes(r.node)||r.battle.encounter!==(r.node==='ridge'?'ridge-crossing':r.node==='elite'?'iron-ridge':r.node))return false;
  if(r.battle.units.some(u=>u.role!==undefined&&u.role!==unit(battleFor(r.node,r.hp,r.modifiers),u.id)?.role)||r.battle.units.some(u=>unit(battleFor(r.node,r.hp,r.modifiers),u.id)?.role!==u.role)||r.battle.units.some(u=>ids.includes(u.id)&&(u.team!=='player'||u.kind!==kinds[u.id]))||!ids.every(i=>unit(r.battle,i)))return false;
