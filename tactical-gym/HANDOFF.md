@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 216-test baseline, run #149 (48430515957): https://github.com/mippi-the-dork/webxr/actions/runs/48430515957
+Last verified regression: 216-test baseline, run #153 (48433291756): https://github.com/mippi-the-dork/webxr/actions/runs/48433291756
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -315,9 +315,17 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Existing browser tests use unchanged buttons/data attributes, but latest hierarchy and nested details require verification. No new tests yet. Need check mobile scrolling, discoverability of recorder, and legacy catalog help accuracy (generic act/boss language currently assumes modern expedition). Seed remains available in recording/checkpoint, not primary UI heading. No production simulation, progression, layouts or save changes. No human findings.
 - Next verify both workflows, fix any regressions, prioritize concrete playtest feedback. Avoid speculative feature additions.
 
+## Latest pass: first-act playtest candidate and onboarding regression
+
+- Tactical-24 entrypoint commit 3c013daa62d0c67d308d21e8c25cefb0c797d02c: regression #153 (48433291756) passed 216 tests; browser #14 (48433292036) passed. Logs confirm SMOKE PASS 1280x800, SMOKE PASS 390x844, EXPEDITION PASS mouse, EXPEDITION PASS touch. Establish this exact revision as preliminary first-act playtest candidate, not a claim of human validation. Source: https://github.com/mippi-the-dork/webxr/tree/3c013daa62d0c67d308d21e8c25cefb0c797d02c/tactical-gym
+- 43321c41ceb0caea1e24ab1d163c91c14969ebe6: catalog-aware optional expedition help, includes legacy health persistence vs modern recovery/reassembly and accurate act structure. No rules changes.
+- 6e914c271fb821580b34e911811ec4809c9ef6e8: browser assertions for initial Start before supporting tools, collapsed help and build, catalog14 recovery text, current Act/Battle heading, resume before tools; fresh unseeded expedition creation at desktop/mobile viewports with actual UI, valid default catalog checkpoint. Existing smoke and two-battle mouse/touch replay retained. Pending verification.
+- Tactical-25 cache updated. Latest candidate follow-up pending CI; previous verified tactical-24 remains reference revision. No new simulation tests, baseline 216. No combat, rewards, progression, save or layout changes. No human playtesting.
+- Stop speculative system expansion. Verify current candidate and recruit 5–8 formative participants, using PLAYTEST-GUIDE.md and PLAYTEST-PROTOCOL.md. Record exact observed friction, not inferred player motives. Prioritize technical blockers and recurring comprehension issues. Physical mobile/AR remains separate validation.
+
 ## Next work, in order
 
-1. Verify regression and browser workflows for 3c013daa62d0c67d308d21e8c25cefb0c797d02c. Test decision-first menu hierarchy and collapsed information on desktop/mobile. Fix any legacy help inaccuracies.
+1. Verify Tactical-25 regression and expanded browser smoke tests after 6e914c271fb821580b34e911811ec4809c9ef6e8 and cache update. Resolve failures. If green, promote Tactical-25 as verified playtest candidate; no speculative feature expansion.
 2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
 3. Refine initial tactical accomplishment evidence: validate real environmental impacts, Warden support loss, forecast comparison, irrelevant terrain and boundaries; map to encounter-specific objectives without requiring a prescribed solution. Preserve existing mastery unlocks and save contracts.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -334,5 +342,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-24 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-25 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
