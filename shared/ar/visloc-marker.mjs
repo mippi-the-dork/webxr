@@ -65,7 +65,7 @@ export class VislocMarkerProvider{
   if(this.session.state!=='ready'){this.fail('Worker stopped. Restart AR.');return;}
   if(cameraInterrupted(this.video)){this.interrupt('camera interrupted');}
   else if(this.motionStarted&&now-this.lastMotion>120){this.fail('Motion interrupted. Restart AR.');return;}
-  else if(s.fresh&&s.sequence!==this.key){
+  else if(s.fresh&&s.sequence!==this.key&&!this.busy){
    this.key=s.sequence;
    // Capture metadata is preferred; otherwise callback arrival, not presentation time.
    const t=this.fresh.timeSource==='capture metadata'?this.fresh.lastTime:now;
@@ -97,7 +97,7 @@ export class VislocMarkerProvider{
   if(this.running&&this.motionStarted&&now-this.lastMotion>120)this.fail('Motion interrupted. Restart AR.');
   const s=this.running&&fresh?.fresh&&now-this.lastMotion<=120&&!cameraInterrupted(this.video)?this.core.sample(now):null;
   const {cameraMatrix,...marker}=s??{};
-  return {tracking:this.error?'restart required':cameraMatrix?'tracking':'searching',error:this.error,metric:!!cameraMatrix,cameraMatrix:cameraMatrix??null,placementMatrix:cameraMatrix&&marker.state==='marker'?new this.THREE.Matrix4().toArray():null,projection:this.projection,videoSize:this.videoSize,calibrationSource:'local profile; approximate phone extrinsics',processedFrames:this.processed,cameraFreshness:fresh,marker:s?marker:null,recoveryRevision:this.core?.revision??0,vislocTiming:{...this.sensorStats,recordSubmitMaxMs:this.input?.recordSubmitMaxMs??0,recordSubmitCount:this.input?.recordSubmitCount??0,motionAgeMs:this.motionStarted?Math.max(0,now-this.lastMotion):null,failure:this.failureTiming}};
+  return {tracking:this.error?'restart required':cameraMatrix?'tracking':'searching',error:this.error,metric:!!cameraMatrix,cameraMatrix:cameraMatrix??null,placementMatrix:cameraMatrix&&marker.state==='marker'?new this.THREE.Matrix4().toArray():null,projection:this.projection,videoSize:this.videoSize,calibrationSource:'local profile; approximate phone extrinsics',processedFrames:this.processed,cameraFreshness:fresh,marker:s?marker:null,recoveryRevision:this.core?.revision??0,vislocTiming:{...this.sensorStats,recordSubmitMaxMs:this.input?.recordSubmitMaxMs??0,recordSubmitCount:this.input?.recordSubmitCount??0,motionAgeMs:this.motionStarted?Math.max(0,now-this.lastMotion):null,workerTurnaroundMaxMs:this.session?.maxTurnaroundMs??0,lastWorkerResponse:this.session?.lastResponse??null,failure:this.failureTiming}};
  }
  interrupt(reason){this.recorder?.finish(reason);if(this.interrupted)return;this.interrupted=true;this.pending=null;this.core?.invalidate(reason);}
  fail(reason){if(!this.failureTiming){const now=performance.now();this.failureTiming={reason,motionAgeMs:this.motionStarted?now-this.lastMotion:null,motionArrivalAgeMs:this.lastMotionArrival===null?null:now-this.lastMotionArrival,busy:this.busy,processed:this.processed,recording:this.recorder?.state??'off'};}this.recorder?.finish(reason);this.error=reason;this.stop();}

@@ -68,7 +68,7 @@ jobs:
       - name: Visloc capture and replay round trip (WebKit)
         if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-webkit.json" webkit capture
-      - name: Test integrated visloc AR Lab (worker marker detection)
+      - name: Test integrated visloc AR Lab (worker scheduling and optional import)
         if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab.json"
       - name: Test integrated worker faults

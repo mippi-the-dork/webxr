@@ -40,7 +40,7 @@ try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
     while(j<r.imu.length&&(j===0||ms(r.imu[j-1].t)<t)){const s=r.imu[j++];clock=Math.max(clock,ms(s.t));queue.motion(ms(s.t),s.gyro,s.accel);if(ms(s.t)>=t)break;}
     clock=Math.max(clock,t);
     const begin=performance.now(),pending=queue.frame(t,new Uint8Array(frames[i].slice(0)));
-    if(drop&&i===5){const blocked=await queue.frame(t+.001,new Uint8Array(frames[i].slice(0)));if(blocked!==null)throw Error('Busy frame accepted');drops++;}
+    if(drop&&i===5){clock=Math.max(clock,t+.001);const blocked=await queue.frame(t+.001,new Uint8Array(frames[i].slice(0)));if(blocked!==null||queue.dropped!==1)throw Error('Busy frame not rejected by scheduler');drops++;}
     const value=await pending;if(value){processed++;times.push(performance.now()-begin);const u=value.result;if(u.status==='track'&&u.connected>0)tracked++;}
    }}finally{queue.stop();}
    return {processed,tracked,drops,p95Ms:times.sort((a,b)=>a-b)[Math.floor(.95*(times.length-1))]};
