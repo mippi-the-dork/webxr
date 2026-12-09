@@ -430,3 +430,84 @@ footer button{min-height:25px}
 .expedition-tools{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #9db38e44;padding-top:10px;margin-top:10px}
 #dialog-content .expedition-tools button{flex:1 1 130px;width:auto;margin:0;font-size:12px;font-weight:400;min-height:40px}
 .act-recap{color:#e8d9aa;font-size:13px;line-height:1.5}
+
+/* Visual refinement: slate commander interface, warm limestone miniature board.
+   Semantic colors are shared by action controls and battlefield targets. */
+:root{--panel:#19252c;--panel-raised:#263943;--panel-hover:#354d59;--ink:#f2e5cd;--muted:#b9c5c9;--line:#9db5c23b;--accent:#e9bf78;--move:#80bfff;--attack:#f6ac76;--terrain:#c7a1f2;--protect:#8ddaaf;--threat:#f07870;background:#142027;color:var(--ink)}
+#stage{background:radial-gradient(ellipse at 50% 43%,#52666a 0%,#2c4148 50%,#17242d 100%)}
+.ar-active #stage{background:transparent}
+button{background:var(--panel-raised);border-color:var(--line);color:var(--ink)}
+button:hover:not(:disabled){background:var(--panel-hover)}
+button.active{background:#344652;color:#fff4d8;border-color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+button:disabled{opacity:.46}
+button.primary{background:var(--accent);color:#202b31;border:1px solid #f4d8a2;font-weight:500}
+button.primary:hover:not(:disabled){background:#f7d699}
+.objective,#squad,#action-panel,.turn,#inspection-panel,#tracking,#result{background:#19252cf5;border-color:#8fa8b34d;box-shadow:0 4px 18px #09141950}
+.objective{border-inline-start:3px solid var(--accent);padding:10px 13px}
+.objective small{font-size:10px;letter-spacing:.06em;color:#ddc7a1;line-height:1.3}
+.objective strong{font-size:16px;line-height:1.25;color:var(--ink)}
+.objective #round{color:var(--muted);font-variant-numeric:tabular-nums}
+.hud-icon,.stage-controls>button,.stage-controls button{background:#233540f5;border-color:var(--line);color:#eee5d5}
+.hud-icon:hover:not(:disabled),.stage-controls>button:hover:not(:disabled){background:var(--panel-hover);border-color:var(--accent)}
+#expedition{color:var(--accent);border-color:#e9bf7880}
+#tactical-brief:not([hidden]){background:#263943;color:#dce4e8;border-color:var(--line)}
+#squad button{background:#263943;border-color:#9db5c23b;border-inline-start:3px solid #80bfff}
+#squad button[data-unit="r"]{border-inline-start-color:#8ddaaf}
+#squad button[data-unit="g"]{border-inline-start-color:#c7a1f2}
+#squad button.active{background:#3d4c51;border-color:var(--accent)}
+#squad .health-track{background:#111d24}
+#squad .health-fill{background:#9ac7a2}
+#squad .unit-hp{color:#e4ddd0}
+#actions button{--ability:var(--muted);background:#293d47;border-color:#9db5c244}
+#actions button[data-target="tile"]{--ability:var(--move)}
+#actions button[data-target="enemy"],#actions button[data-target="unit"]{--ability:var(--attack)}
+#actions button[data-target="terrain"]{--ability:var(--terrain)}
+#actions button[data-target="ally"]{--ability:var(--protect)}
+#actions button .action-icon{color:var(--ability)}
+#actions button.active{background:#384b55;border-color:var(--ability);box-shadow:inset 0 -3px 0 var(--ability)}
+#actions button .ability-cost{color:#d5c8b4}
+#details{background:#111d248c;color:#e4e9e9}
+#threat-summary{border-color:var(--threat);background:#5b343742;color:#ffd1c7}
+#flat-board{background:#665745;border-color:#b99c72;box-shadow:0 5px 0 #473c34,0 16px 32px #0a171b77}
+.flat-tile{background:#82966b;border-color:#e3d7b337;color:#17232a}
+.flat-tile:nth-child(even){background:#8b9e74}
+.flat-tile[data-height="1"]:not(.water):not(.wall):not(.mud){background:linear-gradient(#a3aa7b calc(100% - 4px),#8c7e64 0)}
+.flat-tile[data-height="2"]:not(.water):not(.wall):not(.mud){background:linear-gradient(#c1b58a calc(100% - 6px),#a3977a 0)}
+.flat-tile.mud[data-height]{background:repeating-linear-gradient(135deg,#927052 0 8px,#9d7b5e 8px 16px)}
+.flat-tile.water[data-height]{background:repeating-linear-gradient(0deg,#478d9f 0 9px,#579bab 9px 10px)}
+.flat-tile.wall[data-height]{background:repeating-linear-gradient(0deg,#69777b 0 9px,#46565d 9px 11px)}
+.flat-tile small,.flat-tile[data-height="2"] small{color:#19252c;font-weight:600}
+.flat-tile.water small,.flat-tile.wall small,.flat-tile.mud small{color:#fff5de;text-shadow:0 1px 2px #17232a}
+.flat-hp{color:#fff7e9;background:#18252bdb;border-radius:3px;padding:0 3px;line-height:1.25}
+.flat-tile .token{border:1px solid #f0e6d5bb;box-shadow:0 2px 4px #17232a66}
+.flat-tile .token[data-kind="vanguard"]{background:#316595}
+.flat-tile .token[data-kind="ranger"]{background:#216659}
+.flat-tile .token[data-kind="geomancer"]{background:#684b92}
+.flat-tile .token.enemy{border-color:#ffc0a0}
+.flat-tile .token[data-kind="bulwark"]{background:#9b3b37}
+.flat-tile .token[data-kind="marksman"]{background:#9d592f}
+.flat-tile.selected{outline:2px solid var(--accent);outline-offset:1px}
+.flat-tile.legal{border-color:var(--move)}
+.flat-tile.legal.enemy,.flat-tile.legal.unit{border-color:var(--attack)}
+.flat-tile.legal.terrain{border-color:var(--terrain)}
+.flat-tile.legal.ally{border-color:var(--protect)}
+.flat-tile.threatened[data-height]{box-shadow:inset 0 0 0 3px var(--threat)}
+dialog{background:var(--panel);color:var(--ink);border-color:#9db5c266;padding:0;max-width:min(580px,94vw);max-height:88dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#0c171dc9}
+.dialog-head{position:sticky;top:0;z-index:2;background:var(--panel);padding:14px 18px;margin:0;border-bottom:1px solid var(--line)}
+.dialog-head h2{font-family:Georgia,serif;color:var(--ink);font-size:24px}
+#dialog-content{padding:16px 18px 20px;gap:9px}
+#dialog-content p{color:#cdd6d9}
+#dialog-content .mission-choice{background:#263943;border-color:#8fa8b34d;border-inline-start-color:#9baeb7;margin:0}
+#dialog-content .mission-choice:hover:not(:disabled){background:#354d59}
+#dialog-content .mission-choice[data-reward]{border-inline-start-color:var(--rarity,#89958c)}
+#dialog-content .mission-choice[data-reward] strong{color:var(--rarity,var(--ink))}
+#dialog-content .mission-choice[data-expedition-start],#dialog-content .mission-choice[data-expedition-resume]{background:#3c4140;border-inline-start-color:var(--accent)}
+#dialog-content .mission-choice span{color:#ccd8df}
+.run-health span,.run-node,.expedition-report>div{background:#263943;border-color:var(--line)}
+.expedition-help,.expedition-tools{border-color:var(--line)}
+.expedition-help summary{color:#dce5ea}
+.act-milestone{background:#3d382b;color:#f6d89e;border-color:#e9bf7880}
+@media(max-width:760px){.objective{padding:6px 8px}.objective strong{font-size:12px}.objective small{font-size:9px}.dialog-head{padding:11px 13px}.dialog-head h2{font-size:21px}#dialog-content{padding:12px 13px 15px}.flat-tile small{font-size:9px}}
+@media(max-height:500px) and (orientation:landscape){.objective{padding:4px 6px}.objective strong{font-size:11px}.objective small{font-size:8px}}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
