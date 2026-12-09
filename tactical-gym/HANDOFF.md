@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 141-test baseline, run #56 (48385587486): https://github.com/mippi-the-dork/webxr/actions/runs/48385587486
+Last verified regression: 141-test baseline, run #60 (48387500050): https://github.com/mippi-the-dork/webxr/actions/runs/48387500050
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -120,11 +120,21 @@ Mean HP includes failed attempts. Identical policies and similar traces are not 
 
 New commits:
 - fcde4d0a8efb558b76765dc3ba6e5be370802aa3: opening opportunity audit accepts a research board.
-- 7a4a4f63d426c6df2bfa7e3eebef3d2aa344f36c: variant audit includes passive end-phase HP, opening metrics and independent replay verification. Workflow pending verification. No production mechanics or layout changes.
+- 7a4a4f63d426c6df2bfa7e3eebef3d2aa344f36c: variant audit includes passive end-phase HP, opening metrics and independent replay verification. Workflow verified (48387500075). No production mechanics or layout changes.
+
+## Latest pass: passive protection and fixed replays
+
+Verified revised encounter comparison run 48387500075 (https://github.com/mippi-the-dork/webxr/actions/runs/48387500075), all 48 traces replay-verified. Opportunity audit run 48387445524 also successful.
+- Gate Watch control: passive first-phase HP 20, two protective opening terrain options; choke: passive HP 29, zero protective options. Choke grants protection without player action. Retain original production layout; investigate active defense instead.
+- Warden control and approach both passive HP 20, two protective terrain options, two immediate attack combinations. Approach remains research only; minor later benefit not sufficient to promote.
+- 5743683aa6868ab995bb981ba28c1fb8acd45f4d: four fixed encounter replay tests from verified logs (Warden control 23 HP, approach 26; Gate Watch control 17, choke 26; all three rounds). Authored suite 145, latest tests pending verification. These are encounter traces, not entire expedition traces.
+- bc89bd8808b29b9045f0934d894a40eeda5b59fd: movement -> terrain -> allied attack sequence audit; compares attack against same position before terrain change; counts action sequences, not distinct strategies.
+- eb805d2c9c78dfe8bf914575080c0b670ea622ec: dedicated sequence workflow across all ten first-act boards. Pending results.
+- No production mechanics, layout, balance or catalog changes.
 
 ## Next work, in order
 
-1. Check workflows for fcde4d0a8efb558b76765dc3ba6e5be370802aa3 and 7a4a4f63d426c6df2bfa7e3eebef3d2aa344f36c. Compare passive protection versus active terrain opportunities, inspect replay parity and traces; retain production layouts until evidence supports adoption.
+1. Check regression for 5743683aa6868ab995bb981ba28c1fb8acd45f4d and sequence workflow for eb805d2c9c78dfe8bf914575080c0b670ea622ec. Inspect Watchtower and objective-board sequence results; validate example legality. Repair failures before expanding.
 2. Review Iron Warden and Gate Watch variants; add objective-specific alternative strategies and compare terrain opportunity metrics on variant boards. Investigate Watchtower with movement setup as well as immediate attacks. Preserve versioned saves if changing campaign layouts.
 3. Demonstrate multiple distinct approaches where practical, using deterministic traces; preserve successful full expedition replay fixtures. Do not claim absence of solution from a planner timeout.
 4. Add contextual fixtures for 25 upgrades: applicability, activation, impact, synergy and decision depth. Avoid tuning solely by HP.
@@ -135,7 +145,7 @@ New commits:
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
