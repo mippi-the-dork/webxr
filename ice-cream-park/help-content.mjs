@@ -144,6 +144,7 @@ export const GAME_IDS={
  speed:tip('Playback speed','Cycle 1×, 2× and 4×. This speeds up the whole game clock, not a cone’s movement per beat. The ticket stopwatch shows that cone’s speed.'),
  auto:tip('Auto speed','When enabled, travel speeds up to 4× after remaining stands and hazards cannot affect the cones. Turn AUTO OFF to keep your chosen playback speed.'),
  pause:tip('Pause / resume','Freeze production and input; tap again to resume.'),
+ 'replay-order':tip('Replay order','Return to planning for this same order. Keep stands, patterns, money and path choice. Improve mastery without earning another completion reward.'),
  stop:tip('Stop order','Stop production and discard this attempt’s results. Keep the current layout and money to retry.'),
  fit:tip('Reset camera','Fit the park into view; in AR, scan for a new placement surface.'),
  help:tip('Game guide','Learn how to read the ticket, place stands, use the controls and practice mechanics.'),
