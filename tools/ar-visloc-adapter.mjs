@@ -38,13 +38,13 @@ export async function replayVisloc(Vio,r,rig,readFrame,now=()=>performance.now()
         if(!Number.isInteger(u.resets)||u.resets<previousResets)throw Error("Invalid reset count");
         const reset=u.resets!==previousResets;previousResets=u.resets;
         row.reason=u.status;row.resets=u.resets;row.connected=u.connected;row.estimatorDecimated=options.estimateEvery>1;
-        if(options.inspect&&typeof options.observe==='function')options.observe(session,row,f);
         const p=Array.from(u.camera??[]);
         const goodPose=p.length===7&&p.every(Number.isFinite)&&Math.abs(Math.hypot(...p.slice(0,4))-1)<1e-3;
         if(u.status==="track"&&!goodPose)throw Error("Invalid tracking pose");
         if(u.status==="track"&&goodPose&&!reset&&Number.isInteger(u.connected)&&u.connected>0){
           row.status=2;row.confidence=3;row.position=p.slice(4);row.quaternion=[p[1],p[2],p[3],p[0]];
         }
+        if(options.inspect&&typeof options.observe==='function')options.observe(session,row,f);
       }catch(e){row.code=1;row.reason=String(e?.message??e);fatal=row.reason;}
     }
   }finally{session.free();}

@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {makeRig,replayVisloc} from './ar-visloc-adapter.mjs';
 import {applyVariant} from './ar-visloc-variants.mjs';
 import {validateRecording} from '../shared/ar/replay.mjs';
+import {horizontalSupport} from './ar-visloc-planes.mjs';
 import {MarkerBridge} from '../shared/ar/marker-bridge.mjs';
 import * as T from '../ice-cream-park/vendor/three.module.js';
 const [modulePath,manifest,calibration,output]=process.argv.slice(2);
@@ -25,9 +26,7 @@ for(const variant of ['baseline','imu-minus20ms','imu-plus20ms','focal-minus15',
   if(variant==='baseline'){
    const points=Array.from(session.landmarks());
    if(points.length%3||!points.every(Number.isFinite))throw Error('Invalid landmarks');
-   // Horizontal height bins, +Z up. Evidence of coplanar support only, not a plane hit.
-   const bins=new Map();for(let i=0;i<points.length;i+=3){const [x,y,z]=points.slice(i,i+3),k=Math.floor(z/.04);const b=bins.get(k)??{n:0,minX:x,maxX:x,minY:y,maxY:y};b.n++;b.minX=Math.min(b.minX,x);b.maxX=Math.max(b.maxX,x);b.minY=Math.min(b.minY,y);b.maxY=Math.max(b.maxY,y);bins.set(k,b);}
-   const candidates=[...bins].map(([k,b])=>({heightM:(k+.5)*.04,count:b.n,extentX:b.maxX-b.minX,extentY:b.maxY-b.minY})).filter(b=>b.count>=8&&b.extentX>=.2&&b.extentY>=.2).sort((a,b)=>b.count-a.count).slice(0,5);
+   const candidates=row.confidence===3?horizontalSupport(points):[];
    result.landmarks.push({t:f.t,ready:row.confidence===3,points:points.length/3,candidates});
   }
  }});
