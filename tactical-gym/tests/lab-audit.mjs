@@ -55,7 +55,7 @@ export function runLab(map,build,width=6){
 // Matched first-reward experiment: same opening, seed, route and second
 // recovery. The first offered behavior modifier is the only intervention.
 export function matchedReward(seed,choice,branch='branch'){
- const r=newExpedition(seed);for(const [id,a,p] of OPENING_ROUTE)id==='end'?endRound(r.battle):act(r.battle,id,a,p);
+ const r=newExpedition(seed,2);for(const [id,a,p] of OPENING_ROUTE)id==='end'?endRound(r.battle):act(r.battle,id,a,p);
  settleBattle(r);const reward=choice==='recover'?'recover':rewardOptions(r)[1];
  chooseReward(r,reward);const node=branch==='survive'?routeOptions(r)[0]:routeOptions(r).at(-1);enterNode(r,node);
  runMission(node,'objective-aware',seed+1,r.battle);
