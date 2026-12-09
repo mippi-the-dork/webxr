@@ -1,0 +1,46 @@
+name: Tactical Gym fallback comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-fallback.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        batch: [0,1,2,3,4,5,6,7,8,9]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare matched production campaigns
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          mkdir -p audit-results
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {study} from './tactical-gym/tests/campaign-audit.mjs';
+          const results=[];
+          for(let i=0;i<5;i++){
+            const seed=1+Number(process.env.BATCH)*5+i;
+            for(const r of study('fallback',seed,{width:12})){
+              results.push(r);
+              fs.writeFileSync('audit-results/report.json',JSON.stringify(results));
+              const b=r.battles.at(-1);
+              console.log('RESULT '+JSON.stringify({seed,catalog:r.catalog,status:r.status,stage:r.stage,wins:r.battles.filter(x=>x.outcome==='victory').length,pebble:r.battles.reduce((n,x)=>n+(x.usage.pebble??0),0),soloWins:r.battles.filter(x=>x.outcome==='victory'&&x.heroes.g>0&&!x.heroes.v&&!x.heroes.r).length,reason:b.reason,expeditionReason:r.expeditionReason,heroes:b.heroes,enemies:b.enemies,route:r.battles.map(x=>x.node)}));
+            }
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fallback-${{ matrix.batch }}
+          path: audit-results/
