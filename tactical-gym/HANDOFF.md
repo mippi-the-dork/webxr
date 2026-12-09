@@ -76,14 +76,39 @@ Historical studies:
 
 - 510528212a1677779c5dd0a28c542847e9c01ad6: first-act encounter design contracts.
 - 809cd3f5f82610664eea42e9a8398c0ad2080999: opening opportunity audit.
-- bfe5636d297e8b7031d677ba8624e97ffcd45d7c: dedicated tactical-opportunities workflow.
-- HANDOFF.md introduced in this pass.
-- No gameplay balance or layout changes in this pass.
+- bfe5636d297e8b7031d677ba8624e97ffcd45d7c: initial opportunity workflow.
+- 749b409c5f0143f9a853fe5b21d94fcb93e434b2: initial living handoff.
+- Initial opportunity audit verified successful, run 48383984864: https://github.com/mippi-the-dork/webxr/actions/runs/48383984864
+- 7874fb9017716f46de0ae7044d66069ee39c402c: expand audit with defensive and objective-access measurements.
+- 7cadfaadbb77e81d308426c2426eeda4c79120a2: isolated Warden and Gate Watch research variants.
+- d3e920b11810bd9f35596a6d9b9157b64e8fd535: dedicated comparison workflow, 2 encounters x 3 boards x 4 seeds x 2 policies = 48 attempts, width 8, 12 rounds.
+- No production gameplay, layout, balance or catalog changes in this pass.
+
+## Initial opportunity audit findings
+
+Catalog 12, full squad, no upgrades. Columns below: terrain options, beneficial firing changes, environmental attacks, cross-hero attack combinations.
+
+| Node | Terrain | Beneficial | Environmental | Combinations |
+|---|---:|---:|---:|---:|
+| ridge | 26 | 2 | 1 | 6 |
+| defend | 23 | 1 | 2 | 1 |
+| capture | 27 | 0 | 0 | 0 |
+| escort | 21 | 0 | 1 | 0 |
+| survive | 20 | 2 | 0 | 0 |
+| ford | 12 | 1 | 2 | 2 |
+| watchtower | 23 | 0 | 1 | 0 |
+| orchard | 20 | 0 | 0 | 2 |
+| spillway | 26 | 0 | 2 | 2 |
+| warden | 24 | 2 | 0 | 2 |
+
+Ridge supports immediate coordination. Watchtower has no immediate improved allied attack after one terrain action despite its elevation thesis. Zero offensive combinations on objective missions is not proof of weak design. Expanded audit compares one terrain action then end phase against ending immediately, counts immediate enemy objective reach reduction, courier one-move minimum Manhattan distance improvement and newly accessible capture tiles. These are proxies, not complete route or strategy evaluations. Some counts may overlap. Validate output examples by replay.
+
+Experimental layouts: Warden approach lowers (1,3),(1,2); formation moves b2 to (4,4). Gate Watch choke raises (3,4) to H2; position moves Vanguard to (3,4). All coordinates zero-based. Unmodified control, full health, no upgrades, production catalog 12 rules. Research fixtures never enter production save validation or route selection. The progress policy was originally designed for solo Geomancer; it may behave identically to systemic with a full squad. Do not interpret different seeds or policies as distinct strategies without inspecting traces. Compare geometry and outcomes and validate whether intended opportunities actually occur.
 
 ## Next work, in order
 
-1. Check workflow for bfe5636d297e8b7031d677ba8624e97ffcd45d7c. Read actual RESULT records for all ten encounters. Check regression if triggered. Audit counts are opening options, not proof of distinct solutions; review actual example sequences and objectives.
-2. Identify weakly supported tactical theses. Investigate Iron Warden and Gate Watch geometry/alternative approaches. Compare controlled variants before adopting. Preserve versioned saves when altering campaign layouts.
+1. Check expanded opportunity audit workflow for 7874fb9017716f46de0ae7044d66069ee39c402c and variant workflow for d3e920b11810bd9f35596a6d9b9157b64e8fd535. Inspect RESULT records, actual trace legality, outcomes and tactical opportunities. Compare controls and variants; do not adopt based solely on wins or HP. Check regression if triggered.
+2. Review Iron Warden and Gate Watch variants; add objective-specific alternative strategies and compare terrain opportunity metrics on variant boards. Investigate Watchtower with movement setup as well as immediate attacks. Preserve versioned saves if changing campaign layouts.
 3. Demonstrate multiple distinct approaches where practical, using deterministic traces; preserve successful full expedition replay fixtures. Do not claim absence of solution from a planner timeout.
 4. Add contextual fixtures for 25 upgrades: applicability, activation, impact, synergy and decision depth. Avoid tuning solely by HP.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
@@ -93,7 +118,7 @@ Historical studies:
 
 ## Known limitations and risks
 
-- Current opportunity audit not yet executed/verified; counts may include equivalent actions, and two-action combinations do not cover movement setup, objective strategy, later rounds or all possible builds.
+- Initial opportunity audit verified. Expanded audit and variant workflows pending verification. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
