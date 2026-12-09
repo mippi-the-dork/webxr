@@ -311,3 +311,36 @@ footer button{min-height:25px}
 .world-facing button[data-rotate="-1"]{left:-35px}
 .world-facing button[data-rotate="1"]{left:35px}
 }
+
+/* Tactical inspection and expedition presentation */
+#squad .squad-portrait{width:28px;height:28px;border-radius:4px;display:block;overflow:hidden;flex:none}
+#inspection-panel{position:absolute;top:68px;right:12px;z-index:4;width:min(270px,42vw);padding:12px 30px 12px 12px;border:1px solid var(--line);border-radius:8px;background:#192e27f5;display:flex;flex-direction:column;gap:7px;font-size:12px;line-height:1.4;box-shadow:0 4px 16px #0003}
+#inspection-panel strong{font-size:15px;color:#f1d49b}
+#inspection-panel .inspect-meta{color:#b9d1c1}
+#inspection-panel .inspect-danger{color:#f3b28e}
+#inspection-panel .inspect-close{position:absolute;right:5px;top:5px;width:25px;height:25px;min-height:0;padding:0;line-height:1;font-size:18px}
+.flat-tile.enemy-reach{background-image:linear-gradient(#d58d5144,#d58d5144);box-shadow:inset 0 0 0 1px #e6a265}
+#end-ap{font-size:11px;text-align:center;color:var(--accent);padding:1px 4px}
+.branching-map{display:flex;flex-direction:column;align-items:stretch;gap:22px;padding:8px 0}
+.branching-map .run-node{position:relative;display:flex;flex-direction:column;gap:5px;text-align:center;padding:10px 8px;min-width:0;background:#1b3029;border:1px solid #91a58a66;border-radius:8px}
+.branching-map .run-node strong{font-size:14px;color:#f0dab0}
+.branching-map .run-node span{font-size:11px;color:#baccc0}
+.branching-map>.run-node{width:min(220px,90%);align-self:center}
+.branching-map .run-branches{position:relative;display:flex;gap:12px;justify-content:center}
+.branching-map .run-branches .run-node{flex:1;max-width:220px}
+.branching-map .run-branches::before,.branching-map .run-branches::after{content:"";position:absolute;left:50%;height:22px;width:1px;background:#8fa38c;pointer-events:none}
+.branching-map .run-branches::before{top:-22px}
+.branching-map .run-branches::after{bottom:-22px}
+.branching-map .run-node.current{border-color:#eac77e;background:#554d34}
+.branching-map .run-node.cleared{border-color:#8bbd93;background:#304d3c}
+.branching-map .run-node.failed{border-color:#d68779}
+.branching-map .run-node.future{opacity:.74}
+@media(max-width:760px) and (orientation:portrait){
+#squad .squad-portrait{width:20px;height:20px}
+#inspection-panel{top:90px;right:6px;width:min(235px,66vw);font-size:11px}
+#end-ap{align-self:center}
+}
+@media(max-height:500px) and (orientation:landscape){
+#squad .squad-portrait{width:18px;height:18px}
+#inspection-panel{left:6px;right:auto;top:110px;width:190px;font-size:10px}
+}
