@@ -1,5 +1,5 @@
 // Pure presentation data. Forecasts and animation never mutate or drive combat.
-import {copy,beginEnemy,enemyAction,unit,unitName,alive,coords,fixture,key} from './sim.mjs';
+import {copy,beginEnemy,enemyAction,unit,unitName,alive,coords,fixture,key,reachable} from './sim.mjs';
 export function forecastPhase(s){
  if(s.phase!=='player'||s.outcome)return null;
  const next=copy(s);next.events=[];beginEnemy(next);
@@ -16,12 +16,16 @@ export function forecastPhase(s){
 export function combatCues(before,after,events){
  const actions=events.filter(e=>e.type==='action'),action=actions.at(-1),actor=action?unit(before,action.id):null;
  const moves=after.units.filter(u=>unit(before,u.id).hp>0&&(unit(before,u.id).pos!==u.pos||before.tiles[unit(before,u.id).pos].h!==after.tiles[u.pos].h)).map(u=>({id:u.id,from:unit(before,u.id).pos,to:u.pos,fromHeight:before.tiles[unit(before,u.id).pos].h,toHeight:after.tiles[u.pos].h,pushed:events.some(e=>e.type==='push'&&e.id===u.id),fallen:u.hp===0,kind:u.kind,team:u.team,face:u.face,role:u.role}));
+ for(const m of moves){const original=unit(before,m.id);const path=actor?.id===m.id&&['move','reposition'].includes(action?.action)?reachable(before,original,action.action).get(m.to):null;
+ m.path=[m.from,...(path??[m.to])].map((pos,i,a)=>({pos,height:i===a.length-1?m.toHeight:before.tiles[pos].h}));}
  const terrain=after.tiles.flatMap((t,i)=>t.h!==before.tiles[i].h?[{pos:i,from:before.tiles[i].h,to:t.h}]:[]);
  const hits=before.units.filter(u=>u.hp>unit(after,u.id).hp).map(u=>({id:u.id,pos:unit(after,u.id).pos,amount:u.hp-unit(after,u.id).hp,fallen:unit(after,u.id).hp===0}));
  const shot=action?.action==='shoot'?{from:actor.pos,to:action.target,sourceHeight:before.tiles[actor.pos].h,targetHeight:before.tiles[action.target].h}:null;
  const strike=action?.action==='strike'?{id:actor.id,from:actor.pos,to:action.target}:null;
  const guard=events.find(e=>e.type==='guard'&&e.target!==undefined)?.target??null;
- return {moves,terrain,hits,shot,strike,guard,outcome:before.outcome!==after.outcome?after.outcome:null};
+ const gesture=actor?{id:actor.id,action:action.action,from:actor.pos,to:action.target,face:unit(after,actor.id).face}:null;
+ const defeated=before.units.filter(u=>u.hp>0&&unit(after,u.id).hp===0).map(u=>({...u,pos:unit(after,u.id).pos,face:unit(after,u.id).face}));
+ return {moves,terrain,hits,shot,strike,guard,gesture,defeated,outcome:before.outcome!==after.outcome?after.outcome:null};
 }
 export const LESSONS=[
  {id:'lesson-strike',name:'1 · Move and strike',brief:'Vanguard has 2 AP. Move beside the enemy, then Strike from the side or rear.'},
