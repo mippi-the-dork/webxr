@@ -16,3 +16,14 @@ test('Session analysis separates observed sequences from committed actions and r
 test('Undo and phase boundaries prevent false cross-phase terrain sequences',()=>{
  const r=createRecorder();r.start();r.record('action',{node:'ridge'},{hero:'g',action:'raise'});r.record('end-phase',{node:'ridge'});r.record('action',{node:'ridge'},{hero:'r',action:'shoot'});r.record('action',{node:'ridge'},{hero:'g',action:'lower'});r.record('undo',{node:'ridge'});r.record('action',{node:'ridge'},{hero:'v',action:'strike'});assert.equal(analyzeRecording(r.report()).totals.terrainThenAttack,0);
 });
+
+test('Recorder measures elapsed capture time without counting stopped intervals',()=>{
+ let now=100;const r=createRecorder(10,()=>now);r.start();now=150;r.record('action');r.stop();now=1000;r.start();now=1025;r.record('action');assert.deepEqual(r.report().events.map(e=>e.elapsedMs),[50,75]);r.clear();now=2000;r.start();r.record('action');assert.equal(r.report().events[0].elapsedMs,0);
+});
+test('Resumed expedition encounters merge without merging separate practice attempts',()=>{
+ const r=createRecorder();r.start();const c={scenario:'expedition',node:'ridge',seed:17,stage:0,attempt:1};
+ r.record('encounter-open',c);r.record('action',c,{hero:'v',action:'strike'});r.record('reset',c);
+ const p={scenario:'main',node:'ridge',attempt:2};r.record('action',p,{hero:'r',action:'shoot'});r.record('outcome',p,{outcome:'victory'});
+ const resumed={...c,attempt:3};r.record('encounter-open',resumed);r.record('action',resumed,{hero:'g',action:'raise'});r.record('outcome',resumed,{outcome:'victory'});
+ const a=analyzeRecording(r.report());assert.equal(a.encounters.length,2);assert.equal(a.encounters[0].actions,2);assert.equal(a.encounters[1].actions,1);assert.equal(a.totals.victories,2);
+});
