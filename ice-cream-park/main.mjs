@@ -92,7 +92,8 @@ let liveBirds=[],logLevel,logWave,logKey,logVisit=null,logClock=0,practiceSessio
 function logPlaytest(field,n=1){if(!playtestLog.enabled||practiceSession||testOriginal||debugSession||customTestID)return;if(logLevel!==game.customLevel||logWave!==game.wave){logLevel=game.customLevel;logWave=game.wave;logKey=reportOrderKey(game,logLevel?encodeLevel(logLevel):'');}if(logVisit!==logKey){logVisit=logKey;playtestLog.add(logKey,'visits');}playtestLog.add(logKey,field,n);}
 function samplePlaytest(dt){if(!playtestLog.enabled||document.hidden||paused||!arReady()||$('dialog').hidden&&!['plan','run','failed'].includes(game.phase))return;logPlaytest(!$('dialog').hidden?'guideSeconds':game.phase==='run'?'productionSeconds':'planningSeconds',dt);logClock+=dt;if(logClock>=10){playtestLog.flush();logClock=0;}}
 window.addEventListener('pagehide',()=>playtestLog.flush());document.addEventListener('visibilitychange',()=>{if(document.hidden)playtestLog.flush();});
-const traceMarked=id=>traceHighlights.has(id);
+const featureHighlights=new Set();
+const traceMarked=id=>traceHighlights.has(id)||featureHighlights.has(id);
 const persist=()=>{if(practiceSession||testOriginal||debugSession)return;if(game.customLevel){if(!customTestID)parkSaveAvailable=saveParkRun(storage,game,customResults);}else{checkpoint(progressData,game);saveProgress(storage,progressData);}};
 function restartCustomPark(){if(customTestID){location.reload();return;}if(discardParkRun(storage,game.customLevel))location.reload();else msg('Could not clear the saved park. Check browser storage and try again.');}
 function remember(){if(['plan','failed'].includes(game.phase)&&!testOriginal){undoLayouts.push(layoutSnapshot(game));if(undoLayouts.length>40)undoLayouts.shift();redoLayouts=[];}}
@@ -119,13 +120,13 @@ function playArea(w,h){const portrait=w<h,compact=!portrait&&h<=500,top=$('top-h
  const y2=measured?bottom.top-8:h-(portrait?265:compact?115:195);
  // On a short landscape screen the central corridor between the two cards
  // can be taller than the full-width strip underneath them.
- if(!portrait&&measured){const order=$('order-panel').getBoundingClientRect?.(),stats=$('stats-panel').getBoundingClientRect?.(),header=$('instructions-hud').getBoundingClientRect?.();
+ if(!portrait&&measured){const order=$('order-panel').getBoundingClientRect?.(),stats=$('park-sidebar').getBoundingClientRect?.(),header=$('instructions-hud').getBoundingClientRect?.();
   if(order?.width>0&&stats?.width>0&&header?.width>0){const l=order.right+8,r=stats.left-8,t=header.bottom+8,score=(w,h)=>Math.min(w,h*(compact?2.1:1.6));if(score(r-l,y2-t)>score(right-left,y2-y1)*1.08){left=l;right=r;y1=t;}}
  }
  // Tall multi-recipe tickets can leave almost no space below them on a
  // narrow phone. Use the empty column under the stats instead if it fits
  // a larger, fully visible board and its compass.
- if(portrait&&measured&&y2-y1<110){const order=$('order-panel').getBoundingClientRect(),stats=$('stats-panel').getBoundingClientRect(),header=$('instructions-hud').getBoundingClientRect(),l=order.right+8,r=w-8,t=Math.max(stats.bottom,header.bottom)+8;
+ if(portrait&&measured&&y2-y1<110){const order=$('order-panel').getBoundingClientRect(),stats=$('park-sidebar').getBoundingClientRect(),header=$('instructions-hud').getBoundingClientRect(),l=order.right+8,r=w-8,t=Math.max(stats.bottom,header.bottom)+8;
   const score=(w,h)=>Math.min(w/(board.width+4),Math.max(0,h)/(board.height+4));
   if(r-l>=92&&score(r-l,y2-t)>score(right-left,y2-y1)*1.15){left=l;right=r;y1=t;}
  }
@@ -257,7 +258,7 @@ function syncCues(dt){for(let i=cueFX.length-1;i>=0;i--){const f=cueFX[i];f.age+
 
 function clearBirdViews(){fallbackFeedback.clear();clearCueFX();for(const v of birdViews.values())disposeView(v.g);birdViews.clear();for(const fx of hazardFX){disposeView(fx.o);fx.o.material?.dispose();}hazardFX.length=0;}
 function clearCarrierViews(){for(const v of carrierViews.values())disposeView(v.g);carrierViews.clear();}
-function rebuildBoard(){flatCamera.reset();flatGesture.reset();previewConfirmed=-1;for(const v of machineViews.values()){disposeView(v.g);v.material.dispose();v.baseMaterial.dispose();v.ring.material.dispose();v.bar.material.dispose();}machineViews.clear();clearCarrierViews();clearBirdViews();for(const v of tileViews){v.halo.material.dispose();v.previewHalo.material.dispose();v.indicator?.material.dispose();v.dropMark?.material.dispose();for(const outline of v.outlines)outline.material.dispose();}for(const child of [...boardGroup.children])disposeView(child);tileViews.length=0;serviceViews.length=0;serviceDetailViews.clear();board=boardFor(game);TILES=board.tiles;PATH=board.path;paverSites=servicePaverCells(serviceSites(board,pathAtBoard,deliveryPoint));compass=boardCompass(board,paverSites);buildBoard();if(session&&placed&&arAnchor)placeARBoard();fitPending=true;}
+function rebuildBoard(){featureHighlights.clear();featureBoard=null;flatCamera.reset();flatGesture.reset();previewConfirmed=-1;for(const v of machineViews.values()){disposeView(v.g);v.material.dispose();v.baseMaterial.dispose();v.ring.material.dispose();v.bar.material.dispose();}machineViews.clear();clearCarrierViews();clearBirdViews();for(const v of tileViews){v.halo.material.dispose();v.previewHalo.material.dispose();v.indicator?.material.dispose();v.dropMark?.material.dispose();for(const outline of v.outlines)outline.material.dispose();}for(const child of [...boardGroup.children])disposeView(child);tileViews.length=0;serviceViews.length=0;serviceDetailViews.clear();board=boardFor(game);TILES=board.tiles;PATH=board.path;paverSites=servicePaverCells(serviceSites(board,pathAtBoard,deliveryPoint));compass=boardCompass(board,paverSites);buildBoard();if(session&&placed&&arAnchor)placeARBoard();fitPending=true;}
 function cartVisual(type,parent,ghost=false){
  const material=ghost?ghostM[type].clone():shapeM[type].clone(),baseMaterial=parkMaterial.clone();
  if(ghost){baseMaterial.transparent=true;baseMaterial.opacity=.35;baseMaterial.depthWrite=false;}
@@ -379,7 +380,7 @@ const lockIcon='<svg class="lock-icon" viewBox="0 0 16 16" aria-hidden="true"><r
 function palette(){const button=([k,v])=>{const locked=!unlocked(game,k),patterns=!locked&&upgradesEnabled(game);return '<button '+(patterns?'title="Hold to choose a pattern" ':'')+'data-type="'+k+'" style="--flavor:#'+v.color.toString(16).padStart(6,'0')+'" class="'+(locked?'locked':selected===k&&inspect<0?'selected':'')+'" aria-pressed="'+(selected===k&&inspect<0)+'" '+(paused||locked||!editable(game)?'disabled':'')+'>'+ (locked?'<span class="locked-shape">'+shape(k)+lockIcon+'</span>':shape(k))+(patterns?'<svg class="pattern-badge" viewBox="0 0 12 12" aria-hidden="true"><path d="M1 1h4v4H1zM7 1h4v4H7zM1 7h4v4H1z"/><circle cx="9" cy="9" r="2"/></svg>':'')+'<span>'+v.name+' <small>'+(locked?(game.customLevel?'UNAVAILABLE':'REACH LVL '+UNLOCK_LEVEL[k]):'$'+placementCost(k,selected===k?selectedPattern:'area'))+'</small></span></button>';};
  $('palette').innerHTML=Array.from({length:4},(_,i)=>'<section class="machine-pair" role="group" aria-label="Beat '+(i+1)+' Ice Cream Stands"><small class="pair-beat">BEAT '+(i+1)+'</small><div class="pair-pulse" aria-hidden="true"><i id="pair-flash-'+(i+1)+'"></i></div><div class="pair-buttons">'+Object.entries(TYPES).filter(([,v])=>v.beat===i+1).map(button).join('')+'</div></section>').join('');
  updatePaletteTiming();}
-function updatePaletteTiming(){const timing=segmentDisplay(game.pulse,game.beatTime/BEAT);const fill=$('segment-fill');fill.style.width=(timing.fill*100)+'%';fill.classList.toggle('segment-complete',timing.complete);for(let i=0;i<4;i++)$('pair-flash-'+(i+1)).style.opacity=String(timing.flashes[i]);}
+function updatePaletteTiming(){const timing=segmentDisplay(game.pulse,game.beatTime/BEAT);updateFeatureTiming(timing);const fill=$('segment-fill');fill.style.width=(timing.fill*100)+'%';fill.classList.toggle('segment-complete',timing.complete);for(let i=0;i<4;i++)$('pair-flash-'+(i+1)).style.opacity=String(timing.flashes[i]);}
 $('palette').addEventListener('click',e=>{if(paused||suppressPaletteClick){suppressPaletteClick=false;return;}const b=e.target.closest('[data-type]');if(!b||!unlocked(game,b.dataset.type))return;cancelUpgrade();previewConfirmed=-1;selected=selected===b.dataset.type?null:b.dataset.type;selectedPattern='area';inspect=-1;lastTap=null;hoverTile=-1;msg(selected?(session?'Aim at light grass, then tap to build ':'Hover + click, or tap twice on light grass to build ')+TYPES[selected].name+'.':'Selection cleared.');refresh();});
 let inspectionKey='';
 function inspection(){const el=$('inspect'),m=game.machines[inspect];el.hidden=!m;if(!m){inspectionKey='';return;}const st=state(game,m),pattern=PATTERNS[m.pattern||'area'].name,upgradeAvailable=!m.fixed&&m.level!==2&&upgradesEnabled(game);const key=[inspect,m.uid,st,m.action,pattern,upgradeAvailable].join(':');if(key===inspectionKey)return;inspectionKey=key;const text=st==='building'?(m.action==='upgrade'?'Upgrading':'Building'):'Ready';el.innerHTML='<strong>'+TYPES[m.type].name+'</strong><span>'+text+' · '+pattern+'</span><span class="gesture-hints">'+(m.fixed?'<span>◆ Fixed stand</span>':'<span><b>↗</b> Tap empty: move</span><span><b>⇄</b> Tap stand: swap</span>'+(upgradeAvailable?'<span><b>◉</b> Hold: pattern</span>':'')+'<span><b>••</b> Double tap: sell</span>')+'</span>';}
@@ -538,9 +539,41 @@ function updateOrderResults(){
 }
 $('order-results').addEventListener('click',e=>{if(paused||testOriginal)return;const b=e.target.closest('[data-arrival]');if(!b)return;const r=game.results.find(r=>r.id===Number(b.dataset.arrival));if(r)trace(r);});
 function updateStats(){const shown=deliveries.visible(game.results);for(const [id,value] of [['credits','$'+game.credits],['good',String(shown.filter(r=>r.ok).length)],['bad',String(shown.filter(r=>!r.ok).length)]]){const el=$(id);if(el.textContent!==value)el.textContent=value;}updateOrderResults();}
+
+let featureBoard=null,featureRows=[],featureSelected=-1,featureHover=-1;
+function featureHighlight(){featureHighlights.clear();const r=featureRows[featureHover>=0?featureHover:featureSelected];if(r&&!paused)for(const id of r.tiles)featureHighlights.add(id);}
+function refreshParkFeatures(){
+ const panel=$('park-features');if(featureBoard!==board){
+  featureBoard=board;featureSelected=featureHover=-1;featureHighlights.clear();
+  const pathTile=(route,s)=>{const p=pathAtBoard(s,board.routes[route||0]);return tileAtBoard(p.x,p.z,board)?.id;};
+  featureRows=[
+   ...board.fixtures.map(f=>{const id=tileAtBoard(f.x,f.z,board).id;return {name:'Fixed '+TYPES[f.type].name,icon:shape(f.type),beat:TYPES[f.type].beat,summary:PATTERNS[f.pattern||'area'].name+' · Fixed',detail:'Cannot be moved, sold or upgraded. Triggers on Beat '+TYPES[f.type].beat+'.',tiles:[id,...footprint(id,f.pattern||'area',board).map(t=>t.id)]};}),
+   ...board.logs.map((l,i)=>({name:board.logs.length>1?'Log '+(i+1):'Fallen log',icon:'<span class="feature-symbol" aria-hidden="true">🪵</span>',summary:'On crossing · Removes top scoop',detail:'Removes one top layer once per cone. Empty cones are safe. Logs act before stands.',tiles:[l.tile]})),
+   ...board.birds.map((b,i)=>({name:'Bird '+(i+1)+(board.routes.length>1?' · Path '+(b.route?'B':'A'):''),icon:'<span class="feature-symbol" aria-hidden="true">🕊</span>',beat:b.phase,launch:true,summary:'Repeats every '+(b.period||8)+' beats',detail:'Launches from OUT on Beat '+b.phase+' initially, repeating every '+(b.period||8)+' beats. Drops occur at marked tiles as the bird reaches them. Spoils the top scoop, but not empty cones. Birds act before stands.',tiles:b.drops.map(s=>pathTile(b.route,s)).filter(Number.isInteger)}))
+  ];
+  panel.hidden=!featureRows.length;
+  $('feature-list').innerHTML=featureRows.map((r,i)=>'<button type="button" class="feature-row" data-feature="'+i+'" aria-pressed="false" title="'+r.detail+'">'+r.icon+'<span class="feature-copy"><span class="feature-name">'+r.name+'</span><span class="feature-summary">'+r.summary+'</span>'+(r.beat?'<span class="feature-beats"><span>'+(r.launch?'Launch':'Trigger')+'</span>'+[1,2,3,4].map(b=>'<i class="'+(b===r.beat?'feature-beat chosen':'feature-beat')+'" data-beat="'+b+'">'+b+'</i>').join('')+'</span>':'')+'</span></button>').join('');
+  $('feature-priority').hidden=!board.logs.length&&!board.birds.length;
+  $('feature-detail').hidden=true;fitPending=true;
+ }
+}
+function updateFeatureTiming(timing){for(const el of $('feature-list').querySelectorAll('.feature-beat.chosen'))el.style.setProperty('--feature-flash',String(timing.flashes[Number(el.dataset.beat)-1]||0));}
+function bindParkFeatures(){
+ const list=$('feature-list');
+ const choose=e=>{const b=e.target.closest('[data-feature]');return b?Number(b.dataset.feature):-1;};
+ list.addEventListener('pointerover',e=>{if(paused||e.pointerType==='touch')return;featureHover=choose(e);featureHighlight();});
+ list.addEventListener('pointerleave',()=>{featureHover=-1;featureHighlight();});
+ list.addEventListener('focusin',e=>{if(paused)return;featureHover=choose(e);featureHighlight();});
+ list.addEventListener('focusout',()=>{featureHover=-1;featureHighlight();});
+ list.addEventListener('click',e=>{if(paused)return;const i=choose(e);if(i<0)return;featureSelected=featureSelected===i?-1:i;featureHighlight();for(const b of list.querySelectorAll('[data-feature]'))b.setAttribute('aria-pressed',String(Number(b.dataset.feature)===featureSelected));const detail=$('feature-detail');detail.hidden=featureSelected<0;detail.textContent=featureSelected<0?'':featureRows[featureSelected].detail;fitPending=true;});
+ $('park-features').addEventListener('toggle',()=>{if(!$('park-features').open){featureHover=featureSelected=-1;featureHighlights.clear();$('feature-detail').hidden=true;for(const b of list.querySelectorAll('[data-feature]'))b.setAttribute('aria-pressed','false');}fitPending=true;});
+ if(matchMedia('(max-width: 600px), (max-height: 500px)').matches)$('park-features').open=false;
+}
+bindParkFeatures();
+
 function refresh(){updateViewButton();if(pendingOrderFeedback&&game.phase!=='run')return;const w=orderFor(game);const planning=['plan','failed'].includes(game.phase)&&!testOriginal;const specs=specsFor(w);if(!testOriginal&&!specs.some(s=>s.i===testIndex))testIndex=0;
  const multi=specs.length>1||board.routes.length>1;const modifier=s=>[orderInputMarkup(s.stack,shape),orderEntryBeatMarkup(s.phase,s.route),board.routes.length>1?'<span class="order-path path-'+(s.route===0?'a':'b')+'">PATH '+PATH_IDENTITIES[s.route].letter+'</span>':''].filter(Boolean).join(' · ');
- $('hazard-hint').hidden=!board.birds.length;$('hazard-hint').textContent=board.birds.length?'Bird launches: beat '+board.birds.map(b=>b.phase).join(', '):'';$('recipe').classList.toggle('multi-recipe',multi);$('recipe').innerHTML=specs.map((s,i)=>'<section class="order-spec" style="--scoops:'+s.recipe.length+'"><div class="lane-recipe"><small class="recipe-goal-label">OUT</small>'+(multi?'<b>'+String(i+1)+'</b>':'')+stackText(s.recipe)+'</div><div class="order-modifiers">'+(multi?'<b>'+String(i+1)+'</b>':'')+modifier(s)+'</div>'+orderSpeedMarkup(s.pace)+'</section>').join('');
+ refreshParkFeatures();$('recipe').classList.toggle('multi-recipe',multi);$('recipe').innerHTML=specs.map((s,i)=>'<section class="order-spec" style="--scoops:'+s.recipe.length+'"><div class="lane-recipe"><small class="recipe-goal-label">OUT</small>'+(multi?'<b>'+String(i+1)+'</b>':'')+stackText(s.recipe)+'</div><div class="order-modifiers">'+(multi?'<b>'+String(i+1)+'</b>':'')+modifier(s)+'</div>'+orderSpeedMarkup(s.pace)+'</section>').join('');
  const sequence=orderSequence(Array.from({length:w.count},(_,i)=>coneSpec(w,i,game.routeChoice))).map(v=>String(v.charCodeAt(0)-64));
  $('incoming').hidden=specs.length<2;
  $('incoming').innerHTML=specs.length<2?'':'<span class="queue-label">CONE ORDER</span><span class="queue-chips" aria-label="Spawn sequence '+sequence.join(', ')+'">'+sequence.map(v=>'<b>'+v+'</b>').join('')+'</span>';
