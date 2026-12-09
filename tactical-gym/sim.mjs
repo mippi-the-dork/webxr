@@ -1663,14 +1663,23 @@ export function previewAction(s,id,action,target){
   const path=action==='leap'?[target]:reachable(s,unit(s,id),action).get(target);
   summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h+(next.outcome?' · '+next.resultReason:'');
  }
- if(ACTIONS[action].target==='terrain'){
-  const lanes=state=>new Set(alive(state).filter(u=>u.team===s.phase&&CLASSES[u.kind].actions.includes('shoot')).flatMap(u=>alive(state).filter(v=>v.team!==u.team&&distance(u.pos,v.pos)<=actionSpec(state,u.id,'shoot').range&&clearLine(state,u.pos,v.pos)).map(v=>u.id+':'+v.id)));
-  const before=lanes(s),after=lanes(next),opened=[...after].filter(k=>!before.has(k)).length,closed=[...before].filter(k=>!after.has(k)).length;
-  if(opened)summary+=' · Opens '+opened+' firing lane'+(opened===1?'':'s');
-  if(closed)summary+=' · Blocks '+closed+' firing lane'+(closed===1?'':'s');
+ const terrainChanges=next.tiles.flatMap((t,i)=>t.h!==s.tiles[i].h||t.surface!==s.tiles[i].surface?[{pos:i,from:s.tiles[i].h,to:t.h,fromSurface:s.tiles[i].surface,toSurface:t.surface}]:[]);
+ const laneChanges=[];
+ if(terrainChanges.length){
+  const lanes=state=>new Map(alive(state).flatMap(u=>{
+   const abilities=unitActions(state,u.id).filter(a=>['shoot','snipe','pebble'].includes(a));
+   return abilities.flatMap(a=>alive(state).filter(v=>v.team!==u.team&&distance(u.pos,v.pos)<=actionSpec(state,u.id,a).range&&clearLine(state,u.pos,v.pos)).map(v=>[u.id+':'+a+':'+v.id,{source:u.id,target:v.id,team:u.team,action:a,from:u.pos,to:v.pos}]));
+  }));
+  const before=lanes(s),after=lanes(next);
+  for(const [k,l] of after)if(!before.has(k))laneChanges.push({...l,kind:'opened'});
+  for(const [k,l] of before)if(!after.has(k)&&unit(next,l.source).hp>0&&unit(next,l.target).hp>0)laneChanges.push({...l,kind:'closed'});
+  for(const team of ['player','enemy'])for(const kind of ['opened','closed']){
+   const n=laneChanges.filter(l=>l.team===team&&l.kind===kind).length;
+   if(n)summary+=' · '+(team==='player'?'Squad':'Enemy')+': '+n+' firing option'+(n===1?'':'s')+' '+kind;
+  }
  }
  const targetId=occupant(s,target)?.id;const targetDamage=impacts.filter(e=>e.type==='damage'&&e.id===targetId).reduce((n,e)=>n+e.amount,0);
- return {ok:true,summary,damage,targetDamage,impacts,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
+ return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
 }
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo,u=unit(s,snap.id);Object.assign(u,{pos:snap.pos,face:snap.face,ap:snap.ap});s.events=snap.events;s.stats=snap.stats;s.undo=null;return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.phase!=='player'||s.outcome||!u||u.team!=='player'||u.hp<=0||!Number.isInteger(face)||face<0||face>3)return false;s.undo=null;u.face=face;return true;}
