@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 214-test baseline, run #143 (48427393167): https://github.com/mippi-the-dork/webxr/actions/runs/48427393167
+Last verified regression: 216-test baseline, run #149 (48430515957): https://github.com/mippi-the-dork/webxr/actions/runs/48430515957
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -303,13 +303,21 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Regression #143 (48427393167) passed 214 tests; browser smoke #5 (48427393079) passed. Logs explicitly show SMOKE PASS 1280x800, SMOKE PASS 390x844, EXPEDITION PASS mouse and EXPEDITION PASS touch. Two actual encounters, Close Aim/Aegis selection, route transitions, touchscreen cancel/confirm, export and reload verified from seeded legitimate checkpoint.
 - 612b4a5465f189ab635b046745921d0fd8036d90: recorder context includes attempt serial and view; practice outcome recognition with board-reference deduplication, resumed enemy steps within active tab, confirmation requests and cancel observations. Startup recovery before opt-in is not captured; refresh still loses recording.
 - cbfa276e305e447f41296067bbfd82d621e3cb63: relative elapsedMs per event excludes stopped intervals; no absolute timestamps. Expedition encounter summaries merge same seed/stage across loaded segments; reset/expedition-start boundaries prevent inappropriate grouping. Correct Bulwark action name. Timing includes menus and idle time; not direct thinking-time measurement.
-- aa58d3d8558b3b51e229347809baaf7c99722bbd: two unit tests, elapsed timing and resumed expedition grouping. Authored 216 tests; latest changes pending CI.
+- aa58d3d8558b3b51e229347809baaf7c99722bbd: two unit tests, elapsed timing and resumed expedition grouping. 216 verified in regression #149.
 - 671c780f6a0f6c90458eeac0520f6274a28b3d6d: tactical-23 cache.
 - No combat, reward, layout or save rule changes. Next verify regression and browser loop after recorder changes; prioritize first-act formative sessions and concrete UX fixes. Physical touch/AR and human playtesting outstanding.
 
+## Latest pass: first-act onboarding and expedition decision hierarchy
+
+- Regression #149 (48430515957) and browser #9 (48430516139) passed after recorder lifecycle changes. Verified baseline 216.
+- c5de389794a1f3bc76960989316ccc8f50b1cc9e: initial expedition Start choice appears before tools; optional concise expedition rules, training lessons link; active runs display act/battle instead of technical seed, squad build collapsed by default, supporting tools grouped after current decisions. Existing route details remain collapsed. Tactical brief uses "Tactical opportunity" rather than "Mastery opportunity" to avoid implying new unlock gates. First-act boss reward shows actual four-battle recap and rounds, chosen upgrades carry forward. No mandatory onboarding dialog or prescribed solution.
+- 8142075777ecfcc1bd0d721d49e8b37d0f0540d7: compact subordinate tool group, expandable help/build styling, act recap styling. 3c013daa62d0c67d308d21e8c25cefb0c797d02c: tactical-24 cache.
+- Existing browser tests use unchanged buttons/data attributes, but latest hierarchy and nested details require verification. No new tests yet. Need check mobile scrolling, discoverability of recorder, and legacy catalog help accuracy (generic act/boss language currently assumes modern expedition). Seed remains available in recording/checkpoint, not primary UI heading. No production simulation, progression, layouts or save changes. No human findings.
+- Next verify both workflows, fix any regressions, prioritize concrete playtest feedback. Avoid speculative feature additions.
+
 ## Next work, in order
 
-1. Verify regression and browser workflow triggered by 671c780f6a0f6c90458eeac0520f6274a28b3d6d; confirm 216 tests and both full browser replay modes. Fix integration regressions before further work.
+1. Verify regression and browser workflows for 3c013daa62d0c67d308d21e8c25cefb0c797d02c. Test decision-first menu hierarchy and collapsed information on desktop/mobile. Fix any legacy help inaccuracies.
 2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
 3. Refine initial tactical accomplishment evidence: validate real environmental impacts, Warden support loss, forecast comparison, irrelevant terrain and boundaries; map to encounter-specific objectives without requiring a prescribed solution. Preserve existing mastery unlocks and save contracts.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -326,5 +334,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-23 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-24 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
