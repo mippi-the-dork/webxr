@@ -1,6 +1,8 @@
 // Run with Playwright installed at repository root and a local static server.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import fixture from './expedition-replay-catalog14.mjs';
+import {newExpedition,checkpoint,validExpedition,EXPEDITION_KEY,rewardOptions} from '../expedition.mjs';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
@@ -33,5 +35,74 @@ try{
   await page.waitForFunction(()=>!document.querySelector('#end').disabled||!document.querySelector('#result').hidden,{},{timeout:20000});
   assert.deepEqual(errors,[]);
   await page.close();console.log('SMOKE PASS '+viewport.width+'x'+viewport.height);
+ }
+ // Seed only the initial legitimate checkpoint. All actions and transitions use UI controls.
+ for(const touch of [false,true]){
+  const page=await browser.newPage({viewport:touch?{width:390,height:844}:{width:1280,height:800},hasTouch:touch,acceptDownloads:true,reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  const initial=checkpoint(newExpedition(fixture.seed,fixture.catalog,fixture.job));
+  await page.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(value));},{key:EXPEDITION_KEY,value:initial});
+  await page.goto('http://127.0.0.1:8765/tactical-gym/?view=2d');
+  const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),EXPEDITION_KEY);
+  await page.locator('#flat-board button').first().waitFor();
+  await page.locator('#expedition').click();
+  await page.getByRole('button',{name:'Playtest recorder',exact:true}).click();
+  await page.getByRole('button',{name:'Start recording',exact:true}).click();
+  await page.getByRole('button',{name:'Back to expedition',exact:true}).click();
+  await page.locator('[data-expedition-resume]').click();
+  for(let index=0;index<2;index++){
+   const battle=fixture.battles[index];
+   assert.equal((await saved()).node,battle.node);
+   for(const [hero,action,target] of battle.trace){
+    if(hero==='end'){
+     await page.locator('#end').click();
+     await page.waitForFunction(()=>!document.querySelector('#end').disabled||!document.querySelector('#result').hidden,{},{timeout:20000});
+     continue;
+    }
+    await page.locator('[data-unit="'+hero+'"]').click();
+    await page.locator('[data-action="'+action+'"]').click();
+    const tile=page.locator('#flat-board [data-tile="'+target+'"]');
+    if(touch){
+     const before=await saved();
+     await tile.tap();
+     await page.locator('#commit-action').waitFor({state:'visible'});
+     assert.deepEqual(await saved(),before,'Preview must not persist a committed action');
+     if(index===0&&hero==='r'&&before.battle.stats.actions===0){
+      await page.locator('#cancel').click();
+      await page.locator('#commit-action').waitFor({state:'hidden'});
+      assert.deepEqual(await saved(),before,'Cancellation must leave the checkpoint unchanged');
+      await page.locator('[data-action="'+action+'"]').click();
+      await tile.tap();
+     }
+     await page.locator('#commit-action').click();
+    }else await tile.click();
+   }
+   await page.locator('#result').waitFor({state:'visible'});
+   const victory=await saved();
+   assert.equal(victory.status,'reward');assert.ok(validExpedition(victory));
+   assert.equal(victory.history.at(-1).round,battle.round);
+   assert.equal(Object.values(victory.hp).reduce((a,b)=>a+b,0),battle.hp);
+   assert.deepEqual(rewardOptions(victory),battle.offers);
+   await page.locator('#retry').click();
+   await page.locator('[data-reward="'+battle.choice+'"]').click();
+   const rewarded=await saved();assert.equal(rewarded.status,'route');assert.ok(validExpedition(rewarded));
+   assert.equal(rewarded.rewards.at(-1),battle.choice);
+   await page.locator('[data-route="'+fixture.battles[index+1].node+'"]').click();
+   const next=await saved();assert.equal(next.stage,index+1);assert.equal(next.node,fixture.battles[index+1].node);assert.ok(validExpedition(next));
+  }
+  await page.locator('#expedition').click();
+  await page.getByRole('button',{name:'Playtest recorder',exact:true}).click();
+  await page.getByRole('button',{name:'Stop recording',exact:true}).click();
+  const download=page.waitForEvent('download');await page.getByRole('button',{name:'Export JSON',exact:true}).click();
+  const file=await download,stream=await file.createReadStream(),chunks=[];for await(const chunk of stream)chunks.push(chunk);
+  const report=JSON.parse(Buffer.concat(chunks).toString());
+  assert.equal(report.dropped,0);assert.equal(report.events.filter(e=>e.type==='outcome').length,2);
+  assert.deepEqual(report.events.filter(e=>e.type==='reward').map(e=>e.data.choice),['closeaim','aegis']);
+  assert.deepEqual(report.events.filter(e=>e.type==='route').map(e=>e.data.choice),['escort','spillway']);
+  assert.equal(report.events.filter(e=>e.type==='action').length,fixture.battles.slice(0,2).flatMap(b=>b.trace).filter(a=>a[0]!=='end').length);
+  await page.reload();await page.locator('#flat-board button').first().waitFor();
+  await page.locator('#expedition').click();await page.locator('[data-expedition-resume]').click();
+  const resumed=await saved();assert.equal(resumed.stage,2);assert.equal(resumed.node,'spillway');assert.ok(validExpedition(resumed));
+  assert.deepEqual(errors,[]);await page.close();console.log('EXPEDITION PASS '+(touch?'touch':'mouse'));
  }
 }finally{await browser.close();}
