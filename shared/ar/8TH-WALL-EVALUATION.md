@@ -14,11 +14,11 @@ Candidate: @8thwall/engine-binary 1.0.0, upstream distribution repository revisi
 
 The MIT engine excludes standalone SLAM. The distributed binary includes world tracking but is separately licensed. Section 1.1 permits original-form use in games, subject to restrictions. Section 1.2 restricts competitive development, modification, reverse engineering and certain commercial products. Section 1.3 requires attribution and preservation of notices. Sections 7.2–7.3 allow termination on five days' written notice and require destruction of copies. Section 5 includes indemnification obligations.
 
-Because this repository also contains an independently developed tracking implementation, obtain written clarification from Niantic Spatial about game-only evaluation and integration while independent AR research continues separately. The developer must review and accept applicable terms before binary download; public distribution is a separate decision. Do not use the proprietary engine or its documentation to improve, train, reverse engineer or benchmark independent tracking implementations. Do not publish an engine-based SDK or toolkit. This document is a technical risk review, not legal advice.
+Developer authorized proceeding with game-only evaluation without waiting for external clarification. No legal clearance inferred; public distribution remains a separate decision. Do not use the proprietary engine or its documentation to improve, train, reverse engineer or benchmark independent tracking implementations. Do not publish an engine-based SDK or toolkit. This document is a technical risk review, not legal advice.
 
 ## Game acceptance test plan
 
-After the license gate is resolved, create an isolated game-only test page, excluded from default deployment, using the unmodified distribution and documented API. Use a fixed-size interactive board (197 mm wide, 40 mm tile width, 37 mm pitch), with placement, tile interaction, and game state preservation. No raw camera capture or proprietary diagnostic export. No cross-tracker comparison.
+For the authorized game-only evaluation, create an isolated game-only test page, excluded from default deployment, using the unmodified distribution and documented API. Use a fixed-size interactive board (197 mm wide, 37 mm tile width, 40 mm pitch), with placement, tile interaction, and game state preservation. No raw camera capture or proprietary diagnostic export. No cross-tracker comparison.
 
 | Test | Acceptance |
 | --- | --- |
@@ -51,3 +51,6 @@ Use official contact channels; do not send proprietary research data or recordin
 ## Independent tracking work
 
 Visloc remains independent. Its last reproducibility run 48427719073 had two successful compiles, 231/233 identical files; the WASM bytes and resulting review manifest differed. Both binaries were 2,600,906 bytes. The cause is not yet established. Resume that work separately without using proprietary engine information.
+
+## Implementation pass
+Private preview source in tools/8thwall-game-preview; prepare.sh stages exact npm version and original package outside checkout. Ground plane intersection is an estimated y=0 plane, not arbitrary table detection. Five by five board with 37 mm tiles and 40 mm pitch yields 197 mm width (corrected swapped dimensions in plan). Tracking NORMAL, 250 ms application freshness, alignment confirmation, terminal page hide/graphics loss; reload required between sessions initially. No actual engine execution or device validation in this pass. No binary committed. Confirm Three.js module dependencies and package integrity before runtime test.
