@@ -1,5 +1,6 @@
 // Expedition state machine. No DOM or localStorage dependencies.
 import {fresh,mission,fixture,CLASSES,MODIFIERS,EXPANSION_MODIFIERS,MISSIONS,SKIRMISHES,skirmish,unit,alive,copy,validSave} from './sim.mjs';
+import {rewardContext} from './presentation.mjs';
 export const EXPEDITION_KEY='webxr-tactical-expedition-v1';
 export const ENCOUNTERS={
  ridge:{name:'Ridge Crossing',goal:'Defeat the enemy squad'},
@@ -45,19 +46,36 @@ const LEGACY_MODS=['edge','sight','reach'];
 const CATALOG2_MODS=['edge','sight','reach','aftershock','ricochet','fault','stance'];
 const CATALOG3_MODS=[...CATALOG2_MODS,'pursuit','highground','tremor'];
 export function newExpedition(seed=1,catalog=12,startingJob=null){
- if(![1,2,3,4,5,6,7,8,9,10,11,12].includes(catalog))throw new Error('Invalid catalog');
+ if(![1,2,3,4,5,6,7,8,9,10,11,12,13].includes(catalog))throw new Error('Invalid catalog');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error('Invalid seed');
  const hp=fullHP();if(startingJob!==null&&(catalog<6||!(catalog>=8?JOB_STONES:['guardian','sniper','earthshaper']).includes(startingJob)))throw Error('Invalid starting job');const modifiers=startingJob?[startingJob]:[];
  return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,startingJob,modifiers,history:[],rewards:[],battle:battleFor('ridge',hp,modifiers,catalog),reason:null};
 }
 export function rewardOptions(r){
  if(r.status!=='reward')return [];
- if(r.catalog>=5){const boss=isBossStage(r.stage),pool=Object.keys(MODIFIERS).filter(id=>(r.catalog>=9||!Object.hasOwn(EXPANSION_MODIFIERS,id))&&(r.catalog>=7||!['whirlwind','marksmanmaster','worldshape'].includes(id))&&(r.catalog>=8||!['shieldmaster','commander','windwalker','mirecraft','deepcut','liferune'].includes(id))&&eligibleUpgrade(r,id)&&(!MODIFIERS[id].job||boss));const jobs=pool.filter(id=>MODIFIERS[id].job),regular=pool.filter(id=>!MODIFIERS[id].job),selected=weightedChoices(regular,r.seed+r.stage*7919,boss?2:3,boss);if(boss&&jobs.length)selected.unshift(...seededOrder(jobs,r.seed+r.stage*104729).slice(0,2));const favored=ROUTE_REWARDS[r.node];if(!boss&&pool.includes(favored)&&!selected.includes(favored))selected[0]=favored;return ['recover',...selected,'skip'];}
+ if(r.catalog>=5){const boss=isBossStage(r.stage),pool=Object.keys(MODIFIERS).filter(id=>(r.catalog>=9||!Object.hasOwn(EXPANSION_MODIFIERS,id))&&(r.catalog>=7||!['whirlwind','marksmanmaster','worldshape'].includes(id))&&(r.catalog>=8||!['shieldmaster','commander','windwalker','mirecraft','deepcut','liferune'].includes(id))&&eligibleUpgrade(r,id)&&(!MODIFIERS[id].job||boss));const jobs=pool.filter(id=>MODIFIERS[id].job),regular=pool.filter(id=>!MODIFIERS[id].job),selected=weightedChoices(regular,r.seed+r.stage*7919,boss?2:3,boss);if(boss&&jobs.length)selected.unshift(...seededOrder(jobs,r.seed+r.stage*104729).slice(0,2));const favored=ROUTE_REWARDS[r.node];if(!boss&&pool.includes(favored)&&!selected.includes(favored))selected[0]=favored;const offers=['recover',...selected,'skip'];return r.catalog>=13?replaceSharedOffers(r,offers):offers;}
  const mods=((r.catalog??1)===1?LEGACY_MODS:r.catalog===2?CATALOG2_MODS:CATALOG3_MODS).filter(id=>!r.modifiers.includes(id)&&r.hp[MODIFIERS[id].unit]>0);
  const ordered=seededOrder(mods,r.seed+r.stage*7919);
  if(r.catalog>=2){const behavior=ordered.find(id=>!LEGACY_MODS.includes(id));if(behavior)ordered.splice(0,0,...ordered.splice(ordered.indexOf(behavior),1));}
  if(r.catalog===4){const favored=ROUTE_REWARDS[r.node];if(ordered.includes(favored))ordered.splice(0,0,...ordered.splice(ordered.indexOf(favored),1));}
  return ['recover',...ordered.slice(0,r.catalog>=3?3:2),'skip'];
+}
+// Catalog 13 only. Preserve the original draw except for fully covered effects.
+function replaceSharedOffers(r,original){
+ const reserved=new Set(original),out=[],boss=isBossStage(r.stage);
+ let seed=(r.seed+r.stage*7919+0x51f15e)>>>0;
+ for(const id of original){
+  if(!MODIFIERS[id]||!rewardContext(id,r.modifiers).fullyShared){out.push(id);continue;}
+  const pool=Object.keys(MODIFIERS).filter(k=>!MODIFIERS[k].job&&!reserved.has(k)&&eligibleUpgrade(r,k)&&!rewardContext(k,r.modifiers).fullyShared);
+  const same=pool.filter(k=>rarityOf(k)===rarityOf(id)&&MODIFIERS[k].unit===MODIFIERS[id].unit);
+  const tier=pool.filter(k=>rarityOf(k)===rarityOf(id));
+  const candidates=same.length?same:tier.length?tier:pool;
+  if(!candidates.length)continue;
+  const replacement=weightedChoices(candidates,seed,1,boss)[0];
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  reserved.add(replacement);out.push(replacement);
+ }
+ return out;
 }
 export function routeOptions(r){
  if(r.status!=='route')return [];
@@ -103,7 +121,7 @@ export function enterNode(r,id){
 const validHP=hp=>hp&&ids.every(i=>Number.isInteger(hp[i])&&hp[i]>=0&&hp[i]<=CLASSES[kinds[i]].hp);
 export function validExpedition(r){
  try{
- if(!r||r.version!==1||![1,2,3,4,5,6,7,8,9,10,11,12].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
+ if(!r||r.version!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
  if(r.battle.campaignRules!==(r.catalog>=11?r.catalog:undefined))return false;
  const nodesAt=i=>i===0?['ridge']:r.catalog>=5?(isBossStage(i)?[bossNode(r,i)]:i%4===1?Object.keys(MISSIONS):r.catalog>=8?ACT_POOLS[actOf(i)]:['marsh','bastion']):i===1?Object.keys(MISSIONS):r.catalog===4?(i===2?['marsh','bastion']:['summit']):['elite'];
  const nodes=nodesAt(r.stage);
