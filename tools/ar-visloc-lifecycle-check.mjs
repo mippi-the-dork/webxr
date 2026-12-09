@@ -1,0 +1,14 @@
+import {VislocWorkerSession} from './ar-visloc-worker-session.mjs';
+import {persistenceFixtures} from './ar-visloc-persistence.mjs';
+import assert from 'node:assert/strict';
+console.log(persistenceFixtures());
+let workers=[],clock=0;
+const session=new VislocWorkerSession(()=>{const w={postMessage(m){this.message=m;},terminate(){this.dead=true;}};workers.push(w);return w;},{timeoutMs:20,now:()=>clock});
+const answer=(w,data)=>w.onmessage?.({data:{id:w.message.id,...data}});
+const init=session.start({});answer(workers[0],{ready:true});await init;
+const frame=()=>session.frame(1,new Uint8Array(16),new Float64Array(7));
+const p=frame();assert.equal(await frame(),null);assert.equal(session.dropped,1);answer(workers[0],{t:1,status:'track'});await p;
+const late=session.frame(2,new Uint8Array(16),new Float64Array(7));const rejection=assert.rejects(late,/stale/);clock=251;answer(workers[0],{t:2});await rejection;assert(workers[0].dead);
+const next=session.start({});const canceled=assert.rejects(next,/session stopped/);session.stop();await canceled;
+const timed=session.start({});await assert.rejects(timed,/timeout/);assert(workers[2].dead);
+const again=session.start({});answer(workers[3],{ready:true});await again;session.stop();assert(workers[3].dead);console.log('Worker transport mock fault fixtures passed');

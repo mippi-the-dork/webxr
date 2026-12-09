@@ -5,6 +5,7 @@ import {pathToFileURL} from 'node:url';
 import {makeRig,replayVisloc} from './ar-visloc-adapter.mjs';
 import {applyVariant} from './ar-visloc-variants.mjs';
 import {validateRecording} from '../shared/ar/replay.mjs';
+import {PersistentSupport} from './ar-visloc-persistence.mjs';
 import {horizontalSupport} from './ar-visloc-planes.mjs';
 import {MarkerBridge} from '../shared/ar/marker-bridge.mjs';
 import * as T from '../ice-cream-park/vendor/three.module.js';
@@ -19,15 +20,16 @@ const unpack=m=>({p:new T.Vector3().setFromMatrixPosition(m),q:new T.Quaternion(
 const result={source:r.source,calibrationEstimates:{},landmarks:[],hybrid:[]};
 for(const variant of ['baseline','imu-minus20ms','imu-plus20ms','focal-minus15','focal-plus15']){
  const rec=structuredClone(r),rig=makeRig(rec,cal,'full-extrinsics'),{options}=applyVariant(rec,rig,variant);
- const estimates=[];let previous=-Infinity;
+ const estimates=[];let previous=-Infinity;const history=new PersistentSupport();
  const replay=await replayVisloc(mod.Vio,rec,rig,read,()=>performance.now(),{...options,inspect:true,observe(session,row,f){
+  if(row.confidence!==3)history.clear();
   if(f.t-previous<.25)return;previous=f.t;
   const s=session.timeSync();if(s)estimates.push({t:f.t,offsetMs:s.offsetMs,correlation:s.correlation,axisSpread:s.axisSpread,focalScale:s.focalScale,rotationErrorDeg:s.rotationErrorDeg,intervals:s.intervals,rateRadS:s.rateRadS});
   if(variant==='baseline'){
    const points=Array.from(session.landmarks());
    if(points.length%3||!points.every(Number.isFinite))throw Error('Invalid landmarks');
    const candidates=row.confidence===3?horizontalSupport(points):[];
-   result.landmarks.push({t:f.t,ready:row.confidence===3,points:points.length/3,candidates});
+   result.landmarks.push({t:f.t,ready:row.confidence===3,points:points.length/3,candidates,persistent:history.update({time:f.t*1000,revision:row.resets,ready:row.confidence===3,points})});
   }
  }});
  result.calibrationEstimates[variant]={estimates,processed:replay.processed,fatal:replay.fatal};
