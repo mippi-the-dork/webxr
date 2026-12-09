@@ -86,3 +86,65 @@ export const ENCOUNTER_GUIDANCE={
  titan:{focus:'Control landing positions',hint:'The Titan is especially dangerous when shoving. Inspect ledges, obstacles and the enemy-phase forecast.',mastery:'Preserve safe positions while creating openings for coordinated attacks.'}
 };
 export function encounterGuidance(node){return ENCOUNTER_GUIDANCE[node]??null;}
+
+// Existing rule relationships, not proposed balance changes.
+// A shared effect applies once; additive effects retain their own contribution.
+const SHARED_EFFECTS=[
+ {ids:['highground','deadeye'],effect:'Higher-ground Shoot bonus applies once (+2).'},
+ {ids:['pursuit','frenzy'],effect:'Lethal Strike refunds AP once.'},
+ {ids:['aftershock','hammer'],effect:'A downhill Shove triggers one aftershock.'},
+ {ids:['fault','tectonic','runesmith'],effect:'Raise and Lower affect one additional eligible tile.'},
+ {ids:['tremor','elementalist'],effect:'Lower deals 2 damage once; Subsidence and Upheaval can add damage.'},
+ {ids:['stance','guardian'],effect:'Both unlock the same Guard action.'}
+];
+const USE_CASES={
+ march:'Reach a flank or intercept an enemy with fewer movement actions.',
+ flank:'Approach behind a target or use displacement to create a rear attack.',
+ ledgeforce:'Pair with Raise or Lower to create a downhill landing.',
+ collisionforce:'Push enemies into occupied tiles, walls or higher terrain.',
+ edgeforce:'Position enemies near the battlefield boundary.',
+ surefoot:'Cross muddy approaches using ordinary Move.',
+ closeaim:'Use Reposition to establish a close-range firing position.',
+ farshot:'Maintain distance; longer firing range gives more qualifying targets.',
+ rearshot:'Coordinate with the Vanguard to expose an enemy rear.',
+ steadyshot:'Use terrain changes to match the target elevation.',
+ earthwalk:'Cross muddy approaches to manipulate terrain from new positions.',
+ stonepath:'Move into range of terrain that was previously difficult to reach.',
+ uplift:'Raise a wounded ally to heal while changing elevation.',
+ subsidence:'Lower an occupied enemy tile to deal damage and alter positioning.',
+ landslide:'Lower two eligible tiles to reshape an approach.',
+ edge:'Reduce the number of strikes needed to eliminate a target.',
+ sight:'Attack from farther away without spending AP to move.',
+ reach:'Manipulate terrain from a safer or more useful position.',
+ aftershock:'Create a downhill shove beside other enemies at the landing height.',
+ ricochet:'Line up enemies for a shot through the first target.',
+ fault:'Change a pair of eligible tiles with one terrain action.',
+ pursuit:'Finish a weakened enemy and use the refunded AP on another action.',
+ highground:'Raise the Ranger or lower an enemy before shooting.',
+ tremor:'Lower an occupied enemy tile to inflict damage.',
+ stance:'Keep the Vanguard adjacent to an ally to reduce its next direct hit.',
+ guardian:'Protect adjacent allies with Guard.',berserker:'Improve direct Strike damage.',warlord:'Build around displacement and environmental damage.',
+ sniper:'Maintain long firing lanes.',scout:'Reach new firing positions with Reposition.',trapper:'Shoot enemies occupying mud.',
+ earthshaper:'Manipulate more distant terrain.',elementalist:'Damage enemies by lowering their occupied tiles.',runesmith:'Reshape two eligible tiles per terrain action.',
+ shieldmaster:'Bypass frontal armor with Shield Bash.',commander:'Transfer AP to a hero who has already acted.',windwalker:'Cross blocked approaches using Leap.',
+ mirecraft:'Create mud before shooting with Trapper.',deepcut:'Collapse height-two terrain in one action.',liferune:'Heal a wounded ally with Rune Mend.',
+ whirlwind:'Engage clustered adjacent enemies.',marksmanmaster:'Use two AP for a long-range shot.',worldshape:'Raise several neighboring tiles in one action.'
+};
+export function rewardContext(id,owned=[]){
+ const overlap=SHARED_EFFECTS.filter(g=>g.ids.includes(id)&&g.ids.some(k=>k!==id&&owned.includes(k))).map(g=>({with:g.ids.filter(k=>k!==id&&owned.includes(k)),effect:g.effect}));
+ // Landslide only overlaps the Lower half of the shared terrain effect.
+ if(id==='landslide'||['fault','tectonic','runesmith'].includes(id)){
+  const others=id==='landslide'?['fault','tectonic','runesmith']:['landslide'];
+  const withIds=others.filter(k=>owned.includes(k));if(withIds.length)overlap.push({with:withIds,effect:'Lower affects only one secondary tile; Raise is unaffected by Landslide.'});
+ }
+ const synergy=[];
+ const pair=(a,b,note)=>{if(id===a&&owned.includes(b)||id===b&&owned.includes(a))synergy.push(note);};
+ pair('sight','farshot','Extended range creates more potential Far Shot opportunities.');
+ pair('sniper','farshot','Extended range creates more potential Far Shot opportunities.');
+ pair('ledgeforce','aftershock','A downhill shove gains extra primary damage and can damage nearby enemies.');
+ pair('subsidence','tremor','Lower damage is additive: 1 + 2 before HP limits.');
+ pair('trapper','mirecraft','Bog can create mud for the Trapper damage bonus.');
+ pair('reach','fault','Extended reach lets Fault Line reshape more distant terrain.');
+ pair('flank','pursuit','Rear damage can help secure a lethal Strike and AP refund.');
+ return {useCase:USE_CASES[id]??null,overlap,synergy};
+}
