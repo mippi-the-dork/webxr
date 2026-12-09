@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 196-test baseline, run #111 (48418547951): https://github.com/mippi-the-dork/webxr/actions/runs/48418547951
+Last verified regression: 202-test baseline, run #119 (48419572320): https://github.com/mippi-the-dork/webxr/actions/runs/48419572320
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -251,14 +251,23 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 669d24f7f966065f604a60792a53193b79d8ef7c: fixed Catalog14 Guardian seed17 fixture from job 148713437184; 12dd0e9c56d48ec1946385dff3d324a39b771b69: replay suite now covers Catalog12/13/14, pending verification for new fixture.
 - 765143d0a21be005f41fa9e07a289b6e7e96c742: playtest.mjs pure recorder, default off, in-memory only, 2500 observation cap, overflow count, copy isolation, export/clear. Board summaries include units, tile height/surface/walls, objective, modifiers, round/phase/outcome.
 - 48fb77c187f2594eaa65778a9b8533cd4e939cb5: game integration, Expedition > Playtest recorder, start/stop/export JSON/clear confirmation. Records selections, previews, invalid target attempts, actions with board/event summaries, inspection, forecasts, undo, end phase, enemy steps, reset, encounter open, expedition outcomes, reward and route choices. No network or save dependency. Tab refresh/close loses unexported data. Known limitations: orientation changes, resumed enemy phase steps, practice outcomes and explicit abandon/start boundaries not fully captured; route context may reflect prior board/current stage. Preview cap may fill before entire act; add prioritization or measure actual session size. No human/device verification.
-- 9ed889a0a5d14dc663203735f5678fbe4dc7f54d: five recorder unit tests. Authored baseline 202 (196 + one replay + five recorder tests), pending verification.
+- 9ed889a0a5d14dc663203735f5678fbe4dc7f54d: five recorder unit tests. 202 baseline verified; latest 204 authored.
 - 7b3a8e5719243e18a6b2f766809d5bdcccbfc9ae: cache tactical-18.
 - No combat, progression, layout or save contract changes. Next focus recorder completeness, browser smoke test, encounter-specific mastery evidence, local observation analysis and first-act human tests.
 
+## Latest pass: recorder coverage and local descriptive analysis
+
+- Regression 48419572320 passed: 202 tests, including all three fixed expedition replays and initial recorder tests.
+- c1e256e8df3e9da34f1aff164d834215d428590b: recorder overflow preferentially evicts old previews for non-preview events, retains 2500 cap, reports drops. analyzeRecording summarizes action/hero counts, terrain, shoves, switches, invalid attempts, undo, inspection, forecast, unused AP, same-phase terrain followed by allied attack, outcomes and reward choices. Descriptive only: counts include undone moves, sequential actions do not prove causality. Partial capture flagged.
+- 615c32c13e78ea5bdeec1c6a92212c63faedfd83: session summary dialog, explicit orientation, expedition start/abandon, practice restoration, corrected expedition node and originating route/reward context. No persistent analytics or network. Still incomplete: practice outcomes, resumed enemy-phase observations, elapsed time, explicit input mode; repeated encounter-open can split resumed encounter segments. Not browser-tested.
+- 79b4fbe96df9ef9cdfaf298ee70a1646e6153c3f: updated overflow regression and two analysis tests (sequence, phase/undo boundaries). Authored baseline 204, pending CI.
+- 5d835536b78a2365fe18f848b8793308554b7912: tactical-19 cache key.
+- No production combat, save, layout or reward changes. Next prioritize browser smoke coverage, evidence-based mastery evaluation and formative human testing.
+
 ## Next work, in order
 
-1. Verify regression after 7b3a8e5719243e18a6b2f766809d5bdcccbfc9ae and confirm 202 tests; fix any failures. Verify Catalog14 replay and recorder UI integration.
-2. Complete recorder lifecycle and event coverage: orientation, explicit start/abandon, restored sessions, practice outcome if relevant, route context, overflow prioritization. Add local report analysis and browser smoke coverage; do not claim human validation.
+1. Verify regression after 5d835536b78a2365fe18f848b8793308554b7912 and confirm 204 tests. Review actual browser integration and smoke test recorder start/stop/export/clear, summary, route contexts.
+2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
 3. Establish encounter-specific mastery criteria with multiple valid approaches and reliable observable evidence; do not change legacy mastery or save contracts without explicit versioning. Final reward purpose can be revisited based on playtest evidence.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
@@ -274,5 +283,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-18 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-19 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
