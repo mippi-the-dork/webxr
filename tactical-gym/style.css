@@ -401,3 +401,9 @@ footer button{min-height:25px}
 .act-milestone{margin:8px 0;padding:10px;border:1px solid #e0bd7088;border-radius:7px;background:#302e21;color:#f5d88f;font-size:15px;line-height:1.4}
 @media(max-width:760px){#combat-feedback{max-width:88%;padding:5px 8px}#combat-feedback>span{font-size:11px}#combat-feedback>strong{font-size:13px}}
 @media(prefers-reduced-motion:reduce){#combat-feedback.show{animation-name:combat-feedback-static}}
+
+/* Optional learning guidance belongs with the current objective. */
+#tactical-brief:not([hidden]){display:block;pointer-events:auto;align-self:flex-start;max-width:100%;min-height:28px;margin-top:3px;padding:3px 6px;text-align:left;font-size:11px;line-height:1.25;color:#c3d8c9;background:#223b30;border-color:#6b897677;white-space:normal}
+#tactical-brief:hover:not(:disabled){background:#314d3e}
+#tactical-brief:focus-visible{outline-offset:2px}
+@media(max-width:760px){#tactical-brief:not([hidden]){font-size:10px;min-height:26px}}
