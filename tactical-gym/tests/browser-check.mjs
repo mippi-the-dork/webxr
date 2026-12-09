@@ -18,11 +18,15 @@ try{
  const root=new URL('../../',import.meta.url);
  const contentTypes={'.html':'text/html','.mjs':'text/javascript','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
  await p.route('https://tactical.test/**',async route=>{try{const path=new URL(route.request().url()).pathname.replace(/^\//,'');const name=path.endsWith('/')?path+'index.html':path;const content=await readFile(new URL(name,root));const ext=name.slice(name.lastIndexOf('.'));await route.fulfill({body:content,contentType:contentTypes[ext]||'application/octet-stream'});}catch{await route.fulfill({status:404,body:'Not found'});}});
- await p.addInitScript(({key,scoop})=>{localStorage.setItem('ice-cream-park-v3',scoop);},{key:SAVE_KEY,scoop:'untouched'});
+ await p.addInitScript(({key,scoop})=>{localStorage.setItem('ice-cream-park-v3',scoop);
+  window.__soundStarts=0;const P=window.AudioContext?.prototype;if(P)for(const name of ['createOscillator','createBufferSource']){const original=P[name];P[name]=function(...args){const node=original.apply(this,args),start=node.start;node.start=function(...a){window.__soundStarts++;return start.apply(this,a);};return node;};}
+ },{key:SAVE_KEY,scoop:'untouched'});
  await p.goto('https://tactical.test/tactical-gym/?view=2d');
  await p.waitForSelector('[data-unit="v"]');
  const state=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEY);
  const initial=await state();assert.equal(initial.round,1);
+ assert.equal(await p.locator('.board-direction').count(),4);assert.deepEqual(await p.locator('.board-direction').allTextContents(),['↑ N','→ E','↓ S','← W']);assert.equal(await p.locator('.flat-tile').count(),49);assert.ok(await p.locator('.class-icon').count()>=3);assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'true');
+
  // Forecast is conditional, read-only, and visible without committing the phase.
  await p.locator('#threats').click();assert.match(await p.locator('#threat-summary').textContent(),/If you end now/);assert.ok(await p.locator('.threatened').count());assert.deepEqual(await state(),initial);
  await p.locator('#threats').click();assert.equal(await p.locator('#threat-summary').isVisible(),false);
@@ -37,11 +41,11 @@ try{
 
  await p.locator('[data-action="move"]').click();
  await p.locator('[data-tile="'+key(0,2)+'"]').click();
- let s=await state();assert.equal(s.units.find(u=>u.id==='v').pos,key(0,2));assert.equal(s.units.find(u=>u.id==='v').ap,1);
+ let s=await state();assert.ok(await p.evaluate(()=>window.__soundStarts>0));await p.locator('#sound').click();assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'false');const mutedCount=await p.evaluate(()=>window.__soundStarts);assert.equal(s.units.find(u=>u.id==='v').pos,key(0,2));assert.equal(s.units.find(u=>u.id==='v').ap,1);
  await p.locator('#undo').click();assert.equal((await state()).units.find(u=>u.id==='v').pos,initial.units[0].pos);
  await p.locator('[data-unit="g"]').click();await p.locator('[data-action="raise"]').click();await p.locator('[data-tile="'+key(1,4)+'"]').hover();assert.match(await p.locator('#details').textContent(),/Opens 1 firing lane/);await p.locator('[data-tile="'+key(1,4)+'"]').click();assert.equal((await state()).tiles[key(1,4)].h,1);
- await p.locator('#end').click();await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).round===2,SAVE_KEY);await p.waitForFunction(()=>!document.getElementById('end').disabled);
- const saved=await state();await p.reload();await p.waitForSelector('[data-unit="v"]');assert.deepEqual(await state(),saved);
+ assert.equal(await p.evaluate(()=>window.__soundStarts),mutedCount);await p.locator('#end').click();await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).round===2,SAVE_KEY);await p.waitForFunction(()=>!document.getElementById('end').disabled);
+ const saved=await state();await p.reload();await p.waitForSelector('[data-unit="v"]');assert.deepEqual(await state(),saved);assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'false');await p.locator('#sound').click();assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'true');
  // Regression for the raw JSON shown in the Test scenarios menu.
  await p.locator('#debug-toggle').click();assert.doesNotMatch(await p.locator('#dialog-content').textContent(),/"actions":|fallDamage/);await p.locator('#close').click();
  await p.locator('#log-toggle').click();assert.match(await p.locator('#dialog-content').textContent(),/Battle statistics/);assert.equal(await p.locator('.battle-stats dt').count(),6);await p.locator('#close').click();
@@ -143,10 +147,10 @@ try{
  await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await expeditionState(),won);assert.deepEqual(await state(),saved);
 
  assert.equal(await p.evaluate(()=>localStorage.getItem('ice-cream-park-v3')),'untouched');assert.deepEqual(errors,[]);
- console.log('Browser: touch preview and confirmation, threat forecast, training lessons, clean diagnostics, movement, undo, terrain, turn transition, resume, isolated behavior fixtures, Build Lab comparisons, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
+ console.log('Browser: directional markers, sound mute persistence, touch preview and confirmation, threat forecast, training lessons, clean diagnostics, movement, undo, terrain, turn transition, resume, isolated behavior fixtures, Build Lab comparisons, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
  // Optional real WebGL checks when the runner has WebGL support.
  if(await p.locator('#view-mode').isEnabled()){
-  await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);
+  await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);assert.equal(await p.locator('#sound').getAttribute('aria-pressed'),'true');if(process.env.TACTICAL_3D_SCREENSHOT)await p.screenshot({path:process.env.TACTICAL_3D_SCREENSHOT});
   await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Ledge · Shove the adjacent enemy east'}).click();await p.locator('#recenter').click();await p.locator('[data-action="shove"]').click();
   const point=await p.evaluate(async()=>{const T=await import('three'),el=document.getElementById('view'),r=el.getBoundingClientRect(),c=new T.PerspectiveCamera(r.width/r.height<1?Math.min(80,39/(r.width/r.height)):39,r.width/r.height,.01,100);c.position.set(8,10,11);c.lookAt(0,.3,0);c.updateMatrixWorld();const q=new T.Vector3(0,1*0.72+.18+.30,1).project(c);return {x:r.left+(q.x+1)*r.width/2,y:r.top+(1-q.y)*r.height/2};});
   await p.mouse.click(point.x,point.y);assert.match(await p.locator('#details').textContent(),/Fall/);await p.waitForTimeout(450);assert.deepEqual(errors,[]);

@@ -1,0 +1,44 @@
+// Original synthesized effects; no external audio assets or third-party services.
+export const SOUND_KEY='webxr-tactical-sound-v1';
+export const SOUNDS={
+ select:{type:'sine',from:540,to:680,length:.075,gain:.06},
+ move:{type:'triangle',from:180,to:110,length:.10,gain:.08},
+ strike:{type:'noise',from:1200,to:360,length:.16,gain:.15},
+ shot:{type:'triangle',from:720,to:260,length:.18,gain:.10},
+ impact:{type:'noise',from:800,to:200,length:.13,gain:.13},
+ fall:{type:'noise',from:350,to:85,length:.25,gain:.18},
+ terrain:{type:'triangle',from:100,to:220,length:.28,gain:.12},
+ guard:{type:'sine',from:740,to:420,length:.2,gain:.10},
+ phase:{type:'sine',from:320,to:520,length:.15,gain:.08},
+ victory:{type:'triangle',from:440,to:880,length:.33,gain:.10},
+ defeat:{type:'triangle',from:330,to:98,length:.32,gain:.10}
+};
+export function soundPlan(cues,events){
+ const out=[],add=(id,at=0)=>out.push({id,at});
+ if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
+ if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
+ if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':'impact',cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);
+ if(cues.outcome==='victory')add('victory',.42);else if(cues.outcome==='defeat')add('defeat',.42);else if(events.some(e=>e.type==='phase'))add('phase',.05);
+ return out;
+}
+export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true}={}){
+ let context=null,master=null,noise=null,muted=!enabled,active=new Set();
+ function stop(){for(const source of active){try{source.stop();}catch{}}active.clear();}
+ async function unlock(){
+  if(muted)return false;
+  try{
+   if(!context){context=contextFactory();master=context.createGain();master.gain.value=.36;master.connect(context.destination);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.3),context.sampleRate);const data=noise.getChannelData(0);let seed=17;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/4294967296)*2-1;}}
+   if(context.state==='suspended')await context.resume();return !muted&&context.state==='running';
+  }catch{return false;}
+ }
+ function play(plan){if(muted||context?.state!=='running')return;const start=context.currentTime+.015;
+  for(const {id,at} of plan){const spec=SOUNDS[id];if(!spec||active.size>=16)continue;
+   const t=start+at,g=context.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(spec.gain,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+spec.length);g.connect(master);
+   let src,filter=null;
+   if(spec.type==='noise'){src=context.createBufferSource();src.buffer=noise;filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(spec.from,t);filter.frequency.exponentialRampToValueAtTime(spec.to,t+spec.length);src.connect(filter);filter.connect(g);}
+   else{src=context.createOscillator();src.type=spec.type;src.frequency.setValueAtTime(spec.from,t);src.frequency.exponentialRampToValueAtTime(spec.to,t+spec.length);src.connect(g);}
+   active.add(src);src.onended=()=>{active.delete(src);src.disconnect();filter?.disconnect();g.disconnect();};src.start(t);src.stop(t+spec.length);
+  }
+ }
+ return {unlock,play,setEnabled(on){muted=!on;if(muted)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return !muted;}};
+}

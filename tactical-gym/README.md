@@ -353,3 +353,27 @@ encounters; guard and objective outcomes; cue parity for pushes, falls,
 elevation and lethal shots; legal authored training victories; browser
 touch input/confirmation, cancellation, statistics regression, training
 progression, full expedition and storage isolation.
+
+## Prototype 09: Miniature presentation and audio
+
+- Five original class silhouettes use shared, cached low-poly geometry and
+  materials: sword and shield, bow, crystal staff, tower shield, crossbow.
+  Equipment icons and class initials carry into the 2D board. Team remains
+  indicated by the miniature base or token color.
+- An elevated wooden base, stone sides, grass caps and water inlays
+  distinguish terrain. The fixed cardinal arrows correspond to simulation
+  direction vectors; 3D letters face the viewer as the board rotates.
+- Sound is synthesized from committed presentation events, with separate
+  selection, movement, weapon, impact, fall, terrain, guard and outcome
+  cues. It unlocks on user interaction, has a persistent per-game mute
+  setting, limits simultaneous voices and suspends in the background.
+- Projectile impacts and shove/fall feedback occur after travel; a lethal
+  shove retains a temporary miniature/token for displacement. Reduced
+  motion skips travel while preserving impact feedback.
+- No combat rules, balance, expedition content, shared XR infrastructure
+  or checkpoint formats changed.
+
+Tests cover class identities, exact cardinal directions, terrain colors,
+lethal displacement, event-driven audio, voice limits, mute persistence,
+2D/3D browser interactions and expedition recovery. Physical AR device
+performance and subjective audio mix still require playtesting.

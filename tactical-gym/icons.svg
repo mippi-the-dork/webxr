@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="sword" viewBox="0 0 24 24"><path d="m17 3 4 0 0 4L10 18l-4-4zM4 12l8 8M7 17l-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="bow" viewBox="0 0 24 24"><path d="M6 3c15 0 15 18 0 18l7-9zM3 12h18m-4-4 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="crystal" viewBox="0 0 24 24"><path d="m12 2 7 7-7 8-7-8zM12 17v5M5 9h14M12 2v15" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 21 6v7c0 5-9 9-9 9s-9-4-9-9V6zM12 6v11M7 10h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="crossbow" viewBox="0 0 24 24"><path d="M3 5c0 11 18 11 18 0L12 12zM12 3v19m-4-15 4-4 4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
