@@ -177,11 +177,18 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 6e5e55e55defa14ed0214404387beac80fc7bd90: 32 paired comparisons, 8 seeds x four starting jobs (none, guardian, runesmith, elementalist), width8, max24 rounds, 64 expedition attempts. Workflow pending verification. Logs/artifacts preserve complete battle traces. Inspect outcomes and preserve successful control expedition trace as fixed regression fixture.
 - Production catalog 12 and reward eligibility unchanged. Replacement promising but do not promote until combat evidence and redundancy classification review. Existing production saves must remain compatible; use separate catalog if adopted.
 
+## Latest pass: combat comparison and full expedition replay
+
+- Combat comparison workflow 48396481806 completed successfully: https://github.com/mippi-the-dork/webxr/actions/runs/48396481806. Job listing yielded 30 of 32 planned pairs (60 attempts); two planned pairs not verified (runesmith seed43, guardian seed211). All 30 inspected pairs had identical outcomes: each selector 23 victories, 5 defeats, 2 timeouts. Control 53 shared offers, replacement 0. Avoid-shared planner already avoids mechanically redundant picks, so this is evidence of non-disruption, not human benefit or balance proof.
+- 4f0f064c3a91f944c0443d9b3ed468ada939f67a: fixed successful catalog-12 seed1 no-job expedition trace captured from job 148634153690. All twelve encounters, actual offers and selected rewards, ending build, expected HP and rounds. Source trace previously independently replayed per battle.
+- cb9a603cbc3ae04e87746ed64ab8287dfa9a46a8: full-expedition regression test, exercises real action execution, settlement, reward choices, route legality and save checkpoint validation. Authored suite 187; latest verified baseline 186, new test pending.
+- Decision: proceed toward versioned redundancy-aware production selector if replay test passes and classification/eligibility contracts reviewed. Do not change catalog12 or older reward histories. No production changes this pass.
+
 ## Next work, in order
 
-1. Check reward combat workflow for 6e5e55e55defa14ed0214404387beac80fc7bd90; inspect all paired outcomes, actual offered rewards, recovery, routes and traces. Check regression if triggered. Capture a successful control expedition as fixed replay fixture.
+1. Verify full expedition replay regression for cb9a603cbc3ae04e87746ed64ab8287dfa9a46a8; check if two missing comparison jobs can be retrieved. Preserve fixed catalog12 replay.
 2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
-3. If comparison supports replacement, test with real combat trajectories before promoting; use a new catalog and preserve catalog 12 save behavior. Investigate final-stage reward purpose, boss recovery redundancy, and specialization acquisition timing.
+3. Implement versioned catalog13 redundancy-aware selector (production default only after test verification), share pure overlap classification with presentation, preserve exact catalog12 and earlier histories, update all catalog guards and game startup. Test old checkpoint compatibility and new reward eligibility/replay. Investigate final-stage reward purpose and boss recovery redundancy separately.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
 6. First-act vertical slice: coherent learning sequence, mastery opportunities, pacing, clarity, feedback. Keep twelve-battle campaign intact.
@@ -190,11 +197,11 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
-- No permanent successful expedition replay fixtures yet.
+- One full successful catalog12 expedition fixture captured; regression pending.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
 - Browser caching: index currently uses tactical-14 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
