@@ -20,8 +20,8 @@ export function combatCues(before,after,events){
  m.path=[m.from,...(path??[m.to])].map((pos,i,a)=>({pos,height:i===a.length-1?m.toHeight:before.tiles[pos].h}));}
  const terrain=after.tiles.flatMap((t,i)=>t.h!==before.tiles[i].h?[{pos:i,from:before.tiles[i].h,to:t.h}]:[]);
  const hits=before.units.filter(u=>u.hp>unit(after,u.id).hp).map(u=>({id:u.id,pos:unit(after,u.id).pos,amount:u.hp-unit(after,u.id).hp,fallen:unit(after,u.id).hp===0}));
- const shot=action?.action==='shoot'?{from:actor.pos,to:action.target,sourceHeight:before.tiles[actor.pos].h,targetHeight:before.tiles[action.target].h}:null;
- const strike=action?.action==='strike'?{id:actor.id,from:actor.pos,to:action.target}:null;
+ const shot=['shoot','snipe'].includes(action?.action)?{from:actor.pos,to:action.target,sourceHeight:before.tiles[actor.pos].h,targetHeight:before.tiles[action.target].h}:null;
+ const strike=['strike','cleave'].includes(action?.action)?{id:actor.id,from:actor.pos,to:action.target}:null;
  const guard=events.find(e=>e.type==='guard'&&e.target!==undefined)?.target??null;
  const gesture=actor?{id:actor.id,action:action.action,from:actor.pos,to:action.target,face:unit(after,actor.id).face}:null;
  const defeated=before.units.filter(u=>u.hp>0&&unit(after,u.id).hp===0).map(u=>({...u,pos:unit(after,u.id).pos,face:unit(after,u.id).face}));
