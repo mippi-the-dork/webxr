@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 192-test baseline, run #92 (48409425232): https://github.com/mippi-the-dork/webxr/actions/runs/48409425232
+Last verified regression: 192-test baseline, run #96 (48411244777): https://github.com/mippi-the-dork/webxr/actions/runs/48411244777
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -209,11 +209,19 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 1e4c7ff0b14d3a5ac579153a70e2babd6447141d: specialization-pacing.mjs, synthetic full-health successful trajectories, actual catalog13 selector; 256 seeds x 10 starts x 2 policies=5120 trajectories, 61440 planned rewards. Tracks per-job eligibility, first offer stage, acquisition, both branches. Excludes final reward from experiential acquisition metrics. Conditional on full squad survival; not a combat balance or human study.
 - aa9f2890005ee5033208bcf862c85602cf0bbed6: dedicated pacing workflow.
 - cce4a9e685bca10d8420278ce3564a594f437f42: cache key tactical-16.
-- No reward rule, combat, layout, rarity, recovery or catalog changes. UI changes not independently browser-tested. New pacing workflow pending verification. Catalog13 full expedition replay still outstanding.
+- No reward rule, combat, layout, rarity, recovery or catalog changes. UI changes not independently browser-tested. Pacing workflow passed; new comparison and replay capture pending. Catalog13 full expedition replay still outstanding.
+
+## Latest pass: specialization pacing evidence and production replay capture
+
+- Regression #96 (48411244777) passed. Pacing workflow 48411235973 passed, all 20 result groups: 5120 synthetic full-health expeditions. Random policy: 4854 jobs, 4715 ever Epic-eligible, 1824 Epic offered, 749 acquired, 395 Legendary offered, 123 acquired, 6 both. Specialize policy: 7109 jobs, 6882 ever Epic-eligible, 2503 Epic offered, 2394 acquired, 667 Legendary offered, 656 acquired, 186 both. All counts per Job Stone, final reward excluded. Specialized Epic offer rate 35.2%, acquisition 33.7%; Legendary offer 9.4%, acquisition 9.2%. Availability is a likely bottleneck; compare by acquisition stage and distinguish full-health synthetic policy from human preferences.
+- c475b645b7d0969900c4c3baf51c4dfd4c00902c: research-only specialization-experiment.mjs compares control, Epic checkpoint and Epic+capstone modes. Stages 1,3,5,7,9 (zero-based): offer one eligible nonredundant Epic if no advanced offer already present; stage10 optional Legendary for job with acquired Epic. Preserve existing advanced/job offers, replace last general upgrade only, no extra slots. No change to production. Independent reward and route RNG streams, 256 seeds x 10 starts x 2 policies x 3 modes=15360 synthetic trajectories. Reports by job acquisition stage, offers, acquisitions, remaining playable battles, replacements and slots. Capstone experiment deliberately late; assess whether one remaining battle is sufficient.
+- c74f967292c180941e7ffedb6a6a04818d803c5b: comparison workflow pending verification.
+- 5f6d7a84add584df019ad35add29c798bcb9026e: combatTrajectory accepts explicit catalog, preserves catalog12 default and rejects research replacement outside catalog12. Production control uses actual chooseReward and validExpedition.
+- aefed8c263fb6df258a95af88953d8828d3bdf98: catalog13 replay capture workflow seeds 1,17,101, width8, max24 rounds, real battle actions and checkpoint validation. Pending results; select successful trace and commit fixed fixture/test next pass. No production rules/UI changed.
 
 ## Next work, in order
 
-1. Verify regression after cce4a9e685bca10d8420278ce3564a594f437f42 and specialization workflow aa9f2890005ee5033208bcf862c85602cf0bbed6. Read all pacing RESULT rows, distinguish eligible/offered/acquired and delays by job acquisition stage. Assess whether targeted specialization guarantees merit a new catalog.
+1. Verify specialization comparison c74f967292c180941e7ffedb6a6a04818d803c5b and catalog13 replay capture aefed8c263fb6df258a95af88953d8828d3bdf98. Read six comparison RESULT groups, compare acquisition rates by starting/job acquisition stage and remaining battles; inspect replacement frequency. Capture a successful catalog13 trace and add fixed regression test. Do not adopt pacing changes without combat study and a new versioned catalog.
 2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
 3. After activation, investigate final-stage reward purpose and boss recovery redundancy separately. Preserve catalog13 history behavior; isolate versioned rule classification from mutable presentation copy. Add a complete catalog13 replay after a successful production-rule run.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -224,7 +232,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test passed; catalog13 opt-in tests passed; default activation validated (192/192); latest UI/pacing changes pending verification. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test passed; catalog13 opt-in tests passed; default activation validated (192/192); latest UI regression and pacing study passed; new comparison and replay capture pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
