@@ -1,0 +1,32 @@
+name: Tactical Gym balance audit
+on:
+  push:
+    branches: [main]
+    paths: ['tactical-gym/tests/campaign-audit.mjs', '.github/workflows/tactical-balance.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [encounters, jobs, campaign]
+        seed: [1, 4, 17, 42]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run audit
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/campaign-audit.mjs ${{ matrix.mode }} ${{ matrix.seed }} 2 > audit-results/report.json
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("audit-results/report.json"));console.log(JSON.stringify(r.results.map(({trace,battles,...x})=>({...x,battles:battles?.map(({trace,...b})=>b)})),null,2));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tactical-${{ matrix.mode }}-${{ matrix.seed }}
+          path: audit-results/
