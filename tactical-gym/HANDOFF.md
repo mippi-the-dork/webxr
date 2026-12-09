@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 204-test baseline, run #124 (48420038604): https://github.com/mippi-the-dork/webxr/actions/runs/48420038604
+Last verified regression: 212-test baseline, run #136 (48421313418): https://github.com/mippi-the-dork/webxr/actions/runs/48421313418
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -277,14 +277,23 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 - Regression #131 (48420630071) failed: 208/209 passed, objective recognition failed with t.outcome is not a function. Prior update did not insert handler into returned tracker object; game enemy-phase path called missing handler. Critical runtime integration issue, not obsolete assertion. Last fully green baseline remains 204.
 - fe4c6f9b25085dc1de1d23fff3fe622db77bd557: explicit outcome method inserted with guarded replacement; recognizes intact objective victory once. Forecast pair evaluated once per terrain action, skips further forecasts after protection earned, skips attack counterfactual after combination earned. No simulation changes.
-- ca979cbacfc547efede8d68130b6b413a2854259: replace fabricated environmental event test with actual ledge shove; add Gate Watch raise tile30 forecast comparison, phase boundary negative, actual supporter kill in controlled Warden board. Authored suite 212, pending verification. Warden fixture repositions Ranger and sets support HP1 deliberately; not unmodified opening-board solution. Verify assumptions in logs.
+- ca979cbacfc547efede8d68130b6b413a2854259: replace fabricated environmental event test with actual ledge shove; add Gate Watch raise tile30 forecast comparison, phase boundary negative, actual supporter kill in controlled Warden board. 212 verified in regression #136. Warden fixture repositions Ranger and sets support HP1 deliberately; not unmodified opening-board solution. Verify assumptions in logs.
 - 4862c2f70319206432fb422ff269ed6223e672d8: browser-smoke.mjs Playwright Chromium, 1280x800 and 390x844, 2D startup, recorder start/summary/export/stop/clear, accomplishments dialog, end phase and uncaught exception checks.
 - cabf9b2ea0e4450b87930491087c3a23c3d80a50: tactical-browser-smoke.yml installs Playwright/Chromium and serves repository locally. Pending verification. Headless viewport checks are not touch/physical mobile/AR validation; actual export via download event. Workflow only triggered by its own file and smoke script, consider including production module changes after first successful run.
 - Cache bumped tactical-21. Existing catalog14, combat rules, progression, layouts, save and mastery unlock contracts unchanged. No human results yet.
 
+## Latest pass: verified browser baseline and encounter-specific accomplishment presentation
+
+- Regression #136 (48421313418) passed all 212 tests. Browser smoke #1 (48421215592) passed; logs explicitly confirm 1280x800 and 390x844. Recorder workflow/export and enemy-phase processing passed in headless Chromium 2D. No physical device, touch or AR validation.
+- b01558dc01a30ecaddec3d9cb88694c305006251: encounterAccomplishments maps optional focus categories to ten first-act boards plus Oracle/Titan. Retains all observed evidence, including alternatives outside focus; no mastery gates.
+- 49ef897bca2000f759823763eafc1fe6732ed8bb: observed accomplishments and optional remaining opportunities separated in dialog; completion summary count and enemy-phase accomplishment feedback. Transient only. Not a scoring system.
+- d7f0d1626341815c449f5751fdc296bdc99a0c6f: two new tests covering valid focus mappings and preservation of alternative evidence. Authored baseline 214, pending CI.
+- 0b621d14598a96cf6c71c1e632a4edb80009dabd: browser smoke workflow now triggers on production modules, entrypoint, stylesheet and shared AR/vendor dependencies.
+- Cache tactical-22. No catalog14, combat, layout, save or unlock changes. Next prioritize actual playable first-act observation; browser smoke remains limited to 2D mouse-style input. Existing generic mastery unchanged.
+
 ## Next work, in order
 
-1. Verify corrected regression after latest tactical-21 entrypoint commit; confirm 212 tests. Verify browser smoke workflow for cabf9b2ea0e4450b87930491087c3a23c3d80a50. Fix any failures and ensure enemy phase actually completes; expand smoke triggers to production changes when stable.
+1. Verify 214-test regression and expanded browser smoke triggers after tactical-22 cache update. Fix failures before additional features.
 2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
 3. Refine initial tactical accomplishment evidence: validate real environmental impacts, Warden support loss, forecast comparison, irrelevant terrain and boundaries; map to encounter-specific objectives without requiring a prescribed solution. Preserve existing mastery unlocks and save contracts.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -301,5 +310,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-21 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-22 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
