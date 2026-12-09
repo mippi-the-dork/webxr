@@ -996,3 +996,8 @@ body:not(.ar-active) #mode{display:none}
 /* Keep both cards in one explicit vertical stack, including short landscape screens. */
 @media(orientation:landscape) and (min-height:501px){.park-sidebar:has(.park-features[hidden]){width:max-content}.park-sidebar:has(.park-features[hidden]) .stats{width:auto}}
 @media(max-width:600px),(max-height:500px){.park-sidebar{width:100%}.park-features{padding:5px 7px}.park-features summary{font-size:12px}.feature-name{font-size:12px}.feature-summary,.feature-beats,.feature-priority,.feature-detail{font-size:11px}.feature-beat{width:17px;height:17px}.feature-row{min-height:36px;padding:4px 2px;gap:4px}}
+
+/* Replay uses the existing playback grid without moving speed or camera. */
+.actions:has(#replay-order:not([hidden])) #start{grid-column:1/2}
+.actions #replay-order{grid-column:2/4;grid-row:1;padding-inline:5px;font-size:12px;white-space:normal;line-height:1.1}
+@media(max-width:600px),(max-height:500px){.actions #replay-order{font-size:10px}.actions:has(#replay-order:not([hidden])) #start{font-size:11px}.actions:has(#replay-order:not([hidden])) #start::before{display:none}}
