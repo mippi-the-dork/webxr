@@ -221,7 +221,7 @@ function showTacticalBrief(){
   const title=document.createElement('h3');title.textContent=guidance.focus;c.append(title);
   const objective=document.createElement('p');objective.textContent=objectiveStatus(s).goal;c.append(objective);
   const hint=document.createElement('p');hint.textContent=guidance.hint;c.append(hint);
-  const mastery=document.createElement('p');mastery.textContent='Mastery opportunity: '+guidance.mastery;c.append(mastery);
+  const mastery=document.createElement('p');mastery.textContent='Tactical opportunity: '+guidance.mastery;c.append(mastery);
   const note=document.createElement('p');note.textContent='These are optional tactical suggestions, not additional victory requirements.';c.append(note);
   addButton(c,'Return to battlefield',()=>dialog.close());
  });
@@ -360,17 +360,24 @@ function rewardBuildDetail(r,id){
  if(m.job){const branches=Object.entries(MODIFIERS).filter(([k,v])=>v.requires===id).map(([k,v])=>v.name+' ('+rarityOf(k)+')');if(branches.length)lines.push({kind:'change',text:'Opens specialization rewards: '+branches.join(' · ')});}
  return lines;
 }
+function appendExpeditionTools(c){const tools=document.createElement('div');tools.className='expedition-tools';addButton(tools,'Progression journal',showJournal);addButton(tools,'Playtest recorder',showPlaytest);addButton(tools,'Tactical accomplishments',showAccomplishments);c.append(tools);}
+function expeditionHelp(c){
+ const details=document.createElement('details');details.className='expedition-help';
+ const summary=document.createElement('summary');summary.textContent='How an expedition works';details.append(summary);
+ for(const text of ['Fight: each living hero has two action points per round. Switch heroes freely before ending the phase.','Choose: after victory, take an upgrade or recover health. Your choices carry forward.','Advance: choose the next battlefield. Each act ends with a boss. Losing an encounter ends the expedition.']){
+  const p=document.createElement('p');p.textContent=text;details.append(p);
+ }c.append(details);
+}
 function showExpedition(){
  openDialog('Expedition',c=>{
-  const intro=document.createElement('p');intro.textContent=(expedition?expeditionLength(expedition):12)+' battles. '+(!expedition||expedition.catalog>=10?'Survivors recover 3 HP between battles. After each act boss, survivors fully heal and fallen heroes return at half health.':'Health and casualties persist.')+' Choose a reward after victory. Losing an objective ends the run.';c.append(intro);addButton(c,'Progression journal',showJournal);addButton(c,'Playtest recorder',showPlaytest);addButton(c,'Tactical accomplishments',showAccomplishments);
-  if(!expedition){expeditionChoice(c,'Start expedition','Begin Ridge Crossing with a full squad.',startExpedition,{expeditionStart:'true'});return;}
+  if(!expedition){const intro=document.createElement('p');intro.textContent='Lead three heroes through twelve battles across three acts. Build your squad one reward at a time.';c.append(intro);expeditionChoice(c,'Start expedition','Begin Ridge Crossing with a full squad.',startExpedition,{expeditionStart:'true'});expeditionHelp(c);addButton(c,'Training lessons',lessonMenu);appendExpeditionTools(c);return;}
   const r=expedition,heading=document.createElement('p');heading.className='run-summary';
-  heading.textContent='Seed '+r.seed+' · '+(r.status==='victory'?'Expedition complete':r.status==='defeat'?'Expedition lost':'Battle '+(r.stage+1)+' of '+expeditionLength(r));c.append(heading);
+  heading.textContent=r.status==='victory'?'Expedition complete':r.status==='defeat'?'Expedition lost':(r.catalog>=5?'Act '+(Math.floor(r.stage/4)+1)+' · ':'')+'Battle '+(r.stage+1)+' of '+expeditionLength(r);c.append(heading);
   const health=document.createElement('div');health.className='run-health';
   for(const id of ['v','r','g']){
    const u=unit(r.battle,id),hp=r.status==='battle'?u.hp:r.hp[id],p=document.createElement('span');p.textContent=CLASSES[u.kind].name+(equippedJob(r,id)?' · '+MODIFIERS[equippedJob(r,id)].name:'')+' '+hp+'/'+CLASSES[u.kind].hp+(hp===0?' · Fallen':'');health.append(p);
   }c.append(health);
-  appendBuild(c,r);
+  const buildDetails=document.createElement('details');buildDetails.className='expedition-help';const buildTitle=document.createElement('summary');buildTitle.textContent='Inspect squad build';buildDetails.append(buildTitle);appendBuild(buildDetails,r);c.append(buildDetails);
   const map=document.createElement('div');map.className='run-map branching-map';
   const node=(id,stageIndex)=>{const h=r.history[stageIndex],item=document.createElement('div');item.className='run-node '+(r.catalog>=5&&isBossStage(stageIndex)?'boss-node ':'')+(h?.node===id?(h.outcome==='victory'?'cleared':'failed'):r.stage===stageIndex&&r.node===id?'current':h?'bypassed':'future');const name=document.createElement('strong'),detail=document.createElement('span');name.textContent=ENCOUNTERS[id].name;item.title=encounterGuidance(id)?.focus??ENCOUNTERS[id].goal;detail.textContent=h?.node===id?h.outcome==='victory'?'Cleared · '+h.round+' rounds':'Failed':r.stage===stageIndex&&r.node===id?'Current encounter':ENCOUNTERS[id].goal;item.append(name,detail);return item;};
   map.append(node('ridge',0));
@@ -395,6 +402,7 @@ function showExpedition(){
    expeditionChoice(c,scenario==='expedition'?'Return to battle':'Resume expedition',ENCOUNTERS[r.node].goal,()=>{dialog.close();if(scenario!=='expedition')activateExpedition();},{expeditionResume:'true'});
   }else if(r.status==='reward'){
    if(r.catalog>=10&&isBossStage(r.stage)){const milestone=document.createElement('h3');milestone.className='act-milestone';milestone.textContent=r.stage===expeditionLength(r)-1?'Final boss defeated · Expedition secured':'Act '+(Math.floor(r.stage/4)+1)+' cleared · Squad reassembly';c.append(milestone);}
+   if(r.catalog>=5&&r.stage===3){const recap=document.createElement('p');recap.className='act-recap';const cleared=r.history.slice(0,4);recap.textContent='First act complete: '+cleared.filter(h=>h.outcome==='victory').length+'/4 battles won · '+cleared.reduce((n,h)=>n+h.round,0)+' rounds. Your chosen upgrades carry into Act II.';c.append(recap);}
    const p=document.createElement('p');p.textContent=r.catalog>=10&&r.stage<expeditionLength(r)-1?(isBossStage(r.stage)?'Act cleared! After your reward, survivors return to full health and fallen heroes return at half health.':'Choose one reward. Every surviving hero also recovers up to 3 HP before the next encounter.'):'Choose one reward. Recovery restores up to '+(r.catalog>=4&&r.node==='survive'?7:5)+' HP to each living hero.';c.append(p);
    if(r.catalog>=10&&r.stage<expeditionLength(r)-1){const hp=recoveryPreview(r),summary=document.createElement('p');summary.className='recovery-summary';summary.textContent='After automatic recovery: '+['v','r','g'].map(i=>CLASSES[unit(r.battle,i).kind].name+' '+r.hp[i]+' → '+hp[i]+' HP').join(' · ');c.append(summary);}
    const finalReward=r.stage===expeditionLength(r)-1;
@@ -408,6 +416,7 @@ function showExpedition(){
    const p=document.createElement('p');p.textContent=r.stage===expeditionLength(r)-2?'Final test: bring your remaining squad and upgrades to the final battle.':'Choose a battlefield that suits your surviving squad and build.';c.append(p);
    for(const id of routeOptions(r))expeditionChoice(c,ENCOUNTERS[id].name,ENCOUNTERS[id].goal+(encounterGuidance(id)?' · Tactical focus: '+encounterGuidance(id).focus:'')+(ENCOUNTERS[id].brief?' · '+ENCOUNTERS[id].brief:'')+(r.catalog>=4&&ROUTE_REWARDS[id]?' · Favored reward: '+MODIFIERS[ROUTE_REWARDS[id]].name:'')+(r.catalog>=4&&id==='survive'?' · Recovery up to 7 HP.':''),()=>{const options=routeOptions(r),from=r.node,stage=r.stage;if(!enterNode(r,id))return;observe('route',{options,choice:id},{scenario:'expedition',node:from,stage,seed:r.seed,catalog:r.catalog});dialog.close();activateExpedition();},{route:id});
   }
+  expeditionHelp(c);appendExpeditionTools(c);
   if(r.status!=='victory'&&r.status!=='defeat')addButton(c,'Abandon and start new expedition',()=>openDialog('Abandon expedition?',d=>{const p=document.createElement('p');p.textContent='Your current expedition will be replaced. Your practice checkpoint will not change.';d.append(p);addButton(d,'Confirm new expedition',startExpedition);addButton(d,'Keep current expedition',showExpedition);}));
   if(scenario==='expedition')addButton(c,'Return to saved practice battle',restoreMain);
  });
