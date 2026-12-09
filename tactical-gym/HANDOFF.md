@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 196-test baseline, run #106 (48417991415): https://github.com/mippi-the-dork/webxr/actions/runs/48417991415
+Last verified regression: 196-test baseline, run #111 (48418547951): https://github.com/mippi-the-dork/webxr/actions/runs/48418547951
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -245,10 +245,20 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - e0e9925836759168fc7b245832d03ffdba48e0c6: PLAYTEST-PROTOCOL.md, first-act formative session plan grounded in ENCOUNTER-DESIGN.md. 5–8 participants, uncoached play, observe deliberate mechanics, reward reasoning, comprehension, continuation; opt-in bounded local exportable instrumentation contract. No instrumentation implemented or human results collected.
 - Catalog14 activation ends planned structural progression studies. Focus on first-act comprehension, mastery, observation and experiential quality. No combat or reward changes beyond activating verified catalog14. Post-activation regression and browser deployment pending.
 
+## Latest pass: Catalog 14 replay and opt-in playtest recorder
+
+- Catalog14 activation regression 48418547951 passed, 196 tests. Production replay capture 48418617337 passed: Elementalist seed1 victory HP26, Guardian seed17 victory HP20, Sniper seed73 victory HP17, all twelve battles.
+- 669d24f7f966065f604a60792a53193b79d8ef7c: fixed Catalog14 Guardian seed17 fixture from job 148713437184; 12dd0e9c56d48ec1946385dff3d324a39b771b69: replay suite now covers Catalog12/13/14, pending verification for new fixture.
+- 765143d0a21be005f41fa9e07a289b6e7e96c742: playtest.mjs pure recorder, default off, in-memory only, 2500 observation cap, overflow count, copy isolation, export/clear. Board summaries include units, tile height/surface/walls, objective, modifiers, round/phase/outcome.
+- 48fb77c187f2594eaa65778a9b8533cd4e939cb5: game integration, Expedition > Playtest recorder, start/stop/export JSON/clear confirmation. Records selections, previews, invalid target attempts, actions with board/event summaries, inspection, forecasts, undo, end phase, enemy steps, reset, encounter open, expedition outcomes, reward and route choices. No network or save dependency. Tab refresh/close loses unexported data. Known limitations: orientation changes, resumed enemy phase steps, practice outcomes and explicit abandon/start boundaries not fully captured; route context may reflect prior board/current stage. Preview cap may fill before entire act; add prioritization or measure actual session size. No human/device verification.
+- 9ed889a0a5d14dc663203735f5678fbe4dc7f54d: five recorder unit tests. Authored baseline 202 (196 + one replay + five recorder tests), pending verification.
+- 7b3a8e5719243e18a6b2f766809d5bdcccbfc9ae: cache tactical-18.
+- No combat, progression, layout or save contract changes. Next focus recorder completeness, browser smoke test, encounter-specific mastery evidence, local observation analysis and first-act human tests.
+
 ## Next work, in order
 
-1. Verify post-activation regression for 663a6aefe1d4a49561d2c82bd913dc0bcf3a6504 and production replay capture 4eb48bd2167097a643228da6a1863a542ecdef94. Preserve successful fixed catalog14 fixture and regression alongside catalog12/13.
-2. Implement opt-in local playtest instrumentation per PLAYTEST-PROTOCOL.md; include bounded capture, export/clear, committed actions vs previews, undo/restart, outcomes and strategic choices. Test pure recorder before integrating.
+1. Verify regression after 7b3a8e5719243e18a6b2f766809d5bdcccbfc9ae and confirm 202 tests; fix any failures. Verify Catalog14 replay and recorder UI integration.
+2. Complete recorder lifecycle and event coverage: orientation, explicit start/abandon, restored sessions, practice outcome if relevant, route context, overflow prioritization. Add local report analysis and browser smoke coverage; do not claim human validation.
 3. Establish encounter-specific mastery criteria with multiple valid approaches and reliable observable evidence; do not change legacy mastery or save contracts without explicit versioning. Final reward purpose can be revisited based on playtest evidence.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
@@ -264,5 +274,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-17 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-18 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
