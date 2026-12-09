@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 141 tests passing, run #51 (48382203412): https://github.com/mippi-the-dork/webxr/actions/runs/48382203412
+Last verified regression: 141-test baseline, run #56 (48385587486): https://github.com/mippi-the-dork/webxr/actions/runs/48385587486
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -105,9 +105,26 @@ Ridge supports immediate coordination. Watchtower has no immediate improved alli
 
 Experimental layouts: Warden approach lowers (1,3),(1,2); formation moves b2 to (4,4). Gate Watch choke raises (3,4) to H2; position moves Vanguard to (3,4). All coordinates zero-based. Unmodified control, full health, no upgrades, production catalog 12 rules. Research fixtures never enter production save validation or route selection. The progress policy was originally designed for solo Geomancer; it may behave identically to systemic with a full squad. Do not interpret different seeds or policies as distinct strategies without inspecting traces. Compare geometry and outcomes and validate whether intended opportunities actually occur.
 
+## Latest verified encounter comparison
+
+Expanded opportunity audit passed (48385587455). Protective opening terrain counts: defend 2, orchard 3, spillway 6, warden 2, all others 0. Objective-access counts all zero under limited one-action metrics. Gate Watch raise tile 31 preserved 9 additional HP against immediate end-phase baseline. This is not evidence of improved full encounter outcomes.
+
+Variant comparison passed (48385709712). Eight attempts per board:
+- Warden control: 8 wins, mean HP 23.75, 3 rounds, 2 raises, 8 shoves.
+- Warden approach: 8 wins, mean HP 24.5, 3 rounds, 6 raises, 8 shoves.
+- Warden formation: 6 wins, mean HP 22.5, 5.5 rounds, 2 raises, 0 shoves.
+- Gate Watch control: 8 wins, mean HP 15.5, 10 terrain actions, 26 shoves.
+- Gate Watch choke: 8 wins, mean HP 23, 12 terrain actions, 12 shoves.
+- Gate Watch position: 4 wins, mean HP 19.5, 12 terrain actions, 2 shoves.
+Mean HP includes failed attempts. Identical policies and similar traces are not independent evidence of strategic variety. Prefer further study of approach/choke, retain production layouts. Formation and position variants not favored.
+
+New commits:
+- fcde4d0a8efb558b76765dc3ba6e5be370802aa3: opening opportunity audit accepts a research board.
+- 7a4a4f63d426c6df2bfa7e3eebef3d2aa344f36c: variant audit includes passive end-phase HP, opening metrics and independent replay verification. Workflow pending verification. No production mechanics or layout changes.
+
 ## Next work, in order
 
-1. Check expanded opportunity audit workflow for 7874fb9017716f46de0ae7044d66069ee39c402c and variant workflow for d3e920b11810bd9f35596a6d9b9157b64e8fd535. Inspect RESULT records, actual trace legality, outcomes and tactical opportunities. Compare controls and variants; do not adopt based solely on wins or HP. Check regression if triggered.
+1. Check workflows for fcde4d0a8efb558b76765dc3ba6e5be370802aa3 and 7a4a4f63d426c6df2bfa7e3eebef3d2aa344f36c. Compare passive protection versus active terrain opportunities, inspect replay parity and traces; retain production layouts until evidence supports adoption.
 2. Review Iron Warden and Gate Watch variants; add objective-specific alternative strategies and compare terrain opportunity metrics on variant boards. Investigate Watchtower with movement setup as well as immediate attacks. Preserve versioned saves if changing campaign layouts.
 3. Demonstrate multiple distinct approaches where practical, using deterministic traces; preserve successful full expedition replay fixtures. Do not claim absence of solution from a planner timeout.
 4. Add contextual fixtures for 25 upgrades: applicability, activation, impact, synergy and decision depth. Avoid tuning solely by HP.
@@ -118,7 +135,7 @@ Experimental layouts: Warden approach lowers (1,3),(1,2); formation moves b2 to 
 
 ## Known limitations and risks
 
-- Initial opportunity audit verified. Expanded audit and variant workflows pending verification. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
