@@ -18,6 +18,7 @@ export const ENEMY_ROLES={warden:{name:'Iron Warden',description:'Extra frontal 
 export function unitName(u){return ENEMY_ROLES[u.role]?.name??CLASSES[u.kind].name;}
 export function unitDescription(u){return CLASSES[u.kind].description+(ENEMY_ROLES[u.role]?' '+ENEMY_ROLES[u.role].description:'');}
 export const ACTIONS={
+ pebble:{name:'Stone Toss',cost:2,range:2,target:'enemy',damage:2,description:'Emergency attack when the Geomancer is the last surviving hero. Requires a clear firing line.'},
  move:{name:'Move',cost:1,range:3,target:'tile',description:'Walk up to 3 tiles; climb or descend one level per step.'},
  strike:{name:'Strike',cost:1,range:1,target:'enemy',damage:3,description:'Deal 3 damage to an adjacent foe within one elevation level.'},
  shove:{name:'Shove',cost:1,range:1,target:'unit',damage:1,description:'Push an adjacent unit one tile; collisions and falls deal damage. Can push allies.'},
@@ -172,7 +173,7 @@ export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
  if(['breaker','titan'].includes(u.role))return [...CLASSES[u.kind].actions,'shove'];
- return [...CLASSES[u.kind].actions,...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)];
+ return [...CLASSES[u.kind].actions,...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)];
 }
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player')return u?.role==='titan'&&action==='shove'?{...base,damage:3}:base;
@@ -1528,7 +1529,7 @@ export function reason(s,id,action,target){
  if(action==='rally')return v.ap<MAX_AP?null:'Ally already has full AP';
  if(action==='rune')return v.hp<CLASSES[v.kind].hp?null:'Ally already has full HP';
  if(action==='guard'&&s.guard===v.id)return 'Already guarded';
- if(action==='shoot'||action==='snipe')return clearLine(s,u.pos,target)?null:'Firing line blocked';
+ if(action==='shoot'||action==='snipe'||action==='pebble')return clearLine(s,u.pos,target)?null:'Firing line blocked';
  if(d!==1||Math.abs(tile(s,u.pos).h-t.h)>1)return 'Target is not adjacent at a reachable height';
  return null;
 }
@@ -1552,7 +1553,7 @@ function checkOutcome(s,roundEnded=false){
  if(s.outcome)return;
  const o=s.objective;
  if(!alive(s).some(u=>u.team==='player')){finish(s,'defeat','Squad defeated');return;}
- if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&(['vanguard','ranger'].includes(u.kind)||u.kind==='geomancer'&&(hasModifier(s,u.id,'tremor')||hasModifier(s,u.id,'elementalist')||hasModifier(s,u.id,'subsidence')))))finish(s,'defeat','No combat-capable squad members remain');return;}
+ if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&(['vanguard','ranger'].includes(u.kind)||u.kind==='geomancer'&&(s.campaignRules>=11||hasModifier(s,u.id,'tremor')||hasModifier(s,u.id,'elementalist')||hasModifier(s,u.id,'subsidence')))))finish(s,'defeat','No combat-capable squad members remain');return;}
  if(o.kind==='defend'&&o.zone.some(p=>occupant(s,p)?.team==='enemy')){finish(s,'defeat','Gate breached');return;}
  if(o.kind==='escort'){
   const courier=unit(s,o.escort);
@@ -1693,7 +1694,7 @@ export function enemyAction(s){
  u.ap=0;event(s,'wait',unitName(u)+' holds position');return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
-export const BUILD_FIXTURES={aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger',pursuit:'Pursuit · chain lethal strikes',highground:'High Ground · shoot downhill',tremor:'Tremor · lower an occupied tile'};
+export const BUILD_FIXTURES={shieldmaster:'Shield Bash · bypass frontal armor',commander:'Rally · transfer AP',windwalker:'Leap · cross a wall',mirecraft:'Bog · prepare a mud shot',deepcut:'Excavate · collapse a high perch',liferune:'Rune Mend · heal a wounded ally',whirlwind:'Cleave · hit adjacent foes',marksmanmaster:'Snipe · long-range elimination',worldshape:'Terraform · reshape a cross',aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger',pursuit:'Pursuit · chain lethal strikes',highground:'High Ground · shoot downhill',tremor:'Tremor · lower an occupied tile'};
 export function buildFixture(name){
  if(!Object.hasOwn(BUILD_FIXTURES,name))throw Error('Unknown build fixture');
  const s=fresh();s.encounter='build-'+name;s.modifiers=[name];
@@ -1706,6 +1707,18 @@ export function buildFixture(name){
  if(name==='pursuit'){place('v',2,3,0,1);place('b',3,3,0,0);unit(s,'b').hp=3;place('m',2,2,0,0);unit(s,'m').hp=3;}
  if(name==='highground'){place('r',1,3,1,1);place('m',4,3,0,3);place('b',5,4,0,3);}
  if(name==='tremor'){place('g',2,4,0);place('m',2,2,1,2);place('v',1,4,0);}
+ const legendary={shieldmaster:'guardian',commander:'warlord',windwalker:'scout',mirecraft:'trapper',deepcut:'elementalist',liferune:'runesmith',whirlwind:'berserker',marksmanmaster:'sniper',worldshape:'earthshaper'};
+ if(legendary[name]){s.modifiers=[legendary[name],name];switch(name){
+ case 'shieldmaster':place('v',2,3,0,1);place('b',3,3,0,3);unit(s,'b').hp=2;break;
+ case 'commander':place('v',2,3,0);place('r',3,3,0);unit(s,'r').ap=0;place('m',5,3,0);break;
+ case 'windwalker':place('r',1,3,0);place('m',5,3,0);Object.assign(tile(s,key(2,3)),{wall:true,immutable:true});tile(s,key(3,3)).h=2;break;
+ case 'mirecraft':place('r',1,3,0);place('m',3,3,0);unit(s,'m').hp=5;break;
+ case 'deepcut':place('g',2,3,0);place('m',4,3,2);unit(s,'m').hp=2;break;
+ case 'liferune':place('g',2,3,0);place('v',3,3,0);unit(s,'v').hp=3;place('m',5,3,0);break;
+ case 'whirlwind':place('v',3,3,0);place('b',4,3,0,0);place('m',3,2,0);unit(s,'b').hp=3;unit(s,'m').hp=3;break;
+ case 'marksmanmaster':place('r',0,3,0);place('m',6,3,0);break;
+ case 'worldshape':place('g',2,3,0);place('r',3,3,0);place('m',5,3,0);break;
+ }}
  if(name==='stance'){place('v',2,4,0);place('r',3,4,0);place('b',3,3,0,2);place('m',4,2,0,2);}
  return s;
 }
