@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh,fixture,unit,key,reachable,act,previewAction,validSave,beginEnemy,enemyAction} from '../sim.mjs';
+import {labState,LAB_MAPS,LAB_BUILDS} from '../lab.mjs';
+import {newExpedition,rewardOptions,routeOptions,validExpedition} from '../expedition.mjs';
+test('Pursuit refunds lethal strike AP but not nonlethal strikes',()=>{const s=fixture('build-pursuit'),v=unit(s,'v'),b=unit(s,'b');assert.equal(previewAction(s,'v','strike',b.pos).targetDamage,3);assert.equal(act(s,'v','strike',b.pos).ok,true);assert.equal(b.hp,0);assert.equal(v.ap,2);});
+test('High Ground preview and resolved damage agree',()=>{const s=fixture('build-highground'),m=unit(s,'m'),p=previewAction(s,'r','shoot',m.pos);assert.equal(p.targetDamage,5);assert.equal(act(s,'r','shoot',m.pos).ok,true);assert.equal(m.hp,1);});
+test('Tremor damages enemy on lowered tile',()=>{const s=fixture('build-tremor'),m=unit(s,'m');assert.equal(previewAction(s,'g','lower',m.pos).targetDamage,2);assert.equal(act(s,'g','lower',m.pos).ok,true);assert.equal(m.hp,4);assert.equal(s.tiles[m.pos].h,0);});
+test('Mud costs two movement points and reposition bypasses cost',()=>{const s=fresh();for(const t of s.tiles){t.h=0;t.wall=false;t.surface='grass';}for(const u of s.units)u.hp=0;const r=unit(s,'r');r.hp=8;r.pos=key(1,3);s.tiles[key(2,3)].surface='mud';s.tiles[key(3,3)].surface='mud';assert.equal(reachable(s,r).has(key(3,3)),false);assert.equal(reachable(s,r,'reposition').has(key(3,3)),true);});
+test('All lab combinations validate including new enemy roles',()=>{for(const map of Object.keys(LAB_MAPS))for(const build of Object.keys(LAB_BUILDS))assert.equal(validSave(labState(map,build)),true,map+' '+build);});
+test('Versioned expedition choices preserve legacy reward count and route count',()=>{for(const catalog of [1,2,3]){const r=newExpedition(42,catalog);assert.equal(validExpedition(r),true);r.status='reward';assert.equal(rewardOptions(r).length,catalog===3?5:4);r.status='route';assert.equal(routeOptions(r).length,catalog===3?3:2);}});
+test('Breaker chooses a damaging displacement over strike',()=>{const s=labState('marsh','base');const b=unit(s,'b'),v=unit(s,'v');s.tiles[key(0,4)].h=0;beginEnemy(s);const result=enemyAction(s);assert.equal(result.id,b.id);assert.equal(result.action,'shove');assert.equal(v.pos,key(0,4));});
