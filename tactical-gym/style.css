@@ -344,3 +344,5 @@ footer button{min-height:25px}
 #squad .squad-portrait{width:18px;height:18px}
 #inspection-panel{left:6px;right:auto;top:110px;width:190px;font-size:10px}
 }
+
+.flat-tile.mud{background-color:#896b4e;color:#f5e3c0}
