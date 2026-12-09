@@ -54,7 +54,7 @@ test('new catalog always offers a behavior change alongside recovery, determinis
  }
 });
 test('modern draft victory with both modifiers preserved across reloads',()=>{
- const audit=runExpedition(4,'draft',true,2);assert.equal(audit.status,'victory');let r=newExpedition(4);
+ const audit=runExpedition(4,'draft',true,2);assert.equal(audit.status,'victory');let r=newExpedition(4,2);
  for(const step of audit.trace){
   if(step.trace){replay(r.battle,step.trace);assert.ok(settleBattle(r));}
   else{assert.ok(chooseReward(r,step.reward));assert.ok(enterNode(r,step.node));}
