@@ -48,7 +48,7 @@ export class VislocMarkerProvider{
    this.abort=()=>this.fail('Startup canceled');signal?.addEventListener('abort',this.abort,{once:true});this.signal=signal;
    const rig=phoneRig(this.THREE,this.calibration,screenAngle());this.rig=rig;await this.session.start(rig,{detectMarker:true});checkAbort(signal);if(this.error)throw Error(this.error);
    this.recorder?.configure(rig,this.markerWidthMeters);this.input=new VislocStreamInput(this.session,{onSubmit:(...args)=>this.recorder?.submit(...args)});this.running=true;this.startedAt=performance.now();
-   this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:reason=>{if(this.running)this.interrupt(reason);}});this.fresh.start();
+   this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:reason=>{if(this.running)this.interrupt(reason);},onDelivery:d=>{try{this.captureDelivery(d);}catch(e){this.fail(e.message);}}});this.fresh.start();
    const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    this.motion=e=>{if(!this.running)return;const now=performance.now(),stats=this.sensorStats;stats.events++;if(this.lastMotionArrival!==null)stats.maxEventGapMs=Math.max(stats.maxEventGapMs,now-this.lastMotionArrival);this.lastMotionArrival=now;const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||![a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite)){stats.invalid++;return;}
     const {t,source}=eventClock(e.timeStamp,now),sign=apple?-1:1;stats.maxEventDelayMs=Math.max(stats.maxEventDelayMs,now-t);
@@ -67,17 +67,26 @@ export class VislocMarkerProvider{
   if(this.session.state!=='ready'){this.fail('Worker stopped. Restart AR.');return;}
   if(cameraInterrupted(this.video)){this.interrupt('camera interrupted');}
   else if(this.motionStarted&&now-this.lastMotion>120){this.beginRecovery('motion interrupted');}
-  else if(s.fresh&&s.sequence!==this.key&&!this.busy){
-   this.key=s.sequence;
-   // Capture metadata is preferred; otherwise callback arrival, not presentation time.
-   const t=this.fresh.timeSource==='capture metadata'?this.fresh.lastTime:now;
-   const source=this.fresh.timeSource==='capture metadata'?'capture metadata':'callback arrival';
-   if(this.captureClock&&this.captureClock!==source){this.fail('Camera clock changed. Restart AR.');return;}this.captureClock=source;this.interrupted=false;
-   const captureStarted=performance.now(),{width,height}=this.calibration;this.ctx.drawImage(this.video,0,0,width,height);const rgba=this.ctx.getImageData(0,0,width,height).data,gray=new Uint8Array(width*height);
-   for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(77*rgba[j]+150*rgba[j+1]+29*rgba[j+2])>>8;
-   this.sensorStats.maxCaptureMs=Math.max(this.sensorStats.maxCaptureMs,performance.now()-captureStarted);this.pending={t,gray,generation:s.generation,revision:this.core.revision};this.pump();
-  }
   if(this.running)this.raf=requestAnimationFrame(()=>{try{this.tick();}catch(e){this.fail(e.message);}});
+ }
+ captureDelivery(d){
+  if(!this.running||this.recovery||this.busy||!this.motionStarted||d.sequence===this.key)return;
+  if(!this.guard.check()||cameraEnded(this.video))return;
+  if(cameraInterrupted(this.video)){this.interrupt('camera interrupted');return;}
+  const now=performance.now();
+  if(now-this.lastMotion>120){this.beginRecovery('motion interrupted');return;}
+  if(now-d.time>250)return;
+  const t=d.source==='capture metadata'?d.time:d.arrival,source=d.source==='capture metadata'?'capture metadata':'callback arrival';
+  if(this.captureClock&&this.captureClock!==source){this.fail('Camera clock changed. Restart AR.');return;}
+  this.captureClock=source;this.key=d.sequence;
+  if(this.input.origin===null||t<this.input.origin)return;
+  const captureStarted=performance.now(),{width,height}=this.calibration;this.ctx.drawImage(this.video,0,0,width,height);const rgba=this.ctx.getImageData(0,0,width,height).data,gray=new Uint8Array(width*height);
+  for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(77*rgba[j]+150*rgba[j+1]+29*rgba[j+2])>>8;
+  this.sensorStats.maxCaptureMs=Math.max(this.sensorStats.maxCaptureMs,performance.now()-captureStarted);
+  this.sensorStats.captureDeliveries=(this.sensorStats.captureDeliveries??0)+1;
+  this.sensorStats.maxDeliveryToReadMs=Math.max(this.sensorStats.maxDeliveryToReadMs??0,captureStarted-d.arrival);
+  this.sensorStats.captureSource=source;
+  this.pending={t,gray,generation:d.generation,revision:this.core.revision};this.pump();
  }
  async pump(){
   if(!this.running||this.recovery||this.busy||!this.pending)return;

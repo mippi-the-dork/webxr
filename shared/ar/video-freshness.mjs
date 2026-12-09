@@ -10,8 +10,8 @@ export function deliveredFrameTime(now,meta={}){
  return {time:now,source:'callback arrival'};
 }
 export class VideoFreshness {
- constructor(video,{now=()=>performance.now(),requestFrame=fn=>requestAnimationFrame(fn),cancelFrame=id=>cancelAnimationFrame(id),document=globalThis.document,maxAge=500,onInterrupt=()=>{}}={}){
-  Object.assign(this,{video,now,requestFrame,cancelFrame,document,maxAge,onInterrupt});this.sequence=0;this.generation=0;this.lastTime=-Infinity;this.lastKey=null;this.count=0;this.running=false;this.interrupted=true;this.staleDeliveries=0;this.clockRejected=0;this.timeSource=null;
+ constructor(video,{now=()=>performance.now(),requestFrame=fn=>requestAnimationFrame(fn),cancelFrame=id=>cancelAnimationFrame(id),document=globalThis.document,maxAge=500,onInterrupt=()=>{},onDelivery=null}={}){
+  Object.assign(this,{video,now,requestFrame,cancelFrame,document,maxAge,onInterrupt,onDelivery});this.sequence=0;this.generation=0;this.lastTime=-Infinity;this.lastKey=null;this.count=0;this.running=false;this.interrupted=true;this.staleDeliveries=0;this.clockRejected=0;this.timeSource=null;
  }
  start(){
   if(this.running)return;this.running=true;this.visibility=()=>{if(this.document?.hidden)this.invalidate('page hidden');};this.document?.addEventListener('visibilitychange',this.visibility);
@@ -38,7 +38,10 @@ export class VideoFreshness {
   if(now-time>this.maxAge){this.staleDeliveries++;this.invalidate('delayed camera frame');return;}
   if(!this.interrupted&&time<=this.lastTime){this.clockRejected++;this.invalidate('camera timestamp rejected');return;}
   if(now-this.lastTime>this.maxAge&&!this.interrupted)this.invalidate('camera frozen');
+  if(!this.running)return;
   this.lastTime=time;this.timeSource=source;this.sequence++;this.count++;this.interrupted=false;
+  // Optional synchronous consumer of distinct, fresh delivered frames.
+  if(this.count>=2)this.onDelivery?.({sequence:this.sequence,generation:this.generation,time,source,arrival:now});
  }
  invalidate(reason){
   if(!this.interrupted){this.generation++;this.onInterrupt(reason);}
