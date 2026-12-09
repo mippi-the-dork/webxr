@@ -34,7 +34,7 @@ test('Catalog 14 strategic checkpoints validate a targeted Epic selection',()=>{
  }
  assert.ok(found);
 });
-test('Catalog 14 remains opt-in while every previous catalog constructs valid checkpoints',()=>{
- assert.equal(CURRENT_CATALOG,13);assert.equal(newExpedition(1).catalog,13);
+test('Catalog 14 is the default while every previous catalog constructs valid checkpoints',()=>{
+ assert.equal(CURRENT_CATALOG,14);assert.equal(newExpedition(1).catalog,14);
  for(let c=1;c<=14;c++)assert.ok(validExpedition(newExpedition(1,c)));
 });
