@@ -25,6 +25,7 @@ jobs:
           node tools/ar-visloc-lifecycle-check.mjs
           node tools/ar-visloc-stream-input-check.mjs
           node tools/ar-visloc-delivery-check.mjs
+          node tools/ar-visloc-test-report-check.mjs
           node tools/ar-visloc-hybrid-check.mjs
           node tools/ar-visloc-capture-check.mjs
           node --check ar-lab/lab.mjs

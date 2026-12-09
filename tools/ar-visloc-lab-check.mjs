@@ -2,6 +2,8 @@
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {createServer} from 'node:http';
+import {createHash} from 'node:crypto';
+import {reportMatches} from './ar-visloc-test-report.mjs';
 import {readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {parseVislocCapture} from '../shared/ar/visloc-recording.mjs';
@@ -45,7 +47,7 @@ try{
  await p.goto(url+'/ar-lab/');
  const radio=p.locator('input[value=visloc-marker]');await p.waitForFunction(()=>!document.querySelector('input[value=visloc-marker]').disabled);await radio.check();await p.locator('#use-calibration').check();
  const start=()=>p.locator('#start').click(),stop=()=>p.locator('#stop').click();
- const waitReport=s=>p.waitForFunction(s=>{const text=document.querySelector('#report').textContent;if(s.startsWith('tile taps: '))return text.match(/tile taps: (\\d+)/)?.[1]===s.slice(11);return text.includes(s);},s,{timeout:20000});
+ const waitReport=expected=>p.waitForFunction(reportMatches,{expected},{timeout:20000});
  const waitPlace=async()=>{await p.waitForFunction(()=>!document.querySelector('#place').disabled||document.querySelector('#instruction').textContent.includes('Restart AR.'),null,{timeout:20000});if(await p.locator('#place').isDisabled())throw Error('Placement unavailable: '+await p.locator('#instruction').textContent());};
  const waitExit=()=>p.waitForFunction(()=>document.querySelector('#experience').hidden&&!document.querySelector('#start').disabled);
  const released=async()=>{const a=await p.evaluate(()=>{const tracks=window.tracks.every(t=>t.readyState==='ended');if(tracks){window.trackReleased+=window.tracks.length;window.tracks.length=0;}return {tracks,trackCreated:window.trackCreated,trackReleased:window.trackReleased,retainedTracks:window.tracks.length,created:window.workerCreated,terminated:window.workerTerminated,videos:document.querySelectorAll('video.ar-camera').length};});assert(a.tracks&&a.trackCreated===a.trackReleased&&!a.retainedTracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
@@ -97,23 +99,40 @@ try{
  await start();await waitPlace();await p.evaluate(()=>window.sendMotion=false);await waitReport('Tracking: restart required');await released();await stop();await waitExit();await p.evaluate(()=>window.sendMotion=true);report.checks.push('sustained motion outage requires restart and releases resources');
  }else if(mode==='recovery-edges'){
  await p.locator('#record-sensors').check();await start();await waitPlace();await p.locator('#place').click();await waitReport('Placed: yes');await confirmAndTap();await waitReport('tile taps: 1');
+ // A capture must contain input before intentionally interrupting it.
+ await p.waitForFunction(()=>{const s=document.querySelector('#recording-status').textContent;return s.includes('finished')||Number(s.match(/recording · ([0-9]+) frames/)?.[1]??0)>=3;},null,{timeout:5000});
+ const initial=await p.locator('#recording-status').textContent();assert.match(initial,/Capture: recording/,'Capture ended before intentional interruption: '+initial);
  const before=await p.evaluate(()=>window.workerCreated);await p.evaluate(()=>window.sendFrames=false);
- await p.waitForFunction(()=>document.querySelector('#instruction').textContent.includes('Reacquiring tracking'));
- await p.waitForFunction(()=>!document.querySelector('#download-recording').disabled);await tap();
- // Exercise real export handler without the hidden setup-panel download control.
- const capture=async()=>{const bytes=await p.evaluate(async()=>{
+ // Freeze the exported Blob and resume camera delivery in the same browser task.
+ // Do not serialize a multi-megabyte recording during the recovery deadline.
+ const frozen=await p.evaluate(async()=>{
+  const until=performance.now()+2000;
+  while(performance.now()<until){
+   const instruction=document.querySelector('#instruction').textContent;
+   if(instruction.includes('Restart AR.'))throw Error(instruction);
+   if(instruction.includes('Reacquiring tracking')&&!document.querySelector('#download-recording').disabled)break;
+   await new Promise(r=>setTimeout(r,10));
+  }
+  if(!document.querySelector('#instruction').textContent.includes('Reacquiring tracking')||document.querySelector('#download-recording').disabled)throw Error('Expected recovery and finished capture: '+document.querySelector('#recording-status').textContent);
   let blob=null;const original=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
-  try{URL.createObjectURL=b=>{blob=b;return original.call(URL,b);};HTMLAnchorElement.prototype.click=function(){};
+  try{
+   document.querySelector('#view').dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));
+   URL.createObjectURL=b=>{blob=b;return original.call(URL,b);};HTMLAnchorElement.prototype.click=function(){};
    document.querySelector('#download-recording').click();
    if(!blob)throw Error('Export failed: '+document.querySelector('#recording-status').textContent);
-   return Array.from(new Uint8Array(await blob.arrayBuffer()));
-  }finally{URL.createObjectURL=original;HTMLAnchorElement.prototype.click=click;}
- });return Buffer.from(bytes);};
- const first=await capture(),parsed=parseVislocCapture(first);assert(parsed.recording.frames.length>=3);
- await p.evaluate(()=>window.sendFrames=true);await p.locator('#confirm-anchor').waitFor({state:'visible',timeout:10000});await tap();
+   window.frozenCapture=blob;return {size:blob.size,status:document.querySelector('#recording-status').textContent};
+  }finally{URL.createObjectURL=original;HTMLAnchorElement.prototype.click=click;window.sendFrames=true;}
+ });
+ assert(frozen.size>12);assert.match(frozen.status,/camera frame stale|camera frozen|camera interrupted/);
+ await p.locator('#confirm-anchor').waitFor({state:'visible',timeout:10000});await tap();
  assert.equal(await p.evaluate(()=>window.workerCreated),before+1);await waitReport('tile taps: 1');
  await p.locator('#confirm-anchor').click();await tap();await waitReport('tile taps: 2');
- assert.deepEqual(await capture(),first);await stop();await waitExit();await released();await p.locator('#discard-recording').click();
+ await stop();await waitExit();await released();
+ const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#download-recording').click()]);const bytes=await readFile(await download.path());
+ const digest=await p.evaluate(async()=>{const hash=await crypto.subtle.digest('SHA-256',await window.frozenCapture.arrayBuffer());delete window.frozenCapture;return Array.from(new Uint8Array(hash),b=>b.toString(16).padStart(2,'0')).join('');});
+ assert.equal(bytes.length,frozen.size);assert.equal(createHash('sha256').update(bytes).digest('hex'),digest);
+ const parsed=parseVislocCapture(bytes);assert(parsed.recording.frames.length>=3);await p.locator('#discard-recording').click();
+ report.captureBoundary={frames:parsed.recording.frames.length,bytes:bytes.length,digest,stopReason:parsed.recording.stopReason};
  report.checks.push('camera gap replaces estimator and preserves immutable capture prefix');
  await start();await waitPlace();await p.evaluate(()=>{window.holdInit=true;window.sendMotion=false;});
  await p.waitForFunction(()=>document.querySelector('#instruction').textContent.includes('Reacquiring tracking'));await p.evaluate(()=>window.sendMotion=true);
@@ -169,8 +188,13 @@ try{
   // Keep both conditions active long enough to measure more than initial startup.
   await p.waitForTimeout(700);await confirmAndTap();await waitReport('tile taps: 1');
   const stats=await timing(),fixture=await p.evaluate(()=>({dispatches:window.motionDispatchCount,maxDispatchGapMs:window.maxMotionDispatchGap}));
-  if(enabled)await p.locator('#stop-recording').click();await stop();await waitExit();const resources=await released();
-  report.cycles.push({capture:enabled,acquiredMs,stats,fixture,resources});
+  const captureState=enabled?await p.locator('#recording-status').textContent():null;
+  // Recovery may already have finished capture. Retain and replay that prefix,
+  // but label it interrupted rather than a continuous overhead measurement.
+  const captureInterrupted=enabled&&captureState.includes('Capture: finished');
+  if(enabled&&!captureInterrupted)await p.locator('#stop-recording').evaluate(button=>{if(!button.hidden)button.click();});
+  await stop();await waitExit();const resources=await released();
+  report.cycles.push({capture:enabled,acquiredMs,stats,fixture,resources,captureState,captureInterrupted});
  };
  for(let i=0;i<3;i++){
   await measure(false);await measure(true);
@@ -178,10 +202,10 @@ try{
   assert(recording.frames.length>=3);assert(recording.frames.some(f=>f.imu.length&&f.imu.at(-7)>=f.t));report.cycles.at(-1).captureFrames=recording.frames.length;
   // Separate page keeps the original lab alive for the next paired session.
   const rp=await context.newPage();rp.on('pageerror',e=>report.errors.push(e.message));await rp.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
-  try{await rp.goto(url+'/ar-lab/replay.html');await rp.locator('#manifest').setInputFiles({name:'fixture.arvis',mimeType:'application/octet-stream',buffer:bytes});await rp.locator('#run').click();await rp.waitForFunction(()=>/Replay finished|Replay failed/.test(document.querySelector('#status').textContent),null,{timeout:20000});assert.equal(await rp.locator('#status').textContent(),'Replay finished.');const replay=JSON.parse(await rp.locator('#report').textContent());assert.equal(replay.frames,recording.frames.length);assert.equal(replay.statusMatches,replay.compared);assert(replay.fusionMatches>=1);report.cycles.at(-1).replay=replay;}finally{await rp.close();}
+  try{await rp.goto(url+'/ar-lab/replay.html');await rp.locator('#manifest').setInputFiles({name:'fixture.arvis',mimeType:'application/octet-stream',buffer:bytes});await rp.locator('#run').click();await rp.waitForFunction(()=>/Replay finished|Replay failed/.test(document.querySelector('#status').textContent),null,{timeout:20000});assert.equal(await rp.locator('#status').textContent(),'Replay finished.');const replay=JSON.parse(await rp.locator('#report').textContent());assert.equal(replay.frames,recording.frames.length);assert.equal(replay.statusMatches,replay.compared);assert(replay.fusionCompared>=1);assert.equal(replay.fusionMatches,replay.fusionCompared);assert(replay.poseCount>=1);assert(replay.positionRMSEM<=.000001&&replay.rotationRMSEDeg<=.0001);report.cycles.at(-1).replay=replay;}finally{await rp.close();}
   await p.locator('#discard-recording').click();assert(await p.locator('#download-recording').isDisabled());
  }
- report.resources=await released();report.checks.push('three paired capture overhead and local replay sessions');
+ report.resources=await released();report.checks.push('three paired capture and local replay sessions');report.interruptedCaptures=report.cycles.filter(c=>c.captureInterrupted).length;
  }else throw Error('Unknown mode');
  if(mode!=='capture')report.resources=await released();
  assert.deepEqual(report.errors,[]);assert.equal(report.external,0);report.passed=true;
