@@ -1,0 +1,28 @@
+name: Tactical Gym encounter opportunities
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'tactical-gym/tests/opportunity-audit.mjs'
+      - '.github/workflows/tactical-opportunities.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  openings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Inspect first-act tactical opportunities
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/opportunity-audit.mjs > audit-results/openings.json
+          node --input-type=module -e 'import fs from "node:fs";for(const r of JSON.parse(fs.readFileSync("audit-results/openings.json")))console.log("RESULT "+JSON.stringify(r));'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tactical-opening-opportunities
+          path: audit-results/
