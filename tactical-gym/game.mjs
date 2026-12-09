@@ -293,7 +293,10 @@ function showJournal(){syncProfile();openDialog('Expedition journal',c=>{const s
 function expeditionChoice(c,label,detail,fn,data={}){
  const b=document.createElement('button');b.className='mission-choice';
  const title=document.createElement('strong');title.textContent=label;
- const text=document.createElement('span');text.textContent=detail;b.append(title,text);Object.assign(b.dataset,data);b.onclick=fn;c.append(b);
+ b.append(title);
+ if(Array.isArray(detail)){for(const line of detail){const text=document.createElement('span');text.className='reward-line reward-'+line.kind;text.textContent=line.text;b.append(text);}}
+ else{const text=document.createElement('span');text.textContent=detail;b.append(text);}
+ Object.assign(b.dataset,data);b.onclick=fn;c.append(b);
 }
 function appendBuild(c,r){
  const section=document.createElement('details');section.className='expedition-build';const summary=document.createElement('summary');summary.textContent='Squad build · '+r.modifiers.length+' upgrades';section.append(summary);
@@ -312,7 +315,15 @@ function rewardBuildDetail(r,id){
  const before={...r.battle,modifiers:r.modifiers},after={...before,modifiers:[...r.modifiers,id]},a=unitActions(before,m.unit),b=unitActions(after,m.unit);
  const changes=[];for(const action of b){const next=actionSpec(after,m.unit,action);if(!a.includes(action)){changes.push('Unlocks '+next.name+' ('+next.cost+' AP)');continue;}const old=actionSpec(before,m.unit,action);for(const field of ['damage','range','cost'])if(next[field]!==old[field])changes.push(next.name+' '+field+' '+old[field]+' → '+next[field]);}
  const context=rewardContext(id,r.modifiers);
- return [CLASSES[unit(r.battle,m.unit).kind].name,m.description,context.useCase?'Use when: '+context.useCase:null,context.fullyShared?'Already covered: this upgrade adds no new immediate effect to the current build.':null,...context.overlap.map(o=>'Shared effect with '+o.with.map(k=>MODIFIERS[k].name).join(', ')+': '+o.effect),...context.synergy.map(note=>'Synergy: '+note),job?'Current job: '+MODIFIERS[job].name:null,m.requires?'Requires '+MODIFIERS[m.requires].name:null,changes.length?changes.join(' · '):null,owned.length?'Existing upgrades: '+owned.map(k=>MODIFIERS[k].name).join(', '):'First upgrade for this hero'].filter(Boolean).join(' · ');
+ const lines=[{kind:'hero',text:CLASSES[unit(r.battle,m.unit).kind].name+(job?' · '+MODIFIERS[job].name:'')},{kind:'effect',text:m.description}];
+ if(changes.length)lines.push({kind:'change',text:changes.join(' · ')});
+ if(context.useCase)lines.push({kind:'use',text:context.useCase});
+ if(context.fullyShared)lines.push({kind:'warning',text:'Already covered: no new immediate effect.'});
+ for(const o of context.overlap)lines.push({kind:'warning',text:'Shared with '+o.with.map(k=>MODIFIERS[k].name).join(', ')+': '+o.effect});
+ for(const note of context.synergy)lines.push({kind:'synergy',text:note});
+ if(m.requires)lines.push({kind:'requirement',text:'Requires '+MODIFIERS[m.requires].name});
+ if(m.job){const branches=Object.entries(MODIFIERS).filter(([k,v])=>v.requires===id).map(([k,v])=>v.name+' ('+rarityOf(k)+')');if(branches.length)lines.push({kind:'change',text:'Opens specialization rewards: '+branches.join(' · ')});}
+ return lines;
 }
 function showExpedition(){
  openDialog('Expedition',c=>{
@@ -339,6 +350,11 @@ function showExpedition(){
   if(r.status==='victory'||r.status==='defeat'){
    if(r.status==='victory'){const milestone=document.createElement('h3');milestone.className='act-milestone';milestone.textContent='Expedition complete · All acts cleared';c.append(milestone);}
    const p=document.createElement('p');p.textContent=r.reason;c.append(p);
+   const cleared=r.history.filter(h=>h.outcome==='victory'),mastered=cleared.filter(h=>h.mastery),last=r.history.at(-1);
+   const report=document.createElement('section');report.className='expedition-report';
+   for(const [label,value] of [['Encounters cleared',cleared.length+'/'+expeditionLength(r)],['Mastery clears',String(mastered.length)],['Rounds played',String(r.history.reduce((n,h)=>n+h.round,0))],['Final battle survivors',last?Object.values(last.hp).filter(h=>h>0).length+'/3':'0/3']]){
+    const item=document.createElement('div'),v=document.createElement('strong'),l=document.createElement('span');v.textContent=value;l.textContent=label;item.append(v,l);report.append(item);
+   }c.append(report);
    expeditionChoice(c,'New expedition','Start another run with full health and new reward and route choices.',startExpedition,{expeditionStart:'true'});
   }else if(r.status==='battle'){
    expeditionChoice(c,scenario==='expedition'?'Return to battle':'Resume expedition',ENCOUNTERS[r.node].goal,()=>{dialog.close();if(scenario!=='expedition')activateExpedition();},{expeditionResume:'true'});
@@ -346,7 +362,10 @@ function showExpedition(){
    if(r.catalog>=10&&isBossStage(r.stage)){const milestone=document.createElement('h3');milestone.className='act-milestone';milestone.textContent=r.stage===expeditionLength(r)-1?'Final boss defeated · Expedition secured':'Act '+(Math.floor(r.stage/4)+1)+' cleared · Squad reassembly';c.append(milestone);}
    const p=document.createElement('p');p.textContent=r.catalog>=10&&r.stage<expeditionLength(r)-1?(isBossStage(r.stage)?'Act cleared! After your reward, survivors return to full health and fallen heroes return at half health.':'Choose one reward. Every surviving hero also recovers up to 3 HP before the next encounter.'):'Choose one reward. Recovery restores up to '+(r.catalog>=4&&r.node==='survive'?7:5)+' HP to each living hero.';c.append(p);
    if(r.catalog>=10&&r.stage<expeditionLength(r)-1){const hp=recoveryPreview(r),summary=document.createElement('p');summary.className='recovery-summary';summary.textContent='After automatic recovery: '+['v','r','g'].map(i=>CLASSES[unit(r.battle,i).kind].name+' '+r.hp[i]+' → '+hp[i]+' HP').join(' · ');c.append(summary);}
-   for(const id of rewardOptions(r)){
+   const finalReward=r.stage===expeditionLength(r)-1;
+   if(finalReward){const note=document.createElement('p');note.className='recovery-summary';note.textContent='Your expedition is won. Final rewards are recorded in the completed build; there are no further battles in this run.';c.append(note);}
+   const visibleRewards=rewardOptions(r).filter(id=>id!=='recover'||r.catalog<10||Object.values(recoveryPreview(r,'recover')).some((hp,i)=>hp>Object.values(recoveryPreview(r,'skip'))[i]));
+   for(const id of visibleRewards){
     const detail=id==='recover'?(r.catalog>=10?'Additional recovery: '+(Object.values(recoveryPreview(r,'recover')).reduce((a,b)=>a+b,0)-Object.values(recoveryPreview(r,'skip')).reduce((a,b)=>a+b,0))+' HP beyond automatic recovery.'+(isBossStage(r.stage)&&r.stage<expeditionLength(r)-1?' Squad reassembly already restores surviving heroes to full health.':''):'Restore '+recoveryValue(r)+' total HP to the squad.'):id==='skip'?'Continue without a reward.':rewardBuildDetail(r,id);
     expeditionChoice(c,id==='recover'?'Recover':id==='skip'?'Skip reward':MODIFIERS[id].name+' · '+rarityOf(id).toUpperCase(),detail,()=>{const reassembly=r.catalog>=10&&isBossStage(r.stage)&&r.stage<expeditionLength(r)-1;const beforeHP={...r.hp};if(!chooseReward(r,id))return;persistExpedition();showExpedition();if(reassembly){const summary=document.createElement('p');summary.className='act-milestone';summary.textContent='Squad reassembled · '+['v','r','g'].map(i=>CLASSES[unit(r.battle,i).kind].name+' '+beforeHP[i]+' → '+r.hp[i]+' HP').join(' · ');$('dialog-content').prepend(summary);audio.play([{id:'reassembly',at:0}]);}},{reward:id,rarity:MODIFIERS[id]?rarityOf(id):'none'});
    }
