@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 212-test baseline, run #136 (48421313418): https://github.com/mippi-the-dork/webxr/actions/runs/48421313418
+Last verified regression: 214-test baseline, run #141 (48421939930): https://github.com/mippi-the-dork/webxr/actions/runs/48421939930
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -287,13 +287,20 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Regression #136 (48421313418) passed all 212 tests. Browser smoke #1 (48421215592) passed; logs explicitly confirm 1280x800 and 390x844. Recorder workflow/export and enemy-phase processing passed in headless Chromium 2D. No physical device, touch or AR validation.
 - b01558dc01a30ecaddec3d9cb88694c305006251: encounterAccomplishments maps optional focus categories to ten first-act boards plus Oracle/Titan. Retains all observed evidence, including alternatives outside focus; no mastery gates.
 - 49ef897bca2000f759823763eafc1fe6732ed8bb: observed accomplishments and optional remaining opportunities separated in dialog; completion summary count and enemy-phase accomplishment feedback. Transient only. Not a scoring system.
-- d7f0d1626341815c449f5751fdc296bdc99a0c6f: two new tests covering valid focus mappings and preservation of alternative evidence. Authored baseline 214, pending CI.
+- d7f0d1626341815c449f5751fdc296bdc99a0c6f: two new tests covering valid focus mappings and preservation of alternative evidence. 214 verified in regression #141.
 - 0b621d14598a96cf6c71c1e632a4edb80009dabd: browser smoke workflow now triggers on production modules, entrypoint, stylesheet and shared AR/vendor dependencies.
 - Cache tactical-22. No catalog14, combat, layout, save or unlock changes. Next prioritize actual playable first-act observation; browser smoke remains limited to 2D mouse-style input. Existing generic mastery unchanged.
 
+## Latest pass: browser-driven expedition loop and playtester guide
+
+- Regression #141 (48421939930) and browser smoke #3 (48421939838) both passed after tactical-22. Verified baseline 214.
+- 1f09ad2a626d3c047a49d536112f62510676cc04: browser-smoke.mjs extended with two actual Catalog14 seed17 Guardian encounters through UI, mouse and emulated touch. Seed initial legitimate checkpoint in localStorage, resume via expedition menu; no simulation calls for gameplay. Replay Ridge and Escort, choose closeaim/aegis, route escort/spillway, verify HP/round/offers/history/validExpedition after transitions, check touch preview/cancel do not mutate checkpoint, export and assert exact action count, outcomes and reward/route choices, reload/resume stage2. Pending workflow verification. This tests resume from initial fixture rather than fresh expedition creation. Existing smoke tests retained.
+- PLAYTEST-GUIDE.md added: short participant-facing guide, voluntary recording, play Act I uncoached, neutral debrief questions, export before refresh. Separate from facilitator protocol. No real participants tested.
+- No production code, combat, progression, layouts, saves or cache changes. Next verify browser workflow and fix integration failures, then close remaining recorder gaps or prioritize formative sessions. Browser emulation is not real device/AR testing.
+
 ## Next work, in order
 
-1. Verify 214-test regression and expanded browser smoke triggers after tactical-22 cache update. Fix failures before additional features.
+1. Verify browser workflow triggered by 1f09ad2a626d3c047a49d536112f62510676cc04 and regression; inspect exact errors if failures. Ensure fixture replay and touch cancellation work through UI.
 2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
 3. Refine initial tactical accomplishment evidence: validate real environmental impacts, Warden support loss, forecast comparison, irrelevant terrain and boundaries; map to encounter-specific objectives without requiring a prescribed solution. Preserve existing mastery unlocks and save contracts.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
