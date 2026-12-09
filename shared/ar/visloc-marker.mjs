@@ -6,7 +6,7 @@ import {CameraConfigurationGuard,VideoFreshness,screenAngle} from './video-fresh
 import {cameraIdentity,matchCalibration} from './calibration.mjs';
 import {projectionFromIntrinsics} from './math.mjs';
 import {eventClock} from './timing.mjs';
-import {SquareMarkerDetector,markerCamera} from './marker.mjs';
+import {markerCamera} from './marker.mjs';
 import {requestDeviceMotionPermission,deviceGyro} from './vendor/viro/dist/arSession.js';
 import {VislocWorkerSession} from '../../tools/ar-visloc-worker-session.mjs';
 import {VislocStreamInput} from '../../tools/ar-visloc-stream-input.mjs';
@@ -41,12 +41,12 @@ export class VislocMarkerProvider{
    this.calibration={width,height,fx:c.fx*width/v.videoWidth,fy:c.fy*height/v.videoHeight,cx:c.cx*width/v.videoWidth,cy:c.cy*height/v.videoHeight};
    this.videoSize=[v.videoWidth,v.videoHeight];this.projection=projectionFromIntrinsics(this.calibration);
    this.canvas=document.createElement('canvas');this.canvas.width=width;this.canvas.height=height;this.ctx=this.canvas.getContext('2d',{willReadFrequently:true});if(!this.ctx)throw Error('Cannot read camera pixels.');
-   this.core=new VislocHybridCore(this.THREE);this.detector=new SquareMarkerDetector();
+   this.core=new VislocHybridCore(this.THREE);
    this.session=new VislocWorkerSession(()=>new Worker(workerUrl,{type:'module'}));
    this.guard=new CameraConfigurationGuard(v,{onChange:()=>this.fail('Camera configuration changed. Restart AR.')});
    this.visibility=()=>{if(document.hidden)this.fail('Page hidden. Restart AR.');};document.addEventListener('visibilitychange',this.visibility);
    this.abort=()=>this.fail('Startup canceled');signal?.addEventListener('abort',this.abort,{once:true});this.signal=signal;
-   const rig=phoneRig(this.THREE,this.calibration,screenAngle());await this.session.start(rig);checkAbort(signal);if(this.error)throw Error(this.error);
+   const rig=phoneRig(this.THREE,this.calibration,screenAngle());await this.session.start(rig,{detectMarker:true});checkAbort(signal);if(this.error)throw Error(this.error);
    this.recorder?.configure(rig,this.markerWidthMeters);this.input=new VislocStreamInput(this.session,{onSubmit:(...args)=>this.recorder?.submit(...args)});this.running=true;this.startedAt=performance.now();
    this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:()=>{this.interrupt('camera interrupted');}});this.fresh.start();
    const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -83,9 +83,10 @@ export class VislocMarkerProvider{
   if(this.input.lastSent<f.t&&!this.input.imu.some(s=>s.t>=f.t))return;
   this.pending=null;this.busy=true;
   try{
-   const markerStarted=performance.now(),{width,height}=this.calibration,corners=this.detector.detect(f.gray,width,height),marker=corners&&markerCamera(this.THREE,corners,this.calibration,this.markerWidthMeters);
-   this.sensorStats.maxMarkerMs=Math.max(this.sensorStats.maxMarkerMs,performance.now()-markerStarted);const out=await this.input.frame(f.t,f.gray);
+   const out=await this.input.frame(f.t,f.gray);
    if(!this.running||!out||!this.guard.check()||cameraInterrupted(this.video)||document.hidden||this.fresh.generation!==f.generation||this.core.revision!==f.revision||performance.now()-this.lastMotion>120)return;
+   const markerStarted=performance.now(),corners=out.result.markerCorners,marker=corners&&markerCamera(this.THREE,corners,this.calibration,this.markerWidthMeters);
+   this.sensorStats.maxMarkerMs=Math.max(this.sensorStats.maxMarkerMs,performance.now()-markerStarted);this.sensorStats.maxWorkerMarkerMs=Math.max(this.sensorStats.maxWorkerMarkerMs??0,out.result.markerMs);
    const fusion=this.core.update({time:f.t,result:out.result,markerCamera:marker,motionLeadMs:out.motionLeadMs});const recordStarted=performance.now();this.recorder?.result(out.capture,out.result,fusion);this.sensorStats.maxRecordResultMs=Math.max(this.sensorStats.maxRecordResultMs,performance.now()-recordStarted);this.processed++;
   }catch(e){if(this.running)this.fail(e.message);}
   finally{this.busy=false;}
@@ -103,6 +104,6 @@ export class VislocMarkerProvider{
  stop(){
   this.recorder?.finish('session ended');this.running=false;this.pending=null;if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;
   this.signal?.removeEventListener('abort',this.abort);if(this.motion)window.removeEventListener('devicemotion',this.motion);if(this.visibility)document.removeEventListener('visibilitychange',this.visibility);
-  this.guard?.stop();this.fresh?.stop();this.input?.stop();this.session?.stop();this.core?.invalidate('stopped');stopVideo(this.video);this.video=null;this.ctx=null;this.canvas=null;this.detector=null;
+  this.guard?.stop();this.fresh?.stop();this.input?.stop();this.session?.stop();this.core?.invalidate('stopped');stopVideo(this.video);this.video=null;this.ctx=null;this.canvas=null;
  }
 }

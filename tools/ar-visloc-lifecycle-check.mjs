@@ -12,3 +12,7 @@ const late=session.frame(2,new Uint8Array(16),new Float64Array(7));const rejecti
 const next=session.start({});const canceled=assert.rejects(next,/session stopped/);session.stop();await canceled;
 const timed=session.start({});await assert.rejects(timed,/timeout/);assert(workers[2].dead);
 const again=session.start({});answer(workers[3],{ready:true});await again;session.stop();assert(workers[3].dead);console.log('Worker transport mock fault fixtures passed');
+
+const markerInit=session.start({width:4,height:4},{detectMarker:true});const w=workers.at(-1);assert.equal(w.message.detectMarker,true);answer(w,{ready:true});await markerInit;
+const markerFrame=session.frame(1,new Uint8Array(16),new Float64Array(7));answer(w,{t:1,status:'wait',markerCorners:null,markerMs:2});await markerFrame;
+const invalid=session.frame(2,new Uint8Array(16),new Float64Array(7));const bad=assert.rejects(invalid,/invalid marker result/);answer(w,{t:2,status:'wait',markerCorners:[[NaN,0],[1,0],[1,1],[0,1]],markerMs:1});await bad;assert(w.dead);console.log('Marker worker result validation passed');
