@@ -422,3 +422,11 @@ footer button{min-height:25px}
 .expedition-report strong,.expedition-report span{display:block}
 .expedition-report strong{font-size:20px;color:#f5e6c9;font-variant-numeric:tabular-nums}
 .expedition-report span{font-size:11px;color:#c3d2c3;margin-top:3px}
+
+/* Supporting expedition information stays visually subordinate to decisions. */
+.expedition-help{margin:8px 0;border:1px solid #9db38e55;border-radius:7px;padding:8px 10px}
+.expedition-help summary{cursor:pointer;color:#dce4d3;font-size:13px;font-weight:500}
+.expedition-help p{font-size:13px;line-height:1.45;margin:8px 0 0}
+.expedition-tools{display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid #9db38e44;padding-top:10px;margin-top:10px}
+#dialog-content .expedition-tools button{flex:1 1 130px;width:auto;margin:0;font-size:12px;font-weight:400;min-height:40px}
+.act-recap{color:#e8d9aa;font-size:13px;line-height:1.5}
