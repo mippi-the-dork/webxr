@@ -84,7 +84,15 @@ try{
  const before=await p.evaluate(()=>window.workerCreated);await p.evaluate(()=>window.sendFrames=false);
  await p.waitForFunction(()=>document.querySelector('#instruction').textContent.includes('Reacquiring tracking'));
  await p.waitForFunction(()=>!document.querySelector('#download-recording').disabled);await tap();
- const capture=async()=>{const pending=p.waitForEvent('download');await p.locator('#download-recording').click();return readFile(await (await pending).path());};
+ // Exercise real export handler without the hidden setup-panel download control.
+ const capture=async()=>{const bytes=await p.evaluate(async()=>{
+  let blob=null;const original=URL.createObjectURL,click=HTMLAnchorElement.prototype.click;
+  try{URL.createObjectURL=b=>{blob=b;return original.call(URL,b);};HTMLAnchorElement.prototype.click=function(){};
+   document.querySelector('#download-recording').click();
+   if(!blob)throw Error('Export failed: '+document.querySelector('#recording-status').textContent);
+   return Array.from(new Uint8Array(await blob.arrayBuffer()));
+  }finally{URL.createObjectURL=original;HTMLAnchorElement.prototype.click=click;}
+ });return Buffer.from(bytes);};
  const first=await capture(),parsed=parseVislocCapture(first);assert(parsed.recording.frames.length>=3);
  await p.evaluate(()=>window.sendFrames=true);await p.locator('#confirm-anchor').waitFor({state:'visible',timeout:10000});await tap();
  assert.equal(await p.evaluate(()=>window.workerCreated),before+1);await waitReport('tile taps: 1');
@@ -150,7 +158,7 @@ try{
  };
  for(let i=0;i<3;i++){
   await measure(false);await measure(true);
-  const pending=p.waitForEvent('download');await p.locator('#download-recording').click();const download=await pending;const bytes=await readFile(await download.path());const {recording}=parseVislocCapture(bytes);
+  const [download]=await Promise.all([p.waitForEvent('download'),p.locator('#download-recording').click()]);const bytes=await readFile(await download.path());const {recording}=parseVislocCapture(bytes);
   assert(recording.frames.length>=3);assert(recording.frames.some(f=>f.imu.length&&f.imu.at(-7)>=f.t));report.cycles.at(-1).captureFrames=recording.frames.length;
   // Separate page keeps the original lab alive for the next paired session.
   const rp=await context.newPage();rp.on('pageerror',e=>report.errors.push(e.message));await rp.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
@@ -161,5 +169,5 @@ try{
  }else throw Error('Unknown mode');
  if(mode!=='capture')report.resources=await released();
  assert.deepEqual(report.errors,[]);assert.equal(report.external,0);report.passed=true;
-}catch(e){report.passed=false;report.failure=String(e);const pages=browser?.contexts().flatMap(c=>c.pages())??[];if(pages[0])try{report.lastReport=await pages[0].locator('#report').textContent({timeout:1000});report.instruction=await pages[0].locator('#instruction').textContent({timeout:1000});report.availability=await pages[0].locator('#availability').textContent({timeout:1000});report.fixture=await pages[0].evaluate(()=>({dispatches:window.motionDispatchCount,maxDispatchGapMs:window.maxMotionDispatchGap,tracks:window.tracks?.length}));}catch{}}
+}catch(e){report.passed=false;report.failure=String(e);const pages=browser?.contexts().flatMap(c=>c.pages())??[];if(pages[0])try{report.lastReport=await pages[0].locator('#report').textContent({timeout:1000});report.instruction=await pages[0].locator('#instruction').textContent({timeout:1000});report.availability=await pages[0].locator('#availability').textContent({timeout:1000});report.recordingStatus=await pages[0].locator('#recording-status').textContent({timeout:1000});report.fixture=await pages[0].evaluate(()=>({dispatches:window.motionDispatchCount,maxDispatchGapMs:window.maxMotionDispatchGap,tracks:window.tracks?.length}));}catch{}}
 finally{await browser?.close();server.close();await writeFile(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;}

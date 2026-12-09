@@ -109,7 +109,7 @@ jobs:
       - name: WebKit bounded interruption recovery
         if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 120 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/recovery-webkit.json" webkit recovery
-      - name: Chromium recovery boundary tests
+      - name: Chromium recovery boundary tests (in-session export fixture)
         if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 180 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/recovery-edges-chromium.json" chromium recovery-edges
       - name: WebKit recovery boundary tests
