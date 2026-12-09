@@ -178,7 +178,7 @@ export function unitActions(s,id){
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player')return u?.role==='titan'&&action==='shove'?{...base,damage:3}:base;
  const mods=s.modifiers??[];let spec={...base};
- // Catalog 12 is reserved for controlled comparison; live expeditions remain catalog 11.
+ // Catalog 12 uses the revised Stone Toss; older expeditions retain their original rules.
  if(action==='pebble'&&s.campaignRules>=12)Object.assign(spec,{cost:1,damage:1,description:'Deal 1 damage, plus 1 from higher ground. Emergency attack for the last surviving Geomancer. Requires a clear firing line.'});
  if(id==='v'&&action==='strike'&&mods.includes('edge'))Object.assign(spec,{damage:4,description:'Deal 4 damage to an adjacent foe within one elevation level.'});
  if(id==='r'&&action==='shoot'&&mods.includes('sight'))Object.assign(spec,{range:5,description:'Deal 3 damage along a clear firing line within 5 tiles.'});
@@ -1541,14 +1541,37 @@ export function guardActive(s,id){
  const v=unit(s,id),guard=unit(s,'v');
  return s.guard===id&&v?.hp>0&&guard?.hp>0&&distance(v.pos,guard.pos)===1&&Math.abs(tile(s,v.pos).h-tile(s,guard.pos).h)<=1;
 }
-function damage(s,v,n,source,{direct=false}={}){
+// The actual damage resolver produces the explanation; UI never reimplements combat math.
+function damage(s,v,n,source,{direct=false,components=null}={}){
+ const breakdown=components?components.map(x=>({...x})):[{label:'Impact',amount:n}];
+ const reduce=(label,amount)=>{const blocked=Math.min(n,amount);n=Math.max(0,n-amount);if(blocked)breakdown.push({label,amount:-blocked});};
  const protectedHit=direct&&source.team==='enemy'&&v.team==='player'&&guardActive(s,v.id);
- if(protectedHit){n=Math.max(0,n-2);s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
- if(direct&&v.role==='warden'&&v.face===facing(v.pos,source.pos)&&alive(s).some(w=>w.id!==v.id&&w.team===v.team&&distance(w.pos,v.pos)===1))n=Math.max(0,n-2);
- const amount=Math.min(v.hp,Math.max(0,n-(direct&&v.kind==='bulwark'&&v.face===facing(v.pos,source.pos)?2:0)));
- v.hp-=amount;s.stats.damage+=amount;event(s,'damage',unitName(v)+' takes '+amount+' damage',{id:v.id,amount});
+ if(protectedHit){reduce('Guard',2);s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
+ if(direct&&v.role==='warden'&&v.face===facing(v.pos,source.pos)&&alive(s).some(w=>w.id!==v.id&&w.team===v.team&&distance(w.pos,v.pos)===1))reduce('Warden formation',2);
+ if(direct&&v.kind==='bulwark'&&v.face===facing(v.pos,source.pos))reduce('Frontal armor',2);
+ const amount=Math.min(v.hp,Math.max(0,n)),overkill=Math.max(0,n-v.hp);
+ if(overkill)breakdown.push({label:'Excess damage',amount:-overkill});
+ v.hp-=amount;s.stats.damage+=amount;event(s,'damage',unitName(v)+' takes '+amount+' damage',{id:v.id,amount,source:source.id??null,breakdown});
  if(v.hp===0){if(v.id===s.guard||v.id==='v'&&s.guard)s.guard=null;event(s,'death',unitName(v)+' defeated',{id:v.id});}
  return amount;
+}
+// Conditional attack modifiers are shared by committed actions and cloned previews.
+function attackComponents(s,u,v,action,a){
+ const parts=[{label:'Base '+a.name,amount:a.damage}];
+ const add=(label,n)=>{if(n)parts.push({label,amount:n});};
+ const high=tile(s,u.pos).h>tile(s,v.pos).h,dist=distance(u.pos,v.pos),rear=v.face===(facing(v.pos,u.pos)+2)%4,same=tile(s,u.pos).h===tile(s,v.pos).h,id=u.id;
+ if(action==='strike'&&rear&&hasModifier(s,id,'flank'))add('Flanking Strike',2);
+ if(action==='shoot'){
+  if(high&&(hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye')))add('High ground',2);
+  if(hasModifier(s,id,'trapper')&&tile(s,v.pos).surface==='mud')add('Trapper · mud',2);
+  if(dist<=2&&hasModifier(s,id,'closeaim'))add('Close Aim',1);
+  if(dist>=4&&hasModifier(s,id,'farshot'))add('Far Shot',1);
+  if(rear&&hasModifier(s,id,'rearshot'))add('Rear Shot',2);
+  if(same&&hasModifier(s,id,'steadyshot'))add('Steady Shot',1);
+  if(high&&u.role==='oracle')add('Oracle · high ground',2);
+ }
+ if(action==='pebble'&&s.campaignRules>=12&&high)add('High ground',1);
+ return parts;
 }
 function finish(s,outcome,message){s.outcome=outcome;s.undo=null;s.resultReason=message;event(s,'objective',message);}
 function checkOutcome(s,roundEnded=false){
@@ -1614,7 +1637,7 @@ export function act(s,id,action,target){
  else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
   const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
-  u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;const rear=v.face===(facing(v.pos,u.pos)+2)%4,dist=distance(u.pos,target),same=tile(s,u.pos).h===tile(s,target).h;const tacticalBonus=(action==='strike'&&rear&&hasModifier(s,id,'flank')?2:0)+(action==='shoot'?((dist<=2&&hasModifier(s,id,'closeaim')?1:0)+(dist>=4&&hasModifier(s,id,'farshot')?1:0)+(rear&&hasModifier(s,id,'rearshot')?2:0)+(same&&hasModifier(s,id,'steadyshot')?1:0)):0);damage(s,v,a.damage+bonus+tacticalBonus+(action==='pebble'&&s.campaignRules>=12&&tile(s,u.pos).h>tile(s,target).h?1:0)+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:!['shove','bulwark'].includes(action)});
+  u.face=facing(u.pos,target);const components=attackComponents(s,u,v,action,a);damage(s,v,components.reduce((n,x)=>n+x.amount,0),u,{direct:!['shove','bulwark'].includes(action),components});
   if(action==='strike'&&!v.hp&&(hasModifier(s,id,'pursuit')||hasModifier(s,id,'frenzy'))){u.ap=Math.min(MAX_AP,u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
   if(action==='cleave')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1)){event(s,'aftershock','Cleave hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,a.damage,u,{direct:true});}
   if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
@@ -1647,7 +1670,7 @@ export function previewAction(s,id,action,target){
   if(closed)summary+=' · Blocks '+closed+' firing lane'+(closed===1?'':'s');
  }
  const targetId=occupant(s,target)?.id;const targetDamage=impacts.filter(e=>e.type==='damage'&&e.id===targetId).reduce((n,e)=>n+e.amount,0);
- return {ok:true,summary,damage,targetDamage,impacts};
+ return {ok:true,summary,damage,targetDamage,impacts,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
 }
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo,u=unit(s,snap.id);Object.assign(u,{pos:snap.pos,face:snap.face,ap:snap.ap});s.events=snap.events;s.stats=snap.stats;s.undo=null;return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.phase!=='player'||s.outcome||!u||u.team!=='player'||u.hp<=0||!Number.isInteger(face)||face<0||face>3)return false;s.undo=null;u.face=face;return true;}
