@@ -5,10 +5,12 @@ import {MODIFIERS,copy} from '../sim.mjs';
 import {rewardContext} from '../presentation.mjs';
 import {fight} from './campaign-audit.mjs';
 import {replacementOffers} from './reward-selector-experiment.mjs';
+import {specializationOffers} from './specialization-experiment.mjs';
 import {replayTrace} from './encounter-variants.mjs';
 const hash=(name,seed)=>[...name].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,seed>>>0);
 export function combatTrajectory(seed,selector='control',opts={}){
  if(selector==='replacement'&&(opts.catalog??12)!==12)throw Error('Research replacement requires catalog 12');
+ if(selector==='epic'&&opts.catalog!==13)throw Error('Epic experiment requires catalog 13');
  const r=newExpedition(seed,opts.catalog??12,opts.job??null),battles=[],choices=[];
  const finish=status=>({seed,selector,catalog:r.catalog,job:opts.job??null,status,stage:r.stage,battles,choices,build:r.modifiers,reason:r.reason});
  while(r.status==='battle'){
@@ -20,12 +22,12 @@ export function combatTrajectory(seed,selector='control',opts={}){
   if(!settleBattle(r))return finish('timeout');
   if(selector==='control'&&!validExpedition(r))throw Error('Invalid control checkpoint');
   if(r.status!=='reward')break;
-  const offers=selector==='replacement'?replacementOffers(r):rewardOptions(r);
+  const offers=selector==='replacement'?replacementOffers(r):selector==='epic'?specializationOffers(r,'epic'):rewardOptions(r);
   const upgrades=offers.filter(id=>MODIFIERS[id]);
   const useful=upgrades.filter(id=>!rewardContext(id,r.modifiers).fullyShared);
   const hpTotal=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
   const recoveryGain=hpTotal(recoveryPreview(r,'recover'))-hpTotal(recoveryPreview(r,'skip'));
-  const choice=recoveryGain>=5&&result.hp<17?'recover':useful.find(id=>MODIFIERS[id].job)??useful[0]??'skip';
+  const choice=recoveryGain>=5&&result.hp<17?'recover':(opts.specialize?useful.find(id=>MODIFIERS[id].requires):null)??useful.find(id=>MODIFIERS[id].job)??useful[0]??'skip';
   if(!offers.includes(choice))throw Error('Choice not offered');
   const shared=upgrades.filter(id=>rewardContext(id,r.modifiers).fullyShared);
   choices.push({stage:r.stage,node:r.node,hp:{...r.hp},offers,shared,choice,recoveryGain});
