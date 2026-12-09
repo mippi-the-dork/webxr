@@ -407,3 +407,18 @@ footer button{min-height:25px}
 #tactical-brief:hover:not(:disabled){background:#314d3e}
 #tactical-brief:focus-visible{outline-offset:2px}
 @media(max-width:760px){#tactical-brief:not([hidden]){font-size:10px;min-height:26px}}
+
+/* Expedition reward hierarchy: effect first, context second. */
+#dialog-content .mission-choice[data-reward] .reward-hero{font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:#b7c9b6;margin-top:3px}
+#dialog-content .mission-choice[data-reward] .reward-effect{font-size:13px;color:#f2eadb;margin-top:7px;line-height:1.45}
+#dialog-content .mission-choice[data-reward] .reward-line{white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+#dialog-content .mission-choice[data-reward] .reward-change{color:#f0d69a}
+#dialog-content .mission-choice[data-reward] .reward-use{color:#ccd9cc}
+#dialog-content .mission-choice[data-reward] .reward-warning{color:#f0ba90;border-inline-start:2px solid #c18a5f;padding-inline-start:7px}
+#dialog-content .mission-choice[data-reward] .reward-synergy{color:#a5d6af;border-inline-start:2px solid #709f7b;padding-inline-start:7px}
+#dialog-content .mission-choice[data-reward] .reward-requirement{font-size:11px;color:#c8c8b7}
+.expedition-report{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.expedition-report>div{padding:9px;border:1px solid #78927c66;border-radius:6px;background:#263b30;min-width:0}
+.expedition-report strong,.expedition-report span{display:block}
+.expedition-report strong{font-size:20px;color:#f5e6c9;font-variant-numeric:tabular-nums}
+.expedition-report span{font-size:11px;color:#c3d2c3;margin-top:3px}
