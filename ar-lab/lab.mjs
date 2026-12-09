@@ -89,6 +89,7 @@ function updateDiagnostic(time,sample){
  sample?.cameraFreshness?`Camera delivery: ${sample.cameraFreshness.fresh?'fresh':'waiting'} · ${sample.cameraFreshness.ageMs?.toFixed(0)??'n/a'} ms · ${sample.cameraFreshness.scheduler??'waiting'}`:'',
  sample?.imageTracking?`Image solver: ${sample.imageTracking.recoveries} recoveries · ${sample.imageTracking.dropped} dropped · p95 ${sample.imageTracking.processing?.p95Ms?.toFixed(1)??'n/a'} ms`:'',
  sample?.timing?`Timing: ${sample.timing.scheduler} / ${sample.timing.source??'waiting'} | frame age: ${sample.timing.frameAgeMs?.toFixed(0)??'n/a'} ms | motion age: ${sample.timing.motionAgeMs?.toFixed(0)??'n/a'} ms | dropped: ${sample.timing.busy+sample.timing.clockRejected+sample.timing.engineRejected} | readiness: ${sample.timing.readiness.reason} | tracking p95: ${sample.timing.processing?.p95Ms?.toFixed(1)??'n/a'} ms`:'',
+ sample?.vislocTiming?'Visloc timing: '+JSON.stringify(sample.vislocTiming):'',
  `Placed: ${placed?'yes':'no'} | frame: ${frames} | tracked frames: ${sample?.processedFrames??'—'}`,`Tracking: ${stats?.trackingPercent?.toFixed(1)??'0'}% | lost: ${stats?.losses??0} | recovered: ${stats?.recoveries??0}`,
  `Frame p95: ${stats?.frameP95Ms?.toFixed(1)??'n/a'} ms | motion events: ${diagnostics?.motionEvents??0}`,error?`Error: ${error}`:''].filter(Boolean).join('\n');
  $('report').textContent=report;

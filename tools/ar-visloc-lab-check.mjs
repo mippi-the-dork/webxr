@@ -27,7 +27,7 @@ try{
  await p.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
  await p.addInitScript(grid=>{
   Object.defineProperty(window,'DeviceMotionEvent',{configurable:true,value:class extends Event{}});
-  Object.assign(window,{showMarker:true,sendFrames:true,sendMotion:true,zoom:1,tracks:[],workerCreated:0,workerTerminated:0,deny:false,fault:null,framePeriod:67,motionPeriod:10,lastFault:null,fixtureWidth:640,fixtureHeight:480,jitter:false,trackCreated:0,trackReleased:0});
+  Object.assign(window,{showMarker:true,sendFrames:true,sendMotion:true,zoom:1,tracks:[],workerCreated:0,workerTerminated:0,deny:false,fault:null,framePeriod:67,motionPeriod:10,lastFault:null,motionDispatchCount:0,maxMotionDispatchGap:0,lastMotionDispatch:null,fixtureWidth:640,fixtureHeight:480,jitter:false,trackCreated:0,trackReleased:0});
   const NativeWorker=window.Worker;
   window.Worker=class extends NativeWorker{constructor(...a){super(...a);window.workerCreated++;this.dead=false;}postMessage(m,...a){if(m.kind==='frame'&&window.fault){const fault=window.fault;window.fault=null;window.lastFault=fault;if(fault==='hang')return;if(fault==='terminate'){this.terminate();return;}if(fault==='timestamp'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t+1,status:'wait'}}));return;}if(fault==='malformed'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'invalid'}}));return;}if(fault==='late'){setTimeout(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'wait'}}),350);return;}}return super.postMessage(m,...a);}terminate(){if(!this.dead){this.dead=true;window.workerTerminated++;}return super.terminate();}};
   Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices),'getUserMedia',{configurable:true,writable:true,value:async()=>{
@@ -39,14 +39,14 @@ try{
     ctx.fillStyle=n++%2?'#aaa':'#bbb';ctx.fillRect(0,0,2,2);t.requestFrame();};
    draw();let timer,ended=false;const schedule=()=>{timer=setTimeout(()=>{draw();if(!ended)schedule();},window.framePeriod+(window.jitter?(n%3-1)*Math.min(12,window.framePeriod/3):0));};schedule();const stop=t.stop.bind(t);t.stop=()=>{ended=true;clearTimeout(timer);stop();};return s;
   }});
-  let lastMotion=0,motionIndex=0;setInterval(()=>{const period=window.motionPeriod+(window.jitter?(motionIndex%3-1)*Math.min(8,window.motionPeriod/3):0);if(!window.sendMotion||performance.now()-lastMotion<period)return;lastMotion=performance.now();motionIndex++;const e=new Event('devicemotion');Object.defineProperties(e,{accelerationIncludingGravity:{value:{x:0,y:0,z:9.81}},rotationRate:{value:{alpha:0,beta:0,gamma:0}}});window.dispatchEvent(e);},5);
+  let lastMotion=0,motionIndex=0;setInterval(()=>{const period=window.motionPeriod+(window.jitter?(motionIndex%3-1)*Math.min(8,window.motionPeriod/3):0);if(!window.sendMotion||performance.now()-lastMotion<period)return;lastMotion=performance.now();if(window.lastMotionDispatch!==null)window.maxMotionDispatchGap=Math.max(window.maxMotionDispatchGap,lastMotion-window.lastMotionDispatch);window.lastMotionDispatch=lastMotion;window.motionDispatchCount++;motionIndex++;const e=new Event('devicemotion');Object.defineProperties(e,{accelerationIncludingGravity:{value:{x:0,y:0,z:9.81}},rotationRate:{value:{alpha:0,beta:0,gamma:0}}});window.dispatchEvent(e);},5);
   window.setFixtureCalibration=()=>{const w=window.fixtureWidth,h=window.fixtureHeight,f=Math.max(w,h)*.625;localStorage.setItem('webxr.ar.camera-calibration.v1',JSON.stringify({version:1,camera:{deviceId:'visloc-rear-fixture',width:w,height:h,angle:screen.orientation?.angle??window.orientation??0,zoom:1,facing:'environment'},intrinsics:{fx:f,fy:f,cx:w/2,cy:h/2},quality:{views:8,checks:{poseDiversity:true,frameCoverage:true,fitStability:true,fitError:true,holdoutError:true}}}));};window.setFixtureCalibration();
  },MARKER_GRID);
  await p.goto(url+'/ar-lab/');
  const radio=p.locator('input[value=visloc-marker]');await p.waitForFunction(()=>!document.querySelector('input[value=visloc-marker]').disabled);await radio.check();await p.locator('#use-calibration').check();
  const start=()=>p.locator('#start').click(),stop=()=>p.locator('#stop').click();
  const waitReport=s=>p.waitForFunction(s=>document.querySelector('#report').textContent.includes(s),s,{timeout:20000});
- const waitPlace=()=>p.waitForFunction(()=>!document.querySelector('#place').disabled,null,{timeout:20000});
+ const waitPlace=async()=>{await p.waitForFunction(()=>!document.querySelector('#place').disabled||document.querySelector('#instruction').textContent.includes('Restart AR.'),null,{timeout:20000});if(await p.locator('#place').isDisabled())throw Error('Placement unavailable: '+await p.locator('#instruction').textContent());};
  const waitExit=()=>p.waitForFunction(()=>document.querySelector('#experience').hidden&&!document.querySelector('#start').disabled);
  const released=async()=>{const a=await p.evaluate(()=>{const tracks=window.tracks.every(t=>t.readyState==='ended');if(tracks){window.trackReleased+=window.tracks.length;window.tracks.length=0;}return {tracks,trackCreated:window.trackCreated,trackReleased:window.trackReleased,retainedTracks:window.tracks.length,created:window.workerCreated,terminated:window.workerTerminated,videos:document.querySelectorAll('video.ar-camera').length};});assert(a.tracks&&a.trackCreated===a.trackReleased&&!a.retainedTracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
  const tap=()=>p.locator('#view').evaluate(e=>e.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})));
@@ -93,11 +93,30 @@ try{
  }
  report.checks.push('45 independent resolution and sensor frequency combinations');
  }else if(mode==='capture'){
- await p.locator('#record-sensors').check();await start();await waitPlace();await p.locator('#place').click();await waitReport('Placed: yes');await p.locator('#stop-recording').click();await stop();await waitExit();await released();
- const downloadPromise=p.waitForEvent('download');await p.locator('#download-recording').click();const download=await downloadPromise;const bytes=await readFile(await download.path());const {recording}=parseVislocCapture(bytes);assert(recording.frames.length>=3);assert(recording.frames.some(f=>f.imu.length&&f.imu.at(-7)>=f.t));report.captureFrames=recording.frames.length;
- await p.goto(url+'/ar-lab/replay.html');await p.locator('#manifest').setInputFiles({name:'fixture.arvis',mimeType:'application/octet-stream',buffer:bytes});await p.locator('#run').click();await p.waitForFunction(()=>document.querySelector('#status').textContent==='Replay finished.',null,{timeout:20000});const replay=JSON.parse(await p.locator('#report').textContent());assert.equal(replay.frames,recording.frames.length);assert.equal(replay.statusMatches,replay.compared);assert(replay.fusionMatches>=1);report.replay=replay;report.checks.push('consented capture and local replay');
+ // Matched baseline and capture sessions; no retries or relaxed safety thresholds.
+ const timing=async()=>{const line=(await p.locator('#report').textContent()).split('\n').find(s=>s.startsWith('Visloc timing: '));return line?JSON.parse(line.slice(15)):null;};
+ const measure=async(enabled)=>{
+  await p.evaluate(()=>{window.motionDispatchCount=0;window.maxMotionDispatchGap=0;window.lastMotionDispatch=null;});
+  if(enabled)await p.locator('#record-sensors').check();
+  const begin=performance.now();await start();await waitPlace();const acquiredMs=performance.now()-begin;await p.locator('#place').click();await waitReport('Placed: yes');
+  // Keep both conditions active long enough to measure more than initial startup.
+  await p.waitForTimeout(700);await tap();await waitReport('tile taps: 1');
+  const stats=await timing(),fixture=await p.evaluate(()=>({dispatches:window.motionDispatchCount,maxDispatchGapMs:window.maxMotionDispatchGap}));
+  if(enabled)await p.locator('#stop-recording').click();await stop();await waitExit();const resources=await released();
+  report.cycles.push({capture:enabled,acquiredMs,stats,fixture,resources});
+ };
+ for(let i=0;i<3;i++){
+  await measure(false);await measure(true);
+  const pending=p.waitForEvent('download');await p.locator('#download-recording').click();const download=await pending;const bytes=await readFile(await download.path());const {recording}=parseVislocCapture(bytes);
+  assert(recording.frames.length>=3);assert(recording.frames.some(f=>f.imu.length&&f.imu.at(-7)>=f.t));report.cycles.at(-1).captureFrames=recording.frames.length;
+  // Separate page keeps the original lab alive for the next paired session.
+  const rp=await p.context().newPage();rp.on('pageerror',e=>report.errors.push(e.message));await rp.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
+  try{await rp.goto(url+'/ar-lab/replay.html');await rp.locator('#manifest').setInputFiles({name:'fixture.arvis',mimeType:'application/octet-stream',buffer:bytes});await rp.locator('#run').click();await rp.waitForFunction(()=>/Replay finished|Replay failed/.test(document.querySelector('#status').textContent),null,{timeout:20000});assert.equal(await rp.locator('#status').textContent(),'Replay finished.');const replay=JSON.parse(await rp.locator('#report').textContent());assert.equal(replay.frames,recording.frames.length);assert.equal(replay.statusMatches,replay.compared);assert(replay.fusionMatches>=1);report.cycles.at(-1).replay=replay;}finally{await rp.close();}
+  await p.locator('#discard-recording').click();assert(await p.locator('#download-recording').isDisabled());
+ }
+ report.resources=await released();report.checks.push('three paired capture overhead and local replay sessions');
  }else throw Error('Unknown mode');
  if(mode!=='capture')report.resources=await released();
  assert.deepEqual(report.errors,[]);assert.equal(report.external,0);report.passed=true;
-}catch(e){report.passed=false;report.failure=String(e);const pages=browser?.contexts().flatMap(c=>c.pages())??[];if(pages[0])try{report.lastReport=await pages[0].locator('#report').textContent({timeout:1000});report.instruction=await pages[0].locator('#instruction').textContent({timeout:1000});report.availability=await pages[0].locator('#availability').textContent({timeout:1000});}catch{}}
+}catch(e){report.passed=false;report.failure=String(e);const pages=browser?.contexts().flatMap(c=>c.pages())??[];if(pages[0])try{report.lastReport=await pages[0].locator('#report').textContent({timeout:1000});report.instruction=await pages[0].locator('#instruction').textContent({timeout:1000});report.availability=await pages[0].locator('#availability').textContent({timeout:1000});report.fixture=await pages[0].evaluate(()=>({dispatches:window.motionDispatchCount,maxDispatchGapMs:window.maxMotionDispatchGap,tracks:window.tracks?.length}));}catch{}}
 finally{await browser?.close();server.close();await writeFile(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;}

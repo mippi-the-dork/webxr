@@ -17,7 +17,7 @@ jobs:
       - name: Install and run static checks
         run: |
           npm install --no-save --no-package-lock --ignore-scripts eslint@9.39.1 globals@16.5.0
-          npx --no-install eslint --config tools/ar-visloc-eslint.config.mjs tools/ar-visloc-*.mjs shared/ar/visloc-marker.mjs ar-lab/lab.mjs
+          npx --no-install eslint --config tools/ar-visloc-eslint.config.mjs tools/ar-visloc-*.mjs shared/ar/visloc-*.mjs ar-lab/lab.mjs ar-lab/replay.mjs
       - name: Check adapter fixtures
         run: |
           node tools/ar-visloc-replay.mjs --self-test
@@ -40,6 +40,7 @@ jobs:
           rustup toolchain install 1.94.0 --profile minimal
           cargo +1.94.0 install wasm-bindgen-cli --version 0.2.129 --locked
       - name: Build and initialize
+        id: build_engine
         run: bash tools/ar-visloc-build.sh "$RUNNER_TEMP/visloc" "$RUNNER_TEMP/visloc-build"
       - name: Install replay dependencies
         run: python3 -m venv "$RUNNER_TEMP/replay-venv" && "$RUNNER_TEMP/replay-venv/bin/pip" install numpy==2.2.6 scipy==1.15.3 Pillow==11.2.1
@@ -89,6 +90,7 @@ jobs:
       - name: Visloc capture and replay round trip (Chromium)
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-chromium.json" chromium capture
       - name: Visloc capture and replay round trip (WebKit)
+        if: always() && steps.build_engine.outcome == 'success'
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-webkit.json" webkit capture
       - name: Preserve research artifacts
         if: always()

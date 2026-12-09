@@ -25,7 +25,7 @@ export class VislocMarkerProvider{
  id='visloc-marker';mode='surface';
  constructor({THREE,container,calibrationProfile,markerWidthMeters=.15,recorder=null}){
   if(!Number.isFinite(markerWidthMeters)||markerWidthMeters<.02||markerWidthMeters>1)throw Error('Marker width must be 2–100 cm.');
-  Object.assign(this,{THREE,container,calibrationProfile,markerWidthMeters,recorder});this.running=false;this.error=null;this.processed=0;this.key=0;this.pending=null;this.busy=false;this.lastMotion=-Infinity;this.interrupted=false;this.motionStarted=false;this.motionClock=null;
+  Object.assign(this,{THREE,container,calibrationProfile,markerWidthMeters,recorder});this.running=false;this.error=null;this.processed=0;this.key=0;this.pending=null;this.busy=false;this.lastMotion=-Infinity;this.interrupted=false;this.motionStarted=false;this.motionClock=null;this.sensorStats={events:0,accepted:0,rejected:0,invalid:0,maxEventGapMs:0,maxEventDelayMs:0,maxAcceptedGapMs:0,maxCaptureMs:0,maxMarkerMs:0,maxRecordResultMs:0};this.lastMotionArrival=null;this.failureTiming=null;
  }
  available(){return cameraAvailable()&&!!globalThis.DeviceMotionEvent&&!!globalThis.Worker;}
  async start(signal){
@@ -50,9 +50,9 @@ export class VislocMarkerProvider{
    this.recorder?.configure(rig,this.markerWidthMeters);this.input=new VislocStreamInput(this.session,{onSubmit:(...args)=>this.recorder?.submit(...args)});this.running=true;this.startedAt=performance.now();
    this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:()=>{this.interrupt('camera interrupted');}});this.fresh.start();
    const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-   this.motion=e=>{if(!this.running)return;const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||![a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite))return;
-    const now=performance.now(),{t,source}=eventClock(e.timeStamp,now),sign=apple?-1:1;
-    try{if(this.motionClock&&source!==this.motionClock){this.fail('Motion clock changed. Restart AR.');return;}this.motionClock=source;if(this.input.motion(t,deviceGyro(r,apple).map(x=>x*Math.PI/180),[a.x*sign,a.y*sign,a.z*sign])){this.lastMotion=t;this.motionStarted=true;}this.pump();}catch(e){this.fail(e.message);}
+   this.motion=e=>{if(!this.running)return;const now=performance.now(),stats=this.sensorStats;stats.events++;if(this.lastMotionArrival!==null)stats.maxEventGapMs=Math.max(stats.maxEventGapMs,now-this.lastMotionArrival);this.lastMotionArrival=now;const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||![a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite)){stats.invalid++;return;}
+    const {t,source}=eventClock(e.timeStamp,now),sign=apple?-1:1;stats.maxEventDelayMs=Math.max(stats.maxEventDelayMs,now-t);
+    try{if(this.motionClock&&source!==this.motionClock){this.fail('Motion clock changed. Restart AR.');return;}this.motionClock=source;if(this.input.motion(t,deviceGyro(r,apple).map(x=>x*Math.PI/180),[a.x*sign,a.y*sign,a.z*sign])){if(this.motionStarted)stats.maxAcceptedGapMs=Math.max(stats.maxAcceptedGapMs,t-this.lastMotion);stats.accepted++;this.lastMotion=t;this.motionStarted=true;}else stats.rejected++;this.pump();}catch(e){this.fail(e.message);}
    };
    window.addEventListener('devicemotion',this.motion);this.tick();
   }catch(e){this.stop();throw e;}
@@ -71,9 +71,9 @@ export class VislocMarkerProvider{
    const t=this.fresh.timeSource==='capture metadata'?this.fresh.lastTime:now;
    const source=this.fresh.timeSource==='capture metadata'?'capture metadata':'callback arrival';
    if(this.captureClock&&this.captureClock!==source){this.fail('Camera clock changed. Restart AR.');return;}this.captureClock=source;this.interrupted=false;
-   const {width,height}=this.calibration;this.ctx.drawImage(this.video,0,0,width,height);const rgba=this.ctx.getImageData(0,0,width,height).data,gray=new Uint8Array(width*height);
+   const captureStarted=performance.now(),{width,height}=this.calibration;this.ctx.drawImage(this.video,0,0,width,height);const rgba=this.ctx.getImageData(0,0,width,height).data,gray=new Uint8Array(width*height);
    for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(77*rgba[j]+150*rgba[j+1]+29*rgba[j+2])>>8;
-   this.pending={t,gray,generation:s.generation,revision:this.core.revision};this.pump();
+   this.sensorStats.maxCaptureMs=Math.max(this.sensorStats.maxCaptureMs,performance.now()-captureStarted);this.pending={t,gray,generation:s.generation,revision:this.core.revision};this.pump();
   }
   this.raf=requestAnimationFrame(()=>{try{this.tick();}catch(e){this.fail(e.message);}});
  }
@@ -83,10 +83,10 @@ export class VislocMarkerProvider{
   if(this.input.lastSent<f.t&&!this.input.imu.some(s=>s.t>=f.t))return;
   this.pending=null;this.busy=true;
   try{
-   const {width,height}=this.calibration,corners=this.detector.detect(f.gray,width,height),marker=corners&&markerCamera(this.THREE,corners,this.calibration,this.markerWidthMeters);
-   const out=await this.input.frame(f.t,f.gray);
+   const markerStarted=performance.now(),{width,height}=this.calibration,corners=this.detector.detect(f.gray,width,height),marker=corners&&markerCamera(this.THREE,corners,this.calibration,this.markerWidthMeters);
+   this.sensorStats.maxMarkerMs=Math.max(this.sensorStats.maxMarkerMs,performance.now()-markerStarted);const out=await this.input.frame(f.t,f.gray);
    if(!this.running||!out||!this.guard.check()||cameraInterrupted(this.video)||document.hidden||this.fresh.generation!==f.generation||this.core.revision!==f.revision||performance.now()-this.lastMotion>120)return;
-   const fusion=this.core.update({time:f.t,result:out.result,markerCamera:marker,motionLeadMs:out.motionLeadMs});this.recorder?.result(out.capture,out.result,fusion);this.processed++;
+   const fusion=this.core.update({time:f.t,result:out.result,markerCamera:marker,motionLeadMs:out.motionLeadMs});const recordStarted=performance.now();this.recorder?.result(out.capture,out.result,fusion);this.sensorStats.maxRecordResultMs=Math.max(this.sensorStats.maxRecordResultMs,performance.now()-recordStarted);this.processed++;
   }catch(e){if(this.running)this.fail(e.message);}
   finally{this.busy=false;}
  }
@@ -96,10 +96,10 @@ export class VislocMarkerProvider{
   if(this.running&&this.motionStarted&&now-this.lastMotion>120)this.fail('Motion interrupted. Restart AR.');
   const s=this.running&&fresh?.fresh&&now-this.lastMotion<=120&&!cameraInterrupted(this.video)?this.core.sample(now):null;
   const {cameraMatrix,...marker}=s??{};
-  return {tracking:this.error?'restart required':cameraMatrix?'tracking':'searching',error:this.error,metric:!!cameraMatrix,cameraMatrix:cameraMatrix??null,placementMatrix:cameraMatrix&&marker.state==='marker'?new this.THREE.Matrix4().toArray():null,projection:this.projection,videoSize:this.videoSize,calibrationSource:'local profile; approximate phone extrinsics',processedFrames:this.processed,cameraFreshness:fresh,marker:s?marker:null,recoveryRevision:this.core?.revision??0};
+  return {tracking:this.error?'restart required':cameraMatrix?'tracking':'searching',error:this.error,metric:!!cameraMatrix,cameraMatrix:cameraMatrix??null,placementMatrix:cameraMatrix&&marker.state==='marker'?new this.THREE.Matrix4().toArray():null,projection:this.projection,videoSize:this.videoSize,calibrationSource:'local profile; approximate phone extrinsics',processedFrames:this.processed,cameraFreshness:fresh,marker:s?marker:null,recoveryRevision:this.core?.revision??0,vislocTiming:{...this.sensorStats,recordSubmitMaxMs:this.input?.recordSubmitMaxMs??0,recordSubmitCount:this.input?.recordSubmitCount??0,motionAgeMs:this.motionStarted?Math.max(0,now-this.lastMotion):null,failure:this.failureTiming}};
  }
  interrupt(reason){this.recorder?.finish(reason);if(this.interrupted)return;this.interrupted=true;this.pending=null;this.core?.invalidate(reason);}
- fail(reason){this.recorder?.finish(reason);this.error=reason;this.stop();}
+ fail(reason){if(!this.failureTiming){const now=performance.now();this.failureTiming={reason,motionAgeMs:this.motionStarted?now-this.lastMotion:null,motionArrivalAgeMs:this.lastMotionArrival===null?null:now-this.lastMotionArrival,busy:this.busy,processed:this.processed,recording:this.recorder?.state??'off'};}this.recorder?.finish(reason);this.error=reason;this.stop();}
  stop(){
   this.recorder?.finish('session ended');this.running=false;this.pending=null;if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;
   this.signal?.removeEventListener('abort',this.abort);if(this.motion)window.removeEventListener('devicemotion',this.motion);if(this.visibility)document.removeEventListener('visibilitychange',this.visibility);
