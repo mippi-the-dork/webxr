@@ -2,7 +2,7 @@ import * as T from 'three';
 import {OrbitControls} from '../ice-cream-park/vendor/OrbitControls.js';
 import {NativeProvider,nativeSupported,BrowserARView,ManagedProvider} from '../shared/ar/index.mjs';
 import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reachable,clearLine,distance,reason,act,previewAction,undoMove,orient,beginEnemy,enemyAction,fresh,fixture,validSave,SAVE_KEY,MISSIONS,SKIRMISHES,objectiveStatus,MODIFIERS,actionSpec,unitActions,guardActive,BUILD_FIXTURES,unitName,unitDescription} from './sim.mjs';
-import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode,expeditionLength,ROUTE_REWARDS,recoveryValue,rarityOf,equippedJob,bossNode,isBossStage} from './expedition.mjs';
+import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode,expeditionLength,ROUTE_REWARDS,recoveryValue,rarityOf,equippedJob,bossNode,isBossStage,recoveryPreview} from './expedition.mjs';
 import {PROFILE_KEY,UNLOCKS,freshProfile,validProfile,recordExpedition,startingJobs,profileStats} from './profile.mjs';
 import {LAB_MAPS,LAB_BUILDS,labState,labConfig,labTitle,labSummary} from './lab.mjs';
 import {forecastPhase,combatCues,LESSONS,lessonState} from './presentation.mjs';
@@ -226,7 +226,7 @@ function activateExpedition(){
  save();update();
 }
 function startExpedition(){
- const begin=job=>{expedition=newExpedition(crypto.getRandomValues(new Uint32Array(1))[0],9,job);dialog.close();activateExpedition();};
+ const begin=job=>{expedition=newExpedition(crypto.getRandomValues(new Uint32Array(1))[0],10,job);dialog.close();activateExpedition();};
  const jobs=startingJobs(profile);if(!jobs.length){begin(null);return;}
  openDialog('Starting specialization',c=>{expeditionChoice(c,'Unmodified squad','Earn every specialization during the expedition.',()=>begin(null));for(const job of jobs)expeditionChoice(c,MODIFIERS[job].name,MODIFIERS[job].description,()=>begin(job));});
 }
@@ -264,9 +264,10 @@ function showExpedition(){
   }else if(r.status==='battle'){
    expeditionChoice(c,scenario==='expedition'?'Return to battle':'Resume expedition',ENCOUNTERS[r.node].goal,()=>{dialog.close();if(scenario!=='expedition')activateExpedition();},{expeditionResume:'true'});
   }else if(r.status==='reward'){
-   const p=document.createElement('p');p.textContent='Choose one reward. Recovery restores up to '+(r.catalog>=4&&r.node==='survive'?7:5)+' HP to each living hero; fallen heroes cannot return.';c.append(p);
+   const p=document.createElement('p');p.textContent=r.catalog>=10&&r.stage<expeditionLength(r)-1?(isBossStage(r.stage)?'Act cleared! After your reward, survivors return to full health and fallen heroes return at half health.':'Choose one reward. Every surviving hero also recovers up to 3 HP before the next encounter.'):'Choose one reward. Recovery restores up to '+(r.catalog>=4&&r.node==='survive'?7:5)+' HP to each living hero.';c.append(p);
+   if(r.catalog>=10){const hp=recoveryPreview(r),summary=document.createElement('p');summary.className='recovery-summary';summary.textContent='After automatic recovery: '+['v','r','g'].map(i=>CLASSES[unit(r.battle,i).kind].name+' '+r.hp[i]+' → '+hp[i]+' HP').join(' · ');c.append(summary);}
    for(const id of rewardOptions(r)){
-    const detail=id==='recover'?'Restore '+recoveryValue(r)+' total HP to the squad.':id==='skip'?'Continue without a reward.':CLASSES[unit(r.battle,MODIFIERS[id].unit).kind].name+' · '+MODIFIERS[id].description;
+    const detail=id==='recover'?(r.catalog>=10?'Additional recovery: '+(Object.values(recoveryPreview(r,'recover')).reduce((a,b)=>a+b,0)-Object.values(recoveryPreview(r,'skip')).reduce((a,b)=>a+b,0))+' HP beyond automatic recovery.':'Restore '+recoveryValue(r)+' total HP to the squad.'):id==='skip'?'Continue without a reward.':CLASSES[unit(r.battle,MODIFIERS[id].unit).kind].name+' · '+MODIFIERS[id].description;
     expeditionChoice(c,id==='recover'?'Recover':id==='skip'?'Skip reward':MODIFIERS[id].name+' · '+rarityOf(id).toUpperCase(),detail,()=>{if(!chooseReward(r,id))return;persistExpedition();showExpedition();},{reward:id,rarity:MODIFIERS[id]?rarityOf(id):'none'});
    }
   }else{
