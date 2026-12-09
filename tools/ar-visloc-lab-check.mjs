@@ -22,7 +22,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1
 const report={engine,mode,checks:[],errors:[],external:0,cycles:[]};let browser;
 try{
  browser=await (engine==='webkit'?webkit:chromium).launch(engine==='webkit'?{headless:true}:{headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const p=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+ const context=await browser.newContext({viewport:{width:390,height:844},acceptDownloads:true});const p=await context.newPage();
  p.on('pageerror',e=>report.errors.push(e.message));
  await p.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
  await p.addInitScript(grid=>{
@@ -50,9 +50,10 @@ try{
  const waitExit=()=>p.waitForFunction(()=>document.querySelector('#experience').hidden&&!document.querySelector('#start').disabled);
  const released=async()=>{const a=await p.evaluate(()=>{const tracks=window.tracks.every(t=>t.readyState==='ended');if(tracks){window.trackReleased+=window.tracks.length;window.tracks.length=0;}return {tracks,trackCreated:window.trackCreated,trackReleased:window.trackReleased,retainedTracks:window.tracks.length,created:window.workerCreated,terminated:window.workerTerminated,videos:document.querySelectorAll('video.ar-camera').length};});assert(a.tracks&&a.trackCreated===a.trackReleased&&!a.retainedTracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
  const tap=()=>p.locator('#view').evaluate(e=>e.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})));
+ const confirmAndTap=async()=>{await p.waitForFunction(()=>{const s=document.querySelector('#instruction').textContent;return /Aim at a tile|Marker aligned|Tracking recovered/.test(s);},null,{timeout:10000});const confirm=p.locator('#confirm-anchor');if(await confirm.isVisible()){await confirm.click();report.recoveryConfirmations=(report.recoveryConfirmations??0)+1;}await tap();};
  if(mode==='standard'){
  await p.evaluate(()=>window.deny=true);await start();await waitExit();await released();report.checks.push('permission denial');
- await p.evaluate(()=>window.deny=false);await start();await waitPlace();await waitReport('Marker: marker');await p.locator('#place').click();await waitReport('Placed: yes');await tap();await waitReport('tile taps: 1');report.checks.push('actual marker placement and tile interaction');
+ await p.evaluate(()=>window.deny=false);await start();await waitPlace();await waitReport('Marker: marker');await p.locator('#place').click();await waitReport('Placed: yes');await confirmAndTap();await waitReport('tile taps: 1');report.checks.push('actual marker placement and tile interaction');
  await p.evaluate(()=>window.showMarker=false);await waitReport('Tracking: searching');await tap();await waitReport('tile taps: 1');
  await p.evaluate(()=>window.showMarker=true);await p.locator('#confirm-anchor').waitFor({state:'visible',timeout:20000});await tap();await waitReport('tile taps: 1');await p.locator('#confirm-anchor').click();await tap();await waitReport('tile taps: 2');report.checks.push('marker loss, reacquisition and anchor confirmation');
  await p.evaluate(()=>window.sendFrames=false);await waitReport('Tracking: searching');await tap();await waitReport('tile taps: 2');report.checks.push('frozen camera blocked');
@@ -87,7 +88,7 @@ try{
    const jitter=(framePeriod===67||motionPeriod===16),cpu=cdp&&jitter?2:1;
    if(cdp)await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpu});
    await p.evaluate(({framePeriod,motionPeriod,jitter})=>Object.assign(window,{framePeriod,motionPeriod,jitter}),{framePeriod,motionPeriod,jitter});
-   const t=performance.now();await start();await waitPlace();const acquiredMs=performance.now()-t;await waitReport('Video: '+width+' × '+height);await p.locator('#place').click();await waitReport('Placed: yes');await tap();await waitReport('tile taps: 1');await stop();await waitExit();const resources=await released();
+   const t=performance.now();await start();await waitPlace();const acquiredMs=performance.now()-t;await waitReport('Video: '+width+' × '+height);await p.locator('#place').click();await waitReport('Placed: yes');await confirmAndTap();await waitReport('tile taps: 1');await stop();await waitExit();const resources=await released();
    const row={width,height,framePeriod,motionPeriod,jitter,cpu,acquiredMs,...resources};report.cycles.push(row);console.log('matrix',JSON.stringify(row));
   }
  }
@@ -100,7 +101,7 @@ try{
   if(enabled)await p.locator('#record-sensors').check();
   const begin=performance.now();await start();await waitPlace();const acquiredMs=performance.now()-begin;await p.locator('#place').click();await waitReport('Placed: yes');
   // Keep both conditions active long enough to measure more than initial startup.
-  await p.waitForTimeout(700);await tap();await waitReport('tile taps: 1');
+  await p.waitForTimeout(700);await confirmAndTap();await waitReport('tile taps: 1');
   const stats=await timing(),fixture=await p.evaluate(()=>({dispatches:window.motionDispatchCount,maxDispatchGapMs:window.maxMotionDispatchGap}));
   if(enabled)await p.locator('#stop-recording').click();await stop();await waitExit();const resources=await released();
   report.cycles.push({capture:enabled,acquiredMs,stats,fixture,resources});
@@ -110,7 +111,7 @@ try{
   const pending=p.waitForEvent('download');await p.locator('#download-recording').click();const download=await pending;const bytes=await readFile(await download.path());const {recording}=parseVislocCapture(bytes);
   assert(recording.frames.length>=3);assert(recording.frames.some(f=>f.imu.length&&f.imu.at(-7)>=f.t));report.cycles.at(-1).captureFrames=recording.frames.length;
   // Separate page keeps the original lab alive for the next paired session.
-  const rp=await p.context().newPage();rp.on('pageerror',e=>report.errors.push(e.message));await rp.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
+  const rp=await context.newPage();rp.on('pageerror',e=>report.errors.push(e.message));await rp.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
   try{await rp.goto(url+'/ar-lab/replay.html');await rp.locator('#manifest').setInputFiles({name:'fixture.arvis',mimeType:'application/octet-stream',buffer:bytes});await rp.locator('#run').click();await rp.waitForFunction(()=>/Replay finished|Replay failed/.test(document.querySelector('#status').textContent),null,{timeout:20000});assert.equal(await rp.locator('#status').textContent(),'Replay finished.');const replay=JSON.parse(await rp.locator('#report').textContent());assert.equal(replay.frames,recording.frames.length);assert.equal(replay.statusMatches,replay.compared);assert(replay.fusionMatches>=1);report.cycles.at(-1).replay=replay;}finally{await rp.close();}
   await p.locator('#discard-recording').click();assert(await p.locator('#download-recording').isDisabled());
  }

@@ -45,6 +45,7 @@ jobs:
       - name: Install replay dependencies
         run: python3 -m venv "$RUNNER_TEMP/replay-venv" && "$RUNNER_TEMP/replay-venv/bin/pip" install numpy==2.2.6 scipy==1.15.3 Pillow==11.2.1
       - name: Install isolated browser test tools
+        id: browser_tools
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium webkit
@@ -61,13 +62,20 @@ jobs:
           echo "14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898  $work/updown.zip" | sha256sum -c -
           "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/updown.zip" "$work/calibration.json" "$work/updown"
           timeout 600 node tools/ar-visloc-stream-browser-check.mjs "$RUNNER_TEMP/visloc-build" "$work/updown/recording.json" "$work/calibration.json" "$out/streaming.json"
+      - name: Visloc capture and replay round trip (Chromium)
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
+        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-chromium.json" chromium capture
+      - name: Visloc capture and replay round trip (WebKit)
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
+        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-webkit.json" webkit capture
       - name: Test integrated visloc AR Lab (motion clock regression)
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab.json"
       - name: Test integrated worker faults
-        if: success()
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/faults.json" chromium faults
       - name: Test repeated provider sessions
-        if: success()
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/churn.json" chromium churn
       - name: Investigate desktop WebKit live camera integration
         if: always()
@@ -76,22 +84,17 @@ jobs:
             timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab-webkit.json" webkit standard || { rc=$?; echo "WebKit live camera research failed (exit $rc); see report."; exit "$rc"; }
           fi
       - name: Chromium independent resolution and sensor matrix
-        if: success()
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/matrix-chromium.json" chromium matrix
       - name: WebKit integrated worker fault tests
-        if: success()
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/faults-webkit.json" webkit faults
       - name: WebKit repeated provider sessions
-        if: success()
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/churn-webkit.json" webkit churn
       - name: WebKit independent resolution and sensor matrix
-        if: success()
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/matrix-webkit.json" webkit matrix
-      - name: Visloc capture and replay round trip (Chromium)
-        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-chromium.json" chromium capture
-      - name: Visloc capture and replay round trip (WebKit)
-        if: always() && steps.build_engine.outcome == 'success'
-        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-webkit.json" webkit capture
       - name: Preserve research artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

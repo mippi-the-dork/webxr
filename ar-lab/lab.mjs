@@ -75,7 +75,7 @@ $('download-recording').onclick=()=>{try{const url=URL.createObjectURL(recording
 recordingUI();
 function updateDiagnostic(time,sample){
  diagnostics?.frame(sample,time);
- if(time-diagnosticTime<300)return;diagnosticTime=time;recordingUI();
+ if(time-diagnosticTime<300&&sample?.tracking!=='restart required')return;diagnosticTime=time;recordingUI();
  const matrix=sample?.cameraMatrix;
  const stats=diagnostics?.snapshot(time);
  report=[`Provider: ${provider?.id||'none'}`,`Tracking: ${sample?.tracking||'starting'}`,`FPS: ${fps.toFixed(1)} | metric: ${sample?.metric?'yes':'no'}`,
