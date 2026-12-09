@@ -29,7 +29,7 @@ try{
   Object.defineProperty(window,'DeviceMotionEvent',{configurable:true,value:class extends Event{}});
   Object.assign(window,{showMarker:true,sendFrames:true,sendMotion:true,zoom:1,tracks:[],workerCreated:0,workerTerminated:0,deny:false,fault:null,framePeriod:67,motionPeriod:10,lastFault:null,motionDispatchCount:0,maxMotionDispatchGap:0,lastMotionDispatch:null,fixtureWidth:640,fixtureHeight:480,jitter:false,trackCreated:0,trackReleased:0});
   const NativeWorker=window.Worker;
-  window.Worker=class extends NativeWorker{constructor(...a){super(...a);window.workerCreated++;this.dead=false;}postMessage(m,...a){if(m.kind==='frame'&&window.fault){const fault=window.fault;window.fault=null;window.lastFault=fault;if(fault==='hang')return;if(fault==='terminate'){this.terminate();return;}if(fault==='timestamp'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t+1,status:'wait'}}));return;}if(fault==='malformed'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'invalid'}}));return;}if(fault==='late'){setTimeout(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'wait'}}),350);return;}}return super.postMessage(m,...a);}terminate(){if(!this.dead){this.dead=true;window.workerTerminated++;}return super.terminate();}};
+  window.Worker=class extends NativeWorker{constructor(...a){super(...a);window.workerCreated++;this.dead=false;}postMessage(m,...a){if(m.kind==='frame'&&window.fault){const fault=window.fault;window.fault=null;window.lastFault=fault;if(fault==='hang')return;if(fault==='terminate'){this.terminate();return;}if(fault==='timestamp'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t+1,status:'wait'}}));return;}if(fault==='malformed'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'invalid'}}));return;}if(fault==='late'){setTimeout(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'wait',markerCorners:null,markerMs:0}}),350);return;}}return super.postMessage(m,...a);}terminate(){if(!this.dead){this.dead=true;window.workerTerminated++;}return super.terminate();}};
   Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices),'getUserMedia',{configurable:true,writable:true,value:async()=>{
    if(window.deny)throw new DOMException('Fixture denial','NotAllowedError');
    const c=document.createElement('canvas');c.width=window.fixtureWidth;c.height=window.fixtureHeight;const ctx=c.getContext('2d'),s=c.captureStream(0),t=s.getVideoTracks()[0];window.tracks.push(t);window.trackCreated++;
@@ -61,11 +61,22 @@ try{
  await p.evaluate(()=>{window.sendMotion=true;window.zoom=1;});await start();await waitPlace();await p.evaluate(()=>window.zoom=2);await waitReport('Tracking: restart required');await released();await p.evaluate(()=>window.zoom=1);await waitReport('Tracking: restart required');await stop();await waitExit();report.checks.push('camera configuration invalidation latched');
  await start();await waitPlace();await stop();await waitExit();report.resources=await released();report.checks.push('restart and normal exit');
  }else if(mode==='faults'){
- for(const fault of ['hang','terminate','timestamp','malformed','late']){
+ for(const fault of ['hang','terminate','timestamp','malformed']){
   await start();await waitPlace();await p.locator('#place').click();await waitReport('Placed: yes');await p.evaluate(f=>{window.lastFault=null;window.fault=f;},fault);await p.waitForFunction(f=>window.lastFault===f,fault);await waitReport('Tracking: restart required');await tap();await waitReport('tile taps: 0');await released();await stop();await waitExit();report.checks.push('worker '+fault);
  }
  await start();await waitPlace();await p.evaluate(()=>{window.sendFrames=false;window.sendMotion=false;window.zoom=2;});await waitReport('Tracking: restart required');await released();await stop();await waitExit();report.checks.push('combined camera, motion and configuration fault');
  await p.evaluate(()=>{window.sendFrames=true;window.sendMotion=true;window.zoom=1;});await start();await waitPlace();await p.evaluate(()=>{const gl=document.querySelector('#view').getContext('webgl2'),ext=gl?.getExtension('WEBGL_lose_context');if(!ext)throw Error('Graphics loss extension unavailable');ext.loseContext();});await waitExit();await released();report.checks.push('graphics context loss');
+ }else if(mode==='recovery'){
+ await start();await waitPlace();await p.locator('#place').click();await waitReport('Placed: yes');await confirmAndTap();await waitReport('tile taps: 1');
+ const verifyRecovery=async(kind)=>{
+  const before=await p.evaluate(()=>window.workerCreated);await p.evaluate(k=>{if(k==='motion')window.sendMotion=false;else{window.lastFault=null;window.fault='late';}},kind);
+  await p.waitForFunction(()=>document.querySelector('#instruction').textContent.includes('Reacquiring tracking'),null,{timeout:10000});await tap();
+  if(kind==='motion')await p.evaluate(()=>window.sendMotion=true);
+  await p.locator('#confirm-anchor').waitFor({state:'visible',timeout:10000});await tap();await waitReport('tile taps: '+(kind==='motion'?1:2));
+  const after=await p.evaluate(()=>({created:window.workerCreated,terminated:window.workerTerminated}));assert.equal(after.created,before+1);assert.equal(after.terminated,after.created-1);
+  await p.locator('#confirm-anchor').click();await tap();await waitReport('tile taps: '+(kind==='motion'?2:3));report.checks.push(kind+' interruption: fresh worker, marker confirmation and preserved board');
+ };
+ await verifyRecovery('motion');await verifyRecovery('late');await stop();await waitExit();await released();
  }else if(mode==='churn'){
  const cdp=engine==='chromium'?await p.context().newCDPSession(p):null;
  for(let i=0;i<100;i++){
