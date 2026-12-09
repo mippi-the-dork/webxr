@@ -1,0 +1,100 @@
+// Opt-in lab provider. Requires locally installed, pinned research WASM package.
+// Phone extrinsic translation is unknown; zero is an explicit approximation.
+import {openVideo,stopVideo,cameraAvailable} from './camera.mjs';
+import {checkAbort,cameraInterrupted,cameraEnded} from './lifecycle.mjs';
+import {CameraConfigurationGuard,VideoFreshness,screenAngle} from './video-freshness.mjs';
+import {cameraIdentity,matchCalibration} from './calibration.mjs';
+import {projectionFromIntrinsics} from './math.mjs';
+import {eventClock} from './timing.mjs';
+import {SquareMarkerDetector,markerCamera} from './marker.mjs';
+import {requestDeviceMotionPermission,deviceGyro} from './vendor/viro/dist/arSession.js';
+import {VislocWorkerSession} from '../../tools/ar-visloc-worker-session.mjs';
+import {VislocStreamInput} from '../../tools/ar-visloc-stream-input.mjs';
+import {VislocHybridCore} from '../../tools/ar-visloc-hybrid-core.mjs';
+const workerUrl=new URL('../../tools/ar-visloc-stream-worker.mjs',import.meta.url);
+export const vislocPackageUrl=new URL('../../pkg/visloc_wasm_bg.wasm',import.meta.url);
+export async function vislocInstalled(){
+ try{const r=await fetch(vislocPackageUrl,{method:'HEAD',cache:'no-store'});return r.ok&&r.headers.get('content-type')?.includes('application/wasm');}catch{return false;}
+}
+export function phoneRig(T,cal,angle){
+ const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ const q=new T.Quaternion().setFromRotationMatrix(new T.Matrix4().set(c,-s,0,0,-s,-c,0,0,0,0,-1,0,0,0,0,1));
+ return {...cal,distortion:[0,0,0,0],imuFromCamera:[q.w,q.x,q.y,q.z,0,0,0],imuRateHz:60,frameRateHz:30,accelNoise:.0144,gyroNoise:.0072,accelBiasWalk:2.1e-5,gyroBiasWalk:5.1e-6};
+}
+export class VislocMarkerProvider{
+ id='visloc-marker';mode='surface';
+ constructor({THREE,container,calibrationProfile,markerWidthMeters=.15}){
+  if(!Number.isFinite(markerWidthMeters)||markerWidthMeters<.02||markerWidthMeters>1)throw Error('Marker width must be 2–100 cm.');
+  Object.assign(this,{THREE,container,calibrationProfile,markerWidthMeters});this.running=false;this.error=null;this.processed=0;this.key=0;this.pending=null;this.busy=false;
+ }
+ available(){return cameraAvailable()&&!!globalThis.DeviceMotionEvent&&!!globalThis.Worker;}
+ async start(signal){
+  checkAbort(signal);if(!this.available())throw Error('Camera, motion and workers are required.');
+  if(!await requestDeviceMotionPermission())throw Error('Motion permission denied or unavailable.');
+  checkAbort(signal);
+  try{
+   if(!await vislocInstalled())throw Error('Experimental visloc WASM package is not installed.');
+   checkAbort(signal);this.video=await openVideo(this.container,signal);checkAbort(signal);
+   const v=this.video,identity=cameraIdentity(v,screenAngle()),c=matchCalibration(this.calibrationProfile,identity);
+   if(!c)throw Error('Visloc requires an exact matching local camera calibration.');
+   const ratio=Math.min(1,480/Math.max(v.videoWidth,v.videoHeight)),width=Math.round(v.videoWidth*ratio),height=Math.round(v.videoHeight*ratio);
+   this.calibration={width,height,fx:c.fx*width/v.videoWidth,fy:c.fy*height/v.videoHeight,cx:c.cx*width/v.videoWidth,cy:c.cy*height/v.videoHeight};
+   this.videoSize=[v.videoWidth,v.videoHeight];this.projection=projectionFromIntrinsics(this.calibration);
+   this.canvas=document.createElement('canvas');this.canvas.width=width;this.canvas.height=height;this.ctx=this.canvas.getContext('2d',{willReadFrequently:true});if(!this.ctx)throw Error('Cannot read camera pixels.');
+   this.core=new VislocHybridCore(this.THREE);this.detector=new SquareMarkerDetector();
+   this.session=new VislocWorkerSession(()=>new Worker(workerUrl,{type:'module'}));
+   this.guard=new CameraConfigurationGuard(v,{onChange:()=>this.fail('Camera configuration changed. Restart AR.')});
+   this.visibility=()=>{if(document.hidden)this.fail('Page hidden. Restart AR.');};document.addEventListener('visibilitychange',this.visibility);
+   this.abort=()=>this.fail('Startup canceled');signal?.addEventListener('abort',this.abort,{once:true});this.signal=signal;
+   await this.session.start(phoneRig(this.THREE,this.calibration,screenAngle()));checkAbort(signal);if(this.error)throw Error(this.error);
+   this.input=new VislocStreamInput(this.session);this.running=true;
+   this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:()=>{this.pending=null;this.core?.invalidate('camera interrupted');}});this.fresh.start();
+   const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   this.motion=e=>{if(!this.running)return;const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||![a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite))return;
+    const now=performance.now(),{t}=eventClock(e.timeStamp,now),sign=apple?-1:1;
+    try{this.input.motion(t,deviceGyro(r,apple).map(x=>x*Math.PI/180),[a.x*sign,a.y*sign,a.z*sign]);this.pump();}catch(e){this.fail(e.message);}
+   };
+   window.addEventListener('devicemotion',this.motion);this.tick();
+  }catch(e){this.stop();throw e;}
+ }
+ tick(){
+  if(!this.running)return;
+  if(!this.guard.check()||cameraEnded(this.video)){this.fail('Camera ended or changed. Restart AR.');return;}
+  const now=performance.now(),s=this.fresh.sample(now);
+  if(cameraInterrupted(this.video)){this.pending=null;this.core.invalidate('camera interrupted');}
+  else if(s.fresh&&s.sequence!==this.key){
+   this.key=s.sequence;
+   // Capture metadata is preferred; otherwise callback arrival, not presentation time.
+   const t=this.fresh.timeSource==='capture metadata'?this.fresh.lastTime:now;
+   const {width,height}=this.calibration;this.ctx.drawImage(this.video,0,0,width,height);const rgba=this.ctx.getImageData(0,0,width,height).data,gray=new Uint8Array(width*height);
+   for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(77*rgba[j]+150*rgba[j+1]+29*rgba[j+2])>>8;
+   this.pending={t,gray,generation:s.generation};this.pump();
+  }
+  this.raf=requestAnimationFrame(()=>{try{this.tick();}catch(e){this.fail(e.message);}});
+ }
+ async pump(){
+  if(!this.running||this.busy||!this.pending)return;
+  const f=this.pending,now=performance.now();if(now-f.t>250){this.pending=null;return;}
+  if(this.input.lastSent<f.t&&!this.input.imu.some(s=>s.t>=f.t))return;
+  this.pending=null;this.busy=true;
+  try{
+   const {width,height}=this.calibration,corners=this.detector.detect(f.gray,width,height),marker=corners&&markerCamera(this.THREE,corners,this.calibration,this.markerWidthMeters);
+   const out=await this.input.frame(f.t,f.gray);
+   if(!this.running||!out||!this.guard.check()||cameraInterrupted(this.video)||document.hidden||this.fresh.generation!==f.generation)return;
+   this.core.update({time:f.t,result:out.result,markerCamera:marker,motionLeadMs:out.motionLeadMs});this.processed++;
+  }catch(e){if(this.running)this.fail(e.message);}
+  finally{this.busy=false;}
+ }
+ sample(){
+  if(this.running)this.guard.check();
+  const now=performance.now(),fresh=this.fresh?.sample(now),s=this.running&&fresh?.fresh&&!cameraInterrupted(this.video)?this.core.sample(now):null;
+  const {cameraMatrix,...marker}=s??{};
+  return {tracking:this.error?'restart required':cameraMatrix?'tracking':'searching',error:this.error,metric:!!cameraMatrix,cameraMatrix:cameraMatrix??null,placementMatrix:cameraMatrix&&marker.state==='marker'?new this.THREE.Matrix4().toArray():null,projection:this.projection,videoSize:this.videoSize,calibrationSource:'local profile; approximate phone extrinsics',processedFrames:this.processed,cameraFreshness:fresh,marker:s?marker:null,recoveryRevision:s?.revision??0};
+ }
+ fail(reason){this.error=reason;this.stop();}
+ stop(){
+  this.running=false;this.pending=null;if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;
+  this.signal?.removeEventListener('abort',this.abort);window.removeEventListener('devicemotion',this.motion);document.removeEventListener('visibilitychange',this.visibility);
+  this.guard?.stop();this.fresh?.stop();this.input?.stop();this.session?.stop();this.core?.invalidate('stopped');stopVideo(this.video);this.video=null;this.ctx=null;this.canvas=null;this.detector=null;
+ }
+}

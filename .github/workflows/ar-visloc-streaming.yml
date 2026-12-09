@@ -20,6 +20,9 @@ jobs:
           node tools/ar-compare-trackers.mjs --self-test
           node tools/ar-visloc-lifecycle-check.mjs
           node tools/ar-visloc-stream-input-check.mjs
+          node tools/ar-visloc-hybrid-check.mjs
+          node --check ar-lab/lab.mjs
+          node --check shared/ar/visloc-marker.mjs
           node --input-type=module -e "import {planeFixtures} from './tools/ar-visloc-planes.mjs'; console.log(planeFixtures())"
       - name: Fetch pinned upstream source
         run: |

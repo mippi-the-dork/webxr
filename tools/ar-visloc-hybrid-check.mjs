@@ -1,0 +1,16 @@
+import assert from 'node:assert/strict';
+import * as T from '../ice-cream-park/vendor/three.module.js';
+import {VislocHybridCore} from './ar-visloc-hybrid-core.mjs';
+import {phoneRig} from '../shared/ar/visloc-marker.mjs';
+const q=new T.Quaternion(-Math.SQRT1_2,0,0,Math.SQRT1_2),flip=new T.Quaternion(1,0,0,0);
+const core=new VislocHybridCore(T),pose=(x)=>new T.Matrix4().compose(new T.Vector3(x,0,0),q.clone().multiply(flip),new T.Vector3(1,1,1)).toArray();
+const frame=(i,visible=true,resets=0,status='track')=>core.update({time:i*40,result:{status,connected:5,resets,camera:[1,0,0,0,i*.025,0,0]},markerCamera:visible?pose(i*.025):null,motionLeadMs:5});
+for(let i=0;i<12;i++)frame(i);
+assert.equal(core.sample(440).state,'marker');assert(core.sample(440).scale);
+assert.equal(frame(12,false).state,'bridged');
+assert.equal(frame(13,false,1).state,'searching');assert.equal(core.sample(520).cameraMatrix,null);
+assert.equal(frame(14,false,1,'coast').state,'searching');
+assert.equal(core.sample(1000).cameraMatrix,null);
+const rig=phoneRig(T,{width:480,height:360,fx:240,fy:240,cx:240,cy:180},0);
+assert(Math.abs(rig.imuFromCamera[1])>.9999);assert.deepEqual(rig.imuFromCamera.slice(4),[0,0,0]);
+console.log('Hybrid fusion, reset, coast, staleness and phone rig fixtures passed');
