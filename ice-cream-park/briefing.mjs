@@ -1,6 +1,6 @@
 // Order-specific teaching, independent of layouts, solutions and player progress.
 import {WAVES,ORDERS_PER_LEVEL} from './sim.mjs?v=20261208-25';
-import {modifiersFor} from './modifier-guide.mjs?v=20261208-teach2';
+import {modifiersFor} from './modifier-guide.mjs?v=20261209-practice2';
 
 // Each entry was reviewed against the actual incoming cones, recipe and park.
 const FOCUS=[
@@ -73,5 +73,5 @@ export function campaignBriefing(wave,seen=[],{replay=false,includeLevel=false}=
  // Reopening the briefing shows full illustrations for the current order only.
  const detailed=active.filter(k=>replay||first.includes(k)||!seen.includes(k));
  return {level,order,focus:FOCUS[wave],active,first,detailed,reminders:active.filter(k=>!detailed.includes(k)),levelLesson:order===0||includeLevel||replay,
-  practice:order===0?['timing','cherry','clash','clash','unscoop','fixed','patterns','hazard','bird','lanes'][level]:wave===1||wave===2?'stack':first.includes('slow')?'speed':first.includes('fast')?'fast':null};
+  practice:order===0?['timing','cherry','clash','clash','unscoop','fixed','patterns','hazard','bird','lanes'][level]:wave===1||wave===2?'stack':first.includes('slow')?'speed':first.includes('fast')?'fast':first.includes('shifted')?'entry-beat':wave===6?'cherry-empty':wave===43?'bird-empty':null};
 }

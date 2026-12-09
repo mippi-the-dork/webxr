@@ -4,7 +4,7 @@ export const MODIFIER_LESSONS={
  fast:['Fast cones · 2×','A 2× cone travels two tiles per beat. It skips every other tile center at trigger time, so it may pass a stand without receiving a scoop.'],
  loaded:['Preloaded cones','IN always shows a cone icon. Scoops beside it are already on the cone; a bare cone starts empty. Compare it with OUT.'],
  mixed:['Mixed orders · 1, 2…','CONE ORDER shows the numbered types in entrance order, not exit order. Serve each type’s own OUT recipe.'],
- shifted:['Different entry beats','The Beat label tells you when the cone enters. The arrow matches its entrance. Path flashes show the reference rhythm for 1× cones entering on Beat 1.'],
+ shifted:['Different entry beats','The Beat label tells you when the cone enters. A Beat 3 cone enters two beats later than a Beat 1 cone, but stands still trigger on their usual beats. The arrow matches its entrance. Path flashes show the 1×, Beat 1 reference.'],
  lane:['Two paths','The green entry arrow means Path A (green IN, pink OUT); blue means Path B (blue IN, orange OUT). Choose a path above Start Order only when the order allows it.']
 };
 // Derive all teaching facts from the authored cone slots, including overrides.

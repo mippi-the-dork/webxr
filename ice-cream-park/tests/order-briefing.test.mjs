@@ -39,6 +39,9 @@ test('all 50 campaign orders teach the actual mechanics, not stale seen flags or
  assert.equal(campaignBriefing(3,all).practice,'speed');assert.equal(campaignBriefing(9,all).practice,'fast');
  assert.equal(campaignBriefing(4,all).practice,null,'do not send normal-speed players to the speed practice');
  assert.equal(campaignBriefing(45).practice,'lanes');
+ assert.equal(campaignBriefing(6).practice,'cherry-empty');
+ assert.equal(campaignBriefing(41,all).practice,'entry-beat');
+ assert.equal(campaignBriefing(43).practice,'bird-empty');
  assert.match(campaignBriefing(46).focus,/paths are assigned/);
  assert.ok(LEVELS[5].fixtures.length&&LEVELS[6].lots.length&&LEVELS[7].logs.length&&LEVELS[8].birds.length&&LEVELS[9].routes.length===2);
 });

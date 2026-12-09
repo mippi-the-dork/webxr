@@ -1,7 +1,7 @@
 // Presentation-only lessons. These examples never mutate the live park.
 import {PATH_IDENTITIES} from './path-visuals.mjs?v=20261208-visual1';
 import {need,coneSpec} from './sim.mjs?v=20261208-25';
-import {orderEntryBeatMarkup,orderConeMarkup,orderSpeedMarkup,orderTeachingFacts} from './modifier-guide.mjs?v=20261208-teach2';
+import {orderEntryBeatMarkup,orderConeMarkup,orderSpeedMarkup,orderTeachingFacts} from './modifier-guide.mjs?v=20261209-practice2';
 
 export function placementCancellation(occupied,selected,inspect,id){
  return !!occupied&&(!!selected||inspect===id);
@@ -53,13 +53,13 @@ export function modifierVisual(key,stackText,w=null){
 }
 export function mechanicLesson(index,stackText,patternDiagram){
  switch(index){
- case 1:return card('Cherry protection','<div class="lesson-flow"><div>'+stackText(['mango','cherry'])+'</div><span>+ '+stackText(['apple'])+' →</span><div>'+stackText(['mango','cherry'])+'</div></div>'+note('A Cherry blocks new scoops, but not hazards or the Unscooper. It needs at least one scoop underneath it.'));
+ case 1:return card('Cherry protection','<div class="lesson-flow"><div>'+stackText(['mango','cherry'])+'</div><span>+ '+stackText(['apple'])+' →</span><div>'+stackText(['mango','cherry'])+'</div></div><div class="lesson-flow"><div>'+stackText([])+'</div><span>+ '+stackText(['cherry'])+' →</span><div>'+stackText([])+'</div></div>'+note('Nothing can be placed on top of a Cherry. It cannot be added to an empty cone. Hazards and the Unscooper can still affect it.'));
  case 2:case 3:return card('Same beat, same cone? Clash!','<div class="lesson-flow"><div>'+stackText(index===2?['mango']:['apple'])+'</div><span>+ </span><div>'+stackText(index===2?['blackberry']:['strawberry'])+'</div><span>→ ✕</span></div>'+note('If two or more stands target the same cone on the same beat, none acts, even if one would do nothing.'));
  case 4:return card('Unscoop the top','<div class="lesson-flow"><div>'+stackText(['mango','apple'])+'</div><span>→</span><div>'+stackText(['mango'])+'</div></div>'+note('The Unscooper removes one top layer on beat 4, including a Cherry.'));
  case 5:return card('Fixed stands','<div class="lesson-sequence"><b>▣ Fixed</b><b>🔒</b></div>'+note('A fixed stand triggers normally, but stays on its stone base. Work around it.'));
  case 6:return patternLesson(patternDiagram,true);
- case 7:return card('Log first, stand second','<div class="lesson-flow"><div>'+stackText(['mango','blueberry'])+'</div><span>🪵 →</span><div>'+stackText(['mango'])+'</div></div>'+note('Crossing a log removes the top scoop once per cone, even a Cherry. An empty cone is unaffected. If crossing lands on a beat, the log acts first.'));
- case 8:return card('Watch for bird splatters','<div class="lesson-flow"><div>'+stackText(['mango'])+'</div><span>🐦 →</span><div>'+stackText(['dirty:mango'])+'</div></div>'+note('The bird flies from OUT toward IN. It spoils the top scoop on a splatter-marked tile when it reaches it on a beat. Remove the spoiled layer; empty cones are safe.'));
+ case 7:return card('Hazards first, stands second','<div class="lesson-flow"><div>'+stackText(['apple'])+'</div><span>🪵 →</span><div>'+stackText([])+'</div><span>+ '+stackText(['mango'])+' →</span><div>'+stackText(['mango'])+'</div></div>'+note('On the same beat, the log removes Apple before Mango is added. A log removes the top scoop once per cone, even a Cherry. Empty cones are unaffected.'));
+ case 8:return card('Watch for bird splatters','<div class="lesson-flow"><div>'+stackText(['mango'])+'</div><span>🐦 →</span><div>'+stackText(['dirty:mango'])+'</div></div><div class="lesson-flow"><div>'+stackText([])+'</div><span>🐦 →</span><div>'+stackText([])+'</div></div>'+note('The bird flies from OUT toward IN. It spoils the top scoop on a splatter-marked tile when it reaches it on a beat. Remove the spoiled layer. Empty cones cannot be spoiled. If a bird and stand act on the same beat, the bird acts first.'));
  case 9:return modifierVisual('lane',stackText);
  default:return '';
  }
