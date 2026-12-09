@@ -6,6 +6,7 @@ import json
 import pathlib
 import re
 import shutil
+import tomllib
 
 PIN = "ec628ee84d8d7355f90e1a1ad686573ee4184f35"
 ALLOWED = {"MIT", "Apache-2.0", "Zlib", "0BSD", "BSD-2-Clause", "Unlicense", "Unicode-3.0"}
@@ -22,6 +23,10 @@ def collect(build, upstream):
         raise ValueError("Review directory already exists; use a fresh build")
     out.mkdir()
     rows = []
+    lock = tomllib.loads((build / 'Cargo.lock').read_text())
+    locked = {(x['name'], x['version']): x for x in lock['package']}
+    # Preserve exact package origin and checksum, plus VCS metadata if shipped.
+    # Do not automatically substitute a generic license text for missing evidence.
     for p in inventory:
         name, version = p["name"], p["version"]
         if not re.fullmatch(r"[A-Za-z0-9_.+-]+", name) or not re.fullmatch(r"[A-Za-z0-9_.+-]+", version):
@@ -38,6 +43,10 @@ def collect(build, upstream):
             explicit = (root / p["license_file"]).resolve()
             if explicit.is_file() and explicit not in files:
                 files.append(explicit)
+        # Search packaged license subdirectories as well as top-level names.
+        for directory in [root / 'LICENSES', root / 'licenses']:
+            if directory.is_dir():
+                files.extend(x for x in sorted(directory.iterdir()) if x.is_file())
         dest = out / "notices" / (name + "-" + version)
         dest.mkdir(parents=True)
         evidence = []
@@ -46,7 +55,24 @@ def collect(build, upstream):
             shutil.copyfile(file, target)
             evidence.append({"file": str(target.relative_to(out)), "sha256": digest(target)})
         # An SPDX declaration is not evidence that all required notices exist.
+        meta = root / '.cargo_vcs_info.json'
+        vcs = json.loads(meta.read_text()) if meta.is_file() else None
+        package = locked.get((name, version), {})
+        # Source-level copyright/license references are review leads, not full texts.
+        leads = []
+        if not evidence:
+            for file in sorted(root.rglob('*')):
+                if not file.is_file() or file.suffix.lower() not in {'.rs', '.md', '.toml', '.txt'} or file.stat().st_size > 2000000:
+                    continue
+                for n, line in enumerate(file.read_text(errors='replace').splitlines(), 1):
+                    if re.search(r'copyright|SPDX-License-Identifier|licensed under|license =', line, re.I):
+                        leads.append({'path': str(file.relative_to(root)), 'line': n, 'text': line[:500]})
+                    if len(leads) >= 80:
+                        break
+                if len(leads) >= 80:
+                    break
         rows.append({"name": name, "version": version, "license": expression,
+                     "source": package.get('source'), "checksum": package.get('checksum'), "vcs": vcs, "source_leads": leads,
                      "declared_permissive": bool(tokens) and tokens <= ALLOWED,
                      "evidence": evidence, "manual_review_required": True})
     assets = ["pkg/visloc_wasm.js", "pkg/visloc_wasm_bg.wasm", "pkg/package.json", "Cargo.lock", "LICENSE-MIT", "LICENSE-APACHE", "upstream-commit.txt"]

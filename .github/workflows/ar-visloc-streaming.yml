@@ -44,7 +44,7 @@ jobs:
       - name: Build and initialize
         id: build_engine
         run: bash tools/ar-visloc-build.sh "$RUNNER_TEMP/visloc" "$RUNNER_TEMP/visloc-build"
-      - name: Collect distribution license evidence and integrity manifest
+      - name: Collect distribution license evidence and exact package provenance
         run: python3 tools/ar-visloc-distribution-review.py "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc"
       - name: Install replay dependencies
         run: python3 -m venv "$RUNNER_TEMP/replay-venv" && "$RUNNER_TEMP/replay-venv/bin/pip" install numpy==2.2.6 scipy==1.15.3 Pillow==11.2.1
