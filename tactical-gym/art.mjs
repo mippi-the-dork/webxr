@@ -10,6 +10,7 @@ export const CARDINALS=[{label:'N',x:0,z:-3.73,face:0,arrow:'↑'},{label:'E',x:
 export const tokenArt=u=>({...CLASS_ART[u.kind],letter:u.role==='sentinel'?'S':u.role==='skirmisher'?'K':CLASS_ART[u.kind].letter});
 export function terrainArt(h,surface,parity){
  const ground=[[[0x718d5d,0x799565],0x93806a],[[0x8fa16d,0x98a875],0x8d7965],[[0xb0b98b,0xb8c092],0x897766]][h];
+ if(surface==='mud')return {cap:parity%2?0x907254:0x846649,side:0x78614a,accent:0xb49a72};
  return {cap:surface==='water'?0x3d8da2:ground[0][parity%2],side:surface==='water'?0x45696a:ground[1],accent:surface==='water'?0x9ad7d6:0xb7c795};
 }
 export function createArt(T,mesh){
