@@ -25,6 +25,12 @@ export const ACTIONS={
  reposition:{name:'Reposition',cost:1,range:4,target:'tile',description:'Traverse up to 4 tiles, including steps of two levels.'},
  raise:{name:'Raise',cost:1,range:3,target:'terrain',delta:1,description:'Raise a mutable tile by one level, carrying its occupant.'},
  lower:{name:'Lower',cost:1,range:3,target:'terrain',delta:-1,description:'Lower a mutable tile by one level, carrying its occupant.'},
+ rally:{name:'Rally',cost:1,range:2,target:'ally',description:'Restore 1 AP to an ally who has spent AP. Cannot exceed 2 AP.'},
+ bulwark:{name:'Shield Bash',cost:1,range:1,target:'enemy',damage:2,description:'Damage an adjacent enemy without frontal shield reduction.'},
+ leap:{name:'Leap',cost:1,range:3,target:'tile',description:'Jump directly to an unoccupied tile, ignoring intervening terrain.'},
+ bog:{name:'Bog',cost:1,range:3,target:'terrain',description:'Turn a mutable grass tile into mud without changing elevation.'},
+ excavate:{name:'Excavate',cost:1,range:2,target:'terrain',delta:-2,description:'Lower a height-2 tile directly to height 0.'},
+ rune:{name:'Rune Mend',cost:2,range:2,target:'ally',description:'Restore up to 3 HP to a living ally.'},
  cleave:{name:'Cleave',cost:2,range:1,target:'enemy',damage:3,description:'Strike the target and all other adjacent enemies within one elevation level.'},
  snipe:{name:'Snipe',cost:2,range:6,target:'enemy',damage:6,description:'A powerful long-range shot requiring a clear firing line.'},
  terraform:{name:'Terraform',cost:2,range:3,target:'terrain',delta:1,description:'Raise a tile and its eligible cardinal neighbors by one level.'},
@@ -41,6 +47,12 @@ export const MODIFIERS={
  pursuit:{name:'Pursuit',unit:'v',description:'After a lethal Strike, refund its AP once per action. Requires a living target and cannot exceed 2 AP.'},
  highground:{name:'High Ground',unit:'r',description:'Shoot deals 2 additional damage when the Ranger is above the target.'},
  tremor:{name:'Tremor',unit:'g',description:'Lower an enemy-occupied tile to deal 2 damage to that enemy.'},
+ shieldmaster:{name:'Shieldmaster',unit:'v',requires:'guardian',rarity:'legendary',description:'Unlock Shield Bash: bypass frontal armor.'},
+ commander:{name:'Commander',unit:'v',requires:'warlord',rarity:'legendary',description:'Unlock Rally: transfer one AP to an ally.'},
+ windwalker:{name:'Windwalker',unit:'r',requires:'scout',rarity:'legendary',description:'Unlock Leap: jump over intervening terrain.'},
+ mirecraft:{name:'Mirecraft',unit:'r',requires:'trapper',rarity:'legendary',description:'Unlock Bog: create movement-slowing mud.'},
+ deepcut:{name:'Deep Cut',unit:'g',requires:'elementalist',rarity:'legendary',description:'Unlock Excavate: lower height-2 terrain in one action.'},
+ liferune:{name:'Life Rune',unit:'g',requires:'runesmith',rarity:'legendary',description:'Unlock Rune Mend: restore 3 HP to a living ally.'},
  whirlwind:{name:'Whirlwind',unit:'v',requires:'berserker',rarity:'legendary',description:'Unlock Cleave: 2 AP to strike all adjacent enemies.'},
  marksmanmaster:{name:'Perfect Shot',unit:'r',requires:'sniper',rarity:'legendary',description:'Unlock Snipe: 2 AP, 6 range, 6 damage.'},
  worldshape:{name:'Worldshaper',unit:'g',requires:'earthshaper',rarity:'legendary',description:'Unlock Terraform: raise a cross-shaped area for 2 AP.'},
@@ -68,7 +80,7 @@ export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
  if(['breaker','titan'].includes(u.role))return [...CLASSES[u.kind].actions,'shove'];
- return [...CLASSES[u.kind].actions,...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[])];
+ return [...CLASSES[u.kind].actions,...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)];
 }
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player')return u?.role==='titan'&&action==='shove'?{...base,damage:3}:base;
@@ -1410,15 +1422,19 @@ export function reason(s,id,action,target){
  if(u.team!==s.phase)return 'Not this unit’s phase';
  if(u.ap<a.cost)return 'Not enough AP';
  if(!Number.isInteger(target)||target<0||target>=s.tiles.length)return 'Outside battlefield';
+ if(action==='leap')return distance(u.pos,target)<=a.range&&!occupant(s,target)&&!tile(s,target).wall?null:'Invalid landing tile';
  if(action==='move'||action==='reposition')return reachable(s,u,action).has(target)?null:'No legal path within range';
  const d=distance(u.pos,target),v=occupant(s,target),t=tile(s,target);
  if(d>a.range)return 'Out of range';
  if(a.target==='terrain'){
   if(t.immutable||t.wall)return 'Terrain is fixed';
+  if(action==='bog')return t.surface==='grass'?null:'Requires grass';
   if(t.h+a.delta<0||t.h+a.delta>MAX_HEIGHT)return 'Elevation limit';
   return null;
  }
  if(!v||v.id===id||(a.target==='enemy'&&v.team===u.team)||(a.target==='ally'&&v.team!==u.team))return 'Invalid unit target';
+ if(action==='rally')return v.ap<MAX_AP?null:'Ally already has full AP';
+ if(action==='rune')return v.hp<CLASSES[v.kind].hp?null:'Ally already has full HP';
  if(action==='guard'&&s.guard===v.id)return 'Already guarded';
  if(action==='shoot'||action==='snipe')return clearLine(s,u.pos,target)?null:'Firing line blocked';
  if(d!==1||Math.abs(tile(s,u.pos).h-t.h)>1)return 'Target is not adjacent at a reachable height';
@@ -1488,18 +1504,21 @@ export function act(s,id,action,target){
  if(action==='move'||action==='reposition'){s.undo=u.team==='player'?{id,pos:u.pos,face:u.face,ap:u.ap,events:copy(s.events),stats:copy(s.stats)}:null;}
  else s.undo=null;
  u.ap-=a.cost;s.stats.actions++;event(s,'action',unitName(u)+' uses '+a.name,{id,action,target});
- if(a.target==='tile'){const path=reachable(s,u,action).get(target);u.face=facing(path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;}
+ if(a.target==='tile'){const path=action==='leap'?[target]:reachable(s,u,action).get(target);u.face=facing(path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;}
+ else if(action==='bog'){tile(s,target).surface='mud';event(s,'terrain','Grass becomes mud',{target});s.stats.terrain++;}
  else if(a.target==='terrain'){
   const secondary=(hasModifier(s,id,'fault')||hasModifier(s,id,'tectonic')||hasModifier(s,id,'runesmith'))?faultTile(s,u,target,a.delta):null;
   tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
-  if(action==='lower'&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0);if(n)damage(s,v,n,u);}
+  if(['lower','excavate'].includes(action)&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0);if(n)damage(s,v,n,u);}
   if(action==='terraform'){const [x,z]=coords(target);for(const [dx,dz] of DIRS){if(!inBounds(x+dx,z+dz))continue;const p=key(x+dx,z+dz),t=tile(s,p);if(!t.wall&&!t.immutable&&t.h<MAX_HEIGHT){t.h++;s.stats.terrain++;event(s,'fault','Terraform raises neighboring tile',{target:p});}}}
   if(secondary!==null&&action!=='terraform'){tile(s,secondary).h+=a.delta;s.stats.terrain++;const [x,z]=coords(secondary);event(s,'fault','Fault Line: tile '+(x+1)+','+(z+1)+' elevation '+tile(s,secondary).h,{target:secondary});}
  }
+ else if(action==='rally'){v.ap=Math.min(MAX_AP,v.ap+1);event(s,'refund',unitName(v)+' gains 1 AP',{id:v.id,target});}
+ else if(action==='rune'){const amount=Math.min(3,CLASSES[v.kind].hp-v.hp);v.hp+=amount;event(s,'heal',unitName(v)+' recovers '+amount+' HP',{id:v.id,target,amount});}
  else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
   const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
-  u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;damage(s,v,a.damage+bonus+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:action!=='shove'});
+  u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;damage(s,v,a.damage+bonus+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:!['shove','bulwark'].includes(action)});
   if(action==='strike'&&!v.hp&&(hasModifier(s,id,'pursuit')||hasModifier(s,id,'frenzy'))){u.ap=Math.min(MAX_AP,u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
   if(action==='cleave')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1)){event(s,'aftershock','Cleave hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,a.damage,u,{direct:true});}
   if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
@@ -1522,7 +1541,7 @@ export function previewAction(s,id,action,target){
  const damage=impacts.filter(e=>e.type==='damage').reduce((n,e)=>n+e.amount,0);
  let summary=impacts.map(e=>e.message).join(' · ');
  if(ACTIONS[action].target==='tile'){
-  const path=reachable(s,unit(s,id),action).get(target);
+  const path=action==='leap'?[target]:reachable(s,unit(s,id),action).get(target);
   summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h+(next.outcome?' · '+next.resultReason:'');
  }
  if(ACTIONS[action].target==='terrain'){
