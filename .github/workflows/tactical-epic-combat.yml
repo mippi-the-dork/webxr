@@ -1,0 +1,32 @@
+name: Tactical Gym Epic checkpoint combat comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-epic-combat.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 17, 42, 73]
+        job: [none, guardian, sniper, elementalist]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare production and Epic checkpoints
+        run: |
+          set -o pipefail
+          mkdir -p audit-results
+          node --input-type=module -e 'import {combatTrajectory} from "./tactical-gym/tests/reward-combat-study.mjs";for(const mode of ["control","epic"]){const job="${{ matrix.job }}";const r=combatTrajectory(${{ matrix.seed }},mode,{catalog:13,width:8,job:job==="none"?null:job,specialize:true});console.log("RESULT "+JSON.stringify(r));}' | tee audit-results/comparison.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: epic-combat-${{ matrix.seed }}-${{ matrix.job }}
+          path: audit-results/
