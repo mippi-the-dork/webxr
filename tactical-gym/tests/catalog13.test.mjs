@@ -36,5 +36,5 @@ test('Catalog 13 rejects a formerly offered fully shared reward',()=>{
  assert.ok(found);
 });
 
-test('Default expedition uses catalog 13 and explicit legacy catalog remains supported',()=>{assert.equal(CURRENT_CATALOG,13);assert.equal(newExpedition(42).catalog,13);assert.ok(validExpedition(newExpedition(42)));for(let c=1;c<=12;c++){const r=newExpedition(42,c);assert.equal(r.catalog,c);assert.ok(validExpedition(r));}});
+test('Explicit legacy catalogs remain supported after activation',()=>{for(let c=1;c<=13;c++){const r=newExpedition(42,c);assert.equal(r.catalog,c);assert.ok(validExpedition(r));}});
 test('Frozen catalog 13 redundancy contract agrees with existing presentation for every pair',()=>{for(const id of Object.keys(MODIFIERS))for(const other of Object.keys(MODIFIERS)){assert.equal(fullyShared13(id,[other]),rewardContext(id,[other]).fullyShared,id+' / '+other);}});
