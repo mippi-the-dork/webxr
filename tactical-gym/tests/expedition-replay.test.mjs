@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import fixture from './expedition-replay-fixture.mjs';
+import legacy from './expedition-replay-fixture.mjs';
+import current from './expedition-replay-catalog13.mjs';
 import {newExpedition,settleBattle,rewardOptions,chooseReward,enterNode,validExpedition} from '../expedition.mjs';
 import {act,endRound} from '../sim.mjs';
-test('Full recorded catalog-12 expedition remains reproducible',()=>{
+for(const fixture of [legacy,current])test('Full recorded catalog-'+fixture.catalog+' expedition remains reproducible',()=>{
  const r=newExpedition(fixture.seed,fixture.catalog,fixture.job);
  assert.ok(validExpedition(r));
  for(let i=0;i<fixture.battles.length;i++){
