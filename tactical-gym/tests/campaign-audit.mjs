@@ -64,10 +64,10 @@ export function fight(s,opts={}){
 }
 const hash=(name,seed)=>[...name].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,seed>>>0);
 export function run(seed,rewardPolicy,opts={}){
- const model=opts.recovery??'current';const production=model==='production';const r=newExpedition(seed,production?10:9,opts.job??null),battles=[],rewards=[];const transitions=[];const resultOf=(status)=>({seed,rewardPolicy,status,stage:r.stage,battles,rewards,transitions});
+ const model=opts.recovery??'current';const production=model==='production';const r=newExpedition(seed,production?(opts.catalog??10):9,opts.job??null),battles=[],rewards=[];const transitions=[];const resultOf=(status)=>({seed,catalog:r.catalog,rewardPolicy,status,stage:r.stage,battles,rewards,transitions,expeditionReason:r.reason});
  while(r.status==='battle'){
   const result=fight(r.battle,{...opts,seed:seed+r.stage*101});
-  battles.push({node:r.node,stage:r.stage,...result});
+  battles.push({node:r.node,stage:r.stage,...result,heroes:Object.fromEntries(r.battle.units.filter(u=>u.team==='player').map(u=>[u.id,u.hp])),enemies:Object.fromEntries(r.battle.units.filter(u=>u.team==='enemy').map(u=>[u.id,{hp:u.hp,pos:u.pos,role:u.role??null}])),modifiers:[...r.modifiers]});
   if(!settleBattle(r))return resultOf('timeout');
   if((model==='current'||production)&&!validExpedition(r))throw Error('invalid settled checkpoint '+r.node);
   if(r.status!=='reward')break;
@@ -96,6 +96,7 @@ export function study(mode='encounters',seed=1,opts={}){
  if(mode==='jobs')return JOB_STONES.flatMap(job=>['marsh','bastion','summit'].map(node=>({job,node,...fight(battleFor(node,full,[job,...Object.keys(MODIFIERS).filter(x=>MODIFIERS[x].requires===job)]),{...opts,seed})})));
  if(mode==='campaign')return ['recover','draft','adaptive'].map(p=>run(seed,p,opts));
  if(mode==='production')return [{model:'production',...run(seed,'adaptive',{...opts,recovery:'production'})}];
+ if(mode==='fallback')return [10,11].map(catalog=>run(seed,'adaptive',{...opts,catalog,recovery:'production'}));
  if(['recovery','act-recovery','planner'].includes(mode)){const routePlan={};const template=newExpedition(seed,9);for(let i=0;i<11;i++){template.battle.outcome='victory';settleBattle(template);chooseReward(template,'skip');const routes=routeOptions(template).sort((a,b)=>hash(a,seed+i)-hash(b,seed+i));routePlan[i+1]=routes;enterNode(template,routes[0]);}if(mode==='planner')return [2,6,12].map(width=>({model:'hybrid3',width,...run(seed,'adaptive',{...opts,width,routePlan,recovery:'hybrid3'})}));
  const models=mode==='act-recovery'?['current','hybrid3','act-rest','act-reassembly','recovery-and-reward']:['current','passive','hybrid','hybrid-revive'];
  return models.map(model=>({model,...run(seed,'adaptive',{...opts,routePlan,recovery:model==='hybrid-revive'?'hybrid':model,revive:model==='hybrid-revive'})}));}
