@@ -1,6 +1,12 @@
 // Local horizontal progression; no combat stat bonuses.
 export const PROFILE_KEY='webxr-tactical-profile-v1';
 export const UNLOCKS={
+ berserker:{name:'Berserker training',description:'Win Spillway to unlock Berserker as a starting job.',boss:'spillway',job:'berserker'},
+ warlord:{name:'Warlord training',description:'Win Redoubt to unlock Warlord as a starting job.',boss:'redoubt',job:'warlord'},
+ scout:{name:'Scout training',description:'Win Switchback to unlock Scout as a starting job.',boss:'switchback',job:'scout'},
+ trapper:{name:'Trapper training',description:'Win Shallow Ford to unlock Trapper as a starting job.',boss:'ford',job:'trapper'},
+ elementalist:{name:'Elementalist training',description:'Win Abandoned Quarry to unlock Elementalist as a starting job.',boss:'quarry',job:'elementalist'},
+ runesmith:{name:'Runesmith training',description:'Win Citadel Approach to unlock Runesmith as a starting job.',boss:'citadel',job:'runesmith'},
  guardian:{name:'Guardian training',description:'After defeating the Iron Warden, Guardian becomes a selectable starting Job Stone.',boss:'warden',job:'guardian'},
  sniper:{name:'Sniper training',description:'After defeating the Storm Oracle, Sniper becomes a selectable starting Job Stone.',boss:'oracle',job:'sniper'},
  earthshaper:{name:'Earthshaper training',description:'After defeating the Stone Titan, Earthshaper becomes a selectable starting Job Stone.',boss:'titan',job:'earthshaper'}
