@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 202-test baseline, run #119 (48419572320): https://github.com/mippi-the-dork/webxr/actions/runs/48419572320
+Last verified regression: 204-test baseline, run #124 (48420038604): https://github.com/mippi-the-dork/webxr/actions/runs/48420038604
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -260,15 +260,24 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Regression 48419572320 passed: 202 tests, including all three fixed expedition replays and initial recorder tests.
 - c1e256e8df3e9da34f1aff164d834215d428590b: recorder overflow preferentially evicts old previews for non-preview events, retains 2500 cap, reports drops. analyzeRecording summarizes action/hero counts, terrain, shoves, switches, invalid attempts, undo, inspection, forecast, unused AP, same-phase terrain followed by allied attack, outcomes and reward choices. Descriptive only: counts include undone moves, sequential actions do not prove causality. Partial capture flagged.
 - 615c32c13e78ea5bdeec1c6a92212c63faedfd83: session summary dialog, explicit orientation, expedition start/abandon, practice restoration, corrected expedition node and originating route/reward context. No persistent analytics or network. Still incomplete: practice outcomes, resumed enemy-phase observations, elapsed time, explicit input mode; repeated encounter-open can split resumed encounter segments. Not browser-tested.
-- 79b4fbe96df9ef9cdfaf298ee70a1646e6153c3f: updated overflow regression and two analysis tests (sequence, phase/undo boundaries). Authored baseline 204, pending CI.
+- 79b4fbe96df9ef9cdfaf298ee70a1646e6153c3f: updated overflow regression and two analysis tests (sequence, phase/undo boundaries). 204 baseline verified; 209 authored.
 - 5d835536b78a2365fe18f848b8793308554b7912: tactical-19 cache key.
 - No production combat, save, layout or reward changes. Next prioritize browser smoke coverage, evidence-based mastery evaluation and formative human testing.
 
+## Latest pass: tactical accomplishment evidence
+
+- Regression 48420038604 passed, 204 tests.
+- 4ea214abbbad0306edfce5cbb02c63cf07deda95: mastery.mjs optional encounter-local accomplishment tracker. Recognizes terrain-assisted allied attack (same-phase terrain restoration counterfactual, current positions/AP), environmental shove, reduced predicted damage, loss of adjacent Warden support, Oracle elevation equalization, intact objective victory. Deduplicated until encounter reset. Forecast is a conditional prediction, not realized protection; counterfactual holds positions fixed and does not reconstruct full alternative history. No claims of player intent. Existing generic mastery, unlocks and saved history unchanged.
+- 769cf08c65e852bfcfb4251731963ccfae2861e7: game integration, combat feedback on player actions, Expedition > Tactical accomplishments, optional recorder event, reset on load and phase/undo boundaries. Objective recognition includes enemy-phase victory. Accomplishments are transient and not persisted. Not browser-tested; assess performance cost of extra forecasts and preview comparisons, particularly on mobile.
+- 7a9fc54ecfba338b5927a4b0cc1b662fb80e7c97: five tests covering Oracle elevation, solo exclusion, allied bonus, intact objective, environmental event recognition. Authored 209, pending CI. Environmental test uses synthetic event evidence, not full actual shove replay; strengthen with committed simulation fixtures. Add direct defensive and formation tests, negative irrelevant terrain and phase boundaries.
+- 4ea3bbc82ab5c8feb34bd71d872788bc8ba3f28a: tactical-20 cache.
+- This is an initial evidence layer, not comprehensive encounter-specific mastery criteria. Map evidence to encounter contracts after verifying multiple approaches. No new progression rules, combat mechanics, layouts or saves.
+
 ## Next work, in order
 
-1. Verify regression after 5d835536b78a2365fe18f848b8793308554b7912 and confirm 204 tests. Review actual browser integration and smoke test recorder start/stop/export/clear, summary, route contexts.
+1. Verify regression after 4ea3bbc82ab5c8feb34bd71d872788bc8ba3f28a and confirm 209 tests. Inspect any errors and strengthen accomplishment evidence fixtures. Browser smoke coverage remains outstanding.
 2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
-3. Establish encounter-specific mastery criteria with multiple valid approaches and reliable observable evidence; do not change legacy mastery or save contracts without explicit versioning. Final reward purpose can be revisited based on playtest evidence.
+3. Refine initial tactical accomplishment evidence: validate real environmental impacts, Warden support loss, forecast comparison, irrelevant terrain and boundaries; map to encounter-specific objectives without requiring a prescribed solution. Preserve existing mastery unlocks and save contracts.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
 6. First-act vertical slice: coherent learning sequence, mastery opportunities, pacing, clarity, feedback. Keep twelve-battle campaign intact.
@@ -283,5 +292,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-19 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-20 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
