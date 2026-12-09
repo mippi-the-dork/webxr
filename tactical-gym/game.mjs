@@ -2,7 +2,7 @@ import * as T from 'three';
 import {OrbitControls} from '../ice-cream-park/vendor/OrbitControls.js';
 import {NativeProvider,nativeSupported,BrowserARView,ManagedProvider} from '../shared/ar/index.mjs';
 import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reachable,clearLine,distance,reason,act,previewAction,undoMove,orient,beginEnemy,enemyAction,fresh,fixture,validSave,SAVE_KEY,MISSIONS,SKIRMISHES,objectiveStatus,MODIFIERS,actionSpec,unitActions,guardActive,BUILD_FIXTURES,unitName,unitDescription} from './sim.mjs';
-import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode,expeditionLength,ROUTE_REWARDS,recoveryValue,rarityOf,equippedJob,bossNode,isBossStage,recoveryPreview} from './expedition.mjs';
+import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,CURRENT_CATALOG,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode,expeditionLength,ROUTE_REWARDS,recoveryValue,rarityOf,equippedJob,bossNode,isBossStage,recoveryPreview} from './expedition.mjs';
 import {PROFILE_KEY,UNLOCKS,freshProfile,validProfile,recordExpedition,startingJobs,profileStats} from './profile.mjs';
 import {LAB_MAPS,LAB_BUILDS,labState,labConfig,labTitle,labSummary} from './lab.mjs';
 import {forecastPhase,combatCues,combatMoment,LESSONS,lessonState,encounterGuidance,rewardContext} from './presentation.mjs';
@@ -285,7 +285,7 @@ function activateExpedition(){
  save();update();
 }
 function startExpedition(){
- const begin=job=>{expedition=newExpedition(crypto.getRandomValues(new Uint32Array(1))[0],12,job);dialog.close();activateExpedition();};
+ const begin=job=>{expedition=newExpedition(crypto.getRandomValues(new Uint32Array(1))[0],CURRENT_CATALOG,job);dialog.close();activateExpedition();};
  const jobs=startingJobs(profile);if(!jobs.length){begin(null);return;}
  openDialog('Starting specialization',c=>{expeditionChoice(c,'Unmodified squad','Earn every specialization during the expedition.',()=>begin(null));for(const job of jobs)expeditionChoice(c,MODIFIERS[job].name,MODIFIERS[job].description,()=>begin(job));});
 }
@@ -343,11 +343,11 @@ function showExpedition(){
   }else if(r.status==='battle'){
    expeditionChoice(c,scenario==='expedition'?'Return to battle':'Resume expedition',ENCOUNTERS[r.node].goal,()=>{dialog.close();if(scenario!=='expedition')activateExpedition();},{expeditionResume:'true'});
   }else if(r.status==='reward'){
-   if(r.catalog>=10&&isBossStage(r.stage)){const milestone=document.createElement('h3');milestone.className='act-milestone';milestone.textContent='Act '+(Math.floor(r.stage/4)+1)+' cleared · Squad reassembly';c.append(milestone);}
+   if(r.catalog>=10&&isBossStage(r.stage)){const milestone=document.createElement('h3');milestone.className='act-milestone';milestone.textContent=r.stage===expeditionLength(r)-1?'Final boss defeated · Expedition secured':'Act '+(Math.floor(r.stage/4)+1)+' cleared · Squad reassembly';c.append(milestone);}
    const p=document.createElement('p');p.textContent=r.catalog>=10&&r.stage<expeditionLength(r)-1?(isBossStage(r.stage)?'Act cleared! After your reward, survivors return to full health and fallen heroes return at half health.':'Choose one reward. Every surviving hero also recovers up to 3 HP before the next encounter.'):'Choose one reward. Recovery restores up to '+(r.catalog>=4&&r.node==='survive'?7:5)+' HP to each living hero.';c.append(p);
-   if(r.catalog>=10){const hp=recoveryPreview(r),summary=document.createElement('p');summary.className='recovery-summary';summary.textContent='After automatic recovery: '+['v','r','g'].map(i=>CLASSES[unit(r.battle,i).kind].name+' '+r.hp[i]+' → '+hp[i]+' HP').join(' · ');c.append(summary);}
+   if(r.catalog>=10&&r.stage<expeditionLength(r)-1){const hp=recoveryPreview(r),summary=document.createElement('p');summary.className='recovery-summary';summary.textContent='After automatic recovery: '+['v','r','g'].map(i=>CLASSES[unit(r.battle,i).kind].name+' '+r.hp[i]+' → '+hp[i]+' HP').join(' · ');c.append(summary);}
    for(const id of rewardOptions(r)){
-    const detail=id==='recover'?(r.catalog>=10?'Additional recovery: '+(Object.values(recoveryPreview(r,'recover')).reduce((a,b)=>a+b,0)-Object.values(recoveryPreview(r,'skip')).reduce((a,b)=>a+b,0))+' HP beyond automatic recovery.':'Restore '+recoveryValue(r)+' total HP to the squad.'):id==='skip'?'Continue without a reward.':rewardBuildDetail(r,id);
+    const detail=id==='recover'?(r.catalog>=10?'Additional recovery: '+(Object.values(recoveryPreview(r,'recover')).reduce((a,b)=>a+b,0)-Object.values(recoveryPreview(r,'skip')).reduce((a,b)=>a+b,0))+' HP beyond automatic recovery.'+(isBossStage(r.stage)&&r.stage<expeditionLength(r)-1?' Squad reassembly already restores surviving heroes to full health.':''):'Restore '+recoveryValue(r)+' total HP to the squad.'):id==='skip'?'Continue without a reward.':rewardBuildDetail(r,id);
     expeditionChoice(c,id==='recover'?'Recover':id==='skip'?'Skip reward':MODIFIERS[id].name+' · '+rarityOf(id).toUpperCase(),detail,()=>{const reassembly=r.catalog>=10&&isBossStage(r.stage)&&r.stage<expeditionLength(r)-1;const beforeHP={...r.hp};if(!chooseReward(r,id))return;persistExpedition();showExpedition();if(reassembly){const summary=document.createElement('p');summary.className='act-milestone';summary.textContent='Squad reassembled · '+['v','r','g'].map(i=>CLASSES[unit(r.battle,i).kind].name+' '+beforeHP[i]+' → '+r.hp[i]+' HP').join(' · ');$('dialog-content').prepend(summary);audio.play([{id:'reassembly',at:0}]);}},{reward:id,rarity:MODIFIERS[id]?rarityOf(id):'none'});
    }
   }else{
