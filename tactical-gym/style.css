@@ -352,3 +352,17 @@ footer button{min-height:25px}
 .mission-choice[data-rarity] strong{color:var(--rarity,inherit)}
 .mission-choice[data-rarity="common"]{--rarity:#c3ccc4}.mission-choice[data-rarity="uncommon"]{--rarity:#8ed0a0}.mission-choice[data-rarity="rare"]{--rarity:#8cbcf5}.mission-choice[data-rarity="epic"]{--rarity:#cba3f5}.mission-choice[data-rarity="legendary"]{--rarity:#f5cc79}.mission-choice[data-rarity="none"]{border-inline-start-width:1px}
 .run-node.boss-node{border-color:#d8b36c}.act-heading{display:block;color:#e2c58a;margin-top:.75rem;font-size:.9rem}.journal-unlock{padding:.6rem;border:1px solid #687966;border-radius:.4rem}
+
+/* Compact expedition disclosure sections; keep choices close to the current decision. */
+.expedition-build,.expedition-route{border:1px solid #637767;border-radius:8px;padding:.6rem .75rem;margin:.5rem 0}
+.expedition-build>summary,.expedition-route>summary{cursor:pointer;line-height:1.5;list-style-position:inside}
+.expedition-build>summary:focus-visible,.expedition-route>summary:focus-visible{outline:2px solid #dfbd79;outline-offset:3px}
+.build-hero{padding:.75rem 0;border-top:1px solid #637767;margin-top:.55rem}
+.build-hero p{font-size:.88rem;line-height:1.45;margin:.4rem 0}
+.build-upgrade{display:grid;gap:.2rem;padding:.4rem .6rem;margin:.35rem 0;border-left:3px solid #b2bcb3;background:rgba(125,146,129,.08);border-radius:3px}
+.build-upgrade span{font-size:.88rem;line-height:1.4}
+.build-upgrade[data-rarity=uncommon]{border-color:#8ed0a0}
+.build-upgrade[data-rarity=rare]{border-color:#8cbcf5}
+.build-upgrade[data-rarity=epic]{border-color:#cba3f5}
+.build-upgrade[data-rarity=legendary]{border-color:#f5cc79}
+.recovery-summary{border-left:3px solid #8ed0a0;padding:.5rem .7rem;line-height:1.5}
