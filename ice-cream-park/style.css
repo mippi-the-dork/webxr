@@ -1001,3 +1001,6 @@ body:not(.ar-active) #mode{display:none}
 .actions:has(#replay-order:not([hidden])) #start{grid-column:1/2}
 .actions #replay-order{grid-column:2/4;grid-row:1;padding-inline:5px;font-size:12px;white-space:normal;line-height:1.1}
 @media(max-width:600px),(max-height:500px){.actions #replay-order{font-size:10px}.actions:has(#replay-order:not([hidden])) #start{font-size:11px}.actions:has(#replay-order:not([hidden])) #start::before{display:none}}
+
+/* The modal heading is a programmatic focus target, not an interactive control. */
+#dialog-title:focus{outline:none}
