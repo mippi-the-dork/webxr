@@ -1,0 +1,66 @@
+name: Tactical Gym production balance
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-production-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      max-parallel: 10
+      matrix:
+        batch: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run five production expeditions per shard
+        env:
+          BATCH: ${{ matrix.batch }}
+        run: |
+          mkdir -p audit-results
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import {study} from './tactical-gym/tests/campaign-audit.mjs';
+          const results=[];
+          for(let i=0;i<5;i++){
+            const seed=1+Number(process.env.BATCH)*5+i;
+            const [r]=study('production',seed,{width:12});
+            results.push(r);
+            fs.writeFileSync('audit-results/report.json',JSON.stringify(results));
+            console.log('RESULT '+JSON.stringify({seed,status:r.status,stage:r.stage,wins:r.battles.filter(b=>b.outcome==='victory').length,upgrades:r.rewards.filter(x=>x!=='recover'&&x!=='skip').length,hp:r.battles.at(-1)?.hp,reason:r.battles.at(-1)?.reason,route:r.battles.map(b=>b.node)}));
+          }
+          JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: production-${{ matrix.batch }}
+          path: audit-results/
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1,4,17,42,73,101,211,509]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare recovery at width 12
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/campaign-audit.mjs act-recovery ${{ matrix.seed }} 12 > audit-results/report.json
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("audit-results/report.json"));for(const x of r.results)console.log("RESULT "+JSON.stringify({seed:x.seed,model:x.model,status:x.status,stage:x.stage,wins:x.battles.filter(b=>b.outcome==="victory").length,upgrades:x.rewards.filter(y=>y!=="recover"&&y!=="skip").length,hp:x.battles.at(-1)?.hp,route:x.battles.map(b=>b.node)}));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: comparison-${{ matrix.seed }}
+          path: audit-results/
