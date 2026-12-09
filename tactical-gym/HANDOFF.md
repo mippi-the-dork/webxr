@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 193-test baseline, run #102 (48417238920): https://github.com/mippi-the-dork/webxr/actions/runs/48417238920
+Last verified regression: 196-test baseline, run #106 (48417991415): https://github.com/mippi-the-dork/webxr/actions/runs/48417991415
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -209,7 +209,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 1e4c7ff0b14d3a5ac579153a70e2babd6447141d: specialization-pacing.mjs, synthetic full-health successful trajectories, actual catalog13 selector; 256 seeds x 10 starts x 2 policies=5120 trajectories, 61440 planned rewards. Tracks per-job eligibility, first offer stage, acquisition, both branches. Excludes final reward from experiential acquisition metrics. Conditional on full squad survival; not a combat balance or human study.
 - aa9f2890005ee5033208bcf862c85602cf0bbed6: dedicated pacing workflow.
 - cce4a9e685bca10d8420278ce3564a594f437f42: cache key tactical-16.
-- No reward rule, combat, layout, rarity, recovery or catalog changes. UI changes not independently browser-tested. Pacing workflow passed; comparison and replay capture passed; fixed replay regression and Epic combat study passed; opt-in catalog14 pending. Catalog13 full expedition replay captured; permanent test pending.
+- No reward rule, combat, layout, rarity, recovery or catalog changes. UI changes not independently browser-tested. Pacing workflow passed; comparison and replay capture passed; fixed replay regression and Epic combat study passed; opt-in catalog14 verified; activation regression and replay capture pending. Catalog13 full expedition replay captured; permanent test pending.
 
 ## Latest pass: specialization pacing evidence and production replay capture
 
@@ -233,14 +233,23 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Regression 48417238920 passed, 193 tests including both complete catalog12 and catalog13 replay fixtures.
 - Epic combat comparison 48417331946 passed, all 16 matched pairs retrieved. Control 11 victories, 3 defeats, 2 timeouts; Epic 12 victories, 3 defeats, 1 timeout. None 2/4 vs2/4 victories, Guardian 2/4 vs3/4, Sniper 3/4 vs3/4, Elementalist 4/4 vs4/4. Changed outcomes: Guardian17 defeat->victory, Sniper73 timeout->victory, Sniper42 victory->defeat. Guardian42 defeat moved from defend(stage9) to crownpath(stage10). Small planner sample, no human or definitive balance proof. Combined with synthetic specialization pacing evidence, adopt Epic-only model, retain natural Legendary distribution.
 - c7803c81b08d50777cbaa91e84ccfc3edf715699: opt-in catalog14, constructor and validExpedition accept 14. Frozen Epic checkpoint function after catalog13 shared-effect replacements. At zero-based stages 1,3,5,7,9, if no advanced reward offered, replace last ordinary upgrade with deterministic eligible nonredundant Epic associated with owned job. Preserve jobs, existing advanced rewards, recover/skip, slot count and all earlier catalog histories. No Legendary capstone. Combat rules unchanged.
-- 67191904f0e8b952b93f83546157c73401e644dc: three regression tests, 7680 seeded synthetic reward configurations (64 seeds x 10 starts x12 stages, some fallen Rangers), experimental parity, strategic checkpoints through targeted Epic acquisition and opt-in legacy constructors. Authored suite 196, pending CI. Default stays 13 until verification.
+- 67191904f0e8b952b93f83546157c73401e644dc: three regression tests, 7680 seeded synthetic reward configurations (64 seeds x 10 starts x12 stages, some fallen Rangers), experimental parity, strategic checkpoints through targeted Epic acquisition and opt-in legacy constructors. 196 tests verified; default switched to 14 in activation pass below.
 - Next phase: after activating 14 and preserving a fixed replay, prioritize first-act experience, encounter-specific mastery and local playtest observation. Avoid further broad progression experiments unless actual evidence warrants. No browser/human validation.
+
+## Latest pass: Catalog 14 activation and first-act playtest protocol
+
+- Opt-in catalog14 regression 48417991415 passed, 196 tests.
+- f18e8adf1e0048f64285459a38e444831d84612d and 07d36b342165eb6efe6b1daa6ccea5abdfdbf025: explicit legacy tests and catalog14 default assertion updated.
+- a70a730d6a29fd1748b552211d06f17da6d5a81c: CURRENT_CATALOG=14. Existing game startup references constant, previous catalogs unchanged. 663a6aefe1d4a49561d2c82bd913dc0bcf3a6504: cache key tactical-17.
+- 4eb48bd2167097a643228da6a1863a542ecdef94: production catalog14 replay capture, seed17 Guardian, seed73 Sniper, seed1 Elementalist, width8, max24 rounds, specialization-first reward policy. Actual production checkpoints, pipefail, artifact traces. Pending verification; preserve successful fixed replay next pass.
+- e0e9925836759168fc7b245832d03ffdba48e0c6: PLAYTEST-PROTOCOL.md, first-act formative session plan grounded in ENCOUNTER-DESIGN.md. 5–8 participants, uncoached play, observe deliberate mechanics, reward reasoning, comprehension, continuation; opt-in bounded local exportable instrumentation contract. No instrumentation implemented or human results collected.
+- Catalog14 activation ends planned structural progression studies. Focus on first-act comprehension, mastery, observation and experiential quality. No combat or reward changes beyond activating verified catalog14. Post-activation regression and browser deployment pending.
 
 ## Next work, in order
 
-1. Verify regression for 67191904f0e8b952b93f83546157c73401e644dc; inspect exact failure logs if any. If green, activate CURRENT_CATALOG=14, update default assertions (catalog13.test.mjs and catalog14.test.mjs), bump tactical-17 cache, verify legacy replays. Capture actual catalog14 production trace afterward.
-2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
-3. After activation, investigate final-stage reward purpose and boss recovery redundancy separately. Preserve catalog13 history behavior; isolate versioned rule classification from mutable presentation copy. Add a complete catalog13 replay after a successful production-rule run.
+1. Verify post-activation regression for 663a6aefe1d4a49561d2c82bd913dc0bcf3a6504 and production replay capture 4eb48bd2167097a643228da6a1863a542ecdef94. Preserve successful fixed catalog14 fixture and regression alongside catalog12/13.
+2. Implement opt-in local playtest instrumentation per PLAYTEST-PROTOCOL.md; include bounded capture, export/clear, committed actions vs previews, undo/restart, outcomes and strategic choices. Test pure recorder before integrating.
+3. Establish encounter-specific mastery criteria with multiple valid approaches and reliable observable evidence; do not change legacy mastery or save contracts without explicit versioning. Final reward purpose can be revisited based on playtest evidence.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
 6. First-act vertical slice: coherent learning sequence, mastery opportunities, pacing, clarity, feedback. Keep twelve-battle campaign intact.
@@ -255,5 +264,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-16 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-17 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
