@@ -1,0 +1,31 @@
+name: Tactical Gym Oracle diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-oracle.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [6,12,14,19,37,47,49,43]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare progress-aware planner and baseline
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/campaign-audit.mjs oracle-diagnostics ${{ matrix.seed }} 12 > audit-results/report.json
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("audit-results/report.json"));for(const x of r.results)console.log("RESULT "+JSON.stringify({seed:x.seed,policy:x.policy,status:x.status,stage:x.stage,battles:x.battles.map(b=>({node:b.node,outcome:b.outcome,round:b.round,heroes:b.heroes,enemies:b.enemies,pebble:b.usage.pebble??0,repeated:b.repeatedStates,rounds:b.rounds}))}));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: oracle-${{ matrix.seed }}
+          path: audit-results/
