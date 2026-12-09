@@ -69,3 +69,20 @@ export function lessonState(id){
  else s=fixture('ridge');
  s.encounter=id;return s;
 }
+
+// Encounter-specific guidance, not scripted solutions. No campaign state changes.
+export const ENCOUNTER_GUIDANCE={
+ ridge:{focus:'Coordinate the squad',hint:'Switch heroes freely before ending the phase. Use elevation to open a shot or create a downhill shove.',mastery:'Try combining actions from different heroes before the enemy responds.'},
+ defend:{focus:'Control access',hint:'Protect the gold gate tile. Blocking access and displacing enemies can matter more than damage.',mastery:'Keep the gate safe while preserving squad health.'},
+ capture:{focus:'Control contested space',hint:'Occupy a gold stone and keep enemies off both stones. Inspect movement routes and use Shove to clear occupied positions.',mastery:'Secure the stones for two consecutive enemy phases.'},
+ escort:{focus:'Construct a safe route',hint:'The Geomancer must reach the gold exit. Modify elevations to create a route while the other heroes protect it.',mastery:'Advance the courier without leaving the squad exposed.'},
+ survive:{focus:'Manage exposure',hint:'You only need one hero to survive three enemy phases. Block firing lanes, retreat or eliminate dangerous enemies.',mastery:'Preserve the entire squad if possible.'},
+ ford:{focus:'Choose approach lanes',hint:'Mud slows ordinary movement. Inspect alternative routes and use the Ranger’s Reposition when appropriate.',mastery:'Combine movement and terrain changes to avoid unnecessary exposure.'},
+ watchtower:{focus:'Challenge high ground',hint:'Inspect the elevated Marksman and nearby cover. Create firing access without exposing the entire squad.',mastery:'Neutralize the firing position through coordinated actions.'},
+ orchard:{focus:'Avoid isolated heroes',hint:'The obstacles divide the approach lanes. Keep the squad close enough to support each other.',mastery:'Use cover and focus attacks rather than fighting separate battles.'},
+ spillway:{focus:'Weaponize elevation',hint:'Inspect downhill landing tiles and preview Shove. Lower terrain to create a more favorable landing.',mastery:'Create an environmental damage opportunity before committing to a direct attack.'},
+ warden:{focus:'Break the formation',hint:'The Warden gains extra frontal protection from adjacent allies. Separate the formation, flank it or eliminate its support.',mastery:'Use displacement, facing and squad sequencing to bypass the protection.'},
+ oracle:{focus:'Neutralize elevation',hint:'The Oracle deals extra damage from higher ground. Inspect enemy reach and use terrain changes to reduce exposure.',mastery:'Create a safe firing position before committing to an attack.'},
+ titan:{focus:'Control landing positions',hint:'The Titan is especially dangerous when shoving. Inspect ledges, obstacles and the enemy-phase forecast.',mastery:'Preserve safe positions while creating openings for coordinated attacks.'}
+};
+export function encounterGuidance(node){return ENCOUNTER_GUIDANCE[node]??null;}
