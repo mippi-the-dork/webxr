@@ -13,23 +13,28 @@ export function createAccomplishments(){
  reset(){phase=null;changes.clear();earned.clear();},
  boundary(){phase=null;changes.clear();},
  list(){return [...earned].map(id=>({id,label:ACCOMPLISHMENTS[id]}));},
+ outcome(after){
+  if(after.outcome!=='victory'||!after.objective||!['v','r','g'].every(k=>unit(after,k)?.hp>0)||earned.has('objective'))return [];
+  earned.add('objective');return [{id:'objective',label:ACCOMPLISHMENTS.objective}];
+ },
  action(before,after,id,action,target,events=[]){
   if(before.phase!=='player'||unit(before,id)?.team!=='player')return [];
   if(phase!==before.round){phase=before.round;changes.clear();}
-  const found=new Set(),actor=unit(before,id),victim=occupant(before,target);
+  const found=new Set(),victim=occupant(before,target);
   if(terrainActions.has(action)){
    for(let i=0;i<before.tiles.length;i++)if(before.tiles[i].h!==after.tiles[i].h||before.tiles[i].surface!==after.tiles[i].surface){
     if(!changes.has(i))changes.set(i,{h:before.tiles[i].h,surface:before.tiles[i].surface,hero:id});
    }
-   if(!after.outcome){
-    const damage=s=>forecastPhase(s).damage.reduce((n,row)=>n+row.amount,0);
-    // Compare the deterministic enemy phase, not potential threat reach.
-    const a=damage(before),b=damage(after);if(Number.isFinite(a)&&Number.isFinite(b)&&b<a&&forecastPhase(after).outcome!=='defeat')found.add('protection');
+   if(!after.outcome&&!earned.has('protection')){
+    // Compare two deterministic forecasts once each; never reward a forecast defeat.
+    const a=forecastPhase(before),b=forecastPhase(after);
+    const damage=f=>f.damage.reduce((n,row)=>n+row.amount,0);
+    if(a&&b&&b.outcome!=='defeat'&&damage(b)<damage(a))found.add('protection');
    }
    const enemy=alive(before).filter(u=>u.team==='enemy'&&u.role==='oracle');
    if(enemy.some(u=>alive(before).some(v=>v.team==='player'&&before.tiles[v.pos].h<before.tiles[u.pos].h&&after.tiles[v.pos].h>=after.tiles[u.pos].h)))found.add('height');
   }
-  if(attackActions.has(action)&&victim?.team==='enemy'&&changes.size){
+  if(!earned.has('combination')&&attackActions.has(action)&&victim?.team==='enemy'&&changes.size){
    const baseline=copy(before);let restored=false;
    for(const [i,t] of changes)if(t.hero!==id){baseline.tiles[i].h=t.h;baseline.tiles[i].surface=t.surface;restored=true;}
    if(restored){const a=previewAction(baseline,id,action,target),b=previewAction(before,id,action,target);
