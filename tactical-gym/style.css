@@ -45,3 +45,13 @@
 .flat-tile.legal.ally{border:3px solid #a2efb6}.flat-tile.guarded .token{outline:2px solid #a2efb6}.flat-tile.secondary-preview{box-shadow:inset 0 0 0 3px #ffdc81;outline:2px solid #ffdc81;z-index:2}
 
 .flat-tile .token.sentinel{background:#794d59}.flat-tile .token.skirmisher{background:#925a23}
+
+#threat-summary{font-size:12px;color:#ffd0b8;border-left:3px solid #ed886b;padding:3px 7px;background:#56382e70;border-radius:4px}
+.flat-tile.threatened{box-shadow:inset 0 0 0 3px #f08475}.threat-number{position:absolute;right:2px;top:1px;background:#7c342b;color:#fff4e8;font-size:10px;font-weight:600;border-radius:4px;padding:0 3px}
+.flat-tile.pending-target{outline:3px solid #fff0a3;z-index:3}.damage-float{position:absolute;top:30%;right:4px;font-size:13px;font-weight:700;color:#fff2bb;text-shadow:0 1px 3px #111;pointer-events:none;z-index:4}
+.projectile{position:absolute;width:8px;height:8px;border-radius:50%;background:#ffe5a2;box-shadow:0 0 8px #ffd55b;z-index:5;pointer-events:none}
+.battle-stats{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;margin:0}.battle-stats dt{color:var(--muted)}.battle-stats dd{margin:0;font-variant-numeric:tabular-nums}
+#commit-action{align-self:flex-start;min-height:34px;padding:5px 12px}
+@media(max-height:500px) and (orientation:landscape){#threat-summary{font-size:10px}#commit-action{min-height:28px;padding:3px 9px}}
+/* Keep phase controls reachable in short landscape viewports, even with a long objective or preview. */
+@media(max-height:500px) and (orientation:landscape){#hud{display:grid;grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden}#action-panel{min-height:0;overflow:auto}.turn{display:grid;grid-template-columns:1fr 1fr;gap:3px}.turn .facing{grid-column:1/-1}.turn button{min-height:27px;padding:3px 5px;font-size:11px}.facing button{min-height:23px;padding:1px 7px}}

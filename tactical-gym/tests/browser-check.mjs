@@ -9,6 +9,7 @@ import {fresh,key,SAVE_KEY} from '../sim.mjs';
 const require=createRequire(import.meta.url),{chromium}=require('playwright');
 const executablePath=process.env.TACTICAL_CHROMIUM||undefined;
 const args=['--no-sandbox','--enable-unsafe-swiftshader'];
+if(process.env.TACTICAL_SWIFTSHADER)args.push('--use-gl=angle','--use-angle=swiftshader');
 if(process.env.TACTICAL_NO_GPU)args.push('--disable-gpu','--disable-software-rasterizer','--no-zygote','--single-process');
 const browser=await chromium.launch({headless:true,executablePath,args});
 try{
@@ -22,6 +23,18 @@ try{
  await p.waitForSelector('[data-unit="v"]');
  const state=()=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)),SAVE_KEY);
  const initial=await state();assert.equal(initial.round,1);
+ // Forecast is conditional, read-only, and visible without committing the phase.
+ await p.locator('#threats').click();assert.match(await p.locator('#threat-summary').textContent(),/If you end now/);assert.ok(await p.locator('.threatened').count());assert.deepEqual(await state(),initial);
+ await p.locator('#threats').click();assert.equal(await p.locator('#threat-summary').isVisible(),false);
+ // Real touch input (CDP emulation), not a mouse click at a mobile viewport.
+ await p.setViewportSize({width:390,height:844});
+ const cdp=await p.context().newCDPSession(p);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:true,maxTouchPoints:1});
+ const tap=async locator=>{const b=await locator.boundingBox();await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});};
+ await p.locator('[data-action="move"]').click();await tap(p.locator('[data-tile="'+key(0,2)+'"]'));await p.locator('#commit-action').waitFor({state:'visible'});assert.deepEqual(await state(),initial);
+ assert.ok(await p.locator('.pending-target').count());await p.locator('#cancel').click();assert.equal(await p.locator('#commit-action').isVisible(),false);assert.deepEqual(await state(),initial);
+ await p.locator('[data-action="move"]').click();await tap(p.locator('[data-tile="'+key(0,2)+'"]'));await p.locator('#commit-action').click();assert.equal((await state()).units.find(u=>u.id==='v').pos,key(0,2));
+ await p.locator('#undo').click();assert.deepEqual(await state(),initial);await cdp.send('Emulation.setTouchEmulationEnabled',{enabled:false});await cdp.detach();await p.setViewportSize({width:1280,height:800});
+
  await p.locator('[data-action="move"]').click();
  await p.locator('[data-tile="'+key(0,2)+'"]').click();
  let s=await state();assert.equal(s.units.find(u=>u.id==='v').pos,key(0,2));assert.equal(s.units.find(u=>u.id==='v').ap,1);
@@ -29,6 +42,18 @@ try{
  await p.locator('[data-unit="g"]').click();await p.locator('[data-action="raise"]').click();await p.locator('[data-tile="'+key(1,4)+'"]').hover();assert.match(await p.locator('#details').textContent(),/Opens 1 firing lane/);await p.locator('[data-tile="'+key(1,4)+'"]').click();assert.equal((await state()).tiles[key(1,4)].h,1);
  await p.locator('#end').click();await p.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).round===2,SAVE_KEY);await p.waitForFunction(()=>!document.getElementById('end').disabled);
  const saved=await state();await p.reload();await p.waitForSelector('[data-unit="v"]');assert.deepEqual(await state(),saved);
+ // Regression for the raw JSON shown in the Test scenarios menu.
+ await p.locator('#debug-toggle').click();assert.doesNotMatch(await p.locator('#dialog-content').textContent(),/"actions":|fallDamage/);await p.locator('#close').click();
+ await p.locator('#log-toggle').click();assert.match(await p.locator('#dialog-content').textContent(),/Battle statistics/);assert.equal(await p.locator('.battle-stats dt').count(),6);await p.locator('#close').click();
+ // Play through three short lessons; independent battle resets and progression.
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Training lessons',exact:true}).click();await p.locator('[data-lesson="lesson-strike"]').click();
+ const lessonRoutes=[[['v','move',key(2,4)],['v','strike',key(3,4)]],[['v','shove',key(3,4)]],[['g','raise',key(1,4)],['r','shoot',key(4,4)],['r','shoot',key(4,4)]]];
+ for(const steps of lessonRoutes){
+  for(const [id,a,t] of steps){await p.locator('[data-unit="'+id+'"]').click();await p.locator('[data-action="'+a+'"]').click();await p.locator('[data-tile="'+t+'"]').click();}
+  assert.equal(await p.locator('#result-title').textContent(),'Victory');assert.deepEqual(await state(),saved);await p.locator('#retry').click();
+ }
+ assert.equal(await p.locator('#dialog-title').textContent(),'Training lessons');await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
+
  await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Ledge · Shove the adjacent enemy east'}).click();await p.locator('[data-action="shove"]').click();assert.equal(await p.locator('[data-tile="'+key(3,4)+'"] .impact-number').textContent(),'−3');await p.locator('[data-tile="'+key(3,4)+'"]').hover();assert.match(await p.locator('#details').textContent(),/Fall/);await p.locator('[data-tile="'+key(3,4)+'"]').click();assert.match(await p.locator('#details').textContent(),/Fall/);assert.deepEqual(await state(),saved);
  if(process.env.TACTICAL_SCREENSHOT)await p.screenshot({path:process.env.TACTICAL_SCREENSHOT});
  await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
@@ -118,10 +143,13 @@ try{
  await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await expeditionState(),won);assert.deepEqual(await state(),saved);
 
  assert.equal(await p.evaluate(()=>localStorage.getItem('ice-cream-park-v3')),'untouched');assert.deepEqual(errors,[]);
- console.log('Browser: movement, undo, terrain, turn transition, resume, isolated behavior fixtures, Build Lab comparisons, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
+ console.log('Browser: touch preview and confirmation, threat forecast, training lessons, clean diagnostics, movement, undo, terrain, turn transition, resume, isolated behavior fixtures, Build Lab comparisons, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
  // Optional real WebGL checks when the runner has WebGL support.
  if(await p.locator('#view-mode').isEnabled()){
   await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);
+  await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Ledge · Shove the adjacent enemy east'}).click();await p.locator('#recenter').click();await p.locator('[data-action="shove"]').click();
+  const point=await p.evaluate(async()=>{const T=await import('three'),el=document.getElementById('view'),r=el.getBoundingClientRect(),c=new T.PerspectiveCamera(r.width/r.height<1?Math.min(80,39/(r.width/r.height)):39,r.width/r.height,.01,100);c.position.set(8,10,11);c.lookAt(0,.3,0);c.updateMatrixWorld();const q=new T.Vector3(0,1*0.72+.18+.30,1).project(c);return {x:r.left+(q.x+1)*r.width/2,y:r.top+(1-q.y)*r.height/2};});
+  await p.mouse.click(point.x,point.y);assert.match(await p.locator('#details').textContent(),/Fall/);await p.waitForTimeout(450);assert.deepEqual(errors,[]);
   await p.locator('#overview').click();await p.locator('#ar').click();await p.getByRole('button',{name:'Image tracking · Experimental'}).waitFor();await p.locator('#close').click();assert.deepEqual(errors,[]);
   console.log('3D renderer, overview and AR chooser smoke passed.');
  }else console.log('WebGL unavailable on runner; 3D and device AR not tested.');

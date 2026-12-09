@@ -1,0 +1,40 @@
+// Pure presentation data. Forecasts and animation never mutate or drive combat.
+import {copy,beginEnemy,enemyAction,unit,unitName,alive,coords,fixture,key} from './sim.mjs';
+export function forecastPhase(s){
+ if(s.phase!=='player'||s.outcome)return null;
+ const next=copy(s);next.events=[];beginEnemy(next);
+ const steps=[];
+ while(next.phase==='enemy'&&!next.outcome){
+  const start=next.events.length,result=enemyAction(next);
+  if(!result)continue;
+  const events=next.events.slice(start),action=events.find(e=>e.type==='action'),actor=unit(s,result.id);
+  steps.push({id:actor.id,name:unitName(actor),action:result.action,target:action?.target??null,events});
+ }
+ const damage=s.units.filter(u=>u.team==='player'&&u.hp>0).map(u=>({id:u.id,pos:u.pos,name:unitName(u),amount:u.hp-unit(next,u.id).hp,fallen:unit(next,u.id).hp===0})).filter(u=>u.amount>0);
+ return {steps,damage,outcome:next.outcome,reason:next.resultReason??null};
+}
+export function combatCues(before,after,events){
+ const actions=events.filter(e=>e.type==='action'),action=actions.at(-1),actor=action?unit(before,action.id):null;
+ const moves=alive(after).filter(u=>unit(before,u.id).hp>0&&(unit(before,u.id).pos!==u.pos||before.tiles[unit(before,u.id).pos].h!==after.tiles[u.pos].h)).map(u=>({id:u.id,from:unit(before,u.id).pos,to:u.pos,fromHeight:before.tiles[unit(before,u.id).pos].h,toHeight:after.tiles[u.pos].h,pushed:events.some(e=>e.type==='push'&&e.id===u.id)}));
+ const terrain=after.tiles.flatMap((t,i)=>t.h!==before.tiles[i].h?[{pos:i,from:before.tiles[i].h,to:t.h}]:[]);
+ const hits=before.units.filter(u=>u.hp>unit(after,u.id).hp).map(u=>({id:u.id,pos:unit(after,u.id).pos,amount:u.hp-unit(after,u.id).hp,fallen:unit(after,u.id).hp===0}));
+ const shot=action?.action==='shoot'?{from:actor.pos,to:action.target,sourceHeight:before.tiles[actor.pos].h,targetHeight:before.tiles[action.target].h}:null;
+ const strike=action?.action==='strike'?{id:actor.id,from:actor.pos,to:action.target}:null;
+ const guard=events.find(e=>e.type==='guard'&&e.target!==undefined)?.target??null;
+ return {moves,terrain,hits,shot,strike,guard};
+}
+export const LESSONS=[
+ {id:'lesson-strike',name:'1 · Move and strike',brief:'Vanguard has 2 AP. Move beside the enemy, then Strike from the side or rear.'},
+ {id:'lesson-shove',name:'2 · Use the drop',brief:'The shield blocks frontal strikes. Shove the enemy downhill to bypass it.'},
+ {id:'lesson-height',name:'3 · Open a firing lane',brief:'The ridge blocks the Ranger’s shot. Raise the Ranger’s tile with the Geomancer, then fire twice.'}
+];
+export function lessonState(id){
+ if(!LESSONS.some(l=>l.id===id))throw Error('Unknown lesson');
+ let s;
+ if(id==='lesson-strike'){
+  s=fixture('ledge');for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+  Object.assign(unit(s,'v'),{pos:key(1,4),face:1});Object.assign(unit(s,'b'),{pos:key(3,4),hp:3,face:0});
+ }else if(id==='lesson-shove'){s=fixture('ledge');unit(s,'b').hp=3;}
+ else s=fixture('ridge');
+ s.encounter=id;return s;
+}

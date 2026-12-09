@@ -317,3 +317,39 @@ do not use Guard or deliberately plan multi-action effects. Do not
 retune healing based on this alone. Next, use authored opening routes and
 human observation to distinguish attrition, tactical execution, and reward
 appeal. New enemy roles remain out of expeditions pending that validation.
+
+## Prototype 08: Player communication and feedback
+
+- The Test scenarios menu no longer prints raw JSON. Battle statistics are
+  readable, labeled rows in Combat log.
+- Threats is an optional conditional forecast of the enemy phase if the
+  player ends the phase now. It runs the real deterministic simulation on
+  a copy, displays predicted HP loss (including fatalities) and objective
+  outcome, and marks threatened allies. Inspecting an enemy while enabled
+  shows its predicted actions and target coordinates. It updates after
+  actions and is not a committed enemy plan or new combat rule.
+- On touch and AR, selecting a legal target stages an action and displays
+  its existing preview; Confirm executes it. A different target replaces
+  the preview, Cancel drops it, and board changes invalidate it. Mouse
+  interaction retains hover preview and single-click execution. Keyboard
+  focus retains the existing preview and activation.
+- Training lessons in Rules or Encounters are three isolated mini battles:
+  move and strike, shove downhill, open a firing lane with the Geomancer.
+  Completing a lesson unlocks the next in the current practice session;
+  all three remain independently selectable. No practice or expedition
+  checkpoint is changed.
+- Presentation effects derive from before/after combat state and events:
+  movement and displacement, elevation changes, projectiles, strike
+  lunges and damage feedback. In 2D, damage values appear on affected
+  tiles; in 3D, impact rings mark damaged tiles. The committed state remains
+  authoritative; another action can interrupt effects. Reduced-motion
+  preference suppresses travel animations without removing outcome cues.
+- Landscape phase controls stay visible while the middle HUD can scroll.
+  Expedition map labels communicate establish/adapt/final-test pacing;
+  encounters, balance, reward math and save formats are unchanged.
+
+Tests: forecast vs actual enemy phase over base, objective and Build Lab
+encounters; guard and objective outcomes; cue parity for pushes, falls,
+elevation and lethal shots; legal authored training victories; browser
+touch input/confirmation, cancellation, statistics regression, training
+progression, full expedition and storage isolation.
