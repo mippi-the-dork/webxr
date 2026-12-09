@@ -31,7 +31,7 @@ try{
   window.Worker=class extends NativeWorker{constructor(...a){super(...a);window.workerCreated++;this.dead=false;}terminate(){if(!this.dead){this.dead=true;window.workerTerminated++;}return super.terminate();}};
   Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices),'getUserMedia',{configurable:true,writable:true,value:async()=>{
    if(window.deny)throw new DOMException('Fixture denial','NotAllowedError');
-   const c=document.createElement('canvas');c.width=640;c.height=480;const ctx=c.getContext('2d'),s=c.captureStream(0),t=s.getVideoTracks()[0];tracks.push(t);
+   const c=document.createElement('canvas');c.width=640;c.height=480;const ctx=c.getContext('2d'),s=c.captureStream(0),t=s.getVideoTracks()[0];window.tracks.push(t);
    const settings=t.getSettings.bind(t);t.getSettings=()=>({...settings(),deviceId:'visloc-rear-fixture',facingMode:'environment',zoom:window.zoom});
    let n=0;const draw=()=>{if(!window.sendFrames)return;ctx.fillStyle='#ddd';ctx.fillRect(0,0,640,480);
     if(window.showMarker){ctx.fillStyle='white';ctx.fillRect(205,125,230,230);ctx.fillStyle='black';for(let y=0;y<7;y++)for(let x=0;x<7;x++)if(grid[y][x]==='1')ctx.fillRect(229+x*26,149+y*26,26,26);}
@@ -47,15 +47,15 @@ try{
  const waitReport=s=>p.waitForFunction(s=>document.querySelector('#report').textContent.includes(s),s,{timeout:20000});
  const waitPlace=()=>p.waitForFunction(()=>!document.querySelector('#place').disabled,null,{timeout:20000});
  const waitExit=()=>p.waitForFunction(()=>document.querySelector('#experience').hidden&&!document.querySelector('#start').disabled);
- const released=async()=>{const a=await p.evaluate(()=>({tracks:tracks.every(t=>t.readyState==='ended'),created:workerCreated,terminated:workerTerminated,videos:document.querySelectorAll('video.ar-camera').length}));assert(a.tracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
+ const released=async()=>{const a=await p.evaluate(()=>({tracks:window.tracks.every(t=>t.readyState==='ended'),created:window.workerCreated,terminated:window.workerTerminated,videos:document.querySelectorAll('video.ar-camera').length}));assert(a.tracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
  const tap=()=>p.locator('#view').evaluate(e=>e.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})));
- await p.evaluate(()=>deny=true);await start();await waitExit();await released();report.checks.push('permission denial');
- await p.evaluate(()=>deny=false);await start();await waitPlace();await waitReport('Marker: marker');await p.locator('#place').click();await waitReport('Placed: yes');await tap();await waitReport('tile taps: 1');report.checks.push('actual marker placement and tile interaction');
- await p.evaluate(()=>showMarker=false);await waitReport('Tracking: searching');await tap();await waitReport('tile taps: 1');
- await p.evaluate(()=>showMarker=true);await p.locator('#confirm-anchor').waitFor({state:'visible',timeout:20000});await tap();await waitReport('tile taps: 1');await p.locator('#confirm-anchor').click();await tap();await waitReport('tile taps: 2');report.checks.push('marker loss, reacquisition and anchor confirmation');
- await p.evaluate(()=>sendFrames=false);await waitReport('Tracking: searching');await tap();await waitReport('tile taps: 2');report.checks.push('frozen camera blocked');
- await p.evaluate(()=>{sendFrames=true;sendMotion=false;});await waitReport('Tracking: restart required');await released();await stop();await waitExit();report.checks.push('motion interruption terminates session');
- await p.evaluate(()=>{sendMotion=true;zoom=1;});await start();await waitPlace();await p.evaluate(()=>zoom=2);await waitReport('Tracking: restart required');await released();await p.evaluate(()=>zoom=1);await waitReport('Tracking: restart required');await stop();await waitExit();report.checks.push('camera configuration invalidation latched');
+ await p.evaluate(()=>window.deny=true);await start();await waitExit();await released();report.checks.push('permission denial');
+ await p.evaluate(()=>window.deny=false);await start();await waitPlace();await waitReport('Marker: marker');await p.locator('#place').click();await waitReport('Placed: yes');await tap();await waitReport('tile taps: 1');report.checks.push('actual marker placement and tile interaction');
+ await p.evaluate(()=>window.showMarker=false);await waitReport('Tracking: searching');await tap();await waitReport('tile taps: 1');
+ await p.evaluate(()=>window.showMarker=true);await p.locator('#confirm-anchor').waitFor({state:'visible',timeout:20000});await tap();await waitReport('tile taps: 1');await p.locator('#confirm-anchor').click();await tap();await waitReport('tile taps: 2');report.checks.push('marker loss, reacquisition and anchor confirmation');
+ await p.evaluate(()=>window.sendFrames=false);await waitReport('Tracking: searching');await tap();await waitReport('tile taps: 2');report.checks.push('frozen camera blocked');
+ await p.evaluate(()=>{window.sendFrames=true;window.sendMotion=false;});await waitReport('Tracking: restart required');await released();await stop();await waitExit();report.checks.push('motion interruption terminates session');
+ await p.evaluate(()=>{window.sendMotion=true;window.zoom=1;});await start();await waitPlace();await p.evaluate(()=>window.zoom=2);await waitReport('Tracking: restart required');await released();await p.evaluate(()=>window.zoom=1);await waitReport('Tracking: restart required');await stop();await waitExit();report.checks.push('camera configuration invalidation latched');
  await start();await waitPlace();await stop();await waitExit();report.resources=await released();report.checks.push('restart and normal exit');
  assert.deepEqual(report.errors,[]);assert.equal(report.external,0);report.passed=true;
 }catch(e){report.passed=false;report.failure=String(e);const pages=browser?.contexts().flatMap(c=>c.pages())??[];if(pages[0])try{report.lastReport=await pages[0].locator('#report').textContent({timeout:1000});report.instruction=await pages[0].locator('#instruction').textContent({timeout:1000});report.availability=await pages[0].locator('#availability').textContent({timeout:1000});}catch{}}
