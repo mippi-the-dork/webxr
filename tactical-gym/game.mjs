@@ -120,7 +120,7 @@ let baseDetail='',previewTile=null;
 function message(t){baseDetail=t;pendingTarget=null;clearPreview();}
 let secondaryMeshes=[];
 function clearSecondary(){document.querySelectorAll('.secondary-preview,.path-preview,.landing-preview,.target-preview').forEach(n=>n.classList.remove('secondary-preview','path-preview','landing-preview','target-preview'));for(const m of secondaryMeshes){board.remove(m);if(m.userData.previewGeometry)m.geometry.dispose();}secondaryMeshes=[];}
-function clearPreview(){if(pendingTarget!==null)return;clearSecondary();previewTile=null;$('commit-action').hidden=true;document.querySelectorAll('.pending-target').forEach(n=>n.classList.remove('pending-target'));$('details').textContent=baseDetail;}
+function clearPreview(){if(pendingTarget!==null)return;const detail=$('damage-breakdown');detail.hidden=true;detail.replaceChildren();clearSecondary();previewTile=null;$('commit-action').hidden=true;document.querySelectorAll('.pending-target').forEach(n=>n.classList.remove('pending-target'));$('details').textContent=baseDetail;}
 const previewLineMaterial=new T.LineBasicMaterial({color:0xffdc91,depthTest:false,transparent:true,opacity:.94});
 const previewArrowGeometry=new T.ConeGeometry(.12,.25,8);
 function previewMark(i,kind,color){
@@ -134,7 +134,24 @@ function previewLine(indices,arrow=false){
  const line=new T.Line(new T.BufferGeometry().setFromPoints(points),previewLineMaterial);line.renderOrder=20;line.userData.previewGeometry=true;board.add(line);secondaryMeshes.push(line);
  if(arrow){const end=points.at(-1),dir=end.clone().sub(points.at(-2)).normalize();const a=mesh(previewArrowGeometry,0xffdc91,board,end.x,end.y+.08,end.z);a.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir);secondaryMeshes.push(a);}
 }
-function showPreview(i){if(pendingTarget!==null&&i!==pendingTarget)return;if(!mode||!canPlay()||i===null){clearPreview();return;}if(i===previewTile)return;clearSecondary();previewTile=i;const p=previewAction(s,selected,mode,i);$('details').textContent=p.ok?'Preview · '+p.summary:p.error;if(p.ok){const u=unit(s,selected);previewMark(i,'target-preview',0xffdc91);if(mode==='leap')previewLine([u.pos,i],true);if(mode==='move'||mode==='reposition'){const path=reachable(s,u,mode).get(i);if(path)previewLine([u.pos,...path],true);}if(['shoot','snipe','pebble'].includes(mode))previewLine([u.pos,i],true);for(const hit of p.impacts.filter(e=>e.type==='push')){previewLine([i,hit.target],true);previewMark(hit.target,'landing-preview',0xffad70);}}if(p.ok)for(const hit of p.impacts.filter(e=>['aftershock','ricochet','fault'].includes(e.type))){const t=hit.target;if(flat)document.querySelector('[data-tile="'+t+'"]')?.classList.add('secondary-preview');else{const [x,z]=pos(t);secondaryMeshes.push(mesh(geom.ring,0xffd162,board,x,top(t)+.06,z,1.18,1,1.18));}}}
+function showDamageBreakdown(preview){
+ const panel=$('damage-breakdown');panel.replaceChildren();panel.hidden=true;
+ if(!preview.ok||!preview.damageDetails?.length)return;
+ const groups=new Map();
+ for(const hit of preview.damageDetails){if(!groups.has(hit.id))groups.set(hit.id,{name:hit.name,amount:0,parts:[]});const g=groups.get(hit.id);g.amount+=hit.amount;g.parts.push(...hit.breakdown);}
+ for(const [id,g] of groups){
+  const section=document.createElement('div');section.className='damage-target';
+  const heading=document.createElement('div');heading.className='damage-heading';
+  const name=document.createElement('strong'),value=document.createElement('strong');name.textContent=g.name;value.textContent=g.amount+' damage';heading.append(name,value);section.append(heading);
+  const modifiers=document.createElement('div');modifiers.className='damage-components';
+  const merged=new Map();for(const part of g.parts)merged.set(part.label,(merged.get(part.label)??0)+part.amount);
+  for(const [label,n] of merged){const item=document.createElement('span');item.className=n<0?'damage-negative':label.startsWith('Base')||label==='Impact'?'damage-base':'damage-positive';item.textContent=label+' '+(n>0?'+':'')+n;modifiers.append(item);}
+  const target=unit(s,id);if(target){const hp=document.createElement('span');hp.className='damage-hp';hp.textContent=target.hp+' → '+Math.max(0,target.hp-g.amount)+' HP'+(g.amount>=target.hp?' · Defeated':'');section.append(hp);}
+  section.append(modifiers);panel.append(section);
+ }
+ panel.hidden=false;
+}
+function showPreview(i){if(pendingTarget!==null&&i!==pendingTarget)return;if(!mode||!canPlay()||i===null){clearPreview();return;}if(i===previewTile)return;clearSecondary();previewTile=i;const p=previewAction(s,selected,mode,i);$('details').textContent=p.ok?'Preview · '+p.summary:p.error;showDamageBreakdown(p);if(p.ok){const u=unit(s,selected);previewMark(i,'target-preview',0xffdc91);if(mode==='leap')previewLine([u.pos,i],true);if(mode==='move'||mode==='reposition'){const path=reachable(s,u,mode).get(i);if(path)previewLine([u.pos,...path],true);}if(['shoot','snipe','pebble'].includes(mode))previewLine([u.pos,i],true);for(const hit of p.impacts.filter(e=>e.type==='push')){previewLine([i,hit.target],true);previewMark(hit.target,'landing-preview',0xffad70);}}if(p.ok)for(const hit of p.impacts.filter(e=>['aftershock','ricochet','fault'].includes(e.type))){const t=hit.target;if(flat)document.querySelector('[data-tile="'+t+'"]')?.classList.add('secondary-preview');else{const [x,z]=pos(t);secondaryMeshes.push(mesh(geom.ring,0xffd162,board,x,top(t)+.06,z,1.18,1,1.18));}}}
 function feedback(t){const n=$('combat-feedback');n.textContent=t;n.classList.remove('show');void n.offsetWidth;n.classList.add('show');}
 // Potential attacks, not an AI forecast: current position or one legal move followed by an attack.
 function attackOrigins(s,e){return [e.pos,...(['sentinel','warden'].includes(e.role)?[]:reachable(s,e).keys())];}
@@ -316,6 +333,7 @@ $('encounters').onclick=()=>openDialog('Encounters',c=>{
  const note=document.createElement('p');note.textContent='Choose a practice encounter. These missions do not overwrite your saved Ridge Crossing battle.';c.append(note);
  addButton(c,'Return to saved encounter',restoreMain);
  addButton(c,'Training lessons',lessonMenu);
+ addButton(c,'Tactical counterplay practice',()=>openDialog('Tactical counterplay practice',d=>{for(const id of ['oraclecounter','gatehold','stonecombo'])addButton(d,BUILD_FIXTURES[id],()=>{dialog.close();reset('build-'+id);});addButton(d,'Back to encounters',()=>$('encounters').click());}));
  addButton(c,'Legendary ability practice',()=>openDialog('Legendary ability practice',d=>{for(const id of ['shieldmaster','commander','windwalker','mirecraft','deepcut','liferune','whirlwind','marksmanmaster','worldshape'])addButton(d,BUILD_FIXTURES[id],()=>{dialog.close();reset('build-'+id);});addButton(d,'Back to encounters',()=>$('encounters').click());}));
  addButton(c,'Build Lab · Compare squad loadouts',()=>labMenu(labConfig(s.encounter)?.map??null));
  for(const [id,m] of Object.entries({...MISSIONS,...SKIRMISHES})){
