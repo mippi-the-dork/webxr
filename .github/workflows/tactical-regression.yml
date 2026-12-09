@@ -1,0 +1,21 @@
+name: Tactical Gym regression
+on:
+  push:
+    branches: [main]
+    paths: ['tactical-gym/**', '.github/workflows/tactical-regression.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  simulation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: for f in tactical-gym/*.mjs; do node --check "$f" || exit 1; done
+      - name: Simulation regression
+        run: node --test tactical-gym/tests/*.test.mjs
