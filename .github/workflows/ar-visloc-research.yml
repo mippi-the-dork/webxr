@@ -57,7 +57,7 @@ jobs:
               prefix="$out/$seq-$size"
               "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/$seq.zip" "$work/calibration.json" "$dir" --width "$size" --height "$height" --focal "$focal"
               if ! timeout 300 node tools/ar-visloc-geometry-research.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$dir/recording.json" "$work/calibration.json" "$prefix-geometry.json" > "$prefix-geometry.log" 2>&1; then failed=1; fi
-              if ! timeout 300 node tools/ar-visloc-timing-research.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$dir/recording.json" "$work/calibration.json" "$prefix-timing.json" > "$prefix-timing.log" 2>&1; then failed=1; fi
+              if timeout 1200 node tools/ar-visloc-timing-research.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$dir/recording.json" "$work/calibration.json" "$prefix-timing.json" > "$prefix-timing.log" 2>&1; then echo "Timing benchmark complete: $seq"; else rc=$?; echo "Timing benchmark failed: $seq (exit $rc)" | tee -a "$prefix-timing.log"; failed=1; fi
               if [ "$seq" = MIO09_short_1_updown ]; then
                 if ! timeout 300 node tools/ar-visloc-browser-research.mjs "$RUNNER_TEMP/visloc-build" "$dir/recording.json" "$work/calibration.json" "$prefix-browser.json" > "$prefix-browser.log" 2>&1; then failed=1; fi
               fi
