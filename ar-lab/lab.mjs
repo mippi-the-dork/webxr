@@ -8,6 +8,7 @@ import {SurfaceProvider} from '../shared/ar/surface.mjs';
 import {ImageProvider} from '../shared/ar/image.mjs';
 import {TrackingGate} from '../shared/ar/tracking-gate.mjs';
 import {readCalibration} from '../shared/ar/calibration.mjs';
+import {VislocRecording} from '../shared/ar/visloc-recording.mjs';
 import {SensorRecording} from '../shared/ar/recording.mjs';
 import {cameraAvailable} from '../shared/ar/camera.mjs';
 const $=id=>document.getElementById(id),canvas=$('view'),stage=$('stage'),experience=$('experience');
@@ -44,7 +45,7 @@ function initRenderer(){
 }
 const selected=()=>document.querySelector('input[name=provider]:checked').value;
 function setAvailability(){
- const name=selected();$('target-options').hidden=name!=='mindar';$('calibration-options').hidden=!['tinyvio','marker','mindar','visloc-marker'].includes(name);$('marker-options').hidden=!['marker','visloc-marker'].includes(name);$('sync-timing-option').hidden=['marker','visloc-marker'].includes(name);$('surface-calibration-options').hidden=['mindar','visloc-marker'].includes(name);
+ const name=selected();$('target-options').hidden=name!=='mindar';$('calibration-options').hidden=!['tinyvio','marker','mindar','visloc-marker'].includes(name);$('marker-options').hidden=!['marker','visloc-marker'].includes(name);$('sync-timing-option').hidden=['marker','visloc-marker'].includes(name);$('surface-calibration-options').hidden=name==='mindar';
  const profile=readCalibration();$('use-calibration').disabled=!profile;$('calibration-status').textContent=profile?'Local profile available. It applies only if the camera, resolution, orientation and zoom match.':name==='visloc-marker'?'No saved profile. Calibration is required for visloc.':'No saved profile. Estimated intrinsics will be used.';
  $('availability').textContent=name==='visloc-marker'?'Experimental visloc requires a matching local calibration and installed research package.':name==='native'?'Native AR requires a compatible WebXR device.':name==='marker'?'Allow camera and motion access. Keep the printed square flat and stationary.':name==='tinyvio'?'Allow camera and motion access. Use a well-lit, textured surface.':'Allow camera access. Keep the printed target in view.';
 }
@@ -70,7 +71,7 @@ function recordingUI(){
 }
 $('stop-recording').onclick=()=>{recording?.finish();recordingUI();};
 $('discard-recording').onclick=()=>{recording?.discard();recording=null;$('record-sensors').checked=false;recordingUI();};
-$('download-recording').onclick=()=>{try{const url=URL.createObjectURL(recording.exportBlob()),a=document.createElement('a');a.href=url;a.download='ar-capture.arrec';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('recording-status').textContent=e.message;}};
+$('download-recording').onclick=()=>{try{const url=URL.createObjectURL(recording.exportBlob()),a=document.createElement('a');a.href=url;a.download=recording instanceof VislocRecording?'ar-capture.arvis':'ar-capture.arrec';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}catch(e){$('recording-status').textContent=e.message;}};
 recordingUI();
 function updateDiagnostic(time,sample){
  diagnostics?.frame(sample,time);
@@ -132,9 +133,9 @@ experience.addEventListener('beforexrselect',e=>{if(e.target.closest('button,.hu
 $('start').onclick=async()=>{
  if(starting||ending||provider)return;starting=true;cancelStart=false;$('start').disabled=true;error='';report='';$('report').textContent='';$('contact').textContent='';placed=false;taps=0;frames=0;fps=0;lastTime=0;diagnosticTime=0;lastSize='';experience.hidden=false;anchorConfirmation=new TrackingGate();$('confirm-anchor').hidden=true;$('instruction').textContent='Starting tracking…';$('place').disabled=true;$('stop').disabled=false;
  try{
-  initRenderer();const id=selected();if(id==='mindar'){const file=$('target-file').files[0];if(file){if(file.size>16*1024*1024||!file.size)throw Error('Choose a compiled .mind file of up to 16 MiB.');customTargetUrl=URL.createObjectURL(file);}}const capture=['tinyvio','marker'].includes(id)&&$('record-sensors').checked&&!recording?new SensorRecording({consent:true}):null;if(capture){recording=capture;$('record-sensors').checked=false;recordingUI();}diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking',marker:'Marker-assisted surface','visloc-marker':'Experimental visloc marker'}[id];
+  initRenderer();const id=selected();if(id==='mindar'){const file=$('target-file').files[0];if(file){if(file.size>16*1024*1024||!file.size)throw Error('Choose a compiled .mind file of up to 16 MiB.');customTargetUrl=URL.createObjectURL(file);}}const capture=['tinyvio','marker','visloc-marker'].includes(id)&&$('record-sensors').checked&&!recording?(id==='visloc-marker'?new VislocRecording({consent:true}):new SensorRecording({consent:true})):null;if(capture){recording=capture;$('record-sensors').checked=false;recordingUI();}diagnostics=new ARDiagnostics({provider:id});diagnostics.event('start');$('provider-label').textContent={native:'Native surface',tinyvio:'Browser surface',mindar:'Image tracking',marker:'Marker-assisted surface','visloc-marker':'Experimental visloc marker'}[id];
   if(id==='native'){const managed=new ManagedProvider(new NativeProvider({renderer,overlay:experience,onEnd:()=>{if(!starting&&provider===managed)void end('Native AR session ended.');}}));provider=managed;}
-  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='visloc-marker'?new VislocMarkerProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,markerWidthMeters:Number($('marker-width').value)/100}):['tinyvio','marker'].includes(id)?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,synchronizedTiming:$('sync-timing').checked,recorder:capture,markerWidthMeters:id==='marker'?Number($('marker-width').value)/100:null}):new ImageProvider({THREE:T,container:stage,targetUrl:customTargetUrl??new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100,calibrationProfile:$('use-calibration').checked?readCalibration():null}));}
+  else{renderer.xr.enabled=false;provider=new ManagedProvider(id==='visloc-marker'?new VislocMarkerProvider({THREE:T,container:stage,recorder:capture,calibrationProfile:$('use-calibration').checked?readCalibration():null,markerWidthMeters:Number($('marker-width').value)/100}):['tinyvio','marker'].includes(id)?new SurfaceProvider({THREE:T,container:stage,calibrationProfile:$('use-calibration').checked?readCalibration():null,synchronizedTiming:$('sync-timing').checked,recorder:capture,markerWidthMeters:id==='marker'?Number($('marker-width').value)/100:null}):new ImageProvider({THREE:T,container:stage,targetUrl:customTargetUrl??new URL('./target.mind',import.meta.url),widthMeters:Number($('target-width').value)/100,calibrationProfile:$('use-calibration').checked?readCalibration():null}));}
   await provider.start();if(cancelStart){starting=false;await end('Startup cancelled.');return;}diagnostics.cameraReady();renderer.setAnimationLoop(render);$('stop').disabled=false;
  }catch(e){starting=false;if(!cancelStart)diagnostics?.error(e.message);await end(cancelStart?'Startup canceled.':'Could not start: '+(e?.message||String(e)));}
  finally{starting=false;$('stop').disabled=false;}

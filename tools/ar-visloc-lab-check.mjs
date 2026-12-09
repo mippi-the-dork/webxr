@@ -4,6 +4,7 @@ import {chromium,webkit} from 'playwright';
 import {createServer} from 'node:http';
 import {readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
+import {parseVislocCapture} from '../shared/ar/visloc-recording.mjs';
 import {MARKER_GRID} from '../shared/ar/marker.mjs';
 const [build,output,engine='chromium',mode='standard']=process.argv.slice(2),root=resolve('.'),pkg=resolve(build,'pkg');
 const server=createServer(async(req,res)=>{try{
@@ -21,7 +22,7 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const url='http://127.0.0.1
 const report={engine,mode,checks:[],errors:[],external:0,cycles:[]};let browser;
 try{
  browser=await (engine==='webkit'?webkit:chromium).launch(engine==='webkit'?{headless:true}:{headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const p=await browser.newPage({viewport:{width:390,height:844}});
+ const p=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
  p.on('pageerror',e=>report.errors.push(e.message));
  await p.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
  await p.addInitScript(grid=>{
@@ -91,8 +92,12 @@ try{
   }
  }
  report.checks.push('45 independent resolution and sensor frequency combinations');
+ }else if(mode==='capture'){
+ await p.locator('#record-sensors').check();await start();await waitPlace();await p.locator('#place').click();await waitReport('Placed: yes');await p.locator('#stop-recording').click();await stop();await waitExit();await released();
+ const downloadPromise=p.waitForEvent('download');await p.locator('#download-recording').click();const download=await downloadPromise;const bytes=await readFile(await download.path());const {recording}=parseVislocCapture(bytes);assert(recording.frames.length>=3);assert(recording.frames.some(f=>f.imu.length&&f.imu.at(-7)>=f.t));report.captureFrames=recording.frames.length;
+ await p.goto(url+'/ar-lab/replay.html');await p.locator('#manifest').setInputFiles({name:'fixture.arvis',mimeType:'application/octet-stream',buffer:bytes});await p.locator('#run').click();await p.waitForFunction(()=>document.querySelector('#status').textContent==='Replay finished.',null,{timeout:20000});const replay=JSON.parse(await p.locator('#report').textContent());assert.equal(replay.frames,recording.frames.length);assert.equal(replay.statusMatches,replay.compared);assert(replay.fusionMatches>=1);report.replay=replay;report.checks.push('consented capture and local replay');
  }else throw Error('Unknown mode');
- report.resources=await released();
+ if(mode!=='capture')report.resources=await released();
  assert.deepEqual(report.errors,[]);assert.equal(report.external,0);report.passed=true;
 }catch(e){report.passed=false;report.failure=String(e);const pages=browser?.contexts().flatMap(c=>c.pages())??[];if(pages[0])try{report.lastReport=await pages[0].locator('#report').textContent({timeout:1000});report.instruction=await pages[0].locator('#instruction').textContent({timeout:1000});report.availability=await pages[0].locator('#availability').textContent({timeout:1000});}catch{}}
 finally{await browser?.close();server.close();await writeFile(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;}

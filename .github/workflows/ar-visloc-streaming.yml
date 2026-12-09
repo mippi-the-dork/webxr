@@ -25,6 +25,7 @@ jobs:
           node tools/ar-visloc-lifecycle-check.mjs
           node tools/ar-visloc-stream-input-check.mjs
           node tools/ar-visloc-hybrid-check.mjs
+          node tools/ar-visloc-capture-check.mjs
           node --check ar-lab/lab.mjs
           node --check shared/ar/visloc-marker.mjs
           node --input-type=module -e "import {planeFixtures} from './tools/ar-visloc-planes.mjs'; console.log(planeFixtures())"
@@ -85,6 +86,10 @@ jobs:
       - name: WebKit independent resolution and sensor matrix
         if: success()
         run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/matrix-webkit.json" webkit matrix
+      - name: Visloc capture and replay round trip (Chromium)
+        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-chromium.json" chromium capture
+      - name: Visloc capture and replay round trip (WebKit)
+        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-webkit.json" webkit capture
       - name: Preserve research artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
