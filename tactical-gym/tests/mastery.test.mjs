@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createAccomplishments} from '../mastery.mjs';
+import {createAccomplishments,encounterAccomplishments,ACCOMPLISHMENTS} from '../mastery.mjs';
 import {battleFor,newExpedition} from '../expedition.mjs';
 import {forecastPhase} from '../presentation.mjs';
 import {fresh,buildFixture,unit,key,copy,act,fixture,alive,targets,previewAction,endRound} from '../sim.mjs';
@@ -29,4 +29,18 @@ test('Displacing or eliminating an adjacent Warden supporter is recognized from 
  assert.ok(other);const ranger=unit(s,'r');other.hp=1;
  const p=Array.from({length:49},(_,i)=>i).find(i=>!s.tiles[i].wall&&!alive(s).some(u=>u.pos===i)&&(()=>{const a=copy(s);unit(a,'r').pos=i;return previewAction(a,'r','shoot',other.pos).targetDamage>0})());
  assert.notEqual(p,undefined);ranger.pos=p;assert.ok(step(t,s,'r','shoot',other.pos).some(x=>x.id==='formation'));
+});
+
+test('Every first-act contract has valid optional accomplishment opportunities',()=>{
+ for(const node of ['ridge','defend','capture','escort','survive','ford','watchtower','orchard','spillway','warden','oracle','titan']){
+  const result=encounterAccomplishments(node);assert.ok(result.opportunities.length>=2,node);
+  for(const e of result.opportunities)assert.equal(e.label,ACCOMPLISHMENTS[e.id]);
+ }
+});
+test('Alternative evidence is retained and earned opportunities are not repeated',()=>{
+ const earned=[{id:'formation',label:ACCOMPLISHMENTS.formation},{id:'objective',label:ACCOMPLISHMENTS.objective}];
+ const before=copy(earned),result=encounterAccomplishments('warden',earned);
+ assert.equal(result.observed.length,2);assert.equal(result.observed[0].relevant,true);assert.equal(result.observed[1].relevant,false);
+ assert.ok(!result.opportunities.some(e=>e.id==='formation'));assert.deepEqual(earned,before);
+ assert.deepEqual(encounterAccomplishments('unknown',earned).opportunities,[]);
 });
