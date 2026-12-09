@@ -11,13 +11,17 @@ export const SOUNDS={
  guard:{type:'sine',from:740,to:420,length:.2,gain:.10},
  phase:{type:'sine',from:320,to:520,length:.15,gain:.08},
  victory:{type:'triangle',from:440,to:880,length:.33,gain:.10},
+ tactical:{type:'sine',from:440,to:660,length:.13,gain:.055},
+ systemic:{type:'triangle',from:220,to:660,length:.24,gain:.085},
+ reassembly:{type:'sine',from:330,to:660,length:.38,gain:.08},
  defeat:{type:'triangle',from:330,to:98,length:.32,gain:.10}
 };
-export function soundPlan(cues,events){
+export function soundPlan(cues,events,moment=null){
  const out=[],add=(id,at=0)=>out.push({id,at});
  if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
  if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':'impact',cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);
+ if(moment?.tier===2&&moment.kind!=='defense')add('tactical',.28);else if(moment?.tier===3)add('systemic',.32);
  if(cues.outcome==='victory')add('victory',.42);else if(cues.outcome==='defeat')add('defeat',.42);else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
 }
