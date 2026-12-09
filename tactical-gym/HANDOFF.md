@@ -209,7 +209,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 1e4c7ff0b14d3a5ac579153a70e2babd6447141d: specialization-pacing.mjs, synthetic full-health successful trajectories, actual catalog13 selector; 256 seeds x 10 starts x 2 policies=5120 trajectories, 61440 planned rewards. Tracks per-job eligibility, first offer stage, acquisition, both branches. Excludes final reward from experiential acquisition metrics. Conditional on full squad survival; not a combat balance or human study.
 - aa9f2890005ee5033208bcf862c85602cf0bbed6: dedicated pacing workflow.
 - cce4a9e685bca10d8420278ce3564a594f437f42: cache key tactical-16.
-- No reward rule, combat, layout, rarity, recovery or catalog changes. UI changes not independently browser-tested. Pacing workflow passed; new comparison and replay capture pending. Catalog13 full expedition replay still outstanding.
+- No reward rule, combat, layout, rarity, recovery or catalog changes. UI changes not independently browser-tested. Pacing workflow passed; comparison and replay capture passed; fixed replay regression and Epic combat study pending. Catalog13 full expedition replay captured; permanent test pending.
 
 ## Latest pass: specialization pacing evidence and production replay capture
 
@@ -219,9 +219,18 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 5f6d7a84add584df019ad35add29c798bcb9026e: combatTrajectory accepts explicit catalog, preserves catalog12 default and rejects research replacement outside catalog12. Production control uses actual chooseReward and validExpedition.
 - aefed8c263fb6df258a95af88953d8828d3bdf98: catalog13 replay capture workflow seeds 1,17,101, width8, max24 rounds, real battle actions and checkpoint validation. Pending results; select successful trace and commit fixed fixture/test next pass. No production rules/UI changed.
 
+## Latest pass: specialization comparison and catalog13 replay fixture
+
+- Specialization comparison 48411969982 passed: six groups, 15360 synthetic trajectories. Specialize policy control/Epic/Epic+capstone: jobs 7064/7359/7359; Epic acquired 2397/6940/6940 (33.9/94.3/94.3%); Legendary acquired 549/592/2883 (7.8/8.0/39.2%); both 147/530/2821. Epic playable battles totals 7994/42050/42050; Legendary 1735/1795/4086. Mean remaining battles per acquired Epic 3.34/6.06/6.06; Legendary 3.16/3.03/1.42. Random control/Epic/capstone: 4934 jobs each, Epic 655/2641/2641, Legendary 133/232/760, both 2/105/633. Epic-only changed 6462 of 95360 slots under specialize, 7625/98616 random. Capstone changes 8753/95360 and 9120/98616. Advance Epic-only to combat validation; retain natural Legendary distribution for now because capstone is predominantly final-battle-only. No production rule changes.
+- Catalog13 replay capture 48412036895 passed, seeds 1/17/101 all victory, all 12 battles, final HP 23/23/24, zero shared offers; actual production checkpoints validated.
+- ef1aba55b5eff46a5f21378eb2700a996f2ce33c: fixed catalog13 seed17 replay from job 148689979847. 0247bf3ed4163e7831f15a0e50d5d2c6ea5cb1db: replay test covers both catalog12 and catalog13 fixed histories; authored 193, last verified 192, pending regression.
+- 5878954583afef8f871ae602b555385547e0e613: combatTrajectory supports research Epic selector in catalog13, optional specialization-first reward choice (meaningful recovery still preferred). Control validates production strategic checkpoints; experimental histories intentionally outside save contract.
+- 50056bd10eb5429d13e5f3006a45a42b563ae847: 16 matched pairs (seeds 1,17,42,73; none, guardian, sniper, elementalist), width8, max24 rounds, progress planner, specialization-focused rewards. Pending combat comparison. Inspect paired outcomes and actual Epic effects/usage. Workflow uses pipefail.
+- Current production catalog13 unchanged. No browser validation or human playtest performed.
+
 ## Next work, in order
 
-1. Verify specialization comparison c74f967292c180941e7ffedb6a6a04818d803c5b and catalog13 replay capture aefed8c263fb6df258a95af88953d8828d3bdf98. Read six comparison RESULT groups, compare acquisition rates by starting/job acquisition stage and remaining battles; inspect replacement frequency. Capture a successful catalog13 trace and add fixed regression test. Do not adopt pacing changes without combat study and a new versioned catalog.
+1. Verify regression for 0247bf3ed4163e7831f15a0e50d5d2c6ea5cb1db and combat workflow 50056bd10eb5429d13e5f3006a45a42b563ae847. Read paired results, including actual acquired Epic abilities, remaining battles and changes in completion/failure. If evidence supports adoption, implement opt-in catalog14 with frozen Epic checkpoint contract, preserve both catalog12/13 fixtures, test before switching default. Do not introduce Legendary capstone yet.
 2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
 3. After activation, investigate final-stage reward purpose and boss recovery redundancy separately. Preserve catalog13 history behavior; isolate versioned rule classification from mutable presentation copy. Add a complete catalog13 replay after a successful production-rule run.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -236,7 +245,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
-- One full successful catalog12 expedition fixture captured and regression validated.
+- Catalog12 full replay validated; catalog13 fixture captured and regression pending.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
 - Browser caching: index currently uses tactical-16 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
