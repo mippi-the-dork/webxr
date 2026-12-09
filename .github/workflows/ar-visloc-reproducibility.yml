@@ -1,0 +1,81 @@
+name: AR visloc independent build verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ar-visloc-reproducibility.yml'
+permissions:
+  contents: read
+jobs:
+  compile:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: a
+            jobs: 1
+          - label: b
+            jobs: 2
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned tools on independent runner
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          cargo +1.94.0 install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Fetch clean pinned upstream checkout
+        run: |
+          src="$RUNNER_TEMP/visloc-${{ matrix.label }}"
+          git init "$src"
+          git -C "$src" remote add origin https://github.com/rsasaki0109/visloc-rs.git
+          git -C "$src" fetch --depth=1 origin ec628ee84d8d7355f90e1a1ad686573ee4184f35
+          git -C "$src" checkout --detach FETCH_HEAD
+      - name: Compile and collect evidence
+        env:
+          CARGO_BUILD_JOBS: ${{ matrix.jobs }}
+          CARGO_INCREMENTAL: 0
+        run: |
+          src="$RUNNER_TEMP/visloc-${{ matrix.label }}"
+          out="$RUNNER_TEMP/repro-build"
+          bash tools/ar-visloc-build.sh "$src" "$out"
+          python3 tools/ar-visloc-distribution-review.py "$out" "$src"
+          {
+            rustc +1.94.0 -Vv
+            cargo +1.94.0 -V
+            wasm-bindgen --version
+            uname -a
+            printf 'Runner image: %s %s\n' "${ImageOS:-unknown}" "${ImageVersion:-unknown}"
+          } > "$out/build-environment.txt"
+          rm "$out/cargo-metadata.json" "$out/licenses.json"
+      - name: Preserve independent build
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visloc-repro-${{ matrix.label }}
+          path: ${{ runner.temp }}/repro-build
+          if-no-files-found: error
+          retention-days: 7
+  compare:
+    needs: compile
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          pattern: visloc-repro-*
+          path: ${{ runner.temp }}/repro
+      - name: Compare exact bytes and verify evidence manifests
+        run: python3 tools/ar-visloc-repro-check.py "$RUNNER_TEMP/repro/visloc-repro-a" "$RUNNER_TEMP/repro/visloc-repro-b" "$RUNNER_TEMP/repro-result/comparison.json"
+      - name: Preserve comparison result
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visloc-repro-comparison
+          path: ${{ runner.temp }}/repro-result
+          if-no-files-found: warn
+          retention-days: 7
