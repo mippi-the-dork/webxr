@@ -42,11 +42,11 @@ export function battleFor(id,hp,mods){
 const LEGACY_MODS=['edge','sight','reach'];
 const CATALOG2_MODS=['edge','sight','reach','aftershock','ricochet','fault','stance'];
 const CATALOG3_MODS=[...CATALOG2_MODS,'pursuit','highground','tremor'];
-export function newExpedition(seed=1,catalog=6){
+export function newExpedition(seed=1,catalog=6,startingJob=null){
  if(![1,2,3,4,5,6].includes(catalog))throw new Error('Invalid catalog');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error('Invalid seed');
- const hp=fullHP();
- return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,modifiers:[],history:[],rewards:[],battle:battleFor('ridge',hp,[]),reason:null};
+ const hp=fullHP();if(startingJob!==null&&(catalog<6||!['guardian','sniper','earthshaper'].includes(startingJob)))throw Error('Invalid starting job');const modifiers=startingJob?[startingJob]:[];
+ return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,startingJob,modifiers,history:[],rewards:[],battle:battleFor('ridge',hp,modifiers),reason:null};
 }
 export function rewardOptions(r){
  if(r.status!=='reward')return [];
@@ -98,9 +98,10 @@ export function validExpedition(r){
  const expected=r.stage+(r.status==='battle'?0:1);
  if(r.history.length!==expected||r.rewards.length!==r.stage+(r.status==='route'||r.catalog>=6&&r.status==='victory'?1:0))return false;
  if(r.history.some((h,i)=>!h||!validHP(h.hp)||!['victory','defeat'].includes(h.outcome)||!Number.isInteger(h.round)||h.round<1||!nodesAt(i).includes(h.node)||i<r.history.length-1&&h.outcome!=='victory'))return false;
- if(!r.rewards.every(m=>m==='recover'||m==='skip'||Object.hasOwn(MODIFIERS,m))||JSON.stringify(r.rewards.filter(x=>Object.hasOwn(MODIFIERS,x)))!==JSON.stringify(r.modifiers))return false;
+ if(r.startingJob!=null&&(r.catalog<6||!['guardian','sniper','earthshaper'].includes(r.startingJob)))return false;
+ if(!r.rewards.every(m=>m==='recover'||m==='skip'||Object.hasOwn(MODIFIERS,m))||JSON.stringify([...(r.startingJob?[r.startingJob]:[]),...r.rewards.filter(x=>Object.hasOwn(MODIFIERS,x))])!==JSON.stringify(r.modifiers))return false;
  // Replay the strategic choices, not combat, to reject impossible checkpoints.
- const derived={catalog:r.catalog??1,seed:r.seed,stage:0,status:'reward',hp:fullHP(),modifiers:[],rewards:[],node:'ridge'};
+ const derived={catalog:r.catalog??1,seed:r.seed,stage:0,status:'reward',hp:fullHP(),modifiers:r.startingJob?[r.startingJob]:[],rewards:[],node:'ridge'};
  for(let i=0;i<r.history.length;i++){
   const h=r.history[i];
   if(h.node!==derived.node||ids.some(id=>h.hp[id]>derived.hp[id]))return false;
