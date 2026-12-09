@@ -30,6 +30,30 @@ export function combatCues(before,after,events){
  const defeated=before.units.filter(u=>u.hp>0&&unit(after,u.id).hp===0).map(u=>({...u,pos:unit(after,u.id).pos,face:unit(after,u.id).face}));
  return {moves,terrain,hits,shot,strike,guard,gesture,defeated,outcome:before.outcome!==after.outcome?after.outcome:null};
 }
+// Classify consequences, not ability names. Presentation never changes simulation.
+export function combatMoment(before,after,events){
+ const hits=events.filter(e=>e.type==='damage'),types=new Set(events.map(e=>e.type));
+ const defeated=before.units.filter(u=>u.hp>0&&unit(after,u.id).hp===0);
+ const enemyDeaths=defeated.filter(u=>u.team==='enemy');
+ const boss=enemyDeaths.find(u=>['warden','oracle','titan'].includes(u.role));
+ const environmental=['fall','edge','collision'].find(t=>types.has(t));
+ const damaged=new Set(hits.filter(e=>e.amount>0).map(e=>e.id));
+ const reductions=hits.flatMap(e=>e.breakdown??[]).filter(x=>x.amount<0&&x.label!=='Excess damage');
+ const elevation=hits.some(e=>(e.breakdown??[]).some(x=>x.amount>0&&/high ground/i.test(x.label)));
+ const actor=unit(before,events.find(e=>e.type==='action')?.id);
+ const survival=after.units.find(u=>u.team==='player'&&u.hp===1&&unit(before,u.id).hp>1);
+ if(after.outcome&&!before.outcome&&after.outcome==='victory'&&boss)return {tier:4,title:unitName(boss)+' defeated',kind:'boss'};
+ if(boss)return {tier:3,title:unitName(boss)+' defeated',kind:'boss'};
+ if(environmental&&enemyDeaths.length&&actor?.team==='player')return {tier:3,title:'Environmental elimination',kind:'environment'};
+ if(damaged.size>1)return {tier:3,title:'Multi-target impact',kind:'multi'};
+ if(environmental)return {tier:2,title:environmental==='fall'?'Fall damage':environmental==='edge'?'Edge impact':'Collision',kind:'environment'};
+ if(reductions.length)return {tier:2,title:reductions.map(x=>x.label).filter((x,i,a)=>a.indexOf(x)===i).join(' + '),kind:'defense'};
+ if(survival)return {tier:2,title:unitName(survival)+' narrowly survives',kind:'survival'};
+ if(elevation)return {tier:2,title:'Elevation advantage',kind:'height'};
+ if(types.has('heal'))return {tier:2,title:'Health restored',kind:'support'};
+ if(types.has('guard'))return {tier:2,title:'Guard established',kind:'defense'};
+ return {tier:1,title:'',kind:'routine'};
+}
 export const LESSONS=[
  {id:'lesson-strike',name:'1 · Move and strike',brief:'Vanguard has 2 AP. Move beside the enemy, then Strike from the side or rear.'},
  {id:'lesson-shove',name:'2 · Use the drop',brief:'The shield blocks frontal strikes. Shove the enemy downhill to bypass it.'},
