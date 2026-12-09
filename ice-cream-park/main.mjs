@@ -42,7 +42,7 @@ import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './a
 import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=20261208-visual1';
 import {MODIFIER_LESSONS,modifiersFor,lessonsThrough,loadModifiers,markModifiers,orderSpeedMarkup,orderInputMarkup,orderEntryBeatMarkup} from './modifier-guide.mjs?v=20261209-practice2';
 import {segmentDisplay,beatBob,sfxVolume,speedStreakSample,rejectionReason,arrivalMarkers,displayConePosition,interactionCue,cueStyles,cueSample,paintCue,orderSequence} from './presentation.mjs?v=20261208-hop1';
-import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261209-pan1';
+import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261209-replace1';
 import {loadProgress,saveProgress,checkpoint,resume,record,bonusUnlocked,canSelectOrder} from './progression.mjs?v=20261209-replay1';
 import {DEBUG_PROGRESS_PRESETS,isDebugProgressPreset,presetDetails,saveProgressPreset,debugProgressSummary} from './debug-progress.mjs?v=20261208-persist1';
 import {GATE,parkTileColors,artGeometry,cartArt,awningPatterns,gatewayArt,recolorGateGeometry,gateStyle,sharedArtGeometry,propFor,flavorIcon,parkDetails,cartDecorations,roundedTileGeometry,servicePaverGeometry,boardSkirt,boardGround,tileColor,coneGeometry,coneBandGeometry,paintWaffle} from './park-art.mjs?v=20261208-visual1';
