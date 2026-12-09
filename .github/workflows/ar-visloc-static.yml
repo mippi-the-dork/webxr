@@ -1,0 +1,35 @@
+name: AR visloc static checks
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tools/ar-visloc-*.mjs'
+      - 'shared/ar/visloc-marker.mjs'
+      - 'ar-lab/lab.mjs'
+      - '.github/workflows/ar-visloc-static.yml'
+      - 'tools/ar-visloc-eslint.config.mjs'
+permissions:
+  contents: read
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned static analysis tools
+        run: npm install --no-save --no-package-lock --ignore-scripts eslint@9.39.1 globals@16.5.0
+      - name: Check experimental modules
+        run: npx --no-install eslint --config tools/ar-visloc-eslint.config.mjs tools/ar-visloc-*.mjs shared/ar/visloc-marker.mjs ar-lab/lab.mjs
+      - name: Prove missing binding is rejected
+        run: |
+          node --input-type=module <<'JS'
+          import { ESLint } from 'eslint';
+          const lint=new ESLint({overrideConfigFile:'tools/ar-visloc-eslint.config.mjs'});
+          const [bad]=await lint.lintText("const {t}=eventClock(1,2); if(source) console.log(t); function eventClock(){return {t:1,source:'event'};}",{filePath:'shared/ar/visloc-marker.mjs'});
+          if(!bad.messages.some(m=>m.ruleId==='no-undef'&&m.message.includes('source')))throw Error('Missing binding not detected');
+          const [good]=await lint.lintText("const {t,source}=eventClock(1,2); if(source) console.log(t); function eventClock(){return {t:1,source:'event'};}",{filePath:'shared/ar/visloc-marker.mjs'});
+          if(good.errorCount)throw Error(JSON.stringify(good.messages));
+          console.log('Missing motion clock source regression detected; corrected version accepted.');
+          JS
