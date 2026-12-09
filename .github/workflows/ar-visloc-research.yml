@@ -28,6 +28,35 @@ jobs:
           cargo +1.94.0 install wasm-bindgen-cli --version 0.2.129 --locked
       - name: Build and initialize
         run: bash tools/ar-visloc-build.sh "$RUNNER_TEMP/visloc" "$RUNNER_TEMP/visloc-build"
+      - name: Install replay dependencies
+        run: python3 -m venv "$RUNNER_TEMP/replay-venv" && "$RUNNER_TEMP/replay-venv/bin/pip" install numpy==2.2.6 scipy==1.15.3 Pillow==11.2.1
+      - name: Run independent reference comparisons
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/monado"
+          out="$RUNNER_TEMP/visloc-build/benchmarks"
+          mkdir -p "$work" "$out"
+          base=https://huggingface.co/datasets/collabora/monado-slam-datasets/resolve/main/M_monado_datasets/MI_valve_index
+          curl -fL --retry 3 --max-time 300 "$base/extras/calibration.json" -o "$work/calibration.json"
+          echo "d7d24cc7091b2ba2e1e755309d225b738cf0fff5d9a7ee640601d46dee0186d0  $work/calibration.json" | sha256sum -c -
+          failed=0
+          while read -r seq checksum; do
+            curl -fL --retry 3 --max-time 600 "$base/MIO_others/$seq.zip" -o "$work/$seq.zip"
+            echo "$checksum  $work/$seq.zip" | sha256sum -c -
+            "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/$seq.zip" "$work/calibration.json" "$work/$seq"
+            for mode in rotation-only full-extrinsics; do
+              if ! timeout 300 node tools/ar-visloc-replay.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$work/$seq/recording.json" "$work/calibration.json" "$mode" > "$out/$seq-$mode.json" 2> "$out/$seq-$mode.log"; then
+                failed=1
+              fi
+            done
+            rm -rf "$work/$seq" "$work/$seq.zip"
+          done <<'DATA'
+          MIO09_short_1_updown 14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898
+          MIO10_short_2_panorama 9ca151d8dc5cb84dafecdb8595a22116e0f95162e8a1794eb2ca779bedfe60c4
+          MIO11_short_3_backandforth b36a2cb4019a15f25b4242743b8d025af7bbbe81deddc0222c85df535b17bb8b
+          MIO08_mapping_hard f7bf00039d0eb254cce422feca60313ddf559bfccf69634c0d00db7a990ecbc1
+          DATA
+          exit "$failed"
       - name: Preserve research artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
