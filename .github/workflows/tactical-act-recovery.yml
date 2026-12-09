@@ -1,0 +1,53 @@
+name: Tactical Gym act recovery study
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-act-recovery.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recovery:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 4, 17, 42, 73, 101, 211, 509, 997, 2027, 4093, 8191, 12345, 32749, 65521, 104729]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare recovery models
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/campaign-audit.mjs act-recovery ${{ matrix.seed }} 2 > audit-results/report.json
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("audit-results/report.json"));console.log(JSON.stringify(r.results.map(({battles,...x})=>({...x,battles:battles.map(({trace,...b})=>b)})),null,2));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: act-recovery-${{ matrix.seed }}
+          path: audit-results/
+  planner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 4, 17, 42, 73, 101, 211, 509]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare planner search widths
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/campaign-audit.mjs planner ${{ matrix.seed }} 2 > audit-results/report.json
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("audit-results/report.json"));console.log(JSON.stringify(r.results.map(({battles,...x})=>({...x,battles:battles.map(({trace,...b})=>b)})),null,2));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: planner-width-${{ matrix.seed }}
+          path: audit-results/
