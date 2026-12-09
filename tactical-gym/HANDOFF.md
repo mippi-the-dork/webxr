@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 214-test baseline, run #141 (48421939930): https://github.com/mippi-the-dork/webxr/actions/runs/48421939930
+Last verified regression: 214-test baseline, run #143 (48427393167): https://github.com/mippi-the-dork/webxr/actions/runs/48427393167
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -298,9 +298,18 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - PLAYTEST-GUIDE.md added: short participant-facing guide, voluntary recording, play Act I uncoached, neutral debrief questions, export before refresh. Separate from facilitator protocol. No real participants tested.
 - No production code, combat, progression, layouts, saves or cache changes. Next verify browser workflow and fix integration failures, then close remaining recorder gaps or prioritize formative sessions. Browser emulation is not real device/AR testing.
 
+## Latest pass: browser expedition validation and recorder lifecycle
+
+- Regression #143 (48427393167) passed 214 tests; browser smoke #5 (48427393079) passed. Logs explicitly show SMOKE PASS 1280x800, SMOKE PASS 390x844, EXPEDITION PASS mouse and EXPEDITION PASS touch. Two actual encounters, Close Aim/Aegis selection, route transitions, touchscreen cancel/confirm, export and reload verified from seeded legitimate checkpoint.
+- 612b4a5465f189ab635b046745921d0fd8036d90: recorder context includes attempt serial and view; practice outcome recognition with board-reference deduplication, resumed enemy steps within active tab, confirmation requests and cancel observations. Startup recovery before opt-in is not captured; refresh still loses recording.
+- cbfa276e305e447f41296067bbfd82d621e3cb63: relative elapsedMs per event excludes stopped intervals; no absolute timestamps. Expedition encounter summaries merge same seed/stage across loaded segments; reset/expedition-start boundaries prevent inappropriate grouping. Correct Bulwark action name. Timing includes menus and idle time; not direct thinking-time measurement.
+- aa58d3d8558b3b51e229347809baaf7c99722bbd: two unit tests, elapsed timing and resumed expedition grouping. Authored 216 tests; latest changes pending CI.
+- 671c780f6a0f6c90458eeac0520f6274a28b3d6d: tactical-23 cache.
+- No combat, reward, layout or save rule changes. Next verify regression and browser loop after recorder changes; prioritize first-act formative sessions and concrete UX fixes. Physical touch/AR and human playtesting outstanding.
+
 ## Next work, in order
 
-1. Verify browser workflow triggered by 1f09ad2a626d3c047a49d536112f62510676cc04 and regression; inspect exact errors if failures. Ensure fixture replay and touch cancellation work through UI.
+1. Verify regression and browser workflow triggered by 671c780f6a0f6c90458eeac0520f6274a28b3d6d; confirm 216 tests and both full browser replay modes. Fix integration regressions before further work.
 2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
 3. Refine initial tactical accomplishment evidence: validate real environmental impacts, Warden support loss, forecast comparison, irrelevant terrain and boundaries; map to encounter-specific objectives without requiring a prescribed solution. Preserve existing mastery unlocks and save contracts.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -317,5 +326,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-22 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-23 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
