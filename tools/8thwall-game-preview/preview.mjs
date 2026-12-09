@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),canvas=$('view');
 window.THREE=THREE;
 let xr=null,phase='loading',generation=0,board=null,scene=null,camera=null,placed=false,confirm=false,lastGood=-Infinity,normal=false,tiles=[],selected=new Set(),timer=null,modules=[];
 const ray=new THREE.Raycaster(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-function ui(message){if(message)$('status').textContent=message;const ready=phase==='active'&&normal&&performance.now()-lastGood<=250&&!document.hidden;
+function ui(message){canvas.dataset.phase=phase;if(message)$('status').textContent=message;const ready=phase==='active'&&normal&&performance.now()-lastGood<=250&&!document.hidden;
  $('start').disabled=phase!=='idle';$('stop').disabled=!['starting','active'].includes(phase);$('place').disabled=!ready||placed;$('confirm').disabled=!ready||!confirm;$('score').textContent='Tiles selected: '+selected.size;if(board)board.visible=placed&&ready;}
 function invalidate(message){normal=false;lastGood=-Infinity;if(placed)confirm=true;ui(message);}
 function stop(message='AR stopped. Start a new session to play again.'){if(!['starting','active'].includes(phase))return;generation++;phase='stopping';clearTimeout(timer);invalidate(message);try{xr.stop();}catch(e){message+=' Stop error: '+e.message;}try{xr.removeCameraPipelineModules(modules);}catch(e){message+=' Cleanup error: '+e.message;}modules=[];if(board){board.removeFromParent();for(const mesh of tiles){mesh.geometry.dispose();mesh.material.dispose();}}board=null;scene=null;camera=null;tiles=[];placed=false;confirm=false;phase='ended';ui(message+' Reload this page to start again.');}
