@@ -5,7 +5,7 @@ import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reachable,cl
 import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode,expeditionLength,ROUTE_REWARDS,recoveryValue,rarityOf,equippedJob,bossNode,isBossStage,recoveryPreview} from './expedition.mjs';
 import {PROFILE_KEY,UNLOCKS,freshProfile,validProfile,recordExpedition,startingJobs,profileStats} from './profile.mjs';
 import {LAB_MAPS,LAB_BUILDS,labState,labConfig,labTitle,labSummary} from './lab.mjs';
-import {forecastPhase,combatCues,combatMoment,LESSONS,lessonState,encounterGuidance} from './presentation.mjs';
+import {forecastPhase,combatCues,combatMoment,LESSONS,lessonState,encounterGuidance,rewardContext} from './presentation.mjs';
 import {createArt,terrainArt,tokenArt,CARDINALS} from './art.mjs';
 import {createAudio,soundPlan,SOUND_KEY} from './audio.mjs';
 const $=id=>document.getElementById(id),stage=$('stage'),canvas=$('view'),dialog=$('dialog');
@@ -311,7 +311,8 @@ function rewardBuildDetail(r,id){
  const m=MODIFIERS[id];if(!m)return '';const job=equippedJob(r,m.unit),owned=r.modifiers.filter(k=>MODIFIERS[k].unit===m.unit);
  const before={...r.battle,modifiers:r.modifiers},after={...before,modifiers:[...r.modifiers,id]},a=unitActions(before,m.unit),b=unitActions(after,m.unit);
  const changes=[];for(const action of b){const next=actionSpec(after,m.unit,action);if(!a.includes(action)){changes.push('Unlocks '+next.name+' ('+next.cost+' AP)');continue;}const old=actionSpec(before,m.unit,action);for(const field of ['damage','range','cost'])if(next[field]!==old[field])changes.push(next.name+' '+field+' '+old[field]+' → '+next[field]);}
- return [CLASSES[unit(r.battle,m.unit).kind].name,m.description,job?'Current job: '+MODIFIERS[job].name:null,m.requires?'Requires '+MODIFIERS[m.requires].name:null,changes.length?changes.join(' · '):null,owned.length?'Existing upgrades: '+owned.map(k=>MODIFIERS[k].name).join(', '):'First upgrade for this hero'].filter(Boolean).join(' · ');
+ const context=rewardContext(id,r.modifiers);
+ return [CLASSES[unit(r.battle,m.unit).kind].name,m.description,context.useCase?'Use when: '+context.useCase:null,...context.overlap.map(o=>'Shared effect with '+o.with.map(k=>MODIFIERS[k].name).join(', ')+': '+o.effect),...context.synergy.map(note=>'Synergy: '+note),job?'Current job: '+MODIFIERS[job].name:null,m.requires?'Requires '+MODIFIERS[m.requires].name:null,changes.length?changes.join(' · '):null,owned.length?'Existing upgrades: '+owned.map(k=>MODIFIERS[k].name).join(', '):'First upgrade for this hero'].filter(Boolean).join(' · ');
 }
 function showExpedition(){
  openDialog('Expedition',c=>{
