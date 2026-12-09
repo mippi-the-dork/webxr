@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [encounters, jobs, campaign]
+        mode: [encounters, jobs, campaign, recovery, upgrades]
         seed: [1, 4, 17, 42]
     steps:
       - uses: actions/checkout@v4
