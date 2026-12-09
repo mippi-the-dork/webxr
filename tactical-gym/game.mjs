@@ -139,8 +139,8 @@ function threatSources(s,i){return alive(s).filter(e=>e.team==='enemy'&&attackOr
 function renderInspection(){
  const panel=$('inspection-panel');panel.replaceChildren();panel.hidden=inspection===null||!!mode||!!s.outcome;
  if(panel.hidden)return;
- const i=inspection,t=s.tiles[i],u=occupant(s,i),heading=document.createElement('strong');heading.textContent=u?unitName(u):t.surface==='water'?'Water tile':t.wall?'Solid obstacle':'Terrain';panel.append(heading);
- const meta=document.createElement('span');meta.className='inspect-meta';meta.textContent='Elevation '+t.h+(u?' · '+u.hp+'/'+CLASSES[u.kind].hp+' HP · Facing '+CARDINALS[u.face].label:' · '+t.surface);panel.append(meta);
+ const i=inspection,t=s.tiles[i],u=occupant(s,i),heading=document.createElement('strong');heading.textContent=u?unitName(u):t.surface==='mud'?'Mud tile':t.surface==='water'?'Water tile':t.wall?'Solid obstacle':'Terrain';panel.append(heading);
+ const meta=document.createElement('span');meta.className='inspect-meta';meta.textContent='Elevation '+t.h+(u?' · '+u.hp+'/'+CLASSES[u.kind].hp+' HP · Facing '+CARDINALS[u.face].label:' · '+t.surface);panel.append(meta);if(t.surface==='mud'){const note=document.createElement('span');note.textContent='Move costs 2 movement points. Reposition costs 1.';panel.append(note);}
  if(u){const desc=document.createElement('span');desc.textContent=unitDescription(u);panel.append(desc);const abilities=document.createElement('span');abilities.textContent=unitActions(s,u.id).map(a=>{const spec=actionSpec(s,u.id,a);return spec.name+' ('+spec.range+' range)';}).join(' · ');panel.append(abilities);}
  const danger=threatSources(s,i);if(danger.length&&u?.team!=='enemy'){const note=document.createElement('span');note.className='inspect-danger';note.textContent='Potential attacks: '+danger.map(unitName).join(', ');panel.append(note);}
  if(u?.team==='enemy'){const note=document.createElement('span');note.className='inspect-danger';note.textContent='Orange tiles: potential attack reach, including one move.';panel.append(note);}
