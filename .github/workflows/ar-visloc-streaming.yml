@@ -91,7 +91,7 @@ jobs:
           if [ -f "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm_bg.wasm" ]; then
             timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab-webkit.json" webkit standard || { rc=$?; echo "WebKit live camera research failed (exit $rc); see report."; exit "$rc"; }
           fi
-      - name: Chromium independent resolution and sensor matrix
+      - name: Chromium independent resolution and sensor matrix (atomic alignment interaction)
         if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/matrix-chromium.json" chromium matrix
       - name: WebKit integrated worker fault tests

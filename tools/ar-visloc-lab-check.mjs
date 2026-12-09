@@ -45,12 +45,28 @@ try{
  await p.goto(url+'/ar-lab/');
  const radio=p.locator('input[value=visloc-marker]');await p.waitForFunction(()=>!document.querySelector('input[value=visloc-marker]').disabled);await radio.check();await p.locator('#use-calibration').check();
  const start=()=>p.locator('#start').click(),stop=()=>p.locator('#stop').click();
- const waitReport=s=>p.waitForFunction(s=>document.querySelector('#report').textContent.includes(s),s,{timeout:20000});
+ const waitReport=s=>p.waitForFunction(s=>{const text=document.querySelector('#report').textContent;if(s.startsWith('tile taps: '))return text.match(/tile taps: (\\d+)/)?.[1]===s.slice(11);return text.includes(s);},s,{timeout:20000});
  const waitPlace=async()=>{await p.waitForFunction(()=>!document.querySelector('#place').disabled||document.querySelector('#instruction').textContent.includes('Restart AR.'),null,{timeout:20000});if(await p.locator('#place').isDisabled())throw Error('Placement unavailable: '+await p.locator('#instruction').textContent());};
  const waitExit=()=>p.waitForFunction(()=>document.querySelector('#experience').hidden&&!document.querySelector('#start').disabled);
  const released=async()=>{const a=await p.evaluate(()=>{const tracks=window.tracks.every(t=>t.readyState==='ended');if(tracks){window.trackReleased+=window.tracks.length;window.tracks.length=0;}return {tracks,trackCreated:window.trackCreated,trackReleased:window.trackReleased,retainedTracks:window.tracks.length,created:window.workerCreated,terminated:window.workerTerminated,videos:document.querySelectorAll('video.ar-camera').length};});assert(a.tracks&&a.trackCreated===a.trackReleased&&!a.retainedTracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
  const tap=()=>p.locator('#view').evaluate(e=>e.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})));
- const confirmAndTap=async()=>{await p.waitForFunction(()=>{const s=document.querySelector('#instruction').textContent;return /Aim at a tile|Marker aligned|Tracking recovered/.test(s)||document.querySelector('#report').textContent.includes('Tracking: restart required');},null,{timeout:10000});if((await p.locator('#report').textContent()).includes('Tracking: restart required'))throw Error('Interaction unavailable: '+await p.locator('#instruction').textContent());const confirm=p.locator('#confirm-anchor');if(await confirm.isVisible()){await confirm.click();report.recoveryConfirmations=(report.recoveryConfirmations??0)+1;}await tap();};
+ // Confirm only when the current UI requests it. Keep explicit fault tests separate.
+ const confirmAndTap=async()=>{
+  await p.waitForFunction(()=>{const s=document.querySelector('#instruction').textContent;return /Aim at a tile|Marker aligned|Tracking recovered|Restart AR\./.test(s)||document.querySelector('#report').textContent.includes('Tracking: restart required');},null,{timeout:10000});
+  const outcome=await p.evaluate(()=>{
+   const instruction=document.querySelector('#instruction').textContent;
+   if(/Restart AR\./.test(instruction)||document.querySelector('#report').textContent.includes('Tracking: restart required'))return {terminal:instruction};
+   if(!/Aim at a tile|Marker aligned|Tracking recovered/.test(instruction))return {retry:true};
+   const confirm=document.querySelector('#confirm-anchor'),confirmed=!confirm.hidden;
+   // No rendering update can occur between these two synchronous DOM actions.
+   if(confirmed)confirm.click();
+   document.querySelector('#view').dispatchEvent(new PointerEvent('pointerup',{bubbles:true}));
+   return {confirmed};
+  });
+  if(outcome.terminal)throw Error('Interaction unavailable: '+outcome.terminal);
+  if(outcome.retry)throw Error('Tracking changed before interaction');
+  if(outcome.confirmed)report.recoveryConfirmations=(report.recoveryConfirmations??0)+1;
+ };
  if(mode==='standard'){
  await p.evaluate(()=>window.deny=true);await start();await waitExit();await released();report.checks.push('permission denial');
  await p.evaluate(()=>window.deny=false);await start();await waitPlace();await waitReport('Marker: marker');await p.locator('#place').click();await waitReport('Placed: yes');await confirmAndTap();await waitReport('tile taps: 1');report.checks.push('actual marker placement and tile interaction');
