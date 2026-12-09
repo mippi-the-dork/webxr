@@ -128,7 +128,8 @@ const USE_CASES={
  earthshaper:'Manipulate more distant terrain.',elementalist:'Damage enemies by lowering their occupied tiles.',runesmith:'Reshape two eligible tiles per terrain action.',
  shieldmaster:'Bypass frontal armor with Shield Bash.',commander:'Transfer AP to a hero who has already acted.',windwalker:'Cross blocked approaches using Leap.',
  mirecraft:'Create mud before shooting with Trapper.',deepcut:'Collapse height-two terrain in one action.',liferune:'Heal a wounded ally with Rune Mend.',
- whirlwind:'Engage clustered adjacent enemies.',marksmanmaster:'Use two AP for a long-range shot.',worldshape:'Raise several neighboring tiles in one action.'
+ whirlwind:'Engage clustered adjacent enemies.',marksmanmaster:'Use two AP for a long-range shot.',worldshape:'Raise several neighboring tiles in one action.',
+ aegis:'Use stronger direct strikes while retaining the Guardian’s protective role.',frenzy:'Finish a weakened enemy and spend the recovered AP on another action.',hammer:'Push enemies downhill beside other enemies at the landing elevation.',deadeye:'Raise the Ranger or lower the target to gain the elevated-shot bonus.',trailblazer:'Reach distant positions with ordinary Move while retaining extended Reposition.',snare:'Combine increased shot damage with the Trapper’s mud bonus.',tectonic:'Reshape adjacent eligible terrain from the Earthshaper’s extended range.',upheaval:'Lower enemy-occupied terrain to amplify the Elementalist’s damage.',ward:'Reshape more distant pairs of eligible tiles.'
 };
 export function rewardContext(id,owned=[]){
  const overlap=SHARED_EFFECTS.filter(g=>g.ids.includes(id)&&g.ids.some(k=>k!==id&&owned.includes(k))).map(g=>({with:g.ids.filter(k=>k!==id&&owned.includes(k)),effect:g.effect}));
@@ -146,5 +147,17 @@ export function rewardContext(id,owned=[]){
  pair('trapper','mirecraft','Bog can create mud for the Trapper damage bonus.');
  pair('reach','fault','Extended reach lets Fault Line reshape more distant terrain.');
  pair('flank','pursuit','Rear damage can help secure a lethal Strike and AP refund.');
- return {useCase:USE_CASES[id]??null,overlap,synergy};
+ pair('uplift','highground','Raise a wounded Ranger to heal and establish an elevated shot.');
+ pair('uplift','deadeye','Raise a wounded Ranger to heal and establish an elevated shot.');
+ pair('tremor','aftershock','Lower an occupied enemy tile or prepare a downhill landing; consider which action creates the stronger sequence.');
+ pair('subsidence','elementalist','Lower damage stacks: +1 from Subsidence and +2 from Elementalist before HP limits.');
+ pair('sight','sniper','Their firing-range bonuses stack.');
+ pair('reach','earthshaper','Their terrain-range bonuses stack.');
+ pair('reach','ward','Their terrain-range bonuses stack.');
+ pair('closeaim','rearshot','A close-range rear shot can activate both bonuses.');
+ // Every listed upgrade is a single effect except job stones that may open later specializations.
+ const fullyShared=!['guardian','warlord','berserker','sniper','scout','trapper','earthshaper','elementalist','runesmith'].includes(id)&&(
+ SHARED_EFFECTS.some(g=>g.ids.includes(id)&&g.ids.some(k=>k!==id&&owned.includes(k)))||
+ id==='landslide'&&['fault','tectonic','runesmith'].some(k=>owned.includes(k)));
+ return {useCase:USE_CASES[id]??null,overlap,synergy,fullyShared};
 }
