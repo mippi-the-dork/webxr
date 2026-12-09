@@ -50,6 +50,7 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.56.1
           npx playwright install --with-deps chromium webkit
       - name: Test incremental browser worker
+        id: incremental
         run: |
           set -euo pipefail
           work="$RUNNER_TEMP/monado"
@@ -62,6 +63,12 @@ jobs:
           echo "14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898  $work/updown.zip" | sha256sum -c -
           "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/updown.zip" "$work/calibration.json" "$work/updown"
           timeout 600 node tools/ar-visloc-stream-browser-check.mjs "$RUNNER_TEMP/visloc-build" "$work/updown/recording.json" "$work/calibration.json" "$out/streaming.json"
+      - name: Investigate repeated WebKit WASM execution
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
+        run: |
+          work="$RUNNER_TEMP/monado"
+          out="$RUNNER_TEMP/visloc-build/benchmarks"
+          timeout 600 node tools/ar-visloc-stream-browser-check.mjs "$RUNNER_TEMP/visloc-build" "$work/updown/recording.json" "$work/calibration.json" "$out/webkit-diagnostic.json" diagnostic
       - name: Visloc capture and replay round trip (Chromium)
         if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/capture-chromium.json" chromium capture
