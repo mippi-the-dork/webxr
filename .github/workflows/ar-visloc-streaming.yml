@@ -55,6 +55,8 @@ jobs:
           echo "14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898  $work/updown.zip" | sha256sum -c -
           "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/updown.zip" "$work/calibration.json" "$work/updown"
           timeout 600 node tools/ar-visloc-stream-browser-check.mjs "$RUNNER_TEMP/visloc-build" "$work/updown/recording.json" "$work/calibration.json" "$out/streaming.json"
+      - name: Test integrated visloc AR Lab
+        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab.json"
       - name: Preserve research artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

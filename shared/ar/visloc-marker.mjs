@@ -25,7 +25,7 @@ export class VislocMarkerProvider{
  id='visloc-marker';mode='surface';
  constructor({THREE,container,calibrationProfile,markerWidthMeters=.15}){
   if(!Number.isFinite(markerWidthMeters)||markerWidthMeters<.02||markerWidthMeters>1)throw Error('Marker width must be 2–100 cm.');
-  Object.assign(this,{THREE,container,calibrationProfile,markerWidthMeters});this.running=false;this.error=null;this.processed=0;this.key=0;this.pending=null;this.busy=false;
+  Object.assign(this,{THREE,container,calibrationProfile,markerWidthMeters});this.running=false;this.error=null;this.processed=0;this.key=0;this.pending=null;this.busy=false;this.lastMotion=-Infinity;this.interrupted=false;this.motionStarted=false;this.motionClock=null;
  }
  available(){return cameraAvailable()&&!!globalThis.DeviceMotionEvent&&!!globalThis.Worker;}
  async start(signal){
@@ -48,11 +48,11 @@ export class VislocMarkerProvider{
    this.abort=()=>this.fail('Startup canceled');signal?.addEventListener('abort',this.abort,{once:true});this.signal=signal;
    await this.session.start(phoneRig(this.THREE,this.calibration,screenAngle()));checkAbort(signal);if(this.error)throw Error(this.error);
    this.input=new VislocStreamInput(this.session);this.running=true;
-   this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:()=>{this.pending=null;this.core?.invalidate('camera interrupted');}});this.fresh.start();
+   this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:()=>{this.interrupt('camera interrupted');}});this.fresh.start();
    const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    this.motion=e=>{if(!this.running)return;const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||![a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite))return;
     const now=performance.now(),{t}=eventClock(e.timeStamp,now),sign=apple?-1:1;
-    try{this.input.motion(t,deviceGyro(r,apple).map(x=>x*Math.PI/180),[a.x*sign,a.y*sign,a.z*sign]);this.pump();}catch(e){this.fail(e.message);}
+    try{if(this.motionClock&&source!==this.motionClock){this.fail('Motion clock changed. Restart AR.');return;}this.motionClock=source;if(this.input.motion(t,deviceGyro(r,apple).map(x=>x*Math.PI/180),[a.x*sign,a.y*sign,a.z*sign])){this.lastMotion=t;this.motionStarted=true;}this.pump();}catch(e){this.fail(e.message);}
    };
    window.addEventListener('devicemotion',this.motion);this.tick();
   }catch(e){this.stop();throw e;}
@@ -61,14 +61,17 @@ export class VislocMarkerProvider{
   if(!this.running)return;
   if(!this.guard.check()||cameraEnded(this.video)){this.fail('Camera ended or changed. Restart AR.');return;}
   const now=performance.now(),s=this.fresh.sample(now);
-  if(cameraInterrupted(this.video)){this.pending=null;this.core.invalidate('camera interrupted');}
+  if(cameraInterrupted(this.video)){this.interrupt('camera interrupted');}
+  else if(this.motionStarted&&now-this.lastMotion>120){this.fail('Motion interrupted. Restart AR.');return;}
   else if(s.fresh&&s.sequence!==this.key){
    this.key=s.sequence;
    // Capture metadata is preferred; otherwise callback arrival, not presentation time.
    const t=this.fresh.timeSource==='capture metadata'?this.fresh.lastTime:now;
+   const source=this.fresh.timeSource==='capture metadata'?'capture metadata':'callback arrival';
+   if(this.captureClock&&this.captureClock!==source){this.fail('Camera clock changed. Restart AR.');return;}this.captureClock=source;this.interrupted=false;
    const {width,height}=this.calibration;this.ctx.drawImage(this.video,0,0,width,height);const rgba=this.ctx.getImageData(0,0,width,height).data,gray=new Uint8Array(width*height);
    for(let i=0,j=0;i<gray.length;i++,j+=4)gray[i]=(77*rgba[j]+150*rgba[j+1]+29*rgba[j+2])>>8;
-   this.pending={t,gray,generation:s.generation};this.pump();
+   this.pending={t,gray,generation:s.generation,revision:this.core.revision};this.pump();
   }
   this.raf=requestAnimationFrame(()=>{try{this.tick();}catch(e){this.fail(e.message);}});
  }
@@ -80,21 +83,24 @@ export class VislocMarkerProvider{
   try{
    const {width,height}=this.calibration,corners=this.detector.detect(f.gray,width,height),marker=corners&&markerCamera(this.THREE,corners,this.calibration,this.markerWidthMeters);
    const out=await this.input.frame(f.t,f.gray);
-   if(!this.running||!out||!this.guard.check()||cameraInterrupted(this.video)||document.hidden||this.fresh.generation!==f.generation)return;
+   if(!this.running||!out||!this.guard.check()||cameraInterrupted(this.video)||document.hidden||this.fresh.generation!==f.generation||this.core.revision!==f.revision||performance.now()-this.lastMotion>120)return;
    this.core.update({time:f.t,result:out.result,markerCamera:marker,motionLeadMs:out.motionLeadMs});this.processed++;
   }catch(e){if(this.running)this.fail(e.message);}
   finally{this.busy=false;}
  }
  sample(){
   if(this.running)this.guard.check();
-  const now=performance.now(),fresh=this.fresh?.sample(now),s=this.running&&fresh?.fresh&&!cameraInterrupted(this.video)?this.core.sample(now):null;
+  const now=performance.now(),fresh=this.fresh?.sample(now);
+  if(this.running&&this.motionStarted&&now-this.lastMotion>120)this.fail('Motion interrupted. Restart AR.');
+  const s=this.running&&fresh?.fresh&&now-this.lastMotion<=120&&!cameraInterrupted(this.video)?this.core.sample(now):null;
   const {cameraMatrix,...marker}=s??{};
-  return {tracking:this.error?'restart required':cameraMatrix?'tracking':'searching',error:this.error,metric:!!cameraMatrix,cameraMatrix:cameraMatrix??null,placementMatrix:cameraMatrix&&marker.state==='marker'?new this.THREE.Matrix4().toArray():null,projection:this.projection,videoSize:this.videoSize,calibrationSource:'local profile; approximate phone extrinsics',processedFrames:this.processed,cameraFreshness:fresh,marker:s?marker:null,recoveryRevision:s?.revision??0};
+  return {tracking:this.error?'restart required':cameraMatrix?'tracking':'searching',error:this.error,metric:!!cameraMatrix,cameraMatrix:cameraMatrix??null,placementMatrix:cameraMatrix&&marker.state==='marker'?new this.THREE.Matrix4().toArray():null,projection:this.projection,videoSize:this.videoSize,calibrationSource:'local profile; approximate phone extrinsics',processedFrames:this.processed,cameraFreshness:fresh,marker:s?marker:null,recoveryRevision:this.core?.revision??0};
  }
+ interrupt(reason){if(this.interrupted)return;this.interrupted=true;this.pending=null;this.core?.invalidate(reason);}
  fail(reason){this.error=reason;this.stop();}
  stop(){
   this.running=false;this.pending=null;if(this.raf!=null)cancelAnimationFrame(this.raf);this.raf=null;
-  this.signal?.removeEventListener('abort',this.abort);window.removeEventListener('devicemotion',this.motion);document.removeEventListener('visibilitychange',this.visibility);
+  this.signal?.removeEventListener('abort',this.abort);if(this.motion)window.removeEventListener('devicemotion',this.motion);if(this.visibility)document.removeEventListener('visibilitychange',this.visibility);
   this.guard?.stop();this.fresh?.stop();this.input?.stop();this.session?.stop();this.core?.invalidate('stopped');stopVideo(this.video);this.video=null;this.ctx=null;this.canvas=null;this.detector=null;
  }
 }

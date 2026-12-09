@@ -45,7 +45,7 @@ function initRenderer(){
 const selected=()=>document.querySelector('input[name=provider]:checked').value;
 function setAvailability(){
  const name=selected();$('target-options').hidden=name!=='mindar';$('calibration-options').hidden=!['tinyvio','marker','mindar','visloc-marker'].includes(name);$('marker-options').hidden=!['marker','visloc-marker'].includes(name);$('sync-timing-option').hidden=['marker','visloc-marker'].includes(name);$('surface-calibration-options').hidden=['mindar','visloc-marker'].includes(name);
- const profile=readCalibration();$('use-calibration').disabled=!profile;$('calibration-status').textContent=profile?'Local profile available. It applies only if the camera, resolution, orientation and zoom match.':'No saved profile. Estimated intrinsics will be used.';
+ const profile=readCalibration();$('use-calibration').disabled=!profile;$('calibration-status').textContent=profile?'Local profile available. It applies only if the camera, resolution, orientation and zoom match.':name==='visloc-marker'?'No saved profile. Calibration is required for visloc.':'No saved profile. Estimated intrinsics will be used.';
  $('availability').textContent=name==='visloc-marker'?'Experimental visloc requires a matching local calibration and installed research package.':name==='native'?'Native AR requires a compatible WebXR device.':name==='marker'?'Allow camera and motion access. Keep the printed square flat and stationary.':name==='tinyvio'?'Allow camera and motion access. Use a well-lit, textured surface.':'Allow camera access. Keep the printed target in view.';
 }
 document.querySelectorAll('input[name=provider]').forEach(x=>x.addEventListener('change',setAvailability));setAvailability();
