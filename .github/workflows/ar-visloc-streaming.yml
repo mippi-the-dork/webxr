@@ -1,0 +1,61 @@
+name: AR visloc streaming research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ar-visloc-streaming.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check adapter fixtures
+        run: |
+          node tools/ar-visloc-replay.mjs --self-test
+          node tools/ar-compare-trackers.mjs --self-test
+          node tools/ar-visloc-lifecycle-check.mjs
+          node --input-type=module -e "import {planeFixtures} from './tools/ar-visloc-planes.mjs'; console.log(planeFixtures())"
+      - name: Fetch pinned upstream source
+        run: |
+          git init "$RUNNER_TEMP/visloc"
+          git -C "$RUNNER_TEMP/visloc" remote add origin https://github.com/rsasaki0109/visloc-rs.git
+          git -C "$RUNNER_TEMP/visloc" fetch --depth=1 origin ec628ee84d8d7355f90e1a1ad686573ee4184f35
+          git -C "$RUNNER_TEMP/visloc" checkout --detach FETCH_HEAD
+      - name: Install pinned tools
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          cargo +1.94.0 install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build and initialize
+        run: bash tools/ar-visloc-build.sh "$RUNNER_TEMP/visloc" "$RUNNER_TEMP/visloc-build"
+      - name: Install replay dependencies
+        run: python3 -m venv "$RUNNER_TEMP/replay-venv" && "$RUNNER_TEMP/replay-venv/bin/pip" install numpy==2.2.6 scipy==1.15.3 Pillow==11.2.1
+      - name: Install isolated browser test tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Test incremental browser worker
+        run: |
+          set -euo pipefail
+          work="$RUNNER_TEMP/monado"
+          out="$RUNNER_TEMP/visloc-build/benchmarks"
+          mkdir -p "$work" "$out"
+          base=https://huggingface.co/datasets/collabora/monado-slam-datasets/resolve/main/M_monado_datasets/MI_valve_index
+          curl -fL --retry 3 --max-time 300 "$base/extras/calibration.json" -o "$work/calibration.json"
+          curl -fL --retry 3 --max-time 600 "$base/MIO_others/MIO09_short_1_updown.zip" -o "$work/updown.zip"
+          echo "d7d24cc7091b2ba2e1e755309d225b738cf0fff5d9a7ee640601d46dee0186d0  $work/calibration.json" | sha256sum -c -
+          echo "14072018b9e424b06abfd1173169b24e53ad47632d3051e3164b27d322a0b898  $work/updown.zip" | sha256sum -c -
+          "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/updown.zip" "$work/calibration.json" "$work/updown"
+          timeout 600 node tools/ar-visloc-stream-browser-check.mjs "$RUNNER_TEMP/visloc-build" "$work/updown/recording.json" "$work/calibration.json" "$out/streaming.json"
+      - name: Preserve research artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visloc-research
+          path: ${{ runner.temp }}/visloc-build
+          if-no-files-found: warn
+          retention-days: 7
