@@ -69,7 +69,7 @@ export function saveParkRun(storage,g,results){
  const code=encodeLevel(level),runs=storedRuns(storage);
  // Merely visiting a park isn't an unfinished run.
  if(!wave&&!g.attempts&&!layout.carts.length&&!layout.lane)return discardParkRun(storage,level);
- const checkpoint={code,wave,orders,attempts:g.attempts,layout};
+ const replaying=!!g.replaying&&g.phase!=='complete';const checkpoint={code,wave,orders,attempts:g.attempts,layout,replaying};
  return writeRuns(storage,[checkpoint,...runs.filter(r=>r.code!==code)]);
 }
 export function resumeParkRun(storage,level){
@@ -79,7 +79,7 @@ export function resumeParkRun(storage,level){
   const {wave,attempts,layout}=saved;
   if(!Number.isInteger(wave)||wave<0||wave>=level.orders.length||!Number.isSafeInteger(attempts)||attempts<wave||!layout||!Array.isArray(layout.carts)||layout.carts.length>160)return null;
   const orders=normalizedOrders(level,saved.orders,wave);if(!orders)return null;
-  const game=fresh(0,level);game.wave=wave;game.credits=customOrderBudget(level,wave);
+  const game=fresh(0,level);game.wave=wave;game.replaying=saved.replaying===true;game.credits=customOrderBudget(level,wave)+(game.replaying?1:0);
   if(!Number.isInteger(layout.lane)||layout.lane<0||layout.lane>=boardFor(game).routes.length)return null;
   game.routeChoice=layout.lane;
   // Build through actual placement and cost rules. Never trust saved money,
