@@ -12,12 +12,13 @@ export function makeRig(r,cal,mode){
   return {width:r.width,height:r.height,fx,fy,cx,cy,distortion:[k1,k2,p1,p2],imuFromCamera:[q[3],...q.slice(0,3),...(mode==="rotation-only"?[0,0,0]:offset)],imuRateHz:rate(r.imu),frameRateHz:rate(r.frames),accelNoise:.0144,gyroNoise:.0072,accelBiasWalk:2.1e-5,gyroBiasWalk:5.1e-6};
 }
 
-export async function replayVisloc(Vio,r,rig,readFrame,now=()=>performance.now()){
+export async function replayVisloc(Vio,r,rig,readFrame,now=()=>performance.now(),options={}){
   const origin=Math.min(r.frames[0].t,r.imu[0]?.t??Infinity), ns=t=>Math.round((t-origin)*1e9);
   for(const list of [r.frames,r.imu]){let prev=-1;for(const f of list){const t=ns(f.t);if(!Number.isSafeInteger(t)||t<=prev)throw Error("Invalid rounded nanosecond timestamp");prev=t;}}
   const rows=[];let i=0,processed=0,fatal=null,previousResets=0;
-  const session=new Vio(rig,{});
+  const session=new Vio(rig,options.overrides??{});
   try{
+    if(options.estimateEvery>1)session.setEstimateEvery(options.estimateEvery);
     for(const f of r.frames){
       const t=ns(f.t),row={t:f.t-origin,truth:f.truth??null,status:0,confidence:0,code:0,reason:"not processed",position:null,quaternion:null,ms:null,imuLeadMs:null};
       rows.push(row);
@@ -36,7 +37,7 @@ export async function replayVisloc(Vio,r,rig,readFrame,now=()=>performance.now()
         if(!["wait","init","track","coast"].includes(u.status)&&!(typeof u.status==="string"&&u.status.startsWith("reset:")))throw Error("Unknown tracking state");
         if(!Number.isInteger(u.resets)||u.resets<previousResets)throw Error("Invalid reset count");
         const reset=u.resets!==previousResets;previousResets=u.resets;
-        row.reason=u.status;row.resets=u.resets;row.connected=u.connected;
+        row.reason=u.status;row.resets=u.resets;row.connected=u.connected;row.estimatorDecimated=options.estimateEvery>1;
         const p=Array.from(u.camera??[]);
         const goodPose=p.length===7&&p.every(Number.isFinite)&&Math.abs(Math.hypot(...p.slice(0,4))-1)<1e-3;
         if(u.status==="track"&&!goodPose)throw Error("Invalid tracking pose");

@@ -45,17 +45,15 @@ jobs:
           while read -r seq checksum; do
             curl -fL --retry 3 --max-time 600 "$base/MIO_others/$seq.zip" -o "$work/$seq.zip"
             echo "$checksum  $work/$seq.zip" | sha256sum -c -
-            for size in 480 320; do
+            for size in 480; do
               if [ "$size" = 480 ]; then height=360; focal=240; else height=240; focal=160; fi
               dir="$work/$seq"
               prefix="$out/$seq-$size"
               "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/$seq.zip" "$work/calibration.json" "$dir" --width "$size" --height "$height" --focal "$focal"
-              if ! timeout 300 node tools/ar-replay.mjs "$dir/recording.json" "$prefix-tinyvio.json" > "$prefix-tinyvio.log" 2>&1; then failed=1; fi
-              for mode in rotation-only full-extrinsics; do
-                if ! timeout 300 node tools/ar-visloc-replay.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$dir/recording.json" "$work/calibration.json" "$mode" > "$prefix-$mode.json" 2> "$prefix-$mode.log"; then
+              for variant in baseline grid10 iterations3 estimate2 light focal-minus15 focal-plus15 principal-offset imu-minus20ms imu-plus20ms imu60hz imu-noise imu-bias blackout; do
+                if ! timeout 180 node tools/ar-visloc-replay.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$dir/recording.json" "$work/calibration.json" full-extrinsics "$variant" > "$prefix-$variant.json" 2> "$prefix-$variant.log"; then
+                  echo "Incomplete variant: $seq $variant"
                   failed=1
-                else
-                  if ! node tools/ar-compare-trackers.mjs "$prefix-tinyvio.json" "$prefix-$mode.json" > "$prefix-$mode-comparison.json"; then failed=1; fi
                 fi
               done
               rm -rf "$dir"
