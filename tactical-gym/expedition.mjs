@@ -2,7 +2,7 @@
 import {fresh,mission,fixture,CLASSES,MODIFIERS,EXPANSION_MODIFIERS,MISSIONS,SKIRMISHES,skirmish,unit,alive,copy,validSave} from './sim.mjs';
 
 // Frozen Catalog 13 rules contract. Future changes require a new catalog.
-export const CURRENT_CATALOG=13;
+export const CURRENT_CATALOG=14;
 const SHARED_13=[['highground','deadeye'],['pursuit','frenzy'],['aftershock','hammer'],['fault','tectonic','runesmith'],['tremor','elementalist'],['stance','guardian']];
 export function fullyShared13(id,owned=[]){
  return !MODIFIERS[id]?.job&&(SHARED_13.some(g=>g.includes(id)&&g.some(k=>k!==id&&owned.includes(k)))||id==='landslide'&&['fault','tectonic','runesmith'].some(k=>owned.includes(k)));
