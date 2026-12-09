@@ -7,7 +7,7 @@ export const CLASS_ART={
  marksman:{color:0xb77837,accent:0xf2c16f,letter:'M',icon:'crossbow',shape:'crossbow'}
 };
 export const CARDINALS=[{label:'N',x:0,z:-3.73,face:0,arrow:'↑'},{label:'E',x:3.73,z:0,face:1,arrow:'→'},{label:'S',x:0,z:3.73,face:2,arrow:'↓'},{label:'W',x:-3.73,z:0,face:3,arrow:'←'}];
-export const tokenArt=u=>({...CLASS_ART[u.kind],...(u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{})});
+export const tokenArt=u=>({...CLASS_ART[u.kind],...(u.role==='warden'?{color:0x4c596b,accent:0xffcf72,letter:'W'}:u.role==='oracle'?{color:0x6c4caa,accent:0x8fe9f5,letter:'O'}:u.role==='titan'?{color:0x675a49,accent:0xed8358,letter:'T'}:u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{})});
 export function terrainArt(h,surface,parity){
  const ground=[[[0x718d5d,0x799565],0x93806a],[[0x8fa16d,0x98a875],0x8d7965],[[0xb0b98b,0xb8c092],0x897766]][h];
  if(surface==='mud')return {cap:parity%2?0x907254:0x846649,side:0x78614a,accent:0xb49a72};
@@ -91,6 +91,8 @@ export function createArt(T,mesh){
    // Tower shield is visibly taller and broader than the Vanguard's round shield.
    const shield=u.kind==='bulwark'?put(turn,box,metal,-.15,.34,-.24,.37,.51,.08):put(turn,cylinder,metal,-.17,.36,-.23,.20,.06,.20);
    if(u.kind==='vanguard')shield.rotation.x=Math.PI/2;
+   if(u.role==='warden'){for(const x of [-.12,0,.12])put(turn,cone,accent,x,.84,0,.055,.17,.055);put(turn,box,accent,-.15,.35,-.34,.30,.38,.035);}
+   if(u.role==='titan'){for(const x of [-.21,.21])put(turn,box,armor,x,.54,0,.21,.19,.28);put(turn,box,metal,.24,.71,-.08,.32,.23,.22);}
    if(u.role==='sentinel')put(turn,box,accent,0,.83,0,.075,.12,.29);
    if(u.role==='breaker'){for(const x of [-.19,.19])put(turn,cone,metal,x,.58,0,.09,.19,.09);put(turn,box,accent,-.15,.35,-.33,.24,.16,.035);put(turn,box,metal,.24,.66,-.08,.22,.13,.14);}
    put(turn,box,accent,-.15,.35,-.292,.07,.23,.03);
@@ -106,6 +108,7 @@ export function createArt(T,mesh){
    put(turn,box,accent,0,.53,-.12,.07,.07,.04);
    if(u.kind==='ranger'){const b=put(turn,bow,leather,.26,.42,-.10,.20,.25,.20);b.rotation.y=Math.PI/2;b.rotation.z=-Math.PI/2;put(turn,box,accent,.26,.42,-.10,.025,.43,.025);}
    else{put(turn,box,leather,.25,.42,-.13,.10,.10,.45);put(turn,box,accent,.25,.42,-.29,.42,.06,.07);}
+   if(u.role==='oracle'){put(turn,crystal,accent,0,.92,0,.13,.18,.13);put(turn,crystal,accent,.25,.53,-.29,.12,.10,.12);}
    if(u.role==='skirmisher')put(turn,box,accent,0,.68,.15,.25,.08,.11);
    if(u.role==='hunter'){const feather=put(turn,box,accent,.13,.82,.02,.05,.25,.035);feather.rotation.z=-.35;put(turn,box,0x554332,.25,.48,-.26,.09,.08,.18);put(turn,box,accent,.25,.53,-.20,.045,.045,.11);}
   }else{
