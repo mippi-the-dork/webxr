@@ -35,7 +35,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 - Vanguard (12 HP): Move, Strike, Shove; Ranger (8 HP): Move, Shoot, Reposition; Geomancer (9 HP): Move, Raise, Lower. Existing modifiers unlock additional capabilities.
 - Displacement can produce falls, collisions and edge impacts; terrain can change firing options and routes. Preview clones the actual simulation.
 - 12 battles, three acts of four, three bosses (Iron Warden, Storm Oracle, Stone Titan); rewards and route choices between battles. Objective missions defend, capture, escort, survive. Nine Job Stones, general upgrades, Epic and Legendary capabilities. Horizontal meta unlocks rather than permanent stat growth.
-- Production catalog 12. Catalog 10 introduced automatic survivor +3 HP between battles and boss reassembly (survivors full, fallen ceil(max/2)); no automatic recovery after final battle. Catalog 11 added last-surviving Geomancer Stone Toss. Catalog 12 revised it to 1 AP, range 2, base 1 damage, +1 from higher elevation. Preserve saved catalog behavior.
+- Production catalog 13 (redundancy-aware reward selection; catalog12 and earlier preserved). Catalog 10 introduced automatic survivor +3 HP between battles and boss reassembly (survivors full, fallen ceil(max/2)); no automatic recovery after final battle. Catalog 11 added last-surviving Geomancer Stone Toss. Catalog 12 revised it to 1 AP, range 2, base 1 damage, +1 from higher elevation. Preserve saved catalog behavior.
 - HUD floats around full viewport, 2D/3D/AR modes. Do not turn it into editor-style sidebars. Desktop hover preview, touch/AR target confirmation. Optional threat forecast is exact prediction if ending phase now, distinct from inspected enemy potential reach. No external audio assets.
 
 ## Code map
@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 187-test baseline, run #82 (48402661792): https://github.com/mippi-the-dork/webxr/actions/runs/48402661792
+Last verified regression: 190-test baseline, run #85 (48403797683): https://github.com/mippi-the-dork/webxr/actions/runs/48403797683
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -188,13 +188,22 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 - Full catalog12 expedition replay passed in regression 48402661792. Verified baseline 187.
 - 63b6dad6bd9704d1e09f95768468986cd06cf3a1: expedition.mjs supports catalog13 in constructor and save validation; rewardOptions preserves catalog12 and earlier exactly and replaces fully shared slots only for catalog13. Uses rewardContext from presentation.mjs as shared classification; this is now a versioned rules dependency and must not be modified casually. Same hero+rarity preferred, then same rarity, then weighted eligible nonshared alternatives; preserve nonshared offers/jobs/recover/skip. No candidate means omit redundant slot. Same seeded replacement algorithm as research. Combat rules unchanged (campaignRules>=12).
-- dc5182f0ad6137b25bbb06fc01804e270ae32738: three new tests including 3840 seeded reward configurations compared to research selector, eligibility, catalog13 checkpoint/route, and rejection of formerly legal redundant reward. Authored 190; CI pending.
-- Default constructor and game startup deliberately remain catalog12 until verification. Next pass should activate catalog13 after green regression, bump cache version, verify old replay and new default. Review all literal catalog guards in tests and source before activation.
+- dc5182f0ad6137b25bbb06fc01804e270ae32738: three new tests including 3840 seeded reward configurations compared to research selector, eligibility, catalog13 checkpoint/route, and rejection of formerly legal redundant reward. Baseline 190 verified.
+- Default constructor and game startup were kept on catalog12 until verification; now switched to catalog13 in activation pass below.
 - No production default switch, combat balance, recovery or layout changes. Missing two combat pairs still unverified.
+
+## Latest pass: Catalog 13 activation
+
+- Opt-in catalog13 tests verified by regression 48403797683; baseline 190.
+- 961a9eb1f66a9e2b9bec61cf737ffe79e601ff74: CURRENT_CATALOG=13, default constructor uses it. Frozen fullyShared13 rule classification in expedition.mjs no longer depends on presentation text. Existing catalog12 and earlier reward history unchanged.
+- 6cbc3bf20f2a7f140823c48eae5e39959343e6d0: game starts new expeditions on CURRENT_CATALOG, final boss milestone corrected, automatic recovery summary only shown before subsequent encounters, intermediate boss recovery explanation clarified. No reward choices removed.
+- 18de3a21d9a3242cbb21969a10443a3c9863d8b7: cache key tactical-15.
+- 0142980a082a45b104bb1ddcf932cf0c65cf4d6e: two additional tests for default catalog, all legacy constructors and frozen classification parity. Authored baseline 192, pending verification.
+- Catalog13 default committed; actual browser deployment/device behavior not independently checked. No combat, layouts, recovery or rarity-weight changes.
 
 ## Next work, in order
 
-1. Verify catalog13 regression for dc5182f0ad6137b25bbb06fc01804e270ae32738. Fix any failures and inspect exact count. If green, change newExpedition default and game startup to 13, bump cache version, rerun regression. Keep old catalogs and full catalog12 replay intact.
+1. Verify regression for 0142980a082a45b104bb1ddcf932cf0c65cf4d6e and game activation; investigate failures (especially tests assuming default catalog12) before further rule changes. Confirm old complete replay and 192-test count.
 2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
 3. After activation, investigate final-stage reward purpose and boss recovery redundancy separately. Preserve catalog13 history behavior; isolate versioned rule classification from mutable presentation copy. Add a complete catalog13 replay after a successful production-rule run.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -205,11 +214,11 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test passed; catalog13 tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test passed; catalog13 opt-in tests passed; default activation tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
 - One full successful catalog12 expedition fixture captured and regression validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-14 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-15 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
