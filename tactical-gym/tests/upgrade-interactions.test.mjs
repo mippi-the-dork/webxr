@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh,unit,key,copy,act,previewAction,unitActions,actionSpec} from '../sim.mjs';
+import {rewardContext} from '../presentation.mjs';
+function arena(modifiers){const s=fresh();s.modifiers=modifiers;for(const t of s.tiles)Object.assign(t,{h:0,wall:false,immutable:false,surface:'grass'});for(const u of s.units)u.hp=0;return s;}
+function place(s,id,x,z,h=0,hp=9,face=0){const u=unit(s,id);Object.assign(u,{pos:key(x,z),hp,face,ap:2});s.tiles[u.pos].h=h;return u;}
+function run(s,id,a,p){assert.ok(act(s,id,a,p).ok);return s;}
+test('High Ground and Deadeye share a single elevation bonus',()=>{const s=arena(['sniper','deadeye']);place(s,'r',0,3,1,8);place(s,'b',3,3,0,9);const p=key(3,3),a=previewAction(s,'r','shoot',p);s.modifiers.push('highground');assert.equal(previewAction(s,'r','shoot',p).targetDamage,a.targetDamage);assert.equal(rewardContext('highground',['deadeye']).overlap.length,1);});
+test('Pursuit and Frenzy refund AP once',()=>{const s=arena(['berserker','frenzy','pursuit']);place(s,'v',1,3,0,12);place(s,'b',2,3,0,3);place(s,'m',6,6,0,6);run(s,'v','strike',key(2,3));assert.equal(unit(s,'v').ap,2);assert.equal(s.events.filter(e=>e.type==='refund').length,1);});
+test('Aftershock and Hammer do not duplicate secondary damage',()=>{const s=arena(['warlord','hammer','aftershock']);place(s,'v',1,3,1,12);place(s,'b',2,3,1,9);place(s,'m',3,2,0,6);run(s,'v','shove',key(2,3));assert.equal(unit(s,'m').hp,4);});
+test('Fault and Runesmith and Landslide affect only one secondary tile',()=>{const s=arena(['runesmith','fault','landslide']);place(s,'g',1,3);place(s,'m',6,6,0,6);for(let x=2;x<=4;x++)s.tiles[key(x,3)].h=2;run(s,'g','lower',key(2,3));assert.deepEqual([2,3,4].map(x=>s.tiles[key(x,3)].h),[1,1,2]);});
+test('Tremor and Elementalist share base Lower damage; Subsidence and Upheaval add',()=>{const s=arena(['elementalist','tremor','subsidence','upheaval']);place(s,'g',1,3);place(s,'b',2,3,1,9);assert.equal(previewAction(s,'g','lower',key(2,3)).targetDamage,5);});
+test('Guardian and Stance unlock one Guard action',()=>{const s=arena(['guardian','stance']);place(s,'v',1,3,0,12);place(s,'m',6,6,0,6);assert.equal(unitActions(s,'v').filter(a=>a==='guard').length,1);});
+test('Long Sight creates a new Far Shot opportunity',()=>{const s=arena(['farshot']);place(s,'r',0,3,0,8);place(s,'m',5,3,0,6);const p=key(5,3);assert.equal(previewAction(s,'r','shoot',p).ok,false);s.modifiers.push('sight');assert.equal(previewAction(s,'r','shoot',p).targetDamage,4);assert.ok(rewardContext('sight',['farshot']).synergy.length);});
+test('Close Aim and Far Shot cannot activate on the same distance',()=>{const s=arena(['closeaim','farshot']);place(s,'r',0,3,0,8);place(s,'m',3,3,0,6);assert.equal(previewAction(s,'r','shoot',key(3,3)).targetDamage,3);});
+test('Reward context is symmetric and does not mutate owned modifiers',()=>{const owned=['fault','landslide'];const snapshot=copy(owned);assert.ok(rewardContext('runesmith',owned).overlap.length===2);assert.deepEqual(owned,snapshot);assert.ok(rewardContext('landslide',['runesmith']).overlap.length);assert.equal(rewardContext('edge',[]).overlap.length,0);});
