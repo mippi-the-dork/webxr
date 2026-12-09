@@ -11,7 +11,9 @@ export const CLASSES={
 // Optional authored enemy roles; the standard campaign keeps its original AI.
 export const ENEMY_ROLES={
  sentinel:{name:'Sentinel',description:'Holds its post, strikes adjacent foes and does not pursue.'},
- skirmisher:{name:'Skirmisher',description:'Withdraws when an enemy is adjacent if it can open a firing lane at safer distance, then shoots.'}
+ skirmisher:{name:'Skirmisher',description:'Withdraws when an enemy is adjacent if it can open a firing lane at safer distance, then shoots.'},
+ breaker:{name:'Breaker',description:'Uses Shove instead of Strike when it can inflict a fall, edge impact or collision.'},
+ hunter:{name:'Hunter',description:'Prioritizes vulnerable targets at lower elevation when it has a clear shot.'}
 };
 export function unitName(u){return ENEMY_ROLES[u.role]?.name??CLASSES[u.kind].name;}
 export function unitDescription(u){return CLASSES[u.kind].description+(ENEMY_ROLES[u.role]?' '+ENEMY_ROLES[u.role].description:'');}
@@ -33,11 +35,15 @@ export const MODIFIERS={
  aftershock:{name:'Aftershock',unit:'v',description:'After a shove causes a fall, deal 2 damage to other enemies adjacent to the landing tile at its elevation.'},
  ricochet:{name:'Ricochet',unit:'r',description:'Shoot also deals 2 damage to the first enemy on the straight continuation of the shot, up to 2 tiles beyond the first target. Allies and terrain stop it.'},
  fault:{name:'Fault Line',unit:'g',description:'Raise or Lower also affects the next tile away from the Geomancer if mutable and within elevation limits.'},
+ pursuit:{name:'Pursuit',unit:'v',description:'After a lethal Strike, refund its AP once per action. Requires a living target and cannot exceed 2 AP.'},
+ highground:{name:'High Ground',unit:'r',description:'Shoot deals 2 additional damage when the Ranger is above the target.'},
+ tremor:{name:'Tremor',unit:'g',description:'Lower an enemy-occupied tile to deal 2 damage to that enemy.'},
  stance:{name:'Bulwark Stance',unit:'v',description:'Unlock Guard: spend 1 AP to protect an adjacent ally from 2 damage on the next direct enemy hit. Stay adjacent; expires next player phase.'}
 };
 export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.modifiers)&&s.modifiers.includes(m)&&MODIFIERS[m]?.unit===id;
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
+ if(u.role==='breaker')return [...CLASSES[u.kind].actions,'shove'];
  return hasModifier(s,id,'stance')?[...CLASSES[u.kind].actions,'guard']:CLASSES[u.kind].actions;
 }
 export function actionSpec(s,id,action){
@@ -48,6 +54,7 @@ export function actionSpec(s,id,action){
  if(id==='g'&&['raise','lower'].includes(action)&&mods.includes('reach'))Object.assign(spec,{range:4,description:base.description+' Extended reach: 4 tiles.'});
  const extra=action==='shove'?'aftershock':action==='shoot'?'ricochet':['raise','lower'].includes(action)?'fault':null;
  if(extra&&hasModifier(s,id,extra))spec.description+=' '+MODIFIERS[extra].description;
+ const conditional=action==='strike'?'pursuit':action==='shoot'?'highground':action==='lower'?'tremor':null;if(conditional&&hasModifier(s,id,conditional))spec.description+=' '+MODIFIERS[conditional].description;
  return spec;
 }
 export const copy=x=>structuredClone(x);
@@ -141,11 +148,12 @@ export function objectiveStatus(s){
  return {name:MISSIONS[o.kind].name,goal:MISSIONS[o.kind].goal,progress,zone:z,brief:MISSIONS[o.kind].brief,escort:o.escort};
 }
 export function reachable(s,u,action='move'){
- const spec=ACTIONS[action],maxStep=action==='reposition'?2:1, paths=new Map([[u.pos,[]]]),queue=[u.pos];
- while(queue.length){const p=queue.shift(),path=paths.get(p);if(path.length>=spec.range)continue;
+ const spec=ACTIONS[action],maxStep=action==='reposition'?2:1, paths=new Map([[u.pos,[]]]),costs=new Map([[u.pos,0]]),queue=[u.pos];
+ while(queue.length){queue.sort((a,b)=>costs.get(a)-costs.get(b));const p=queue.shift(),path=paths.get(p),spent=costs.get(p);if(spent>=spec.range)continue;
   const [x,z]=coords(p);for(const [dx,dz] of DIRS){const nx=x+dx,nz=z+dz;if(!inBounds(nx,nz))continue;const n=key(nx,nz);
-   if(paths.has(n)||tile(s,n).wall||occupant(s,n)||Math.abs(tile(s,n).h-tile(s,p).h)>maxStep)continue;
-   paths.set(n,[...path,n]);queue.push(n);
+   const cost=spent+(tile(s,n).surface==='mud'&&action!=='reposition'?2:1);
+   if(cost>spec.range||(costs.get(n)??Infinity)<=cost||tile(s,n).wall||occupant(s,n)||Math.abs(tile(s,n).h-tile(s,p).h)>maxStep)continue;
+   costs.set(n,cost);paths.set(n,[...path,n]);queue.push(n);
   }
  }paths.delete(u.pos);return paths;
 }
@@ -249,12 +257,14 @@ export function act(s,id,action,target){
  else if(a.target==='terrain'){
   const secondary=hasModifier(s,id,'fault')?faultTile(s,u,target,a.delta):null;
   tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
+  if(action==='lower'&&v?.team!==u.team&&v&&hasModifier(s,id,'tremor'))damage(s,v,2,u);
   if(secondary!==null){tile(s,secondary).h+=a.delta;s.stats.terrain++;const [x,z]=coords(secondary);event(s,'fault','Fault Line: tile '+(x+1)+','+(z+1)+' elevation '+tile(s,secondary).h,{target:secondary});}
  }
  else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
   const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
-  u.face=facing(u.pos,target);damage(s,v,a.damage,u,{direct:action!=='shove'});
+  u.face=facing(u.pos,target);const bonus=action==='shoot'&&hasModifier(s,id,'highground')&&tile(s,u.pos).h>tile(s,target).h?2:0;damage(s,v,a.damage+bonus,u,{direct:action!=='shove'});
+  if(action==='strike'&&!v.hp&&hasModifier(s,id,'pursuit')){u.ap=Math.min(MAX_AP,u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
   if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
   if(action==='shove'){s.stats.shoves++;if(v.hp>0){
    const [x,z]=coords(target),[dx,dz]=DIRS[u.face],nx=x+dx,nz=z+dz;
@@ -313,7 +323,8 @@ export function enemyAction(s){
   }
  }
  const priority=v=>v.id===o?.escort?0:zone?.includes(v.pos)?1:2;
- const aim=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>priority(a)-priority(b)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
+ if(u.role==='breaker'){const options=foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>({v,p:previewAction(s,u.id,'shove',v.pos)})).filter(x=>x.p.impacts.some(e=>['fall','edge','collision'].includes(e.type))).sort((a,b)=>b.p.targetDamage-a.p.targetDamage||a.v.id.localeCompare(b.v.id));if(options.length){act(s,u.id,'shove',options[0].v.pos);return {id:u.id,action:'shove'};}}
+ const aim=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>priority(a)-priority(b)||(u.role==='hunter'?tile(s,a.pos).h-tile(s,b.pos).h:0)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
  if(aim){act(s,u.id,attack,aim.pos);return {id:u.id,action:attack};}
  if(u.role==='sentinel'){u.ap=0;event(s,'wait','Sentinel holds its post',{id:u.id});return {id:u.id,action:'wait'};}
  if(o?.kind==='capture'&&zone.includes(u.pos)){u.ap=0;event(s,'wait',unitName(u)+' holds the stones');return {id:u.id,action:'wait'};}
@@ -333,7 +344,7 @@ export function enemyAction(s){
  u.ap=0;event(s,'wait',unitName(u)+' holds position');return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
-export const BUILD_FIXTURES={aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger'};
+export const BUILD_FIXTURES={aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger',pursuit:'Pursuit · chain lethal strikes',highground:'High Ground · shoot downhill',tremor:'Tremor · lower an occupied tile'};
 export function buildFixture(name){
  if(!Object.hasOwn(BUILD_FIXTURES,name))throw Error('Unknown build fixture');
  const s=fresh();s.encounter='build-'+name;s.modifiers=[name];
@@ -343,6 +354,9 @@ export function buildFixture(name){
  if(name==='aftershock'){place('v',1,3,1,1);place('b',2,3,1,3);place('m',3,2,0);place('b2',3,4,1);place('r',4,3,0);}
  if(name==='ricochet'){place('r',1,3,0,1);place('b',3,3,0,3);place('m',5,3,0,3);place('g',4,4,0);}
  if(name==='fault'){place('g',2,4,0);place('r',3,4,0);place('m',4,1,1);tile(s,key(2,3)).h=2;tile(s,key(2,2)).h=2;}
+ if(name==='pursuit'){place('v',2,3,0,1);place('b',3,3,0,0);unit(s,'b').hp=3;place('m',2,2,0,0);unit(s,'m').hp=3;}
+ if(name==='highground'){place('r',1,3,1,1);place('m',4,3,0,3);place('b',5,4,0,3);}
+ if(name==='tremor'){place('g',2,4,0);place('m',2,2,1,2);place('v',1,4,0);}
  if(name==='stance'){place('v',2,4,0);place('r',3,4,0);place('b',3,3,0,2);place('m',4,2,0,2);}
  return s;
 }
@@ -360,5 +374,5 @@ function validObjective(s){
  return o.limit===expected.limit&&Array.isArray(o.zone)&&o.zone.length===expected.zone.length&&o.zone.every((p,i)=>p===expected.zone[i]&&!tile(s,p).wall)&&o.escort===expected.escort&&Number.isInteger(o.held)&&o.held>=0&&o.held<=(o.kind==='capture'?2:0);
 }
 export function validSave(s){
- return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team)&&(u.role===undefined||u.team==='enemy'&&(u.role==='sentinel'&&u.kind==='bulwark'||u.role==='skirmisher'&&u.kind==='marksman')))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s)&&(s.guard==null||hasModifier(s,'v','stance')&&['r','g'].includes(s.guard)&&unit(s,s.guard)?.hp>0&&unit(s,'v').hp>0)&&(s.modifiers===undefined||Array.isArray(s.modifiers)&&new Set(s.modifiers).size===s.modifiers.length&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m)));
+ return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water','mud'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team)&&(u.role===undefined||u.team==='enemy'&&(['sentinel','breaker'].includes(u.role)&&u.kind==='bulwark'||['skirmisher','hunter'].includes(u.role)&&u.kind==='marksman')))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s)&&(s.guard==null||hasModifier(s,'v','stance')&&['r','g'].includes(s.guard)&&unit(s,s.guard)?.hp>0&&unit(s,'v').hp>0)&&(s.modifiers===undefined||Array.isArray(s.modifiers)&&new Set(s.modifiers).size===s.modifiers.length&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m)));
 }
