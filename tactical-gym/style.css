@@ -346,3 +346,9 @@ footer button{min-height:25px}
 }
 
 .flat-tile.mud{background-color:#896b4e;color:#f5e3c0}
+
+/* Reward rarity is reinforced by text, not color alone. */
+.mission-choice[data-rarity]{border-inline-start:4px solid var(--rarity,#89958c)}
+.mission-choice[data-rarity] strong{color:var(--rarity,inherit)}
+.mission-choice[data-rarity="common"]{--rarity:#c3ccc4}.mission-choice[data-rarity="uncommon"]{--rarity:#8ed0a0}.mission-choice[data-rarity="rare"]{--rarity:#8cbcf5}.mission-choice[data-rarity="epic"]{--rarity:#cba3f5}.mission-choice[data-rarity="legendary"]{--rarity:#f5cc79}.mission-choice[data-rarity="none"]{border-inline-start-width:1px}
+.run-node.boss-node{border-color:#d8b36c}.act-heading{display:block;color:#e2c58a;margin-top:.75rem;font-size:.9rem}.journal-unlock{padding:.6rem;border:1px solid #687966;border-radius:.4rem}
