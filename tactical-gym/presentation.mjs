@@ -10,7 +10,10 @@ export function forecastPhase(s){
   const events=next.events.slice(start),action=events.find(e=>e.type==='action'),actor=unit(s,result.id);
   steps.push({id:actor.id,name:unitName(actor),action:result.action,target:action?.target??null,events});
  }
- const damage=s.units.filter(u=>u.team==='player'&&u.hp>0).map(u=>({id:u.id,pos:u.pos,name:unitName(u),amount:u.hp-unit(next,u.id).hp,fallen:unit(next,u.id).hp===0})).filter(u=>u.amount>0);
+ const damage=s.units.filter(u=>u.team==='player'&&u.hp>0).map(u=>{
+  const hits=steps.flatMap(step=>step.events.filter(e=>e.type==='damage'&&e.id===u.id).map(e=>({source:step.id,name:step.name,action:step.action,amount:e.amount,breakdown:e.breakdown??[]})));
+  return {id:u.id,pos:u.pos,name:unitName(u),amount:u.hp-unit(next,u.id).hp,fallen:unit(next,u.id).hp===0,remaining:unit(next,u.id).hp,hits};
+ }).filter(u=>u.amount>0);
  return {steps,damage,outcome:next.outcome,reason:next.resultReason??null};
 }
 export function combatCues(before,after,events){
