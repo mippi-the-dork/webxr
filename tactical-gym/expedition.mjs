@@ -10,7 +10,7 @@ const ids=['v','r','g'],kinds={v:'vanguard',r:'ranger',g:'geomancer'};
 const fullHP=()=>Object.fromEntries(ids.map(i=>[i,CLASSES[kinds[i]].hp]));
 const roster=s=>Object.fromEntries(ids.map(i=>[i,unit(s,i).hp]));
 export const healthTotal=r=>ids.reduce((n,i)=>n+r.hp[i],0);
-const combatReady=r=>r.hp.v>0||r.hp.r>0||r.hp.g>0&&r.modifiers.some(m=>['tremor','elementalist','subsidence'].includes(m));
+const combatReady=r=>r.hp.v>0||r.hp.r>0||r.hp.g>0&&(r.catalog>=11||r.modifiers.some(m=>['tremor','elementalist','subsidence'].includes(m)));
 export const expeditionLength=r=>r.catalog>=5?12:r.catalog===4?4:3;
 export const isBossStage=i=>i%4===3;
 export const ACT_POOLS=[['ford','watchtower','orchard','spillway'],['quarry','causeway','switchback','terraces'],['redoubt','ravine','citadel','crownpath']];
@@ -30,7 +30,7 @@ function seededOrder(items,seed){
  for(let i=a.length-1;i>0;i--){n=(Math.imul(n,1664525)+1013904223)>>>0;const j=n%(i+1);[a[i],a[j]]=[a[j],a[i]];}
  return a;
 }
-export function battleFor(id,hp,mods){
+export function battleFor(id,hp,mods,catalog=9){
  let s;
  if(id==='ridge')s=fresh();
  else if(id==='elite'){
@@ -39,16 +39,16 @@ export function battleFor(id,hp,mods){
   unit(s,'b2').hp=3;unit(s,'b').hp=6;
  } else s=Object.hasOwn(SKIRMISHES,id)?skirmish(id):mission(id);
  for(const i of ids){unit(s,i).hp=hp[i];}
- s.modifiers=[...mods];s.expedition=true;return s;
+ s.modifiers=[...mods];s.expedition=true;if(catalog>=11)s.campaignRules=catalog;return s;
 }
 const LEGACY_MODS=['edge','sight','reach'];
 const CATALOG2_MODS=['edge','sight','reach','aftershock','ricochet','fault','stance'];
 const CATALOG3_MODS=[...CATALOG2_MODS,'pursuit','highground','tremor'];
-export function newExpedition(seed=1,catalog=10,startingJob=null){
- if(![1,2,3,4,5,6,7,8,9,10].includes(catalog))throw new Error('Invalid catalog');
+export function newExpedition(seed=1,catalog=11,startingJob=null){
+ if(![1,2,3,4,5,6,7,8,9,10,11].includes(catalog))throw new Error('Invalid catalog');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error('Invalid seed');
  const hp=fullHP();if(startingJob!==null&&(catalog<6||!(catalog>=8?JOB_STONES:['guardian','sniper','earthshaper']).includes(startingJob)))throw Error('Invalid starting job');const modifiers=startingJob?[startingJob]:[];
- return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,startingJob,modifiers,history:[],rewards:[],battle:battleFor('ridge',hp,modifiers),reason:null};
+ return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,startingJob,modifiers,history:[],rewards:[],battle:battleFor('ridge',hp,modifiers,catalog),reason:null};
 }
 export function rewardOptions(r){
  if(r.status!=='reward')return [];
@@ -98,12 +98,13 @@ export function chooseReward(r,id){
 }
 export function enterNode(r,id){
  if(!routeOptions(r).includes(id))return false;
- r.stage++;r.node=id;r.battle=battleFor(id,r.hp,r.modifiers);r.status='battle';return true;
+ r.stage++;r.node=id;r.battle=battleFor(id,r.hp,r.modifiers,r.catalog??1);r.status='battle';return true;
 }
 const validHP=hp=>hp&&ids.every(i=>Number.isInteger(hp[i])&&hp[i]>=0&&hp[i]<=CLASSES[kinds[i]].hp);
 export function validExpedition(r){
  try{
- if(!r||r.version!==1||![1,2,3,4,5,6,7,8,9,10].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
+ if(!r||r.version!==1||![1,2,3,4,5,6,7,8,9,10,11].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>=expeditionLength(r)||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
+ if(r.battle.campaignRules!==(r.catalog>=11?r.catalog:undefined))return false;
  const nodesAt=i=>i===0?['ridge']:r.catalog>=5?(isBossStage(i)?[bossNode(r,i)]:i%4===1?Object.keys(MISSIONS):r.catalog>=8?ACT_POOLS[actOf(i)]:['marsh','bastion']):i===1?Object.keys(MISSIONS):r.catalog===4?(i===2?['marsh','bastion']:['summit']):['elite'];
  const nodes=nodesAt(r.stage);
  if(!nodes.includes(r.node)||r.battle.encounter!==(r.node==='ridge'?'ridge-crossing':r.node==='elite'?'iron-ridge':r.node))return false;
