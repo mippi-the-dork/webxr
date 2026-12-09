@@ -108,6 +108,12 @@ jobs:
       - name: WebKit bounded interruption recovery
         if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
         run: timeout 120 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/recovery-webkit.json" webkit recovery
+      - name: Chromium recovery boundary tests
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
+        run: timeout 180 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/recovery-edges-chromium.json" chromium recovery-edges
+      - name: WebKit recovery boundary tests
+        if: always() && steps.build_engine.outcome == 'success' && steps.browser_tools.outcome == 'success'
+        run: timeout 180 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/recovery-edges-webkit.json" webkit recovery-edges
       - name: Preserve research artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
