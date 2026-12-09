@@ -178,6 +178,8 @@ export function unitActions(s,id){
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player')return u?.role==='titan'&&action==='shove'?{...base,damage:3}:base;
  const mods=s.modifiers??[];let spec={...base};
+ // Catalog 12 is reserved for controlled comparison; live expeditions remain catalog 11.
+ if(action==='pebble'&&s.campaignRules>=12)Object.assign(spec,{cost:1,damage:1,description:'Deal 1 damage, plus 1 from higher ground. Emergency attack for the last surviving Geomancer. Requires a clear firing line.'});
  if(id==='v'&&action==='strike'&&mods.includes('edge'))Object.assign(spec,{damage:4,description:'Deal 4 damage to an adjacent foe within one elevation level.'});
  if(id==='r'&&action==='shoot'&&mods.includes('sight'))Object.assign(spec,{range:5,description:'Deal 3 damage along a clear firing line within 5 tiles.'});
  if(id==='g'&&['raise','lower'].includes(action)&&mods.includes('reach'))Object.assign(spec,{range:4,description:base.description+' Extended reach: 4 tiles.'});
@@ -1612,7 +1614,7 @@ export function act(s,id,action,target){
  else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
   const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
-  u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;const rear=v.face===(facing(v.pos,u.pos)+2)%4,dist=distance(u.pos,target),same=tile(s,u.pos).h===tile(s,target).h;const tacticalBonus=(action==='strike'&&rear&&hasModifier(s,id,'flank')?2:0)+(action==='shoot'?((dist<=2&&hasModifier(s,id,'closeaim')?1:0)+(dist>=4&&hasModifier(s,id,'farshot')?1:0)+(rear&&hasModifier(s,id,'rearshot')?2:0)+(same&&hasModifier(s,id,'steadyshot')?1:0)):0);damage(s,v,a.damage+bonus+tacticalBonus+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:!['shove','bulwark'].includes(action)});
+  u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;const rear=v.face===(facing(v.pos,u.pos)+2)%4,dist=distance(u.pos,target),same=tile(s,u.pos).h===tile(s,target).h;const tacticalBonus=(action==='strike'&&rear&&hasModifier(s,id,'flank')?2:0)+(action==='shoot'?((dist<=2&&hasModifier(s,id,'closeaim')?1:0)+(dist>=4&&hasModifier(s,id,'farshot')?1:0)+(rear&&hasModifier(s,id,'rearshot')?2:0)+(same&&hasModifier(s,id,'steadyshot')?1:0)):0);damage(s,v,a.damage+bonus+tacticalBonus+(action==='pebble'&&s.campaignRules>=12&&tile(s,u.pos).h>tile(s,target).h?1:0)+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:!['shove','bulwark'].includes(action)});
   if(action==='strike'&&!v.hp&&(hasModifier(s,id,'pursuit')||hasModifier(s,id,'frenzy'))){u.ap=Math.min(MAX_AP,u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
   if(action==='cleave')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1)){event(s,'aftershock','Cleave hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,a.damage,u,{direct:true});}
   if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
@@ -1694,10 +1696,11 @@ export function enemyAction(s){
  u.ap=0;event(s,'wait',unitName(u)+' holds position');return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
-export const BUILD_FIXTURES={shieldmaster:'Shield Bash · bypass frontal armor',commander:'Rally · transfer AP',windwalker:'Leap · cross a wall',mirecraft:'Bog · prepare a mud shot',deepcut:'Excavate · collapse a high perch',liferune:'Rune Mend · heal a wounded ally',whirlwind:'Cleave · hit adjacent foes',marksmanmaster:'Snipe · long-range elimination',worldshape:'Terraform · reshape a cross',aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger',pursuit:'Pursuit · chain lethal strikes',highground:'High Ground · shoot downhill',tremor:'Tremor · lower an occupied tile'};
+export const BUILD_FIXTURES={oraclecounter:'Oracle counterplay · neutralize high ground',gatehold:'Gate Watch · deny access for three rounds',stonecombo:'Stone Toss experiment · raise then attack',shieldmaster:'Shield Bash · bypass frontal armor',commander:'Rally · transfer AP',windwalker:'Leap · cross a wall',mirecraft:'Bog · prepare a mud shot',deepcut:'Excavate · collapse a high perch',liferune:'Rune Mend · heal a wounded ally',whirlwind:'Cleave · hit adjacent foes',marksmanmaster:'Snipe · long-range elimination',worldshape:'Terraform · reshape a cross',aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger',pursuit:'Pursuit · chain lethal strikes',highground:'High Ground · shoot downhill',tremor:'Tremor · lower an occupied tile'};
 export function buildFixture(name){
  if(!Object.hasOwn(BUILD_FIXTURES,name))throw Error('Unknown build fixture');
- const s=fresh();s.encounter='build-'+name;s.modifiers=[name];
+ if(name==='gatehold'){const s=mission('defend');s.encounter='defend';return s;}
+ const s=fresh();s.encounter='build-'+name;s.modifiers=['oraclecounter','stonecombo'].includes(name)?[]:[name];
  for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
  for(const u of s.units)u.hp=0;
  const place=(id,x,z,h,face=0)=>{const u=unit(s,id);Object.assign(u,{pos:key(x,z),hp:CLASSES[u.kind].hp,face});tile(s,u.pos).h=h;};
@@ -1707,6 +1710,8 @@ export function buildFixture(name){
  if(name==='pursuit'){place('v',2,3,0,1);place('b',3,3,0,0);unit(s,'b').hp=3;place('m',2,2,0,0);unit(s,'m').hp=3;}
  if(name==='highground'){place('r',1,3,1,1);place('m',4,3,0,3);place('b',5,4,0,3);}
  if(name==='tremor'){place('g',2,4,0);place('m',2,2,1,2);place('v',1,4,0);}
+ if(name==='oraclecounter'){place('g',2,4,1);place('r',3,4,1);place('m',3,2,2,2);unit(s,'m').role='oracle';unit(s,'m').hp=6;tile(s,key(3,3)).h=1;}
+ if(name==='stonecombo'){s.campaignRules=12;place('g',2,3,0);place('m',4,3,0);unit(s,'m').hp=2;}
  const legendary={shieldmaster:'guardian',commander:'warlord',windwalker:'scout',mirecraft:'trapper',deepcut:'elementalist',liferune:'runesmith',whirlwind:'berserker',marksmanmaster:'sniper',worldshape:'earthshaper'};
  if(legendary[name]){s.modifiers=[legendary[name],name];switch(name){
  case 'shieldmaster':place('v',2,3,0,1);place('b',3,3,0,3);unit(s,'b').hp=2;break;
