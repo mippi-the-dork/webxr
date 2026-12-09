@@ -361,10 +361,10 @@ function rewardBuildDetail(r,id){
  return lines;
 }
 function appendExpeditionTools(c){const tools=document.createElement('div');tools.className='expedition-tools';addButton(tools,'Progression journal',showJournal);addButton(tools,'Playtest recorder',showPlaytest);addButton(tools,'Tactical accomplishments',showAccomplishments);c.append(tools);}
-function expeditionHelp(c){
+function expeditionHelp(c,catalog=CURRENT_CATALOG){
  const details=document.createElement('details');details.className='expedition-help';
  const summary=document.createElement('summary');summary.textContent='How an expedition works';details.append(summary);
- for(const text of ['Fight: each living hero has two action points per round. Switch heroes freely before ending the phase.','Choose: after victory, take an upgrade or recover health. Your choices carry forward.','Advance: choose the next battlefield. Each act ends with a boss. Losing an encounter ends the expedition.']){
+ for(const text of ['Fight: each living hero has two action points per round. Switch heroes freely before ending the phase.','Choose: when rewards are offered, take an upgrade, recover health or skip. Your choices carry forward.',catalog>=5?'Advance: choose the next battlefield. Each act ends with a boss. Losing an encounter ends the expedition.':'Advance: choose the next available battlefield. Losing an encounter ends the expedition.',catalog>=10?'Recovery: surviving heroes regain up to 3 HP between battles. After a nonfinal act boss, survivors return to full health and fallen heroes return at half health.':'Recovery: health and casualties persist between battles. Use available recovery rewards to heal living heroes.']){
   const p=document.createElement('p');p.textContent=text;details.append(p);
  }c.append(details);
 }
@@ -416,7 +416,7 @@ function showExpedition(){
    const p=document.createElement('p');p.textContent=r.stage===expeditionLength(r)-2?'Final test: bring your remaining squad and upgrades to the final battle.':'Choose a battlefield that suits your surviving squad and build.';c.append(p);
    for(const id of routeOptions(r))expeditionChoice(c,ENCOUNTERS[id].name,ENCOUNTERS[id].goal+(encounterGuidance(id)?' · Tactical focus: '+encounterGuidance(id).focus:'')+(ENCOUNTERS[id].brief?' · '+ENCOUNTERS[id].brief:'')+(r.catalog>=4&&ROUTE_REWARDS[id]?' · Favored reward: '+MODIFIERS[ROUTE_REWARDS[id]].name:'')+(r.catalog>=4&&id==='survive'?' · Recovery up to 7 HP.':''),()=>{const options=routeOptions(r),from=r.node,stage=r.stage;if(!enterNode(r,id))return;observe('route',{options,choice:id},{scenario:'expedition',node:from,stage,seed:r.seed,catalog:r.catalog});dialog.close();activateExpedition();},{route:id});
   }
-  expeditionHelp(c);appendExpeditionTools(c);
+  expeditionHelp(c,r.catalog);appendExpeditionTools(c);
   if(r.status!=='victory'&&r.status!=='defeat')addButton(c,'Abandon and start new expedition',()=>openDialog('Abandon expedition?',d=>{const p=document.createElement('p');p.textContent='Your current expedition will be replaced. Your practice checkpoint will not change.';d.append(p);addButton(d,'Confirm new expedition',startExpedition);addButton(d,'Keep current expedition',showExpedition);}));
   if(scenario==='expedition')addButton(c,'Return to saved practice battle',restoreMain);
  });
