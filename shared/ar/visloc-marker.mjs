@@ -51,7 +51,7 @@ export class VislocMarkerProvider{
    this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:()=>{this.interrupt('camera interrupted');}});this.fresh.start();
    const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    this.motion=e=>{if(!this.running)return;const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||![a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite))return;
-    const now=performance.now(),{t}=eventClock(e.timeStamp,now),sign=apple?-1:1;
+    const now=performance.now(),{t,source}=eventClock(e.timeStamp,now),sign=apple?-1:1;
     try{if(this.motionClock&&source!==this.motionClock){this.fail('Motion clock changed. Restart AR.');return;}this.motionClock=source;if(this.input.motion(t,deviceGyro(r,apple).map(x=>x*Math.PI/180),[a.x*sign,a.y*sign,a.z*sign])){this.lastMotion=t;this.motionStarted=true;}this.pump();}catch(e){this.fail(e.message);}
    };
    window.addEventListener('devicemotion',this.motion);this.tick();
