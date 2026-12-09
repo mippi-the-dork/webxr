@@ -26,7 +26,7 @@ import {orderBenchmark,referenceBenchmark,goldMastery,levelGold} from './mastery
 import {PATH_IDENTITIES,pathAssignment,gateColor,pathBeatColorHex,serviceSites,servicePaverCells,serviceCellState,paintServiceTile} from './path-visuals.mjs?v=20261208-visual1';
 import {Deliveries,deliveryPoint,deliverySample} from './delivery.mjs?v=20261208-25';
 import {progressiveHints,ORDER_OF_OPERATIONS} from './hints.mjs?v=20261208-teach2';
-import {availablePractice,practicePark,createPracticeGame,practiceAllowed} from './practice.mjs?v=20261208-teach2';
+import {availablePractice,practicePark,createPracticeGame,practiceAllowed} from './practice.mjs?v=20261209-lane-practice1';
 import {diagnoseCone,orderDiagnosis,traceLocations,DIAGNOSIS_LABELS,traceActionLabel} from './learning-feedback.mjs?v=20261208-teach2';
 import {createPlaytestLog,reportOrderKey} from './playtest-log.mjs?v=20261208-learning1';
 import {parkComplexity,orderComplexity} from './park-design.mjs?v=20261208-learning1';

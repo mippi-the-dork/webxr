@@ -17,16 +17,29 @@ test('all 13 practice parks are editable real levels with a verified full order'
   const g=createPracticeGame(e.id),b=boardFor(g),at=(x,z)=>tileAt(x,z,b).id;assert.equal(g.phase,'plan');step(g,.4);
   if(e.id==='coverage')assert.ok(move(g,at(-3,2),at(-3,1)));
   if(e.id==='patterns')assert.ok(upgrade(g,at(-3,2),'north'));
+  if(e.id==='lanes'){assert.equal(g.routeChoice,0);g.routeChoice=1;}
   for(const [x,z,t] of plans[e.id])assert.ok(build(g,at(x,z),t),e.id);
   finish(g);assert.equal(g.phase,'won',e.id);assert.equal(g.correct,2,e.id);assert.ok(g.results.every(r=>r.ok&&r.history.length),e.id);
   // An unedited layout (or the wrong path) fails, so the learner must actually act.
-  const wrong=createPracticeGame(e.id);if(e.id==='lanes')wrong.routeChoice=1;finish(wrong);assert.equal(wrong.phase,'failed',e.id);
+  const wrong=createPracticeGame(e.id);finish(wrong);assert.equal(wrong.phase,'failed',e.id);
  }
  assert.deepEqual(availablePractice(0,0).map(e=>e.id),['timing','coverage']);
  assert.ok(availablePractice(0,1).some(e=>e.id==='stack'));
  assert.ok(availablePractice(0,3).some(e=>e.id==='speed'));
  assert.ok(!availablePractice(6).some(e=>e.id==='bird'));
  assert.equal(availablePractice(0,0,true).length,PRACTICE.length);
+});
+test('the two-path practice requires changing the default route and supports recovery after failure',()=>{
+ const g=createPracticeGame('lanes');
+ assert.equal(g.routeChoice,0);
+ const finish=()=>{assert.ok(start(g));for(let i=0;i<45&&g.phase==='run';i++)step(g,1);};
+ finish();
+ assert.equal(g.phase,'failed');assert.equal(g.correct,0);
+ assert.ok(g.results.length&&g.results.every(r=>!r.ok&&r.stack.length===0));
+ g.routeChoice=1;
+ finish();
+ assert.equal(g.phase,'won');assert.equal(g.correct,2);
+ assert.ok(g.results.every(r=>r.ok&&r.stack.join(',')==='mango'));
 });
 test('practice has independent game state and cannot launch from active or editor runs',()=>{
  const original=fresh(0),before=structuredClone(original),a=createPracticeGame('coverage'),b=createPracticeGame('coverage');
