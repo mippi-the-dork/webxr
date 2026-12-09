@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 141-test baseline, run #60 (48387500050): https://github.com/mippi-the-dork/webxr/actions/runs/48387500050
+Last verified regression: 145 tests passing, run #62 (48387910806): https://github.com/mippi-the-dork/webxr/actions/runs/48387910806
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -132,12 +132,20 @@ Verified revised encounter comparison run 48387500075 (https://github.com/mippi-
 - eb805d2c9c78dfe8bf914575080c0b670ea622ec: dedicated sequence workflow across all ten first-act boards. Pending results.
 - No production mechanics, layout, balance or catalog changes.
 
+## Latest pass: three-action opportunity results and contextual upgrades
+
+- Fixed encounter replay regression passed (48387910806). Four permanent encounter traces now validated.
+- Sequence opportunities workflow passed (48387996127): https://github.com/mippi-the-dork/webxr/actions/runs/48387996127
+- Movement -> terrain -> allied attack: ridge 281 (54 newly legal, 227 improved); warden 84 (2,82); escort 75 (1,74); ford 49 (41,8); spillway 35 (6,29); defend 32 (24,8); watchtower 28 (15,13); orchard 21 (6,15); capture 18 (0,18); survive 10 (4,6). Total 633 sequences (153 newly legal, 480 improved). All ten boards have opportunities after movement; counts include equivalent action sequences and do not establish distinct strategic solutions or human enjoyment. Watchtower's initial zero was a limitation of the two-action probe. Retain production layouts; prioritize build and progression quality.
+- 6d25bcec695199dddf51be28e72e99295371fe68: matched contextual regression fixtures for all 25 general upgrades, comparing no-modifier control and single modifier on identical boards. Tests cover movement, range, mud, facing, elevation, displacement, healing, secondary terrain/damage, AP refunds and Guard. Some tests include non-trigger controls; broader negative contexts and synergy tests still needed. New authored baseline 170, pending verification.
+- No gameplay, layout, reward or catalog changes.
+
 ## Next work, in order
 
-1. Check regression for 5743683aa6868ab995bb981ba28c1fb8acd45f4d and sequence workflow for eb805d2c9c78dfe8bf914575080c0b670ea622ec. Inspect Watchtower and objective-board sequence results; validate example legality. Repair failures before expanding.
-2. Review Iron Warden and Gate Watch variants; add objective-specific alternative strategies and compare terrain opportunity metrics on variant boards. Investigate Watchtower with movement setup as well as immediate attacks. Preserve versioned saves if changing campaign layouts.
-3. Demonstrate multiple distinct approaches where practical, using deterministic traces; preserve successful full expedition replay fixtures. Do not claim absence of solution from a planner timeout.
-4. Add contextual fixtures for 25 upgrades: applicability, activation, impact, synergy and decision depth. Avoid tuning solely by HP.
+1. Verify contextual upgrade regression for 6d25bcec695199dddf51be28e72e99295371fe68; inspect failures and fix fixture assumptions before changing rules. Confirm actual test count.
+2. Extend contextual tests with non-trigger cases and deliberate cross-upgrade/job synergies, especially overlaps that do not stack (e.g. High Ground/Deadeye, Pursuit/Frenzy, Fault/Rune-based secondary terrain). Assess applicability, activation, impact, synergy, decision depth. Do not automatically buff situational upgrades based on HP.
+3. Improve reward presentation with conditional use cases and interaction/overlap warnings derived from current rules. Keep existing reward pools and catalog behavior.
+4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
 6. First-act vertical slice: coherent learning sequence, mastery opportunities, pacing, clarity, feedback. Keep twelve-battle campaign intact.
 7. Human playtesting: 5-8 formative participants, tactical veterans and newcomers, Act I without coaching. Observe voluntary terrain use, cross-hero combinations, comprehension of attacks/failures, strategic reward reasoning, desire to continue. Browser, touch, physical AR, animation/audio and accessibility testing remain outstanding.
@@ -145,7 +153,7 @@ Verified revised encounter comparison run 48387500075 (https://github.com/mippi-
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
