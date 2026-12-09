@@ -8,8 +8,9 @@ import {replacementOffers} from './reward-selector-experiment.mjs';
 import {replayTrace} from './encounter-variants.mjs';
 const hash=(name,seed)=>[...name].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,seed>>>0);
 export function combatTrajectory(seed,selector='control',opts={}){
- const r=newExpedition(seed,12,opts.job??null),battles=[],choices=[];
- const finish=status=>({seed,selector,job:opts.job??null,status,stage:r.stage,battles,choices,build:r.modifiers,reason:r.reason});
+ if(selector==='replacement'&&(opts.catalog??12)!==12)throw Error('Research replacement requires catalog 12');
+ const r=newExpedition(seed,opts.catalog??12,opts.job??null),battles=[],choices=[];
+ const finish=status=>({seed,selector,catalog:r.catalog,job:opts.job??null,status,stage:r.stage,battles,choices,build:r.modifiers,reason:r.reason});
  while(r.status==='battle'){
   const before=copy(r.battle);
   const result=fight(r.battle,{seed:seed+r.stage*101,width:opts.width??8,rounds:opts.rounds??24,policy:'progress'});
