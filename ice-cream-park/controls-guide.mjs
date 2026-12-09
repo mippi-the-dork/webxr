@@ -8,7 +8,8 @@ export const CONTROL_GUIDES={
   ['double','Sell a stand','Double tap or double click a movable stand to sell it for its full cost.'],
   ['play','Make ice cream','Press Start Order. Playback speed cycles 1×, 2× and 4× beside the camera. Stop keeps your layout and money. Pause freezes the game and input. AUTO speeds up travel when nothing else can affect the cones.'],
  ]},
- flat:{title:'Play in 2D',intro:'The whole park is visible from above. Tap or click tiles to build your ice cream route.',rows:[
+ flat:{title:'Play in 2D',intro:'Look down on the park. Tap or click tiles to build your ice cream route.',rows:[
+  ['orbit','Look around','Drag to pan. Scroll or pinch to zoom. Tap the camera button to fit the whole park again.'],
   ['place','Place an Ice Cream Stand','Pick a flavor, then click an empty grass tile. On touchscreens, tap a tile to preview, then tap again to build.'],
   ['move','Move a stand','Tap a stand, then select empty grass. Tap another ready, movable stand to swap. While placing a new stand, tap an occupied tile to cancel. Moving or swapping is free. During production, both wait for their trigger beat in the next segment.'],
   ['hold','Change its pattern','Hold a flavor button or a stand to see patterns. Alternate patterns cost $2 extra (campaign Level 7). Tap outside to cancel.'],

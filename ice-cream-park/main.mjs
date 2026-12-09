@@ -1,3 +1,4 @@
+import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=20261209-pan1';
 import {boardCompass,compassBounds,compassRotation,COMPASS_SIZE,paintCompassArrow,paintCompassLetter,paintCompass2D} from './compass.mjs?v=20261208-compass1';
 import {campaignBriefing} from './briefing.mjs?v=20261208-teach2';
 import {resultReportVisibility} from './attempt-report.mjs?v=20261208-report2';
@@ -12,7 +13,7 @@ import {cameraAvailable} from '../shared/ar/camera.mjs';
 import {nativeSupported,requestNativeSession,createNativeHitSource,readNativeFrame} from '../shared/ar/native.mjs';
 import {bonusSolutionCounts,bonusCountLabel} from './bonus-census.mjs?v=20261208-38';
 import {PASS_CAP,MASTERY_CAP,sharedCountLabel} from './shared-analysis.mjs?v=20261208-36';
-import {gameHelp} from './help-content.mjs?v=20261208-teach2';
+import {gameHelp} from './help-content.mjs?v=20261209-pan1';
 import {installContextHelp,createDwellHelp} from './context-help.mjs?v=20261208-guide5';
 import {birdDropGeometry} from './bird-drop-geometry.mjs';
 import {BIRD_DROP_OFFSET} from './bird-drop.mjs';
@@ -41,7 +42,7 @@ import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './a
 import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=20261208-visual1';
 import {MODIFIER_LESSONS,modifiersFor,lessonsThrough,loadModifiers,markModifiers,orderSpeedMarkup,orderInputMarkup,orderEntryBeatMarkup} from './modifier-guide.mjs?v=20261208-teach2';
 import {segmentDisplay,beatBob,sfxVolume,speedStreakSample,rejectionReason,arrivalMarkers,displayConePosition,interactionCue,cueStyles,cueSample,paintCue,orderSequence} from './presentation.mjs?v=20261208-hop1';
-import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261208-teach2';
+import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261209-pan1';
 import {loadProgress,saveProgress,checkpoint,resume,record,bonusUnlocked,canSelectOrder} from './progression.mjs?v=20261208-25';
 import {DEBUG_PROGRESS_PRESETS,isDebugProgressPreset,presetDetails,saveProgressPreset,debugProgressSummary} from './debug-progress.mjs?v=20261208-persist1';
 import {GATE,parkTileColors,artGeometry,cartArt,awningPatterns,gatewayArt,recolorGateGeometry,gateStyle,sharedArtGeometry,propFor,flavorIcon,parkDetails,cartDecorations,roundedTileGeometry,servicePaverGeometry,boardSkirt,boardGround,tileColor,coneGeometry,coneBandGeometry,paintWaffle} from './park-art.mjs?v=20261208-visual1';
@@ -109,6 +110,7 @@ if(!force2D)try{renderer=newRenderer(canvas);}catch{renderer=null;const replacem
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.025,250),controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.enablePan=true;controls.minDistance=5;controls.maxDistance=150;controls.maxPolarAngle=Math.PI*.46;controls.minPolarAngle=.16;controls.enabled=!!renderer;
 let viewportW=0,viewportH=0,fitPending=true,viewFrame=null;
+const flatCamera=new FlatCamera(),flatGesture=new CameraGesture(9);
 // Fit the board between the actual HUD rectangles, not the full-screen camera.
 function playArea(w,h){const portrait=w<h,compact=!portrait&&h<=500,top=$('top-hud').getBoundingClientRect?.(),bottom=$('bottom-hud').querySelector('.controls').getBoundingClientRect?.();
  const measured=top?.width>0&&bottom?.width>0;
@@ -255,7 +257,7 @@ function syncCues(dt){for(let i=cueFX.length-1;i>=0;i--){const f=cueFX[i];f.age+
 
 function clearBirdViews(){fallbackFeedback.clear();clearCueFX();for(const v of birdViews.values())disposeView(v.g);birdViews.clear();for(const fx of hazardFX){disposeView(fx.o);fx.o.material?.dispose();}hazardFX.length=0;}
 function clearCarrierViews(){for(const v of carrierViews.values())disposeView(v.g);carrierViews.clear();}
-function rebuildBoard(){previewConfirmed=-1;for(const v of machineViews.values()){disposeView(v.g);v.material.dispose();v.baseMaterial.dispose();v.ring.material.dispose();v.bar.material.dispose();}machineViews.clear();clearCarrierViews();clearBirdViews();for(const v of tileViews){v.halo.material.dispose();v.previewHalo.material.dispose();v.indicator?.material.dispose();v.dropMark?.material.dispose();for(const outline of v.outlines)outline.material.dispose();}for(const child of [...boardGroup.children])disposeView(child);tileViews.length=0;serviceViews.length=0;serviceDetailViews.clear();board=boardFor(game);TILES=board.tiles;PATH=board.path;paverSites=servicePaverCells(serviceSites(board,pathAtBoard,deliveryPoint));compass=boardCompass(board,paverSites);buildBoard();if(session&&placed&&arAnchor)placeARBoard();fitPending=true;}
+function rebuildBoard(){flatCamera.reset();flatGesture.reset();previewConfirmed=-1;for(const v of machineViews.values()){disposeView(v.g);v.material.dispose();v.baseMaterial.dispose();v.ring.material.dispose();v.bar.material.dispose();}machineViews.clear();clearCarrierViews();clearBirdViews();for(const v of tileViews){v.halo.material.dispose();v.previewHalo.material.dispose();v.indicator?.material.dispose();v.dropMark?.material.dispose();for(const outline of v.outlines)outline.material.dispose();}for(const child of [...boardGroup.children])disposeView(child);tileViews.length=0;serviceViews.length=0;serviceDetailViews.clear();board=boardFor(game);TILES=board.tiles;PATH=board.path;paverSites=servicePaverCells(serviceSites(board,pathAtBoard,deliveryPoint));compass=boardCompass(board,paverSites);buildBoard();if(session&&placed&&arAnchor)placeARBoard();fitPending=true;}
 function cartVisual(type,parent,ghost=false){
  const material=ghost?ghostM[type].clone():shapeM[type].clone(),baseMaterial=parkMaterial.clone();
  if(ghost){baseMaterial.transparent=true;baseMaterial.opacity=.35;baseMaterial.depthWrite=false;}
@@ -658,7 +660,7 @@ function renderControls(mode){$('dialog-body').classList.remove('custom-park-men
 function reset(){if(debugSession){debugReplaceGame(fresh());showGuide(true);return;}cancelUpgrade();clearOrderFeedback();clearFX();hold=null;lastTap=null;game=fresh();hintStep=0;clearHistory();closeTrace();debugSession=false;testIndex=0;progressData={version:3,unlocked:0,records:{},checkpoint:null};persist();rebuildBoard();selected=null;inspect=-1;hoverTile=-1;previewConfirmed=-1;keyTile=-1;paused=false;mult=1;acc=0;syncCarriers();msg('Choose an Ice Cream Stand, then tap an empty grass tile.');refresh();showGuide(true);}
 $('start').onclick=()=>{if(paused||!arReady()||!$('dialog').hidden||pendingOrderFeedback)return;if(practiceSession&&game.phase==='won'){exitPractice();return;}if(creatorOrder!==null&&['complete','won'].includes(game.phase)){returnToEditor();return;}if(game.phase==='won'){drawLevels();return;}if(game.phase==='complete'){clearHistory();closeTrace();testIndex=0;hintStep=0;cancelUpgrade();clearOrderFeedback();clearFX();const before=levelIndex(game);next(game);clearCarrierViews();inspect=-1;selected=null;keyTile=-1;hoverTile=-1;hold=null;lastTap=null;if(levelIndex(game)!==before){rebuildBoard();msg('New level. Build your layout for the first order.');showGuide(true);}else{fitPending=true;msg('Review the new order. Reconfigure your stands.');showModifierIntro();}}else if(start(game)){logPlaytest('attempts');clearFX();previewConfirmed=-1;hoverTile=-1;closeTrace();persist();cancelUpgrade();clearOrderFeedback();inspect=-1;paused=false;acc=0;msg('Production starts on the next eligible beat.');}persist();refresh();};
 $('stop').onclick=()=>{if(paused)return;if(testOriginal){finishTest();return;}if(!stop(game))return;logPlaytest('stopped');cancelUpgrade();clearFX();hold=null;lastTap=null;paused=false;acc=0;syncCarriers();msg('Order stopped. Your layout and money are kept. Start again when ready.');persist();refresh();};
-function setPaused(value){previewConfirmed=-1;cancelHelpHold(true);cancelPaletteHold();paused=value;if(!paused)unlockAudio();hold=null;lastTap=null;hoverTile=-1;cancelUpgrade();canvas.inert=paused;controls.enabled=!!renderer&&!session&&!paused;$('pause-shield').hidden=!paused;$('pause-notice').hidden=!paused;if(paused)overlay.classList.add('game-paused');else overlay.classList.remove('game-paused');if(audioMaster)audioMaster.gain.setTargetAtTime(paused||muted?0:.16,audioCtx.currentTime,.025);if(metronomeMaster)metronomeMaster.gain.setTargetAtTime(paused||metronomeMuted?0:.16,audioCtx.currentTime,.025);if(musicMaster)musicMaster.gain.setTargetAtTime(paused||musicMuted?0:.055,audioCtx.currentTime,.025);refresh();$('pause').focus?.();}
+function setPaused(value){flatGesture.reset();previewConfirmed=-1;cancelHelpHold(true);cancelPaletteHold();paused=value;if(!paused)unlockAudio();hold=null;lastTap=null;hoverTile=-1;cancelUpgrade();canvas.inert=paused;controls.enabled=!!renderer&&!session&&!paused;$('pause-shield').hidden=!paused;$('pause-notice').hidden=!paused;if(paused)overlay.classList.add('game-paused');else overlay.classList.remove('game-paused');if(audioMaster)audioMaster.gain.setTargetAtTime(paused||muted?0:.16,audioCtx.currentTime,.025);if(metronomeMaster)metronomeMaster.gain.setTargetAtTime(paused||metronomeMuted?0:.16,audioCtx.currentTime,.025);if(musicMaster)musicMaster.gain.setTargetAtTime(paused||musicMuted?0:.055,audioCtx.currentTime,.025);refresh();$('pause').focus?.();}
 $('auto').onclick=()=>{if(paused)return;autoFinish=!autoFinish;if(!practiceSession)try{storage?.setItem('ice-cream-park-auto',autoFinish?'on':'off');}catch{}refresh();};$('speed').onclick=()=>{if(paused)return;mult=mult===1?2:mult===2?4:1;refresh();};$('pause').onclick=()=>{if(game.phase==='run'&&$('dialog').hidden)setPaused(!paused);};$('reset').onclick=()=>{if(paused)return;if(practiceSession){if(confirm('Restart this practice park? Your original park is unchanged.'))resetPractice();return;}if(game.customLevel){if(confirm('Restart this custom park? Your unfinished run will be cleared.'))restartCustomPark();return;}if(confirm('Restart from Level 1, Order 1 and clear all stands?'))reset();};const helpButton=$('help');let debugOpen=false,helpHold=null,suppressHelpClick=false;
 function cancelHelpHold(suppress=false){if(!helpHold)return;clearTimeout(helpHold.timer);helpHold=null;if(suppress)suppressHelpClick=true;}
 function debugStatus(){const status=$('debug-status');if(!status)return;const d=debugProgressSummary(progressData);status.textContent='Phase: '+game.phase+' · Segment: '+(Math.floor(game.pulse/4)+1)+' · Pulse: '+(game.pulse?beatNumber(game.pulse):0)+' · Active cones: '+game.carriers.length+' · Art: '+models.stats().mode+' ('+models.stats().loaded+' loaded, '+models.stats().fallback+' fallback)';$('debug-progress-mode').textContent=debugSession?'Isolated playtest (saved progression unchanged)':'Saved progression';$('debug-progress-summary').textContent='Campaign '+d.campaign.passed+'/50 passed · '+d.campaign.mastery+'/50 mastery · '+d.goldParks+'/10 Gold parks · '+d.campaign.gold+'/50 Gold orders. Bonus '+d.bonus.passed+'/30 passed · '+d.bonus.mastery+'/30 mastery · '+d.bonus.gold+'/30 Gold.';$('debug-restore').disabled=!debugSession;}
@@ -755,12 +757,45 @@ window.addEventListener('click',e=>{if(!$('trace').hidden&&!e.target.closest?.('
 
 const ray=new T.Raycaster(),pointer=new T.Vector2(),plane=new T.Plane(new T.Vector3(0,1,0),0),localPoint=new T.Vector3();
 function hitRay(){root.updateMatrixWorld(true);const targets=[...machineViews.entries()].map(([id,v])=>({id,hit:ray.intersectObject(v.g,true).find(x=>x.object!==v.ring&&x.object!==v.bar&&x.object.geometry!==shadowGeo&&visibleInTree(x.object))})).filter(x=>x.hit).sort((a,b)=>a.hit.distance-b.hit.distance);if(targets.length)return targets[0].id;const inv=new T.Matrix4().copy(root.matrixWorld).invert(),localRay=ray.ray.clone().applyMatrix4(inv);if(!localRay.intersectPlane(plane,localPoint))return -1;return tileAt(localPoint.x,localPoint.z)?.id??-1;}
-function fallbackLayout(){const a=viewFrame||playArea(viewportW||innerWidth,viewportH||innerHeight),points=board.routes.flatMap((_,i)=>{const p=deliveryPoint(board,i);return [pathAt(-2,i),{x:p.toX,z:p.toZ}];}),bounds=compassBounds(compass),minX=Math.min(bounds.minX,board.minX-.6,...points.map(p=>p.x-.6)),maxX=Math.max(bounds.maxX,board.maxX+.6,...points.map(p=>p.x+.6)),minZ=Math.min(bounds.minZ,board.minZ-.6,...points.map(p=>p.z-.6)),maxZ=Math.max(bounds.maxZ,board.maxZ+.6,...points.map(p=>p.z+.6)),normalK=Math.min(a.w/(maxX-minX),a.h/(maxZ-minZ))*.95,k=normalK<18?Math.min(Math.max(10,a.w-24)/(maxX-minX),Math.max(10,a.h-14)/(maxZ-minZ))*.95:normalK;return {k,x:a.cx-(minX+maxX)*k/2,y:a.cy-(minZ+maxZ)*k/2};}
-function hitScreen(x,y){const bounds=canvas.getBoundingClientRect?.();x-=bounds?.left||0;y-=bounds?.top||0;if(!renderer){const p=fallbackLayout();return tileAt((x-p.x)/p.k,(y-p.y)/p.k)?.id??-1;}pointer.set(x/(viewportW||innerWidth)*2-1,-y/(viewportH||innerHeight)*2+1);ray.setFromCamera(pointer,camera);return hitRay();}
-onCanvas('pointerdown',e=>{if(paused||debugOpen||session||!$('dialog').hidden||e.button!==0)return;hoverTile=hitScreen(e.clientX,e.clientY);downAt(hoverTile,'pointer',e.clientX,e.clientY,e.pointerId);});
-onCanvas('pointermove',e=>{if(paused)return;if(!session)hoverTile=hitScreen(e.clientX,e.clientY);if(hold?.source==='pointer'&&hold.pointerId===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>9)hold.cancelled=true;});
-window.addEventListener('pointerup',e=>{if(!paused&&!session&&$('dialog').hidden){releaseAt(hitScreen(e.clientX,e.clientY),'pointer',e.pointerId,e.pointerType==='touch');if(e.pointerType==='touch'&&previewConfirmed<0)hoverTile=-1;}});
-onCanvas('pointerleave',e=>{hoverTile=e.pointerType==='touch'&&selected&&previewConfirmed>=0?previewConfirmed:-1;});window.addEventListener('pointercancel',()=>{hold=null;hoverTile=-1;previewConfirmed=-1;});window.addEventListener('blur',()=>{hold=null;lastTap=null;hoverTile=-1;previewConfirmed=-1;});onCanvas('contextmenu',e=>e.preventDefault());
+function fallbackBase(){const a=viewFrame||playArea(viewportW||innerWidth,viewportH||innerHeight),points=board.routes.flatMap((_,i)=>{const p=deliveryPoint(board,i);return [pathAt(-2,i),{x:p.toX,z:p.toZ}];}),bounds=compassBounds(compass),minX=Math.min(bounds.minX,board.minX-.6,...points.map(p=>p.x-.6)),maxX=Math.max(bounds.maxX,board.maxX+.6,...points.map(p=>p.x+.6)),minZ=Math.min(bounds.minZ,board.minZ-.6,...points.map(p=>p.z-.6)),maxZ=Math.max(bounds.maxZ,board.maxZ+.6,...points.map(p=>p.z+.6)),normalK=Math.min(a.w/(maxX-minX),a.h/(maxZ-minZ))*.95,k=normalK<18?Math.min(Math.max(10,a.w-24)/(maxX-minX),Math.max(10,a.h-14)/(maxZ-minZ))*.95:normalK;return {k,x:a.cx-(minX+maxX)*k/2,y:a.cy-(minZ+maxZ)*k/2,frame:a,width:maxX-minX,height:maxZ-minZ};}
+function fallbackLayout(){return flatCamera.layout(fallbackBase());}
+function hitScreen(x,y){const bounds=canvas.getBoundingClientRect?.();x-=bounds?.left||0;y-=bounds?.top||0;if(!renderer){const p=screenToTile(fallbackLayout(),x,y);return tileAt(p.x,p.z)?.id??-1;}pointer.set(x/(viewportW||innerWidth)*2-1,-y/(viewportH||innerHeight)*2+1);ray.setFromCamera(pointer,camera);return hitRay();}
+const canNavigateFlat=()=>!renderer&&!paused&&!debugOpen&&!session&&$('dialog').hidden;
+function clearCameraTap(){hold=null;lastTap=null;previewConfirmed=-1;hoverTile=-1;resetDwell();}
+function moveFlatCamera(move){const b=canvas.getBoundingClientRect(),local=p=>({x:p.x-b.left,y:p.y-b.top});flatCamera.transform(fallbackBase(),local(move.from),local(move.to),move.scale);clearCameraTap();}
+onCanvas('pointerdown',e=>{
+ if(paused||debugOpen||session||!$('dialog').hidden)return;
+ if(!renderer){
+  if(![0,1,2].includes(e.button))return;
+  const tap=flatGesture.start(e);canvas.setPointerCapture?.(e.pointerId);
+  if(!tap){clearCameraTap();return;}
+ }else if(e.button!==0)return;
+ hoverTile=hitScreen(e.clientX,e.clientY);downAt(hoverTile,'pointer',e.clientX,e.clientY,e.pointerId);
+});
+onCanvas('pointermove',e=>{
+ if(paused)return;
+ if(!renderer&&flatGesture.has(e.pointerId)){
+  if(!canNavigateFlat()){flatGesture.reset();clearCameraTap();return;}
+  const move=flatGesture.move(e);if(move){moveFlatCamera(move);return;}
+  if(flatGesture.dragging)return;
+ }
+ if(!session)hoverTile=hitScreen(e.clientX,e.clientY);
+ if(hold?.source==='pointer'&&hold.pointerId===e.pointerId&&Math.hypot(e.clientX-hold.x,e.clientY-hold.y)>9)hold.cancelled=true;
+});
+onCanvas('wheel',e=>{
+ if(!canNavigateFlat())return;e.preventDefault();
+ const b=canvas.getBoundingClientRect(),p={x:e.clientX-b.left,y:e.clientY-b.top};
+ flatCamera.transform(fallbackBase(),p,p,wheelZoomFactor(e.deltaY,e.deltaMode,b.height));clearCameraTap();
+});
+window.addEventListener('pointerup',e=>{
+ if(!renderer){if(!flatGesture.has(e.pointerId))return;const tap=flatGesture.end(e);if(!tap){clearCameraTap();return;}}
+ if(!paused&&!session&&$('dialog').hidden){releaseAt(hitScreen(e.clientX,e.clientY),'pointer',e.pointerId,e.pointerType==='touch');if(e.pointerType==='touch'&&previewConfirmed<0)hoverTile=-1;}
+});
+onCanvas('pointerleave',e=>{hoverTile=e.pointerType==='touch'&&selected&&previewConfirmed>=0?previewConfirmed:-1;});
+onCanvas('lostpointercapture',e=>{if(!renderer&&flatGesture.has(e.pointerId)){flatGesture.reset();clearCameraTap();}});
+window.addEventListener('pointercancel',()=>{flatGesture.reset();hold=null;hoverTile=-1;previewConfirmed=-1;});
+window.addEventListener('blur',()=>{flatGesture.reset();hold=null;lastTap=null;hoverTile=-1;previewConfirmed=-1;});
+onCanvas('contextmenu',e=>e.preventDefault());
 onCanvas('keydown',e=>{if(paused||session||!$('dialog').hidden)return;let t=TILES[keyTile]||TILES[0],d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){keyTile=tileAt(t.x+d[0],t.z+d[1])?.id??t.id;hoverTile=keyTile;e.preventDefault();}else if(e.key==='Enter'){selectTile(keyTile<0?0:keyTile);e.preventDefault();}else if(e.key.toLowerCase()==='u'&&inspect>=0){upgradeMachine(inspect);e.preventDefault();}else if(e.key==='Delete'&&inspect>=0){sellMachine(inspect);e.preventDefault();}else if(e.key==='Escape'){cancelUpgrade();inspect=-1;selected=null;keyTile=-1;hoverTile=-1;refresh();}});
 function resize(){if(session)return;const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(w<=0||h<=0)return;viewportW=w;viewportH=h;if(renderer)renderer.setSize(w,h,false);else{canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio;}camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix();fitPending=true;}window.addEventListener('resize',resize);window.addEventListener('orientationchange',resize);resize();
 const reticle=new T.Mesh(new T.RingGeometry(.09,.105,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x68ffbf,side:T.DoubleSide}));reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
@@ -778,7 +813,7 @@ onCanvas('pointerdown',e=>{if(!browserAR||arStarting||arLeaving||paused||debugOp
 window.addEventListener('pointerup',e=>{if(!browserAR||arPointer!==e.pointerId)return;arPointer=null;const wasPlaced=placed;arRelease();if(!wasPlaced)placeAR();});
 for(const event of ['pointercancel','blur'])window.addEventListener(event,()=>{arPointer=null;hold=null;dwellPointer=false;});
 overlay.addEventListener('beforexrselect',e=>{resetDwell();if(paused||debugOpen||e.target.closest('button,.panel,.modal'))e.preventDefault();});
-$('fit').onclick=()=>{if(paused||arStarting)return;if(session){placed=false;root.visible=false;reticleVisible=false;$('aim-crosshair').hidden=true;$('mode').textContent=scanMessage();msg(browserAR?.provider.mode==='image'?'Point at the printed target to place the park again.':'Move the phone until a surface marker appears.');refresh();}else fit();};
+$('fit').onclick=()=>{if(paused||arStarting)return;if(session){placed=false;root.visible=false;reticleVisible=false;$('aim-crosshair').hidden=true;$('mode').textContent=scanMessage();msg(browserAR?.provider.mode==='image'?'Point at the printed target to place the park again.':'Move the phone until a surface marker appears.');refresh();}else{flatCamera.reset();flatGesture.reset();clearCameraTap();fit();}};
 function canSwitchView(){return !practiceSession&&!arStarting&&!arLeaving&&viewSwitchAllowed(game,{paused,ar:!!session,test:!!testOriginal,pending:!!pendingOrderFeedback||deliveries.items.length>0});}
 function updateViewButton(){const button=$('view-mode'),target=renderer?'2D':'3D';button.textContent=target;button.disabled=!canSwitchView();button.title=practiceSession?'Return to your park to change view':button.disabled?'Switch views between orders (exit AR first)':'Switch to '+target+' view';button.setAttribute('aria-label',button.title);}
 // Swap only the rendering surface; the live simulation, audio graph, progress,

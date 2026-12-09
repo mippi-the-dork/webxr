@@ -7,7 +7,7 @@ export const WORKSHOP_GUIDE={
  board:{intro:'Build the route first, then give the player useful places to put stands.',topics:[
   ['Draw a route',['Select Route A and Draw path. Trace adjacent tiles from the entrance to the exit. Trace backward along the end to shorten it; Clear selected route removes only that route.','Leave a free approach tile behind the entrance. Routes cannot overlap each other or their approaches. Drawing a route clears scenery in its way. Use Route B only if your orders need two paths.']],
   ['Terrain and scenery',['Light grass is buildable. Restricted grass and tall grass terrain are not. Scenery occupies a tile; use Erase scenery to remove it.','The small numbers on the path show the four-beat rhythm for a normal-speed cone entering on beat 1. They are not absolute timing for every cone.']],
-  ['Board dimensions and preview',['Width and Height change the board size. Remove anything outside the new dimensions before shrinking.','Use 3D preview to inspect the park from another angle; tap a tile to paint, or switch back to 2D for continuous strokes. Undo and Redo are available.']]
+  ['Board dimensions and preview',['Width and Height change the board size. Remove anything outside the new dimensions before shrinking.','In 3D preview, drag to orbit, right-drag or two-finger drag to pan, and scroll or pinch to zoom. Tap a tile to paint; switch to 2D for continuous strokes.']]
  ]},
  rules:{intro:'Choose the resources, stand types and hazards the player must work with.',topics:[
   ['Money and available stands',['Starting money is the initial player budget, not a mastery requirement. Normally the player earns $1 on completing an order. Independent order budgets are set in Orders.','Choose the stand types the player may purchase. Allow upgrades enables alternate coverage patterns, which cost $2 extra.']],
@@ -41,7 +41,7 @@ export const WORKSHOP_IDS={
  creator:tip('Creator','Optional author credit displayed with the park.'),
  width:tip('Board width','Number of columns (6–16). Clear tiles outside the new size before shrinking.'),
  height:tip('Board height','Number of rows (5–10). Clear tiles outside the new size before shrinking.'),
- 'view-toggle':tip('Board preview','Switch between 2D painting and a rotatable 3D preview. Tap tiles in 3D; continuous strokes work in 2D.'),
+ 'view-toggle':tip('Board preview','Switch between 2D painting and 3D preview. Drag to orbit, right-drag or two-finger drag to pan, scroll or pinch to zoom. Tap tiles to paint.'),
  undo:tip('Undo','Restore the previous park edit.'),
  redo:tip('Redo','Reapply the last undone park edit.'),
  'gate-style':tip('Gate appearance','Choose a visual style for the IN and OUT arches. Does not change gameplay.'),
@@ -149,7 +149,7 @@ export const GAME_IDS={
  help:tip('Game guide','Learn how to read the ticket, place stands, use the controls and practice mechanics.'),
  hint:tip('Order hint','Reveal up to three clues: the rule, a nudge for this order, and where to look. No solution layout is shown.'),
  ar:tip('Augmented reality','Choose surface or experimental image tracking, or leave AR and return to 3D.'),
- 'view-mode':tip('2D / 3D view','Switch between top-down and rotatable views between orders. Your layout and audio settings stay the same. Exit AR first.'),
+ 'view-mode':tip('2D / 3D view','Switch between top-down and rotatable views between orders. In 2D, drag to pan and scroll or pinch to zoom. Your layout and audio settings stay the same. Exit AR first.'),
  welcome:tip('Order introduction','Reopen the current order introduction with its illustrated ticket and mechanic lessons.'),
  'order-report-close':tip('Close attempt report','Collapse the result into a small report button.'),
  'order-report-open':tip('Attempt report','Reopen the most recent attempt report. Select a cone to see why it was accepted or rejected.'),
