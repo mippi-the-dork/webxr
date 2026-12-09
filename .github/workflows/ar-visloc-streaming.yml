@@ -14,6 +14,10 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Install and run static checks
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts eslint@9.39.1 globals@16.5.0
+          npx --no-install eslint --config tools/ar-visloc-eslint.config.mjs tools/ar-visloc-*.mjs shared/ar/visloc-marker.mjs ar-lab/lab.mjs
       - name: Check adapter fixtures
         run: |
           node tools/ar-visloc-replay.mjs --self-test
@@ -57,6 +61,18 @@ jobs:
           timeout 600 node tools/ar-visloc-stream-browser-check.mjs "$RUNNER_TEMP/visloc-build" "$work/updown/recording.json" "$work/calibration.json" "$out/streaming.json"
       - name: Test integrated visloc AR Lab (motion clock regression)
         run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab.json"
+      - name: Test integrated worker faults
+        if: success()
+        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/faults.json" chromium faults
+      - name: Test repeated provider sessions
+        if: success()
+        run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/churn.json" chromium churn
+      - name: Investigate desktop WebKit live camera integration
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm_bg.wasm" ]; then
+            timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab-webkit.json" webkit standard || { rc=$?; echo "WebKit live camera research failed (exit $rc); see report."; exit "$rc"; }
+          fi
       - name: Preserve research artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

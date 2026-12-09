@@ -47,7 +47,7 @@ export class VislocMarkerProvider{
    this.visibility=()=>{if(document.hidden)this.fail('Page hidden. Restart AR.');};document.addEventListener('visibilitychange',this.visibility);
    this.abort=()=>this.fail('Startup canceled');signal?.addEventListener('abort',this.abort,{once:true});this.signal=signal;
    await this.session.start(phoneRig(this.THREE,this.calibration,screenAngle()));checkAbort(signal);if(this.error)throw Error(this.error);
-   this.input=new VislocStreamInput(this.session);this.running=true;
+   this.input=new VislocStreamInput(this.session);this.running=true;this.startedAt=performance.now();
    this.fresh=new VideoFreshness(v,{maxAge:250,onInterrupt:()=>{this.interrupt('camera interrupted');}});this.fresh.start();
    const apple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
    this.motion=e=>{if(!this.running)return;const a=e.accelerationIncludingGravity,r=e.rotationRate;if(!a||!r||![a.x,a.y,a.z,r.alpha,r.beta,r.gamma].every(Number.isFinite))return;
@@ -61,6 +61,8 @@ export class VislocMarkerProvider{
   if(!this.running)return;
   if(!this.guard.check()||cameraEnded(this.video)){this.fail('Camera ended or changed. Restart AR.');return;}
   const now=performance.now(),s=this.fresh.sample(now);
+  if(!this.motionStarted&&now-this.startedAt>3000){this.fail('No motion samples. Restart AR.');return;}
+  if(this.session.state!=='ready'){this.fail('Worker stopped. Restart AR.');return;}
   if(cameraInterrupted(this.video)){this.interrupt('camera interrupted');}
   else if(this.motionStarted&&now-this.lastMotion>120){this.fail('Motion interrupted. Restart AR.');return;}
   else if(s.fresh&&s.sequence!==this.key){
