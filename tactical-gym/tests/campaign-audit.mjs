@@ -104,6 +104,7 @@ export function study(mode='encounters',seed=1,opts={}){
  if(mode==='campaign')return ['recover','draft','adaptive'].map(p=>run(seed,p,opts));
  if(mode==='production')return [{model:'production',...run(seed,'adaptive',{...opts,recovery:'production'})}];
  if(mode==='oracle-diagnostics')return [6,12,14,19,37,47,49,43].filter(x=>x===seed).flatMap(()=>['systemic','progress'].map(policy=>({policy,...run(seed,'adaptive',{...opts,policy,catalog:11,recovery:'production',rounds:24})})));
+ if(mode==='stone-combo')return [11,12].flatMap(catalog=>['systemic','progress'].map(policy=>({policy,...run(seed,'adaptive',{...opts,policy,catalog,recovery:'production',rounds:24})})));
  if(mode==='fallback')return [10,11].map(catalog=>run(seed,'adaptive',{...opts,catalog,recovery:'production'}));
  if(['recovery','act-recovery','planner'].includes(mode)){const routePlan={};const template=newExpedition(seed,9);for(let i=0;i<11;i++){template.battle.outcome='victory';settleBattle(template);chooseReward(template,'skip');const routes=routeOptions(template).sort((a,b)=>hash(a,seed+i)-hash(b,seed+i));routePlan[i+1]=routes;enterNode(template,routes[0]);}if(mode==='planner')return [2,6,12].map(width=>({model:'hybrid3',width,...run(seed,'adaptive',{...opts,width,routePlan,recovery:'hybrid3'})}));
  const models=mode==='act-recovery'?['current','hybrid3','act-rest','act-reassembly','recovery-and-reward']:['current','passive','hybrid','hybrid-revive'];
