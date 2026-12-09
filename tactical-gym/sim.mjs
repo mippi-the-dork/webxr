@@ -25,6 +25,9 @@ export const ACTIONS={
  reposition:{name:'Reposition',cost:1,range:4,target:'tile',description:'Traverse up to 4 tiles, including steps of two levels.'},
  raise:{name:'Raise',cost:1,range:3,target:'terrain',delta:1,description:'Raise a mutable tile by one level, carrying its occupant.'},
  lower:{name:'Lower',cost:1,range:3,target:'terrain',delta:-1,description:'Lower a mutable tile by one level, carrying its occupant.'},
+ cleave:{name:'Cleave',cost:2,range:1,target:'enemy',damage:3,description:'Strike the target and all other adjacent enemies within one elevation level.'},
+ snipe:{name:'Snipe',cost:2,range:6,target:'enemy',damage:6,description:'A powerful long-range shot requiring a clear firing line.'},
+ terraform:{name:'Terraform',cost:2,range:3,target:'terrain',delta:1,description:'Raise a tile and its eligible cardinal neighbors by one level.'},
  guard:{name:'Guard',cost:1,range:1,target:'ally',description:'Protect an adjacent ally: the next direct enemy hit is reduced by 2 while the Vanguard remains adjacent. Expires next player phase.'}
 };
 // Expedition modifiers are scoped to the battle state and never modify base specs.
@@ -38,6 +41,9 @@ export const MODIFIERS={
  pursuit:{name:'Pursuit',unit:'v',description:'After a lethal Strike, refund its AP once per action. Requires a living target and cannot exceed 2 AP.'},
  highground:{name:'High Ground',unit:'r',description:'Shoot deals 2 additional damage when the Ranger is above the target.'},
  tremor:{name:'Tremor',unit:'g',description:'Lower an enemy-occupied tile to deal 2 damage to that enemy.'},
+ whirlwind:{name:'Whirlwind',unit:'v',requires:'berserker',rarity:'legendary',description:'Unlock Cleave: 2 AP to strike all adjacent enemies.'},
+ marksmanmaster:{name:'Perfect Shot',unit:'r',requires:'sniper',rarity:'legendary',description:'Unlock Snipe: 2 AP, 6 range, 6 damage.'},
+ worldshape:{name:'Worldshaper',unit:'g',requires:'earthshaper',rarity:'legendary',description:'Unlock Terraform: raise a cross-shaped area for 2 AP.'},
  guardian:{name:'Guardian Stone',unit:'v',description:'Job Stone: unlock Guard without Bulwark Stance.',job:true,rarity:'rare'},
  berserker:{name:'Berserker Stone',unit:'v',description:'Job Stone: Strike deals 1 extra damage.',job:true,rarity:'rare'},
  warlord:{name:'Warlord Stone',unit:'v',description:'Job Stone: Shove deals 1 extra initial damage.',job:true,rarity:'rare'},
@@ -62,7 +68,7 @@ export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
  if(['breaker','titan'].includes(u.role))return [...CLASSES[u.kind].actions,'shove'];
- return (hasModifier(s,id,'stance')||hasModifier(s,id,'guardian'))?[...CLASSES[u.kind].actions,'guard']:CLASSES[u.kind].actions;
+ return [...CLASSES[u.kind].actions,...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[])];
 }
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player')return u?.role==='titan'&&action==='shove'?{...base,damage:3}:base;
@@ -241,7 +247,7 @@ export function reason(s,id,action,target){
  }
  if(!v||v.id===id||(a.target==='enemy'&&v.team===u.team)||(a.target==='ally'&&v.team!==u.team))return 'Invalid unit target';
  if(action==='guard'&&s.guard===v.id)return 'Already guarded';
- if(action==='shoot')return clearLine(s,u.pos,target)?null:'Firing line blocked';
+ if(action==='shoot'||action==='snipe')return clearLine(s,u.pos,target)?null:'Firing line blocked';
  if(d!==1||Math.abs(tile(s,u.pos).h-t.h)>1)return 'Target is not adjacent at a reachable height';
  return null;
 }
@@ -314,13 +320,15 @@ export function act(s,id,action,target){
   const secondary=(hasModifier(s,id,'fault')||hasModifier(s,id,'tectonic')||hasModifier(s,id,'runesmith'))?faultTile(s,u,target,a.delta):null;
   tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
   if(action==='lower'&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0);if(n)damage(s,v,n,u);}
-  if(secondary!==null){tile(s,secondary).h+=a.delta;s.stats.terrain++;const [x,z]=coords(secondary);event(s,'fault','Fault Line: tile '+(x+1)+','+(z+1)+' elevation '+tile(s,secondary).h,{target:secondary});}
+  if(action==='terraform'){const [x,z]=coords(target);for(const [dx,dz] of DIRS){if(!inBounds(x+dx,z+dz))continue;const p=key(x+dx,z+dz),t=tile(s,p);if(!t.wall&&!t.immutable&&t.h<MAX_HEIGHT){t.h++;s.stats.terrain++;event(s,'fault','Terraform raises neighboring tile',{target:p});}}}
+  if(secondary!==null&&action!=='terraform'){tile(s,secondary).h+=a.delta;s.stats.terrain++;const [x,z]=coords(secondary);event(s,'fault','Fault Line: tile '+(x+1)+','+(z+1)+' elevation '+tile(s,secondary).h,{target:secondary});}
  }
  else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
   const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
   u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;damage(s,v,a.damage+bonus+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:action!=='shove'});
   if(action==='strike'&&!v.hp&&(hasModifier(s,id,'pursuit')||hasModifier(s,id,'frenzy'))){u.ap=Math.min(MAX_AP,u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
+  if(action==='cleave')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1)){event(s,'aftershock','Cleave hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,a.damage,u,{direct:true});}
   if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
   if(action==='shove'){s.stats.shoves++;if(v.hp>0){
    const [x,z]=coords(target),[dx,dz]=DIRS[u.face],nx=x+dx,nz=z+dz;
