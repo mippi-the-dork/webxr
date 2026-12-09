@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {fresh,fixture,buildFixture,unit,copy,key,act,endRound,targets,previewAction} from '../sim.mjs';
+import {combatMoment,combatCues,forecastPhase} from '../presentation.mjs';
+import {soundPlan,SOUNDS} from '../audio.mjs';
+function moment(s,id,a,p){const before=copy(s);s.events=[];assert.ok(act(s,id,a,p).ok);const events=s.events;return {m:combatMoment(before,s,events),c:combatCues(before,s,events),events};}
+test('Routine actions do not receive a milestone accent',()=>{const s=fresh(),p=targets(s,'v','move')[0];const {m,c,events}=moment(s,'v','move',p);assert.equal(m.tier,1);assert.ok(!soundPlan(c,events,m).some(x=>['tactical','systemic'].includes(x.id)));});
+test('An actual armor reduction receives defensive feedback',()=>{const s=fixture('ledge');const b=unit(s,'b'),v=unit(s,'v');b.face=3;v.pos=key(1,3);b.pos=key(2,3);s.tiles[v.pos].h=s.tiles[b.pos].h;const {m}=moment(s,'v','strike',b.pos);assert.equal(m.kind,'defense');assert.equal(m.tier,2);});
+test('Environmental elimination outranks a normal impact',()=>{const s=fixture('ledge');unit(s,'b').hp=3;const {m,c,events}=moment(s,'v','shove',unit(s,'b').pos);assert.equal(m.tier,3);assert.equal(m.kind,'environment');assert.ok(soundPlan(c,events,m).some(x=>x.id==='systemic'));});
+test('Multi-target damage receives systemic feedback',()=>{const s=buildFixture('whirlwind');const {m}=moment(s,'v','cleave',unit(s,'b').pos);assert.equal(m.kind,'multi');assert.equal(m.tier,3);});
+test('Boss elimination on victory receives milestone feedback',()=>{const s=buildFixture('stonecombo');unit(s,'m').role='oracle';assert.ok(act(s,'g','raise',unit(s,'g').pos).ok);const {m}=moment(s,'g','pebble',unit(s,'m').pos);assert.equal(m.kind,'boss');assert.equal(m.tier,4);});
+test('Forecast is immutable and matches actual enemy phase HP and outcome',()=>{for(const name of ['ridge','crossfire','ledge','collision']){const s=fixture(name),before=copy(s),f=forecastPhase(s);assert.deepEqual(s,before);const next=copy(s);endRound(next);assert.equal(f.outcome,next.outcome);for(const u of before.units.filter(u=>u.team==='player'&&u.hp>0)){const hit=f.damage.find(h=>h.id===u.id);assert.equal(hit?.amount??0,u.hp-unit(next,u.id).hp);if(hit){assert.equal(hit.remaining,unit(next,u.id).hp);assert.equal(hit.hits.reduce((n,h)=>n+h.amount,0),hit.amount);for(const h of hit.hits)assert.equal(h.breakdown.reduce((n,x)=>n+x.amount,0),h.amount);}}}});
+test('All feedback audio cues have valid sound definitions',()=>{for(const id of ['tactical','systemic','reassembly'])assert.ok(SOUNDS[id].length>0&&SOUNDS[id].gain>0);});
