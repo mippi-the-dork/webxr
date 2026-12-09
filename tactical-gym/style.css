@@ -248,3 +248,48 @@ footer button{min-height:25px}
 .action-icon{width:16px;height:16px}
 #flat-board{inset:80px 31% 42px 18px;width:min(calc(69vw - 40px),max(100px,calc(100dvh - 125px)))}
 }
+
+/* Finish the edge HUD: explicit icon dimensions and positioned facing controls. */
+.stage-top{top:max(12px,env(safe-area-inset-top));left:12px;right:12px}
+.objective-stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px;max-width:48%;min-width:0}
+.objective-stack .objective{max-width:100%}
+.objective-tools,.stage-controls{display:flex;gap:5px;flex-wrap:wrap}
+.stage-controls{justify-content:flex-end;max-width:52%}
+.hud-icon,.stage-controls>button{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;background:#20372ef2;border:1px solid #9bb4a155;border-radius:6px;color:#f1e5c9;pointer-events:auto}
+.hud-icon>svg{display:block;width:22px;height:22px;flex:none}
+.hud-icon:hover:not(:disabled),.stage-controls>button:hover:not(:disabled){background:#46604f;border-color:#e9c784}
+#sound[aria-pressed="false"]{color:#a4b2a8}
+#sound[aria-pressed="false"]::after{content:"";position:absolute;width:26px;height:2px;background:currentColor;transform:rotate(-45deg);pointer-events:none}
+#sound{position:relative}
+.squad-stack{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0}
+.squad-stack #squad{width:100%}
+#hud{bottom:max(12px,env(safe-area-inset-bottom))}
+#selected-info{display:none}
+#details:empty{display:none}
+#actions button .ability-cost{color:var(--accent);font-size:12px;letter-spacing:1px}
+.world-facing{position:absolute;z-index:3;display:block;width:0;height:0;pointer-events:none;margin:0;inset:auto}
+.world-facing button{position:absolute;display:flex;align-items:center;justify-content:center;width:32px;height:32px;min-height:0;padding:0;background:#20372ef2;border:1px solid #a0b6a1;color:#fff1cf;border-radius:50%;font-size:17px;line-height:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.world-facing button.active{background:#edc77e;color:#23372b;border-color:#fff1cf}
+.world-facing button[data-face="0"]{top:-46px;left:0}
+.world-facing button[data-face="1"]{top:0;left:46px}
+.world-facing button[data-face="2"]{top:46px;left:0}
+.world-facing button[data-face="3"]{top:0;left:-46px}
+#flat-board{inset:108px 24px 155px;width:min(calc(100% - 48px),max(130px,calc(100dvh - 263px)),680px)}
+@media(max-width:760px) and (orientation:portrait){
+.stage-top{top:max(6px,env(safe-area-inset-top));left:6px;right:6px}
+.hud-icon,.stage-controls>button{width:32px;height:32px;min-height:32px;font-size:11px}
+.hud-icon>svg{width:19px;height:19px}
+.objective-tools,.stage-controls{gap:3px}
+#hud{bottom:max(6px,env(safe-area-inset-bottom))}
+#flat-board{inset:110px 20px 220px;width:min(calc(100% - 40px),max(120px,calc(100dvh - 330px)),540px)}
+.world-facing button{width:28px;height:28px;font-size:15px}
+}
+@media(max-height:500px) and (orientation:landscape){
+.stage-top{top:5px;left:6px;right:6px}
+.hud-icon,.stage-controls>button{width:30px;height:30px;min-height:30px;font-size:11px}
+.hud-icon>svg{width:18px;height:18px}
+#hud{top:50px;bottom:6px}
+.squad-stack{gap:3px}
+#flat-board{inset:80px 31% 15px 18px;width:min(calc(69vw - 40px),max(100px,calc(100dvh - 95px)))}
+.world-facing button{width:26px;height:26px;font-size:14px}
+}
