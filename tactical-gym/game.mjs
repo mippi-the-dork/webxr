@@ -159,7 +159,7 @@ function update({rebuildBoard=true}={}){
  $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>{const b=document.createElement('button');b.dataset.unit=v.id;b.classList.toggle('active',v.id===selected);b.setAttribute('aria-pressed',String(v.id===selected));b.disabled=!v.hp||!play;
  const label=CLASSES[v.kind].name+(v.id===objective.escort?' · Courier':'')+(s.guard===v.id?(guardActive(s,v.id)?' · Guarded':' · Guard out of range'):'');
  b.setAttribute('aria-label',label+', '+v.hp+' of '+CLASSES[v.kind].hp+' HP, '+v.ap+' action points');b.title=label;
- const icon=document.createElement('img');icon.className='squad-icon squad-portrait';icon.src='./portraits.svg#'+v.kind;icon.alt='';icon.setAttribute('aria-hidden','true');
+ const icon=document.createElement('img');icon.className='squad-icon squad-portrait';icon.src='./portrait-'+v.kind+'.svg';icon.alt='';icon.setAttribute('aria-hidden','true');
  const name=document.createElement('span');name.className='unit-name';name.textContent=label;
  const hp=document.createElement('span');hp.className='unit-hp';hp.textContent=v.hp+'/'+CLASSES[v.kind].hp+' HP';
  const track=document.createElement('span');track.className='health-track';track.setAttribute('aria-hidden','true');const fill=document.createElement('i');fill.className='health-fill';fill.style.width=(100*v.hp/CLASSES[v.kind].hp)+'%';track.append(fill);
