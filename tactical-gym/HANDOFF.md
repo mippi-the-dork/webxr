@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 145 tests passing, run #62 (48387910806): https://github.com/mippi-the-dork/webxr/actions/runs/48387910806
+Last verified regression: 170-test baseline, run #65 (48391065438): https://github.com/mippi-the-dork/webxr/actions/runs/48391065438
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -137,14 +137,24 @@ Verified revised encounter comparison run 48387500075 (https://github.com/mippi-
 - Fixed encounter replay regression passed (48387910806). Four permanent encounter traces now validated.
 - Sequence opportunities workflow passed (48387996127): https://github.com/mippi-the-dork/webxr/actions/runs/48387996127
 - Movement -> terrain -> allied attack: ridge 281 (54 newly legal, 227 improved); warden 84 (2,82); escort 75 (1,74); ford 49 (41,8); spillway 35 (6,29); defend 32 (24,8); watchtower 28 (15,13); orchard 21 (6,15); capture 18 (0,18); survive 10 (4,6). Total 633 sequences (153 newly legal, 480 improved). All ten boards have opportunities after movement; counts include equivalent action sequences and do not establish distinct strategic solutions or human enjoyment. Watchtower's initial zero was a limitation of the two-action probe. Retain production layouts; prioritize build and progression quality.
-- 6d25bcec695199dddf51be28e72e99295371fe68: matched contextual regression fixtures for all 25 general upgrades, comparing no-modifier control and single modifier on identical boards. Tests cover movement, range, mud, facing, elevation, displacement, healing, secondary terrain/damage, AP refunds and Guard. Some tests include non-trigger controls; broader negative contexts and synergy tests still needed. New authored baseline 170, pending verification.
+- 6d25bcec695199dddf51be28e72e99295371fe68: matched contextual regression fixtures for all 25 general upgrades, comparing no-modifier control and single modifier on identical boards. Tests cover movement, range, mud, facing, elevation, displacement, healing, secondary terrain/damage, AP refunds and Guard. Some tests include non-trigger controls; broader negative contexts and synergy tests still needed. Baseline 170 verified in run 48391065438.
 - No gameplay, layout, reward or catalog changes.
+
+## Latest pass: reward context and upgrade interactions
+
+- Contextual upgrade regression passed, run 48391065438. All 25 general-upgrade fixtures validated.
+- b64ebdf33ef4b90a7ec1a3862a7a69a94695e938: pure rewardContext data for use cases, shared effects and selected complementary upgrade pairs in presentation.mjs.
+- 37b355cd50585076e5ed98bb6293421172ee10e4: contextual information in existing reward choices (no new HUD panel).
+- bef22d8482aaadd205c62d3b83018613658181d8: nine interaction tests, authored baseline 179, pending CI.
+- Existing OR-gated effects: High Ground/Deadeye, Pursuit/Frenzy, Aftershock/Hammer, Fault/Tectonic/Rune-based secondary tile, Tremor/Elementalist, Stance/Guardian. Landslide overlaps only Lower. Subsidence and Upheaval add to shared Lower damage. Close Aim and Far Shot cover different ranges and are not redundant. No combat rules changed.
+- Reward pool remains unchanged. Communicate shared effects rather than silently suppress rewards; investigate whether fully redundant choices merit exclusion with controlled study and catalog compatibility.
+- Reward text currently uses existing concatenated detail string, not separate visual cards. Use-case coverage does not yet include every Epic upgrade; authored relationship list is selective, not exhaustive.
 
 ## Next work, in order
 
-1. Verify contextual upgrade regression for 6d25bcec695199dddf51be28e72e99295371fe68; inspect failures and fix fixture assumptions before changing rules. Confirm actual test count.
-2. Extend contextual tests with non-trigger cases and deliberate cross-upgrade/job synergies, especially overlaps that do not stack (e.g. High Ground/Deadeye, Pursuit/Frenzy, Fault/Rune-based secondary terrain). Assess applicability, activation, impact, synergy, decision depth. Do not automatically buff situational upgrades based on HP.
-3. Improve reward presentation with conditional use cases and interaction/overlap warnings derived from current rules. Keep existing reward pools and catalog behavior.
+1. Verify regression for bef22d8482aaadd205c62d3b83018613658181d8, inspect exact logs and repair fixture assumptions before touching mechanics. Confirm 179-test count.
+2. Complete Epic use cases, non-trigger conditions and additional additive/non-additive interactions (movement range, shared secondary terrain, range stacking, guard). Validate cross-character combinations.
+3. Improve reward readability and build identity; investigate redundant reward eligibility and conditional applicability across encounter routes before changing reward pools.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
 6. First-act vertical slice: coherent learning sequence, mastery opportunities, pacing, clarity, feedback. Keep twelve-battle campaign intact.
@@ -153,7 +163,7 @@ Verified revised encounter comparison run 48387500075 (https://github.com/mippi-
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine new interaction tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
