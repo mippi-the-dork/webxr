@@ -1,0 +1,22 @@
+name: Tactical Gym sequence opportunities
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-sequences.yml','tactical-gym/tests/sequence-opportunities.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sequence:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [ridge, watchtower, defend, capture, escort, survive, warden, ford, orchard, spillway]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tactical-gym/tests/sequence-opportunities.mjs ${{ matrix.node }}
