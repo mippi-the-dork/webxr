@@ -226,7 +226,7 @@ function activateExpedition(){
  save();update();
 }
 function startExpedition(){
- const begin=job=>{expedition=newExpedition(crypto.getRandomValues(new Uint32Array(1))[0],8,job);dialog.close();activateExpedition();};
+ const begin=job=>{expedition=newExpedition(crypto.getRandomValues(new Uint32Array(1))[0],9,job);dialog.close();activateExpedition();};
  const jobs=startingJobs(profile);if(!jobs.length){begin(null);return;}
  openDialog('Starting specialization',c=>{expeditionChoice(c,'Unmodified squad','Earn every specialization during the expedition.',()=>begin(null));for(const job of jobs)expeditionChoice(c,MODIFIERS[job].name,MODIFIERS[job].description,()=>begin(job));});
 }
