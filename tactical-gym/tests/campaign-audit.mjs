@@ -1,5 +1,5 @@
 // Bounded design probe: legal actions only, no claim of optimality or human difficulty.
-import {alive,unit,unitActions,targets,act,copy,endRound,distance,occupant,CLASSES,MODIFIERS,validSave,coords,inBounds,DIRS,key as tileKey,reachable} from '../sim.mjs';
+import {alive,unit,unitActions,targets,act,copy,endRound,distance,occupant,CLASSES,MODIFIERS,validSave,coords,inBounds,DIRS,key as tileKey,reachable,clearLine,facing} from '../sim.mjs';
 import {ENCOUNTERS,newExpedition,battleFor,settleBattle,chooseReward,rewardOptions,routeOptions,enterNode,validExpedition,JOB_STONES} from '../expedition.mjs';
 import {OPENING_ROUTE} from './expedition-audit.mjs';
 const squad=s=>alive(s).filter(u=>u.team==='player'), foes=s=>alive(s).filter(u=>u.team==='enemy');
@@ -24,7 +24,14 @@ function score(s,policy){
   if(o.kind==='capture')n+=o.held*90+(o.zone.some(z=>occupant(s,z)?.team==='player')?65:0)-(o.zone.some(z=>occupant(s,z)?.team==='enemy')?80:0)-Math.min(...p.map(near))*15;
   if(o.kind==='defend')n+=(o.zone.some(z=>occupant(s,z)?.team==='player')?145:0)-Math.min(...p.map(near))*25+e.reduce((a,u)=>a+Math.min(5,near(u))*18,0);
   if(o.kind==='survive')n+=p.reduce((a,u)=>a+Math.min(5,...e.map(v=>distance(u.pos,v.pos)))*4,0);
- }else if(e.length)n-=p.filter(u=>u.kind!=='geomancer').reduce((a,u)=>a+Math.min(...e.map(v=>distance(u.pos,v.pos)))*2,0);
+ }else if(e.length){
+  n-=p.filter(u=>u.kind!=='geomancer').reduce((a,u)=>a+Math.min(...e.map(v=>distance(u.pos,v.pos)))*2,0);
+  if(policy==='progress'&&p.length===1&&p[0].kind==='geomancer'&&s.campaignRules>=11){
+   const u=p[0],goals=s.tiles.map((_,i)=>i).filter(i=>!s.tiles[i].wall&&(!occupant(s,i)||i===u.pos)&&e.some(v=>distance(i,v.pos)<=2&&distance(i,v.pos)>0&&clearLine(s,i,v.pos)));
+   if(goals.length)n-=routeDistance(s,u,goals)*22;
+   n+=e.reduce((a,v)=>a+(v.kind==='bulwark'&&v.face===facing(v.pos,u.pos)?0:distance(u.pos,v.pos)<=2&&clearLine(s,u.pos,v.pos)?12:0),0);
+  }
+ }
  return n;
 }
 const key=s=>JSON.stringify([s.units.map(u=>[u.hp,u.ap,u.pos,u.face]),s.tiles.map(t=>[t.h,t.surface]),s.guard,s.objective,s.outcome]);
@@ -44,7 +51,7 @@ export function plan(s,{width=3,depth=8,policy='systemic',seed=1}={}){
     if(!act(state,u.id,a,p).ok)throw Error('illegal generated action');
     const k=key(state);if(seen.has(k))continue;seen.add(k);
     // Score immediate consequences plus remaining attack opportunities.
-    const lanes=squad(state).reduce((n,v)=>n+unitActions(state,v.id).filter(a=>['strike','shoot','shove','cleave','snipe','bulwark'].includes(a)).reduce((m,a)=>m+Math.min(3,targets(state,v.id,a).length),0),0);
+    const lanes=squad(state).reduce((n,v)=>n+unitActions(state,v.id).filter(a=>['strike','shoot','shove','cleave','snipe','bulwark','pebble'].includes(a)).reduce((m,a)=>m+Math.min(3,targets(state,v.id,a).length),0),0);
     next.push({s:state,trace:[...t.trace,[u.id,a,p]],rank:score(state,policy)+lanes*3+random()*.001});
    }
   }
@@ -54,13 +61,13 @@ export function plan(s,{width=3,depth=8,policy='systemic',seed=1}={}){
 }
 export function fight(s,opts={}){
  const trace=[],usage={},initialHP=hp(squad(s)),initialEnemies=hp(foes(s));
- let healed=0,refunds=0;
+ let healed=0,refunds=0;const rounds=[],seenRounds=new Map();
  for(let i=0;i<(opts.rounds??12)&&!s.outcome;i++){
-  const steps=plan(s,{...opts,seed:(opts.seed??1)+i});
+  const signature=key(s);seenRounds.set(signature,(seenRounds.get(signature)??0)+1);const steps=plan(s,{...opts,seed:(opts.seed??1)+i});rounds.push({round:s.round,heroes:hp(squad(s)),enemies:hp(foes(s)),repeated:seenRounds.get(signature),actions:steps.length});
   for(const step of steps){s.events=[];if(!act(s,...step).ok)throw Error('planner replay diverged');trace.push(step);usage[step[1]]=(usage[step[1]]??0)+1;for(const e of s.events){if(e.type==='heal')healed+=e.amount??0;if(e.type==='refund')refunds++;}}
   if(!s.outcome){trace.push(['end']);endRound(s);}
  }
- return {outcome:s.outcome??'timeout',round:s.round,initialHP,hp:hp(squad(s)),survivors:squad(s).length,initialEnemies,remainingEnemies:hp(foes(s)),healed,refunds,usage,trace,reason:s.resultReason??null};
+ return {outcome:s.outcome??'timeout',round:s.round,initialHP,hp:hp(squad(s)),survivors:squad(s).length,initialEnemies,remainingEnemies:hp(foes(s)),healed,refunds,usage,trace,rounds,repeatedStates:Math.max(0,...seenRounds.values()),reason:s.resultReason??null};
 }
 const hash=(name,seed)=>[...name].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,seed>>>0);
 export function run(seed,rewardPolicy,opts={}){
@@ -96,6 +103,7 @@ export function study(mode='encounters',seed=1,opts={}){
  if(mode==='jobs')return JOB_STONES.flatMap(job=>['marsh','bastion','summit'].map(node=>({job,node,...fight(battleFor(node,full,[job,...Object.keys(MODIFIERS).filter(x=>MODIFIERS[x].requires===job)]),{...opts,seed})})));
  if(mode==='campaign')return ['recover','draft','adaptive'].map(p=>run(seed,p,opts));
  if(mode==='production')return [{model:'production',...run(seed,'adaptive',{...opts,recovery:'production'})}];
+ if(mode==='oracle-diagnostics')return [6,12,14,19,37,47,49,43].filter(x=>x===seed).flatMap(()=>['systemic','progress'].map(policy=>({policy,...run(seed,'adaptive',{...opts,policy,catalog:11,recovery:'production',rounds:24})})));
  if(mode==='fallback')return [10,11].map(catalog=>run(seed,'adaptive',{...opts,catalog,recovery:'production'}));
  if(['recovery','act-recovery','planner'].includes(mode)){const routePlan={};const template=newExpedition(seed,9);for(let i=0;i<11;i++){template.battle.outcome='victory';settleBattle(template);chooseReward(template,'skip');const routes=routeOptions(template).sort((a,b)=>hash(a,seed+i)-hash(b,seed+i));routePlan[i+1]=routes;enterNode(template,routes[0]);}if(mode==='planner')return [2,6,12].map(width=>({model:'hybrid3',width,...run(seed,'adaptive',{...opts,width,routePlan,recovery:'hybrid3'})}));
  const models=mode==='act-recovery'?['current','hybrid3','act-rest','act-reassembly','recovery-and-reward']:['current','passive','hybrid','hybrid-revive'];
