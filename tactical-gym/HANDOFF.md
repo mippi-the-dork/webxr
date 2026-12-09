@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 183-test baseline, run #74 (48393392122): https://github.com/mippi-the-dork/webxr/actions/runs/48393392122
+Last verified regression: 186-test baseline, run #77 (48393988053): https://github.com/mippi-the-dork/webxr/actions/runs/48393988053
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -166,12 +166,20 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Regression #74 passed, baseline 183.
 - b1a0045c769d0d4d01e76fc6cc68fd3556c9cd38: research-only replacementOffers() and comparison trajectory. Preserve nonshared offers and boss jobs, replace shared slots using same hero/rarity, then same rarity, then weighted eligible nonshared pool. If none available omit slot. Independent deterministic streams for routes, choices and health. Full health and synthetic pressure scenarios, recovery when gain>=5 with draw<.35. Pressure subtracts 0-4 HP per living hero per stage; if all dead restores Geomancer to 1 HP to keep study running. Not a valid combat history or measured casualty rate. Experimental rewards applied directly, not through production chooseReward. Catalog 12 unchanged.
 - 426ba0e8dbba1300f8012c3c06bdb939f02bfe00: matched comparison workflow, 128 seeds x 10 jobs/configurations x 2 policies x 2 health conditions x 2 selectors = 10240 trajectories, 122880 events if all complete. Pending results.
-- 04f8e6ca28ce121db0a7b2692b36907786f9abc0: three research selector regression tests, authored baseline 186, pending CI.
+- 04f8e6ca28ce121db0a7b2692b36907786f9abc0: three research selector regression tests, baseline 186 verified.
 - No production combat, reward eligibility, probabilities, save or layout changes.
+
+## Latest pass: selector comparison and combat experiment
+
+- Selector comparison workflow 48393938684 passed. Regression 48393988053 passed, baseline 186.
+- 10240 synthetic trajectories, 122880 reward events. Control shared offers 5930 across four groups; replacement zero. Replacement preserves 47748/49362 original slots within each draw, 96.73%; no empty offers. Full-health random rarity control/replacement: common 7701/7669, uncommon 15359/15384, rare 24836/24861, epic 1250/1237, legendary 216/211. Unique builds control/replacement: full random 1119/1138, full avoid-shared 1152/1138, pressure random 1135/1153, pressure avoid-shared 1165/1153. Pressure groups reported identical offer distributions to full despite 320 recoveries each; unexpected, do not claim casualty coverage from these results. Need explicit casualty counters and more severe scenarios. Synthetic outcomes do not measure combat difficulty.
+- 380200279b532815373cb9a90a0921f6cca64752: research-only reward-combat-study.mjs. Real catalog-12 combat, progress planner, same deterministic route preferences and reward policy, avoid shared effects and recover when HP<17 and incremental recovery>=5. Independent replay per battle; control checkpoint validation; experimental histories intentionally outside production save contract.
+- 6e5e55e55defa14ed0214404387beac80fc7bd90: 32 paired comparisons, 8 seeds x four starting jobs (none, guardian, runesmith, elementalist), width8, max24 rounds, 64 expedition attempts. Workflow pending verification. Logs/artifacts preserve complete battle traces. Inspect outcomes and preserve successful control expedition trace as fixed regression fixture.
+- Production catalog 12 and reward eligibility unchanged. Replacement promising but do not promote until combat evidence and redundancy classification review. Existing production saves must remain compatible; use separate catalog if adopted.
 
 ## Next work, in order
 
-1. Verify regression for 04f8e6ca28ce121db0a7b2692b36907786f9abc0 and comparison workflow for 426ba0e8dbba1300f8012c3c06bdb939f02bfe00. Read all eight RESULT groups; compare shared slots, preserved choices, slot shortages, rarity/hero distribution, synergy and unique builds. Do not equate synthetic health pressure with combat performance.
+1. Check reward combat workflow for 6e5e55e55defa14ed0214404387beac80fc7bd90; inspect all paired outcomes, actual offered rewards, recovery, routes and traces. Check regression if triggered. Capture a successful control expedition as fixed replay fixture.
 2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
 3. If comparison supports replacement, test with real combat trajectories before promoting; use a new catalog and preserve catalog 12 save behavior. Investigate final-stage reward purpose, boss recovery redundancy, and specialization acquisition timing.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -182,7 +190,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
