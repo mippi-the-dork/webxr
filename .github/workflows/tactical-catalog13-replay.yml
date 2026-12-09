@@ -1,0 +1,29 @@
+name: Tactical Gym catalog 13 replay capture
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-catalog13-replay.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 17, 101]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Capture production trace
+        run: |
+          mkdir -p audit-results
+          node --input-type=module -e 'import {combatTrajectory} from "./tactical-gym/tests/reward-combat-study.mjs";const r=combatTrajectory(${{ matrix.seed }},"control",{catalog:13,width:8});console.log("RESULT "+JSON.stringify(r));' | tee audit-results/replay.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: catalog13-seed-${{ matrix.seed }}
+          path: audit-results/
