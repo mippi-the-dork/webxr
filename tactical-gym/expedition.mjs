@@ -80,7 +80,7 @@ export function settleBattle(r){
 }
 // Applied once, after reward selection, before route selection. Never modifies combat history.
 export function transitionRecovery(r,hp=r.hp){
- const next={...hp};if(r.catalog<10||r.stage===expeditionLength(r)-1)return next;
+ const next={...hp};if((r.catalog??1)<10||r.stage===expeditionLength(r)-1)return next;
  for(const id of ids){const max=CLASSES[kinds[id]].hp;next[id]=isBossStage(r.stage)?(next[id]>0?max:Math.ceil(max/2)):next[id]>0?Math.min(max,next[id]+3):0;}
  return next;
 }
