@@ -1,0 +1,31 @@
+name: Tactical Gym Stone Toss comparison
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-stone-combo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [6,12,14,19,37,43,47,49,1,17,42,73,101,211,509,997]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare ability versions and planner policies
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/campaign-audit.mjs stone-combo ${{ matrix.seed }} 12 > audit-results/report.json
+          node --input-type=module -e 'import fs from "node:fs";const r=JSON.parse(fs.readFileSync("audit-results/report.json"));for(const x of r.results)console.log("RESULT "+JSON.stringify({seed:x.seed,catalog:x.catalog,policy:x.policy,status:x.status,stage:x.stage,wins:x.battles.filter(b=>b.outcome==="victory").length,pebble:x.battles.reduce((n,b)=>n+(b.usage.pebble??0),0),soloWins:x.battles.filter(b=>b.outcome==="victory"&&b.heroes.g&&!b.heroes.v&&!b.heroes.r).length,last:x.battles.at(-1)?.node,reason:x.expeditionReason,oracle:x.battles.find(b=>b.node==="oracle")?.outcome}));'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: stone-combo-${{ matrix.seed }}
+          path: audit-results/
