@@ -245,3 +245,75 @@ Next playtest: whether each modifier leads to a different plan, whether
 the reward choice feels meaningful relative to healing, and whether new
 players can discover compound effects without reading the rules first.
 Do not expand the content pool until these are understood.
+
+## Prototype 07: Build Lab and enemy roles
+
+The Build Lab is available from Encounters. Choose a battlefield and then
+a loadout. Switching loadouts resets the battle, not the saved practice
+encounter or expedition. The same battlefield has identical terrain,
+enemy roles, enemy health, player health, and starting positions for every
+loadout. A result shows rounds, actions, terrain changes and remaining HP.
+
+| Battlefield | Design purpose |
+|---|---|
+| Broken Causeway | A clustered high ridge makes terrain shape and landing height meaningful. |
+| Watchtower Approach | A clear line through enemies makes firing order and protecting the Ranger meaningful. |
+
+Four comparison loadouts: Unmodified, Terrain control (Fault Line +
+Aftershock), Protected firing line (Bulwark Stance + Ricochet), and
+Direct offense (Keen Edge + Long Sight). Two modifiers in each modified
+loadout, rather than extra action points or health.
+
+Two enemy roles are opt-in variants of existing archetypes, used only in
+these lab encounters. Sentinel has a Bulwark shield and holds its current
+post rather than pursuing the squad. Shoving it relocates the post.
+Skirmisher has a Marksman bow and, when adjacent to a hero, spends an AP
+moving to a legal firing position at least three tiles from every hero
+if one exists; otherwise it attacks or uses the normal AI. Both roles
+use normal movement, AP, damage, facing, and terrain rules. Inspect an
+enemy to see its role and description. The 2D tokens use S and K.
+Existing practice and expedition AI, checkpoints and rewards are unchanged.
+
+### Design audit
+
+Run `node tactical-gym/tests/lab-audit.mjs`. The bounded planner searches
+six AP per player phase, retains six candidate states per depth, considers
+shove setup, and scores the real deterministic enemy response. It can miss
+better plans; it is not an optimal solver, a player model or proof of fun.
+
+Eight full lab simulations, one deterministic run per map/loadout.
+All won. Remaining squad HP out of 29 / number of rounds:
+
+| Loadout | Broken Causeway | Watchtower Approach |
+|---|---:|---:|
+| Unmodified | 20 / 3 | 23 / 3 |
+| Terrain control | 23 / 2 | 23 / 3 |
+| Protected firing line | 20 / 3 | 28 / 2 |
+| Direct offense | 20 / 3 | 23 / 3 |
+
+The preferred loadouts change their opening, not only damage totals.
+On Broken Causeway the planner uses Fault Line to lower the landing tile
+and adjacent enemy, followed by Shove. On Watchtower it uses a piercing
+shot through the Sentinel, kills the Skirmisher with the second shot and
+Guards the Ranger against the remaining threat. Other loadouts remain
+viable. The exact authored two-action displacement comparison deals
+3 total damage with neither upgrade, 5 with Aftershock alone, 3 with
+Fault Line alone, and 7 with both.
+
+Matched reward comparison: all runs start from the same 26-HP authored
+opening, compare first-draft behavior modifier vs recovery with the same
+seed and route, and recover after the second victory in both arms.
+Existing greedy mission/strategy policies perform the remaining actions.
+
+| Route | Recover first | Draft first |
+|---|---:|---:|
+| Last Light | 8/12 wins | 7/12 wins |
+| Alternate seeded branch | 4/12 wins | 2/12 wins |
+| Total | 12/24 wins | 9/24 wins |
+
+This removes the previous route confound but does not isolate individual
+modifiers or account for a human planning ahead. The legacy policies
+do not use Guard or deliberately plan multi-action effects. Do not
+retune healing based on this alone. Next, use authored opening routes and
+human observation to distinguish attrition, tactical execution, and reward
+appeal. New enemy roles remain out of expeditions pending that validation.

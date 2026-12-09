@@ -65,6 +65,26 @@ try{
   assert.deepEqual(await state(),saved);
  }
  await p.locator('#debug-toggle').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();
+ // Controlled lab comparisons, role readability and secondary effects in live UI.
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Build Lab · Compare squad loadouts'}).click();
+ await p.locator('[data-lab-map="ridge"]').click();await p.locator('[data-lab-build="control"]').click();
+ assert.match(await p.locator('#encounter-name').textContent(),/Broken Causeway · Terrain control/);
+ assert.match(await p.locator('#objective-progress').textContent(),/Fault Line \+ Aftershock/);
+ assert.match(await p.locator('#save-status').textContent(),/not saved/);
+ await p.locator('[data-tile="'+key(2,3)+'"]').click();assert.match(await p.locator('#details').textContent(),/Sentinel.*Holds its post/);
+ await p.locator('[data-unit="g"]').click();await p.locator('[data-action="lower"]').click();
+ await p.locator('[data-tile="'+key(3,3)+'"]').click();assert.equal(await p.locator('[data-tile="'+key(3,2)+'"]').getAttribute('data-height'),'1');
+ await p.locator('[data-unit="v"]').click();await p.locator('[data-action="shove"]').click();await p.locator('[data-tile="'+key(2,3)+'"]').hover();
+ assert.equal(await p.locator('.secondary-preview').count(),2);await p.locator('[data-tile="'+key(2,3)+'"]').click();assert.match(await p.locator('#details').textContent(),/Aftershock/);
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Build Lab · Compare squad loadouts'}).click();
+ await p.locator('[data-lab-build="base"]').click();assert.equal(await p.locator('[data-tile="'+key(3,2)+'"]').getAttribute('data-height'),'2');assert.match(await p.locator('#objective-progress').textContent(),/No modifiers/);
+ await p.setViewportSize({width:390,height:844});assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Build Lab · Compare squad loadouts'}).click();
+ await p.getByRole('button',{name:'Choose another battlefield'}).click();await p.locator('[data-lab-map="lane"]').click();await p.locator('[data-lab-build="formation"]').click();
+ assert.match(await p.locator('#encounter-name').textContent(),/Watchtower Approach/);
+ await p.locator('[data-tile="'+key(5,3)+'"]').click();assert.match(await p.locator('#details').textContent(),/Skirmisher.*Withdraws/);
+ await p.locator('[data-unit="v"]').click();await p.locator('[data-action="guard"]').click();await p.locator('[data-tile="'+key(1,3)+'"]').click();assert.equal(await p.locator('.flat-tile.guarded').count(),1);
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await state(),saved);
  // Full expedition through UI, preserving the existing practice checkpoint.
  await p.setViewportSize({width:1280,height:800});
  await p.evaluate(()=>{Object.defineProperty(crypto,'getRandomValues',{value:a=>{a[0]=4;return a;},configurable:true});});
@@ -93,8 +113,12 @@ try{
  }
  const won=await expeditionState();assert.equal(won.status,'victory');assert.equal(won.history.length,3);assert.deepEqual(won.rewards,['aftershock','ricochet']);assert.ok(validExpedition(won));
  await p.locator('#retry').click();await p.getByRole('button',{name:'Return to saved practice battle'}).click();assert.deepEqual(await state(),saved);assert.deepEqual(await expeditionState(),won);
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Build Lab · Compare squad loadouts'}).click();
+ await p.locator('[data-lab-map="lane"]').click();await p.locator('[data-lab-build="power"]').click();assert.match(await p.locator('#objective-progress').textContent(),/Keen Edge \+ Long Sight/);
+ await p.locator('#encounters').click();await p.getByRole('button',{name:'Return to saved encounter'}).click();assert.deepEqual(await expeditionState(),won);assert.deepEqual(await state(),saved);
+
  assert.equal(await p.evaluate(()=>localStorage.getItem('ice-cream-park-v3')),'untouched');assert.deepEqual(errors,[]);
- console.log('Browser: movement, undo, terrain, turn transition, resume, isolated behavior fixtures, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
+ console.log('Browser: movement, undo, terrain, turn transition, resume, isolated behavior fixtures, Build Lab comparisons, courier victory, objective markers, complete expedition, reload recovery, mobile orientation and Scoop Loop storage isolation passed.');
  // Optional real WebGL checks when the runner has WebGL support.
  if(await p.locator('#view-mode').isEnabled()){
   await p.locator('#view-mode').click();await p.waitForTimeout(300);assert.equal(await p.locator('#view').isVisible(),true);

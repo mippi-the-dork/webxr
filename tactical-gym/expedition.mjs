@@ -75,7 +75,7 @@ export function validExpedition(r){
  if(!r||r.version!==1||![1,2].includes(r.catalog??1)||!Number.isInteger(r.seed)||r.seed<0||r.seed>0xffffffff||!Number.isInteger(r.stage)||r.stage<0||r.stage>2||!['battle','reward','route','victory','defeat'].includes(r.status)||!validHP(r.hp)||!Array.isArray(r.modifiers)||new Set(r.modifiers).size!==r.modifiers.length||!r.modifiers.every(m=>Object.hasOwn(MODIFIERS,m))||!Array.isArray(r.history)||!Array.isArray(r.rewards)||!validSave(r.battle)||r.battle.expedition!==true)return false;
  const nodes=r.stage===0?['ridge']:r.stage===1?Object.keys(MISSIONS):['elite'];
  if(!nodes.includes(r.node)||r.battle.encounter!==(r.node==='ridge'?'ridge-crossing':r.node==='elite'?'iron-ridge':r.node))return false;
- if(r.battle.units.some(u=>ids.includes(u.id)&&(u.team!=='player'||u.kind!==kinds[u.id]))||!ids.every(i=>unit(r.battle,i)))return false;
+ if(r.battle.units.some(u=>u.role!==undefined)||r.battle.units.some(u=>ids.includes(u.id)&&(u.team!=='player'||u.kind!==kinds[u.id]))||!ids.every(i=>unit(r.battle,i)))return false;
  const expected=r.stage+(r.status==='battle'?0:1);
  if(r.history.length!==expected||r.rewards.length!==r.stage+(r.status==='route'?1:0))return false;
  if(r.history.some((h,i)=>!h||!validHP(h.hp)||!['victory','defeat'].includes(h.outcome)||!Number.isInteger(h.round)||h.round<1||(i===0?h.node!=='ridge':i===1?!Object.hasOwn(MISSIONS,h.node):h.node!=='elite')||i<r.history.length-1&&h.outcome!=='victory'))return false;

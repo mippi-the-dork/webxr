@@ -8,6 +8,13 @@ export const CLASSES={
  bulwark:{name:'Bulwark',hp:9,actions:['move','strike'],description:'Frontal shield reduces direct damage by 2.'},
  marksman:{name:'Marksman',hp:6,actions:['move','shoot'],description:'Seeks firing lanes and higher ground.'}
 };
+// Optional authored enemy roles; the standard campaign keeps its original AI.
+export const ENEMY_ROLES={
+ sentinel:{name:'Sentinel',description:'Holds its post, strikes adjacent foes and does not pursue.'},
+ skirmisher:{name:'Skirmisher',description:'Withdraws when an enemy is adjacent if it can open a firing lane at safer distance, then shoots.'}
+};
+export function unitName(u){return ENEMY_ROLES[u.role]?.name??CLASSES[u.kind].name;}
+export function unitDescription(u){return CLASSES[u.kind].description+(ENEMY_ROLES[u.role]?' '+ENEMY_ROLES[u.role].description:'');}
 export const ACTIONS={
  move:{name:'Move',cost:1,range:3,target:'tile',description:'Walk up to 3 tiles; climb or descend one level per step.'},
  strike:{name:'Strike',cost:1,range:1,target:'enemy',damage:3,description:'Deal 3 damage to an adjacent foe within one elevation level.'},
@@ -185,8 +192,8 @@ function damage(s,v,n,source,{direct=false}={}){
  const protectedHit=direct&&source.team==='enemy'&&v.team==='player'&&guardActive(s,v.id);
  if(protectedHit){n=Math.max(0,n-2);s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
  const amount=Math.min(v.hp,Math.max(0,n-(direct&&v.kind==='bulwark'&&v.face===facing(v.pos,source.pos)?2:0)));
- v.hp-=amount;s.stats.damage+=amount;event(s,'damage',CLASSES[v.kind].name+' takes '+amount+' damage',{id:v.id,amount});
- if(v.hp===0){if(v.id===s.guard||v.id==='v'&&s.guard)s.guard=null;event(s,'death',CLASSES[v.kind].name+' defeated',{id:v.id});}
+ v.hp-=amount;s.stats.damage+=amount;event(s,'damage',unitName(v)+' takes '+amount+' damage',{id:v.id,amount});
+ if(v.hp===0){if(v.id===s.guard||v.id==='v'&&s.guard)s.guard=null;event(s,'death',unitName(v)+' defeated',{id:v.id});}
  return amount;
 }
 function finish(s,outcome,message){s.outcome=outcome;s.undo=null;s.resultReason=message;event(s,'objective',message);}
@@ -237,14 +244,14 @@ export function act(s,id,action,target){
  const u=unit(s,id),a=actionSpec(s,id,action),v=occupant(s,target);
  if(action==='move'||action==='reposition'){s.undo=u.team==='player'?{id,pos:u.pos,face:u.face,ap:u.ap,events:copy(s.events),stats:copy(s.stats)}:null;}
  else s.undo=null;
- u.ap-=a.cost;s.stats.actions++;event(s,'action',CLASSES[u.kind].name+' uses '+a.name,{id,action,target});
+ u.ap-=a.cost;s.stats.actions++;event(s,'action',unitName(u)+' uses '+a.name,{id,action,target});
  if(a.target==='tile'){const path=reachable(s,u,action).get(target);u.face=facing(path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;}
  else if(a.target==='terrain'){
   const secondary=hasModifier(s,id,'fault')?faultTile(s,u,target,a.delta):null;
   tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
   if(secondary!==null){tile(s,secondary).h+=a.delta;s.stats.terrain++;const [x,z]=coords(secondary);event(s,'fault','Fault Line: tile '+(x+1)+','+(z+1)+' elevation '+tile(s,secondary).h,{target:secondary});}
  }
- else if(action==='guard'){s.guard=v.id;event(s,'guard',CLASSES[v.kind].name+' guarded until next player phase',{id:v.id,target});}
+ else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
   const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
   u.face=facing(u.pos,target);damage(s,v,a.damage,u,{direct:action!=='shove'});
@@ -254,7 +261,7 @@ export function act(s,id,action,target){
    if(!inBounds(nx,nz)){damage(s,v,3,u);event(s,'edge','Edge impact: '+CLASSES[v.kind].name);}
    else{const dest=key(nx,nz),blocker=occupant(s,dest),drop=tile(s,target).h-tile(s,dest).h;
     if(tile(s,dest).wall||blocker||drop<0){damage(s,v,2,u);if(blocker)damage(s,blocker,1,u);event(s,'collision','Blocked displacement');}
-    else {v.pos=dest;event(s,'push',CLASSES[v.kind].name+' displaced',{id:v.id,target:dest});if(drop>0){const n=damage(s,v,drop*2,u);s.stats.fallDamage+=n;event(s,'fall','Fall from '+drop+' level(s)');if(hasModifier(s,id,'aftershock')){for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,dest)===1&&tile(s,w.pos).h===tile(s,dest).h)){event(s,'aftershock','Aftershock hits '+CLASSES[other.kind].name,{id:other.id,target:other.pos});damage(s,other,2,u);}}}}
+    else {v.pos=dest;event(s,'push',unitName(v)+' displaced',{id:v.id,target:dest});if(drop>0){const n=damage(s,v,drop*2,u);s.stats.fallDamage+=n;event(s,'fall','Fall from '+drop+' level(s)');if(hasModifier(s,id,'aftershock')){for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,dest)===1&&tile(s,w.pos).h===tile(s,dest).h)){event(s,'aftershock','Aftershock hits '+CLASSES[other.kind].name,{id:other.id,target:other.pos});damage(s,other,2,u);}}}}
    }
   }}
  }
@@ -288,6 +295,13 @@ export function enemyAction(s){
  const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);if(!u){checkOutcome(s,true);if(s.outcome)return null;s.round++;s.phase='player';if(s.guard!==undefined)s.guard=null;for(const v of alive(s))if(v.team==='player')v.ap=MAX_AP;event(s,'phase','Round '+s.round);return null;}
  const attack=u.kind==='marksman'?'shoot':'strike',foes=alive(s).filter(v=>v.team==='player');
  const o=s.objective,moves=[...reachable(s,u).keys()];
+ if(u.role==='skirmisher'&&foes.some(v=>distance(u.pos,v.pos)===1)){
+  const nearest=p=>Math.min(...foes.map(v=>distance(p,v.pos)));
+  const safe=moves.filter(p=>nearest(p)>=3&&foes.some(v=>distance(p,v.pos)<=ACTIONS.shoot.range&&clearLine(s,p,v.pos)))
+    .sort((a,b)=>nearest(b)-nearest(a)||tile(s,b).h-tile(s,a).h||a-b);
+  if(safe.length){act(s,u.id,'move',safe[0]);event(s,'role','Skirmisher withdraws to a firing lane',{id:u.id,target:safe[0]});return {id:u.id,action:'move'};}
+ }
+
  const zone=o?.kind==='defend'||o?.kind==='capture'?o.zone:null;
  const toZone=p=>Math.min(...zone.map(z=>distance(p,z)));
  if(zone&&!zone.includes(u.pos)){
@@ -301,7 +315,8 @@ export function enemyAction(s){
  const priority=v=>v.id===o?.escort?0:zone?.includes(v.pos)?1:2;
  const aim=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>priority(a)-priority(b)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
  if(aim){act(s,u.id,attack,aim.pos);return {id:u.id,action:attack};}
- if(o?.kind==='capture'&&zone.includes(u.pos)){u.ap=0;event(s,'wait',CLASSES[u.kind].name+' holds the stones');return {id:u.id,action:'wait'};}
+ if(u.role==='sentinel'){u.ap=0;event(s,'wait','Sentinel holds its post',{id:u.id});return {id:u.id,action:'wait'};}
+ if(o?.kind==='capture'&&zone.includes(u.pos)){u.ap=0;event(s,'wait',unitName(u)+' holds the stones');return {id:u.id,action:'wait'};}
  const range=ACTIONS[attack].range,focus=o?.escort?foes.filter(v=>v.id===o.escort):foes;
  // Score legal positions by attack availability, distance and role; prefer stable ties.
  const score=p=>{const shot=foes.some(v=>distance(p,v.pos)<=range&&(attack==='shoot'?clearLine(s,p,v.pos):distance(p,v.pos)===1&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1));
@@ -315,7 +330,7 @@ export function enemyAction(s){
   }
   if(chosen!==null&&moves.includes(chosen)){act(s,u.id,'move',chosen);return {id:u.id,action:'move'};}
  }
- u.ap=0;event(s,'wait',CLASSES[u.kind].name+' holds position');return {id:u.id,action:'wait'};
+ u.ap=0;event(s,'wait',unitName(u)+' holds position');return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
 export const BUILD_FIXTURES={aftershock:'Aftershock · shove downhill',ricochet:'Ricochet · aligned targets',fault:'Fault Line · create a ramp',stance:'Bulwark Stance · protect the Ranger'};
@@ -345,5 +360,5 @@ function validObjective(s){
  return o.limit===expected.limit&&Array.isArray(o.zone)&&o.zone.length===expected.zone.length&&o.zone.every((p,i)=>p===expected.zone[i]&&!tile(s,p).wall)&&o.escort===expected.escort&&Number.isInteger(o.held)&&o.held>=0&&o.held<=(o.kind==='capture'?2:0);
 }
 export function validSave(s){
- return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s)&&(s.guard==null||hasModifier(s,'v','stance')&&['r','g'].includes(s.guard)&&unit(s,s.guard)?.hp>0&&unit(s,'v').hp>0)&&(s.modifiers===undefined||Array.isArray(s.modifiers)&&new Set(s.modifiers).size===s.modifiers.length&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m)));
+ return s?.version===1&&s.tiles?.length===49&&s.tiles.every(t=>Number.isInteger(t.h)&&t.h>=0&&t.h<=2&&typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','water'].includes(t.surface))&&Array.isArray(s.units)&&s.units.length===6&&new Set(s.units.map(u=>u.id)).size===6&&s.units.every(u=>CLASSES[u.kind]&&Number.isInteger(u.pos)&&u.pos>=0&&u.pos<49&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=2&&Number.isInteger(u.face)&&u.face>=0&&u.face<4&&['enemy','player'].includes(u.team)&&(u.role===undefined||u.team==='enemy'&&(u.role==='sentinel'&&u.kind==='bulwark'||u.role==='skirmisher'&&u.kind==='marksman')))&&new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&Object.keys(fresh().stats).every(k=>Number.isFinite(s.stats[k]))&&validObjective(s)&&(s.guard==null||hasModifier(s,'v','stance')&&['r','g'].includes(s.guard)&&unit(s,s.guard)?.hp>0&&unit(s,'v').hp>0)&&(s.modifiers===undefined||Array.isArray(s.modifiers)&&new Set(s.modifiers).size===s.modifiers.length&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m)));
 }
