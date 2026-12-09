@@ -22,9 +22,9 @@ export function createAccomplishments(){
     if(!changes.has(i))changes.set(i,{h:before.tiles[i].h,surface:before.tiles[i].surface,hero:id});
    }
    if(!after.outcome){
-    const damage=s=>forecastPhase(s).damage.reduce((n,row)=>n+row.damage,0);
+    const damage=s=>forecastPhase(s).damage.reduce((n,row)=>n+row.amount,0);
     // Compare the deterministic enemy phase, not potential threat reach.
-    const a=damage(before),b=damage(after);if(Number.isFinite(a)&&Number.isFinite(b)&&b<a)found.add('protection');
+    const a=damage(before),b=damage(after);if(Number.isFinite(a)&&Number.isFinite(b)&&b<a&&forecastPhase(after).outcome!=='defeat')found.add('protection');
    }
    const enemy=alive(before).filter(u=>u.team==='enemy'&&u.role==='oracle');
    if(enemy.some(u=>alive(before).some(v=>v.team==='player'&&before.tiles[v.pos].h<before.tiles[u.pos].h&&after.tiles[v.pos].h>=after.tiles[u.pos].h)))found.add('height');
