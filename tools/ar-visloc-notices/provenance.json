@@ -1,0 +1,42 @@
+[
+  {
+    "name": "profiling",
+    "version": "1.0.18",
+    "vcs": "8271551172eb6fa4cba47369aedd93790c623df9",
+    "checksum": "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5",
+    "source": "aclysma/profiling",
+    "revision": "8271551172eb6fa4cba47369aedd93790c623df9",
+    "path": "LICENSE-MIT",
+    "file": "profiling/profiling-LICENSE-MIT"
+  },
+  {
+    "name": "profiling",
+    "version": "1.0.18",
+    "vcs": "8271551172eb6fa4cba47369aedd93790c623df9",
+    "checksum": "3d595e54a326bc53c1c197b32d295e14b169e3cfeaa8dc82b529f947fba6bcf5",
+    "source": "aclysma/profiling",
+    "revision": "8271551172eb6fa4cba47369aedd93790c623df9",
+    "path": "LICENSE-APACHE",
+    "file": "profiling/profiling-LICENSE-APACHE"
+  },
+  {
+    "name": "spirv",
+    "version": "0.4.0+sdk-1.4.341.0",
+    "vcs": "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+    "checksum": "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f",
+    "source": "gfx-rs/rspirv",
+    "revision": "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+    "path": "LICENSE",
+    "file": "spirv/rspirv-LICENSE"
+  },
+  {
+    "name": "spirv",
+    "version": "0.4.0+sdk-1.4.341.0",
+    "vcs": "8afc3d0ac8e158128cd1410bb2e4b4c26ab11bb4",
+    "checksum": "d9571ea910ebd84c86af4b3ed27f9dbdc6ad06f17c5f96146b2b671e2976744f",
+    "source": "KhronosGroup/SPIRV-Headers",
+    "revision": "04f10f650d514df88b76d25e83db360142c7b174",
+    "path": "LICENSE",
+    "file": "spirv/SPIRV-Headers-LICENSE"
+  }
+]

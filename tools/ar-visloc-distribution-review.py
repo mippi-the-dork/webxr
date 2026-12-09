@@ -23,6 +23,8 @@ def collect(build, upstream):
         raise ValueError("Review directory already exists; use a fresh build")
     out.mkdir()
     rows = []
+    supplement_root = pathlib.Path(__file__).resolve().parent / 'ar-visloc-notices'
+    supplements = json.loads((supplement_root / 'provenance.json').read_text())
     lock = tomllib.loads((build / 'Cargo.lock').read_text())
     locked = {(x['name'], x['version']): x for x in lock['package']}
     # Preserve exact package origin and checksum, plus VCS metadata if shipped.
@@ -58,6 +60,18 @@ def collect(build, upstream):
         meta = root / '.cargo_vcs_info.json'
         vcs = json.loads(meta.read_text()) if meta.is_file() else None
         package = locked.get((name, version), {})
+        # Supplemental evidence must match the precise registry checksum and VCS revision.
+        for record in supplements:
+            if (record['name'], record['version']) != (name, version):
+                continue
+            if record['checksum'] != package.get('checksum') or record['vcs'] != (vcs or {}).get('git', {}).get('sha1'):
+                raise ValueError('Supplemental notice provenance mismatch: ' + name)
+            source = (supplement_root / record['file']).resolve()
+            if not source.is_relative_to(supplement_root.resolve()):
+                raise ValueError('Invalid supplemental notice path')
+            target = dest / ('upstream-' + source.name)
+            shutil.copyfile(source, target)
+            evidence.append({'file': str(target.relative_to(out)), 'sha256': digest(target), 'provenance': record})
         # Source-level copyright/license references are review leads, not full texts.
         leads = []
         if not evidence:
