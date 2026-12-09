@@ -73,6 +73,18 @@ jobs:
           if [ -f "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm_bg.wasm" ]; then
             timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/lab-webkit.json" webkit standard || { rc=$?; echo "WebKit live camera research failed (exit $rc); see report."; exit "$rc"; }
           fi
+      - name: Chromium independent resolution and sensor matrix
+        if: success()
+        run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/matrix-chromium.json" chromium matrix
+      - name: WebKit integrated worker fault tests
+        if: success()
+        run: timeout 240 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/faults-webkit.json" webkit faults
+      - name: WebKit repeated provider sessions
+        if: success()
+        run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/churn-webkit.json" webkit churn
+      - name: WebKit independent resolution and sensor matrix
+        if: success()
+        run: timeout 1200 node tools/ar-visloc-lab-check.mjs "$RUNNER_TEMP/visloc-build" "$RUNNER_TEMP/visloc-build/benchmarks/matrix-webkit.json" webkit matrix
       - name: Preserve research artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

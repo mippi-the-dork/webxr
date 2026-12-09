@@ -1,4 +1,4 @@
-// End-to-end Chromium lab with real WASM, synthetic camera and motion. No injected tracking pose.
+// End-to-end browser lab with real WASM, synthetic camera and motion. No injected tracking pose.
 import assert from 'node:assert/strict';
 import {chromium,webkit} from 'playwright';
 import {createServer} from 'node:http';
@@ -26,20 +26,20 @@ try{
  await p.route('**/*',r=>{if(!r.request().url().startsWith(url+'/')){report.external++;return r.abort();}return r.continue();});
  await p.addInitScript(grid=>{
   Object.defineProperty(window,'DeviceMotionEvent',{configurable:true,value:class extends Event{}});
-  Object.assign(window,{showMarker:true,sendFrames:true,sendMotion:true,zoom:1,tracks:[],workerCreated:0,workerTerminated:0,deny:false,fault:null,framePeriod:67,motionPeriod:10,lastFault:null});
+  Object.assign(window,{showMarker:true,sendFrames:true,sendMotion:true,zoom:1,tracks:[],workerCreated:0,workerTerminated:0,deny:false,fault:null,framePeriod:67,motionPeriod:10,lastFault:null,fixtureWidth:640,fixtureHeight:480,jitter:false,trackCreated:0,trackReleased:0});
   const NativeWorker=window.Worker;
   window.Worker=class extends NativeWorker{constructor(...a){super(...a);window.workerCreated++;this.dead=false;}postMessage(m,...a){if(m.kind==='frame'&&window.fault){const fault=window.fault;window.fault=null;window.lastFault=fault;if(fault==='hang')return;if(fault==='terminate'){this.terminate();return;}if(fault==='timestamp'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t+1,status:'wait'}}));return;}if(fault==='malformed'){queueMicrotask(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'invalid'}}));return;}if(fault==='late'){setTimeout(()=>this.onmessage?.({data:{id:m.id,t:m.t,status:'wait'}}),350);return;}}return super.postMessage(m,...a);}terminate(){if(!this.dead){this.dead=true;window.workerTerminated++;}return super.terminate();}};
   Object.defineProperty(Object.getPrototypeOf(navigator.mediaDevices),'getUserMedia',{configurable:true,writable:true,value:async()=>{
    if(window.deny)throw new DOMException('Fixture denial','NotAllowedError');
-   const c=document.createElement('canvas');c.width=640;c.height=480;const ctx=c.getContext('2d'),s=c.captureStream(0),t=s.getVideoTracks()[0];window.tracks.push(t);
+   const c=document.createElement('canvas');c.width=window.fixtureWidth;c.height=window.fixtureHeight;const ctx=c.getContext('2d'),s=c.captureStream(0),t=s.getVideoTracks()[0];window.tracks.push(t);window.trackCreated++;
    const settings=t.getSettings.bind(t);t.getSettings=()=>({...settings(),deviceId:'visloc-rear-fixture',facingMode:'environment',zoom:window.zoom});
-   let n=0;const draw=()=>{if(!window.sendFrames)return;ctx.fillStyle='#ddd';ctx.fillRect(0,0,640,480);
-    if(window.showMarker){ctx.fillStyle='white';ctx.fillRect(205,125,230,230);ctx.fillStyle='black';for(let y=0;y<7;y++)for(let x=0;x<7;x++)if(grid[y][x]==='1')ctx.fillRect(229+x*26,149+y*26,26,26);}
+   let n=0;const draw=()=>{if(!window.sendFrames)return;ctx.fillStyle='#ddd';ctx.fillRect(0,0,c.width,c.height);
+    if(window.showMarker){const cell=Math.floor(Math.min(c.width,c.height)*.055),x0=Math.floor((c.width-7*cell)/2),y0=Math.floor((c.height-7*cell)/2);ctx.fillStyle='white';ctx.fillRect(x0-cell,y0-cell,9*cell,9*cell);ctx.fillStyle='black';for(let y=0;y<7;y++)for(let x=0;x<7;x++)if(grid[y][x]==='1')ctx.fillRect(x0+x*cell,y0+y*cell,cell,cell);}
     ctx.fillStyle=n++%2?'#aaa':'#bbb';ctx.fillRect(0,0,2,2);t.requestFrame();};
-   draw();const timer=setInterval(draw,window.framePeriod),stop=t.stop.bind(t);t.stop=()=>{clearInterval(timer);stop();};return s;
+   draw();let timer,ended=false;const schedule=()=>{timer=setTimeout(()=>{draw();if(!ended)schedule();},window.framePeriod+(window.jitter?(n%3-1)*Math.min(12,window.framePeriod/3):0));};schedule();const stop=t.stop.bind(t);t.stop=()=>{ended=true;clearTimeout(timer);stop();};return s;
   }});
-  let lastMotion=0;setInterval(()=>{if(!window.sendMotion||performance.now()-lastMotion<window.motionPeriod)return;lastMotion=performance.now();const e=new Event('devicemotion');Object.defineProperties(e,{accelerationIncludingGravity:{value:{x:0,y:0,z:9.81}},rotationRate:{value:{alpha:0,beta:0,gamma:0}}});window.dispatchEvent(e);},5);
-  localStorage.setItem('webxr.ar.camera-calibration.v1',JSON.stringify({version:1,camera:{deviceId:'visloc-rear-fixture',width:640,height:480,angle:screen.orientation?.angle??window.orientation??0,zoom:1,facing:'environment'},intrinsics:{fx:400,fy:400,cx:320,cy:240},quality:{views:8,checks:{poseDiversity:true,frameCoverage:true,fitStability:true,fitError:true,holdoutError:true}}}));
+  let lastMotion=0,motionIndex=0;setInterval(()=>{const period=window.motionPeriod+(window.jitter?(motionIndex%3-1)*Math.min(8,window.motionPeriod/3):0);if(!window.sendMotion||performance.now()-lastMotion<period)return;lastMotion=performance.now();motionIndex++;const e=new Event('devicemotion');Object.defineProperties(e,{accelerationIncludingGravity:{value:{x:0,y:0,z:9.81}},rotationRate:{value:{alpha:0,beta:0,gamma:0}}});window.dispatchEvent(e);},5);
+  window.setFixtureCalibration=()=>{const w=window.fixtureWidth,h=window.fixtureHeight,f=Math.max(w,h)*.625;localStorage.setItem('webxr.ar.camera-calibration.v1',JSON.stringify({version:1,camera:{deviceId:'visloc-rear-fixture',width:w,height:h,angle:screen.orientation?.angle??window.orientation??0,zoom:1,facing:'environment'},intrinsics:{fx:f,fy:f,cx:w/2,cy:h/2},quality:{views:8,checks:{poseDiversity:true,frameCoverage:true,fitStability:true,fitError:true,holdoutError:true}}}));};window.setFixtureCalibration();
  },MARKER_GRID);
  await p.goto(url+'/ar-lab/');
  const radio=p.locator('input[value=visloc-marker]');await p.waitForFunction(()=>!document.querySelector('input[value=visloc-marker]').disabled);await radio.check();await p.locator('#use-calibration').check();
@@ -47,7 +47,7 @@ try{
  const waitReport=s=>p.waitForFunction(s=>document.querySelector('#report').textContent.includes(s),s,{timeout:20000});
  const waitPlace=()=>p.waitForFunction(()=>!document.querySelector('#place').disabled,null,{timeout:20000});
  const waitExit=()=>p.waitForFunction(()=>document.querySelector('#experience').hidden&&!document.querySelector('#start').disabled);
- const released=async()=>{const a=await p.evaluate(()=>({tracks:window.tracks.every(t=>t.readyState==='ended'),created:window.workerCreated,terminated:window.workerTerminated,videos:document.querySelectorAll('video.ar-camera').length}));assert(a.tracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
+ const released=async()=>{const a=await p.evaluate(()=>{const tracks=window.tracks.every(t=>t.readyState==='ended');if(tracks){window.trackReleased+=window.tracks.length;window.tracks.length=0;}return {tracks,trackCreated:window.trackCreated,trackReleased:window.trackReleased,retainedTracks:window.tracks.length,created:window.workerCreated,terminated:window.workerTerminated,videos:document.querySelectorAll('video.ar-camera').length};});assert(a.tracks&&a.trackCreated===a.trackReleased&&!a.retainedTracks&&a.created===a.terminated&&!a.videos,JSON.stringify(a));return a;};
  const tap=()=>p.locator('#view').evaluate(e=>e.dispatchEvent(new PointerEvent('pointerup',{bubbles:true})));
  if(mode==='standard'){
  await p.evaluate(()=>window.deny=true);await start();await waitExit();await released();report.checks.push('permission denial');
@@ -60,22 +60,37 @@ try{
  await start();await waitPlace();await stop();await waitExit();report.resources=await released();report.checks.push('restart and normal exit');
  }else if(mode==='faults'){
  for(const fault of ['hang','terminate','timestamp','malformed','late']){
-  await start();await waitPlace();await p.locator('#place').click();await waitReport('Placed: yes');await p.evaluate(f=>window.fault=f,fault);await waitReport('Tracking: restart required');await tap();await waitReport('tile taps: 0');await released();await stop();await waitExit();report.checks.push('worker '+fault);
+  await start();await waitPlace();await p.locator('#place').click();await waitReport('Placed: yes');await p.evaluate(f=>{window.lastFault=null;window.fault=f;},fault);await p.waitForFunction(f=>window.lastFault===f,fault);await waitReport('Tracking: restart required');await tap();await waitReport('tile taps: 0');await released();await stop();await waitExit();report.checks.push('worker '+fault);
  }
  await start();await waitPlace();await p.evaluate(()=>{window.sendFrames=false;window.sendMotion=false;window.zoom=2;});await waitReport('Tracking: restart required');await released();await stop();await waitExit();report.checks.push('combined camera, motion and configuration fault');
- await p.evaluate(()=>{window.sendFrames=true;window.sendMotion=true;window.zoom=1;});await start();await waitPlace();await p.evaluate(()=>document.querySelector('#view').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext());await waitExit();await released();report.checks.push('graphics context loss');
+ await p.evaluate(()=>{window.sendFrames=true;window.sendMotion=true;window.zoom=1;});await start();await waitPlace();await p.evaluate(()=>{const gl=document.querySelector('#view').getContext('webgl2'),ext=gl?.getExtension('WEBGL_lose_context');if(!ext)throw Error('Graphics loss extension unavailable');ext.loseContext();});await waitExit();await released();report.checks.push('graphics context loss');
  }else if(mode==='churn'){
  const cdp=engine==='chromium'?await p.context().newCDPSession(p):null;
  for(let i=0;i<100;i++){
-  const cpu=[1,2,4][Math.floor(i/10)%3],framePeriod=[33,67,100][i%3],motionPeriod=[10,16,33][i%3];
+  const cpu=cdp?[1,2,4][Math.floor(i/10)%3]:1,framePeriod=[33,67,100][i%3],motionPeriod=[10,16,33][i%3];
   if(cdp)await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpu});
   await p.evaluate(({framePeriod,motionPeriod})=>{window.framePeriod=framePeriod;window.motionPeriod=motionPeriod;},{framePeriod,motionPeriod});
   const t=performance.now();await start();await waitPlace();const acquiredMs=performance.now()-t;await stop();await waitExit();const resources=await released();
   const row={cycle:i+1,cpu,framePeriod,motionPeriod,acquiredMs,...resources};
-  if(cdp&&i%10===9){await cdp.send('HeapProfiler.collectGarbage');row.heap=await cdp.send('Runtime.getHeapUsage');}
+  if(cdp&&i%10===9){await cdp.send('HeapProfiler.collectGarbage');row.heap=await cdp.send('Runtime.getHeapUsage');row.dom=await cdp.send('Memory.getDOMCounters');}
   report.cycles.push(row);if(i%10===9)console.log('churn',JSON.stringify(row));
  }
  report.checks.push('100 actual camera and worker sessions');
+ }else if(mode==='matrix'){
+ const cdp=engine==='chromium'?await p.context().newCDPSession(p):null;
+ const dimensions=[[320,240],[640,480],[1280,720],[480,640],[720,1280]];
+ for(const [width,height] of dimensions){
+  await p.evaluate(({width,height})=>{window.fixtureWidth=width;window.fixtureHeight=height;window.setFixtureCalibration();},{width,height});
+  // Start reloads the profile from storage, not the originally displayed status.
+  for(const framePeriod of [33,67,100])for(const motionPeriod of [10,16,33]){
+   const jitter=(framePeriod===67||motionPeriod===16),cpu=cdp&&jitter?2:1;
+   if(cdp)await cdp.send('Emulation.setCPUThrottlingRate',{rate:cpu});
+   await p.evaluate(({framePeriod,motionPeriod,jitter})=>Object.assign(window,{framePeriod,motionPeriod,jitter}),{framePeriod,motionPeriod,jitter});
+   const t=performance.now();await start();await waitPlace();const acquiredMs=performance.now()-t;await waitReport('Video: '+width+' × '+height);await p.locator('#place').click();await waitReport('Placed: yes');await tap();await waitReport('tile taps: 1');await stop();await waitExit();const resources=await released();
+   const row={width,height,framePeriod,motionPeriod,jitter,cpu,acquiredMs,...resources};report.cycles.push(row);console.log('matrix',JSON.stringify(row));
+  }
+ }
+ report.checks.push('45 independent resolution and sensor frequency combinations');
  }else throw Error('Unknown mode');
  report.resources=await released();
  assert.deepEqual(report.errors,[]);assert.equal(report.external,0);report.passed=true;
