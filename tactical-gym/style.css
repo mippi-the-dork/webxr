@@ -293,3 +293,21 @@ footer button{min-height:25px}
 #flat-board{inset:80px 31% 15px 18px;width:min(calc(69vw - 40px),max(100px,calc(100dvh - 95px)))}
 .world-facing button{width:26px;height:26px;font-size:14px}
 }
+
+/* Relative rotation handles and contextual tactical paths. */
+.world-facing button[data-rotate]{top:10px;width:46px;height:46px;background:none;border:0;border-radius:0;color:#45e5df;filter:drop-shadow(0 1px 2px #102b27);transition:filter .12s,color .12s}
+.world-facing button[data-rotate="-1"]{left:-44px}
+.world-facing button[data-rotate="1"]{left:44px}
+.world-facing button[data-rotate] svg{width:100%;height:100%;display:block}
+.world-facing button[data-rotate]:hover:not(:disabled),.world-facing button[data-rotate]:focus-visible{color:#e5fff8;background:none;filter:drop-shadow(0 0 5px #45e5df)}
+.flat-tile.path-preview{box-shadow:inset 0 0 0 2px #f4d99a}
+.flat-tile.path-preview::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#ffe4a5;transform:translate(-50%,-50%);pointer-events:none;z-index:1}
+.flat-tile.target-preview{outline:2px solid #ffe4a5;outline-offset:-4px;z-index:2}
+.flat-tile.landing-preview{outline:3px dashed #ffad70;outline-offset:-5px;z-index:2}
+.flat-tile.threatened[data-height]{box-shadow:inset 0 0 0 2px #ed8f7c}
+#actions button .ability-cost{font-size:13px;letter-spacing:2px;color:var(--accent)}
+@media(max-width:760px),(max-height:500px){
+.world-facing button[data-rotate]{width:38px;height:38px;top:6px}
+.world-facing button[data-rotate="-1"]{left:-35px}
+.world-facing button[data-rotate="1"]{left:35px}
+}
