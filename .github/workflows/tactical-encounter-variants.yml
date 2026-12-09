@@ -1,0 +1,31 @@
+name: Tactical Gym encounter variants
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/tactical-encounter-variants.yml','tactical-gym/tests/encounter-variants.mjs']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [warden, defend]
+        seed: [1, 17, 42, 73]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare encounter variants
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tests/encounter-variants.mjs ${{ matrix.node }} ${{ matrix.seed }} 8 > audit-results/variants.json
+          node --input-type=module -e 'import fs from "node:fs";for(const r of JSON.parse(fs.readFileSync("audit-results/variants.json")))console.log("RESULT "+JSON.stringify(r));'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: variants-${{ matrix.node }}-${{ matrix.seed }}
+          path: audit-results/
