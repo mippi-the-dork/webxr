@@ -38,6 +38,7 @@ export async function replayVisloc(Vio,r,rig,readFrame,now=()=>performance.now()
         if(!Number.isInteger(u.resets)||u.resets<previousResets)throw Error("Invalid reset count");
         const reset=u.resets!==previousResets;previousResets=u.resets;
         row.reason=u.status;row.resets=u.resets;row.connected=u.connected;row.estimatorDecimated=options.estimateEvery>1;
+        if(options.inspect&&typeof options.observe==='function')options.observe(session,row,f);
         const p=Array.from(u.camera??[]);
         const goodPose=p.length===7&&p.every(Number.isFinite)&&Math.abs(Math.hypot(...p.slice(0,4))-1)<1e-3;
         if(u.status==="track"&&!goodPose)throw Error("Invalid tracking pose");

@@ -32,6 +32,10 @@ jobs:
         run: bash tools/ar-visloc-build.sh "$RUNNER_TEMP/visloc" "$RUNNER_TEMP/visloc-build"
       - name: Install replay dependencies
         run: python3 -m venv "$RUNNER_TEMP/replay-venv" && "$RUNNER_TEMP/replay-venv/bin/pip" install numpy==2.2.6 scipy==1.15.3 Pillow==11.2.1
+      - name: Install isolated browser test tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
       - name: Run independent reference comparisons
         run: |
           set -euo pipefail
@@ -50,12 +54,10 @@ jobs:
               dir="$work/$seq"
               prefix="$out/$seq-$size"
               "$RUNNER_TEMP/replay-venv/bin/python" tools/prepare-monado-replay.py "$work/$seq.zip" "$work/calibration.json" "$dir" --width "$size" --height "$height" --focal "$focal"
-              for variant in baseline grid10 iterations3 estimate2 light focal-minus15 focal-plus15 principal-offset imu-minus20ms imu-plus20ms imu60hz imu-noise imu-bias blackout; do
-                if ! timeout 180 node tools/ar-visloc-replay.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$dir/recording.json" "$work/calibration.json" full-extrinsics "$variant" > "$prefix-$variant.json" 2> "$prefix-$variant.log"; then
-                  echo "Incomplete variant: $seq $variant"
-                  failed=1
-                fi
-              done
+              if ! timeout 300 node tools/ar-visloc-geometry-research.mjs "$RUNNER_TEMP/visloc-build/pkg/visloc_wasm.js" "$dir/recording.json" "$work/calibration.json" "$prefix-geometry.json" > "$prefix-geometry.log" 2>&1; then failed=1; fi
+              if [ "$seq" = MIO09_short_1_updown ]; then
+                if ! timeout 300 node tools/ar-visloc-browser-research.mjs "$RUNNER_TEMP/visloc-build" "$dir/recording.json" "$work/calibration.json" "$prefix-browser.json" > "$prefix-browser.log" 2>&1; then failed=1; fi
+              fi
               rm -rf "$dir"
             done
             rm -rf "$work/$seq" "$work/$seq.zip"
