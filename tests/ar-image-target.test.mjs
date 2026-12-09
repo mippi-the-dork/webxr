@@ -22,3 +22,12 @@ test('deterministic malformed target fuzz: random headers, truncation, mutations
  let rejected=0;for(let i=0;i<150;i++){const bytes=Buffer.from(target);bytes[next()%bytes.length]^=1<<(next()%8);try{assert.deepEqual(validateImageTarget(bytes),{targets:1});}catch(e){assert.match(e.message,/Invalid/);rejected++;}}
  assert.ok(rejected>0);
 });
+test('optional feature distribution inspection preserves validation and handles multi-target files',()=>{
+ const result=validateImageTarget(target,{details:true});assert.equal(result.targets,1);
+ const d=result.details[0];assert.equal(d.width,720);assert.equal(d.height,480);
+ for(const k of ['matching','tracking']){const a=d[k];assert.ok(a.points>0);assert.equal(a.bins.reduce((n,x)=>n+x,0),a.points);assert.equal(a.bins.filter(n=>n>0).length,a.occupiedCells);}
+ // Real compiled body duplicated in a multi-target envelope. This does not
+ // establish visual distinctness; it exercises structural indexing and bounds.
+ assert.equal(target[13],0x91);const multi=Buffer.concat([target.subarray(0,13),Buffer.from([0x92]),target.subarray(14),target.subarray(14)]);
+ const pair=validateImageTarget(multi,{details:true});assert.equal(pair.targets,2);assert.deepEqual(pair.details[1],{...pair.details[0],index:1});
+});

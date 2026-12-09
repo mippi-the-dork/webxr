@@ -27,13 +27,13 @@ export class BrowserARView {
     }
     const frame=this.provider.sample(),p=coverProjection(frame.projection,frame.videoSize,width,height);
     const valid=frame.tracking==='tracking'&&p&&rigidMatrix(frame.cameraMatrix);
-    if(!valid)return {...frame,tracking:frame.tracking==='restart required'?'restart required':'searching',placementMatrix:null,ray:null};
+    if(!valid)return {...frame,tracking:frame.tracking==='restart required'?'restart required':'searching',metric:false,cameraMatrix:null,placementMatrix:null,ray:null};
     const c=this.camera;c.matrix.fromArray(frame.cameraMatrix);c.projectionMatrix.fromArray(p);
-    if(Math.abs(c.matrix.determinant())<1e-10||Math.abs(c.projectionMatrix.determinant())<1e-10)return {...frame,tracking:'searching',placementMatrix:null,ray:null};
+    if(Math.abs(c.matrix.determinant())<1e-10||Math.abs(c.projectionMatrix.determinant())<1e-10)return {...frame,tracking:'searching',metric:false,cameraMatrix:null,placementMatrix:null,ray:null};
     c.updateMatrixWorld(true);c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
     this.raycaster.setFromCamera(this.pointer,c);
     const ray=this.raycaster.ray;
-    if(![...ray.origin.toArray(),...ray.direction.toArray()].every(Number.isFinite)||ray.direction.lengthSq()<.99)return {...frame,tracking:'searching',placementMatrix:null,ray:null};
+    if(![...ray.origin.toArray(),...ray.direction.toArray()].every(Number.isFinite)||ray.direction.lengthSq()<.99)return {...frame,tracking:'searching',metric:false,cameraMatrix:null,placementMatrix:null,ray:null};
     const anchor=frame.placementMatrix;
     const placementMatrix=rigidMatrix(anchor)&&anchor[5]>.85?anchor:null;
     return {...frame,placementMatrix,ray};

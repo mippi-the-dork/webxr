@@ -1,0 +1,59 @@
+{
+  "note": "Compiled source feature distribution, not recognition evidence.",
+  "targets": 1,
+  "details": [
+    {
+      "index": 0,
+      "width": 720,
+      "height": 480,
+      "matchingLevels": 8,
+      "trackingLevels": 2,
+      "matching": {
+        "points": 272,
+        "occupiedCells": 16,
+        "maxCellFraction": 0.10294117647058823,
+        "bins": [
+          12,
+          21,
+          17,
+          28,
+          13,
+          20,
+          18,
+          13,
+          16,
+          23,
+          24,
+          5,
+          15,
+          26,
+          10,
+          11
+        ]
+      },
+      "tracking": {
+        "points": 43,
+        "occupiedCells": 16,
+        "maxCellFraction": 0.11627906976744186,
+        "bins": [
+          3,
+          2,
+          3,
+          5,
+          2,
+          3,
+          3,
+          2,
+          3,
+          4,
+          3,
+          2,
+          2,
+          3,
+          2,
+          1
+        ]
+      }
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-import {VideoFreshness,videoConfiguration,sameVideoConfiguration} from './video-freshness.mjs';
+import {VideoFreshness,videoConfiguration,sameVideoConfiguration,CameraConfigurationGuard} from './video-freshness.mjs';
 import {checkAbort,cameraInterrupted,cameraEnded} from './lifecycle.mjs';
 // tinyvio via the pinned MIT Viro 1.4.1 session. The scene API adapter
 // receives tracking data only; no Viro renderer or React dependency is loaded.
@@ -15,6 +15,8 @@ const orientationAngle=()=>globalThis.screen?.orientation?.angle??globalThis.ori
 // The vendor's default path stays intact when the exact local profile does not match.
 export class CalibratedViroSession extends ViroArSession {
   constructor(opts,profile){super(opts);this.profile=profile;this.calibrationSource=profile?'profile mismatch':'estimated';}
+  processFrame(){if(this.configurationGuard&&!this.configurationGuard.check())return;return super.processFrame();}
+  track(...args){if(this.configurationGuard&&!this.configurationGuard.check())return;return super.track(...args);}
   resolveIntrinsics(width,height,delivered){
     const identity=cameraIdentity(this.video,orientationAngle()),c=matchCalibration(this.profile,identity);
     if(!c){this.calibrationSource=this.profile?'profile mismatch':'estimated';return super.resolveIntrinsics(width,height,delivered);}
@@ -59,7 +61,7 @@ export class SurfaceProvider {
     if(!this.available())throw new Error('Camera and motion sensors are required.');
     // Must run in the user's click handler, before other awaits.
     if(!await requestDeviceMotionPermission())throw new Error('Motion permission denied or unavailable.');
-    checkAbort(signal);const T=this.THREE;this.status={state:1,quality:0,confidence:0,reason:0};this.pose=null;this.calibration=null;this.lastMotion=-Infinity;this.profileInvalidated=false;this.configurationInvalidated=false;
+    checkAbort(signal);const T=this.THREE;this.status={state:1,quality:0,confidence:0,reason:0};this.pose=null;this.calibration=null;this.lastMotion=-Infinity;this.configurationInvalidated=false;
     const sceneApi={
       initAR(){},getRootNode(){return 0;},setNodeVisible(){},
       arSetCameraIntrinsics:(fx,fy,cx,cy,width,height)=>{this.calibration={fx,fy,cx,cy,width,height};
@@ -90,32 +92,35 @@ export class SurfaceProvider {
       this.video.removeAttribute('style');this.video.className='ar-camera';this.container.prepend(this.video);
       this.videoSize=[this.video.videoWidth,this.video.videoHeight];
       this.orientation=globalThis.screen?.orientation?.angle??globalThis.orientation??0;this.configuration=videoConfiguration(this.video);
+      this.configurationGuard=new CameraConfigurationGuard(this.video,{onChange:()=>this.invalidateConfiguration()});session.configurationGuard=this.configurationGuard;
       this.freshness=new VideoFreshness(this.video,{onInterrupt:()=>{this.pose=null;this.session?.readiness?.invalidate('camera interrupted');this.markerBridge?.invalidate('camera interrupted');this.recorder?.finish('camera interrupted');}});this.freshness.start();
     }catch(e){await this.stop();throw e;}
   }
+  invalidateConfiguration(){
+    if(this.configurationInvalidated)return;this.configurationInvalidated=true;
+    this.recorder?.finish('camera configuration changed');void this.stop().catch(()=>{});
+  }
   sample(){
+    this.configurationGuard?.check();
+    if(this.session?.calibrationSource==='local profile'&&!matchCalibration(this.calibrationProfile,cameraIdentity(this.video,orientationAngle())))this.invalidateConfiguration();
+    if(this.configurationInvalidated)return {tracking:'restart required',metric:false,cameraMatrix:null,placementMatrix:null,videoSize:this.videoSize,error:'Camera configuration changed. Restart AR.'};
     const T=this.THREE,cal=this.calibration,video=this.video;
-    const profileChanged=this.session?.calibrationSource==='local profile'&&!matchCalibration(this.calibrationProfile,cameraIdentity(video,orientationAngle()));
-    this.profileInvalidated||=profileChanged;
-    const configurationChanged=this.profileInvalidated||video&&!sameVideoConfiguration(this.configuration,videoConfiguration(video));
-    if(configurationChanged)this.configurationInvalidated=true;
-    if(configurationChanged||cameraInterrupted(video)||globalThis.document?.hidden)this.recorder?.finish('camera configuration or visibility changed');
-    const changed=this.configurationInvalidated||configurationChanged;
+    if(cameraInterrupted(video)||globalThis.document?.hidden)this.recorder?.finish('camera configuration or visibility changed');
     const metric=this.status?.confidence===3;
     const now=performance.now(),fresh=this.freshness?.sample(now),timingReady=this.session?.readiness?this.session.readiness.sample(now):true;
     if(cameraInterrupted(video))this.freshness?.invalidate('camera interrupted');
-    if(this.session?.readiness&&(changed||cameraInterrupted(video)))this.session.readiness.invalidate('camera interrupted');
+    if(this.session?.readiness&&cameraInterrupted(video))this.session.readiness.invalidate('camera interrupted');
     const motionFresh=this.synchronizedTiming||now-this.lastMotion<=250;
-    const valid=fresh?.fresh&&motionFresh&&timingReady&&!changed&&!cameraInterrupted(video)&&metric&&this.pose?.generation===fresh.generation&&this.pose?.state===3&&this.status?.state===3&&now-this.pose.time<500&&this.pose.matrix.every(Number.isFinite);
+    const valid=fresh?.fresh&&motionFresh&&timingReady&&!cameraInterrupted(video)&&metric&&this.pose?.generation===fresh.generation&&this.pose?.state===3&&this.status?.state===3&&now-this.pose.time<500&&this.pose.matrix.every(Number.isFinite);
     const planes=this.session?.getPlanes()||[];
     let placementMatrix=null;
     if(valid&&cal){
       const hit=this.session.hitTest(cal.width/2,cal.height/2,cal.width,cal.height).find(h=>boundedPlaneHit(T,h,planes));
       if(hit)placementMatrix=new T.Matrix4().compose(new T.Vector3(...hit.position),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(...hit.normal).normalize()),new T.Vector3(1,1,1)).toArray();
     }
-    const base={tracking:changed||cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,timing:this.session?.timingReport?.(now)??null,processedFrames:this.session?.timing?.stats.processed??null,cameraFreshness:fresh??null,motionFresh,calibrationSource:this.session?.calibrationSource??'estimated',cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
+    const base={tracking:cameraEnded(this.video)?'restart required':valid?'tracking':'searching',metric,quality:this.status?.quality??0,confidence:this.status?.confidence,reason:this.status?.reason,planes:planes.length,timing:this.session?.timingReport?.(now)??null,processedFrames:this.session?.timing?.stats.processed??null,cameraFreshness:fresh??null,motionFresh,calibrationSource:this.session?.calibrationSource??'estimated',cameraMatrix:valid?this.pose.matrix:null,projection:cal?projectionFromIntrinsics(cal):null,placementMatrix,videoSize:this.videoSize};
     if(!this.markerBridge)return base;
-    if(changed||!fresh?.fresh||cameraInterrupted(video)||globalThis.document?.hidden)this.markerBridge.invalidate('camera interrupted');
+    if(!fresh?.fresh||cameraInterrupted(video)||globalThis.document?.hidden)this.markerBridge.invalidate('camera interrupted');
     const {cameraMatrix,...marker}=this.markerBridge.sample(now);
     const tracking=base.tracking==='restart required'?'restart required':cameraMatrix?'tracking':'searching';
     return {...base,tracking,metric:tracking==='tracking',cameraMatrix:tracking==='tracking'?cameraMatrix:null,
@@ -123,5 +128,5 @@ export class SurfaceProvider {
       marker:{...marker,detectionMs:this.markerDetectionMs??null,processing:this.markerCost.snapshot(now),widthMeters:this.markerWidthMeters}};
 
   }
-  async stop(){if(this.motionListener)globalThis.removeEventListener?.('devicemotion',this.motionListener);this.motionListener=null;this.freshness?.stop();this.freshness=null;this.recorder?.finish('session ended');this.session?.stop();if(this.markerVisibility)globalThis.document?.removeEventListener('visibilitychange',this.markerVisibility);this.markerVisibility=null;this.markerBridge?.invalidate();this.markerBridge=null;this.markerCost=null;this.markerDetector=null;this.session=null;this.video=null;this.pose=null;this.calibration=null;}
+  async stop(){this.configurationGuard?.stop();this.configurationGuard=null;if(this.motionListener)globalThis.removeEventListener?.('devicemotion',this.motionListener);this.motionListener=null;this.freshness?.stop();this.freshness=null;this.recorder?.finish('session ended');this.session?.stop();if(this.markerVisibility)globalThis.document?.removeEventListener('visibilitychange',this.markerVisibility);this.markerVisibility=null;this.markerBridge?.invalidate();this.markerBridge=null;this.markerCost=null;this.markerDetector=null;this.session=null;this.video=null;this.pose=null;this.calibration=null;}
 }

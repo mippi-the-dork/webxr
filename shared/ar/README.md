@@ -184,3 +184,10 @@ Freshness diagnostics expose the selected timestamp source and rejected
 delivery counts. Callback arrival is still a best-effort fallback on
 browsers without usable timestamps; it is not measured sensor latency.
 See VALIDATION.md for results and limitations.
+
+Camera optical changes now require a new tracking session; viewport
+resizing alone does not. Optional compiled-target details report feature
+distribution, not recognition quality. See VALIDATION.md for compound
+fault fixtures, target-diversity checks and independent offline
+parameter/resolution screening. Live browser tests remain necessary
+for new camera-configuration handling.

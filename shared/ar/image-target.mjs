@@ -1,7 +1,7 @@
 // Bounded MessagePack v2 target validation, before allocating vendor GPU/worker
 // resources. The pinned compiler uses maps, arrays, numbers, strings and bins;
 // extension types, duplicate keys and arbitrary object keys are not needed.
-export function validateImageTarget(buffer){
+export function validateImageTarget(buffer,{details=false}={}){
  const b=buffer instanceof Uint8Array?buffer:new Uint8Array(buffer);
  const d=new DataView(b.buffer,b.byteOffset,b.byteLength),utf8=new TextDecoder('utf-8',{fatal:true});
  const fail=()=>{throw Error('Invalid or unsupported compiled image target.');};
@@ -64,6 +64,19 @@ export function validateImageTarget(buffer){
     }
    }
   }
-  return {targets:root.dataList.length};
+  const report={targets:root.dataList.length};
+  if(details){
+   const spread=(points,w,h)=>{
+    const bins=new Array(16).fill(0);
+    for(const p of points){const x=Math.min(3,Math.floor(4*p.x/w)),y=Math.min(3,Math.floor(4*p.y/h));bins[y*4+x]++;}
+    return {points:points.length,occupiedCells:bins.filter(n=>n>0).length,maxCellFraction:points.length?Math.max(...bins)/points.length:null,bins};
+   };
+   report.details=root.dataList.map((t,index)=>{
+    const m=t.matchingData.reduce((a,b)=>a.scale>=b.scale?a:b),tr=t.trackingData.reduce((a,b)=>a.scale>=b.scale?a:b);
+    return {index,width:t.targetImage.width,height:t.targetImage.height,matchingLevels:t.matchingData.length,trackingLevels:t.trackingData.length,
+     matching:spread([...m.maximaPoints,...m.minimaPoints],m.width,m.height),tracking:spread(tr.points,tr.width,tr.height)};
+   });
+  }
+  return report;
  }catch{fail();}
 }

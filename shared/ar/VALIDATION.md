@@ -675,3 +675,82 @@ changes, 168/168 tests passed (including census cancellation, the new
 timestamp scheduler regression and added Tactical Gym fixtures).
 Tactical Gym's browser integration also passed independently on the
 merged revision. Neither game's files were modified in this AR pass.
+
+### Compound faults and camera optical changes
+
+Camera configuration is now latched by a shared guard at video resize and
+orientation events, render polls, and solver boundaries. It compares
+decoded dimensions, active track identity, camera identity, orientation,
+zoom, requested track dimensions and crop mode when present. A CSS
+viewport resize alone is not a camera change. A changed configuration
+invalidates the provider, releases the camera, blocks stale in-flight
+results and requires a new session, even if the original configuration
+returns. The compositor also clears camera matrices and metric flags on
+invalid render input rather than exposing old provider poses.
+
+Seven deterministic component tests exercise compound camera, motion
+and graphics interruption, restoration order, orientation change and
+reversion between polls, track replacement, crop/resolution changes,
+provider cleanup, and late image-worker results. The tests use mocked
+camera/graphics inputs and real shared code; they are not live browser
+or physical device tests. Two new optional browser checks are prepared,
+but not added to the default suite until they can be run:
+`node tools/ar-combined-fault-browser-check.mjs` (real canvas-stream
+resolution changes and combined camera/motion/WebGL failure) and
+`node tools/ar-target-diversity-check.mjs` (five distinct synthetic
+image targets, real compiler, independent projected reference poses
+and cross-target negatives). They are syntax-checked only in this
+environment, which has no usable approved local Chromium binary.
+
+### Target feature distribution
+
+The validated compiled format supports an optional details report,
+including feature counts and 4x4 spatial distribution at the largest
+matching/tracking levels. This is a diagnostic only; do not treat
+feature counts or spatial spread as recognition or accuracy guarantees.
+The [shipped compiled target](./benchmarks/target-feature-inspection.json)
+has 272 matching points and 43 tracking points at the largest levels,
+both occupying all 16 cells; the most populated cells contain 10.3%
+and 11.6% of the respective features. The parser test also checks
+a two-target envelope assembled from the real compiled body, which
+tests structural indexing only, not visual distinctness.
+
+### Markerless parameter and resolution screening
+
+The same three CC BY 4.0 Monado short recordings were downloaded again
+and their published archive/calibration checksums matched the earlier
+reports. The [tuning screen](./benchmarks/monado-tuning-screen.json)
+tested 12 fixed configurations per recording, varying FAST threshold,
+gyro/accelerometer noise and bias noise assumptions. Across 36 runs,
+zero passed the complete reference trajectory screen and zero engine
+errors occurred. All 24 noise/bias variants produced identical
+trajectory, coverage, initialization and recovery metrics to their
+respective baselines; this is an observation for these recordings,
+not proof that the parameters are unused in every engine path.
+FAST 25 reduced panorama RMS to 4.14 cm but did not meet all acceptance
+criteria; FAST 8 made the back-and-forth RMS 53.2 cm.
+
+The [resolution screen](./benchmarks/monado-resolution-screen.json)
+rectifies the same recordings at 320x240 and 640x480 with focal length
+scaled proportionally (identical calibrated field of view). Six more
+runs, no engine errors and no complete trajectory passes. Vertical
+motion RMS was 30.1/26.9/22.9 cm at 320/480/640 wide; panorama RMS
+was 5.6/11.8/12.3 cm. Back-and-forth had no metric poses at the two
+alternate sizes; the 480-wide baseline's low 1.68 cm RMS was on a
+late segment with insufficient reference excursion. Neither changing
+noise assumptions nor changing resolution reliably resolves the
+accuracy problem. No tracking thresholds or game defaults changed.
+
+Reproduce using `node tools/ar-tuning-screen.mjs /path/to/recording.json ...`
+and the existing Monado conversion tool with `--width 320 --height 240
+--focal 160` or `--width 640 --height 480 --focal 320`, followed by
+`node tools/ar-replay.mjs`. Raw archives are not redistributed.
+
+The one-hour marker soak is explicitly omitted at the project owner's
+request; the existing partial and completed shorter endurance evidence
+remains available.
+
+Full merged unit and game regression: 194/194 passed, including the new
+configuration, compound-fault and compiled-feature inspection tests.
+No game files were edited. Live browser regressions were not run in
+this environment.

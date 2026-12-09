@@ -30,6 +30,7 @@ export const synchronizedSession=Base=>class extends Base{
   }
  }
  captureFrame(key,now,captureTime){
+  if(this.configurationGuard&&!this.configurationGuard.check())return;
   const f=this.timing.frame(key,now,captureTime);if(!f)return;
   if(this.frameBusy){this.timing.stats.busy++;return;}
   if(this.video?.readyState<this.video?.HAVE_CURRENT_DATA)return;
@@ -57,7 +58,7 @@ export const synchronizedSession=Base=>class extends Base{
   window.addEventListener('deviceorientation',this.orientationHandler);
  }
  track(gray,w,h,_ts,rgba,source){
-  const f=this.pendingFrame;this.pendingFrame=null;const e=this.engine;
+  const f=this.pendingFrame;this.pendingFrame=null;if(this.configurationGuard&&!this.configurationGuard.check())return;const e=this.engine;
   if(!e||!this.running||!f)return;
   const recording=this.opts.recordFrame,collect=recording&&this.opts.recordingActive?.(),motion=collect?[]:null;let up=null;
   if(!this.timing.drain(f,s=>{e.feedImu(s.t/1000,...s.accel,...s.gyro);if(motion)motion.push(s);},s=>{e.setFusedUp?.(...s.up);if(motion)up=s.up;},performance.now())){this.readiness.invalidate('frame timing rejected');return;}
@@ -70,6 +71,7 @@ export const synchronizedSession=Base=>class extends Base{
    if(!this.readiness.ready)this.poseFilter?.reset();
    super.track(gray,w,h,f.t/1000,rgba,source);
   }finally{api.arSetPose=inject;this.processing.add(performance.now()-started);}
+  if(!this.running||this.engine!==e)return;
   // Use raw pose for jump detection, not smoothed pose. The render pose
   // remains the vendor's normal result. Exact vendor confidence/status.
   if(!pose)this.timing.stats.engineRejected++;

@@ -2,7 +2,7 @@ import {checkAbort,abortError,cameraInterrupted,cameraEnded} from './lifecycle.m
 import {cameraAvailable,openVideo,stopVideo} from './camera.mjs';
 import {rigidMatrix,projectionFromIntrinsics} from './math.mjs';
 import {cameraIdentity,matchCalibration} from './calibration.mjs';
-import {VideoFreshness,videoConfiguration,sameVideoConfiguration,screenAngle} from './video-freshness.mjs';
+import {VideoFreshness,screenAngle,CameraConfigurationGuard} from './video-freshness.mjs';
 import {validateImageTarget} from './image-target.mjs';
 import {ImageFrameLoop} from './image-loop.mjs';
 // Image target coordinates are pixels, XY plane, normal +Z. Convert into
@@ -71,7 +71,8 @@ export class ImageProvider {
       const buffer=await loadImageTarget(this.targetUrl,signal);
       const manifest=validateImageTarget(buffer);if(this.targetIndex>=manifest.targets)throw Error('Image target index not found.');
       checkAbort(signal);this.video=await openVideo(this.container,signal);checkAbort(signal);
-      this.videoSize=[this.video.videoWidth,this.video.videoHeight];this.configuration=videoConfiguration(this.video);
+      this.videoSize=[this.video.videoWidth,this.video.videoHeight];
+      this.configurationGuard=new CameraConfigurationGuard(this.video,{onChange:()=>this.invalidateConfiguration()});
       const {iframe,Controller}=await createMindARRealm(signal);this.realm=iframe;checkAbort(signal);
       this.trackerGraphics=iframe.contentWindow.imageGraphicsState;
       const controller=new Controller({inputWidth:this.videoSize[0],inputHeight:this.videoSize[1],maxTrack:1});
@@ -83,18 +84,20 @@ export class ImageProvider {
       this.dimensions=dimensions[this.targetIndex];if(!this.dimensions?.every(v=>Number.isFinite(v)&&v>0))throw new Error('Image target index not found.');
       const p=controller.getProjectionMatrix();this.projection=Array.from(p);
       const near=.01,far=100;this.projection[10]=-(far+near)/(far-near);this.projection[14]=-2*far*near/(far-near);
-      controller.dummyRun(this.video);checkAbort(signal);if(this.trackerGraphics?.lost())throw Error('Image tracker graphics context lost. Restart AR.');
+      if(!this.configurationGuard.check())throw Error('Camera configuration changed. Restart AR.');
+      controller.dummyRun(this.video);checkAbort(signal);if(!this.configurationGuard.check())throw Error('Camera configuration changed. Restart AR.');if(this.trackerGraphics?.lost())throw Error('Image tracker graphics context lost. Restart AR.');
       this.freshness=new VideoFreshness(this.video,{onInterrupt:()=>this.loop?.reset()});this.freshness.start();
-      this.loop=new ImageFrameLoop({controller,video:this.video,freshness:this.freshness,targetIndex:this.targetIndex,THREE:this.THREE,convert:m=>targetCameraMatrix(this.THREE,m,...this.dimensions,this.widthMeters),onError:e=>this.failTracking(String(e?.message??e))});
+      this.loop=new ImageFrameLoop({controller,video:this.video,freshness:this.freshness,targetIndex:this.targetIndex,THREE:this.THREE,configurationValid:()=>this.configurationGuard?.check()===true,convert:m=>targetCameraMatrix(this.THREE,m,...this.dimensions,this.widthMeters),onError:e=>this.failTracking(String(e?.message??e))});
       controller.worker.addEventListener('error',()=>this.failTracking('Image tracking worker failed. Restart AR.'));
       this.loop.start();
     }catch(e){await this.stop();throw e;}
   }
+  invalidateConfiguration(){this.configurationInvalidated=true;if(this.loop)this.failTracking('Camera configuration changed. Restart AR.');}
   failTracking(message){
-    if(this.error)return;this.error=message;void this.loop?.stop();this.freshness?.stop();stopVideo(this.video);
+    if(this.error)return;this.error=message;void this.loop?.stop().catch(()=>{});this.configurationGuard?.stop();this.freshness?.stop();stopVideo(this.video);
   }
   sample(){
-    this.configurationInvalidated||=!!this.video&&!sameVideoConfiguration(this.configuration,videoConfiguration(this.video));
+    this.configurationGuard?.check();
     if(this.trackerGraphics?.lost()){
       this.failTracking('Image tracker graphics context lost. Restart AR.');
     }
@@ -105,7 +108,7 @@ export class ImageProvider {
     return {tracking:changed?'restart required':valid?'tracking':'searching',metric:!!valid,images:valid?1:0,processedFrames:data?.processedFrames??0,imageTracking:data?{recoveries:data.recoveries,dropped:data.dropped,processing:data.processing}:null,recoveryRevision:data?.recoveries??0,cameraFreshness:data?.freshness??null,cameraMatrix:valid?data.cameraMatrix:null,projection:this.projection,placementMatrix:valid?new this.THREE.Matrix4().toArray():null,videoSize:this.videoSize,calibrationSource:this.calibrationSource,error:this.error};
   }
   async stop(){
-    const c=this.controller;this.controller=null;await this.loop?.stop();this.loop=null;this.freshness?.stop();this.freshness=null;
+    this.configurationGuard?.stop();this.configurationGuard=null;const c=this.controller;this.controller=null;await this.loop?.stop();this.loop=null;this.freshness?.stop();this.freshness=null;
     try{if(c){try{c.dispose();}finally{c.worker?.terminate();}}}finally{this.realm?.remove();this.realm=null;this.trackerGraphics=null;stopVideo(this.video);this.video=null;}
   }
 }

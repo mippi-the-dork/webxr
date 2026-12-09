@@ -56,6 +56,34 @@ export class VideoFreshness {
 export const screenAngle=()=>globalThis.screen?.orientation?.angle??globalThis.orientation??0;
 export function videoConfiguration(video){
  const track=video?.srcObject?.getVideoTracks?.()[0],s=track?.getSettings?.()??{};
- return [video?.videoWidth,video?.videoHeight,screenAngle(),s.deviceId??null,s.facingMode??null,Number.isFinite(s.zoom)?s.zoom:null];
+ return [video?.videoWidth,video?.videoHeight,screenAngle(),s.deviceId??null,s.facingMode??null,Number.isFinite(s.zoom)?s.zoom:null,s.width??null,s.height??null,s.resizeMode??null];
 }
 export function sameVideoConfiguration(a,b){return !!a&&!!b&&a.length===b.length&&a.every((v,i)=>v===b[i]);}
+
+// Optical configuration must remain fixed for a calibrated session. Listen to
+// changes even between render polls, and check again at every solver boundary.
+// A viewport resize alone is not a camera configuration change.
+export class CameraConfigurationGuard{
+ constructor(video,{onChange=()=>{},orientation=globalThis.screen?.orientation,window=globalThis.window}={}){
+  Object.assign(this,{video,onChange,orientation,window});this.initial=videoConfiguration(video);
+  this.track=video?.srcObject?.getVideoTracks?.()[0];this.invalidated=false;this.stopped=false;
+  this.changed=()=>this.check();
+  video?.addEventListener?.('resize',this.changed);
+  orientation?.addEventListener?.('change',this.changed);
+  window?.addEventListener?.('orientationchange',this.changed);
+ }
+ check(){
+  if(this.invalidated||this.stopped)return false;
+  const track=this.video?.srcObject?.getVideoTracks?.()[0];
+  if(track!==this.track||!sameVideoConfiguration(this.initial,videoConfiguration(this.video))){
+   this.invalidated=true;this.stop();this.onChange();return false;
+  }
+  return true;
+ }
+ stop(){
+  if(this.stopped)return;this.stopped=true;
+  this.video?.removeEventListener?.('resize',this.changed);
+  this.orientation?.removeEventListener?.('change',this.changed);
+  this.window?.removeEventListener?.('orientationchange',this.changed);
+ }
+}
