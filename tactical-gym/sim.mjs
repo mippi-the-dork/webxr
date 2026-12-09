@@ -102,6 +102,35 @@ export const MISSIONS={
  escort:{name:'Courier Crossing',goal:'Deliver the Geomancer to the exit',brief:'Get the Geomancer onto the gold exit tile alive within four rounds. Losing the Geomancer loses the battle. Other squad members can fight or open a route.'},
  survive:{name:'Last Light',goal:'Survive 3 enemy phases',brief:'Keep at least one squad member alive through three enemy phases. You do not need to defeat every enemy.'}
 };
+// Authored elimination encounters used by the extended expedition and practice menu.
+export const SKIRMISHES={
+ marsh:{name:'Silt Road',goal:'Defeat the ambush',brief:'Mud slows movement. Breakers punish exposed ledges; Hunters prefer low targets.'},
+ bastion:{name:'Broken Bastion',goal:'Break the defensive line',brief:'Stationary shields protect a firing position. Use terrain and displacement to open the approach.'},
+ summit:{name:'Crown of Stone',goal:'Defeat the summit guard',brief:'The final guard combines displacement, high ground and a stationary shield. Keep the squad mobile.'}
+};
+export function skirmish(name){
+ if(!Object.hasOwn(SKIRMISHES,name))throw Error('Unknown skirmish');
+ const s=fresh();s.encounter=name;
+ for(const t of s.tiles)Object.assign(t,{h:0,wall:false,immutable:false,surface:'grass'});
+ const place=(id,x,z,h,face,hp,role)=>{const u=unit(s,id);Object.assign(u,{pos:key(x,z),hp,face});if(role)u.role=role;s.tiles[u.pos].h=h;};
+ const heights=entries=>entries.forEach(([x,z,h])=>s.tiles[key(x,z)].h=h);
+ const wall=(x,z)=>Object.assign(s.tiles[key(x,z)],{wall:true,immutable:true});
+ const mud=entries=>entries.forEach(([x,z])=>s.tiles[key(x,z)].surface='mud');
+ if(name==='marsh'){
+  place('v',1,4,1,1,12);place('r',1,5,1,1,8);place('g',2,5,0,0,9);
+  place('b',2,4,1,3,5,'breaker');place('m',5,2,1,2,5,'hunter');place('b2',4,4,0,3,3);
+  heights([[1,3,1],[2,3,1],[4,2,1],[5,3,1]]);mud([[3,3],[3,4],[3,5],[4,5],[4,3]]);wall(3,2);
+ }else if(name==='bastion'){
+  place('v',2,5,0,0,12);place('r',1,4,1,0,8);place('g',3,5,0,0,9);
+  place('b',2,3,1,2,5,'sentinel');place('m',4,2,2,2,5,'hunter');place('b2',4,4,0,3,4,'breaker');
+  heights([[1,3,1],[2,2,1],[3,3,1],[4,3,1],[5,2,1]]);wall(3,2);wall(5,3);
+ }else{
+  place('v',2,5,1,0,12);place('r',1,5,1,0,8);place('g',3,5,0,0,9);
+  place('b',2,4,1,2,7,'breaker');place('m',4,2,2,2,6,'hunter');place('b2',3,3,1,2,5,'sentinel');
+  heights([[1,4,1],[2,3,1],[3,2,2],[4,3,1],[5,2,1],[5,3,1]]);wall(1,2);wall(5,4);mud([[3,4],[4,4]]);
+ }
+ return s;
+}
 export function mission(name){
  if(!Object.hasOwn(MISSIONS,name))throw new Error('Unknown mission '+name);
  const s=legacyEncounter();s.encounter=name;
@@ -138,7 +167,7 @@ export function mission(name){
 }
 export function objectiveStatus(s){
  const o=s.objective;
- if(!o)return {name:s.encounter,goal:'Defeat the enemy squad',progress:alive(s).filter(u=>u.team==='enemy').length+' enemies remaining',zone:[]};
+ if(!o)return {name:s.encounter,goal:SKIRMISHES[s.encounter]?.goal??'Defeat the enemy squad',progress:alive(s).filter(u=>u.team==='enemy').length+' enemies remaining',zone:[]};
  const z=o.zone,allies=z.some(p=>occupant(s,p)?.team==='player'),enemies=z.some(p=>occupant(s,p)?.team==='enemy');
  const completed=Math.min(o.limit,s.round-1+(s.outcome&&s.phase==='enemy'&&s.outcome==='victory'?1:0));
  let progress;
@@ -209,7 +238,7 @@ function checkOutcome(s,roundEnded=false){
  if(s.outcome)return;
  const o=s.objective;
  if(!alive(s).some(u=>u.team==='player')){finish(s,'defeat','Squad defeated');return;}
- if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&['vanguard','ranger'].includes(u.kind)))finish(s,'defeat','No combat-capable squad members remain');return;}
+ if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&(['vanguard','ranger'].includes(u.kind)||u.kind==='geomancer'&&hasModifier(s,u.id,'tremor'))))finish(s,'defeat','No combat-capable squad members remain');return;}
  if(o.kind==='defend'&&o.zone.some(p=>occupant(s,p)?.team==='enemy')){finish(s,'defeat','Gate breached');return;}
  if(o.kind==='escort'){
   const courier=unit(s,o.escort);
@@ -360,7 +389,7 @@ export function buildFixture(name){
  if(name==='stance'){place('v',2,4,0);place('r',3,4,0);place('b',3,3,0,2);place('m',4,2,0,2);}
  return s;
 }
-export function fixture(name){if(name.startsWith('build-'))return buildFixture(name.slice(6));if(Object.hasOwn(MISSIONS,name))return mission(name);if(name==='crossfire'){const s=fresh();s.encounter='crossfire';unit(s,'b2').hp=CLASSES.bulwark.hp;return s;}const s=legacyEncounter();if(name==='legacy')return s;s.encounter=name;if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
+export function fixture(name){if(Object.hasOwn(SKIRMISHES,name))return skirmish(name);if(name.startsWith('build-'))return buildFixture(name.slice(6));if(Object.hasOwn(MISSIONS,name))return mission(name);if(name==='crossfire'){const s=fresh();s.encounter='crossfire';unit(s,'b2').hp=CLASSES.bulwark.hp;return s;}const s=legacyEncounter();if(name==='legacy')return s;s.encounter=name;if(name==='ledge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'v'),{hp:12,pos:key(2,4)});Object.assign(unit(s,'b'),{hp:9,pos:key(3,4),face:3});s.tiles[key(4,4)].h=0;}
  if(name==='sight'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,2)});Object.assign(unit(s,'m'),{hp:6,pos:key(3,2)});}
  if(name==='terrain'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'g'),{hp:9,pos:key(1,4)});Object.assign(unit(s,'r'),{hp:8,pos:key(2,4)});Object.assign(unit(s,'m'),{hp:6,pos:key(5,4)});}
  if(name==='ridge'){s.units.forEach(u=>u.hp=0);Object.assign(unit(s,'r'),{hp:8,pos:key(1,4)});Object.assign(unit(s,'g'),{hp:9,pos:key(1,5)});Object.assign(unit(s,'m'),{hp:6,pos:key(4,4)});for(const [x,z,h] of [[1,4,0],[2,4,1],[3,4,0],[4,4,0]])s.tiles[key(x,z)].h=h;}
