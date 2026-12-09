@@ -1,17 +1,17 @@
 // Shared procedural art; all geometry/materials are cached for inexpensive rebuilds.
 export const CLASS_ART={
- vanguard:{color:0x397fba,accent:0xe9c580,letter:'V',icon:'sword',shape:'sword-and-shield'},
- ranger:{color:0x397d65,accent:0xbfdb8b,letter:'R',icon:'bow',shape:'hood-and-bow'},
- geomancer:{color:0x8265ae,accent:0xd7b8ff,letter:'G',icon:'crystal',shape:'robe-and-staff'},
- bulwark:{color:0x994a42,accent:0xbec5c6,letter:'B',icon:'shield',shape:'tower-shield'},
- marksman:{color:0xb77837,accent:0xf2c16f,letter:'M',icon:'crossbow',shape:'crossbow'}
+ vanguard:{color:0x437fb8,accent:0xf0c47f,letter:'V',icon:'sword',shape:'sword-and-shield'},
+ ranger:{color:0x308b79,accent:0xc3e5a4,letter:'R',icon:'bow',shape:'hood-and-bow'},
+ geomancer:{color:0x8c64bc,accent:0xe2c4ff,letter:'G',icon:'crystal',shape:'robe-and-staff'},
+ bulwark:{color:0xb14c45,accent:0xded7c5,letter:'B',icon:'shield',shape:'tower-shield'},
+ marksman:{color:0xbb7040,accent:0xf5d19b,letter:'M',icon:'crossbow',shape:'crossbow'}
 };
 export const CARDINALS=[{label:'N',x:0,z:-3.73,face:0,arrow:'↑'},{label:'E',x:3.73,z:0,face:1,arrow:'→'},{label:'S',x:0,z:3.73,face:2,arrow:'↓'},{label:'W',x:-3.73,z:0,face:3,arrow:'←'}];
 export const tokenArt=u=>({...CLASS_ART[u.kind],...(u.role==='warden'?{color:0x4c596b,accent:0xffcf72,letter:'W'}:u.role==='oracle'?{color:0x6c4caa,accent:0x8fe9f5,letter:'O'}:u.role==='titan'?{color:0x675a49,accent:0xed8358,letter:'T'}:u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{})});
 export function terrainArt(h,surface,parity){
- const ground=[[[0x718d5d,0x799565],0x93806a],[[0x8fa16d,0x98a875],0x8d7965],[[0xb0b98b,0xb8c092],0x897766]][h];
- if(surface==='mud')return {cap:parity%2?0x907254:0x846649,side:0x78614a,accent:0xb49a72};
- return {cap:surface==='water'?0x3d8da2:ground[0][parity%2],side:surface==='water'?0x45696a:ground[1],accent:surface==='water'?0x9ad7d6:0xb7c795};
+ const ground=[[[0x82966b,0x8b9e74],0x736754],[[0xa3aa7b,0xaab083],0x8c7e64],[[0xc1b58a,0xc9bd94],0xa3977a]][h];
+ if(surface==='mud')return {cap:parity%2?0x9d7b5e:0x927052,side:0x75604e,accent:0xc9a37e};
+ return {cap:surface==='water'?0x478d9f:ground[0][parity%2],side:surface==='water'?0x416a73:ground[1],accent:surface==='water'?0xa5dce0:0xd1d6ac};
 }
 export function createArt(T,mesh){
  const box=new T.BoxGeometry(1,1,1),ball=new T.IcosahedronGeometry(1,0),cone=new T.ConeGeometry(1,1,6),cylinder=new T.CylinderGeometry(1,1,1,8),robe=new T.CylinderGeometry(.57,1,1,8),bow=new T.TorusGeometry(1,.13,5,12,Math.PI),crystal=new T.OctahedronGeometry(1);
@@ -31,9 +31,9 @@ export function createArt(T,mesh){
   const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d');
   ctx.fillStyle='#'+style.cap.toString(16).padStart(6,'0');ctx.fillRect(0,0,128,128);
   let n=style.cap;const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
-  for(let j=0;j<180;j++){const x=rand()*128,y=rand()*128;ctx.fillStyle=j%2?'rgba(255,245,198,.065)':'rgba(30,44,24,.075)';ctx.fillRect(x,y,2+rand()*9,1+rand()*3);}
+  for(let j=0;j<110;j++){const x=rand()*128,y=rand()*128;ctx.fillStyle=j%2?'rgba(255,245,198,.065)':'rgba(30,44,24,.075)';ctx.fillRect(x,y,2+rand()*9,1+rand()*3);}
   if(water){ctx.strokeStyle='rgba(206,245,235,.22)';ctx.lineWidth=1.5;for(let j=0;j<8;j++){const x=rand()*100,y=rand()*128;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+10,y-3,x+24,y);ctx.stroke();}}
-  else {for(let j=0;j<12;j++){const x=rand()*128,y=rand()*128;ctx.strokeStyle=j%2?'rgba(218,225,155,.24)':'rgba(49,84,42,.23)';ctx.beginPath();ctx.moveTo(x-2,y+3);ctx.lineTo(x,y);ctx.lineTo(x+2,y+3);ctx.stroke();}}
+  else {for(let j=0;j<8;j++){const x=rand()*128,y=rand()*128;ctx.strokeStyle=j%2?'rgba(218,225,155,.24)':'rgba(49,84,42,.23)';ctx.beginPath();ctx.moveTo(x-2,y+3);ctx.lineTo(x,y);ctx.lineTo(x+2,y+3);ctx.stroke();}}
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
   const mat=new T.MeshStandardMaterial({map:tex,roughness:water?.58:.94});surfaces.set(k,mat);return mat;
  }
@@ -60,12 +60,12 @@ export function createArt(T,mesh){
 
  }
  function wall(group){
-  put(group,box,0x616963,0,.41,0,.82,.82,.82);
-  put(group,box,0x9d9b84,0,.86,0,.9,.12,.9);
+  put(group,box,0x69777b,0,.41,0,.82,.82,.82);
+  put(group,box,0xb6b5a3,0,.86,0,.9,.12,.9);
   put(group,box,0x888a77,0,.42,-.424,.72,.05,.025);
   put(group,box,0x888a77,.424,.42,0,.025,.05,.72);
   for(const h of [.22,.62]){
-   put(group,box,0x4e5750,0,h,-.415,.78,.025,.015);
+   put(group,box,0x46565d,0,h,-.415,.78,.025,.015);
    put(group,box,0x4e5750,.415,h,0,.015,.025,.78);
   }
   put(group,box,0x4e5750,-.12,.43,-.415,.024,.19,.02);
@@ -74,6 +74,9 @@ export function createArt(T,mesh){
  function miniature(turn,u){
   const art=tokenArt(u),armor=art.color,accent=art.accent,leather=0x554332,skin=0xe4b994,metal=0xc4cdce;
   const heavy=u.kind==='vanguard'||u.kind==='bulwark',archer=u.kind==='ranger'||u.kind==='marksman';
+  // Broad heraldic shapes read at tabletop distance; decoration stays on the miniature.
+  if(heavy)put(turn,box,armor,0,.35,.16,.37,.42,.065);
+  if(u.kind==='geomancer')put(turn,robe,accent,0,.20,0,.30,.065,.29);
   put(turn,box,leather,-.10,.13,0,.14,.18,.18);put(turn,box,leather,.10,.13,0,.14,.18,.18);
   put(turn,heavy?box:robe,armor,0,.37,0,heavy?.33:.26,.39,heavy?.24:.25);
   put(turn,box,accent,0,.28,-.125,.28,.065,.045);
@@ -96,6 +99,7 @@ export function createArt(T,mesh){
    if(u.role==='sentinel')put(turn,box,accent,0,.83,0,.075,.12,.29);
    if(u.role==='breaker'){for(const x of [-.19,.19])put(turn,cone,metal,x,.58,0,.09,.19,.09);put(turn,box,accent,-.15,.35,-.33,.24,.16,.035);put(turn,box,metal,.24,.66,-.08,.22,.13,.14);}
    put(turn,box,accent,-.15,.35,-.292,.07,.23,.03);
+   if(u.kind==='vanguard')put(turn,ball,accent,-.17,.36,-.28,.09,.09,.035);
    put(turn,box,metal,.24,.46,-.08,.075,.42,.045);put(turn,cone,metal,.24,.69,-.08,.045,.09,.035);
    put(turn,box,accent,.24,.23,-.08,.17,.05,.07);put(turn,box,leather,.24,.17,-.08,.055,.10,.055);
    put(turn,box,armor,0,.37,.14,.27,.35,.055);
