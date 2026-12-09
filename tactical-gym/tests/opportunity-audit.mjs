@@ -2,8 +2,8 @@
 import {alive,unitActions,targets,previewAction,copy,unit,distance,reachable,endRound} from '../sim.mjs';
 import {battleFor,newExpedition,ACT_POOLS} from '../expedition.mjs';
 export const FIRST_ACT=['ridge','defend','capture','escort','survive',...ACT_POOLS[0],'warden'];
-export function openingOpportunities(node,catalog=12){
- const s=battleFor(node,newExpedition(1,catalog).hp,[],catalog);
+export function openingOpportunities(node,catalog=12,board=null){
+ const s=board?copy(board):battleFor(node,newExpedition(1,catalog).hp,[],catalog);
  const rows=[];
  for(const u of alive(s).filter(u=>u.team==='player'))for(const action of unitActions(s,u.id))for(const pos of targets(s,u.id,action)){
   const p=previewAction(s,u.id,action,pos);
