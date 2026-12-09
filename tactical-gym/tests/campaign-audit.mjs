@@ -64,22 +64,22 @@ export function fight(s,opts={}){
 }
 const hash=(name,seed)=>[...name].reduce((n,c)=>Math.imul(n^c.charCodeAt(0),16777619)>>>0,seed>>>0);
 export function run(seed,rewardPolicy,opts={}){
- const r=newExpedition(seed,9,opts.job??null),battles=[],rewards=[];const model=opts.recovery??'current';const transitions=[];const resultOf=(status)=>({seed,rewardPolicy,status,stage:r.stage,battles,rewards,transitions});
+ const model=opts.recovery??'current';const production=model==='production';const r=newExpedition(seed,production?10:9,opts.job??null),battles=[],rewards=[];const transitions=[];const resultOf=(status)=>({seed,rewardPolicy,status,stage:r.stage,battles,rewards,transitions});
  while(r.status==='battle'){
   const result=fight(r.battle,{...opts,seed:seed+r.stage*101});
   battles.push({node:r.node,stage:r.stage,...result});
   if(!settleBattle(r))return resultOf('timeout');
-  if(model==='current'&&!validExpedition(r))throw Error('invalid settled checkpoint '+r.node);
+  if((model==='current'||production)&&!validExpedition(r))throw Error('invalid settled checkpoint '+r.node);
   if(r.status!=='reward')break;
   const choices=rewardOptions(r),upgrades=choices.filter(x=>MODIFIERS[x]);
   const best=upgrades.find(x=>MODIFIERS[x].job)??upgrades[0]??'recover';
   const reward=['passive','recovery-and-reward'].includes(model)?best:rewardPolicy==='recover'?'recover':rewardPolicy==='draft'?best:result.hp<17?'recover':best;
-  if(!chooseReward(r,reward))throw Error('invalid reward '+reward);if(model==='current'&&!validExpedition(r))throw Error('invalid reward checkpoint '+reward);rewards.push(reward);
+  if(!chooseReward(r,reward))throw Error('invalid reward '+reward);if((model==='current'||production)&&!validExpedition(r))throw Error('invalid reward checkpoint '+reward);rewards.push(reward);
   if(r.status==='victory')break;
   // Match preferred route by stable identity, not index in a filtered list.
-  const before={...r.hp},actEnd=r.stage%4===3;
+  const before=production?{...r.history.at(-1).hp}:{...r.hp},actEnd=r.stage%4===3;
   // Experimental recovery is intentionally outside the production save contract.
-  if(model!=='current'){
+  if(model!=='current'&&!production){
    const amount=model==='recovery-and-reward'?5:['passive','hybrid3','act-rest','act-reassembly'].includes(model)?3:2;
    for(const id of Object.keys(full))if(r.hp[id]>0)r.hp[id]=actEnd&&['act-rest','act-reassembly'].includes(model)?full[id]:Math.min(full[id],r.hp[id]+amount);
    if(actEnd&&model==='act-reassembly'){for(const id of Object.keys(full))if(!r.hp[id])r.hp[id]=Math.ceil(full[id]/2);}
@@ -87,7 +87,7 @@ export function run(seed,rewardPolicy,opts={}){
   }
   const routes=routeOptions(r),priority=opts.routePlan?.[r.stage+1]??routes.slice().sort((a,b)=>hash(a,seed+r.stage)-hash(b,seed+r.stage));
   const node=priority.find(n=>routes.includes(n));transitions.push({stage:r.stage,actEnd,reward,before,after:{...r.hp},preferred:priority[0],chosen:node??null,matched:node===priority[0]});if(!node)return resultOf('route-blocked');
-  if(!enterNode(r,node)||(model==='current'&&!validExpedition(r)))throw Error('invalid route '+node);
+  if(!enterNode(r,node)||((model==='current'||production)&&!validExpedition(r)))throw Error('invalid route '+node);
  }
  return resultOf(r.status);
 }
@@ -95,6 +95,7 @@ export function study(mode='encounters',seed=1,opts={}){
  if(mode==='encounters')return Object.keys(ENCOUNTERS).map(node=>({node,...fight(battleFor(node,full,[]),{...opts,seed})}));
  if(mode==='jobs')return JOB_STONES.flatMap(job=>['marsh','bastion','summit'].map(node=>({job,node,...fight(battleFor(node,full,[job,...Object.keys(MODIFIERS).filter(x=>MODIFIERS[x].requires===job)]),{...opts,seed})})));
  if(mode==='campaign')return ['recover','draft','adaptive'].map(p=>run(seed,p,opts));
+ if(mode==='production')return [{model:'production',...run(seed,'adaptive',{...opts,recovery:'production'})}];
  if(['recovery','act-recovery','planner'].includes(mode)){const routePlan={};const template=newExpedition(seed,9);for(let i=0;i<11;i++){template.battle.outcome='victory';settleBattle(template);chooseReward(template,'skip');const routes=routeOptions(template).sort((a,b)=>hash(a,seed+i)-hash(b,seed+i));routePlan[i+1]=routes;enterNode(template,routes[0]);}if(mode==='planner')return [2,6,12].map(width=>({model:'hybrid3',width,...run(seed,'adaptive',{...opts,width,routePlan,recovery:'hybrid3'})}));
  const models=mode==='act-recovery'?['current','hybrid3','act-rest','act-reassembly','recovery-and-reward']:['current','passive','hybrid','hybrid-revive'];
  return models.map(model=>({model,...run(seed,'adaptive',{...opts,routePlan,recovery:model==='hybrid-revive'?'hybrid':model,revive:model==='hybrid-revive'})}));}
