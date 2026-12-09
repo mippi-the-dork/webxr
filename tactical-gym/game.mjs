@@ -18,8 +18,8 @@ let renderer,flat=false,SurfaceProvider,ImageProvider,arPending=null;
 try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});}catch(e){flat=true;}
 if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.xr.enabled=false;}
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.01,100),anchor=new T.Group(),board=new T.Group(),raycaster=new T.Raycaster();
-scene.add(anchor,new T.HemisphereLight(0xfff4dd,0x637d69,2.2));anchor.add(board);
-const sun=new T.DirectionalLight(0xffe5bd,2);sun.position.set(4,9,6);scene.add(sun);
+scene.add(anchor,new T.HemisphereLight(0xfff5df,0x778577,1.75));anchor.add(board);
+const sun=new T.DirectionalLight(0xffe5bd,2.15);sun.position.set(4,9,6);scene.add(sun);const fillLight=new T.DirectionalLight(0xc2ddec,.45);fillLight.position.set(-5,4,-6);scene.add(fillLight);
 const control=new OrbitControls(camera,canvas);control.enableDamping=true;control.enablePan=true;control.screenSpacePanning=true;control.mouseButtons.RIGHT=T.MOUSE.PAN;control.minDistance=6;control.maxDistance=24;control.maxPolarAngle=Math.PI*.47;control.minPolarAngle=.05;
 function recenter(){overview=false;camera.position.set(8,10,11);control.target.set(0,.3,0);control.update();$('overview').classList.remove('active');}
 recenter();
@@ -47,7 +47,7 @@ function rebuild(){
   return;
  }
  board.clear();picks=[];labels=[];const legal=new Set(mode&&selected?targets(s,selected,mode):[]);
- mesh(geom.base,0x493c2f,board,0,-.18,0,1.10,1.6,1.10);mesh(geom.base,0xb49a70,board,0,-.025,0,1.09,.35,1.09);art.compass(board);
+ mesh(geom.base,0x513b2c,board,0,-.18,0,1.10,1.6,1.10);mesh(geom.base,0xa78355,board,0,-.025,0,1.09,.35,1.09);art.compass(board);
  s.tiles.forEach((t,i)=>{const [x,z]=pos(i),y=top(i),style=terrainArt(t.h,t.surface,x+z+6),color=style.side;
  const block=mesh(geom.tile,color,board,x,y/2,z,1,y,1);block.userData.tile=i;picks.push(block);tileMeshes.set(i,block);const decor=new T.Group();decor.position.set(x,y,z);board.add(decor);tileDecor.set(i,decor);art.ground(decor,style,t,i);
  if(zone.has(i)){for(const [dx,dz] of [[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]]){const marker=mesh(geom.tile,0xffdc81,board,x+dx,y+.045,z+dz,.18,.07,.18);marker.userData.tile=i;picks.push(marker);}}
@@ -55,7 +55,7 @@ function rebuild(){
  if(legal.has(i)||inspection===i){const h=mesh(geom.tile,legal.has(i)?(ACTIONS[mode].target==='tile'?0x79b9e8:ACTIONS[mode].target==='terrain'?0xc3a1ed:ACTIONS[mode].target==='ally'?0x94e7b0:0xe99966):0xeacf80,board,x,y+.015,z,.91,.028,.91);h.userData.tile=i;picks.push(h);}
  });
  for(const u of alive(s)){const [x,z]=pos(u.pos),y=top(u.pos),g=new T.Group();g.position.set(x,y,z);board.add(g);unitMeshes.set(u.id,g);
- const friendly=u.team==='player';
+ const friendly=u.team==='player';art.shadow(g);
  mesh(geom.disk,friendly?0x406a9c:0x9a4c40,g,0,.045,0);
  if(guardActive(s,u.id))mesh(geom.ring,0x94e7b0,g,0,.025,0,1.3,1,1.3);
  if(forecast&&forecast.damage.some(v=>v.id===u.id))mesh(geom.ring,0xf76b68,g,0,.04,0,1.4,1,1.4);
@@ -64,8 +64,8 @@ function rebuild(){
  const turn=new T.Group();turn.rotation.y=-u.face*Math.PI/2;g.add(turn);
  const arrow=mesh(geom.arrow,0xffe9a9,turn,0,.16,-.43,1.2,1.15,1.2);arrow.rotation.x=-Math.PI/2;
  art.miniature(turn,u);
- const label=new T.Group();label.position.set(0,1.10,0);g.add(label);mesh(geom.bar,0x27342c,label,0,0,0);mesh(geom.bar,friendly?0x96d99c:0xf08872,label,-.3*(1-u.hp/CLASSES[u.kind].hp),0,.035,u.hp/CLASSES[u.kind].hp,1,1);labels.push(label);
- g.traverse(o=>{if(o.isMesh){o.userData.tile=u.pos;picks.push(o);}});
+ const label=new T.Group();label.position.set(0,1.15,0);g.add(label);mesh(geom.bar,0x27342c,label,0,0,0);mesh(geom.bar,friendly?0x96d99c:0xf08872,label,-.3*(1-u.hp/CLASSES[u.kind].hp),0,.035,u.hp/CLASSES[u.kind].hp,1,1);labels.push(label);
+ g.traverse(o=>{if(o.isMesh&&!o.userData.decorative){o.userData.tile=u.pos;picks.push(o);}});
  }
 }
 // Effects are disposable presentation of an already committed simulation.
