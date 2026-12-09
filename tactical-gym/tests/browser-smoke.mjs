@@ -2,7 +2,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import fixture from './expedition-replay-catalog14.mjs';
-import {newExpedition,checkpoint,validExpedition,EXPEDITION_KEY,rewardOptions} from '../expedition.mjs';
+import {newExpedition,checkpoint,validExpedition,EXPEDITION_KEY,rewardOptions,CURRENT_CATALOG} from '../expedition.mjs';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 try{
  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
@@ -11,6 +11,14 @@ try{
   await page.goto('http://127.0.0.1:8765/tactical-gym/?view=2d');
   await page.locator('#flat-board button').first().waitFor();
   await page.locator('#expedition').click();
+  const start=page.locator('[data-expedition-start]');
+  assert.ok(await start.isVisible());
+  assert.ok(await page.evaluate(()=>Boolean(document.querySelector('[data-expedition-start]').compareDocumentPosition(document.querySelector('.expedition-tools'))&Node.DOCUMENT_POSITION_FOLLOWING)));
+  const help=page.locator('details.expedition-help');
+  assert.equal(await help.getAttribute('open'),null);
+  await help.locator('summary').click();
+  await page.getByText('Recovery: surviving heroes regain up to 3 HP',{exact:false}).waitFor();
+  await help.locator('summary').click();
   await page.getByRole('button',{name:'Playtest recorder',exact:true}).click();
   await page.getByRole('button',{name:'Start recording',exact:true}).click();
   await page.getByRole('button',{name:'Stop recording',exact:true}).waitFor();
@@ -49,6 +57,9 @@ try{
   await page.getByRole('button',{name:'Playtest recorder',exact:true}).click();
   await page.getByRole('button',{name:'Start recording',exact:true}).click();
   await page.getByRole('button',{name:'Back to expedition',exact:true}).click();
+  assert.ok(await page.locator('.run-summary').textContent().then(t=>t.includes('Act 1')&&t.includes('Battle 1 of 12')));
+  assert.equal(await page.locator('details').filter({has:page.getByText('Inspect squad build',{exact:true})}).getAttribute('open'),null);
+  assert.ok(await page.evaluate(()=>Boolean(document.querySelector('[data-expedition-resume]').compareDocumentPosition(document.querySelector('.expedition-tools'))&Node.DOCUMENT_POSITION_FOLLOWING)));
   await page.locator('[data-expedition-resume]').click();
   for(let index=0;index<2;index++){
    const battle=fixture.battles[index];
@@ -104,5 +115,17 @@ try{
   await page.locator('#expedition').click();await page.locator('[data-expedition-resume]').click();
   const resumed=await saved();assert.equal(resumed.stage,2);assert.equal(resumed.node,'spillway');assert.ok(validExpedition(resumed));
   assert.deepEqual(errors,[]);await page.close();console.log('EXPEDITION PASS '+(touch?'touch':'mouse'));
+ }
+ // Verify fresh creation separately from deterministic checkpoint replay.
+ for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+  const page=await browser.newPage({viewport,reducedMotion:'reduce'});
+  const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:8765/tactical-gym/?view=2d');
+  await page.locator('#flat-board button').first().waitFor();
+  await page.locator('#expedition').click();
+  await page.locator('[data-expedition-start]').click();
+  const initial=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)),EXPEDITION_KEY);
+  assert.ok(validExpedition(initial));assert.equal(initial.catalog,CURRENT_CATALOG);assert.equal(initial.stage,0);assert.equal(initial.node,'ridge');assert.equal(initial.status,'battle');
+  assert.deepEqual(errors,[]);await page.close();console.log('FRESH EXPEDITION PASS '+viewport.width+'x'+viewport.height);
  }
 }finally{await browser.close();}
