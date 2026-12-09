@@ -7,7 +7,7 @@ import {combatCues} from '../presentation.mjs';
 
 const roundtrip=r=>assert.equal(validExpedition(JSON.parse(JSON.stringify(checkpoint(r)))),true,'catalog '+r.catalog+' stage '+r.stage+' '+r.status);
 test('Every catalog traverses its full strategic progression',()=>{
- for(let catalog=1;catalog<=9;catalog++)for(let seed=0;seed<16;seed++){
+ for(let catalog=1;catalog<=10;catalog++)for(let seed=0;seed<16;seed++){
   const r=newExpedition(seed,catalog,catalog>=6&&seed%2?'sniper':null);
   for(let i=0;i<12;i++){
    roundtrip(r);r.battle.outcome='victory';assert.ok(settleBattle(r));roundtrip(r);
