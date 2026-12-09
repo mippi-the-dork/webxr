@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 186-test baseline, run #77 (48393988053): https://github.com/mippi-the-dork/webxr/actions/runs/48393988053
+Last verified regression: 187-test baseline, run #82 (48402661792): https://github.com/mippi-the-dork/webxr/actions/runs/48402661792
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -184,11 +184,19 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - cb9a603cbc3ae04e87746ed64ab8287dfa9a46a8: full-expedition regression test, exercises real action execution, settlement, reward choices, route legality and save checkpoint validation. Authored suite 187; latest verified baseline 186, new test pending.
 - Decision: proceed toward versioned redundancy-aware production selector if replay test passes and classification/eligibility contracts reviewed. Do not change catalog12 or older reward histories. No production changes this pass.
 
+## Latest pass: opt-in Catalog 13
+
+- Full catalog12 expedition replay passed in regression 48402661792. Verified baseline 187.
+- 63b6dad6bd9704d1e09f95768468986cd06cf3a1: expedition.mjs supports catalog13 in constructor and save validation; rewardOptions preserves catalog12 and earlier exactly and replaces fully shared slots only for catalog13. Uses rewardContext from presentation.mjs as shared classification; this is now a versioned rules dependency and must not be modified casually. Same hero+rarity preferred, then same rarity, then weighted eligible nonshared alternatives; preserve nonshared offers/jobs/recover/skip. No candidate means omit redundant slot. Same seeded replacement algorithm as research. Combat rules unchanged (campaignRules>=12).
+- dc5182f0ad6137b25bbb06fc01804e270ae32738: three new tests including 3840 seeded reward configurations compared to research selector, eligibility, catalog13 checkpoint/route, and rejection of formerly legal redundant reward. Authored 190; CI pending.
+- Default constructor and game startup deliberately remain catalog12 until verification. Next pass should activate catalog13 after green regression, bump cache version, verify old replay and new default. Review all literal catalog guards in tests and source before activation.
+- No production default switch, combat balance, recovery or layout changes. Missing two combat pairs still unverified.
+
 ## Next work, in order
 
-1. Verify full expedition replay regression for cb9a603cbc3ae04e87746ed64ab8287dfa9a46a8; check if two missing comparison jobs can be retrieved. Preserve fixed catalog12 replay.
+1. Verify catalog13 regression for dc5182f0ad6137b25bbb06fc01804e270ae32738. Fix any failures and inspect exact count. If green, change newExpedition default and game startup to 13, bump cache version, rerun regression. Keep old catalogs and full catalog12 replay intact.
 2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
-3. Implement versioned catalog13 redundancy-aware selector (production default only after test verification), share pure overlap classification with presentation, preserve exact catalog12 and earlier histories, update all catalog guards and game startup. Test old checkpoint compatibility and new reward eligibility/replay. Investigate final-stage reward purpose and boss recovery redundancy separately.
+3. After activation, investigate final-stage reward purpose and boss recovery redundancy separately. Preserve catalog13 history behavior; isolate versioned rule classification from mutable presentation copy. Add a complete catalog13 replay after a successful production-rule run.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
 5. Improve reward synergy transparency, route choice information and specialization identity. No new categories until existing ones validated.
 6. First-act vertical slice: coherent learning sequence, mastery opportunities, pacing, clarity, feedback. Keep twelve-battle campaign intact.
@@ -197,11 +205,11 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test passed; catalog13 tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
-- One full successful catalog12 expedition fixture captured; regression pending.
+- One full successful catalog12 expedition fixture captured and regression validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
 - Browser caching: index currently uses tactical-14 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
