@@ -1,8 +1,8 @@
 import * as T from 'three';
 import {OrbitControls} from '../ice-cream-park/vendor/OrbitControls.js';
 import {NativeProvider,nativeSupported,BrowserARView,ManagedProvider} from '../shared/ar/index.mjs';
-import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reachable,clearLine,distance,reason,act,previewAction,undoMove,orient,beginEnemy,enemyAction,fresh,fixture,validSave,SAVE_KEY,MISSIONS,objectiveStatus,MODIFIERS,actionSpec,unitActions,guardActive,BUILD_FIXTURES,unitName,unitDescription} from './sim.mjs';
-import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode} from './expedition.mjs';
+import {SIZE,CLASSES,ACTIONS,coords,key,alive,occupant,unit,targets,reachable,clearLine,distance,reason,act,previewAction,undoMove,orient,beginEnemy,enemyAction,fresh,fixture,validSave,SAVE_KEY,MISSIONS,SKIRMISHES,objectiveStatus,MODIFIERS,actionSpec,unitActions,guardActive,BUILD_FIXTURES,unitName,unitDescription} from './sim.mjs';
+import {EXPEDITION_KEY,ENCOUNTERS,newExpedition,validExpedition,checkpoint,settleBattle,rewardOptions,routeOptions,chooseReward,enterNode,expeditionLength,ROUTE_REWARDS,recoveryValue} from './expedition.mjs';
 import {LAB_MAPS,LAB_BUILDS,labState,labConfig,labTitle,labSummary} from './lab.mjs';
 import {forecastPhase,combatCues,LESSONS,lessonState} from './presentation.mjs';
 import {createArt,terrainArt,tokenArt,CARDINALS} from './art.mjs';
@@ -163,7 +163,7 @@ function update({rebuildBoard=true}={}){
  if(mode&&(!unit(s,selected)||!targets(s,selected,mode).length))mode=null;
  pendingTarget=null;clearPreview();const u=unit(s,selected),play=canPlay(),objective=objectiveStatus(s),lab=labConfig(s.encounter),lesson=LESSONS.find(l=>l.id===s.encounter);
  forecast=play?{damage:potentialThreats(s)}:null;$('threats').disabled=!play;$('threats').classList.toggle('active',threatsOn);$('threats').setAttribute('aria-pressed',String(threatsOn));const summary=$('threat-summary');summary.hidden=true;summary.textContent='';
- $('encounter-name').textContent=scenario==='expedition'?'Expedition '+(expedition.stage+1)+'/3 · '+ENCOUNTERS[expedition.node].name:lesson?lesson.name:lab?labTitle(lab.map,lab.build):BUILD_FIXTURES[s.encounter?.slice(6)]??MISSIONS[s.encounter]?.name??({'ridge-crossing':'Ridge Crossing',legacy:'Original encounter',crossfire:'Crossfire',ledge:'Ledge',ridge:'Squad synergy',sight:'Line of sight',terrain:'Terrain',collision:'Displacement'})[s.encounter??'legacy']??'Encounter';
+ $('encounter-name').textContent=scenario==='expedition'?'Expedition '+(expedition.stage+1)+'/'+expeditionLength(expedition)+' · '+ENCOUNTERS[expedition.node].name:lesson?lesson.name:lab?labTitle(lab.map,lab.build):BUILD_FIXTURES[s.encounter?.slice(6)]??MISSIONS[s.encounter]?.name??SKIRMISHES[s.encounter]?.name??({'ridge-crossing':'Ridge Crossing',legacy:'Original encounter',crossfire:'Crossfire',ledge:'Ledge',ridge:'Squad synergy',sight:'Line of sight',terrain:'Terrain',collision:'Displacement'})[s.encounter??'legacy']??'Encounter';
  $('objective-goal').textContent=scenario==='expedition'&&expedition.node==='elite'?ENCOUNTERS.elite.goal:objective.goal;$('objective-progress').textContent=lesson?lesson.brief:lab?labSummary(s):objective.progress;$('objective-progress').hidden=!s.objective&&!lab&&!lesson;
  $('round').textContent='Round '+s.round+' · '+(s.outcome?s.outcome:s.phase==='player'?'Your phase':'Enemy phase');
  $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>{const b=document.createElement('button');b.dataset.unit=v.id;b.classList.toggle('active',v.id===selected);b.setAttribute('aria-pressed',String(v.id===selected));b.disabled=!v.hp||!play;
@@ -231,10 +231,10 @@ function expeditionChoice(c,label,detail,fn,data={}){
 }
 function showExpedition(){
  openDialog('Expedition',c=>{
-  const intro=document.createElement('p');intro.textContent='Three battles. Health and casualties persist. After each of the first two victories, choose recovery or a modifier. Losing an objective ends the run.';c.append(intro);
+  const intro=document.createElement('p');intro.textContent=(expedition?expeditionLength(expedition):4)+' battles. Health and casualties persist. After each non-final victory, choose recovery or a modifier. Losing an objective ends the run.';c.append(intro);
   if(!expedition){expeditionChoice(c,'Start expedition','Begin Ridge Crossing with a full squad.',startExpedition,{expeditionStart:'true'});return;}
   const r=expedition,heading=document.createElement('p');heading.className='run-summary';
-  heading.textContent='Seed '+r.seed+' · '+(r.status==='victory'?'Expedition complete':r.status==='defeat'?'Expedition lost':'Battle '+(r.stage+1)+' of 3');c.append(heading);
+  heading.textContent='Seed '+r.seed+' · '+(r.status==='victory'?'Expedition complete':r.status==='defeat'?'Expedition lost':'Battle '+(r.stage+1)+' of '+expeditionLength(r));c.append(heading);
   const health=document.createElement('div');health.className='run-health';
   for(const id of ['v','r','g']){
    const u=unit(r.battle,id),hp=r.status==='battle'?u.hp:r.hp[id],p=document.createElement('span');p.textContent=CLASSES[u.kind].name+' '+hp+'/'+CLASSES[u.kind].hp+(hp===0?' · Fallen':'');health.append(p);
@@ -243,24 +243,27 @@ function showExpedition(){
   const map=document.createElement('div');map.className='run-map branching-map';
   const node=(id,stageIndex)=>{const h=r.history[stageIndex],item=document.createElement('div');item.className='run-node '+(h?.node===id?(h.outcome==='victory'?'cleared':'failed'):r.stage===stageIndex&&r.node===id?'current':h?'bypassed':'future');const name=document.createElement('strong'),detail=document.createElement('span');name.textContent=ENCOUNTERS[id].name;detail.textContent=h?.node===id?h.outcome==='victory'?'Cleared · '+h.round+' rounds':'Failed':r.stage===stageIndex&&r.node===id?'Current encounter':ENCOUNTERS[id].goal;item.append(name,detail);return item;};
   map.append(node('ridge',0));
-  const branches=document.createElement('div');branches.className='run-branches';
-  const chosen=r.history[1]?.node??(r.stage===1?r.node:null);
-  const routes=chosen?[chosen]:routeOptions({...r,stage:0,status:'route'});
-  for(const id of routes)branches.append(node(id,1));map.append(branches,node('elite',2));c.append(map);
+  for(let i=1;i<expeditionLength(r)-1;i++){
+   const branches=document.createElement('div');branches.className='run-branches';
+   const chosen=r.history[i]?.node??(r.stage===i?r.node:null);
+   const routes=chosen?[chosen]:routeOptions({...r,stage:i-1,status:'route'});
+   for(const id of routes)branches.append(node(id,i));map.append(branches);
+  }
+  map.append(node(r.catalog===4?'summit':'elite',expeditionLength(r)-1));c.append(map);
   if(r.status==='victory'||r.status==='defeat'){
    const p=document.createElement('p');p.textContent=r.reason;c.append(p);
    expeditionChoice(c,'New expedition','Start another run with full health and new reward and route choices.',startExpedition,{expeditionStart:'true'});
   }else if(r.status==='battle'){
    expeditionChoice(c,scenario==='expedition'?'Return to battle':'Resume expedition',ENCOUNTERS[r.node].goal,()=>{dialog.close();if(scenario!=='expedition')activateExpedition();},{expeditionResume:'true'});
   }else if(r.status==='reward'){
-   const p=document.createElement('p');p.textContent='Choose one reward. Recovery restores up to 5 HP to each living hero; fallen heroes cannot return.';c.append(p);
+   const p=document.createElement('p');p.textContent='Choose one reward. Recovery restores up to '+(r.catalog===4&&r.node==='survive'?7:5)+' HP to each living hero; fallen heroes cannot return.';c.append(p);
    for(const id of rewardOptions(r)){
-    const detail=id==='recover'?'Restore '+['v','r','g'].reduce((n,i)=>n+(r.hp[i]>0?Math.min(5,CLASSES[unit(r.battle,i).kind].hp-r.hp[i]):0),0)+' total HP to the squad.':id==='skip'?'Continue without a reward.':CLASSES[unit(r.battle,MODIFIERS[id].unit).kind].name+' · '+MODIFIERS[id].description;
+    const detail=id==='recover'?'Restore '+recoveryValue(r)+' total HP to the squad.':id==='skip'?'Continue without a reward.':CLASSES[unit(r.battle,MODIFIERS[id].unit).kind].name+' · '+MODIFIERS[id].description;
     expeditionChoice(c,id==='recover'?'Recover':id==='skip'?'Skip reward':MODIFIERS[id].name,detail,()=>{if(!chooseReward(r,id))return;persistExpedition();showExpedition();},{reward:id});
    }
   }else{
-   const p=document.createElement('p');p.textContent=r.stage===1?'Final test: bring your remaining squad and upgrades to Iron Ridge.':'Adapt: select an objective that suits your remaining squad and chosen upgrade.';c.append(p);
-   for(const id of routeOptions(r))expeditionChoice(c,ENCOUNTERS[id].name,ENCOUNTERS[id].goal+(ENCOUNTERS[id].brief?' · '+ENCOUNTERS[id].brief:''),()=>{if(!enterNode(r,id))return;dialog.close();activateExpedition();},{route:id});
+   const p=document.createElement('p');p.textContent=r.stage===expeditionLength(r)-2?'Final test: bring your remaining squad and upgrades to the final battle.':'Choose a battlefield that suits your surviving squad and build.';c.append(p);
+   for(const id of routeOptions(r))expeditionChoice(c,ENCOUNTERS[id].name,ENCOUNTERS[id].goal+(ENCOUNTERS[id].brief?' · '+ENCOUNTERS[id].brief:'')+(r.catalog===4&&ROUTE_REWARDS[id]?' · Favored reward: '+MODIFIERS[ROUTE_REWARDS[id]].name:'')+(r.catalog===4&&id==='survive'?' · Recovery up to 7 HP.':''),()=>{if(!enterNode(r,id))return;dialog.close();activateExpedition();},{route:id});
   }
   if(r.status!=='victory'&&r.status!=='defeat')addButton(c,'Abandon and start new expedition',()=>openDialog('Abandon expedition?',d=>{const p=document.createElement('p');p.textContent='Your current expedition will be replaced. Your practice checkpoint will not change.';d.append(p);addButton(d,'Confirm new expedition',startExpedition);addButton(d,'Keep current expedition',showExpedition);}));
   if(scenario==='expedition')addButton(c,'Return to saved practice battle',restoreMain);
@@ -287,7 +290,7 @@ $('encounters').onclick=()=>openDialog('Encounters',c=>{
  addButton(c,'Return to saved encounter',restoreMain);
  addButton(c,'Training lessons',lessonMenu);
  addButton(c,'Build Lab · Compare squad loadouts',()=>labMenu(labConfig(s.encounter)?.map??null));
- for(const [id,m] of Object.entries(MISSIONS)){
+ for(const [id,m] of Object.entries({...MISSIONS,...SKIRMISHES})){
   const b=document.createElement('button');b.className='mission-choice';b.dataset.mission=id;
   const title=document.createElement('strong');title.textContent=m.name+' · '+m.goal;
   const detail=document.createElement('span');detail.textContent=m.brief;b.append(title,detail);b.onclick=()=>{dialog.close();reset(id);};c.append(b);
