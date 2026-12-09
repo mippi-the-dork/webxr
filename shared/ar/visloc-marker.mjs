@@ -103,7 +103,7 @@ export class VislocMarkerProvider{
  beginRecovery(reason){
   if(!this.running||this.recovery)return;
   if(this.recoveryCount>=3){this.fail('Repeated tracking interruptions. Restart AR.');return;}
-  this.recoveryCount++;this.epoch++;this.pending=null;this.busy=false;this.core.invalidate(reason);this.recorder?.finish(reason);this.input?.stop();this.session?.stop();this.lastRecovery={reason,attempt:this.recoveryCount};this.recovery={since:performance.now(),lastMotion:null,starting:false};
+  this.recoveryCount++;this.epoch++;this.pending=null;this.busy=false;this.core.invalidate(reason);this.recorder?.finish(reason);const previous=this.session?.lastResponse??null;this.input?.stop();this.session?.stop();this.lastRecovery={reason,attempt:this.recoveryCount,previousResponse:previous};this.recovery={since:performance.now(),lastMotion:null,starting:false};
  }
  pollRecovery(now,fresh){
   const r=this.recovery;if(!r)return;
@@ -111,10 +111,10 @@ export class VislocMarkerProvider{
   if(r.starting||!fresh.fresh||!r.lastMotion||now-r.lastMotion.t>120||cameraInterrupted(this.video))return;
   r.starting=true;const epoch=this.epoch;
   void (async()=>{try{
-   await this.session.start(this.rig,{detectMarker:true});
+   const replacement=new VislocWorkerSession(()=>new Worker(workerUrl,{type:'module'}));this.session=replacement;await replacement.start(this.rig,{detectMarker:true});
    if(!this.running||epoch!==this.epoch||this.recovery!==r)return;
    if(!this.guard.check()||document.hidden)return;
-   this.input=new VislocStreamInput(this.session);this.motionStarted=false;this.lastMotion=-Infinity;this.motionClock=null;this.startedAt=performance.now();this.key=this.fresh.sequence;this.recovery=null;this.lastRecovery.completed=true;
+   this.input=new VislocStreamInput(replacement);this.motionStarted=false;this.lastMotion=-Infinity;this.motionClock=null;this.startedAt=performance.now();this.key=this.fresh.sequence;this.recovery=null;this.lastRecovery.completed=true;
   }catch(e){if(this.running&&epoch===this.epoch)this.fail('Tracking recovery failed: '+e.message);}})();
  }
  interrupt(reason){this.recorder?.finish(reason);if(this.interrupted)return;this.interrupted=true;this.pending=null;this.core?.invalidate(reason);}

@@ -77,6 +77,8 @@ try{
   await p.locator('#confirm-anchor').click();await tap();await waitReport('tile taps: '+(kind==='motion'?2:3));report.checks.push(kind+' interruption: fresh worker, marker confirmation and preserved board');
  };
  await verifyRecovery('motion');await verifyRecovery('late');await stop();await waitExit();await released();
+ // A sustained motion outage must not keep the camera indefinitely.
+ await start();await waitPlace();await p.evaluate(()=>window.sendMotion=false);await waitReport('Tracking: restart required');await released();await stop();await waitExit();await p.evaluate(()=>window.sendMotion=true);report.checks.push('sustained motion outage requires restart and releases resources');
  }else if(mode==='churn'){
  const cdp=engine==='chromium'?await p.context().newCDPSession(p):null;
  for(let i=0;i<100;i++){

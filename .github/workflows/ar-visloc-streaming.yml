@@ -18,7 +18,7 @@ jobs:
         run: |
           npm install --no-save --no-package-lock --ignore-scripts eslint@9.39.1 globals@16.5.0
           npx --no-install eslint --config tools/ar-visloc-eslint.config.mjs tools/ar-visloc-*.mjs shared/ar/visloc-*.mjs ar-lab/lab.mjs ar-lab/replay.mjs
-      - name: Check adapter fixtures
+      - name: Check adapter and recovery classification fixtures
         run: |
           node tools/ar-visloc-replay.mjs --self-test
           node tools/ar-compare-trackers.mjs --self-test
