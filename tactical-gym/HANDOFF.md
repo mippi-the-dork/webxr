@@ -52,7 +52,7 @@ Crafting Play lenses: MDA (mechanics, dynamics, aesthetics); AGE (actions into g
 
 ## Evidence and decisions
 
-Last verified regression: 190-test baseline, run #85 (48403797683): https://github.com/mippi-the-dork/webxr/actions/runs/48403797683
+Last verified regression: 192-test baseline, run #92 (48409425232): https://github.com/mippi-the-dork/webxr/actions/runs/48409425232
 
 Historical studies:
 - Catalog 10 production: 100 seeds, 53 wins, 31 defeats, 16 timeouts. Oracle 19 failures, Gate Watch 8. Planner outcomes not human difficulty estimates.
@@ -201,9 +201,19 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 0142980a082a45b104bb1ddcf932cf0c65cf4d6e: two additional tests for default catalog, all legacy constructors and frozen classification parity. Authored baseline 192, pending verification.
 - Catalog13 default committed; actual browser deployment/device behavior not independently checked. No combat, layouts, recovery or rarity-weight changes.
 
+## Latest pass: activation fix, reward hierarchy and specialization pacing
+
+- Regression #90 failed 191/192 solely because stone-combo.test.mjs asserted the obsolete catalog12 default. e048aa6005febfaac0ed95d10674c89df9311bbd pins that legacy test explicitly to catalog12, preserving checkpoint tampering rejection. Regression #92 (48409425232) passed all 192 tests.
+- 7690284cea5719deb059dcd9e1ae518cfc3c7fa6: structured reward choice lines in game.mjs (hero/job, effect, direct changes, use, overlap warning, synergy, prerequisite). Job Stones show associated Epic/Legendary names. Hide Recover in catalog>=10 when recoveryPreview('recover') gives no incremental HP compared with skip. Underlying rewardOptions and chooseReward unchanged. Final reward note clarifies no further battles. Victory/defeat summary records clears, generic mastery, sum of battle rounds, actual last-battle survivors.
+- b81c74220b345cc40aa7c49e9d796b86eab30858: structured reward and completion summary CSS.
+- 1e4c7ff0b14d3a5ac579153a70e2babd6447141d: specialization-pacing.mjs, synthetic full-health successful trajectories, actual catalog13 selector; 256 seeds x 10 starts x 2 policies=5120 trajectories, 61440 planned rewards. Tracks per-job eligibility, first offer stage, acquisition, both branches. Excludes final reward from experiential acquisition metrics. Conditional on full squad survival; not a combat balance or human study.
+- aa9f2890005ee5033208bcf862c85602cf0bbed6: dedicated pacing workflow.
+- cce4a9e685bca10d8420278ce3564a594f437f42: cache key tactical-16.
+- No reward rule, combat, layout, rarity, recovery or catalog changes. UI changes not independently browser-tested. New pacing workflow pending verification. Catalog13 full expedition replay still outstanding.
+
 ## Next work, in order
 
-1. Verify regression for 0142980a082a45b104bb1ddcf932cf0c65cf4d6e and game activation; investigate failures (especially tests assuming default catalog12) before further rule changes. Confirm old complete replay and 192-test count.
+1. Verify regression after cce4a9e685bca10d8420278ce3564a594f437f42 and specialization workflow aa9f2890005ee5033208bcf862c85602cf0bbed6. Read all pacing RESULT rows, distinguish eligible/offered/acquired and delays by job acquisition stage. Assess whether targeted specialization guarantees merit a new catalog.
 2. Validate additional additive/non-additive interactions and cross-character synergies. Audit full vs partial redundancy classifications (including conditional action effects and prerequisites), and improve reward UI readability.
 3. After activation, investigate final-stage reward purpose and boss recovery redundancy separately. Preserve catalog13 history behavior; isolate versioned rule classification from mutable presentation copy. Add a complete catalog13 replay after a successful production-rule run.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
@@ -214,11 +224,11 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 ## Known limitations and risks
 
-- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test passed; catalog13 opt-in tests passed; default activation tests pending. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
+- Initial and expanded opportunity audits and initial variant workflow verified. Revised variant workflow with passive comparison and replay verification passed. Fixed replay regression tests and three-action sequence study passed. Contextual general-upgrade tests passed; nine interaction tests passed; four reward context tests passed; three replacement-selector tests passed. Combat comparison successful for 30 retrieved pairs; full replay test passed; catalog13 opt-in tests passed; default activation validated (192/192); latest UI/pacing changes pending verification. Counts may include equivalent actions; one-action defensive forecast, Manhattan courier progress and two-action attack combinations are limited proxies. Neither opening counts nor planner wins establish encounter quality.
 - Oracle and Gate Watch remain balance investigation priorities; no production nerfs authorized by this assessment.
 - Automated forecasts may reveal too much information; assess optional usage with humans.
 - Visual presentation and audio quality have not been independently validated on real devices.
 - One full successful catalog12 expedition fixture captured and regression validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-15 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-16 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
