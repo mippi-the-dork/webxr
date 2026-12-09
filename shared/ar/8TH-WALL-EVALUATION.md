@@ -54,3 +54,6 @@ Visloc remains independent. Its last reproducibility run 48427719073 had two suc
 
 ## Implementation pass
 Private preview source in tools/8thwall-game-preview; prepare.sh stages exact npm version and original package outside checkout. Ground plane intersection is an estimated y=0 plane, not arbitrary table detection. Five by five board with 37 mm tiles and 40 mm pitch yields 197 mm width (corrected swapped dimensions in plan). Tracking NORMAL, 250 ms application freshness, alignment confirmation, terminal page hide/graphics loss; reload required between sessions initially. No actual engine execution or device validation in this pass. No binary committed. Confirm Three.js module dependencies and package integrity before runtime test.
+
+## Local execution workflow
+Corrected missing three.core.js and preserved Three.js license. Staging verifies exact npm identity and SHA-512 integrity before extraction. Added isolated CI smoke on Chromium/WebKit, no injected pose, local-only network policy, records initialization/exit/errors, no engine artifacts published. Desktop allowedDevices ANY for game smoke; this does not establish mobile support. Physical placement, camera release and normal tracking remain unverified. CI execution pending.

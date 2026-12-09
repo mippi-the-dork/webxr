@@ -50,6 +50,9 @@ User authorized investigation of 8th Wall as optional game AR. Public distributi
 ### Authorized 8th Wall isolated gameplay preview
 User approved proceeding with original binary for game use, no reverse engineering or independent tracker improvement. Added isolated source and local staging script tools/8thwall-game-preview; original package stays outside repository, no automatic public deployment. Uses documented XR8 Threejs, absolute scale, NORMAL status, estimated ground plane, 197 mm board, tap state, alignment confirmation, terminal hide/graphics loss. Runtime not validated; exact npm distribution fetch not executed yet. See evaluation document. Independent AR unchanged.
 
+### 8th Wall local game smoke (pending)
+Added .github/workflows/8thwall-game-smoke.yml; stages original npm engine outside checkout, checks npm package SHA-512, fixes Three.js missing core import and license, loads game preview in Chromium/WebKit with external requests blocked, records public API startup/exit and errors. No injected poses or cross-tracker benchmarks, no proprietary artifact upload; removes staged engine after test. Desktop allowedDevices ANY for smoke. Physical tracking and actual camera release not asserted. Review workflow result next. No independent AR/game edits.
+
 ## Architecture and code map
 - `shared/ar/index.mjs` provider exports; `native.mjs` native WebXR; `surface.mjs` tinyvio and marker-assisted fallback; `image.mjs` isolated MindAR image tracker. Existing games use these, not visloc.
 - `shared/ar/lifecycle.mjs` ManagedProvider cancellation/late cleanup; `camera.mjs` rear video acquisition and release; `graphics.mjs` WebGL loss; `tracking-gate.mjs` blocks interactions on loss or revision, requires anchor confirmation; `math.mjs` rigid matrices, projection, rays.

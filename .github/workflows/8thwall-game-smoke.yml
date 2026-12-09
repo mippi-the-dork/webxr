@@ -1,0 +1,40 @@
+name: 8th Wall private game smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/8thwall-game-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage original engine outside checkout
+        run: bash tools/8thwall-game-preview/prepare.sh "$RUNNER_TEMP/private-game"
+      - name: Install isolated browser test tools
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium webkit
+      - name: Chromium local game smoke
+        run: node tools/8thwall-game-preview/smoke.mjs "$RUNNER_TEMP/private-game" "$RUNNER_TEMP/chromium.json" chromium
+      - name: WebKit local game smoke
+        if: always()
+        run: node tools/8thwall-game-preview/smoke.mjs "$RUNNER_TEMP/private-game" "$RUNNER_TEMP/webkit.json" webkit
+      - name: Remove proprietary package
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/private-game"
+      - name: Preserve game smoke reports only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: game-smoke-reports
+          path: |
+            ${{ runner.temp }}/chromium.json
+            ${{ runner.temp }}/webkit.json
+          if-no-files-found: warn
+          retention-days: 7
