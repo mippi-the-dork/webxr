@@ -37,7 +37,99 @@ export const ACTIONS={
  guard:{name:'Guard',cost:1,range:1,target:'ally',description:'Protect an adjacent ally: the next direct enemy hit is reduced by 2 while the Vanguard remains adjacent. Expires next player phase.'}
 };
 // Expedition modifiers are scoped to the battle state and never modify base specs.
-export const MODIFIERS={
+export const EXPANSION_MODIFIERS={
+ "march": {
+  "name": "Forced March",
+  "unit": "v",
+  "rarity": "uncommon",
+  "description": "Move has one extra movement point."
+ },
+ "flank": {
+  "name": "Flanking Strike",
+  "unit": "v",
+  "rarity": "uncommon",
+  "description": "Strike deals 2 extra damage from behind."
+ },
+ "ledgeforce": {
+  "name": "Ledge Force",
+  "unit": "v",
+  "rarity": "rare",
+  "description": "Shove falls deal 1 extra damage."
+ },
+ "collisionforce": {
+  "name": "Crushing Impact",
+  "unit": "v",
+  "rarity": "rare",
+  "description": "Shove collisions deal 1 extra damage to the displaced enemy."
+ },
+ "edgeforce": {
+  "name": "Boundary Break",
+  "unit": "v",
+  "rarity": "rare",
+  "description": "Shove edge impacts deal 1 extra damage."
+ },
+ "surefoot": {
+  "name": "Surefooted",
+  "unit": "r",
+  "rarity": "uncommon",
+  "description": "Move ignores mud movement penalties."
+ },
+ "closeaim": {
+  "name": "Close Aim",
+  "unit": "r",
+  "rarity": "uncommon",
+  "description": "Shoot deals 1 extra damage at range 1 or 2."
+ },
+ "farshot": {
+  "name": "Far Shot",
+  "unit": "r",
+  "rarity": "rare",
+  "description": "Shoot deals 1 extra damage at range 4 or beyond."
+ },
+ "rearshot": {
+  "name": "Rear Shot",
+  "unit": "r",
+  "rarity": "rare",
+  "description": "Shoot deals 2 extra damage from behind."
+ },
+ "steadyshot": {
+  "name": "Steady Shot",
+  "unit": "r",
+  "rarity": "uncommon",
+  "description": "Shoot deals 1 extra damage at equal elevation."
+ },
+ "earthwalk": {
+  "name": "Earthwalk",
+  "unit": "g",
+  "rarity": "uncommon",
+  "description": "Move ignores mud movement penalties."
+ },
+ "stonepath": {
+  "name": "Stone Path",
+  "unit": "g",
+  "rarity": "uncommon",
+  "description": "Move has one extra movement point."
+ },
+ "uplift": {
+  "name": "Uplift",
+  "unit": "g",
+  "rarity": "rare",
+  "description": "Raise an allied occupied tile to restore 1 HP to its occupant."
+ },
+ "subsidence": {
+  "name": "Subsidence",
+  "unit": "g",
+  "rarity": "rare",
+  "description": "Lower an enemy occupied tile to deal 1 damage."
+ },
+ "landslide": {
+  "name": "Landslide",
+  "unit": "g",
+  "rarity": "rare",
+  "description": "Lower also affects an eligible tile behind the target."
+ }
+};
+export const MODIFIERS={...EXPANSION_MODIFIERS,
  edge:{name:'Keen Edge',unit:'v',description:'Vanguard Strike deals 4 damage instead of 3.'},
  sight:{name:'Long Sight',unit:'r',description:'Ranger Shoot reaches 5 tiles instead of 4.'},
  reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'},
@@ -92,7 +184,7 @@ export function actionSpec(s,id,action){
  if(action==='shove'&&hasModifier(s,id,'warlord'))spec.damage++;
  if(action==='shoot'){if(hasModifier(s,id,'sniper'))spec.range++;if(hasModifier(s,id,'snare'))spec.damage++;}
  if(action==='reposition'&&hasModifier(s,id,'scout'))spec.range++;
- if(action==='move'&&hasModifier(s,id,'trailblazer'))spec.range++;
+ if(action==='move'&&(hasModifier(s,id,'trailblazer')||hasModifier(s,id,'march')||hasModifier(s,id,'stonepath')))spec.range++;
  if(['raise','lower'].includes(action))spec.range+=(hasModifier(s,id,'earthshaper')?1:0)+(hasModifier(s,id,'ward')?1:0);
  const extra=action==='shove'?'aftershock':action==='shoot'?'ricochet':['raise','lower'].includes(action)?'fault':null;
  if(extra&&hasModifier(s,id,extra))spec.description+=' '+MODIFIERS[extra].description;
@@ -1397,7 +1489,7 @@ export function reachable(s,u,action='move'){
  const spec=actionSpec(s,u.id,action),maxStep=action==='reposition'?2:1, paths=new Map([[u.pos,[]]]),costs=new Map([[u.pos,0]]),queue=[u.pos];
  while(queue.length){queue.sort((a,b)=>costs.get(a)-costs.get(b));const p=queue.shift(),path=paths.get(p),spent=costs.get(p);if(spent>=spec.range)continue;
   const [x,z]=coords(p);for(const [dx,dz] of DIRS){const nx=x+dx,nz=z+dz;if(!inBounds(nx,nz))continue;const n=key(nx,nz);
-   const cost=spent+(tile(s,n).surface==='mud'&&action!=='reposition'?2:1);
+   const cost=spent+(tile(s,n).surface==='mud'&&action!=='reposition'&&!hasModifier(s,u.id,'surefoot')&&!hasModifier(s,u.id,'earthwalk')?2:1);
    if(cost>spec.range||(costs.get(n)??Infinity)<=cost||tile(s,n).wall||occupant(s,n)||Math.abs(tile(s,n).h-tile(s,p).h)>maxStep)continue;
    costs.set(n,cost);paths.set(n,[...path,n]);queue.push(n);
   }
@@ -1460,7 +1552,7 @@ function checkOutcome(s,roundEnded=false){
  if(s.outcome)return;
  const o=s.objective;
  if(!alive(s).some(u=>u.team==='player')){finish(s,'defeat','Squad defeated');return;}
- if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&(['vanguard','ranger'].includes(u.kind)||u.kind==='geomancer'&&(hasModifier(s,u.id,'tremor')||hasModifier(s,u.id,'elementalist')))))finish(s,'defeat','No combat-capable squad members remain');return;}
+ if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&(['vanguard','ranger'].includes(u.kind)||u.kind==='geomancer'&&(hasModifier(s,u.id,'tremor')||hasModifier(s,u.id,'elementalist')||hasModifier(s,u.id,'subsidence')))))finish(s,'defeat','No combat-capable squad members remain');return;}
  if(o.kind==='defend'&&o.zone.some(p=>occupant(s,p)?.team==='enemy')){finish(s,'defeat','Gate breached');return;}
  if(o.kind==='escort'){
   const courier=unit(s,o.escort);
@@ -1507,27 +1599,28 @@ export function act(s,id,action,target){
  if(a.target==='tile'){const path=action==='leap'?[target]:reachable(s,u,action).get(target);u.face=facing(path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;}
  else if(action==='bog'){tile(s,target).surface='mud';event(s,'terrain','Grass becomes mud',{target});s.stats.terrain++;}
  else if(a.target==='terrain'){
-  const secondary=(hasModifier(s,id,'fault')||hasModifier(s,id,'tectonic')||hasModifier(s,id,'runesmith'))?faultTile(s,u,target,a.delta):null;
+  const secondary=(hasModifier(s,id,'fault')||hasModifier(s,id,'tectonic')||hasModifier(s,id,'runesmith')||action==='lower'&&hasModifier(s,id,'landslide'))?faultTile(s,u,target,a.delta):null;
   tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
-  if(['lower','excavate'].includes(action)&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0);if(n)damage(s,v,n,u);}
+  if(['lower','excavate'].includes(action)&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0)+(hasModifier(s,id,'subsidence')?1:0);if(n)damage(s,v,n,u);}
+  if(action==='raise'&&v&&v.team===u.team&&hasModifier(s,id,'uplift')&&v.hp<CLASSES[v.kind].hp){v.hp++;s.healed??={};s.healed[v.id]=(s.healed[v.id]??0)+1;event(s,'heal',unitName(v)+' recovers 1 HP',{id:v.id,target,amount:1});}
   if(action==='terraform'){const [x,z]=coords(target);for(const [dx,dz] of DIRS){if(!inBounds(x+dx,z+dz))continue;const p=key(x+dx,z+dz),t=tile(s,p);if(!t.wall&&!t.immutable&&t.h<MAX_HEIGHT){t.h++;s.stats.terrain++;event(s,'fault','Terraform raises neighboring tile',{target:p});}}}
   if(secondary!==null&&action!=='terraform'){tile(s,secondary).h+=a.delta;s.stats.terrain++;const [x,z]=coords(secondary);event(s,'fault','Fault Line: tile '+(x+1)+','+(z+1)+' elevation '+tile(s,secondary).h,{target:secondary});}
  }
  else if(action==='rally'){v.ap=Math.min(MAX_AP,v.ap+1);event(s,'refund',unitName(v)+' gains 1 AP',{id:v.id,target});}
- else if(action==='rune'){const amount=Math.min(3,CLASSES[v.kind].hp-v.hp);v.hp+=amount;event(s,'heal',unitName(v)+' recovers '+amount+' HP',{id:v.id,target,amount});}
+ else if(action==='rune'){const amount=Math.min(3,CLASSES[v.kind].hp-v.hp);v.hp+=amount;s.healed??={};s.healed[v.id]=(s.healed[v.id]??0)+amount;event(s,'heal',unitName(v)+' recovers '+amount+' HP',{id:v.id,target,amount});}
  else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
   const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
-  u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;damage(s,v,a.damage+bonus+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:!['shove','bulwark'].includes(action)});
+  u.face=facing(u.pos,target);const bonus=action==='shoot'?((hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye'))&&tile(s,u.pos).h>tile(s,target).h?2:0)+(hasModifier(s,id,'trapper')&&tile(s,target).surface==='mud'?2:0):0;const rear=v.face===(facing(v.pos,u.pos)+2)%4,dist=distance(u.pos,target),same=tile(s,u.pos).h===tile(s,target).h;const tacticalBonus=(action==='strike'&&rear&&hasModifier(s,id,'flank')?2:0)+(action==='shoot'?((dist<=2&&hasModifier(s,id,'closeaim')?1:0)+(dist>=4&&hasModifier(s,id,'farshot')?1:0)+(rear&&hasModifier(s,id,'rearshot')?2:0)+(same&&hasModifier(s,id,'steadyshot')?1:0)):0);damage(s,v,a.damage+bonus+tacticalBonus+(u.role==='oracle'&&action==='shoot'&&tile(s,u.pos).h>tile(s,target).h?2:0),u,{direct:!['shove','bulwark'].includes(action)});
   if(action==='strike'&&!v.hp&&(hasModifier(s,id,'pursuit')||hasModifier(s,id,'frenzy'))){u.ap=Math.min(MAX_AP,u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
   if(action==='cleave')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1)){event(s,'aftershock','Cleave hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,a.damage,u,{direct:true});}
   if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
   if(action==='shove'){s.stats.shoves++;if(v.hp>0){
    const [x,z]=coords(target),[dx,dz]=DIRS[u.face],nx=x+dx,nz=z+dz;
-   if(!inBounds(nx,nz)){damage(s,v,3,u);event(s,'edge','Edge impact: '+CLASSES[v.kind].name);}
+   if(!inBounds(nx,nz)){damage(s,v,3+(hasModifier(s,id,'edgeforce')?1:0),u);event(s,'edge','Edge impact: '+CLASSES[v.kind].name);}
    else{const dest=key(nx,nz),blocker=occupant(s,dest),drop=tile(s,target).h-tile(s,dest).h;
-    if(tile(s,dest).wall||blocker||drop<0){damage(s,v,2,u);if(blocker)damage(s,blocker,1,u);event(s,'collision','Blocked displacement');}
-    else {v.pos=dest;event(s,'push',unitName(v)+' displaced',{id:v.id,target:dest});if(drop>0){const n=damage(s,v,drop*2,u);s.stats.fallDamage+=n;event(s,'fall','Fall from '+drop+' level(s)');if(hasModifier(s,id,'aftershock')||hasModifier(s,id,'hammer')){for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,dest)===1&&tile(s,w.pos).h===tile(s,dest).h)){event(s,'aftershock','Aftershock hits '+CLASSES[other.kind].name,{id:other.id,target:other.pos});damage(s,other,2,u);}}}}
+    if(tile(s,dest).wall||blocker||drop<0){damage(s,v,2+(hasModifier(s,id,'collisionforce')?1:0),u);if(blocker)damage(s,blocker,1,u);event(s,'collision','Blocked displacement');}
+    else {v.pos=dest;event(s,'push',unitName(v)+' displaced',{id:v.id,target:dest});if(drop>0){const n=damage(s,v,drop*2+(hasModifier(s,id,'ledgeforce')?1:0),u);s.stats.fallDamage+=n;event(s,'fall','Fall from '+drop+' level(s)');if(hasModifier(s,id,'aftershock')||hasModifier(s,id,'hammer')){for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(w.pos,dest)===1&&tile(s,w.pos).h===tile(s,dest).h)){event(s,'aftershock','Aftershock hits '+CLASSES[other.kind].name,{id:other.id,target:other.pos});damage(s,other,2,u);}}}}
    }
   }}
  }
