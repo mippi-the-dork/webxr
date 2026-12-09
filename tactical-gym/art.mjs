@@ -14,7 +14,29 @@ export function terrainArt(h,surface,parity){
 }
 export function createArt(T,mesh){
  const box=new T.BoxGeometry(1,1,1),ball=new T.IcosahedronGeometry(1,0),cone=new T.ConeGeometry(1,1,6),cylinder=new T.CylinderGeometry(1,1,1,8),robe=new T.CylinderGeometry(.57,1,1,8),bow=new T.TorusGeometry(1,.13,5,12,Math.PI),crystal=new T.OctahedronGeometry(1);
- const plaques=new Map();
+ // Shared painted surface textures and one shadow plane per miniature.
+ const plaques=new Map(),surfaces=new Map();
+ const surfaceGeo=new T.PlaneGeometry(.91,.91).rotateX(-Math.PI/2);
+ const shadowGeo=new T.PlaneGeometry(.88,.88).rotateX(-Math.PI/2);
+ const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;
+ const sc=shadowCanvas.getContext('2d'),gradient=sc.createRadialGradient(32,32,5,32,32,31);
+ gradient.addColorStop(0,'rgba(15,24,18,.44)');gradient.addColorStop(.52,'rgba(15,24,18,.28)');gradient.addColorStop(1,'rgba(15,24,18,0)');
+ sc.fillStyle=gradient;sc.fillRect(0,0,64,64);
+ const shadowTexture=new T.CanvasTexture(shadowCanvas);
+ const shadowMaterial=new T.MeshBasicMaterial({map:shadowTexture,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
+ function shadow(group){const m=new T.Mesh(shadowGeo,shadowMaterial);m.position.y=.013;m.userData.decorative=true;group.add(m);}
+ function paintedSurface(style,water){
+  const k=style.cap+':'+water;if(surfaces.has(k))return surfaces.get(k);
+  const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d');
+  ctx.fillStyle='#'+style.cap.toString(16).padStart(6,'0');ctx.fillRect(0,0,128,128);
+  let n=style.cap;const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
+  for(let j=0;j<180;j++){const x=rand()*128,y=rand()*128;ctx.fillStyle=j%2?'rgba(255,245,198,.065)':'rgba(30,44,24,.075)';ctx.fillRect(x,y,2+rand()*9,1+rand()*3);}
+  if(water){ctx.strokeStyle='rgba(206,245,235,.22)';ctx.lineWidth=1.5;for(let j=0;j<8;j++){const x=rand()*100,y=rand()*128;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+10,y-3,x+24,y);ctx.stroke();}}
+  else {for(let j=0;j<12;j++){const x=rand()*128,y=rand()*128;ctx.strokeStyle=j%2?'rgba(218,225,155,.24)':'rgba(49,84,42,.23)';ctx.beginPath();ctx.moveTo(x-2,y+3);ctx.lineTo(x,y);ctx.lineTo(x+2,y+3);ctx.stroke();}}
+  const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
+  const mat=new T.MeshStandardMaterial({map:tex,roughness:water?.58:.94});surfaces.set(k,mat);return mat;
+ }
+
  const put=(p,g,c,x,y,z,sx,sy,sz)=>mesh(g,c,p,x,y,z,sx,sy,sz);
  function compass(board){
   // Arrows are fixed to board coordinates; letters face the viewer.
@@ -31,16 +53,22 @@ export function createArt(T,mesh){
  }
  function ground(group,style,t,i){
   put(group,box,style.cap,0,-.027,0,.94,.07,.94);
-  // Subtle inlaid detail stays below the unit bases and never blocks selection.
-  if(t.surface==='water'){put(group,box,style.accent,-.16,.016,.28,.33,.008,.024);put(group,box,style.accent,.22,.016,-.27,.23,.008,.018);}
-  else if(i%3===0)put(group,box,style.accent,-.30,.016,.29,.16,.01,.035);
-  else if(i%5===0)put(group,ball,0x6d8058,.31,.015,-.27,.08,.025,.06);
+  const surface=new T.Mesh(surfaceGeo,paintedSurface(style,t.surface==='water'));surface.position.y=.009;group.add(surface);
+  // Keep raised decoration in the corner, clear of the central unit base.
+  if(t.surface!=='water'&&i%7===0){put(group,ball,0x91927b,.34,.025,-.32,.07,.035,.055);}
+
  }
  function wall(group){
   put(group,box,0x616963,0,.41,0,.82,.82,.82);
   put(group,box,0x9d9b84,0,.86,0,.9,.12,.9);
   put(group,box,0x888a77,0,.42,-.424,.72,.05,.025);
   put(group,box,0x888a77,.424,.42,0,.025,.05,.72);
+  for(const h of [.22,.62]){
+   put(group,box,0x4e5750,0,h,-.415,.78,.025,.015);
+   put(group,box,0x4e5750,.415,h,0,.015,.025,.78);
+  }
+  put(group,box,0x4e5750,-.12,.43,-.415,.024,.19,.02);
+  put(group,box,0x4e5750,.415,.43,.12,.02,.19,.024);
  }
  function miniature(turn,u){
   const art=tokenArt(u),armor=art.color,accent=art.accent,leather=0x554332,skin=0xe4b994,metal=0xc4cdce;
@@ -48,26 +76,43 @@ export function createArt(T,mesh){
   put(turn,box,leather,-.10,.13,0,.14,.18,.18);put(turn,box,leather,.10,.13,0,.14,.18,.18);
   put(turn,heavy?box:robe,armor,0,.37,0,heavy?.33:.26,.39,heavy?.24:.25);
   put(turn,box,accent,0,.28,-.125,.28,.065,.045);
+  put(turn,box,leather,0,.28,.015,.30,.065,.25);
+  put(turn,box,accent,0,.28,-.145,.075,.075,.035);
+  if(!heavy){put(turn,box,armor,-.14,.43,-.02,.10,.23,.12);put(turn,box,skin,-.14,.31,-.055,.075,.08,.08);put(turn,box,armor,.14,.43,-.02,.10,.23,.12);put(turn,box,skin,.14,.31,-.055,.075,.08,.08);}
+
   if(heavy){
    put(turn,ball,metal,0,.66,0,.19,.19,.17);
    put(turn,box,0x3b464b,0,.645,-.145,.23,.055,.06);
+   put(turn,box,metal,0,.59,-.155,.055,.10,.04);
+   put(turn,box,accent,0,.42,-.13,.12,.12,.025);
+   put(turn,box,metal,-.19,.49,0,.16,.09,.22);put(turn,box,metal,.19,.49,0,.16,.09,.22);
    put(turn,box,armor,-.19,.46,0,.12,.14,.20);put(turn,box,armor,.19,.46,0,.12,.14,.20);
    // Tower shield is visibly taller and broader than the Vanguard's round shield.
    const shield=u.kind==='bulwark'?put(turn,box,metal,-.15,.34,-.24,.37,.51,.08):put(turn,cylinder,metal,-.17,.36,-.23,.20,.06,.20);
    if(u.kind==='vanguard')shield.rotation.x=Math.PI/2;
    if(u.role==='sentinel')put(turn,box,accent,0,.83,0,.075,.12,.29);
    put(turn,box,accent,-.15,.35,-.292,.07,.23,.03);
-   put(turn,box,metal,.24,.43,-.08,.06,.48,.065);put(turn,box,accent,.24,.23,-.08,.17,.05,.07);
+   put(turn,box,metal,.24,.46,-.08,.075,.42,.045);put(turn,cone,metal,.24,.69,-.08,.045,.09,.035);
+   put(turn,box,accent,.24,.23,-.08,.17,.05,.07);put(turn,box,leather,.24,.17,-.08,.055,.10,.055);
+   put(turn,box,armor,0,.37,.14,.27,.35,.055);
   }else if(archer){
    put(turn,ball,armor,0,.65,0,.21,.23,.19);put(turn,ball,skin,0,.61,-.14,.115,.11,.045);
-   put(turn,box,armor,0,.35,.15,.30,.39,.075);
+   const cloak=put(turn,robe,armor,0,.38,.12,.23,.37,.11);cloak.rotation.x=-.10;
+   put(turn,box,leather,.14,.44,.15,.10,.27,.10);
+   if(u.kind==='ranger'){for(const dx of [-.024,.024])put(turn,box,accent,.14+dx,.62,.15,.018,.13,.018);}
+   put(turn,box,0x3d4231,0,.625,-.182,.075,.025,.02);
+   put(turn,box,accent,0,.53,-.12,.07,.07,.04);
    if(u.kind==='ranger'){const b=put(turn,bow,leather,.26,.42,-.10,.20,.25,.20);b.rotation.y=Math.PI/2;b.rotation.z=-Math.PI/2;put(turn,box,accent,.26,.42,-.10,.025,.43,.025);}
    else{put(turn,box,leather,.25,.42,-.13,.10,.10,.45);put(turn,box,accent,.25,.42,-.29,.42,.06,.07);}
    if(u.role==='skirmisher')put(turn,box,accent,0,.68,.15,.25,.08,.11);
   }else{
    put(turn,ball,skin,0,.64,0,.15,.17,.15);put(turn,cone,armor,0,.79,0,.22,.27,.22);
    put(turn,box,leather,.27,.44,-.05,.06,.78,.06);put(turn,crystal,accent,.27,.88,-.05,.12,.17,.12);
+   put(turn,cylinder,accent,.27,.78,-.05,.075,.055,.075);
+   put(turn,box,0xd9d4ba,0,.56,-.115,.14,.13,.05);
+   put(turn,box,accent,0,.40,-.13,.075,.075,.035);
+   put(turn,box,accent,0,.16,-.17,.22,.045,.035);
   }
  }
- return {compass,ground,wall,miniature};
+ return {compass,ground,wall,miniature,shadow};
 }
