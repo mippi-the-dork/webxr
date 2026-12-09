@@ -49,3 +49,16 @@ export function createAccomplishments(){
  }
  };
 }
+
+// Encounter-specific emphasis, not required action lists or a new mastery gate.
+// Earned evidence outside these suggestions is equally valid and remains visible.
+const FOCUS={
+ ridge:['combination','environment'],defend:['protection','objective'],capture:['objective','protection'],
+ escort:['objective','protection'],survive:['protection','objective'],ford:['combination','protection'],
+ watchtower:['combination','protection'],orchard:['combination','protection'],spillway:['environment','combination'],
+ warden:['formation','environment','combination'],oracle:['height','protection','combination'],titan:['environment','combination']
+};
+export function encounterAccomplishments(node,earned=[]){
+ const relevant=new Set(FOCUS[node]??[]);
+ return {observed:earned.map(e=>({...e,relevant:relevant.has(e.id)})),opportunities:[...relevant].filter(id=>!earned.some(e=>e.id===id)).map(id=>({id,label:ACCOMPLISHMENTS[id]}))};
+}
