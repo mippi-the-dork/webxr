@@ -1,0 +1,38 @@
+name: AR visloc research
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/ar-visloc-research.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Check adapter fixtures
+        run: node tools/ar-visloc-replay.mjs --self-test
+      - name: Fetch pinned upstream source
+        run: |
+          git init "$RUNNER_TEMP/visloc"
+          git -C "$RUNNER_TEMP/visloc" remote add origin https://github.com/rsasaki0109/visloc-rs.git
+          git -C "$RUNNER_TEMP/visloc" fetch --depth=1 origin ec628ee84d8d7355f90e1a1ad686573ee4184f35
+          git -C "$RUNNER_TEMP/visloc" checkout --detach FETCH_HEAD
+      - name: Install pinned tools
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal
+          cargo +1.94.0 install wasm-bindgen-cli --version 0.2.129 --locked
+      - name: Build and initialize
+        run: bash tools/ar-visloc-build.sh "$RUNNER_TEMP/visloc" "$RUNNER_TEMP/visloc-build"
+      - name: Preserve research artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: visloc-research
+          path: ${{ runner.temp }}/visloc-build
+          if-no-files-found: warn
+          retention-days: 7
