@@ -2,7 +2,7 @@ name: Tactical Gym browser smoke
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/tactical-browser-smoke.yml','tactical-gym/tests/browser-smoke.mjs']
+    paths: ['.github/workflows/tactical-browser-smoke.yml','tactical-gym/*.mjs','tactical-gym/index.html','tactical-gym/style.css','tactical-gym/tests/browser-smoke.mjs','shared/ar/**','ice-cream-park/vendor/**']
   workflow_dispatch:
 permissions:
   contents: read
