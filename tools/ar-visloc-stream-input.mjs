@@ -17,10 +17,11 @@ export class VislocStreamInput{
   if(!Number.isFinite(t)||t<=this.frameTime||t>now||now-t>250){this.dropped++;return null;}
   if(this.session.state!=='ready'||this.session.pending){this.dropped++;return null;}
   if(this.origin===null||t<this.origin){this.dropped++;return null;}
-  const index=this.imu.findIndex(s=>s.t>=t);
-  if(index<0||this.imu[index].t-t>120){this.dropped++;return null;}
-  const batch=this.imu.splice(0,index+1),ns=v=>Math.round((v-this.origin)*1e6);
-  this.lastSent=batch.at(-1).t;this.frameTime=t;
+  const alreadyBracketed=this.lastSent>=t;
+  const index=alreadyBracketed?-1:this.imu.findIndex(s=>s.t>=t);
+  if((!alreadyBracketed&&index<0)||(alreadyBracketed?this.lastSent:this.imu[index].t)-t>120){this.dropped++;return null;}
+  const batch=alreadyBracketed?[]:this.imu.splice(0,index+1),ns=v=>Math.round((v-this.origin)*1e6);
+  if(batch.length)this.lastSent=batch.at(-1).t;this.frameTime=t;
   try{const result=await this.session.frame(ns(t),gray,new Float64Array(batch.flatMap(s=>[ns(s.t),...s.gyro,...s.accel])));
    if(!result||this.stopped)return null;
    if(this.now()-t>250)this.fail('capture result stale');

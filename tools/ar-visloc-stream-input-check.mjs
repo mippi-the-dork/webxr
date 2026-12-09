@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {VislocStreamInput} from './ar-visloc-stream-input.mjs';
+let clock=100, batches=[];
+const session={state:'ready',pending:null,stop(){this.state='stopped';},async frame(t,gray,imu){batches.push([...imu]);return {t};}};
+const queue=new VislocStreamInput(session,{now:()=>clock});
+queue.motion(0,[0,0,0],[0,0,9.8]);queue.motion(20,[0,0,0],[0,0,9.8]);
+assert(await queue.frame(10,new Uint8Array(1)));
+assert(await queue.frame(15,new Uint8Array(1)));
+assert.equal(batches[1].length,0);
+assert.equal(await queue.frame(30,new Uint8Array(1)),null);
+queue.motion(40,[0,0,0],[0,0,9.8]);assert(await queue.frame(30,new Uint8Array(1)));
+clock=400;assert.equal(await queue.frame(50,new Uint8Array(1)),null);
+console.log('Streaming bracket reuse and stale-frame fixtures passed');

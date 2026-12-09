@@ -34,7 +34,7 @@ try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   const session=new VislocWorkerSession(()=>{const w=new Worker('/worker/ar-visloc-stream-worker.mjs',{type:'module'});created++;const terminate=w.terminate.bind(w);w.terminate=()=>{terminated++;terminate();};return w;});
   const origin=Math.min(r.frames[0].t,r.imu[0].t),ms=t=>(t-origin)*1000;
   const run=async(limit,drop=false)=>{
-   await session.start(rig);const queue=new VislocStreamInput(session,{now:()=>clock});let j=0,processed=0,tracked=0,drops=0;const times=[];
+   clock=0;await session.start(rig);const queue=new VislocStreamInput(session,{now:()=>clock});let j=0,processed=0,tracked=0,drops=0;const times=[];
    try{for(let i=0;i<limit;i++){
     const t=ms(r.frames[i].t);
     while(j<r.imu.length&&(j===0||ms(r.imu[j-1].t)<t)){const s=r.imu[j++];clock=Math.max(clock,ms(s.t));queue.motion(ms(s.t),s.gyro,s.accel);if(ms(s.t)>=t)break;}
@@ -51,7 +51,7 @@ try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){
   return {first,second,after,canceled,created,terminated,crossOriginIsolated};
 
  });
- reports[name]={...result,external};if(result.first.processed!==recording.frames.length||result.second.processed!==recording.frames.length||!result.first.tracked||result.first.tracked!==result.second.tracked||result.first.drops!==1||!result.canceled||result.after.processed!==20||result.created!==result.terminated||external||result.crossOriginIsolated)failed=true;
- }catch(e){reports[name]={error:String(e)};failed=true;}finally{await browser?.close();}
+ reports[name]={...result,external};console.log(name,JSON.stringify(reports[name]));if(result.first.processed!==recording.frames.length||result.second.processed!==recording.frames.length||!result.first.tracked||result.first.tracked!==result.second.tracked||result.first.drops!==1||!result.canceled||result.after.processed!==20||result.created!==result.terminated||external||result.crossOriginIsolated)failed=true;
+ }catch(e){reports[name]={error:String(e)};console.error(name,String(e));failed=true;}finally{await browser?.close();}
 }}finally{server.close();}
 await writeFile(output,JSON.stringify(reports,null,2));if(failed)process.exitCode=1;
