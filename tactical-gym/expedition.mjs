@@ -47,12 +47,12 @@ const CATALOG3_MODS=[...CATALOG2_MODS,'pursuit','highground','tremor'];
 export function newExpedition(seed=1,catalog=8,startingJob=null){
  if(![1,2,3,4,5,6,7,8].includes(catalog))throw new Error('Invalid catalog');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error('Invalid seed');
- const hp=fullHP();if(startingJob!==null&&(catalog<6||!['guardian','sniper','earthshaper'].includes(startingJob)))throw Error('Invalid starting job');const modifiers=startingJob?[startingJob]:[];
+ const hp=fullHP();if(startingJob!==null&&(catalog<6||!(catalog>=8?JOB_STONES:['guardian','sniper','earthshaper']).includes(startingJob)))throw Error('Invalid starting job');const modifiers=startingJob?[startingJob]:[];
  return {version:1,catalog,seed,stage:0,status:'battle',node:'ridge',hp,startingJob,modifiers,history:[],rewards:[],battle:battleFor('ridge',hp,modifiers),reason:null};
 }
 export function rewardOptions(r){
  if(r.status!=='reward')return [];
- if(r.catalog>=5){const boss=isBossStage(r.stage),pool=Object.keys(MODIFIERS).filter(id=>(r.catalog>=7||!['whirlwind','marksmanmaster','worldshape'].includes(id))&&eligibleUpgrade(r,id)&&(!MODIFIERS[id].job||boss));const jobs=pool.filter(id=>MODIFIERS[id].job),regular=pool.filter(id=>!MODIFIERS[id].job),selected=weightedChoices(regular,r.seed+r.stage*7919,boss?2:3,boss);if(boss&&jobs.length)selected.unshift(...seededOrder(jobs,r.seed+r.stage*104729).slice(0,2));const favored=ROUTE_REWARDS[r.node];if(!boss&&pool.includes(favored)&&!selected.includes(favored))selected[0]=favored;return ['recover',...selected,'skip'];}
+ if(r.catalog>=5){const boss=isBossStage(r.stage),pool=Object.keys(MODIFIERS).filter(id=>(r.catalog>=7||!['whirlwind','marksmanmaster','worldshape'].includes(id))&&(r.catalog>=8||!['shieldmaster','commander','windwalker','mirecraft','deepcut','liferune'].includes(id))&&eligibleUpgrade(r,id)&&(!MODIFIERS[id].job||boss));const jobs=pool.filter(id=>MODIFIERS[id].job),regular=pool.filter(id=>!MODIFIERS[id].job),selected=weightedChoices(regular,r.seed+r.stage*7919,boss?2:3,boss);if(boss&&jobs.length)selected.unshift(...seededOrder(jobs,r.seed+r.stage*104729).slice(0,2));const favored=ROUTE_REWARDS[r.node];if(!boss&&pool.includes(favored)&&!selected.includes(favored))selected[0]=favored;return ['recover',...selected,'skip'];}
  const mods=((r.catalog??1)===1?LEGACY_MODS:r.catalog===2?CATALOG2_MODS:CATALOG3_MODS).filter(id=>!r.modifiers.includes(id)&&r.hp[MODIFIERS[id].unit]>0);
  const ordered=seededOrder(mods,r.seed+r.stage*7919);
  if(r.catalog>=2){const behavior=ordered.find(id=>!LEGACY_MODS.includes(id));if(behavior)ordered.splice(0,0,...ordered.splice(ordered.indexOf(behavior),1));}
@@ -100,7 +100,7 @@ export function validExpedition(r){
  const expected=r.stage+(r.status==='battle'?0:1);
  if(r.history.length!==expected||r.rewards.length!==r.stage+(r.status==='route'||r.catalog>=6&&r.status==='victory'?1:0))return false;
  if(r.history.some((h,i)=>!h||!validHP(h.hp)||!['victory','defeat'].includes(h.outcome)||!Number.isInteger(h.round)||h.round<1||!nodesAt(i).includes(h.node)||i<r.history.length-1&&h.outcome!=='victory'))return false;
- if(r.startingJob!=null&&(r.catalog<6||!['guardian','sniper','earthshaper'].includes(r.startingJob)))return false;
+ if(r.startingJob!=null&&(r.catalog<6||!(r.catalog>=8?JOB_STONES:['guardian','sniper','earthshaper']).includes(r.startingJob)))return false;
  if(!r.rewards.every(m=>m==='recover'||m==='skip'||Object.hasOwn(MODIFIERS,m))||JSON.stringify([...(r.startingJob?[r.startingJob]:[]),...r.rewards.filter(x=>Object.hasOwn(MODIFIERS,x))])!==JSON.stringify(r.modifiers))return false;
  // Replay the strategic choices, not combat, to reject impossible checkpoints.
  const derived={catalog:r.catalog??1,seed:r.seed,stage:0,status:'reward',hp:fullHP(),modifiers:r.startingJob?[r.startingJob]:[],rewards:[],history:[],node:'ridge'};
