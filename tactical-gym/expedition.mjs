@@ -1,6 +1,12 @@
 // Expedition state machine. No DOM or localStorage dependencies.
 import {fresh,mission,fixture,CLASSES,MODIFIERS,EXPANSION_MODIFIERS,MISSIONS,SKIRMISHES,skirmish,unit,alive,copy,validSave} from './sim.mjs';
-import {rewardContext} from './presentation.mjs';
+
+// Frozen Catalog 13 rules contract. Future changes require a new catalog.
+export const CURRENT_CATALOG=13;
+const SHARED_13=[['highground','deadeye'],['pursuit','frenzy'],['aftershock','hammer'],['fault','tectonic','runesmith'],['tremor','elementalist'],['stance','guardian']];
+export function fullyShared13(id,owned=[]){
+ return !MODIFIERS[id]?.job&&(SHARED_13.some(g=>g.includes(id)&&g.some(k=>k!==id&&owned.includes(k)))||id==='landslide'&&['fault','tectonic','runesmith'].some(k=>owned.includes(k)));
+}
 export const EXPEDITION_KEY='webxr-tactical-expedition-v1';
 export const ENCOUNTERS={
  ridge:{name:'Ridge Crossing',goal:'Defeat the enemy squad'},
@@ -45,7 +51,7 @@ export function battleFor(id,hp,mods,catalog=9){
 const LEGACY_MODS=['edge','sight','reach'];
 const CATALOG2_MODS=['edge','sight','reach','aftershock','ricochet','fault','stance'];
 const CATALOG3_MODS=[...CATALOG2_MODS,'pursuit','highground','tremor'];
-export function newExpedition(seed=1,catalog=12,startingJob=null){
+export function newExpedition(seed=1,catalog=CURRENT_CATALOG,startingJob=null){
  if(![1,2,3,4,5,6,7,8,9,10,11,12,13].includes(catalog))throw new Error('Invalid catalog');
  if(!Number.isInteger(seed)||seed<0||seed>0xffffffff)throw new Error('Invalid seed');
  const hp=fullHP();if(startingJob!==null&&(catalog<6||!(catalog>=8?JOB_STONES:['guardian','sniper','earthshaper']).includes(startingJob)))throw Error('Invalid starting job');const modifiers=startingJob?[startingJob]:[];
@@ -65,8 +71,8 @@ function replaceSharedOffers(r,original){
  const reserved=new Set(original),out=[],boss=isBossStage(r.stage);
  let seed=(r.seed+r.stage*7919+0x51f15e)>>>0;
  for(const id of original){
-  if(!MODIFIERS[id]||!rewardContext(id,r.modifiers).fullyShared){out.push(id);continue;}
-  const pool=Object.keys(MODIFIERS).filter(k=>!MODIFIERS[k].job&&!reserved.has(k)&&eligibleUpgrade(r,k)&&!rewardContext(k,r.modifiers).fullyShared);
+  if(!MODIFIERS[id]||!fullyShared13(id,r.modifiers)){out.push(id);continue;}
+  const pool=Object.keys(MODIFIERS).filter(k=>!MODIFIERS[k].job&&!reserved.has(k)&&eligibleUpgrade(r,k)&&!fullyShared13(k,r.modifiers));
   const same=pool.filter(k=>rarityOf(k)===rarityOf(id)&&MODIFIERS[k].unit===MODIFIERS[id].unit);
   const tier=pool.filter(k=>rarityOf(k)===rarityOf(id));
   const candidates=same.length?same:tier.length?tier:pool;
