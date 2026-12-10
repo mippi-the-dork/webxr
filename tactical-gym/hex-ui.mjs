@@ -1,6 +1,7 @@
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy} from './hex-combat.mjs';
 import {hexToWorld} from './hex.mjs';
 import {forecast,actionOverlay,combatCues} from './hex-presentation.mjs';
+import {LESSONS,lessonState} from './hex-training.mjs?v=hex-10';
 import {tokenArt} from './art.mjs';
 import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY} from './audio.mjs';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
@@ -10,7 +11,8 @@ const unlock=()=>{void audio.unlock();void music.unlock();};document.addEventLis
 const apMemory=new Map();const portraitFiles={"geomancer":"portrait-geomancer.svg","ranger":"portrait-ranger.svg","vanguard":"portrait-vanguard.svg","bulwark":"portrait-bulwark.svg","marksman":"portrait-marksman.svg"};
 let s=practice(),selected='v',mode=null,pending=null,detail='',busy=false,view3d=null,epoch=0,threats=false,feedbackSerial=0;
 try{const saved=JSON.parse(localStorage.getItem(HEX_SAVE_KEY));if(validState(saved)){s=saved;s.undo=null;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);}}catch{}
-const save=()=>{try{localStorage.setItem(HEX_SAVE_KEY,JSON.stringify(checkpoint(s)));}catch{}};
+let savedPractice=copy(s),lesson=null;
+const save=()=>{if(lesson)return;savedPractice=copy(s);try{localStorage.setItem(HEX_SAVE_KEY,JSON.stringify(checkpoint(s)));}catch{}};
 const element=(name,attrs={},text)=>{const e=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;};
 const center=i=>hexToWorld(s.coordinates[i],35);
 const heights=['#c38d74','#8bb9aa','#66a997','#a5c9ad','#fff1e6'];
@@ -39,6 +41,7 @@ function renderBoard(valid,overlay,threat,targetKind,cues=null,before=null){
 function button(label,sub,fn,pressed,disabled=false){const b=document.createElement('button');b.textContent=label;if(sub){const small=document.createElement('small');small.textContent=sub;b.append(small);}b.disabled=disabled;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));b.onclick=fn;return b;}
 function render(cues=null,before=null){const u=unit(s,selected);if(!u?.hp){selected=alive(s).find(v=>v.team==='player')?.id??selected;mode=null;pending=null;}const hero=unit(s,selected),locked=busy||!!s.outcome||s.phase!=='player';const valid=validTargets(),overlay=actionOverlay(s,selected,mode,pending),threat=threats&&!locked?forecast(s):null,targetKind=mode?actionSpec(s,selected,mode)?.target:'tile';renderBoard(valid,overlay,threat,targetKind,cues,before);if($('stage').dataset.view==='3d')view3d?.draw(s,valid,pending,selected,overlay,threat,targetKind,cues,before);
  $('threats').setAttribute('aria-pressed',String(threats));$('threats').disabled=locked;$('threat-summary').textContent=threat?threat.damage.length?'If you end now: '+threat.damage.map(d=>d.name+' −'+d.amount+' HP').join(' · '):'If you end now: no predicted squad damage.':'';$('damage-breakdown').replaceChildren(...(overlay?.details??[]).map(d=>{const p=document.createElement('p');p.textContent=d.name+': '+d.amount+' HP · '+d.breakdown.map(b=>b.label+' '+(b.amount>0?'+':'')+b.amount).join(', ');return p;}));
+ $('encounter-name').textContent=lesson?.name??'Ridge Practice';$('objective-progress').hidden=!lesson;$('objective-progress').textContent=lesson?.brief??'';$('retry').textContent=lesson&&s.outcome==='victory'?'Next lesson':'Play again';
  $('round').textContent=s.outcome?(s.outcome==='victory'?'Victory!':'Squad defeated'):'Round '+s.round+' · '+(s.phase==='player'?'Your phase':'Enemy phase');
  $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>{
  const b=document.createElement('button');b.dataset.unit=v.id;b.classList.toggle('active',v.id===selected);b.setAttribute('aria-pressed',String(v.id===selected));b.disabled=locked||!v.hp;
@@ -57,7 +60,7 @@ function render(cues=null,before=null){const u=unit(s,selected);if(!u?.hp){selec
  $('commit').disabled=locked||pending===null;$('cancel').disabled=locked||!mode;$('undo').disabled=locked||!s.undo;$('end').disabled=locked;$('left').disabled=$('right').disabled=locked||!hero?.hp;
  $('commit').hidden=pending===null;$('undo').hidden=!s.undo;$('cancel').hidden=!mode;$('threat-summary').hidden=!threat;$('damage-breakdown').hidden=!(overlay?.details?.length);
  $('end').textContent=locked?(s.outcome?'Battle ended':'Enemy turn'):'End turn';const apLeft=alive(s).filter(v=>v.team==='player').reduce((n,v)=>n+v.ap,0);$('end-ap').hidden=locked||!apLeft;$('end-ap').textContent=apLeft+' squad AP remaining';
- $('result').hidden=!s.outcome;$('result').dataset.outcome=s.outcome??'';$('result-title').textContent=s.outcome==='victory'?'Victory':'Defeat';$('result-detail').textContent=(s.resultReason??'')+' · Round '+s.round+' · '+s.stats.actions+' actions';$('result-stats').replaceChildren(...[['Rounds',s.round],['Survivors',alive(s).filter(v=>v.team==='player').length+'/3'],['Terrain changes',s.stats.terrain]].map(([label,value])=>{const d=document.createElement('div'),n=document.createElement('strong'),l=document.createElement('span');n.textContent=value;l.textContent=label;d.append(n,l);return d;}));
+ $('result').hidden=!s.outcome;$('result').dataset.outcome=s.outcome??'';$('result-title').textContent=s.outcome==='victory'?'Victory':'Defeat';$('result-detail').textContent=(s.resultReason??'')+' · Round '+s.round+' · '+s.stats.actions+' actions';$('result-stats').replaceChildren(...[['Rounds',s.round],['Survivors',alive(s).filter(v=>v.team==='player').length+'/'+s.units.filter(v=>v.team==='player').length],['Terrain changes',s.stats.terrain]].map(([label,value])=>{const d=document.createElement('div'),n=document.createElement('strong'),l=document.createElement('span');n.textContent=value;l.textContent=label;d.append(n,l);return d;}));
  $('log').replaceChildren(...s.events.slice(-12).reverse().map(e=>{const li=document.createElement('li');li.textContent=e.message;return li;}));
 }
 function feedback(before){
@@ -71,10 +74,10 @@ $('commit').onclick=()=>{if(busy||pending===null)return;const before=copy(s),res
 $('cancel').onclick=()=>{mode=null;pending=null;detail='';render();};
 $('undo').onclick=()=>{if(undoMove(s)){mode=null;pending=null;detail='Movement undone.';save();render();}};
 for(const [id,d] of [['left',-1],['right',1]])$(id).onclick=()=>{const u=unit(s,selected);if(orient(s,selected,(u.face+d+6)%6)){mode=null;pending=null;detail='Facing rotated 60°.';save();render();}};
-$('end').onclick=async()=>{if(!beginEnemy(s))return;const token=++epoch;busy=true;mode=null;pending=null;detail='Enemy phase';render();while(s.phase==='enemy'&&!s.outcome&&token===epoch){await new Promise(r=>setTimeout(r,180));if(token!==epoch)return;const before=copy(s);enemyAction(s);render(feedback(before),before);}if(token!==epoch)return;busy=false;detail='';save();render();};
+$('end').onclick=async()=>{if(!beginEnemy(s))return;const token=++epoch;busy=true;mode=null;pending=null;detail='Enemy phase';render();while(s.phase==='enemy'&&!s.outcome&&token===epoch){await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?180:460));if(token!==epoch)return;const before=copy(s);enemyAction(s);render(feedback(before),before);}if(token!==epoch)return;await new Promise(r=>setTimeout(r,matchMedia('(prefers-reduced-motion: reduce)').matches?0:450));if(token!==epoch)return;busy=false;detail='';save();render();};
 $('threats').onclick=()=>{threats=!threats;render();};
 $('recenter').onclick=()=>{$('stage').dataset.view==='3d'?view3d?.recenter():resetFlatCamera();};
-$('restart').onclick=()=>{feedbackSerial++;$('combat-feedback').hidden=true;threats=false;epoch++;busy=false;s=practice();selected='v';mode=null;pending=null;detail='';save();render();};
+$('restart').onclick=()=>{feedbackSerial++;$('combat-feedback').hidden=true;threats=false;epoch++;busy=false;s=lesson?lessonState(lesson.id):practice();selected=alive(s).find(u=>u.team==='player')?.id??'v';mode=null;pending=null;detail='';save();render();};
 function audioButtons(){for(const [id,player] of [['sound',audio],['music',music]]){const b=$(id);b.textContent=(id==='sound'?'Sound':'Music')+': '+(player.enabled?'on':'off');b.setAttribute('aria-pressed',String(player.enabled));}}
 for(const [id,player,key] of [['sound',audio,SOUND_KEY],['music',music,MUSIC_KEY]])$(id).onclick=()=>{player.setEnabled(!player.enabled);try{localStorage.setItem(key,player.enabled?'on':'off');}catch{}if(player.enabled)void player.unlock();audioButtons();};
 audioButtons();
@@ -83,11 +86,14 @@ function openDialog(name,build){$('dialog-title').textContent=name;$('dialog-con
 function menuButton(c,label,fn,disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=fn;c.append(b);return b;}
 function settings(){openDialog('Settings',c=>{menuButton(c,'Sound effects: '+(audio.enabled?'on':'off'),()=>{$('sound').click();settings();});menuButton(c,'Music: '+(music.enabled?'on':'off'),()=>{$('music').click();settings();});menuButton(c,'How to play',help);menuButton(c,'Back to game menu',gameMenu);});}
 function help(){openDialog('How to play',c=>{const p=document.createElement('p');p.textContent='Select a hero, choose an ability, select a highlighted hex and confirm. Each hero has 2 AP per turn. Rotate 60° freely. Move climbs one level; Reposition climbs two. Drops of two or more levels cause damage and end movement. Raise and Lower reshape terrain from −2 to +2. Threats previews the next enemy turn.';c.append(p);menuButton(c,'Back',gameMenu);});}
-function gameMenu(){openDialog('Game menu',c=>{menuButton(c,'Return to battle',()=>dialog.close());menuButton(c,'Expedition · migration pending',()=>{},true);menuButton(c,'Training grounds · migration pending',()=>{},true);menuButton(c,'Journal · migration pending',()=>{},true);menuButton(c,'Settings',settings);menuButton(c,'Restart encounter',()=>{dialog.close();$('restart').click();});menuButton(c,'Title screen',()=>{dialog.close();showTitle();});});}
+function loadTraining(l){if(busy)return;lesson=l;s=lessonState(l.id);selected=alive(s).find(u=>u.team==='player').id;mode=null;pending=null;detail=l.brief;threats=false;dialog.close();render();}
+function restorePractice(){if(busy)return;lesson=null;s=copy(savedPractice);selected=alive(s).find(u=>u.team==='player')?.id??'v';mode=null;pending=null;detail='';threats=false;dialog.close();render();}
+function trainingMenu(){openDialog('Training grounds',c=>{const p=document.createElement('p');p.textContent='Three short practice battles. Your saved quick battle is not changed.';c.append(p);for(const l of LESSONS){const b=menuButton(c,l.name+' · '+l.brief,()=>loadTraining(l));b.dataset.lesson=l.id;b.className='mission-choice';}menuButton(c,'Return to saved encounter',restorePractice);});}
+function gameMenu(){openDialog('Game menu',c=>{menuButton(c,'Return to battle',()=>dialog.close());menuButton(c,'Expedition · migration pending',()=>{},true);menuButton(c,'Training grounds',trainingMenu);if(lesson)menuButton(c,'Return to saved encounter',restorePractice);menuButton(c,'Journal · migration pending',()=>{},true);menuButton(c,'Settings',settings);menuButton(c,'Restart encounter',()=>{dialog.close();$('restart').click();});menuButton(c,'Title screen',()=>{dialog.close();showTitle();});});}
 function showTitle(){if(busy)return;document.body.classList.add('title-active');if(!title.open)title.showModal();}
 let initialViewPending=true,entering=false;
 async function leaveTitle(){if(entering)return;entering=true;const b=$('title-practice');b.disabled=true;const label=b.textContent;try{if(initialViewPending){initialViewPending=false;b.textContent='Loading battlefield…';await enable3D();}title.close();document.body.classList.remove('title-active');render();}finally{b.disabled=false;b.textContent=label;entering=false;}}
-$('title-practice').onclick=leaveTitle;$('title-settings').onclick=settings;$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>$('restart').click();
+$('title-practice').onclick=async()=>{await leaveTitle();if(lesson)restorePractice();};$('title-training').onclick=async()=>{await leaveTitle();trainingMenu();};$('title-settings').onclick=settings;$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>{if(lesson&&s.outcome==='victory'){const next=LESSONS[LESSONS.indexOf(lesson)+1];if(next)loadTraining(next);else trainingMenu();}else $('restart').click();};
 $('log-toggle').onclick=()=>openDialog('Combat log',c=>{for(const e of s.events.slice(-30).reverse()){const p=document.createElement('p');p.textContent=e.message;c.append(p);}if(!s.events.length)c.textContent='No combat events yet.';});
 title.addEventListener('cancel',e=>{e.preventDefault();leaveTitle();});
 function setView(mode){
@@ -107,7 +113,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-9');view3d=createView($('view'),pick);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-10');view3d=createView($('view'),pick);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){
