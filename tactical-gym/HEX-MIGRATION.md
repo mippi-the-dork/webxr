@@ -149,3 +149,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-19: expedition policy diversity and preservation
 
 - Baseline expedition audit 48635385129: all four seeds won all 12 battles, but identical route and all recovery rewards. Archive baseline. Introduce optional preservation planner scoring (health/survivors over early victory, bounded continued search after a win), three distinct audit route/reward policies, starting Job Stone for build policy, entry/post-reward HP and offered-reward logs. Six audit jobs across two seeds; no production gameplay changes. Tests cover preservation and legal policy selections; results pending. Existing catalog transition recovery retained, including boss recovery. Square reference untouched.
+
+
+## Hex-20: Build Lab restoration
+
+- Hex-19 all workflows passed. Four of six policy audits completed all 12 battles, three without recovery rewards (existing transition recovery still applies); both variety runs failed to find subsequent wins after early Gate Watch losses. Archive summary. Restore isolated Build Lab from Training Grounds, all hex modifiers, automatic prerequisites and one job per hero, test AP 1–4/reserve 0–2, all 20 encounters, editable test build and restart preserving entry configuration. No campaign AP rewards or balance changes. New unit/browser tests pending. Lab configuration is session-only. Square reference untouched.

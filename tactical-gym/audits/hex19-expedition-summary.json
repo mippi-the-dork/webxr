@@ -1,0 +1,54 @@
+{
+  "workflowRun": 48637639509,
+  "commit": "4742f1ad0c6f8835796547089f5814952aac2e7e",
+  "results": [
+    {
+      "policy": "build",
+      "seed": 1,
+      "won": 12,
+      "upgrades": 12,
+      "recovery": 0,
+      "finalBattleHP": 28
+    },
+    {
+      "policy": "build",
+      "seed": 17,
+      "won": 12,
+      "upgrades": 12,
+      "recovery": 0,
+      "finalBattleHP": 28
+    },
+    {
+      "policy": "adaptive",
+      "seed": 1,
+      "won": 12,
+      "upgrades": 12,
+      "recovery": 0,
+      "finalBattleHP": 29
+    },
+    {
+      "policy": "adaptive",
+      "seed": 17,
+      "won": 12,
+      "upgrades": 11,
+      "recovery": 1,
+      "finalBattleHP": 29
+    },
+    {
+      "policy": "variety",
+      "seed": 1,
+      "won": 3,
+      "upgrades": 1,
+      "recovery": 2,
+      "blocked": "warden"
+    },
+    {
+      "policy": "variety",
+      "seed": 17,
+      "won": 2,
+      "upgrades": 1,
+      "recovery": 1,
+      "blocked": "orchard"
+    }
+  ]
+}
