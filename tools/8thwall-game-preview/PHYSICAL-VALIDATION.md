@@ -15,10 +15,13 @@ Choose a new output path outside the checkout. Serve that directory using an exi
 4. Place board on estimated ground plane; measure 197 mm width using a physical ruler (target error <=10 mm). This is not a tabletop detector.
 5. Tap distinct tiles; confirm score increments once per tile. Observe stationary drift over 30 s (<=10 mm); quantitative jitter needs a separate measurement method, not visual estimation.
 6. Interrupt tracking, verify interactions blocked and alignment confirmation required before continuing. Record recovery time (target <=2 s when recoverable).
-7. Exit AR; confirm camera indicator clears. Use Retry AR and repeat ten times; reload if cleanup failed. Record whether retries succeed without reload.
+7. Exit AR; confirm camera indicator clears. Use Retry AR and repeat ten times; if retry fails, use Reload AR engine to preserve selected tiles while creating a fresh page. Same-page engine reuse is experimental and failed CI attempt two. Record whether retries succeed without reload.
 8. Deny camera access and repeat; record clear failure and disabled interaction. Test backgrounding and orientation changes separately.
 9. If stable, try ten minutes of play. Record frame timing if measured; target >=30 FPS. Do not mark unmeasured metrics passed.
 10. Remove staged files when testing ends according to applicable license obligations.
+
+## Conventional fallback
+Choose Play without AR while the engine is loading, idle or ended. Select tiles on the regular 2D board; repeated taps do not increase score. Start AR hides the regular board; exiting AR allows it again. Reload AR engine explicitly preserves selected tiles through session storage (no tracking state). This is a prototype, not yet integrated with either game.
 
 ## Diagnostic report
 Open Test diagnostics and tap Copy report after a session or failure. Paste the JSON alongside the physical observations below. It contains application state, camera status callbacks, elapsed startup timing and bounded event history, not camera imagery, sensor streams, device IDs or engine internals. Startup timing starts at the Start AR gesture, so it includes permission interaction and is not the post-permission acceptance metric. The report does not certify camera release, tracking accuracy or physical performance.
