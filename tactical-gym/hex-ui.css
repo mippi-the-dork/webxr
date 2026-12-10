@@ -121,3 +121,6 @@
 
 /* Hex-15: facing controls belong to the selected-character command panel. */
 #action-panel .hex-facing{position:static;display:flex;justify-content:center;gap:6px;width:100%;grid-column:auto}#action-panel .hex-facing button{width:28px;height:28px;min-height:0;padding:3px}.hex-predicted-hit{font:700 12px system-ui;fill:#ffe0a0;stroke:#793e38;stroke-width:2;paint-order:stroke;text-anchor:middle;pointer-events:none}.hex-world-prediction{position:absolute;transform:translate(-50%,-100%);font:700 13px system-ui;color:#ffe0a0;text-shadow:0 1px 3px #40251d;pointer-events:none;white-space:nowrap}
+
+/* Hex-16: override legacy landscape side-column constraints completely. */
+@media(max-height:500px) and (orientation:landscape){#hud{position:absolute;inset:auto 6px 6px 6px;width:auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);grid-template-rows:auto;align-items:end;overflow:visible;gap:6px}#hud .squad-stack,#hud .enemy-stack{width:min(100%,180px)}#hud #action-panel{width:max-content;max-width:100%;overflow:visible;justify-self:center}#hud #selected-info{display:flex}#hud #actions{max-width:260px}#hud .hex-facing{position:static}#hud #end{min-height:27px}#board{padding-bottom:110px}}

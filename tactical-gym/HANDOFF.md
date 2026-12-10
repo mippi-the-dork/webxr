@@ -484,3 +484,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-15: restart, preview consequences and capacity groundwork
 
 - Hex-14 regression passed; browser failed because enemy roster intercepted facing control. Move facing controls into central command panel. Recenter resets both cameras, clears hover and redraws. Restart resets practice/training; in-progress expedition restart requires confirmation and restores entry HP/modifiers without changing earlier history. Terminal expedition outcomes cannot restart. Preview simulation exposes actual displacement; 2D/3D ghosts depict victims, 3D occupied terrain rides preview elevation, predicted damage appears on hovered affected units. Add symmetric bounded baseAP/reserveCapacity attributes, default unchanged (2+1); no reward stones added. Tests cover restart and capacity validation. Physical devices and actual 3D animation still need verification; no balance tuning or local multiplayer. CI pending. Square reference untouched.
+
+
+## Hex-16: landscape HUD and real WebGL interaction coverage
+
+- Hex-15 regression passed; browser passed desktop and portrait but failed landscape due to inherited side-column HUD overlay. Reset landscape positioning/grid and constrain rosters. Add committed melee lunge, short action input gate, projected canvas tile/model/ghost diagnostics and real pointer-driven WebGL hover, animated move and restart assertions. Add exhaustive initially legal practice action preview/commit parity tests. CI pending; no claim of visual verification yet. No balance, save schema, AR or square branch changes. Planner and reward additions deferred until presentation tests pass.
