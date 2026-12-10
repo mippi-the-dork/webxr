@@ -1,0 +1,28 @@
+# Scoop Loop development handoff
+
+## Baseline
+- Production recovery merge: 5351fdfee9f00de9ab0b258c01db56535e0ce39e (PR #2).
+- Recovery head 48ea339fef6d5227fe9f3c1945eff0bc1ce798f5 passed push and PR CI (runs 48489559796 and 48489565942). Syntax, unit/simulation and browser startup jobs passed. Live Pages deployment and full guided lesson interaction remain unverified.
+- Two missing body properties in guided-tutorial.mjs caused startup failure; both corrected. Do not reintroduce the defective source.
+
+## Current gameplay and direction
+- Ice cream stands serve cones on four repeating beats. Placement/coverage, recipe order, speed, cherry protection, conflicts, and Unscooper interactions drive puzzles. Maintain existing campaign and creator behavior, saves, original logo, AR/non-AR support.
+- Campaign: 10 levels, five orders each. Build a Park supports custom orders, verification, mastery and sharing.
+- Guided practice: spotlight relevant controls/tiles, restrict interactions to required steps, animate pointer/tap, pause production at meaningful events, use short readable instructions, allow lesson replay in Sundae School.
+- Eight lesson IDs currently in source: timing, coverage, stack, speed, cherry, fast, clash, unscoop. Later lesson interactions are not proven by the startup smoke test.
+
+## Next work
+- Restore additional lessons from historical commit 8c065a583c20f2f713ef8656ea4d26e5870df97f. Its guided-tutorial.mjs contains cherry-empty, fixed, patterns, hazard, bird, entry-beat, bird-empty, lanes. Recover associated practice fixtures, routing, event and input integration, not just text. Use small batches and test solutions and actual browser interactions. Prefer cherry-empty and fixed first.
+- Animated title presentation park: independent simulation, responsive composition, original logo, progress and unlock information. Restore only after onboarding stable; never let presentation initialization block gameplay.
+- Adaptive help, AR tutorial support, creator onboarding, polish afterward.
+
+## Release policy
+- Development branch and PR first. Require syntax, unit/simulation and browser validation on the exact candidate before merging. CI currently checks branches and PRs; branch protection and Pages deployment gating have not been verified or configured by this pass.
+- Avoid changes to Tactical Gym or shared AR code unless specifically needed and coordinated.
+- Update this handoff with each meaningful pass, commits, test results and unresolved decisions.
+
+## Batch A
+- User screenshot confirms live title screen loads after recovery. Visual issues remain: washed-out park, overlap, compass and stray checkmark, empty space, progress/unlock messaging.
+- Restored cherry-empty and fixed guided definitions and campaign triggers (waves 6 and 25). Both practice fixtures already existed; preserved them. Extended simulation, progression and instruction schema tests; refreshed entrypoint and module cache versions. Ten guided lessons on this branch. CI and actual browser lesson completion pending; do not merge before passing candidate validation.
+
+- Batch A first CI: syntax and simulation passed, startup failed because cache version replacement truncated the inline HTML module script. Restored the intact entrypoint with exact version substitution. User requests direct pushes, no pull requests. PR #3 closed. Corrected candidate browser validation pending.
