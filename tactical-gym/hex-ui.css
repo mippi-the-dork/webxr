@@ -65,3 +65,6 @@
 
 /* Training brief remains part of the objective panel. */
 #objective-progress:not([hidden]){max-width:240px;white-space:normal;line-height:1.35}
+
+.objective-hex{pointer-events:none;stroke:#f6d78b!important;stroke-width:3!important}
+#dialog-content button[data-reward],#dialog-content button[data-route]{white-space:normal;line-height:1.35}

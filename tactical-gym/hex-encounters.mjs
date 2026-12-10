@@ -1,0 +1,46 @@
+// First-act hex-native layouts. The square reference is a design source, not a runtime dependency.
+import {hexDisk} from './hex.mjs';
+import {createState,CLASSES,MAX_AP,practice,occupant} from './hex-combat.mjs';
+export const ENCOUNTERS={
+ ridge:{name:'Ridge Crossing',goal:'Defeat the enemy squad',brief:'Coordinate the squad. Use elevation to open a shot or create a downhill shove.'},
+ defend:{name:'Gate Watch',goal:'Protect the gate for 3 rounds',brief:'Keep enemies off the gold gate until three enemy phases are completed. A breach loses the battle.'},
+ capture:{name:'Twin Stones',goal:'Control the stones for 2 consecutive rounds',brief:'Occupy at least one gold stone and keep enemies off both at the end of each enemy phase. You have five rounds.'},
+ escort:{name:'Courier Crossing',goal:'Deliver the Geomancer to the exit',brief:'Reach the gold exit with the living Geomancer within four rounds.'},
+ survive:{name:'Last Light',goal:'Survive 3 enemy phases',brief:'Keep at least one squad member alive. Eliminating every enemy is not required.'},
+ ford:{name:'Shallow Ford',goal:'Defeat the enemy squad',brief:'Split lanes around the muddy crossing. Reposition ignores mud.'},
+ watchtower:{name:'Watchtower',goal:'Defeat the enemy squad',brief:'Challenge the high firing platform with terrain manipulation and alternate approaches.'},
+ orchard:{name:'Ruined Orchard',goal:'Defeat the enemy squad',brief:'Use cover and multiple approach lanes to break the scattered patrol.'},
+ spillway:{name:'Spillway',goal:'Defeat the enemy squad',brief:'Create downhill shove opportunities and avoid exposed ledges.'},
+ warden:{name:'Iron Warden',goal:'Break the Warden’s shield formation',brief:'Adjacent allies strengthen the Warden’s frontal protection. Separate or flank the formation.'}
+};
+const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark'};
+export function encounterState(id,hp=null,mods=[]){
+ if(!ENCOUNTERS[id])throw Error('Unknown encounter');
+ let s;
+ if(id==='ridge'){s=practice();s.encounter=id;}else{
+ const cells=hexDisk(3).map(coord=>({coord,h:0}));
+ const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
+ const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
+ const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
+ const units=[];const add=(id,q,r,face,hp=CLASSES[kinds[id]].hp,role)=>units.push({id,kind:kinds[id],team:['v','r','g'].includes(id)?'player':'enemy',pos:at(q,r),hp,face,ap:MAX_AP,...(role?{role}:{})});
+ add('v',-2,0,0);add('r',-2,1,0);add('g',-1,1,0);
+ let objective=null;
+ if(id==='defend'){add('b',1,-1,3,5);add('m',2,-1,3,4);add('b2',1,1,3,3);heights([[-1,-1,1],[-1,0,1],[0,1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(-3,1)],limit:3,held:0};cells[at(-3,1)].immutable=true;}
+ else if(id==='capture'){add('b',1,0,3,5);add('m',2,-1,3,4);heights([[0,0,1],[0,-1,1],[1,0,1]]);walls([[1,-2],[-1,-1]]);objective={kind:id,zone:[at(0,0),at(0,-1)],limit:5,held:0};}
+ else if(id==='escort'){add('b',1,-1,3,5);add('m',2,0,3,4);heights([[0,-1,2],[0,0,2],[1,0,1],[2,-1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(3,-1)],limit:4,held:0,escort:'g'};}
+ else if(id==='survive'){add('b',1,-1,3,6);add('m',2,-1,3,5);add('b2',1,1,3,4);walls([[0,-1],[0,1]]);heights([[-1,0,1],[1,0,1]]);objective={kind:id,zone:[],limit:3,held:0};}
+ else if(id==='ford'){add('b',0,-1,3,5);add('m',2,-1,3,4);add('b2',1,1,3,3);mud([[0,0],[0,1],[0,2],[0,-1]]);walls([[1,-2],[-1,2]]);heights([[2,-1,1],[1,0,1]]);}
+ else if(id==='watchtower'){add('b',0,-1,3,5,'sentinel');add('m',2,-1,3,4);add('b2',1,1,3,3);heights([[2,-1,2],[1,-1,1],[0,-1,1],[1,0,1]]);walls([[0,0],[2,-2]]);}
+ else if(id==='orchard'){add('b',0,-2,3,5);add('m',2,-1,3,5);add('b2',1,2,3,4);walls([[-1,-1],[0,1],[1,0]]);heights([[0,-1,1],[1,-1,1]]);mud([[0,0]]);}
+ else if(id==='spillway'){add('b',-1,0,3,6);add('m',2,-1,3,5);add('b2',1,1,3,4);heights([[-2,0,1],[-1,0,1],[0,0,-2],[1,0,-1],[2,-1,2],[1,1,1]]);walls([[0,-2]]);}
+ else if(id==='warden'){add('b',0,0,3,9,'warden');add('m',2,-1,3,5);add('b2',0,-1,3,4,'sentinel');heights([[0,0,1],[0,-1,1],[2,-1,2],[1,-1,1]]);walls([[1,0],[1,-2]]);}
+ s=createState(cells,units,{encounter:id,objective});
+ }
+ if(hp)for(const u of s.units)if(u.team==='player')u.hp=hp[u.id];
+ s.modifiers=[...mods];return s;
+}
+export function objectiveInfo(s){
+ const e=ENCOUNTERS[s.encounter],o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
+ const completed=s.phase==='player'?s.round-1:s.round-1;const progress=o.kind==='capture'?'Held '+o.held+'/2 · Round '+s.round+'/'+o.limit:o.kind==='escort'?'Round '+s.round+'/'+o.limit:o.kind==='defend'||o.kind==='survive'?'Enemy phases '+Math.min(o.limit,completed)+'/'+o.limit:'';
+ return {goal:e.goal,progress:s.outcome?s.resultReason:progress};
+}

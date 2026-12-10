@@ -458,3 +458,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-10: training and animation synchronization
 
 - Hex-9 regression 48518571524 and browser 48518571266 passed. Restore the original three training lesson goals in new axial fixtures, using actual hex combat. Enable training from title and game menu; next lesson on victory, retry on defeat, restore saved quick battle without training writes. Add pure solution tests and browser navigation/isolation checks. Synchronize miniature/base/shadow/facing/selection movement and occupied terrain height, elevation labels follow caps. Space enemy actions to allow 420 ms visual animations and retain reduced-motion pacing. No combat balance changes. Campaign, advanced practice menus, journal, mastery, recorder and AR still pending. CI and physical visual verification pending.
+
+
+## Hex-11: first-act campaign foundation
+
+- Hex-10 regression 48521352930 passed; browser 48521352866 failed because Round 2 was rendered before delayed checkpoint. Save every enemy step before rendering. First-act hex expedition is four battles: Ridge, objective route, terrain route, Iron Warden. New independent save key; original Catalog 14 reward selector/recovery reused (square combat is not called). Ten hex layouts, objective zone markers and progress, tactical briefs, standalone training encounter selection, resume, reward and route menus. Acts II/III, full enemy role AI parity, starting jobs, mastery, journal, AR and actual full-act combat replay remain pending. Layouts and expanded route choice are provisional pending playtest. Pure tests cover layout validity, objective outcomes and synthetic progression; browser checks save/resume and isolation. CI pending. Square reference untouched.

@@ -31,6 +31,7 @@ export function createView(canvas,pick){
  const side=mesh(new T.CylinderGeometry(.59,.59,y,6),t.h>0?0x49746f:0x426e69,x,y/2,z);markTile(side,i);
  const cap=mesh(new T.CylinderGeometry(.575,.59,.06,6),color,x,y-.02,z);const surface=t.wall?'stone':t.surface==='water'?'water':t.surface==='mud'?'mud':t.h>=2?'stone':'grass';cap.material=terrainMaterial(color,surface);markTile(cap,i);
  const transition=cues?.terrain.find(t=>t.pos===i);if(transition&&before&&transition.from!==transition.to){terrainMotion.push({side,cap,from:top(before,i),to:y,attachments:[]});}
+ if(s.objective?.zone.includes(i)){const marker=mesh(ringGeometry(.53,.56),0xf6d78b,x,y+.032,z);marker.rotation.x=-Math.PI/2;}
  if(valid.has(i)||pending===i){const ring=mesh(ringGeometry(.465,.515),pending===i?0xff8a72:(actionColor[targetKind]??0x438ed9),x,y+.018,z);ring.rotation.x=-Math.PI/2;}
  if(threat?.damage.some(d=>d.pos===i)){const ring=mesh(ringGeometry(.39,.435),0xd95d59,x,y+.024,z);ring.rotation.x=-Math.PI/2;}
  const change=overlay?.terrain.find(t=>t.pos===i);if(change){const newY=(change.to+2)*.35+.22;const ghost=mesh(new T.CylinderGeometry(.51,.51,.06,6),0xffd39b,x,newY+.04,z);ghost.material=material(0xffd39b);}
