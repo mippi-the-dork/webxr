@@ -323,6 +323,15 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Tactical-25 cache updated. Latest candidate follow-up pending CI; previous verified tactical-24 remains reference revision. No new simulation tests, baseline 216. No combat, rewards, progression, save or layout changes. No human playtesting.
 - Stop speculative system expansion. Verify current candidate and recruit 5–8 formative participants, using PLAYTEST-GUIDE.md and PLAYTEST-PROTOCOL.md. Record exact observed friction, not inferred player motives. Prioritize technical blockers and recurring comprehension issues. Physical mobile/AR remains separate validation.
 
+## Latest pass: reference-palette art, UI and onboarding refinement
+
+- User explicitly approved teal/cream/coral reference palette (#0A6F73, #55A6A2, #FFF1E6, #FF8A72, #D95D59), including the 3D world; preserve tactical readability. This supersedes the earlier slate/brass art direction. Tactical-25 regression #157 (48434313249) and browser #17 (48434313197) passed before these changes.
+- 1675dcb1c1bfe87cb700080c2930bcacdaed5c92: miniature silhouette/texture refinements; 31b30cccf1e51d2e451a256f5bdb18fa7c4cabbb: initial slate visual pass, superseded by reference palette.
+- ceed9291028755780e427c27f2c418c10945abb2: action target data attributes for semantic icon colors, contextual empty-state instructions, explicit phase/AP labels, Learn the basics choice in fresh expedition menu, tactical brief win-condition hierarchy, revised lighting/board base.
+- b841007596fa0541ece5a5d44caff231c7b114c7: reference palette terrain/miniature art (teal-green grass, pale stone heights, terracotta mud, deep teal water, class color distinctions); 412e45b1912a6aa06cc3f41a502105a26bb252ce: 3D frame and lighting/faction accent match.
+- f12f8c369df0a39d11a930bf75144ee0c49996f4: replaces slate pass with teal HUD/background, cream menus, coral primary actions, light-surface reward contrast and rarity accents, matched 2D terrain colors and distinct target border patterns. Existing layout selectors retained. Need actual browser screenshots and contrast/overflow inspection; CSS has older cascading overrides and may need further cleanup.
+- 181f71acdb3ed67335974d248868aa073cad82a1: Tactical-26 cache/theme-color. All latest art/UI changes pending regression/browser verification. No combat or progression rules changed. Next inspect screenshots at desktop/mobile portrait/landscape (2D and 3D), verify all workflows, refine visual/UX flaws and onboarding in a second pass. No human results yet.
+
 ## Next work, in order
 
 1. Verify Tactical-25 regression and expanded browser smoke tests after 6e914c271fb821580b34e911811ec4809c9ef6e8 and cache update. Resolve failures. If green, promote Tactical-25 as verified playtest candidate; no speculative feature expansion.
@@ -342,5 +351,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-25 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-26 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
