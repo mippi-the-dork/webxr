@@ -81,7 +81,8 @@ function settings(){openDialog('Settings',c=>{menuButton(c,'Sound effects: '+(au
 function help(){openDialog('How to play',c=>{const p=document.createElement('p');p.textContent='Select a hero, choose an ability, select a highlighted hex and confirm. Each hero has 2 AP per turn. Rotate 60° freely. Move climbs one level; Reposition climbs two. Drops of two or more levels cause damage and end movement. Raise and Lower reshape terrain from −2 to +2. Threats previews the next enemy turn.';c.append(p);menuButton(c,'Back',gameMenu);});}
 function gameMenu(){openDialog('Game menu',c=>{menuButton(c,'Return to battle',()=>dialog.close());menuButton(c,'Expedition · migration pending',()=>{},true);menuButton(c,'Training grounds · migration pending',()=>{},true);menuButton(c,'Journal · migration pending',()=>{},true);menuButton(c,'Settings',settings);menuButton(c,'Restart encounter',()=>{dialog.close();$('restart').click();});menuButton(c,'Title screen',()=>{dialog.close();showTitle();});});}
 function showTitle(){if(busy)return;document.body.classList.add('title-active');if(!title.open)title.showModal();}
-function leaveTitle(){title.close();document.body.classList.remove('title-active');render();}
+let initialViewPending=true;
+function leaveTitle(){title.close();document.body.classList.remove('title-active');render();if(initialViewPending){initialViewPending=false;void enable3D();}}
 $('title-practice').onclick=leaveTitle;$('title-settings').onclick=settings;$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>$('restart').click();
 $('log-toggle').onclick=()=>openDialog('Combat log',c=>{for(const e of s.events.slice(-30).reverse()){const p=document.createElement('p');p.textContent=e.message;c.append(p);}if(!s.events.length)c.textContent='No combat events yet.';});
 title.addEventListener('cancel',e=>{e.preventDefault();leaveTitle();});
@@ -96,18 +97,23 @@ function setView(mode){
  $('view-mode').textContent=is3d?'2D view':'3D view';
  $('view-mode').setAttribute('aria-pressed',String(is3d));
  $('recenter').disabled=!is3d;
+ $('hint').textContent=is3d?'Drag to orbit · Pinch or scroll to zoom':'Select a highlighted hex';
 }
-$('view-mode').onclick=async()=>{
+async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
- if($('stage').dataset.view==='3d'){setView('2d');render();return;}
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-5');view3d=createView($('view'),pick);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-6');view3d=createView($('view'),pick);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){
   console.error('Tectonic Tactics 3D initialization failed',e);
   setView('2d');detail='3D unavailable. Continue in 2D. '+(e?.message??'Unknown renderer error');render();
  }finally{button.disabled=false;}
+}
+$('view-mode').onclick=()=>{
+ if($('view-mode').disabled)return;
+ if($('stage').dataset.view==='3d'){setView('2d');render();return;}
+ void enable3D();
 };
 setView('2d');render();showTitle();

@@ -11,3 +11,7 @@
 .title-active #board{visibility:hidden}.title-active #stage .hex-facing{visibility:hidden}
 @media(max-width:760px){#board{padding:64px 6px 36px}.hex-facing{right:7px;bottom:34px}.hex-facing button{width:32px;height:32px}}
 @media(max-height:500px) and (orientation:landscape){#board{padding:48px 6px 28px}.hex-facing button{width:27px;height:27px}}
+
+/* Darker tabletop backdrop; transparent 3D canvas and SVG share the same stage. */
+#stage{background:radial-gradient(ellipse at 50% 40%,#458f90 0%,#256d71 30%,#124951 65%,#082f38 100%)}
+.ar-active #stage{background:transparent}
