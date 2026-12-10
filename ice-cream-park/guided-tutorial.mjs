@@ -68,12 +68,69 @@ export const GUIDED_LESSONS={
   start,
   {target:{eventTile:true},title:'Apple removed','The top scoop is gone. Mango underneath stays in place.',action:'observe',event:'process',type:'reclaim'},
   finish
+ ],
+ 'cherry-empty':[
+  ui('#order-panel','A Cherry needs a scoop','These cones arrive empty. A Cherry cannot be placed on an empty cone.'),
+  tile(-1,1,'Select Cherry','This stand activates too early, before Mango is added.','tile',{inspect:true}),
+  tile(3,1,'Move Cherry later','Let the fixed Mango stand serve first, then add the Cherry.','tile',{type:'cherry',empty:[-1,1]}),
+  start,
+  {target:{eventTile:true},title:'Now the Cherry can stick',body:'There is already Mango beneath the Cherry, so the topping succeeds.',action:'observe',event:'process',type:'cherry'},
+  finish
+ ],
+ fixed:[
+  {target:{coverage:[-3,1]},title:'A stand belongs to the park',body:'The stone base identifies a fixed stand. It serves cones normally but cannot be moved, sold or upgraded.',action:'continue'},
+  tile(0,1,'Select your Apple stand','Work around the fixed Mango stand. Only your own stands can be changed.','tile',{inspect:true}),
+  tile(-2,-1,'Move Apple here','Mango serves first, then Apple finishes the recipe.','tile',{type:'apple',empty:[0,1]}),
+  start,finish
+ ],
+ patterns:[
+  tile(-3,2,'Hold the Mango stand','Hold this stand to open its pattern options. On a keyboard, select this tile and press U.','hold'),
+  ui('#pattern-picker [data-pattern="north"]','Choose the north pattern','Use the compass to extend reach north toward the path. This costs $2 and does not change the activation beat.','pattern'),
+  {target:{coverage:[-3,2]},title:'Reach farther',body:'The upgraded stand can now reach the path without moving. It still activates on Beat 1.',action:'continue'},
+  start,finish
+ ],
+ hazard:[
+  {target:{x:1,z:0},title:'Watch out for logs',body:'A log knocks off the top scoop once when a cone crosses it. Hazards act before stands on the same beat.',action:'continue'},
+  tile(-3,1,'Select Mango','Adding Mango too early means the log removes it.','tile',{inspect:true}),
+  tile(1,1,'Move Mango here','Let the log remove Apple first. Mango can then serve on that same beat.','tile',{type:'mango',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'Hazard first, scoop second',body:'The log removed Apple and Mango replaced it on this beat. Look at the new stack.',action:'observe',event:'process',type:'mango'},
+  finish
+ ],
+ bird:[
+  ui('#park-features','Bird launch timing','Birds launch on their listed beat and travel toward the entrance. Droppings spoil the top scoop at marked tiles.'),
+  tile(-3,1,'Select the Unscooper','A spoiled scoop must be removed, not covered up.','tile',{inspect:true}),
+  tile(0,1,'Move the Unscooper here','Remove the spoiled scoop after the drop, before the fixed Mango stand serves.','tile',{type:'reclaim',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'A spoiled scoop',body:'The bird has spoiled Mango. Watch the Unscooper remove it before the next stand adds a fresh scoop.',action:'observe',event:'hazard',hazard:'bird'},
+  finish
+ ],
+ 'entry-beat':[
+  ui('#order-panel','Check the entry beat','These cones enter on Beat 3, not Beat 1. Stand activation beats do not change.'),
+  tile(-3,1,'Select Mango','The cone has moved away by the time Mango activates.','tile',{inspect:true}),
+  tile(-1,1,'Catch the shifted timing','Move Mango to the tile where the cone will be on Beat 1.','tile',{type:'mango',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'Same stand, different entry',body:'Mango served on Beat 1, two beats after the cone entered on Beat 3.',action:'observe',event:'process',type:'mango'},
+  finish
+ ],
+ 'bird-empty':[
+  ui('#park-features','Empty cones are safe','A bird cannot spoil a scoop that does not exist. We can use this to our advantage.'),
+  tile(-3,1,'Select Mango','Adding a scoop before the bird drop exposes it to spoilage.','tile',{inspect:true}),
+  tile(1,1,'Move Mango to the drop tile','The bird acts first. Leave the cone empty until Mango activates.','tile',{type:'mango',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'Nothing to spoil',body:'The cone was empty when the bird acted. Mango then added a clean scoop.',action:'observe',event:'process',type:'mango'},
+  finish
+ ],
+ lanes:[
+  {target:{coverage:[-3,-3]},title:'One stand, two paths',body:'The fixed Mango stand reaches only Path B. Cones on Path A will miss it.',action:'continue'},
+  ui('#route-b','Choose Path B','Select Path B to send the cones through the stand’s coverage.','route'),
+  start,finish
  ]
 };
 export function loadTutorial(storage){try{const x=JSON.parse(storage?.getItem(TUTORIAL_KEY));return {done:Array.isArray(x?.done)?x.done.filter(id=>Object.hasOwn(GUIDED_LESSONS,id)):[],skipped:x?.skipped===true};}catch{return {done:[],skipped:false};}}
 export function saveTutorial(storage,state){try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(state));return !!storage;}catch{return false;}}
-export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['fast',9],['clash',10],['unscoop',20]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
+export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['cherry-empty',6],['fast',9],['clash',10],['unscoop',20],['fixed',25],['patterns',30],['hazard',35],['bird',40],['entry-beat',41],['bird-empty',43],['lanes',45]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
 export function makeTutorial(id){if(!Object.hasOwn(GUIDED_LESSONS,id))return null;return {id,index:0,observed:false,eventTile:null};}
 export const tutorialStep=t=>t?GUIDED_LESSONS[t.id]?.[t.index]??null:null;
 export function advanceTutorial(t,action){if(tutorialStep(t)?.action!==action)return false;t.index++;return true;}
-export function recordTutorialEvent(t,event){const st=tutorialStep(t);if(!t||t.observed||st?.action!=='observe'||event.kind!==st.event||event.type!==(st.type||'mango')||!event.changed)return false;t.observed=true;t.eventTile=event.tile;return true;}
+export function recordTutorialEvent(t,event){const st=tutorialStep(t);if(!t||t.observed||st?.action!=='observe'||event.kind!==st.event||(st.event==='hazard'?event.hazard!==st.hazard:event.type!==(st.type||'mango'))||!event.changed)return false;t.observed=true;t.eventTile=event.tile;return true;}
