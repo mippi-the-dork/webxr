@@ -15,8 +15,8 @@ Choose a new output path outside the checkout. Serve that directory using an exi
 4. Place board on estimated ground plane; measure 197 mm width using a physical ruler (target error <=10 mm). This is not a tabletop detector.
 5. Tap distinct tiles; confirm score increments once per tile. Observe stationary drift over 30 s (<=10 mm); quantitative jitter needs a separate measurement method, not visual estimation.
 6. Interrupt tracking, verify interactions blocked and alignment confirmation required before continuing. Record recovery time (target <=2 s when recoverable).
-7. Exit AR; confirm camera indicator clears. Use Retry AR and repeat ten times; if retry fails, use Reload AR engine to preserve selected tiles while creating a fresh page. Same-page engine reuse is experimental and failed CI attempt two. Record whether retries succeed without reload.
-8. Deny camera access and repeat; record clear failure and disabled interaction. Test backgrounding and orientation changes separately.
+7. Exit AR; confirm camera indicator clears. Use Retry AR and repeat ten times; if retry fails, use Reload AR engine to preserve selected tiles while creating a fresh page. Same-page engine reuse remains experimental; the prior CI retry failed because engine scale configuration was repeated. The fix configures once per page. Record whether retries succeed without reload.
+8. Cancel during startup. Interactions must immediately disable; the application waits for the engine startup outcome before requesting stop. If no outcome arrives before the 20-second startup deadline, it reloads the page to abandon the pending session and attempts to preserve the board. Verify camera indicator clears. Deny camera access and repeat; record clear failure and disabled interaction. Test backgrounding and orientation changes separately.
 9. If stable, try ten minutes of play. Record frame timing if measured; target >=30 FPS. Do not mark unmeasured metrics passed.
 10. Remove staged files when testing ends according to applicable license obligations.
 
