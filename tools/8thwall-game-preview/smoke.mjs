@@ -14,23 +14,24 @@ try{
  const profile=engine==='webkit'?'iPhone 13':'Pixel 7';
  const context=await browser.newContext({...devices[profile],serviceWorkers:'block'});
  report.profile=profile;
- await context.grantPermissions(['camera'],{origin});
+ // WebKit's Playwright permission override does not support camera.
+ if(engine==='chromium'){await context.grantPermissions(['camera'],{origin});report.permissionOverride='granted';}else report.permissionOverride='browser default';
  const p=await context.newPage();
  let stage='load';
  p.on('pageerror',e=>report.errors.push({stage,message:e.message,stack:String(e.stack??'').split('\n').slice(0,8).map(line=>line.replaceAll(origin,'LOCAL'))}));
  await context.addInitScript(()=>{
   const devices=navigator.mediaDevices;
   const tracks=new Set();
-  const state={requests:0,resolved:0,rejected:0,legacyRequests:0,videoStreams:0};
+  const state={requests:0,resolved:0,rejected:0,legacyRequests:0,videoStreams:0,failures:[],constraints:[]};
   const remember=stream=>{for(const track of stream?.getTracks?.()??[])tracks.add(track);};
   if(devices?.getUserMedia){
    const original=devices.getUserMedia.bind(devices);
-   devices.getUserMedia=async(...args)=>{state.requests++;try{const stream=await original(...args);state.resolved++;remember(stream);return stream;}catch(e){state.rejected++;throw e;}};
+   devices.getUserMedia=async(...args)=>{state.requests++;const video=args[0]?.video;state.constraints.push({video:typeof video==='object'?{facingMode:video.facingMode??null,width:video.width??null,height:video.height??null,deviceIdSpecified:!!video.deviceId}:video??null});try{const stream=await original(...args);state.resolved++;remember(stream);return stream;}catch(e){state.rejected++;state.failures.push({name:e.name,constraint:e.constraint??null});throw e;}};
   }
   for(const name of ['getUserMedia','webkitGetUserMedia','mozGetUserMedia']){
    if(typeof navigator[name]!=='function')continue;
    const original=navigator[name].bind(navigator);
-   navigator[name]=(constraints,success,failure)=>{state.legacyRequests++;return original(constraints,stream=>{remember(stream);success(stream);},failure);};
+   navigator[name]=(constraints,success,failure)=>{state.legacyRequests++;return original(constraints,stream=>{remember(stream);success(stream);},error=>{state.failures.push({name:error.name,constraint:error.constraint??null});failure?.(error);});};
   }
   const descriptor=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'srcObject');
   if(descriptor?.set&&descriptor.configurable){
@@ -40,6 +41,10 @@ try{
  });
  p.on('response',r=>{if(r.status()>=400)report.missing.push({path:new URL(r.url()).pathname,status:r.status()});});
  await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin&&!['blob:','data:'].includes(u.protocol)){report.external.push(u.origin);return r.abort();}return r.continue();});
+ // Probe browser camera independently, on a blank same-origin page before engine load.
+ await context.route(origin+'/camera-probe',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><title>Camera capability probe</title>'}));
+ const probe=await context.newPage();
+ try{await probe.goto(origin+'/camera-probe');report.browserCamera=await probe.evaluate(async()=>{const result={secureContext:isSecureContext,api:!!navigator.mediaDevices?.getUserMedia,tests:[]};if(!result.api)return result;for(const video of [true,{facingMode:{ideal:'environment'}},{facingMode:{exact:'environment'}}]){let stream;try{let expired=false;let timer;const pending=navigator.mediaDevices.getUserMedia({video,audio:false}).then(value=>{if(expired){value.getTracks().forEach(t=>t.stop());throw new Error('Probe expired');}return value;});try{stream=await Promise.race([pending,new Promise((_,reject)=>{timer=setTimeout(()=>{expired=true;reject(new DOMException('Camera probe timed out','TimeoutError'));},4000);})]);}finally{clearTimeout(timer);}result.tests.push({video,ok:stream.getVideoTracks().some(t=>t.readyState==='live'),facingMode:stream.getVideoTracks()[0]?.getSettings().facingMode??null});}catch(e){result.tests.push({video,ok:false,name:e.name,constraint:e.constraint??null});}finally{stream?.getTracks().forEach(t=>t.stop());}}return result;});}finally{await probe.close();}
  await p.goto(origin+'/');
  await p.waitForFunction(()=>!document.querySelector('#start').disabled||document.querySelector('#status').textContent.includes('unavailable'),null,{timeout:30000});
  if(await p.locator('#start').isDisabled())throw Error(await p.locator('#status').textContent());
@@ -51,10 +56,10 @@ try{
  await p.waitForFunction(()=>document.querySelector('#view').dataset.phase==='active'||document.querySelector('#view').dataset.phase==='ended',null,{timeout:25000});
  report.startStatus=await p.locator('#status').textContent();
  report.stages.push(await p.locator('#view').getAttribute('data-phase'));
- if(report.stages[0]!=='active')throw Error('Session did not enter active state: '+report.startStatus);
+ const active=report.stages[0]==='active';
  // Active pipeline can precede camera availability. Observe for a bounded interval.
  let cameraObserved=true;
- try{await p.waitForFunction(()=>window.gameSmokeCamera().liveVideo>0,null,{timeout:10000});}catch{cameraObserved=false;}
+ try{await p.waitForFunction(()=>window.gameSmokeCamera().liveVideo>0||document.querySelector('#view').dataset.phase==='ended',null,{timeout:10000});cameraObserved=(await p.evaluate(()=>window.gameSmokeCamera())).liveVideo>0;}catch{cameraObserved=false;}
  report.camera.beforeExit=await p.evaluate(()=>window.gameSmokeCamera());
  report.camera.statusesBeforeExit=JSON.parse(await p.locator('#view').getAttribute('data-camera-statuses')??'[]');
  report.camera.observed=cameraObserved;
@@ -70,6 +75,7 @@ try{
  if(!await p.locator('#place').isDisabled()||!await p.locator('#confirm').isDisabled())throw Error('Interaction enabled after exit');
  report.checks.push('exit blocks placement and interaction');
  if(report.external.length||report.missing.length||report.errors.length)throw Error('Network or page errors; inspect report');
+ if(!active)throw Error('Session did not enter active state: '+report.startStatus);
  if(!cameraObserved)throw Error('Camera acquisition not independently observed; release not established');
  if(!report.camera.statusesBeforeExit.includes('hasVideo'))throw Error('No camera video readiness callback');
  if(report.camera.statusesBeforeExit.includes('hasDesktop3D'))throw Error('Desktop mode is not camera AR');
