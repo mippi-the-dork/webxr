@@ -1004,3 +1004,20 @@ body:not(.ar-active) #mode{display:none}
 
 /* The modal heading is a programmatic focus target, not an interactive control. */
 #dialog-title:focus{outline:none}
+
+/* Guided practice uses real game controls; the mask is visual only. */
+#guided-overlay{position:fixed;inset:0;z-index:45;pointer-events:none}
+#guided-overlay svg.guided-shade{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#guided-mask{fill:#19232b;fill-opacity:.70;fill-rule:evenodd}
+#guided-spot{position:absolute;border:3px solid #fff2b4;border-radius:10px;box-shadow:0 0 0 2px #674c36,0 0 18px #ffdf95a0}
+#guided-spot.action::after{content:"";position:absolute;left:50%;top:50%;width:28px;height:38px;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 40'%3E%3Cpath d='M2 2L8 32L15 22L25 20Z' fill='%23fff8e6' stroke='%23573b2a' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E");filter:drop-shadow(0 2px 2px #37230e);animation:guided-tap 1.8s infinite ease-in-out}
+@keyframes guided-tap{0%,100%{transform:translate(30px,30px);opacity:.6}45%,75%{transform:translate(0,0);opacity:1}60%{transform:translate(0,0) scale(.84)}}
+#guided-card{position:absolute;width:min(320px,calc(100% - 16px));padding:13px 15px;background:#fff8e8;border:2px solid #be956b;border-radius:14px;box-shadow:0 4px 14px #231b1850;color:#65432e;pointer-events:auto;display:grid;gap:6px}
+#guided-step{color:#a44e59;font-size:11px;letter-spacing:.08em}
+#guided-title{margin:0;font-size:19px;line-height:1.2;color:#67422e}
+#guided-body{margin:0;font-size:14px;line-height:1.4}
+#guided-card .guided-actions{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+#guided-next{background:#bc4659;color:#fff8e8;border-color:#a93647;min-height:36px;padding:6px 12px;font-size:12px}
+#guided-skip{background:transparent;color:#88674f;border:0;min-height:32px;font-size:11px;padding:4px 8px}
+@media(max-height:500px){#guided-card{width:min(285px,calc(100% - 16px));padding:8px 10px;gap:3px}#guided-title{font-size:16px}#guided-body{font-size:12px}#guided-next{min-height:28px}}
+@media(prefers-reduced-motion:reduce){#guided-spot.action::after{animation:none}}
