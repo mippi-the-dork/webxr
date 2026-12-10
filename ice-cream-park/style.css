@@ -1048,7 +1048,9 @@ body.title-active #overlay>.top-hud,body.title-active #bottom-hud,body.title-act
 
 /* Separate title surface; no campaign renderer or HUD is visible. */
 body.title-active #view{visibility:hidden}
-body.title-active #overlay>:not(#title-screen){visibility:hidden!important}
+body.title-active #overlay>:not(#title-screen):not(#dialog){visibility:hidden!important}
+body.title-active #dialog:not([hidden]){visibility:visible;z-index:60}
+body.title-active #title-screen[inert]{pointer-events:none}
 #title-screen:not([hidden]){visibility:visible;display:grid;grid-template-columns:minmax(280px,420px) minmax(0,1fr);align-items:center;justify-items:stretch;align-content:center;gap:clamp(18px,4vw,70px);padding:clamp(16px,4vw,64px);background:radial-gradient(ellipse at 72% 35%,#def4f5 0%,transparent 52%),linear-gradient(150deg,#8fcde8,#d4ecdc);overflow:auto}
 .title-card{width:100%;max-width:420px;justify-self:center;padding:24px 24px 20px;gap:10px}
 .title-brand{width:min(230px,80%)}.title-brand img{max-height:28vh}
