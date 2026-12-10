@@ -16,7 +16,7 @@ test -f package/dist/xr.js
 test -f package/LICENSE
 mkdir "$out/engine"
 cp -a package/. "$out/engine/"
-cp "$root/tools/8thwall-game-preview/index.html" "$root/tools/8thwall-game-preview/preview.mjs" "$root/tools/8thwall-game-preview/application-rules.mjs" "$out/"
+cp "$root/tools/8thwall-game-preview/index.html" "$root/tools/8thwall-game-preview/preview.mjs" "$root/tools/8thwall-game-preview/application-rules.mjs" "$root/tools/8thwall-game-preview/performance-metrics.mjs" "$out/"
 cp "$root/ice-cream-park/vendor/"{three.module.js,three.core.js,THREE-LICENSE.txt} "$out/"
 (cd "$out"; find engine -type f -print0 | sort -z | xargs -0 sha256sum > ENGINE-SHA256SUMS)
 echo "Private preview staged at $out. Serve over HTTPS for mobile testing. No binaries committed."
