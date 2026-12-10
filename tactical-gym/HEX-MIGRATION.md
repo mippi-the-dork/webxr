@@ -50,3 +50,8 @@ Independent hex-battlefield.mjs now provides movement routes, facing, exact occl
 ## Action execution pass
 
 Hex combat state, action resolution, previews, undo, provisional AI and practice encounter authored in hex-combat.mjs. Eight tests pending. Core and advanced actions ported mechanically but not all individually tested; no browser/rendering/expedition integration. Preserve parity status as pending until integrated and validated.
+
+
+## Hex playable practice entrypoint (hex-1)
+
+- Previous action-engine regression 48485860124 and historical square browser smoke 48485860032 passed. Main tactical-gym/index.html now boots hex-ui.mjs using actual hex-combat.mjs, 37-tile practice encounter, SVG 2D board, optional Three.js terrain columns and primitive unit meshes, six-way rotation, action selection/preview/confirm/cancel, undo, enemy phase, restart, isolated battle save, responsive layout. Default 2D; optional 3D loads on demand and falls back on failure. Browser smoke changed to test hex entrypoint; historical square browser test retained only as reference, not active workflow. New smoke covers three viewports, movement/cancel/undo/turn/reload and 3D toggle or fallback. CI pending. No campaign, AR, original art, audio, mastery, recorder, title/menu or progression integration yet; these are migration gaps, not retired features. Main now genuinely uses hex combat. Square reference unchanged. Next: validate browser screenshots and improve presentation, then port full campaign and feature parity.
