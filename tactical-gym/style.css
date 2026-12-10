@@ -599,3 +599,6 @@ dialog button:focus-visible,dialog summary:focus-visible{outline-color:#0a6f73}
 #hud #squad button:focus-visible,#hud #actions button:focus-visible,#hud #threats:focus-visible{outline:2px solid #ff8a72;outline-offset:2px}
 @media(max-width:760px) and (orientation:portrait){#actions button .action-icon{width:20px;height:20px}#actions button .ability-cost{font-size:10px}#squad .health-track{height:4px}#squad button{border-inline-start-width:3px}}
 @media(max-height:500px) and (orientation:landscape){#actions button .action-icon{width:17px;height:17px}#actions button .ability-cost{font-size:10px}#squad .health-track{height:4px}}
+
+#squad .health-fill[data-health="wounded"]{background:#b7763f}
+#squad .health-fill[data-health="critical"]{background:#b74743}
