@@ -1,7 +1,9 @@
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES} from './hex-combat.mjs';
 import {hexToWorld} from './hex.mjs';
+import {forecast,actionOverlay} from './hex-presentation.mjs';
+import {tokenArt} from './art.mjs';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
-let s=practice(),selected='v',mode=null,pending=null,detail='',busy=false,view3d=null,epoch=0;
+let s=practice(),selected='v',mode=null,pending=null,detail='',busy=false,view3d=null,epoch=0,threats=false;
 try{const saved=JSON.parse(localStorage.getItem(HEX_SAVE_KEY));if(validState(saved)){s=saved;s.undo=null;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);}}catch{}
 const save=()=>{try{localStorage.setItem(HEX_SAVE_KEY,JSON.stringify(checkpoint(s)));}catch{}};
 const element=(name,attrs={},text)=>{const e=document.createElementNS(NS,name);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e;};
@@ -12,19 +14,22 @@ const validTargets=()=>mode&&!busy?new Set(targets(s,selected,mode)):new Set();
 function select(id){if(busy||s.outcome)return;selected=id;mode=null;pending=null;detail='';render();}
 function pick(i){if(busy||s.outcome)return;const u=occupant(s,i);if(!mode){if(u?.team==='player')select(u.id);else{detail=(u?unitName(u)+' · '+u.hp+' HP · ':'')+'Elevation '+s.tiles[i].h;render();}return;}
  const p=previewAction(s,selected,mode,i);if(!p.ok){pending=null;detail=p.error;render();return;}pending=i;detail=p.summary||'Confirm '+actionSpec(s,selected,mode).name;render();}
-function renderBoard(valid){
+function renderBoard(valid,overlay,threat,targetKind){
  const svg=$('board');svg.replaceChildren();const points=s.coordinates.map((_,i)=>center(i));
  const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);svg.setAttribute('viewBox',[Math.min(...xs)-44,Math.min(...ys)-44,Math.max(...xs)-Math.min(...xs)+88,Math.max(...ys)-Math.min(...ys)+88].join(' '));
  for(let i=0;i<s.tiles.length;i++){const [x,y]=points[i],t=s.tiles[i],u=occupant(s,i);
- const g=element('g',{class:'tile',transform:'translate('+x+' '+y+')','data-tile':i,'data-valid':valid.has(i),'data-pending':pending===i,'data-selected':u?.id===selected,tabindex:0,role:'button','aria-label':'Hex '+s.coordinates[i].join(', ')+' elevation '+t.h+(u?' '+unitName(u)+' '+u.hp+' HP':'')});
+ const g=element('g',{class:'tile',transform:'translate('+x+' '+y+')','data-tile':i,'data-valid':valid.has(i),'data-pending':pending===i,'data-selected':u?.id===selected,'data-kind':targetKind,'data-threat':!!threat?.damage.some(d=>d.pos===i),tabindex:0,role:'button','aria-label':'Hex '+s.coordinates[i].join(', ')+' elevation '+t.h+(u?' '+unitName(u)+' '+u.hp+' HP':'')});
  const polygon=Array.from({length:6},(_,j)=>{const a=(60*j-30)*Math.PI/180;return (34*Math.cos(a))+','+(34*Math.sin(a));}).join(' ');
  g.append(element('polygon',{points:polygon,fill:fill(t)}));g.append(element('text',{y:u?-18:4},t.h>0?'+'+t.h:t.h));
- if(u){const c=u.team==='player'?'#185889':'#bd4d48';g.append(element('circle',{r:17,cy:4,fill:c,stroke:'#fff1e6','stroke-width':2}));const angle=u.face*Math.PI/3;g.append(element('line',{x1:Math.cos(angle)*13,y1:4+Math.sin(angle)*13,x2:Math.cos(angle)*25,y2:4+Math.sin(angle)*25,stroke:c,'stroke-width':5,'stroke-linecap':'round'}));g.append(element('text',{class:'unit-label',y:5},unitName(u)[0]));g.append(element('text',{class:'unit-hp',y:15},u.hp+' HP'));}
+ if(u){const c='#'+tokenArt(u).color.toString(16).padStart(6,'0');g.append(element('circle',{r:17,cy:4,fill:c,stroke:'#fff1e6','stroke-width':2}));const angle=u.face*Math.PI/3;g.append(element('line',{x1:Math.cos(angle)*13,y1:4+Math.sin(angle)*13,x2:Math.cos(angle)*25,y2:4+Math.sin(angle)*25,stroke:c,'stroke-width':5,'stroke-linecap':'round'}));g.append(element('text',{class:'unit-label',y:5},tokenArt(u).letter));g.append(element('text',{class:'unit-hp',y:15},u.hp+' HP'));}
  g.addEventListener('click',()=>pick(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i);}});svg.append(g);}
- if(pending!==null&&['move','reposition'].includes(mode)){const u=unit(s,selected),path=reachable(s,u,mode).get(pending);if(path)svg.append(element('polyline',{class:'route',points:[u.pos,...path].map(i=>points[i].join(',')).join(' ')}));}
+ if(overlay?.path.length>1)svg.append(element('polyline',{class:'route',points:overlay.path.map(i=>points[i].join(',')).join(' ')}));
+ for(const t of overlay?.terrain??[]){const [x,y]=points[t.pos];svg.append(element('text',{class:'terrain-preview',x,y:y-26},t.from+' → '+t.to));}
+ for(const d of threat?.damage??[]){const [x,y]=points[d.pos];svg.append(element('text',{class:'threat-label',x,y:y+29},'−'+d.amount+' HP'));}
 }
 function button(label,sub,fn,pressed,disabled=false){const b=document.createElement('button');b.textContent=label;if(sub){const small=document.createElement('small');small.textContent=sub;b.append(small);}b.disabled=disabled;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));b.onclick=fn;return b;}
-function render(){const u=unit(s,selected);if(!u?.hp){selected=alive(s).find(v=>v.team==='player')?.id??selected;mode=null;pending=null;}const hero=unit(s,selected),locked=busy||!!s.outcome||s.phase!=='player';const valid=validTargets();renderBoard(valid);view3d?.draw(s,valid,pending,selected);
+function render(){const u=unit(s,selected);if(!u?.hp){selected=alive(s).find(v=>v.team==='player')?.id??selected;mode=null;pending=null;}const hero=unit(s,selected),locked=busy||!!s.outcome||s.phase!=='player';const valid=validTargets(),overlay=actionOverlay(s,selected,mode,pending),threat=threats&&!locked?forecast(s):null,targetKind=mode?actionSpec(s,selected,mode)?.target:'tile';renderBoard(valid,overlay,threat,targetKind);if(!$('view').hidden)view3d?.draw(s,valid,pending,selected,overlay,threat,targetKind);
+ $('threats').setAttribute('aria-pressed',String(threats));$('threats').disabled=locked;$('threat-summary').textContent=threat?threat.damage.length?'If you end now: '+threat.damage.map(d=>d.name+' −'+d.amount+' HP').join(' · '):'If you end now: no predicted squad damage.':'';$('damage-breakdown').replaceChildren(...(overlay?.details??[]).map(d=>{const p=document.createElement('p');p.textContent=d.name+': '+d.amount+' HP · '+d.breakdown.map(b=>b.label+' '+(b.amount>0?'+':'')+b.amount).join(', ');return p;}));
  $('round').textContent=s.outcome?(s.outcome==='victory'?'Victory!':'Squad defeated'):'Round '+s.round+' · '+(s.phase==='player'?'Your phase':'Enemy phase');
  $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>button(unitName(v),v.hp+'/'+CLASSES[v.kind].hp+' HP · '+v.ap+' AP',()=>select(v.id),selected===v.id,locked||!v.hp)));
  $('actions').replaceChildren(...(hero?.hp?unitActions(s,hero.id):[]).map(a=>{const spec=actionSpec(s,hero.id,a);return button(spec.name,spec.cost+' AP',()=>{mode=mode===a?null:a;pending=null;detail=mode?spec.description:'';render();},mode===a,locked||hero.ap<spec.cost);}));
@@ -37,6 +42,8 @@ $('cancel').onclick=()=>{mode=null;pending=null;detail='';render();};
 $('undo').onclick=()=>{if(undoMove(s)){mode=null;pending=null;detail='Movement undone.';save();render();}};
 for(const [id,d] of [['left',-1],['right',1]])$(id).onclick=()=>{const u=unit(s,selected);if(orient(s,selected,(u.face+d+6)%6)){mode=null;pending=null;detail='Facing rotated 60°.';save();render();}};
 $('end').onclick=async()=>{if(!beginEnemy(s))return;const token=++epoch;busy=true;mode=null;pending=null;detail='Enemy phase';render();while(s.phase==='enemy'&&!s.outcome&&token===epoch){await new Promise(r=>setTimeout(r,180));if(token!==epoch)return;enemyAction(s);render();}if(token!==epoch)return;busy=false;detail='';save();render();};
-$('restart').onclick=()=>{epoch++;busy=false;s=practice();selected='v';mode=null;pending=null;detail='';save();render();};
+$('threats').onclick=()=>{threats=!threats;render();};
+$('recenter').onclick=()=>view3d?.recenter();
+$('restart').onclick=()=>{threats=false;epoch++;busy=false;s=practice();selected='v';mode=null;pending=null;detail='';save();render();};
 $('view-mode').onclick=async()=>{if(!$('view').hidden){$('view').hidden=true;$('board').hidden=false;$('view-mode').textContent='3D view';return;}try{if(!view3d){const {createView}=await import('./hex-view.mjs');view3d=createView($('view'),pick);} $('view').hidden=false;$('board').hidden=true;$('view-mode').textContent='2D view';render();}catch(e){detail='3D unavailable. Continue in 2D.';render();}};
 render();

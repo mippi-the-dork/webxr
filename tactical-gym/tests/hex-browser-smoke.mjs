@@ -10,7 +10,7 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  await page.locator('#cancel').click();assert.equal(await page.locator('#commit').isEnabled(),false);
  await page.getByRole('button',{name:'Move 1 AP',exact:true}).click();await page.locator('.tile[data-valid=true]').first().click();await page.locator('#commit').click();assert.equal(await page.locator('#undo').isEnabled(),true);
  await page.locator('#undo').click();assert.equal(await page.locator('#undo').isEnabled(),false);
- await page.locator('#right').click();await page.locator('#end').click();await page.waitForFunction(()=>document.querySelector('#round').textContent.includes('Round 2'),{},{timeout:15000});
+ await page.locator('#threats').click();assert.match(await page.locator('#threat-summary').textContent(),/If you end now:/);await page.locator('#threats').click();await page.locator('#right').click();await page.locator('#end').click();await page.waitForFunction(()=>document.querySelector('#round').textContent.includes('Round 2'),{},{timeout:15000});
  await page.reload();await page.locator('.tile').first().waitFor();assert.match(await page.locator('#round').textContent(),/Round 2/);
  await page.screenshot({path:'/tmp/tectonic-visual-review/hex-'+width+'x'+height+'.png'});
  await page.locator('#view-mode').click();await page.waitForFunction(()=>!document.querySelector('#view').hidden||document.querySelector('#details').textContent.includes('3D unavailable'));
