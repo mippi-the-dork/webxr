@@ -82,6 +82,15 @@ try{
  if(report.integrationOutcome==='failed')throw Error('Integration acceptance not met');
  report.cameraLifecycleValidated=report.integrationOutcome==='camera-smoke-passed';
  report.retries=[];
+ stage='fallback';
+ await p.locator('#fallback-toggle').tap();
+ await p.locator('#fallback-board button').nth(6).tap();
+ await p.locator('#fallback-board button').nth(6).tap();
+ await p.locator('#fallback-board button').nth(12).tap();
+ if(await p.locator('#score').textContent()!=='Tiles selected: 2')throw Error('Fallback selection or deduplication failed');
+ await p.locator('#fallback-toggle').tap();
+ if(await p.locator('#fallback-board').isVisible())throw Error('Fallback did not hide');
+ report.checks.push('regular board selection and duplicate protection');
  if(report.integrationOutcome==='camera-unavailable-handled'){
   for(let i=2;i<=10;i++){
    stage='retry-'+i;
@@ -89,16 +98,40 @@ try{
    await p.waitForFunction(()=>document.querySelector('#view').dataset.phase==='ended',null,{timeout:25000});
    await p.waitForTimeout(150);
    const result=await p.evaluate(()=>({status:document.querySelector('#status').textContent,diagnostic:JSON.parse(document.querySelector('#diagnostic').textContent),camera:window.gameSmokeCamera(),blocked:['place','confirm','stop'].every(id=>document.getElementById(id).disabled)}));
-   if(result.diagnostic.attempts!==i||result.diagnostic.cleanupFailed||!result.blocked||result.camera.live!==0||!result.diagnostic.cameraStatuses.includes('failed')||!result.status.startsWith('Camera unavailable or permission denied.'))throw Error('Retry failed at '+i);
-   report.retries.push({attempt:i,status:result.status,cameraStatuses:result.diagnostic.cameraStatuses,live:result.camera.live});
+   const failures=[];
+   if(result.diagnostic.attempts!==i)failures.push('attempt-count');
+   if(result.diagnostic.cleanupFailed)failures.push('cleanup');
+   if(!result.blocked)failures.push('interaction');
+   if(result.camera.live!==0)failures.push('live-camera');
+   if(!result.diagnostic.cameraStatuses.includes('failed'))failures.push('missing-failed-status');
+   if(!result.status.startsWith('Camera unavailable or permission denied.'))failures.push('unexpected-terminal-message');
+   if(result.diagnostic.selectedTiles!==2)failures.push('lost-game-state');
+   report.retries.push({attempt:i,...result,failures});
+   if(failures.length)break;
   }
  }
+ stage='fresh-page';
+ await Promise.all([p.waitForNavigation({waitUntil:'load'}),p.locator('#fresh-page').tap()]);
+ await p.waitForFunction(()=>document.querySelector('#view').dataset.phase==='idle',null,{timeout:30000});
+ if(await p.locator('#score').textContent()!=='Tiles selected: 2')throw Error('Fresh page lost board state');
+ await p.locator('#fallback-toggle').tap();
+ if(await p.locator('#fallback-board button').nth(6).getAttribute('aria-pressed')!=='true'||await p.locator('#fallback-board button').nth(12).getAttribute('aria-pressed')!=='true')throw Error('Fresh page did not restore tile identities');
+ report.checks.push('fresh engine page preserves tile selection');
+ await p.locator('#fallback-toggle').tap();
+ stage='cancel';
+ // Dispatch both real application handlers in one browser task, without injecting poses.
+ await p.evaluate(()=>{document.querySelector('#start').click();document.querySelector('#stop').click();});
+ await p.waitForFunction(()=>document.querySelector('#view').dataset.phase==='ended',null,{timeout:25000});
+ await p.waitForTimeout(1000);
+ report.cancellation=await p.evaluate(()=>({status:document.querySelector('#status').textContent,diagnostic:JSON.parse(document.querySelector('#diagnostic').textContent),camera:window.gameSmokeCamera()}));
+ if(report.cancellation.diagnostic.cleanupFailed||report.cancellation.camera.live!==0||!report.cancellation.status.startsWith('AR startup cancelled.'))throw Error('Cancellation acceptance not met');
  stage='diagnostic';
  await p.locator('#diagnostics summary').tap();
  const d=JSON.parse(await p.locator('#diagnostic').textContent());
  if(d.phase!=='ended'||d.physicalTrackingValidated!==false||d.cleanupFailed)throw Error('Invalid diagnostic report');
  report.diagnostic=d;
  if(report.errors.length||report.external.length||report.missing.length)throw Error('Retry or diagnostic errors');
+ if(report.retries.some(x=>x.failures.length))throw Error('Same-page retry remains unresolved; inspect retry failures');
  report.passed=true;
 }catch(e){report.failure=String(e);}
 finally{await browser?.close();server.close();await writeFile(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;}
