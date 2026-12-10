@@ -535,3 +535,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-24: specialization and enemy variety
 
 - Hex-23 workflows completed successfully; six extended expedition searches found 2–15 wins, none completed. Add nine Job Stones (18 total), four new action definitions and three enemy classes (Earthbinder, Mender, Shade), integrated into six late encounters. New enemies use actual terrain/healing/leap actions; shared existing miniature/portrait assets with recoloring. Tests cover unlocks and AI termination. No claim of final balance or unique art. Square reference untouched.
+
+- Hex-24 initial regression caught nested emergency-action array in unitActions (missing spread); fixed, added string-only action assertion, new ability icons and ranged preview classification. Re-run pending.
