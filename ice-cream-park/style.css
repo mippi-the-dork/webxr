@@ -1081,3 +1081,6 @@ body.title-active #overlay>:not(#title-screen){visibility:hidden!important}
  .title-menu button{min-height:36px;padding:5px;font-size:11px}.title-menu #title-play{min-height:40px;font-size:17px}.title-menu #title-creator{min-height:38px}
  .title-showcase{height:calc(100dvh - 24px)}.title-showcase-label,.title-caption{display:none}
 }
+
+/* Fill the secondary row rather than leaving a vacant button cell. */
+.title-menu #title-community{grid-column:1/-1}
