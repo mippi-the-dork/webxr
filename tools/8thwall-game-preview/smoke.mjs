@@ -133,6 +133,13 @@ try{
  const d=JSON.parse(await p.locator('#diagnostic').textContent());
  if(d.phase!=='ended'||d.physicalTrackingValidated!==false||d.cleanupFailed)throw Error('Invalid diagnostic report');
  report.diagnostic=d;
+ stage='export';
+ const downloadPromise=p.waitForEvent('download',{timeout:10000});
+ await p.locator('#save-report').tap();
+ const download=await downloadPromise;
+ const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+ if(download.suggestedFilename()!=='ar-preview-report.json'||exported.phase!==d.phase||exported.selectedTiles!==d.selectedTiles||exported.physicalTrackingValidated!==false)throw Error('Report export mismatch');
+ report.checks.push('diagnostic JSON export');
  if(report.errors.length||report.external.length||report.missing.length)throw Error('Retry or diagnostic errors');
  if(report.retries.some(x=>x.failures.length))throw Error('Same-page retry remains unresolved; inspect retry failures');
  report.passed=true;
