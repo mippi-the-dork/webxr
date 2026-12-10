@@ -1064,3 +1064,10 @@ body.title-active #overlay #title-screen{visibility:visible}
 @media(max-width:849px),(orientation:portrait){.title-card{width:min(430px,100%);padding:20px 16px 16px;gap:7px}.title-brand{width:155px}.title-brand img{max-height:19vh}.title-menu button{min-height:45px;font-size:13px}.title-menu #title-play{min-height:48px;font-size:19px}.title-caption{display:none}}
 @media(max-height:500px){.title-card{padding:15px 15px 10px;gap:5px}.title-brand{width:120px}.title-brand img{max-height:20vh}.title-menu button{min-height:38px;font-size:12px}.title-menu #title-play{min-height:40px;font-size:17px}.title-caption{display:none}#title-screen{padding-bottom:9px}}
 @media(orientation:landscape) and (max-width:849px){#title-screen{align-content:center;justify-items:start;padding-left:12px}.title-card{width:min(290px,43vw)}}
+
+/* Explicit hidden state; never allow author display rules to override hidden. */
+#title-screen[hidden],#guided-overlay[hidden],#guided-next[hidden],#guided-spot[hidden]{display:none!important}
+body.title-active #view{visibility:hidden}
+#title-screen{background:linear-gradient(145deg,#8ccde6,#e8f3db);isolation:isolate}
+#title-screen::before{content:"";position:absolute;z-index:-1;inset:3% 2% 3% 40%;background:url("../assets/ice-cream-park-cover.webp") center/contain no-repeat;pointer-events:none}
+@media(orientation:portrait){#title-screen::before{inset:1% 3% 48%;background-position:center top}}
