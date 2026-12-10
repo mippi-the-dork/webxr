@@ -1039,3 +1039,7 @@ body.title-active #overlay>.top-hud,body.title-active #bottom-hud,body.title-act
 .title-caption{margin:5px 0 0;font-size:11px;color:#88674f;text-align:center}
 @media(orientation:landscape) and (min-width:850px){#title-screen{place-items:center start;padding-left:clamp(35px,8vw,125px);background:linear-gradient(90deg,#b1dbe9dc,#b1dbe900 75%)}}
 @media(max-height:500px){.title-card{padding:18px 20px 14px;gap:6px}.title-brand{font-size:42px;margin:2px 0}.title-menu button{min-height:35px}.title-menu #title-play{min-height:40px;font-size:18px}.title-caption{display:none}#title-progress{margin:0}}
+
+/* Original illustrated wordmark shared with the playground launcher. */
+.title-brand{margin:0;line-height:0;width:min(270px,85%);text-shadow:none}.title-brand img{display:block;width:100%;height:auto;max-height:32vh;object-fit:contain;filter:drop-shadow(0 3px 2px #6b382c18)}
+@media(max-height:500px){.title-brand{width:min(155px,65%)}.title-brand img{max-height:23vh}}
