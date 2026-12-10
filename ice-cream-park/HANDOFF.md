@@ -20,3 +20,7 @@
 - Development branch and PR first. Require syntax, unit/simulation and browser validation on the exact candidate before merging. CI currently checks branches and PRs; branch protection and Pages deployment gating have not been verified or configured by this pass.
 - Avoid changes to Tactical Gym or shared AR code unless specifically needed and coordinated.
 - Update this handoff with each meaningful pass, commits, test results and unresolved decisions.
+
+## Batch A
+- User screenshot confirms live title screen loads after recovery. Visual issues remain: washed-out park, overlap, compass and stray checkmark, empty space, progress/unlock messaging.
+- Restored cherry-empty and fixed guided definitions and campaign triggers (waves 6 and 25). Both practice fixtures already existed; preserved them. Extended simulation, progression and instruction schema tests; refreshed entrypoint and module cache versions. Ten guided lessons on this branch. CI and actual browser lesson completion pending; do not merge before passing candidate validation.
