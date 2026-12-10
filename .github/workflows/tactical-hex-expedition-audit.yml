@@ -1,0 +1,31 @@
+name: Tactical Gym hex expedition audit
+on:
+  push:
+    branches: [main]
+    paths: ['tactical-gym/tools/replay-hex-expedition.mjs', '.github/workflows/tactical-hex-expedition-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  expedition:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 4, 17, 42]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Attempt legitimate expedition
+        run: |
+          set -o pipefail
+          mkdir -p audit-results
+          node tactical-gym/tools/replay-hex-expedition.mjs ${{ matrix.seed }} 24000 | tee audit-results/expedition.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hex-expedition-${{ matrix.seed }}
+          path: audit-results/

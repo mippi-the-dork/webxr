@@ -1,0 +1,212 @@
+{
+  "schema": 1,
+  "commit": "c161e4d646e3144d11ef5a6a043a623e64b8f5e0",
+  "workflowRun": 48635016179,
+  "options": {
+    "maxNodes": 18000,
+    "width": 10,
+    "maxDepth": 64
+  },
+  "results": [
+    {
+      "encounter": "ridge",
+      "status": "victory",
+      "round": 2,
+      "healthRemaining": 23,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 6106,
+      "replayVerified": true
+    },
+    {
+      "encounter": "defend",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 9,
+      "healthMaximum": 29,
+      "playerSurvivors": 1,
+      "nodes": 8047,
+      "replayVerified": true
+    },
+    {
+      "encounter": "capture",
+      "status": "victory",
+      "round": 2,
+      "healthRemaining": 14,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 5455,
+      "replayVerified": true
+    },
+    {
+      "encounter": "escort",
+      "status": "victory",
+      "round": 1,
+      "healthRemaining": 29,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 190,
+      "replayVerified": true
+    },
+    {
+      "encounter": "survive",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 8,
+      "healthMaximum": 29,
+      "playerSurvivors": 2,
+      "nodes": 9319,
+      "replayVerified": true
+    },
+    {
+      "encounter": "ford",
+      "status": "victory",
+      "round": 2,
+      "healthRemaining": 20,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 5608,
+      "replayVerified": true
+    },
+    {
+      "encounter": "watchtower",
+      "status": "victory",
+      "round": 2,
+      "healthRemaining": 20,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 6092,
+      "replayVerified": true
+    },
+    {
+      "encounter": "orchard",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 23,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 9123,
+      "replayVerified": true
+    },
+    {
+      "encounter": "spillway",
+      "status": "victory",
+      "round": 2,
+      "healthRemaining": 21,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 7506,
+      "replayVerified": true
+    },
+    {
+      "encounter": "warden",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 21,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 9415,
+      "replayVerified": true
+    },
+    {
+      "encounter": "quarry",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 29,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 7588,
+      "replayVerified": true
+    },
+    {
+      "encounter": "causeway",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 23,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 12858,
+      "replayVerified": true
+    },
+    {
+      "encounter": "switchback",
+      "status": "victory",
+      "round": 4,
+      "healthRemaining": 23,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 14499,
+      "replayVerified": true
+    },
+    {
+      "encounter": "terraces",
+      "status": "victory",
+      "round": 4,
+      "healthRemaining": 17,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 15526,
+      "replayVerified": true
+    },
+    {
+      "encounter": "oracle",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 23,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 12643,
+      "replayVerified": true
+    },
+    {
+      "encounter": "redoubt",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 20,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 9458,
+      "replayVerified": true
+    },
+    {
+      "encounter": "ravine",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 26,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 11358,
+      "replayVerified": true
+    },
+    {
+      "encounter": "citadel",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 16,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 11695,
+      "replayVerified": true
+    },
+    {
+      "encounter": "crownpath",
+      "status": "victory",
+      "round": 3,
+      "healthRemaining": 19,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 12328,
+      "replayVerified": true
+    },
+    {
+      "encounter": "titan",
+      "status": "victory",
+      "round": 4,
+      "healthRemaining": 29,
+      "healthMaximum": 29,
+      "playerSurvivors": 3,
+      "nodes": 12498,
+      "replayVerified": true
+    }
+  ]
+}
