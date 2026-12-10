@@ -75,7 +75,21 @@ function mount3D(canvas){
   }
   for(const [id,slot] of stands)styleModel(slot,{blink:flashes.get(id)||0});
  }
- function draw(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const aspect=r.width/r.height,span=Math.max(8.2,16.5/aspect);camera.left=-span*aspect/2;camera.right=span*aspect/2;camera.top=span/2;camera.bottom=-span/2;camera.updateProjectionMatrix();const angle=.50+(reduced?0:Math.sin(clock*.12)*.055);camera.position.set(cx+Math.sin(angle)*18,17,cz+Math.cos(angle)*18);camera.lookAt(cx,.20,cz);renderer.setSize(r.width,r.height,false);renderer.render(scene,camera);canvas.dataset.ready='true';canvas.dataset.renderer='3d';}
+ // Fit a conservative park volume in camera space, including tall arches and stacked cones.
+ const fitCorners=[];for(const x of [b.minX-.75,b.maxX+.75])for(const y of [-.5,3.2])for(const z of [b.minZ-.75,b.maxZ+.75])fitCorners.push(new T.Vector3(x,y,z));
+ let previousW=0,previousH=0;
+ function draw(){
+  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+  const aspect=r.width/r.height,angle=.50+(reduced?0:Math.sin(clock*.12)*.055);
+  camera.position.set(cx+Math.sin(angle)*18,17,cz+Math.cos(angle)*18);camera.lookAt(cx,.20,cz);camera.updateMatrixWorld(true);
+  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+  for(const corner of fitCorners){const p=corner.clone().applyMatrix4(camera.matrixWorldInverse);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
+  const midX=(minX+maxX)/2,midY=(minY+maxY)/2,span=Math.max(maxY-minY,(maxX-minX)/aspect)*1.10;
+  camera.left=midX-span*aspect/2;camera.right=midX+span*aspect/2;camera.top=midY+span/2;camera.bottom=midY-span/2;camera.updateProjectionMatrix();
+  if(previousW!==r.width||previousH!==r.height){renderer.setSize(r.width,r.height,false);previousW=r.width;previousH=r.height;}
+  renderer.render(scene,camera);canvas.dataset.ready='true';canvas.dataset.renderer='3d';
+  canvas.dataset.fit=String(fitCorners.every(c=>{const p=c.clone().project(camera);return Math.abs(p.x)<=.94&&Math.abs(p.y)<=.94;}));
+ }
  function tick(t){if(stopped)return;try{const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(!document.hidden){if(!reduced){clock+=dt;for(const [id,v] of flashes)if(v<=dt)flashes.delete(id);else flashes.set(id,v-dt);const next=advanceTitlePark(g,dt);if(next!==g){for(const v of cones.values())disposeNode(v.root);cones.clear();flashes.clear();}g=next;for(const e of g.events)if(e.kind==='process')flashes.set(e.uid,.18);}sync();draw();}frame=requestAnimationFrame(tick);}catch(error){console.warn('Title 3D presentation stopped',error);cleanup();}}
  function cleanup(){if(stopped)return;stopped=true;cancelAnimationFrame(frame);root.traverse(releaseModelNode);for(const x of owned)x.dispose();for(const entry of bank.cache.values())entry.promise.then(template=>{if(!template)return;const geometries=new Set(),mats=new Set(),textures=new Set();template.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of [...geometries,...mats,...textures])x.dispose();});renderer.dispose();renderer.forceContextLoss();delete canvas.dataset.ready;delete canvas.dataset.renderer;}
  sync();draw();frame=requestAnimationFrame(tick);return cleanup;
