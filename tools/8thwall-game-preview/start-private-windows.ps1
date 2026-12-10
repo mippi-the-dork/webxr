@@ -17,6 +17,7 @@ try{
  if($LASTEXITCODE -ne 0){throw 'Stage verification failed'}
  $env:AR_PREVIEW_PASSWORD= & node -e "console.log(require('crypto').randomBytes(18).toString('hex'))"
  if($LASTEXITCODE -ne 0){throw 'Password generation failed'}
+ Write-Host "Temporary staging directory: $stage"
  Write-Host "On trusted Wi-Fi, open https://${LanIP}:$Port"
  Write-Host "Username: tester"
  Write-Host "Password: $env:AR_PREVIEW_PASSWORD"
