@@ -1084,3 +1084,5 @@ body.title-active #overlay>:not(#title-screen){visibility:hidden!important}
 
 /* Fill the secondary row rather than leaving a vacant button cell. */
 .title-menu #title-community{grid-column:1/-1}
+
+.title-showcase{grid-template-rows:minmax(0,1fr)}
