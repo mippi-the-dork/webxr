@@ -17,7 +17,7 @@ permissions:
   contents: read
 jobs:
   validation:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -27,18 +27,20 @@ jobs:
       - name: Syntax checks
         run: |
           find ice-cream-park -name '*.mjs' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
+      - name: Install test dependencies
+        run: npm install --no-save --package-lock=false playwright@1.58.2 @napi-rs/canvas@0.1.80
       - name: Unit and simulation tests
         run: node --test ice-cream-park/tests/*.test.mjs
       - name: Install browser test tooling
         if: ${{ always() }}
         run: |
-          npm install --no-save --package-lock=false playwright@1.58.2
           npx playwright install --with-deps chromium
       - name: Browser startup smoke test
         if: ${{ always() }}
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/scoop-loop-server.log 2>&1 &
-          trap 'kill $!' EXIT
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ice-cream-park/ >/dev/null && break; sleep 1; done
           node ice-cream-park/tests/browser-startup.mjs
       - uses: actions/upload-artifact@v4
