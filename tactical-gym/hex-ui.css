@@ -15,3 +15,18 @@
 /* Darker tabletop backdrop; transparent 3D canvas and SVG share the same stage. */
 #stage{background:radial-gradient(ellipse at 50% 40%,#458f90 0%,#256d71 30%,#124951 65%,#082f38 100%)}
 .ar-active #stage{background:transparent}
+
+/* Hex-7: keep the title stable while the default renderer initializes. */
+.title-active #view{visibility:hidden}
+.title-active:has(#view:not([hidden])) #title-screen{margin:auto;width:min(880px,94vw);grid-template-columns:1fr 1fr;background:#164f53}
+.title-active:has(#view:not([hidden])) #title-screen::backdrop{background:#0a4549ed}
+.title-active:has(#view:not([hidden])) .title-art{display:block}
+@media(max-width:650px){.title-active:has(#view:not([hidden])) #title-screen{grid-template-columns:1fr}}
+#title-practice:not(:disabled){background:#fff1e6;color:#174448;border-color:#e0cbbb}#title-practice:hover:not(:disabled){background:#ffe1d2}
+#view-mode{min-width:64px;white-space:nowrap}
+#board{padding-bottom:120px}
+@media(max-width:760px){#board{padding-bottom:150px}}
+@media(max-height:500px) and (orientation:landscape){#board{padding-bottom:76px}}
+
+/* Keep long action explanations readable instead of introducing an inner scrollbar. */
+#details{max-height:none;overflow:visible;line-height:1.4}

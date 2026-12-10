@@ -19,9 +19,12 @@ const validTargets=()=>mode&&!busy?new Set(targets(s,selected,mode)):new Set();
 function select(id){if(busy||s.outcome)return;selected=id;mode=null;pending=null;detail='';audio.play([{id:'select',at:0}]);render();}
 function pick(i){if(busy||s.outcome)return;const u=occupant(s,i);if(!mode){if(u?.team==='player')select(u.id);else{detail=(u?unitName(u)+' · '+u.hp+' HP · ':'')+'Elevation '+s.tiles[i].h;render();}return;}
  const p=previewAction(s,selected,mode,i);if(!p.ok){pending=null;detail=p.error;render();return;}pending=i;detail=p.summary||'Confirm '+actionSpec(s,selected,mode).name;render();}
+const flatCamera={x:0,y:0,zoom:1,base:null};
+function applyFlatCamera(){const b=flatCamera.base;if(!b)return;const w=b[2]/flatCamera.zoom,h=b[3]/flatCamera.zoom;$('board').setAttribute('viewBox',[b[0]+(b[2]-w)/2+flatCamera.x,b[1]+(b[3]-h)/2+flatCamera.y,w,h].join(' '));}
+function resetFlatCamera(){flatCamera.x=flatCamera.y=0;flatCamera.zoom=1;applyFlatCamera();}
 function renderBoard(valid,overlay,threat,targetKind,cues=null,before=null){
  const svg=$('board');svg.replaceChildren();const points=s.coordinates.map((_,i)=>center(i));
- const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);svg.setAttribute('viewBox',[Math.min(...xs)-44,Math.min(...ys)-44,Math.max(...xs)-Math.min(...xs)+88,Math.max(...ys)-Math.min(...ys)+88].join(' '));
+ const xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);flatCamera.base=[Math.min(...xs)-44,Math.min(...ys)-44,Math.max(...xs)-Math.min(...xs)+88,Math.max(...ys)-Math.min(...ys)+88];applyFlatCamera();
  for(let i=0;i<s.tiles.length;i++){const [x,y]=points[i],t=s.tiles[i],u=occupant(s,i);
  const g=element('g',{class:'tile',transform:'translate('+x+' '+y+')','data-tile':i,'data-valid':valid.has(i),'data-pending':pending===i,'data-selected':u?.id===selected,'data-kind':targetKind,'data-threat':!!threat?.damage.some(d=>d.pos===i),tabindex:0,role:'button','aria-label':'Hex '+s.coordinates[i].join(', ')+' elevation '+t.h+(u?' '+unitName(u)+' '+u.hp+' HP':'')});
  const polygon=Array.from({length:6},(_,j)=>{const a=(60*j-30)*Math.PI/180;return (34*Math.cos(a))+','+(34*Math.sin(a));}).join(' ');
@@ -69,7 +72,7 @@ $('undo').onclick=()=>{if(undoMove(s)){mode=null;pending=null;detail='Movement u
 for(const [id,d] of [['left',-1],['right',1]])$(id).onclick=()=>{const u=unit(s,selected);if(orient(s,selected,(u.face+d+6)%6)){mode=null;pending=null;detail='Facing rotated 60°.';save();render();}};
 $('end').onclick=async()=>{if(!beginEnemy(s))return;const token=++epoch;busy=true;mode=null;pending=null;detail='Enemy phase';render();while(s.phase==='enemy'&&!s.outcome&&token===epoch){await new Promise(r=>setTimeout(r,180));if(token!==epoch)return;const before=copy(s);enemyAction(s);render(feedback(before),before);}if(token!==epoch)return;busy=false;detail='';save();render();};
 $('threats').onclick=()=>{threats=!threats;render();};
-$('recenter').onclick=()=>view3d?.recenter();
+$('recenter').onclick=()=>{$('stage').dataset.view==='3d'?view3d?.recenter():resetFlatCamera();};
 $('restart').onclick=()=>{feedbackSerial++;$('combat-feedback').hidden=true;threats=false;epoch++;busy=false;s=practice();selected='v';mode=null;pending=null;detail='';save();render();};
 function audioButtons(){for(const [id,player] of [['sound',audio],['music',music]]){const b=$(id);b.textContent=(id==='sound'?'Sound':'Music')+': '+(player.enabled?'on':'off');b.setAttribute('aria-pressed',String(player.enabled));}}
 for(const [id,player,key] of [['sound',audio,SOUND_KEY],['music',music,MUSIC_KEY]])$(id).onclick=()=>{player.setEnabled(!player.enabled);try{localStorage.setItem(key,player.enabled?'on':'off');}catch{}if(player.enabled)void player.unlock();audioButtons();};
@@ -81,8 +84,8 @@ function settings(){openDialog('Settings',c=>{menuButton(c,'Sound effects: '+(au
 function help(){openDialog('How to play',c=>{const p=document.createElement('p');p.textContent='Select a hero, choose an ability, select a highlighted hex and confirm. Each hero has 2 AP per turn. Rotate 60° freely. Move climbs one level; Reposition climbs two. Drops of two or more levels cause damage and end movement. Raise and Lower reshape terrain from −2 to +2. Threats previews the next enemy turn.';c.append(p);menuButton(c,'Back',gameMenu);});}
 function gameMenu(){openDialog('Game menu',c=>{menuButton(c,'Return to battle',()=>dialog.close());menuButton(c,'Expedition · migration pending',()=>{},true);menuButton(c,'Training grounds · migration pending',()=>{},true);menuButton(c,'Journal · migration pending',()=>{},true);menuButton(c,'Settings',settings);menuButton(c,'Restart encounter',()=>{dialog.close();$('restart').click();});menuButton(c,'Title screen',()=>{dialog.close();showTitle();});});}
 function showTitle(){if(busy)return;document.body.classList.add('title-active');if(!title.open)title.showModal();}
-let initialViewPending=true;
-function leaveTitle(){title.close();document.body.classList.remove('title-active');render();if(initialViewPending){initialViewPending=false;void enable3D();}}
+let initialViewPending=true,entering=false;
+async function leaveTitle(){if(entering)return;entering=true;const b=$('title-practice');b.disabled=true;const label=b.textContent;try{if(initialViewPending){initialViewPending=false;b.textContent='Loading battlefield…';await enable3D();}title.close();document.body.classList.remove('title-active');render();}finally{b.disabled=false;b.textContent=label;entering=false;}}
 $('title-practice').onclick=leaveTitle;$('title-settings').onclick=settings;$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>$('restart').click();
 $('log-toggle').onclick=()=>openDialog('Combat log',c=>{for(const e of s.events.slice(-30).reverse()){const p=document.createElement('p');p.textContent=e.message;c.append(p);}if(!s.events.length)c.textContent='No combat events yet.';});
 title.addEventListener('cancel',e=>{e.preventDefault();leaveTitle();});
@@ -96,14 +99,14 @@ function setView(mode){
  $('view').setAttribute('aria-hidden',String(!is3d));
  $('view-mode').textContent=is3d?'2D view':'3D view';
  $('view-mode').setAttribute('aria-pressed',String(is3d));
- $('recenter').disabled=!is3d;
- $('hint').textContent=is3d?'Drag to orbit · Pinch or scroll to zoom':'Select a highlighted hex';
+ $('recenter').disabled=false;
+ $('hint').textContent=is3d?'Drag: orbit · Right-drag or two fingers: pan · Scroll/pinch: zoom':'Drag: pan · Scroll/pinch: zoom';
 }
 async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-6');view3d=createView($('view'),pick);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-7');view3d=createView($('view'),pick);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){
@@ -116,4 +119,15 @@ $('view-mode').onclick=()=>{
  if($('stage').dataset.view==='3d'){setView('2d');render();return;}
  void enable3D();
 };
+// Pointer capture begins only after a drag, so ordinary SVG tile clicks retain their target.
+const flatBoard=$('board'),flatPointers=new Map();let flatGesture=null,flatSuppress=false;
+const flatPoint=e=>({x:e.clientX,y:e.clientY});
+const flatScale=()=>{const m=flatBoard.getScreenCTM();return m?Math.max(.001,Math.hypot(m.a,m.b)):1;};
+const flatClamp=n=>Math.max(.65,Math.min(3,n));
+function flatPair(){const [a,b]=flatPointers.values();return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};}
+flatBoard.addEventListener('pointerdown',e=>{if(e.button!==0&&e.button!==2)return;flatSuppress=false;flatPointers.set(e.pointerId,flatPoint(e));if(flatPointers.size===1)flatGesture={...flatPoint(e),drag:false};else if(flatPointers.size===2){flatGesture={...flatPair(),drag:true};flatSuppress=true;for(const id of flatPointers.keys())flatBoard.setPointerCapture(id);}});
+flatBoard.addEventListener('pointermove',e=>{if(!flatPointers.has(e.pointerId)||!flatGesture)return;flatPointers.set(e.pointerId,flatPoint(e));const p=flatPointers.size>=2?flatPair():flatPoint(e);const dx=p.x-flatGesture.x,dy=p.y-flatGesture.y;if(!flatGesture.drag&&Math.hypot(dx,dy)<5)return;if(!flatGesture.drag){flatGesture.drag=true;flatSuppress=true;flatBoard.setPointerCapture(e.pointerId);}const scale=flatScale();flatCamera.x-=dx/scale;flatCamera.y-=dy/scale;if(p.d&&flatGesture.d)flatCamera.zoom=flatClamp(flatCamera.zoom*p.d/flatGesture.d);flatGesture={...p,drag:true};applyFlatCamera();});
+function flatEnd(e){flatPointers.delete(e.pointerId);if(flatPointers.size===1){const p=flatPointers.values().next().value;flatGesture={...p,drag:true};}else if(!flatPointers.size)flatGesture=null;}
+flatBoard.addEventListener('pointerup',flatEnd);flatBoard.addEventListener('pointercancel',flatEnd);flatBoard.addEventListener('pointerleave',e=>{if(!flatBoard.hasPointerCapture(e.pointerId))flatEnd(e);});flatBoard.addEventListener('click',e=>{if(flatSuppress){e.stopImmediatePropagation();flatSuppress=false;}},true);flatBoard.addEventListener('contextmenu',e=>e.preventDefault());
+flatBoard.addEventListener('wheel',e=>{e.preventDefault();flatCamera.zoom=flatClamp(flatCamera.zoom*Math.exp(-e.deltaY*.001));applyFlatCamera();},{passive:false});
 setView('2d');render();showTitle();
