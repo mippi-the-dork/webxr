@@ -1,6 +1,7 @@
 // Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
 import {hexDisk} from './hex.mjs';
 import {createState,CLASSES,MAX_AP,practice,occupant} from './hex-combat.mjs';
+import {EXPANSION_LAYOUTS} from './hex-expansion.mjs';
 export const ENCOUNTERS={
  ridge:{name:'Ridge Crossing',goal:'Defeat the enemy squad',brief:'Coordinate the squad. Use elevation to open a shot or create a downhill shove.'},
  defend:{name:'Gate Watch',goal:'Protect the gate for 3 rounds',brief:'Keep enemies off the gold gate until three enemy phases are completed. A breach loses the battle.'},
@@ -23,19 +24,21 @@ crownpath:{"name":"Crown Approach","goal":"Defeat the enemy squad","brief":"A mo
 oracle:{"name":"Storm Oracle","goal":"Defeat the enemy squad","brief":"The Oracle shoots for 2 extra damage from higher ground. Raise your squad or lower the Oracle."},
 titan:{"name":"Stone Titan","goal":"Defeat the enemy squad","brief":"The Titan deals 2 extra damage when shoving. Stay away from ledges and blocked landing tiles."}
 };
+for(const [id,l] of Object.entries(EXPANSION_LAYOUTS)){const o=l.objective;ENCOUNTERS[id]={name:l.name,brief:l.brief,goal:!o?'Defeat the enemy squad':o[0]==='defend'?'Protect the gate for '+o[2]+' rounds':o[0]==='capture'?'Control the stones for 2 consecutive rounds':o[0]==='escort'?'Deliver the Geomancer to the exit':'Survive '+o[2]+' enemy phases'};}
 const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark'};
 export function encounterState(id,hp=null,mods=[]){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const cells=hexDisk(3).map(coord=>({coord,h:0}));
+ const layout=EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
  const units=[];const add=(id,q,r,face,hp=CLASSES[kinds[id]].hp,role)=>units.push({id,kind:kinds[id],team:['v','r','g'].includes(id)?'player':'enemy',pos:at(q,r),hp,face,ap:MAX_AP,...(role?{role}:{})});
  add('v',-2,0,0);add('r',-2,1,0);add('g',-1,1,0);
  let objective=null;
- if(id==='defend'){add('b',1,-1,3,5);add('m',2,-1,3,4);add('b2',1,1,3,3);heights([[-1,-1,1],[-1,0,1],[0,1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(-3,1)],limit:3,held:0};cells[at(-3,1)].immutable=true;}
+ if(layout){for(const [k,q,r,h,role] of layout.enemies)add(k,q,r,3,h,role);heights(layout.h);walls(layout.walls);mud(layout.mud);if(layout.objective){const [kind,zone,limit]=layout.objective;objective={kind,zone:zone.map(([q,r])=>at(q,r)),limit,held:0,...(kind==='escort'?{escort:'g'}:{})};if(kind==='defend')for(const i of objective.zone)cells[i].immutable=true;}}
+ else if(id==='defend'){add('b',1,-1,3,5);add('m',2,-1,3,4);add('b2',1,1,3,3);heights([[-1,-1,1],[-1,0,1],[0,1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(-3,1)],limit:3,held:0};cells[at(-3,1)].immutable=true;}
  else if(id==='capture'){add('b',1,0,3,5);add('m',2,-1,3,4);heights([[0,0,1],[0,-1,1],[1,0,1]]);walls([[1,-2],[-1,-1]]);objective={kind:id,zone:[at(0,0),at(0,-1)],limit:5,held:0};}
  else if(id==='escort'){add('b',1,-1,3,5);add('m',2,0,3,4);heights([[0,-1,2],[0,0,2],[1,0,1],[2,-1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(3,-1)],limit:4,held:0,escort:'g'};}
  else if(id==='survive'){add('b',1,-1,3,6);add('m',2,-1,3,5);add('b2',1,1,3,4);walls([[0,-1],[0,1]]);heights([[-1,0,1],[1,0,1]]);objective={kind:id,zone:[],limit:3,held:0};}

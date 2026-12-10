@@ -191,7 +191,8 @@ export const EXPANSION_MODIFIERS={
  }
 };
 export const AP_STONES=Object.fromEntries(['v','r','g'].flatMap(unit=>[['tempo-'+unit,{name:'Tempo Stone',unit,rarity:'legendary',capacity:'baseAP',description:'Gain one additional standard AP each turn.'}],['reserve-'+unit,{name:'Reserve Stone',unit,rarity:'legendary',capacity:'reserveCapacity',description:'Carry up to two unused AP into the next turn.'}]]));
-export const MODIFIERS={...EXPANSION_MODIFIERS,...AP_STONES,
+export const CAMPAIGN_STONES={"ironstep":{"name":"Iron Step","unit":"v","rarity":"uncommon","description":"Move gains one movement point."},"guardedadvance":{"name":"Guarded Advance","unit":"v","rarity":"rare","description":"Reduce direct enemy damage by 1 while on higher ground."},"counterweight":{"name":"Counterweight","unit":"v","rarity":"rare","description":"Shove deals 1 extra initial damage against an uphill target."},"shieldwall":{"name":"Shield Wall","unit":"v","rarity":"epic","description":"Reduce direct enemy damage by 1 while adjacent to an ally."},"executioner":{"name":"Executioner","unit":"v","rarity":"epic","description":"Strike deals 2 extra damage to enemies at 3 HP or less."},"vanguardmaster":{"name":"Vanguard Mastery","unit":"v","rarity":"legendary","description":"Strike and Shove deal 1 extra base damage."},"longstride":{"name":"Long Stride","unit":"r","rarity":"uncommon","description":"Reposition gains one movement point."},"crossfire":{"name":"Crossfire","unit":"r","rarity":"rare","description":"Shoot deals 1 extra damage if an ally is adjacent to the target."},"lowshot":{"name":"Low Shot","unit":"r","rarity":"rare","description":"Shoot deals 1 extra damage against an uphill target."},"pointblank":{"name":"Point Blank","unit":"r","rarity":"epic","description":"Shoot deals 2 extra damage at adjacent range."},"eagleeye":{"name":"Eagle Eye","unit":"r","rarity":"epic","description":"Shoot gains one range and one base damage."},"rangermaster":{"name":"Ranger Mastery","unit":"r","rarity":"legendary","description":"Shoot gains 2 base damage."},"earthstride":{"name":"Earth Stride","unit":"g","rarity":"uncommon","description":"Move gains one movement point."},"stoneguard":{"name":"Stone Guard","unit":"g","rarity":"rare","description":"Reduce direct enemy damage by 1 while standing on elevated terrain."},"deepreach":{"name":"Deep Reach","unit":"g","rarity":"rare","description":"Raise and Lower gain one range."},"restoration":{"name":"Restoration","unit":"g","rarity":"epic","description":"Raise an allied occupied tile to restore 2 HP (in addition to Uplift)."},"fracture":{"name":"Fracture","unit":"g","rarity":"epic","description":"Lower an enemy occupied tile to deal 2 extra damage."},"geomancermaster":{"name":"Geomancer Mastery","unit":"g","rarity":"legendary","description":"Raise and Lower gain one range; Lower deals 2 extra damage to enemy occupants."}};
+export const MODIFIERS={...EXPANSION_MODIFIERS,...AP_STONES,...CAMPAIGN_STONES,
  edge:{name:'Keen Edge',unit:'v',description:'Vanguard Strike deals 4 damage instead of 3.'},
  sight:{name:'Long Sight',unit:'r',description:'Ranger Shoot reaches 5 tiles instead of 4.'},
  reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'},
@@ -250,6 +251,11 @@ export function actionSpec(s,id,action){
  if(action==='reposition'&&hasModifier(s,id,'scout'))spec.range++;
  if(action==='move'&&(hasModifier(s,id,'trailblazer')||hasModifier(s,id,'march')||hasModifier(s,id,'stonepath')))spec.range++;
  if(['raise','lower'].includes(action))spec.range+=(hasModifier(s,id,'earthshaper')?1:0)+(hasModifier(s,id,'ward')?1:0);
+ if(action==='move'&&(hasModifier(s,id,'ironstep')||hasModifier(s,id,'earthstride')))spec.range++;
+ if(action==='reposition'&&hasModifier(s,id,'longstride'))spec.range++;
+ if(['strike','shove'].includes(action)&&hasModifier(s,id,'vanguardmaster'))spec.damage++;
+ if(action==='shoot'){if(hasModifier(s,id,'eagleeye')){spec.range++;spec.damage++;}if(hasModifier(s,id,'rangermaster'))spec.damage+=2;}
+ if(['raise','lower'].includes(action))spec.range+=(hasModifier(s,id,'deepreach')?1:0)+(hasModifier(s,id,'geomancermaster')?1:0);
  const extra=action==='shove'?'aftershock':action==='shoot'?'ricochet':['raise','lower'].includes(action)?'fault':null;
  if(extra&&hasModifier(s,id,extra))spec.description+=' '+MODIFIERS[extra].description;
  const conditional=action==='strike'?'pursuit':action==='shoot'?'highground':action==='lower'?'tremor':null;if(conditional&&hasModifier(s,id,conditional))spec.description+=' '+MODIFIERS[conditional].description;
@@ -268,6 +274,7 @@ function damage(s,v,n,source,{direct=false,components=null}={}){
  if(protectedHit){reduce('Guard',2);s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
  if(direct&&v.role==='warden'&&v.face===facing(s,v.pos,source.pos)&&alive(s).some(w=>w.id!==v.id&&w.team===v.team&&distance(s,w.pos,v.pos)===1))reduce('Warden formation',2);
  if(direct&&v.kind==='bulwark'&&v.face===facing(s,v.pos,source.pos))reduce('Frontal armor',2);
+ if(direct&&source.team!==v.team){if(hasModifier(s,v.id,'guardedadvance')&&tile(s,v.pos).h>tile(s,source.pos).h)reduce('Guarded Advance',1);if(hasModifier(s,v.id,'shieldwall')&&alive(s).some(w=>w.id!==v.id&&w.team===v.team&&distance(s,w.pos,v.pos)===1))reduce('Shield Wall',1);if(hasModifier(s,v.id,'stoneguard')&&tile(s,v.pos).h>0)reduce('Stone Guard',1);}
  const amount=Math.min(v.hp,Math.max(0,n)),overkill=Math.max(0,n-v.hp);
  if(overkill)breakdown.push({label:'Excess damage',amount:-overkill});
  v.hp-=amount;s.stats.damage+=amount;event(s,'damage',unitName(v)+' takes '+amount+' damage',{id:v.id,amount,source:source.id??null,breakdown});
@@ -280,7 +287,12 @@ function attackComponents(s,u,v,action,a){
  const add=(label,n)=>{if(n)parts.push({label,amount:n});};
  const high=tile(s,u.pos).h>tile(s,v.pos).h,dist=distance(s,u.pos,v.pos),rear=v.face===(facing(s,v.pos,u.pos)+3)%6,same=tile(s,u.pos).h===tile(s,v.pos).h,id=u.id;
  if(action==='strike'&&rear&&hasModifier(s,id,'flank'))add('Flanking Strike',2);
+ if(action==='shove'&&hasModifier(s,id,'counterweight')&&tile(s,u.pos).h<tile(s,v.pos).h)add('Counterweight',1);
+ if(action==='strike'&&hasModifier(s,id,'executioner')&&v.hp<=3)add('Executioner',2);
  if(action==='shoot'){
+  if(hasModifier(s,id,'crossfire')&&alive(s).some(w=>w.id!==u.id&&w.team===u.team&&distance(s,w.pos,v.pos)===1))add('Crossfire',1);
+  if(hasModifier(s,id,'lowshot')&&tile(s,u.pos).h<tile(s,v.pos).h)add('Low Shot',1);
+  if(hasModifier(s,id,'pointblank')&&dist===1)add('Point Blank',2);
   if(high&&(hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye')))add('High ground',2);
   if(hasModifier(s,id,'trapper')&&tile(s,v.pos).surface==='mud')add('Trapper · mud',2);
   if(dist<=2&&hasModifier(s,id,'closeaim'))add('Close Aim',1);
@@ -345,8 +357,8 @@ export function act(s,id,action,target){
  else if(a.target==='terrain'){
   const secondary=(hasModifier(s,id,'fault')||hasModifier(s,id,'tectonic')||hasModifier(s,id,'runesmith')||action==='lower'&&hasModifier(s,id,'landslide'))?faultTile(s,u,target,a.delta):null;
   tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
-  if(['lower','excavate'].includes(action)&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0)+(hasModifier(s,id,'subsidence')?1:0);if(n)damage(s,v,n,u);}
-  if(action==='raise'&&v&&v.team===u.team&&hasModifier(s,id,'uplift')&&v.hp<CLASSES[v.kind].hp){v.hp++;s.healed??={};s.healed[v.id]=(s.healed[v.id]??0)+1;event(s,'heal',unitName(v)+' recovers 1 HP',{id:v.id,target,amount:1});}
+  if(['lower','excavate'].includes(action)&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0)+(hasModifier(s,id,'subsidence')?1:0)+(hasModifier(s,id,'fracture')?2:0)+(hasModifier(s,id,'geomancermaster')?2:0);if(n)damage(s,v,n,u);}
+  if(action==='raise'&&v&&v.team===u.team&&(hasModifier(s,id,'uplift')||hasModifier(s,id,'restoration'))&&v.hp<CLASSES[v.kind].hp){const amount=Math.min(CLASSES[v.kind].hp-v.hp,(hasModifier(s,id,'uplift')?1:0)+(hasModifier(s,id,'restoration')?2:0));v.hp+=amount;s.healed??={};s.healed[v.id]=(s.healed[v.id]??0)+amount;event(s,'heal',unitName(v)+' recovers '+amount+' HP',{id:v.id,target,amount});}
   if(action==='terraform'){for(const p of field(s).board.neighbors(target)){const t=tile(s,p);if(!t.wall&&!t.immutable&&t.h<MAX_HEIGHT){t.h++;s.stats.terrain++;event(s,'fault','Terraform raises neighboring tile',{target:p});}}}
    if(secondary!==null&&action!=='terraform'){tile(s,secondary).h+=a.delta;s.stats.terrain++;event(s,'fault','Fault Line changes neighboring elevation',{target:secondary});}
  }

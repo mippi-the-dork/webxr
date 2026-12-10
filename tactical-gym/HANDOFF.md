@@ -523,3 +523,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-22: persistent expedition journal and AP comparison
 
 - Hex-21 regression, browser and encounter workflows passed. Add nine-job paired AP audit (three heroes, three encounters, default/tempo/reserve; 24k command budget each). Restore local profile and journal, eight initial accomplishments, encounter mastery tiers based on full squad survival/full final HP, best rounds/HP, expedition-only settlement ledger with per-run/stage deduplication and legacy run IDs. No sandbox credit. These are initial outcome-based mastery criteria, not full original tactical accomplishment parity; no claim of damage-free victory because final HP can include healing. No balance adjustments pending audit. Tests pending. Square reference untouched.
+
+
+## Hex-23: expanded campaign catalog
+
+- Hex-22 workflows passed. Add 20 authored layouts (40 total), six-act 24-battle default campaign, three new boss encounter compositions, seeded route options and expanded reward offers, 18 functional hex-only upgrades. Classic 12-battle mode retained and old 4/12 saves unchanged. Larger radius-4 boards added. Journal counts 24-battle clears. New encounters and balance not yet independently solved; synthetic progression and layout validity tests added. No new enemy model/AI class or objective type claimed. Square reference untouched.
