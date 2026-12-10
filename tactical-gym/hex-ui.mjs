@@ -47,7 +47,7 @@ function render(cues=null,before=null){const u=unit(s,selected);if(!u?.hp){selec
  const hp=document.createElement('span');hp.className='unit-hp';hp.textContent=v.hp+'/'+CLASSES[v.kind].hp+' HP';
  const track=document.createElement('span');track.className='health-track';track.setAttribute('aria-hidden','true');const fill=document.createElement('i');fill.className='health-fill';fill.style.width=(100*v.hp/CLASSES[v.kind].hp)+'%';fill.dataset.health=v.hp===0?'empty':v.hp/CLASSES[v.kind].hp<=.33?'critical':v.hp/CLASSES[v.kind].hp<=.66?'wounded':'healthy';track.append(fill);
  const ap=document.createElement('span');ap.className='ap';ap.setAttribute('aria-hidden','true');const prior=apMemory.get(v.id)??v.ap;for(let i=0;i<2;i++){const pip=document.createElement('i');pip.className='ap-pip'+(i<v.ap?' filled':'')+(i<v.ap&&i>=prior?' refill':i>=v.ap&&i<prior?' spent':'');ap.append(pip);}apMemory.set(v.id,v.ap);
- b.append(portrait,name,hp,track,ap);b.onclick=()=>select(v.id);return b;
+ const heading=document.createElement('span');heading.className='hex-squad-heading';heading.append(name,hp);b.append(portrait,heading,track,ap);b.onclick=()=>select(v.id);return b;
  }));
  const info=$('selected-info');info.replaceChildren();if(hero?.hp){const name=document.createElement('strong'),role=document.createElement('span'),ap=document.createElement('span');name.textContent=unitName(hero);role.textContent=({vanguard:'Frontline defender',ranger:'Ranged precision',geomancer:'Terrain control'})[hero.kind];ap.className='selected-ap';ap.textContent=hero.ap+' AP';info.append(name,role,ap);}else info.textContent='No squad members remain.';
  $('ability-insight').hidden=true;
@@ -106,7 +106,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-7');view3d=createView($('view'),pick);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-8');view3d=createView($('view'),pick);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){

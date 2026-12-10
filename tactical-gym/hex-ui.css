@@ -30,3 +30,28 @@
 
 /* Keep long action explanations readable instead of introducing an inner scrollbar. */
 #details{max-height:none;overflow:visible;line-height:1.4}
+
+/* Hex-8: independent health and AP columns; HP text never changes the bar width. */
+#squad button{grid-template-columns:40px minmax(0,1fr) 24px;grid-template-rows:auto auto;column-gap:7px}
+#squad .squad-portrait{grid-column:1;grid-row:1/3}
+#squad .unit-name{grid-column:2;grid-row:1;min-width:0}
+#squad .unit-hp{grid-column:2/4;grid-row:1;justify-self:end;padding-left:4px}
+#squad .unit-name{padding-right:44px}
+#squad .health-track{grid-column:2;grid-row:2;width:100%;min-width:0}
+#squad .ap{grid-column:3;grid-row:2;justify-self:end;margin:0;gap:4px}
+@media(max-width:760px) and (orientation:portrait){#squad button{grid-template-columns:28px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:3px}#squad .unit-name{grid-column:2;grid-row:1;padding:0}#squad .unit-hp{grid-column:2;grid-row:2;justify-self:start;padding:0}#squad .health-track{grid-column:1/3;grid-row:3}#squad .ap{grid-column:1/3;grid-row:4;justify-self:center}}
+@media(max-height:500px) and (orientation:landscape){#squad button{grid-template-columns:23px minmax(0,1fr) 24px;gap:2px 4px}}
+.hex-world-labels{position:absolute;inset:0;z-index:2;pointer-events:none;overflow:hidden}
+.hex-world-unit{position:absolute;transform:translate(-50%,-100%);display:grid;gap:3px;min-width:54px;padding:3px 5px;border-radius:5px;background:#123e43ed;border:1px solid #a4c8bd80;color:#fff1e6;font:600 11px/1.15 system-ui;text-align:center;white-space:nowrap;box-shadow:0 2px 4px #082f3850}
+.hex-world-unit[data-team=enemy]{border-color:#f39a8c;color:#ffe1d7}
+.hex-world-unit[data-selected=true]{border-color:#fff1e6}
+.hex-world-unit .world-hp-track{height:4px;border-radius:2px;background:#082f38;overflow:hidden}
+.hex-world-unit .world-hp-fill{display:block;height:100%;background:#83cfb0}
+.hex-world-unit[data-team=enemy] .world-hp-fill{background:#ff8a72}
+.hex-world-elevation{position:absolute;transform:translate(-50%,-50%);font:600 11px system-ui;color:#fff1e6;background:#123e43c9;border-radius:4px;padding:2px 4px}
+.title-active .hex-world-labels,#stage[data-view=2d] .hex-world-labels{display:none}
+
+#squad .hex-squad-heading{grid-column:2/4;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0}
+#squad .hex-squad-heading .unit-name{padding:0;min-width:0;flex:1}
+#squad .hex-squad-heading .unit-hp{padding:0;flex:none}
+@media(max-width:760px) and (orientation:portrait){#squad .hex-squad-heading{grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}}
