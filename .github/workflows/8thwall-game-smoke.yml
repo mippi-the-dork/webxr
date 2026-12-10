@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - '.github/workflows/8thwall-game-smoke.yml'
+      - 'tools/8thwall-game-preview/**'
 permissions:
   contents: read
 jobs:
