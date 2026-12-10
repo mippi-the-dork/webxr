@@ -1,7 +1,7 @@
 // Private decorative canvas, never the campaign renderer.
-import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=3';
-import {boardFor,pathAt,isPath,flavorOf} from './sim.mjs?v=20261209-replace1';
-import {tileArt,cartArt2D,propArt2D,gateArt2D,coneArt} from './park-2d.mjs?v=20261208-previewhop1';
+import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=4';
+import {boardFor,pathAt,isPath,flavorOf,pathFlash} from './sim.mjs?v=20261209-replace1';
+import {tileArt,cartArt2D,propArt2D,gateArt2D,coneArt,arrowArt} from './park-2d.mjs?v=20261208-previewhop1';
 function mountFlat(canvas){
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Title canvas unavailable');
  let g=createTitlePark(),frame=0,last=0,stopped=false;
@@ -17,6 +17,7 @@ function mountFlat(canvas){
   ctx.save();ctx.translate(r.width/2-cx*k,r.height/2-cz*k);ctx.scale(k,k);
   ctx.save();ctx.shadowColor='#405e4b55';ctx.shadowBlur=.5*k;ctx.shadowOffsetY=.18*k;ctx.fillStyle='#8b6244';ctx.beginPath();ctx.roundRect(b.minX-.57,b.minZ-.57,b.width+.14,b.height+.24,.22);ctx.fill();ctx.restore();
   for(const t of b.tiles)tileArt(ctx,t.x,t.z,t.kind,isPath(t)?'#dfb37b':t.kind==='approach'?'#c8b08a':'#95bc68',t.id);
+  for(const t of b.tiles)if(t.kind==='path'){const a=pathAt(t.s,b.routes[t.route]),q=pathAt(t.s+.5,b.routes[t.route]);arrowArt(ctx,t.x,t.z,q.x-a.x,q.z-a.z,.75,pathFlash(t,g.pulse,g.beatTime,g));}
   for(const p of g.customLevel.props||[])propArt2D(ctx,p.type,p.x,p.z);
   for(const t of b.tiles){const m=g.machines[t.id];if(m)cartArt2D(ctx,m.type,t.x,t.z,(flashes.get(m.uid)||0)>0);}
   for(const c of g.carriers){const p=pathAt(c.s,b.routes[c.route]);coneArt(ctx,p.x,p.z,c.stack,{flavor:flavorOf,scale:1.1,lift:reduced?0:Math.sin(g.beatTime*Math.PI)*.08});}
@@ -47,12 +48,12 @@ function mount3D(canvas){
  function disposeNode(o){o.traverse(releaseModelNode);o.removeFromParent();}
  let g=createTitlePark(),frame=0,last=0,stopped=false,clock=0;
  for(let i=0;i<120;i++)g=advanceTitlePark(g,1/15);
- const b=boardFor(g),flashes=new Map(),stands=new Map(),cones=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const b=boardFor(g),flashes=new Map(),stands=new Map(),cones=new Map(),indicators=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const cx=b.minX+(b.width-1)/2,cz=b.minZ+(b.height-1)/2;
  box(root,0x916b49,cx,-.25,cz,b.width+.09,.38,b.height+.09);
  const grass=[0x8db963,0x92bf68,0x89b35e,0x98c16c],dirt=[0xe3bb83,0xdab07a,0xe8c18c,0xdfb57e];
  for(const t of b.tiles){const p=isPath(t),base=p?dirt[(t.s||0)%4]:t.kind==='approach'?0xc4b7a1:grass[t.id%4];box(root,base,t.x,-.055,t.z,.976,.14,.976);
-  if(p&&t.kind==='path'){const a=pathAt(t.s,b.routes[t.route]),q=pathAt(t.s+.5,b.routes[t.route]),arrow=group(root,t.x,.035,t.z);arrow.rotation.y=Math.atan2(q.x-a.x,q.z-a.z);box(arrow,0xf7dfb2,-.08,0,0,.035,.012,.24).rotation.y=-.65;box(arrow,0xf7dfb2,.08,0,0,.035,.012,.24).rotation.y=.65;}
+  if(p){const arrow=group(root,t.x,.035,t.z),material=new T.MeshStandardMaterial({color:0xf7dfb2,emissive:0xfff5cb,emissiveIntensity:0,roughness:.8});owned.add(material);if(t.kind==='path'){const a=pathAt(t.s,b.routes[t.route]),q=pathAt(t.s+.5,b.routes[t.route]);arrow.rotation.y=Math.atan2(q.x-a.x,q.z-a.z);const left=box(arrow,0xf7dfb2,-.065,0,0,.045,.012,.23),right=box(arrow,0xf7dfb2,.065,0,0,.045,.012,.23);left.rotation.y=.65;right.rotation.y=-.65;left.material=right.material=material;}else{const marker=mesh(arrow,discGeo,0xf7dfb2,0,0,0,.27,.012,.27);marker.material=material;}indicators.push({tile:t,material});}
  }
  function propFallback(type){const p=new T.Group();if(type==='tree'||type==='shrub'){box(p,0x865a36,0,.25,0,.13,.5,.13);mesh(p,sphereGeo,0x5e9d57,0,.62,0,.34,.4,.34);}else if(type==='fountain'){mesh(p,discGeo,0xdac5a3,0,.12,0,.39,.24,.39);mesh(p,discGeo,0x70c8e8,0,.25,0,.32,.03,.32);}else{box(p,0xd6a06c,0,.15,0,.65,.3,.5);}return p;}
  for(const p of g.customLevel.props||[])model('prop/'+p.type,group(root,p.x,0,p.z),()=>propFallback(p.type));
@@ -65,6 +66,8 @@ function mount3D(canvas){
  for(const t of b.tiles)if(t.kind==='entrance'||t.kind==='exit'){const route=b.routes[t.route],p=pathAt(t.kind==='entrance'?0:route.length-.01,route),q=group(root,t.x,0,t.z);q.rotation.y=Math.abs(p.dx)>0?Math.PI/2:0;model('gate/'+t.kind+'/1',q,()=>{const a=new T.Group();for(const x of [-.35,.35])box(a,0xffe4b7,x,.65,0,.13,1.3,.18);box(a,t.kind==='entrance'?0x69ac90:0xd95b6c,0,1.3,0,.85,.18,.22);return a;});}
  for(const l of b.logs){const t=b.tiles[l.tile],q=group(root,t.x,.05,t.z);model('prop/fallenLog',q,()=>{const a=new T.Group();box(a,0x936140,0,.13,0,.8,.26,.22);return a;});}
  function sync(){
+  for(const {tile,material} of indicators){const flash=pathFlash(tile,g.pulse,g.beatTime,g);material.color.setHex(0xf7dfb2).lerp(new T.Color(0xffffff),flash);material.emissiveIntensity=flash*1.25;}
+
   const live=new Set(g.carriers.map(c=>c.id));for(const [id,v] of cones)if(!live.has(id)){disposeNode(v.root);cones.delete(id);}
   for(const c of g.carriers){let v=cones.get(c.id);if(!v){const q=group(root),body=group(q),stack=group(body);model('cone/'+c.type,body,()=>{const a=new T.Group();mesh(a,coneGeo,0xd9a361,0,.37,0).rotation.z=Math.PI;return a;});v={root:q,body,stack,sig:null};cones.set(c.id,v);}
    const p=pathAt(c.s,b.routes[c.route]);v.root.position.set(p.x,0,p.z);v.body.position.y=reduced?0:Math.sin(g.beatTime*Math.PI)*.075;
