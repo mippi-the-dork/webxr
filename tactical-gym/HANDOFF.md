@@ -469,3 +469,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-12: full expedition structure
 
 - Hex-11 regression 48522203801 and browser 48522203769 passed. Add eight later-act layouts plus Oracle/Titan bosses, matching reference encounter names, goals and enemy HP/role intent with newly authored hex geometry. New expeditions span twelve battles; existing four-battle saves keep their original length. Starting Job Stone choice, stage progress grid, reward rarity/hero/requirements. Role AI adds environmental shove preference, hunter elevation preference and skirmisher retreat; sentinel remains stationary. New route choices provisional; no full legitimate combat replay yet. Expanded synthetic progression tests and browser startup/resume assertions. CI pending. Square branch untouched.
+
+
+## Hex-13: direct combat interaction and AP reserve
+
+- Hex-12 regression 48522968051 and browser 48522967943 passed. User requested pitched orbit, removal of 3D labels in 2D, log/threat/confirmation/undo/helper UI, square skills, selected character identity, enemy party inspection, direct commit, background cancellation, ghost hover and one reserved AP. Implement vertical orbit, direct tile commit, unified End turn/Cancel, player and enemy cards, star AP pips and cost labels, 3D and 2D ghost previews, explicit label hiding. Reserve banks one unused player AP at phase end and restores it next player phase; enemy AP unchanged. Existing saved states without reserve remain valid. No legendary AP expansion added yet. Ghost preview is provisional generic motion, not authored per-action animation. Internal combat events retained for feedback/tests. CI pending; physical device/UI review outstanding.

@@ -70,3 +70,34 @@
 #dialog-content button[data-reward],#dialog-content button[data-route]{white-space:normal;line-height:1.35}
 
 .hex-expedition-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}.hex-expedition-map span{border:1px solid #a4c8bd;border-radius:6px;padding:7px;text-align:center;color:#315b5c;background:#dce9df}.hex-expedition-map [data-state=current]{background:#ffad96;color:#174448;border-color:#a34438}.hex-expedition-map [data-state=complete]{background:#216b65;color:#fff1e6}#dialog-content [data-reward] small{display:block;margin-top:4px;text-transform:capitalize;color:inherit;opacity:.8}#dialog-content [data-rarity=legendary]{border-inline-start:4px solid #bd8032}#dialog-content [data-rarity=epic]{border-inline-start:4px solid #8867ac}
+
+/* Hex-13 combat command layout */
+#stage[data-view="2d"] .hex-world-labels{display:none!important;visibility:hidden!important}
+#hud{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:8px;pointer-events:none}
+#hud>*{pointer-events:auto}
+.enemy-stack{justify-self:end;min-width:0}
+#squad,#enemy-squad{display:grid;gap:4px;padding:5px;background:#174f53f5;border:1px solid #b6ded44d;border-radius:8px;width:clamp(132px,16vw,230px)}
+#hud #squad button,#enemy-squad button{display:grid;grid-template-columns:32px minmax(0,1fr) 40px;grid-template-rows:auto auto;gap:3px 5px;min-height:44px;padding:5px;background:#fff1e6;color:#174448;border:1px solid #c6d7ca;border-radius:6px;text-align:left;width:100%}
+#hud #squad button.active,#enemy-squad button.active{background:#ffd5c6;border:2px solid #ff8a72;min-height:57px}
+#enemy-squad button{background:#f4dfd4;border-color:#d9988a}
+#hud .squad-portrait{grid-column:1;grid-row:1/3;width:32px;height:32px;border-radius:5px}
+#hud .hex-squad-heading{grid-column:2/4;grid-row:1;display:flex;justify-content:space-between;gap:3px;min-width:0}
+#hud .unit-name{font-size:11px;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hud .unit-hp{font-size:10px;padding:0;white-space:nowrap}
+#hud .health-track{grid-column:2;grid-row:2;width:100%;height:5px;min-width:0;background:#cbd9d0;border-radius:4px;overflow:hidden}
+#hud .health-fill{display:block;height:100%;background:#0a6f73}
+#enemy-squad .health-fill{background:#bd4d48}
+#hud .ap{grid-column:3;grid-row:2;display:flex;gap:3px;justify-content:flex-end;margin:0}
+#hud .ap-pip{width:10px;height:10px;border:0;border-radius:0;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%);background:#a0b5ae}
+#hud .ap-pip.filled{background:#0a6f73}
+#hud .ap-pip.reserve{background:#c9ad78;margin-left:2px}
+#hud .ap-pip.reserve.filled{background:#c38120}
+#hud #action-panel{width:max-content;max-width:100%;padding:7px;display:grid;gap:6px}
+#hud #actions{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;max-width:360px}
+#hud #actions button{width:clamp(53px,7vw,80px);height:clamp(53px,7vw,80px);min-width:0;min-height:0;aspect-ratio:1;padding:4px;flex:none}
+#hud #selected-info{display:flex;gap:5px;justify-content:space-between;align-items:center;flex-wrap:wrap}
+#selected-info img{width:32px;height:32px;border-radius:5px}
+#hud #end{width:100%;min-height:34px}
+.hex-ghost{opacity:.45;pointer-events:none}
+@media(max-width:760px) and (orientation:portrait){#hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px}#hud #action-panel{grid-column:1/3;grid-row:2;justify-self:center}#hud .squad-stack{grid-column:1;grid-row:1}#hud .enemy-stack{grid-column:2;grid-row:1}#squad,#enemy-squad{width:100%}#hud #squad button,#enemy-squad button{min-height:33px;grid-template-columns:24px minmax(0,1fr) 35px;padding:3px}#hud .squad-portrait{width:24px;height:24px}#hud #squad button.active,#enemy-squad button.active{min-height:40px}#board{padding-bottom:250px}}
+@media(max-height:500px) and (orientation:landscape){#hud #squad button,#enemy-squad button{min-height:28px;padding:2px;grid-template-columns:22px minmax(0,1fr) 35px}#hud .squad-portrait{width:22px;height:22px}#hud #squad button.active,#enemy-squad button.active{min-height:36px}#hud #actions button{width:48px;height:48px}#selected-info img{width:22px;height:22px}}

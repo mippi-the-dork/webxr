@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a6f73"><title>Tectonic Tactics | WebXR Playground</title>
 <script type="importmap">{"imports":{"three":"../ice-cream-park/vendor/three.module.js"}}</script>
-<link rel="stylesheet" href="./style.css?v=tactical-32"><link rel="stylesheet" href="./hex-ui.css?v=hex-12"></head>
+<link rel="stylesheet" href="./style.css?v=tactical-32"><link rel="stylesheet" href="./hex-ui.css?v=hex-13"></head>
 <body><main id="game">
 
 <section id="stage" data-view="2d" aria-label="Battlefield"><canvas id="view" hidden aria-label="Interactive tactical battlefield"></canvas><svg id="board" role="group" aria-label="Hex battlefield"></svg>
@@ -11,10 +11,10 @@
 <div id="result" hidden role="status"><div id="result-emblem" aria-hidden="true"></div><h2 id="result-title"></h2><p id="result-detail"></p><div id="result-stats"></div><div id="result-survivors" class="run-health"></div><button id="retry">Play again</button></div>
 </section>
 <section id="hud" aria-label="Squad controls">
-<div class="squad-stack"><button id="log-toggle" class="hud-icon" title="Combat log" aria-label="Combat log" ><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h12l2 2v16H5zM8 8h8M8 12h8M8 16h6"/></svg></button><div id="squad" aria-label="Select squad member"></div></div>
-<div id="action-panel"><div id="selected-info"></div><div id="ability-insight" hidden role="status"></div><div id="actions"></div><div id="details" aria-live="polite"></div><div id="damage-breakdown" hidden aria-label="Predicted damage details"></div><button id="commit" class="primary" hidden>Confirm action</button><div id="threat-summary" hidden aria-live="polite"></div></div>
-<div class="turn"><button id="undo">Undo move</button><button id="cancel">Cancel</button><button id="threats" aria-pressed="false" title="See the enemy phase if you end now">Threats</button><span id="end-ap" hidden></span><button id="end" class="primary">End phase</button></div>
+<div class="squad-stack"><div id="squad" aria-label="Select squad member"></div></div>
+<div id="action-panel"><div id="selected-info"></div><div id="actions"></div><button id="end" class="primary">End turn</button></div>
+<div class="enemy-stack"><div id="enemy-squad" aria-label="Inspect enemy"></div></div>
 </section>
 <footer hidden><span id="save-status"></span></footer>
-<dialog id="title-screen" aria-labelledby="game-title"><div class="title-art" aria-hidden="true"></div><div class="title-copy"><span class="title-kicker">A TABLETOP ADVENTURE</span><h1 id="game-title"><span class="wordmark-top">Tectonic</span> <em>Tactics</em></h1><p>Shape the battlefield. Command your squad.</p><div class="title-choices"><button id="title-expedition" class="title-primary">Begin expedition</button><button id="title-training">Training grounds</button><button id="title-practice">Quick battle</button><button id="title-journal" disabled>Journal</button><button id="title-settings">Settings</button></div><span class="title-foot">Hex development · Three-act expedition and training</span></div></dialog><dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" aria-label="Close dialog">×</button></div><div id="dialog-content"></div><ol id="log" hidden></ol><button id="music" hidden>Music: off</button></dialog>
-</main><script type="module" src="./hex-ui.mjs?v=hex-12"></script></body></html>
+<dialog id="title-screen" aria-labelledby="game-title"><div class="title-art" aria-hidden="true"></div><div class="title-copy"><span class="title-kicker">A TABLETOP ADVENTURE</span><h1 id="game-title"><span class="wordmark-top">Tectonic</span> <em>Tactics</em></h1><p>Shape the battlefield. Command your squad.</p><div class="title-choices"><button id="title-expedition" class="title-primary">Begin expedition</button><button id="title-training">Training grounds</button><button id="title-practice">Quick battle</button><button id="title-journal" disabled>Journal</button><button id="title-settings">Settings</button></div><span class="title-foot">Hex development · Three-act expedition and training</span></div></dialog><dialog id="dialog"><div class="dialog-head"><h2 id="dialog-title"></h2><button id="close" aria-label="Close dialog">×</button></div><div id="dialog-content"></div><button id="music" hidden>Music: off</button></dialog>
+</main><script type="module" src="./hex-ui.mjs?v=hex-13"></script></body></html>
