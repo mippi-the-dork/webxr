@@ -1086,3 +1086,10 @@ body.title-active #overlay>:not(#title-screen){visibility:hidden!important}
 .title-menu #title-community{grid-column:1/-1}
 
 .title-showcase{grid-template-rows:minmax(0,1fr)}
+
+/* Keep the two title columns together on ultrawide displays and use available height. */
+@media (orientation:landscape) and (min-width:850px) and (min-height:501px){
+ #title-screen:not([hidden]){grid-template-columns:minmax(280px,420px) minmax(0,1fr);justify-content:center;grid-template-rows:minmax(0,1fr);column-gap:clamp(18px,2.5vw,48px);padding:clamp(16px,3vh,36px) max(clamp(20px,3vw,60px),calc((100vw - 1680px)/2));}
+ .title-showcase{height:100%;max-height:calc(100dvh - 2 * clamp(16px,3vh,36px));min-height:0}
+ .title-card{align-self:center}
+}
