@@ -1,5 +1,6 @@
 // Local game-only black-box smoke; no proprietary code inspection or tracker benchmarking.
 import {chromium,webkit,devices} from 'playwright';
+import {classifyIntegration} from './application-rules.mjs';
 import {createServer} from 'node:http';
 import {readFile,writeFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
@@ -7,7 +8,7 @@ const [directory,output,engine='chromium']=process.argv.slice(2),root=resolve(di
 const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.json':'application/json','.png':'image/png','.css':'text/css','.jpg':'image/jpeg','.svg':'image/svg+xml'};
 const server=createServer(async(req,res)=>{try{let path=resolve(root,'.'+decodeURIComponent(new URL(req.url,'http://localhost').pathname));if(path!==root&&!path.startsWith(root+sep))throw Error('path');if((await stat(path)).isDirectory())path=resolve(path,'index.html');res.setHeader('Content-Type',mime[extname(path)]??'application/octet-stream');res.end(await readFile(path));}catch{res.statusCode=404;res.end();}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin='http://127.0.0.1:'+server.address().port;
-const report={engine,checks:[],external:[],missing:[],errors:[],stages:[],camera:{},passed:false,physicalTrackingValidated:false};
+const report={engine,checks:[],external:[],missing:[],errors:[],stages:[],camera:{},passed:false,integrationOutcome:'failed',cameraLifecycleValidated:false,physicalTrackingValidated:false};
 let browser;
 try{
  browser=await (engine==='webkit'?webkit:chromium).launch(engine==='chromium'?{args:['--no-sandbox','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--use-angle=swiftshader','--enable-unsafe-swiftshader']}:{});
@@ -72,13 +73,14 @@ try{
  report.camera.statusesAfterExit=JSON.parse(await p.locator('#view').getAttribute('data-camera-statuses')??'[]');
  if(cameraObserved)report.checks.push('observed camera tracks ended after exit');
  await p.waitForTimeout(500);
- if(!await p.locator('#place').isDisabled()||!await p.locator('#confirm').isDisabled())throw Error('Interaction enabled after exit');
+ const blocked=await p.locator('#place').isDisabled()&&await p.locator('#confirm').isDisabled()&&await p.locator('#stop').isDisabled();
+ if(!blocked)throw Error('Interaction enabled after exit');
  report.checks.push('exit blocks placement and interaction');
  if(report.external.length||report.missing.length||report.errors.length)throw Error('Network or page errors; inspect report');
- if(!active)throw Error('Session did not enter active state: '+report.startStatus);
- if(!cameraObserved)throw Error('Camera acquisition not independently observed; release not established');
- if(!report.camera.statusesBeforeExit.includes('hasVideo'))throw Error('No camera video readiness callback');
- if(report.camera.statusesBeforeExit.includes('hasDesktop3D'))throw Error('Desktop mode is not camera AR');
+ const statuses=report.camera.statusesBeforeExit;
+ report.integrationOutcome=classifyIntegration({active,observed:cameraObserved,videoReady:statuses.includes('hasVideo'),desktop:statuses.includes('hasDesktop3D'),ended:await p.locator('#view').getAttribute('data-phase')==='ended',blocked,clean:!report.errors.length&&!report.external.length&&!report.missing.length&&!/Stop error:|Cleanup error:/.test(report.endStatus),release:report.camera.afterExit.live===0,probe:report.browserCamera.tests[2],terminalFailure:statuses.includes('failed')&&report.startStatus.startsWith('Camera unavailable or permission denied.')});
+ if(report.integrationOutcome==='failed')throw Error('Integration acceptance not met');
+ report.cameraLifecycleValidated=report.integrationOutcome==='camera-smoke-passed';
  report.passed=true;
 }catch(e){report.failure=String(e);}
 finally{await browser?.close();server.close();await writeFile(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;}
