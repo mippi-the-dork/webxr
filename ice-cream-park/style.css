@@ -1021,3 +1021,21 @@ body:not(.ar-active) #mode{display:none}
 #guided-skip{background:transparent;color:#88674f;border:0;min-height:32px;font-size:11px;padding:4px 8px}
 @media(max-height:500px){#guided-card{width:min(285px,calc(100% - 16px));padding:8px 10px;gap:3px}#guided-title{font-size:16px}#guided-body{font-size:12px}#guided-next{min-height:28px}}
 @media(prefers-reduced-motion:reduce){#guided-spot.action::after{animation:none}}
+
+/* Main menu: use the live park as a backdrop without exposing gameplay HUD. */
+body.title-active #overlay>.top-hud,body.title-active #bottom-hud,body.title-active .utility-row,body.title-active #trace,body.title-active #pattern-picker,body.title-active #order-toast{visibility:hidden}
+#title-screen{position:fixed;inset:0;z-index:49;display:grid;place-items:center;padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto;pointer-events:auto;background:radial-gradient(ellipse at 70% 55%,#a7dce622 0%,#99cfe99c 75%);color:#65432e}
+.title-card{width:min(440px,100%);padding:28px 28px 24px;position:relative;display:grid;justify-items:center;gap:10px;background:linear-gradient(#fffdf4,#ffeed0);border:1px solid #b88a60;border-radius:22px;box-shadow:0 6px 0 #b98a61,0 16px 36px #654b3833,inset 0 0 0 3px #fff8e8;overflow:hidden}
+.title-card::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:repeating-linear-gradient(90deg,#bd4658 0 22px,#ffe4bf 22px 44px);border-bottom:1px solid #c49b76}
+.title-kicker{margin-top:3px;color:#a65361;font-size:11px;letter-spacing:.18em}
+.title-brand{font-family:var(--park-display-font,var(--park-body-font,system-ui));font-weight:900;text-align:center;line-height:.85;letter-spacing:-.045em;font-size:clamp(48px,9vw,76px);color:#bd4c60;text-shadow:0 3px #fff5dc,0 5px #ddb287;margin:4px 0 9px}
+.title-brand span{display:block;color:#438f84;letter-spacing:-.035em}
+#title-progress{margin:0 0 8px;text-align:center;font-size:14px;color:#78553d}
+.title-menu{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.title-menu button{min-height:46px;padding:8px 10px;font-size:13px;background:linear-gradient(#fffdf4,#f7e6c8);color:#67442e;border:1px solid #c49a70;box-shadow:0 2px 0 #bb926c;border-radius:10px}
+.title-menu button:hover:not(:disabled){background:#fff0cb}
+.title-menu #title-play{grid-column:1/-1;min-height:60px;font-size:22px;color:#fff5e4;background:linear-gradient(#ec8893,#ce465c 58%,#a53046);border-color:#9e3649;box-shadow:0 3px 0 #98384c,inset 0 0 0 2px #ffffff26}
+.title-menu button:disabled{opacity:.55}
+.title-caption{margin:5px 0 0;font-size:11px;color:#88674f;text-align:center}
+@media(orientation:landscape) and (min-width:850px){#title-screen{place-items:center start;padding-left:clamp(35px,8vw,125px);background:linear-gradient(90deg,#b1dbe9dc,#b1dbe900 75%)}}
+@media(max-height:500px){.title-card{padding:18px 20px 14px;gap:6px}.title-brand{font-size:42px;margin:2px 0}.title-menu button{min-height:35px}.title-menu #title-play{min-height:40px;font-size:18px}.title-caption{display:none}#title-progress{margin:0}}
