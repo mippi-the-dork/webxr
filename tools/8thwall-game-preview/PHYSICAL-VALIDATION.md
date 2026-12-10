@@ -1,6 +1,16 @@
 # Private physical AR acceptance
 This is a game-only test of the original engine. Do not publish the staged distribution or use it for independent tracker research. Public redistribution approval remains separate.
 
+## Windows developer setup
+From PowerShell in the checkout, with Node.js/npm and tar.exe available:
+```powershell
+.\tools\8thwall-game-preview\prepare-windows.ps1 -Output "$env:TEMP\private-game-preview"
+```
+Choose a new directory for each staging run. Use the same Node HTTPS server command below with Windows paths. Set AR_PREVIEW_PASSWORD via a local environment variable; do not commit credentials. Windows staging is not yet exercised on a Windows runner.
+
+## Certificate trust
+Use a certificate issued by a CA you control or already trust, with the actual LAN IP in its subject alternative name. Keep the CA private key and server key on the developer computer. For a dedicated test device, import only the public CA certificate using the OS certificate settings: Android typically Settings > Security > Encryption & credentials > Install a certificate > CA certificate; iOS install the certificate profile, then Settings > General > About > Certificate Trust Settings and enable full trust for that test CA. Menu labels vary by OS. Remove the test CA after testing. Never disable TLS verification or install unknown certificates. No CA is generated or installed by these scripts.
+
 ## Developer setup
 Use a Bash environment with Node/npm and the repository checked out. From the repository root:
 ```sh
@@ -31,7 +41,7 @@ Replace the example IP with your actual private LAN interface. Restrict the port
 Choose Play without AR while the engine is loading, idle or ended. Select tiles on the regular 2D board; repeated taps do not increase score. Start AR hides the regular board; exiting AR allows it again. Reload AR engine explicitly preserves selected tiles through session storage (no tracking state). This is a prototype, not yet integrated with either game.
 
 ## Diagnostic report
-Open Test diagnostics and tap Copy report after a session or failure. Paste the JSON alongside the physical observations below. It contains application state, camera status callbacks, elapsed startup timing and bounded event history, not camera imagery, sensor streams, device IDs or engine internals. Startup timing starts at the Start AR gesture, so it includes permission interaction and is not the post-permission acceptance metric. The report includes update callback count, mean cadence, approximate p95 interval (1 ms buckets capped at 500+), longest interval, intervals over 33.33 ms, application readiness duration and interruptions. These are application-observed timing metrics, not display FPS, sensor timestamps or physical tracking accuracy. Terminal shutdown can close a readiness interval; use completed recovery durations for recovery acceptance. The report does not certify camera release, tracking accuracy or physical performance.
+Open Test diagnostics and tap Copy report or Save report after a session or failure. Paste the JSON alongside the physical observations below. It contains application state, camera status callbacks, elapsed startup timing and bounded event history, not camera imagery, sensor streams, device IDs or engine internals. Startup timing starts at the Start AR gesture, so it includes permission interaction and is not the post-permission acceptance metric. The report includes update callback count, mean cadence, approximate p95 interval (1 ms buckets capped at 500+), longest interval, intervals over 33.33 ms, application readiness duration and interruptions. These are application-observed timing metrics, not display FPS, sensor timestamps or physical tracking accuracy. Terminal shutdown can close a readiness interval; use completed recovery durations for recovery acceptance. The report does not certify camera release, tracking accuracy or physical performance.
 
 ## Report
 Device / OS / browser:
