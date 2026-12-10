@@ -26,3 +26,6 @@
 - Restored cherry-empty and fixed guided definitions and campaign triggers (waves 6 and 25). Both practice fixtures already existed; preserved them. Extended simulation, progression and instruction schema tests; refreshed entrypoint and module cache versions. Ten guided lessons on this branch. CI and actual browser lesson completion pending; do not merge before passing candidate validation.
 
 - Batch A first CI: syntax and simulation passed, startup failed because cache version replacement truncated the inline HTML module script. Restored the intact entrypoint with exact version substitution. User requests direct pushes, no pull requests. PR #3 closed. Corrected candidate browser validation pending.
+
+## Batch B
+- Batch A production runs 48497344388 and 48497314895 passed. Restored patterns and hazard guided definitions with existing practice fixtures, guided hold and pattern input, keyboard upgrade entry, progression and simulation tests. Direct-push workflow, no PR. Candidate validation pending. Title screen unchanged.
