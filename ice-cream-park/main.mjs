@@ -636,7 +636,7 @@ function showTitleScreen(){
  $('title-play').textContent=hasProgress?'CONTINUE':'PLAY';
  $('title-progress').textContent=hasProgress?(isBonus(game)?'Bonus Order '+(orderIndex(game)+1):'Level '+(levelIndex(game)+1)+' · Order '+(orderIndex(game)+1)):'Build stands. Catch the beat.';$('title-meter').value=done;$('title-count').textContent=done+' / 50 campaign orders complete';
  $('title-creator').disabled=!canCreate(progressData);$('title-creator-note').textContent=canCreate(progressData)?'Create and share your own park':'Complete the campaign to unlock';$('title-creator').title=canCreate(progressData)?'Create and share a park':'Complete the campaign to unlock';
- $('title-screen').hidden=false;startTitlePresentation();$('title-play').focus({preventScroll:true});
+ $('title-screen').hidden=false;startTitlePresentation();
 }
 let titleSubmenu=false;
 function leaveTitleScreen(){stopTitlePresentation();titleActive=false;document.body.classList.remove('title-active');$('title-screen').hidden=true;canvas.inert=false;controls.enabled=!!renderer&&!session;fitPending=true;}
