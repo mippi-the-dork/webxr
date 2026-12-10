@@ -339,9 +339,15 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - 05fedc0963992d732ca7b2628cbb0c250341ce35: explicit numeric ability AP costs, health severity data attribute. 8ea2bb9057931deeb2e7862bf7cd3b07b0f2371e: wounded and critical health bar colors. No combat/progression changes.
 - Tactical-27 cache. Latest UI changes pending regression/browser checks and screenshot review. Next validate contrast, responsive layout and states, then continue focused visual/onboarding pass based on user feedback.
 
+## Continuity checkpoint: Tactical-27 validation
+
+- Production commit 32d21b813ce659bc2281caa5a389e6926eaa3f67; prior handoff commit 988626609e298979a66947cc83f9a64d48f6d235. Regression #170 and #171 passed; #171 job 148800523089 explicitly reports 216 tests, 216 passed, 0 failed. Browser smoke #31 (48443342269, job 148800490664) passed: 1280x800 and 390x844 smoke, mouse and emulated touch expedition replays, fresh expedition creation at both viewport sizes. Tactical-26 regression and browser workflows also passed. These supersede pending validation notes above.
+- Tactical-27 is the current automated playtest candidate. No captured visual review, physical mobile/AR verification or human playtesting has been established by these checks.
+- Immediate next pass: inspect actual rendered desktop and mobile portrait/landscape 2D/3D views, check cream control contrast, AP/HP and selected/disabled states, spacing/overflow, then refine composition, character silhouettes, reward presentation and onboarding where warranted. Preserve combat, progression, encounter and save contracts. Prioritize first-act formative testing over speculative system additions. Keep this handoff current.
+
 ## Next work, in order
 
-1. Verify Tactical-25 regression and expanded browser smoke tests after 6e914c271fb821580b34e911811ec4809c9ef6e8 and cache update. Resolve failures. If green, promote Tactical-25 as verified playtest candidate; no speculative feature expansion.
+1. Tactical-27 automated regression and browser smoke are green. Perform visual/responsive validation and targeted UX refinement as described in the continuity checkpoint; no speculative feature expansion.
 2. Close remaining recorder coverage gaps (practice outcomes, resumed phase, timing and input context if needed), address resumed segment grouping, verify bounded capture and export. Prioritize actual first-act playtesting over speculative metrics.
 3. Refine initial tactical accomplishment evidence: validate real environmental impacts, Warden support loss, forecast comparison, irrelevant terrain and boundaries; map to encounter-specific objectives without requiring a prescribed solution. Preserve existing mastery unlocks and save contracts.
 4. Preserve full-expedition successful traces as permanent regression fixtures; develop encounter-specific mastery criteria and genuinely distinct strategies when evidence warrants.
