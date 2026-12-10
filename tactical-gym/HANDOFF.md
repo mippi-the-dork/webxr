@@ -496,3 +496,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Hex-16 regression passed; browser workflow still running at inspection, logs not yet available. Add deterministic bounded beam search over actual legal player commands and actual AI enemy phases, objective-aware scoring, replay verification, standalone JSON-lines analyzer for all 20 encounters and regression fixtures for real lesson victory, determinism, immutability and budget exhaustion. A search miss is not proof of impossibility. This is developer-only tooling; no gameplay rules or live HUD changes, no full campaign replay or encounter difficulty results claimed yet. CI pending. Square reference untouched.
 
 - Hex-16 browser results subsequently confirmed desktop, portrait and landscape smoke passed; new real WebGL hover test detected the ghost but timed out waiting for its position to change. Schedule ghost frames before synchronous rendering, initialize animation time from first animation frame, expose frame progress and error diagnostics; retain actual movement assertion. No verified fix claimed until browser completes.
+
+
+## Hex-18 developer audit
+
+- Hex-17 regression 48633691262 and browser 48633691255 passed, including real WebGL ghost motion and committed move/restart. Add parallel 20-encounter audit workflow, 18,000 evaluated commands per encounter, beam width 10, depth 64, verified replay artifacts and health/survivor reporting. Add bounded expedition attempt CLI that uses legitimate actions, actual settlement/rewards/routes and persistent HP. Route/reward policy provisional (recover first, survival route preferred). No gameplay/UI or balance changes. Audit results pending; search misses do not prove unsolvability. Square reference untouched.

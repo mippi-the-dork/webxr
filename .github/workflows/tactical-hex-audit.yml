@@ -1,0 +1,31 @@
+name: Tactical Gym hex encounter audit
+on:
+  push:
+    branches: [main]
+    paths: ['tactical-gym/hex-*.mjs', 'tactical-gym/tools/*hex*.mjs', '.github/workflows/tactical-hex-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  encounters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        encounter: [ridge, defend, capture, escort, survive, ford, watchtower, orchard, spillway, warden, quarry, causeway, switchback, terraces, redoubt, ravine, citadel, crownpath, oracle, titan]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Analyze and replay
+        run: |
+          mkdir -p audit-results
+          node tactical-gym/tools/analyze-hex.mjs ${{ matrix.encounter }} 18000 10 | tee audit-results/${{ matrix.encounter }}.json
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hex-audit-${{ matrix.encounter }}
+          path: audit-results/
