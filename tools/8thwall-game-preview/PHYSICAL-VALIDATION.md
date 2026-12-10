@@ -1,6 +1,17 @@
 # Private physical AR acceptance
 This is a game-only test of the original engine. Do not publish the staged distribution or use it for independent tracker research. Public redistribution approval remains separate.
 
+## First physical test: Windows quick start
+1. Install Node.js 20+ and ensure npm, tar.exe and OpenSSL are on PATH. No software is required on the phone beyond its browser.
+2. Run ipconfig and identify the private IPv4 address of the Wi-Fi/Ethernet interface shared with the phone.
+3. If you do not already have a trusted IP-bound TLS certificate, generate a dedicated seven-day test certificate in a new directory outside the checkout:
+```powershell
+node tools/8thwall-game-preview/create-private-tls.mjs "$env:TEMP\ar-test-tls" 192.168.1.10
+```
+Replace the example IP. Import only ca.cer on your dedicated phone and explicitly trust it using the instructions below. Do not install unknown certificates, transfer key.pem, or bypass TLS warnings. Remove test CA trust and delete the generated directory when done. The generator does not install any certificate.
+4. Run the launcher below using the generated cert.pem and key.pem paths. Keep the Windows firewall restricted to your private LAN; no public tunnel or port forwarding.
+5. On the phone open the printed HTTPS URL, enter the printed login, tap Start AR and grant permissions. If the camera appears and Tracking ready is shown, place the board on the floor, select three tiles, exit AR, check the camera indicator, then save the diagnostic JSON. If any step fails, save the report anyway and describe the failure. This is the initial feasibility test, not full acceptance.
+
 ## Recommended Windows launch
 With Node.js, Windows tar, a trusted server certificate and its key already available, run from the checkout:
 ```powershell
@@ -13,10 +24,10 @@ From PowerShell in the checkout, with Node.js/npm and tar.exe available:
 ```powershell
 .\tools\8thwall-game-preview\prepare-windows.ps1 -Output "$env:TEMP\private-game-preview"
 ```
-Choose a new directory for each staging run. Use the same Node HTTPS server command below with Windows paths. Set AR_PREVIEW_PASSWORD via a local environment variable; do not commit credentials. Windows staging verification now runs on a Windows GitHub Actions runner; first result pending.
+Choose a new directory for each staging run. Use the same Node HTTPS server command below with Windows paths. Set AR_PREVIEW_PASSWORD via a local environment variable; do not commit credentials. Windows staging and manifest verification passed on Windows 2025 in run 48478619441.
 
 ## Certificate trust
-Use a certificate issued by a CA you control or already trust, with the actual LAN IP in its subject alternative name. Keep the CA private key and server key on the developer computer. For a dedicated test device, import only the public CA certificate using the OS certificate settings: Android typically Settings > Security > Encryption & credentials > Install a certificate > CA certificate; iOS install the certificate profile, then Settings > General > About > Certificate Trust Settings and enable full trust for that test CA. Menu labels vary by OS. Remove the test CA after testing. Never disable TLS verification or install unknown certificates. No CA is generated or installed by these scripts.
+Use a certificate issued by a CA you control or already trust, with the actual LAN IP in its subject alternative name. Keep the CA private key and server key on the developer computer. For a dedicated test device, import only the public CA certificate using the OS certificate settings: Android typically Settings > Security > Encryption & credentials > Install a certificate > CA certificate; iOS install the certificate profile, then Settings > General > About > Certificate Trust Settings and enable full trust for that test CA. Menu labels vary by OS. Remove the test CA after testing. Never disable TLS verification or install unknown certificates. The optional generator creates a short-lived test CA locally, deletes its signing key after issuance, and does not install trust.
 
 ## Developer setup
 Use a Bash environment with Node/npm and the repository checked out. From the repository root:
