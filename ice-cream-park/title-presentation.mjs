@@ -1,8 +1,8 @@
 // Private decorative canvas, never the campaign renderer.
-import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=1';
+import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=3';
 import {boardFor,pathAt,isPath,flavorOf} from './sim.mjs?v=20261209-replace1';
 import {tileArt,cartArt2D,propArt2D,gateArt2D,coneArt} from './park-2d.mjs?v=20261208-previewhop1';
-export function mountTitlePresentation(canvas){
+function mountFlat(canvas){
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Title canvas unavailable');
  let g=createTitlePark(),frame=0,last=0,stopped=false;
  const flashes=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -26,4 +26,59 @@ export function mountTitlePresentation(canvas){
  function tick(t){if(stopped)return;try{const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(!reduced&&!document.hidden){for(const [id,v] of flashes)if(v<=dt)flashes.delete(id);else flashes.set(id,v-dt);g=advanceTitlePark(g,dt);for(const e of g.events)if(e.kind==='process')flashes.set(e.uid,.18);}if(!document.hidden)draw();frame=requestAnimationFrame(tick);}catch(error){stopped=true;console.warn('Title presentation stopped',error);}}
  draw();frame=requestAnimationFrame(tick);
  return ()=>{stopped=true;cancelAnimationFrame(frame);delete canvas.dataset.ready;};
+}
+
+import * as T from 'three';
+import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=20261208-25';
+import {TYPES} from './sim.mjs?v=20261209-replace1';
+function mount3D(canvas){
+ const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;
+ const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,7,-7,.1,100),root=new T.Group();scene.add(root);
+ scene.add(new T.HemisphereLight(0xfff8ed,0xb3b787,1.35));const light=new T.DirectionalLight(0xffebd2,2.15);light.position.set(-4,9,3);scene.add(light);
+ const bank=new ModelBank({onError:(key,error)=>console.warn('Title model fallback',key,error)});
+ const owned=new Set(),materials=new Map();
+ function mat(color){if(!materials.has(color)){const m=new T.MeshStandardMaterial({color,roughness:.82});materials.set(color,m);owned.add(m);}return materials.get(color);}
+ const boxGeo=new T.BoxGeometry(1,1,1),sphereGeo=new T.SphereGeometry(1,12,8),coneGeo=new T.ConeGeometry(.24,.62,16),discGeo=new T.CylinderGeometry(1,1,1,20);[boxGeo,sphereGeo,coneGeo,discGeo].forEach(x=>owned.add(x));
+ function mesh(parent,geo,color,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(geo,mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
+ function box(parent,color,x,y,z,sx,sy,sz){return mesh(parent,boxGeo,color,x,y,z,sx,sy,sz);}
+ function group(parent,x=0,y=0,z=0){const q=new T.Group();q.position.set(x,y,z);parent.add(q);return q;}
+ function model(key,parent,fallback,opts){return bank.mount(key,parent,fallback,opts);}
+ function disposeNode(o){o.traverse(releaseModelNode);o.removeFromParent();}
+ let g=createTitlePark(),frame=0,last=0,stopped=false,clock=0;
+ for(let i=0;i<120;i++)g=advanceTitlePark(g,1/15);
+ const b=boardFor(g),flashes=new Map(),stands=new Map(),cones=new Map(),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const cx=b.minX+(b.width-1)/2,cz=b.minZ+(b.height-1)/2;
+ box(root,0x916b49,cx,-.25,cz,b.width+.09,.38,b.height+.09);
+ const grass=[0x8db963,0x92bf68,0x89b35e,0x98c16c],dirt=[0xe3bb83,0xdab07a,0xe8c18c,0xdfb57e];
+ for(const t of b.tiles){const p=isPath(t),base=p?dirt[(t.s||0)%4]:t.kind==='approach'?0xc4b7a1:grass[t.id%4];box(root,base,t.x,-.055,t.z,.976,.14,.976);
+  if(p&&t.kind==='path'){const a=pathAt(t.s,b.routes[t.route]),q=pathAt(t.s+.5,b.routes[t.route]),arrow=group(root,t.x,.035,t.z);arrow.rotation.y=Math.atan2(q.x-a.x,q.z-a.z);box(arrow,0xf7dfb2,-.08,0,0,.035,.012,.24).rotation.y=-.65;box(arrow,0xf7dfb2,.08,0,0,.035,.012,.24).rotation.y=.65;}
+ }
+ function propFallback(type){const p=new T.Group();if(type==='tree'||type==='shrub'){box(p,0x865a36,0,.25,0,.13,.5,.13);mesh(p,sphereGeo,0x5e9d57,0,.62,0,.34,.4,.34);}else if(type==='fountain'){mesh(p,discGeo,0xdac5a3,0,.12,0,.39,.24,.39);mesh(p,discGeo,0x70c8e8,0,.25,0,.32,.03,.32);}else{box(p,0xd6a06c,0,.15,0,.65,.3,.5);}return p;}
+ for(const p of g.customLevel.props||[])model('prop/'+p.type,group(root,p.x,0,p.z),()=>propFallback(p.type));
+ for(const t of b.tiles){const m=g.machines[t.id];if(m){const stand=group(root,t.x,0,t.z);
+  if(m.fixed)model('prop/fixturePlinth',stand,()=>{const q=new T.Group();box(q,0xb8ad98,0,.08,0,.9,.16,.9);return q;});
+  const cart=group(stand,0,m.fixed?.15:0,0);
+  const slot=model('cart/'+m.type,cart,()=>{const q=new T.Group();box(q,0xffecd2,0,.36,0,.62,.55,.62);box(q,TYPES[m.type].color,0,.72,0,.72,.15,.7);return q;},{mutable:true});stands.set(m.uid,slot);
+  if(m.level===2){const mark=mesh(stand,discGeo,0xe8b84b,.32,.08,.32,.13,.12,.13);mark.rotation.y=Math.PI/4;}
+ }}
+ for(const t of b.tiles)if(t.kind==='entrance'||t.kind==='exit'){const route=b.routes[t.route],p=pathAt(t.kind==='entrance'?0:route.length-.01,route),q=group(root,t.x,0,t.z);q.rotation.y=Math.abs(p.dx)>0?Math.PI/2:0;model('gate/'+t.kind+'/1',q,()=>{const a=new T.Group();for(const x of [-.35,.35])box(a,0xffe4b7,x,.65,0,.13,1.3,.18);box(a,t.kind==='entrance'?0x69ac90:0xd95b6c,0,1.3,0,.85,.18,.22);return a;});}
+ for(const l of b.logs){const t=b.tiles[l.tile],q=group(root,t.x,.05,t.z);model('prop/fallenLog',q,()=>{const a=new T.Group();box(a,0x936140,0,.13,0,.8,.26,.22);return a;});}
+ function sync(){
+  const live=new Set(g.carriers.map(c=>c.id));for(const [id,v] of cones)if(!live.has(id)){disposeNode(v.root);cones.delete(id);}
+  for(const c of g.carriers){let v=cones.get(c.id);if(!v){const q=group(root),body=group(q),stack=group(body);model('cone/'+c.type,body,()=>{const a=new T.Group();mesh(a,coneGeo,0xd9a361,0,.37,0).rotation.z=Math.PI;return a;});v={root:q,body,stack,sig:null};cones.set(c.id,v);}
+   const p=pathAt(c.s,b.routes[c.route]);v.root.position.set(p.x,0,p.z);v.body.position.y=reduced?0:Math.sin(g.beatTime*Math.PI)*.075;
+   const sig=c.stack.join(',');if(sig!==v.sig){for(const child of [...v.stack.children])disposeNode(child);c.stack.forEach((k,i)=>{const type=flavorOf(k),q=group(v.stack,0,.79+i*.36-(type==='cherry'?.12:0),0);model('scoop/'+type,q,()=>{const a=new T.Group(),r=type==='cherry'?.10:.22;mesh(a,sphereGeo,TYPES[type]?.color||0xffd34e,0,0,0,r,r,r);return a;});});v.sig=sig;}
+  }
+  for(const [id,slot] of stands)styleModel(slot,{blink:flashes.get(id)||0});
+ }
+ function draw(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;const aspect=r.width/r.height,span=Math.max(8.2,16.5/aspect);camera.left=-span*aspect/2;camera.right=span*aspect/2;camera.top=span/2;camera.bottom=-span/2;camera.updateProjectionMatrix();const angle=.50+(reduced?0:Math.sin(clock*.12)*.055);camera.position.set(cx+Math.sin(angle)*18,17,cz+Math.cos(angle)*18);camera.lookAt(cx,.20,cz);renderer.setSize(r.width,r.height,false);renderer.render(scene,camera);canvas.dataset.ready='true';canvas.dataset.renderer='3d';}
+ function tick(t){if(stopped)return;try{const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(!document.hidden){if(!reduced){clock+=dt;for(const [id,v] of flashes)if(v<=dt)flashes.delete(id);else flashes.set(id,v-dt);const next=advanceTitlePark(g,dt);if(next!==g){for(const v of cones.values())disposeNode(v.root);cones.clear();flashes.clear();}g=next;for(const e of g.events)if(e.kind==='process')flashes.set(e.uid,.18);}sync();draw();}frame=requestAnimationFrame(tick);}catch(error){console.warn('Title 3D presentation stopped',error);cleanup();}}
+ function cleanup(){if(stopped)return;stopped=true;cancelAnimationFrame(frame);root.traverse(releaseModelNode);for(const x of owned)x.dispose();for(const entry of bank.cache.values())entry.promise.then(template=>{if(!template)return;const geometries=new Set(),mats=new Set(),textures=new Set();template.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of [...geometries,...mats,...textures])x.dispose();});renderer.dispose();renderer.forceContextLoss();delete canvas.dataset.ready;delete canvas.dataset.renderer;}
+ sync();draw();frame=requestAnimationFrame(tick);return cleanup;
+}
+export function mountTitlePresentation(canvas){
+ // Use a new canvas on every mount, since WebGL contexts cannot become 2D contexts.
+ let current=canvas.cloneNode(false);canvas.replaceWith(current);
+ try{return mount3D(current);}catch(error){console.warn('Title 3D unavailable; using 2D',error);const fallback=current.cloneNode(false);current.replaceWith(fallback);fallback.dataset.renderer='2d';return mountFlat(fallback);}
 }
