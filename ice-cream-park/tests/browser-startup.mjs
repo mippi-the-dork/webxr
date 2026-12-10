@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {chromium} from 'playwright';
+const base=process.env.SCOOP_LOOP_URL||'http://127.0.0.1:8765/ice-cream-park/';
+const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+try{
+ for(const [name,viewport,query] of [
+  ['desktop 3D',{width:1440,height:900},''],
+  ['mobile 2D',{width:390,height:844},'?view=2d'],
+  ['short landscape 2D',{width:844,height:390},'?view=2d']
+ ]){
+  const context=await browser.newContext({viewport});
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(String(e)));
+  page.on('console',m=>{if(m.type()==='error'&&m.text().includes('startup failed'))errors.push(m.text());});
+  try{
+   await page.goto(base+query,{waitUntil:'domcontentloaded'});
+   await page.locator('#title-screen').waitFor({state:'visible',timeout:20000});
+   await page.locator('#title-play').waitFor({state:'visible'});
+   assert.ok(await page.locator('#palette [data-type]').count()>0,'palette initialized');
+   assert.ok(await page.locator('#wave').textContent(),'order ticket initialized');
+   assert.ok(await page.locator('.title-brand img').evaluate(i=>i.complete&&i.naturalWidth>0),'logo loaded');
+   await page.locator('#title-practice').click();
+   await page.locator('#dialog').waitFor({state:'visible'});
+   await page.locator('#closeHelp').click();
+   await page.locator('#title-screen').waitFor({state:'visible'});
+   await page.locator('#title-play').click();
+   await page.locator('#guided-overlay').waitFor({state:'visible',timeout:10000});
+   assert.match(await page.locator('#guided-title').textContent(),/Read the order/);
+   await page.locator('#guided-next').click();
+   await page.locator('#palette [data-type="mango"]').click();
+   await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Build here');
+   assert.deepEqual(errors,[]);
+   console.log('PASS '+name);
+  }catch(e){
+   await page.screenshot({path:'startup-'+name.replaceAll(' ','-')+'.png'}).catch(()=>{});
+   console.error('Browser errors:',errors);
+   throw e;
+  }finally{await context.close();}
+ }
+}finally{await browser.close();}
