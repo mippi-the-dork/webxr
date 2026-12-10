@@ -33,3 +33,6 @@
 ## Title restoration
 - User prioritized title screen before remaining guided lessons. Separate optional title canvas and independent production simulation; no swapping game state, renderer, camera, saves or campaign board. Reuse illustrated 2D art on desktop and mobile instead of a second WebGL context. Hide gameplay canvas and all HUD siblings. Restore order, progress, unlock message, responsive non-overlapping composition. Original logo unchanged.
 - Added simulation and browser checks. Direct push, no PR. Visual and live browser confirmation pending. Optional presentation failures are caught and cannot block Play.
+
+## 3D title presentation
+- Replaced default 2D title rendering with a separate Three.js scene using existing GLB models, private late-game simulation, seven stands including a fixed stand and directional upgrades, winding route, log hazard and denser scenery. 2D remains fallback. Camera subtly moves; reduced motion supported. No campaign state swapping. Direct push; CI and visual verification pending.
