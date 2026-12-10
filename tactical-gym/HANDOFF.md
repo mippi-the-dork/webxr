@@ -463,3 +463,9 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-11: first-act campaign foundation
 
 - Hex-10 regression 48521352930 passed; browser 48521352866 failed because Round 2 was rendered before delayed checkpoint. Save every enemy step before rendering. First-act hex expedition is four battles: Ridge, objective route, terrain route, Iron Warden. New independent save key; original Catalog 14 reward selector/recovery reused (square combat is not called). Ten hex layouts, objective zone markers and progress, tactical briefs, standalone training encounter selection, resume, reward and route menus. Acts II/III, full enemy role AI parity, starting jobs, mastery, journal, AR and actual full-act combat replay remain pending. Layouts and expanded route choice are provisional pending playtest. Pure tests cover layout validity, objective outcomes and synthetic progression; browser checks save/resume and isolation. CI pending. Square reference untouched.
+
+
+
+## Hex-12: full expedition structure
+
+- Hex-11 regression 48522203801 and browser 48522203769 passed. Add eight later-act layouts plus Oracle/Titan bosses, matching reference encounter names, goals and enemy HP/role intent with newly authored hex geometry. New expeditions span twelve battles; existing four-battle saves keep their original length. Starting Job Stone choice, stage progress grid, reward rarity/hero/requirements. Role AI adds environmental shove preference, hunter elevation preference and skirmisher retreat; sentinel remains stationary. New route choices provisional; no full legitimate combat replay yet. Expanded synthetic progression tests and browser startup/resume assertions. CI pending. Square branch untouched.

@@ -68,3 +68,5 @@
 
 .objective-hex{pointer-events:none;stroke:#f6d78b!important;stroke-width:3!important}
 #dialog-content button[data-reward],#dialog-content button[data-route]{white-space:normal;line-height:1.35}
+
+.hex-expedition-map{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:10px 0}.hex-expedition-map span{border:1px solid #a4c8bd;border-radius:6px;padding:7px;text-align:center;color:#315b5c;background:#dce9df}.hex-expedition-map [data-state=current]{background:#ffad96;color:#174448;border-color:#a34438}.hex-expedition-map [data-state=complete]{background:#216b65;color:#fff1e6}#dialog-content [data-reward] small{display:block;margin-top:4px;text-transform:capitalize;color:inherit;opacity:.8}#dialog-content [data-rarity=legendary]{border-inline-start:4px solid #bd8032}#dialog-content [data-rarity=epic]{border-inline-start:4px solid #8867ac}

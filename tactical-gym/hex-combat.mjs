@@ -402,7 +402,9 @@ export function enemyAction(s){
  if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;for(const p of alive(s))if(p.team==='player')p.ap=MAX_AP;event(s,'phase','Player phase');}return null;}
  const foes=alive(s).filter(v=>v.team==='player');
  const attack=u.kind==='marksman'?'shoot':'strike';
- const target=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>a.hp-b.hp||a.id.localeCompare(b.id))[0];
+ const target=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>(u.role==='hunter'?tile(s,a.pos).h-tile(s,b.pos).h:0)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
+ if(['breaker','titan'].includes(u.role)){const push=foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>({v,landing:shoveLanding(field(s),s.units,u,v)})).filter(({landing:l})=>l.kind==='edge'||l.kind==='collision'||l.damage>0).sort((a,b)=>(b.landing.damage??0)-(a.landing.damage??0)||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];if(push){act(s,u.id,'shove',push.v.pos);return {id:u.id,action:'shove'};}}
+ if(u.role==='skirmisher'&&foes.some(v=>distance(s,u.pos,v.pos)===1)){const retreat=[...routes(s,u)].filter(([p,r])=>r.damage===0&&foes.every(v=>distance(s,p,v.pos)>1)&&foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||a-b)[0];if(retreat){act(s,u.id,'move',retreat[0]);return {id:u.id,action:'move'};}}
  if(target){act(s,u.id,attack,target.pos);return {id:u.id,action:attack};}
  const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
  const moves=[...routes(s,u)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);

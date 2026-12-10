@@ -1,4 +1,4 @@
-// First-act hex-native layouts. The square reference is a design source, not a runtime dependency.
+// Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
 import {hexDisk} from './hex.mjs';
 import {createState,CLASSES,MAX_AP,practice,occupant} from './hex-combat.mjs';
 export const ENCOUNTERS={
@@ -11,7 +11,17 @@ export const ENCOUNTERS={
  watchtower:{name:'Watchtower',goal:'Defeat the enemy squad',brief:'Challenge the high firing platform with terrain manipulation and alternate approaches.'},
  orchard:{name:'Ruined Orchard',goal:'Defeat the enemy squad',brief:'Use cover and multiple approach lanes to break the scattered patrol.'},
  spillway:{name:'Spillway',goal:'Defeat the enemy squad',brief:'Create downhill shove opportunities and avoid exposed ledges.'},
- warden:{name:'Iron Warden',goal:'Break the Warden’s shield formation',brief:'Adjacent allies strengthen the Warden’s frontal protection. Separate or flank the formation.'}
+ warden:{name:'Iron Warden',goal:'Break the Warden’s shield formation',brief:'Adjacent allies strengthen the Warden’s frontal protection. Separate or flank the formation.'},
+quarry:{"name":"Abandoned Quarry","goal":"Defeat the enemy squad","brief":"A low central basin is exposed to firing positions on both sides."},
+causeway:{"name":"Sunken Causeway","goal":"Defeat the enemy squad","brief":"A narrow elevated route crosses slow terrain."},
+switchback:{"name":"Switchback","goal":"Defeat the enemy squad","brief":"A zigzag ascent rewards repositioning and terrain manipulation."},
+terraces:{"name":"Broken Terraces","goal":"Defeat the enemy squad","brief":"Separated elevated platforms create crossfire and displacement opportunities."},
+redoubt:{"name":"Redoubt","goal":"Defeat the enemy squad","brief":"Two defenders protect a marksman behind a broken wall."},
+ravine:{"name":"Ravine","goal":"Defeat the enemy squad","brief":"Shove threats from opposing ledges make positioning critical."},
+citadel:{"name":"Citadel Approach","goal":"Defeat the enemy squad","brief":"High defenders and obstructed lanes demand coordinated elevation control."},
+crownpath:{"name":"Crown Approach","goal":"Defeat the enemy squad","brief":"A mobile assault force threatens the squad from two elevation bands."},
+oracle:{"name":"Storm Oracle","goal":"Defeat the enemy squad","brief":"The Oracle shoots for 2 extra damage from higher ground. Raise your squad or lower the Oracle."},
+titan:{"name":"Stone Titan","goal":"Defeat the enemy squad","brief":"The Titan deals 2 extra damage when shoving. Stay away from ledges and blocked landing tiles."}
 };
 const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark'};
 export function encounterState(id,hp=null,mods=[]){
@@ -34,6 +44,16 @@ export function encounterState(id,hp=null,mods=[]){
  else if(id==='orchard'){add('b',0,-2,3,5);add('m',2,-1,3,5);add('b2',1,2,3,4);walls([[-1,-1],[0,1],[1,0]]);heights([[0,-1,1],[1,-1,1]]);mud([[0,0]]);}
  else if(id==='spillway'){add('b',-1,0,3,6);add('m',2,-1,3,5);add('b2',1,1,3,4);heights([[-2,0,1],[-1,0,1],[0,0,-2],[1,0,-1],[2,-1,2],[1,1,1]]);walls([[0,-2]]);}
  else if(id==='warden'){add('b',0,0,3,9,'warden');add('m',2,-1,3,5);add('b2',0,-1,3,4,'sentinel');heights([[0,0,1],[0,-1,1],[2,-1,2],[1,-1,1]]);walls([[1,0],[1,-2]]);}
+ else if(id==='quarry'){add('b',0,-1,3,6,'breaker');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,5,'sentinel');heights([[0,0,-2],[0,1,-1],[1,0,-1],[2,-1,2],[0,-1,1],[1,1,1]]);walls([[1,-2]]);mud([]);}
+ else if(id==='causeway'){add('b',0,-1,3,6,'breaker');add('m',2,-1,3,5,'hunter');add('b2',1,1,3,5,'sentinel');heights([[-1,0,1],[0,0,1],[1,0,1],[2,-1,1]]);walls([]);mud([[0,-1],[0,1],[1,-1],[1,1]]);}
+ else if(id==='switchback'){add('b',0,-1,3,7,'breaker');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,5,'sentinel');heights([[-1,0,1],[0,0,2],[0,-1,1],[1,-1,2],[2,-1,2],[1,1,1]]);walls([[0,1],[1,-2]]);mud([]);}
+ else if(id==='terraces'){add('b',0,-1,3,6,'breaker');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,6,'sentinel');heights([[-1,-1,1],[0,-1,2],[0,0,-1],[1,0,-2],[2,-1,2],[1,1,1]]);walls([[0,2]]);mud([]);}
+ else if(id==='redoubt'){add('b',0,-1,3,8,'sentinel');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,7,'breaker');heights([[0,-1,1],[2,-1,2],[1,1,1]]);walls([[0,0],[1,-1],[0,2]]);mud([]);}
+ else if(id==='ravine'){add('b',-1,0,3,8,'breaker');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,7,'breaker');heights([[-2,0,1],[-1,0,1],[0,0,-2],[0,1,-2],[1,0,1],[2,-1,2],[1,1,1]]);walls([]);mud([]);}
+ else if(id==='citadel'){add('b',0,-1,3,8,'sentinel');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,8,'breaker');heights([[0,-1,2],[1,-1,1],[2,-1,2],[1,1,2],[0,1,1]]);walls([[0,0],[1,0]]);mud([]);}
+ else if(id==='crownpath'){add('b',-1,0,3,9,'breaker');add('m',2,-1,3,6,'skirmisher');add('b2',1,1,3,8,'breaker');heights([[-2,0,1],[-1,0,1],[0,0,1],[2,-1,2],[1,1,1],[0,1,-1]]);walls([[1,-2]]);mud([]);}
+ else if(id==='oracle'){add('b',0,-1,3,7,'breaker');add('m',2,-1,3,6,'oracle');add('b2',1,1,3,5,'sentinel');heights([[0,-1,1],[2,-1,2],[1,-1,1],[1,1,1]]);walls([[0,0]]);mud([]);}
+ else if(id==='titan'){add('b',-1,0,3,9,'titan');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,5,'sentinel');heights([[-2,0,1],[-1,0,1],[0,0,-2],[2,-1,2],[1,1,1]]);walls([[0,-2]]);mud([]);}
  s=createState(cells,units,{encounter:id,objective});
  }
  if(hp)for(const u of s.units)if(u.team==='player')u.hp=hp[u.id];
