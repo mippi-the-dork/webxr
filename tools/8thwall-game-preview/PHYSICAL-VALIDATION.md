@@ -6,7 +6,14 @@ Use a Bash environment with Node/npm and the repository checked out. From the re
 ```sh
 bash tools/8thwall-game-preview/prepare.sh /tmp/private-game-preview
 ```
-Choose a new output path outside the checkout. Serve that directory using an existing private HTTPS host with a certificate trusted by the phone. Restrict access to authorized testers; do not use a public tunnel or GitHub Pages. Preserve original engine files and notices. No phone app or npm installation on the phone is needed. Hosting is not provisioned by this repository.
+Choose a new output path outside the checkout. Serve that directory using an existing private HTTPS host with a certificate trusted by the phone. Restrict access to authorized testers; do not use a public tunnel or GitHub Pages. Preserve original engine files and notices. No phone app or npm installation on the phone is needed. A local authenticated HTTPS server is available in serve-private.mjs. Hosting is not provisioned automatically.
+
+### Private LAN option
+Use a certificate whose SAN matches the private host address and whose issuer is trusted by the phone. Do not bypass certificate warnings. Set a unique password (16+ characters) in the AR_PREVIEW_PASSWORD environment variable on the host, then run:
+```sh
+node tools/8thwall-game-preview/serve-private.mjs /tmp/private-game-preview /path/to/cert.pem /path/to/key.pem 192.168.1.10 8443
+```
+Replace the example IP with your actual private LAN interface. Restrict the port to your trusted local network in the host firewall; no router port forwarding or public tunnel. On the phone use https://YOUR-LAN-IP:8443, username tester and your password. Stop the process when done. Keep the key and password outside the checkout. Certificate provisioning and trust remain manual developer setup, not a player requirement.
 
 ## First device session
 1. Open the private URL in Android Chrome or iOS Safari. Record device/browser/OS and orientation.
@@ -17,14 +24,14 @@ Choose a new output path outside the checkout. Serve that directory using an exi
 6. Interrupt tracking, verify interactions blocked and alignment confirmation required before continuing. Record recovery time (target <=2 s when recoverable).
 7. Exit AR; confirm camera indicator clears. Use Retry AR and repeat ten times; if retry fails, use Reload AR engine to preserve selected tiles while creating a fresh page. Same-page engine reuse remains experimental; the prior CI retry failed because engine scale configuration was repeated. The fix configures once per page. Record whether retries succeed without reload.
 8. Cancel during startup. Interactions must immediately disable; the application waits for the engine startup outcome before requesting stop. If no outcome arrives before the 20-second startup deadline, it reloads the page to abandon the pending session and attempts to preserve the board. Verify camera indicator clears. Deny camera access and repeat; record clear failure and disabled interaction. Test backgrounding and orientation changes separately.
-9. If stable, try ten minutes of play. Record frame timing if measured; target >=30 FPS. Do not mark unmeasured metrics passed.
+9. If stable, try ten minutes of play. Record the diagnostic callback cadence and independently observe rendering; target >=30 rendered FPS. Callback cadence is not display FPS. Do not mark unmeasured metrics passed.
 10. Remove staged files when testing ends according to applicable license obligations.
 
 ## Conventional fallback
 Choose Play without AR while the engine is loading, idle or ended. Select tiles on the regular 2D board; repeated taps do not increase score. Start AR hides the regular board; exiting AR allows it again. Reload AR engine explicitly preserves selected tiles through session storage (no tracking state). This is a prototype, not yet integrated with either game.
 
 ## Diagnostic report
-Open Test diagnostics and tap Copy report after a session or failure. Paste the JSON alongside the physical observations below. It contains application state, camera status callbacks, elapsed startup timing and bounded event history, not camera imagery, sensor streams, device IDs or engine internals. Startup timing starts at the Start AR gesture, so it includes permission interaction and is not the post-permission acceptance metric. The report does not certify camera release, tracking accuracy or physical performance.
+Open Test diagnostics and tap Copy report after a session or failure. Paste the JSON alongside the physical observations below. It contains application state, camera status callbacks, elapsed startup timing and bounded event history, not camera imagery, sensor streams, device IDs or engine internals. Startup timing starts at the Start AR gesture, so it includes permission interaction and is not the post-permission acceptance metric. The report includes update callback count, mean cadence, approximate p95 interval (1 ms buckets capped at 500+), longest interval, intervals over 33.33 ms, application readiness duration and interruptions. These are application-observed timing metrics, not display FPS, sensor timestamps or physical tracking accuracy. Terminal shutdown can close a readiness interval; use completed recovery durations for recovery acceptance. The report does not certify camera release, tracking accuracy or physical performance.
 
 ## Report
 Device / OS / browser:
