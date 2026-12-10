@@ -55,3 +55,10 @@
 #squad .hex-squad-heading .unit-name{padding:0;min-width:0;flex:1}
 #squad .hex-squad-heading .unit-hp{padding:0;flex:none}
 @media(max-width:760px) and (orientation:portrait){#squad .hex-squad-heading{grid-column:2;grid-row:1/3;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px}}
+
+/* Hex-9 presentation refinements */
+.title-art{background-image:url('./cover.svg?v=hex-9');background-position:center;background-size:cover}
+.flat-portrait{pointer-events:none}.flat-hp-bg{pointer-events:none}.tile .unit-hp{font-size:8px;font-weight:700}
+.hex-hit-float{font:700 12px system-ui;fill:#ffe0a0;stroke:#793e38;stroke-width:2;paint-order:stroke;text-anchor:middle;pointer-events:none}
+.hex-world-hit{position:absolute;transform:translate(-50%,-50%);font:700 15px system-ui;color:#ffe0a0;text-shadow:0 1px 3px #40251d,0 0 3px #40251d;white-space:nowrap;pointer-events:none}
+@media(min-width:1000px) and (min-height:650px){#squad .unit-name{font-size:13px}#squad .unit-hp{font-size:11px}#details{font-size:13px}#actions button{font-size:14px}}
