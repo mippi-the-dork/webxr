@@ -13,7 +13,15 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  await page.locator('#threats').click();assert.match(await page.locator('#threat-summary').textContent(),/If you end now:/);await page.locator('#threats').click();await page.locator('#right').click();await page.locator('#end').click();await page.waitForFunction(()=>document.querySelector('#round').textContent.includes('Round 2'),{},{timeout:15000});
  await page.reload();await page.locator('.tile').first().waitFor();assert.match(await page.locator('#round').textContent(),/Round 2/);
  await page.screenshot({path:'/tmp/tectonic-visual-review/hex-'+width+'x'+height+'.png'});
- await page.locator('#view-mode').click();await page.waitForFunction(()=>!document.querySelector('#view').hidden||document.querySelector('#details').textContent.includes('3D unavailable'));
- if(await page.locator('#view').isVisible()){await page.screenshot({path:'/tmp/tectonic-visual-review/hex-3d-'+width+'x'+height+'.png'});await page.locator('#view-mode').click();assert.equal(await page.locator('#board').isVisible(),true);console.log('HEX 3D PASS',width,height);}else console.log('HEX 3D FALLBACK',width,height);
+ await page.locator('#view-mode').click();
+ await page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&!document.querySelector('#view-mode').disabled&&Number(document.querySelector('#view').dataset.renderTriangles)>0);
+ assert.equal(await page.locator('#board').isVisible(),false,'SVG must disappear in 3D');
+ assert.equal(await page.locator('#view').isVisible(),true,'Canvas must be visible in 3D');
+ const frame=await page.locator('#view').evaluate(c=>({width:c.width,height:c.height,triangles:Number(c.dataset.renderTriangles),calls:Number(c.dataset.renderCalls)}));
+ assert.ok(frame.width>0&&frame.height>0&&frame.triangles>0&&frame.calls>0);
+ await page.screenshot({path:'/tmp/tectonic-visual-review/hex-3d-'+width+'x'+height+'.png'});
+ await page.locator('#view-mode').click();assert.equal(await page.locator('#board').isVisible(),true);assert.equal(await page.locator('#view').isVisible(),false);
+ await page.locator('#view-mode').click();await page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&!document.querySelector('#view-mode').disabled);assert.equal(await page.locator('#board').isVisible(),false);
+ await page.locator('#view-mode').click();assert.equal(await page.locator('#board').isVisible(),true);console.log('HEX EXCLUSIVE 3D PASS',width,height,frame);
  assert.deepEqual(errors,[]);await page.close();console.log('HEX SMOKE PASS',width,height);
 }}finally{await browser.close();}

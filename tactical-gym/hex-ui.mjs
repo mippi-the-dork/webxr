@@ -28,7 +28,7 @@ function renderBoard(valid,overlay,threat,targetKind){
  for(const d of threat?.damage??[]){const [x,y]=points[d.pos];svg.append(element('text',{class:'threat-label',x,y:y+29},'−'+d.amount+' HP'));}
 }
 function button(label,sub,fn,pressed,disabled=false){const b=document.createElement('button');b.textContent=label;if(sub){const small=document.createElement('small');small.textContent=sub;b.append(small);}b.disabled=disabled;if(pressed!==undefined)b.setAttribute('aria-pressed',String(pressed));b.onclick=fn;return b;}
-function render(){const u=unit(s,selected);if(!u?.hp){selected=alive(s).find(v=>v.team==='player')?.id??selected;mode=null;pending=null;}const hero=unit(s,selected),locked=busy||!!s.outcome||s.phase!=='player';const valid=validTargets(),overlay=actionOverlay(s,selected,mode,pending),threat=threats&&!locked?forecast(s):null,targetKind=mode?actionSpec(s,selected,mode)?.target:'tile';renderBoard(valid,overlay,threat,targetKind);if(!$('view').hidden)view3d?.draw(s,valid,pending,selected,overlay,threat,targetKind);
+function render(){const u=unit(s,selected);if(!u?.hp){selected=alive(s).find(v=>v.team==='player')?.id??selected;mode=null;pending=null;}const hero=unit(s,selected),locked=busy||!!s.outcome||s.phase!=='player';const valid=validTargets(),overlay=actionOverlay(s,selected,mode,pending),threat=threats&&!locked?forecast(s):null,targetKind=mode?actionSpec(s,selected,mode)?.target:'tile';renderBoard(valid,overlay,threat,targetKind);if($('stage').dataset.view==='3d')view3d?.draw(s,valid,pending,selected,overlay,threat,targetKind);
  $('threats').setAttribute('aria-pressed',String(threats));$('threats').disabled=locked;$('threat-summary').textContent=threat?threat.damage.length?'If you end now: '+threat.damage.map(d=>d.name+' −'+d.amount+' HP').join(' · '):'If you end now: no predicted squad damage.':'';$('damage-breakdown').replaceChildren(...(overlay?.details??[]).map(d=>{const p=document.createElement('p');p.textContent=d.name+': '+d.amount+' HP · '+d.breakdown.map(b=>b.label+' '+(b.amount>0?'+':'')+b.amount).join(', ');return p;}));
  $('round').textContent=s.outcome?(s.outcome==='victory'?'Victory!':'Squad defeated'):'Round '+s.round+' · '+(s.phase==='player'?'Your phase':'Enemy phase');
  $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>button(unitName(v),v.hp+'/'+CLASSES[v.kind].hp+' HP · '+v.ap+' AP',()=>select(v.id),selected===v.id,locked||!v.hp)));
@@ -45,5 +45,29 @@ $('end').onclick=async()=>{if(!beginEnemy(s))return;const token=++epoch;busy=tru
 $('threats').onclick=()=>{threats=!threats;render();};
 $('recenter').onclick=()=>view3d?.recenter();
 $('restart').onclick=()=>{threats=false;epoch++;busy=false;s=practice();selected='v';mode=null;pending=null;detail='';save();render();};
-$('view-mode').onclick=async()=>{if(!$('view').hidden){$('view').hidden=true;$('board').hidden=false;$('view-mode').textContent='3D view';return;}try{if(!view3d){const {createView}=await import('./hex-view.mjs');view3d=createView($('view'),pick);} $('view').hidden=false;$('board').hidden=true;$('view-mode').textContent='2D view';render();}catch(e){detail='3D unavailable. Continue in 2D.';render();}};
-render();
+function setView(mode){
+ const is3d=mode==='3d',stage=$('stage');
+ stage.dataset.view=mode;
+ // SVG elements do not implement HTMLElement.hidden reliably.
+ $('board').toggleAttribute('hidden',is3d);
+ $('view').toggleAttribute('hidden',!is3d);
+ $('board').setAttribute('aria-hidden',String(is3d));
+ $('view').setAttribute('aria-hidden',String(!is3d));
+ $('view-mode').textContent=is3d?'2D view':'3D view';
+ $('view-mode').setAttribute('aria-pressed',String(is3d));
+ $('recenter').disabled=!is3d;
+}
+$('view-mode').onclick=async()=>{
+ const button=$('view-mode');if(button.disabled)return;
+ if($('stage').dataset.view==='3d'){setView('2d');render();return;}
+ button.disabled=true;button.textContent='Loading 3D…';
+ try{
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-3');view3d=createView($('view'),pick);}
+  setView('3d');render();
+  if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
+ }catch(e){
+  console.error('Tectonic Tactics 3D initialization failed',e);
+  setView('2d');detail='3D unavailable. Continue in 2D. '+(e?.message??'Unknown renderer error');render();
+ }finally{button.disabled=false;}
+};
+setView('2d');render();

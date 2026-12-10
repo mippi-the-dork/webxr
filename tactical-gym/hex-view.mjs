@@ -10,7 +10,7 @@ export function createView(canvas,pick){
  const material=color=>{if(!materials.has(color))materials.set(color,new T.MeshStandardMaterial({color,roughness:.85}));return materials.get(color);};
  function artMesh(g,c,parent,x,y,z,sx,sy,sz){const m=new T.Mesh(g,material(c));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
  const art=createArt(T,artMesh);
- function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const d=span*2.1*zoom*Math.max(1,.72/camera.aspect);camera.position.set(Math.sin(angle)*d,d*1.08,Math.cos(angle)*d);camera.lookAt(0,.65,0);camera.fov=40;camera.updateProjectionMatrix();renderer.render(scene,camera);}
+ function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;const d=span*2.1*zoom*Math.max(1,.72/camera.aspect);camera.position.set(Math.sin(angle)*d,d*1.08,Math.cos(angle)*d);camera.lookAt(0,.65,0);camera.fov=40;camera.updateProjectionMatrix();renderer.render(scene,camera);canvas.dataset.renderTriangles=String(renderer.info.render.triangles);canvas.dataset.renderCalls=String(renderer.info.render.calls);}
  function clear(){for(const g of owned)g.dispose();owned.clear();group.clear();tiles=[];}
  function mesh(g,c,x,y,z,parent=group){owned.add(g);return artMesh(g,c,parent,x,y,z,1,1,1);}
  function markTile(obj,i){obj.traverse(n=>{if(n.isMesh&&!n.userData.decorative){n.userData.tile=i;tiles.push(n);}});}
