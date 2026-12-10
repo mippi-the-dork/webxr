@@ -1,0 +1,89 @@
+{
+  "schema": 1,
+  "workflowRun": 48635385129,
+  "commit": "692878f5ce52648be636533a85934115b564eaa7",
+  "seeds": [
+    1,
+    4,
+    17,
+    42
+  ],
+  "policy": "recover",
+  "distinctRoutes": 1,
+  "status": "victory",
+  "battles": [
+    {
+      "node": "ridge",
+      "stage": 0,
+      "healthRemaining": 23,
+      "reward": "recover"
+    },
+    {
+      "node": "survive",
+      "stage": 1,
+      "healthRemaining": 8,
+      "reward": "recover"
+    },
+    {
+      "node": "ford",
+      "stage": 2,
+      "healthRemaining": 11,
+      "reward": "recover"
+    },
+    {
+      "node": "warden",
+      "stage": 3,
+      "healthRemaining": 14,
+      "reward": "recover"
+    },
+    {
+      "node": "quarry",
+      "stage": 4,
+      "healthRemaining": 25,
+      "reward": "recover"
+    },
+    {
+      "node": "survive",
+      "stage": 5,
+      "healthRemaining": 8,
+      "reward": "recover"
+    },
+    {
+      "node": "causeway",
+      "stage": 6,
+      "healthRemaining": 17,
+      "reward": "recover"
+    },
+    {
+      "node": "oracle",
+      "stage": 7,
+      "healthRemaining": 17,
+      "reward": "recover"
+    },
+    {
+      "node": "redoubt",
+      "stage": 8,
+      "healthRemaining": 16,
+      "reward": "recover"
+    },
+    {
+      "node": "survive",
+      "stage": 9,
+      "healthRemaining": 8,
+      "reward": "recover"
+    },
+    {
+      "node": "ravine",
+      "stage": 10,
+      "healthRemaining": 17,
+      "reward": "recover"
+    },
+    {
+      "node": "titan",
+      "stage": 11,
+      "healthRemaining": 20,
+      "reward": "recover"
+    }
+  ],
+  "limitations": "All four traces identical; transition recovery follows existing Catalog 14 rules."
+}
