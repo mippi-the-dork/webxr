@@ -1,4 +1,4 @@
-// Authored expansion layouts. Axial coordinates, explicit objectives and deployments.
+// Authored expansion layouts.
 export const EXPANSION_LAYOUTS={
   "floodgate": {
     "name": "Floodgate",
@@ -796,11 +796,11 @@ export const EXPANSION_LAYOUTS={
         "hunter"
       ],
       [
-        "b2",
+        "me",
         1,
         1,
-        7,
-        "sentinel"
+        6,
+        null
       ]
     ],
     "h": [
@@ -859,11 +859,11 @@ export const EXPANSION_LAYOUTS={
         "hunter"
       ],
       [
-        "b2",
+        "as",
         1,
         1,
-        8,
-        "breaker"
+        7,
+        null
       ]
     ],
     "h": [
@@ -1007,11 +1007,11 @@ export const EXPANSION_LAYOUTS={
         "oracle"
       ],
       [
-        "b2",
+        "sh",
         2,
         1,
-        8,
-        "sentinel"
+        7,
+        null
       ]
     ],
     "h": [
@@ -1073,11 +1073,11 @@ export const EXPANSION_LAYOUTS={
         "hunter"
       ],
       [
-        "b2",
+        "me",
         0,
         -1,
-        9,
-        "breaker"
+        6,
+        null
       ]
     ],
     "h": [
@@ -1135,11 +1135,11 @@ export const EXPANSION_LAYOUTS={
         "oracle"
       ],
       [
-        "b2",
+        "sh",
         1,
         1,
-        9,
-        "breaker"
+        7,
+        null
       ]
     ],
     "h": [
@@ -1202,11 +1202,11 @@ export const EXPANSION_LAYOUTS={
         "oracle"
       ],
       [
-        "b2",
+        "as",
         1,
         1,
-        9,
-        "breaker"
+        7,
+        null
       ]
     ],
     "h": [

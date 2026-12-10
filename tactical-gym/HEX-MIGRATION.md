@@ -171,3 +171,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 - Hex-22 workflows passed. Add 20 authored layouts (40 total), six-act 24-battle default campaign, three new boss encounter compositions, seeded route options and expanded reward offers, 18 functional hex-only upgrades. Classic 12-battle mode retained and old 4/12 saves unchanged. Larger radius-4 boards added. Journal counts 24-battle clears. New encounters and balance not yet independently solved; synthetic progression and layout validity tests added. No new enemy model/AI class or objective type claimed. Square reference untouched.
 
 - Hex-23 initial regression caught AP feature flag bypass on extended reward offers; fixed. Expand actual audit matrix from 20 to 40 layouts, trigger six extended expedition policy runs on expansion changes. Existing 20-encounter audit succeeded but did not cover new layouts. New CI pending.
+
+
+## Hex-24: specialization and enemy variety
+
+- Hex-23 workflows completed successfully; six extended expedition searches found 2–15 wins, none completed. Add nine Job Stones (18 total), four new action definitions and three enemy classes (Earthbinder, Mender, Shade), integrated into six late encounters. New enemies use actual terrain/healing/leap actions; shared existing miniature/portrait assets with recoloring. Tests cover unlocks and AI termination. No claim of final balance or unique art. Square reference untouched.

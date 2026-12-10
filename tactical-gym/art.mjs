@@ -7,7 +7,7 @@ export const CLASS_ART={
  marksman:{color:0xc77959,accent:0xffc9a9,letter:'M',icon:'crossbow',shape:'crossbow'}
 };
 export const CARDINALS=[{label:'N',x:0,z:-3.73,face:0,arrow:'↑'},{label:'E',x:3.73,z:0,face:1,arrow:'→'},{label:'S',x:0,z:3.73,face:2,arrow:'↓'},{label:'W',x:-3.73,z:0,face:3,arrow:'←'}];
-export const tokenArt=u=>({...CLASS_ART[u.kind],...(u.role==='warden'?{color:0x4c596b,accent:0xffcf72,letter:'W'}:u.role==='oracle'?{color:0x6c4caa,accent:0x8fe9f5,letter:'O'}:u.role==='titan'?{color:0x675a49,accent:0xed8358,letter:'T'}:u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{})});
+export const tokenArt=u=>({...CLASS_ART[({shaper:'geomancer',medic:'geomancer',assassin:'ranger'})[u.kind]??u.kind],...({shaper:{color:0x8062a0,accent:0xc6a6ff,letter:'E'},medic:{color:0x487e71,accent:0xd0f5d5,letter:'M'},assassin:{color:0x424c65,accent:0xcaa1e7,letter:'A'}}[u.kind]??{}),...(u.role==='warden'?{color:0x4c596b,accent:0xffcf72,letter:'W'}:u.role==='oracle'?{color:0x6c4caa,accent:0x8fe9f5,letter:'O'}:u.role==='titan'?{color:0x675a49,accent:0xed8358,letter:'T'}:u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{})});
 export function terrainArt(h,surface,parity){
  const ground=[[[0x73a99b,0x7eafa0],0x54837d],[[0xa8c6aa,0xb4cdb5],0x7eaa9a],[[0xe5ddc9,0xf0e7d6],0xb6b7a1]][h];
  if(surface==='mud')return {cap:parity%2?0xc79075:0xb77e65,side:0x966d5a,accent:0xffc5a7};
