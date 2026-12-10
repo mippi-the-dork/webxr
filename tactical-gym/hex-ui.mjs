@@ -7,6 +7,7 @@ const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const preference=(key,fallback)=>{try{return (localStorage.getItem(key)??fallback)==='on';}catch{return fallback==='on';}};
 const audio=createAudio({enabled:preference(SOUND_KEY,'on')}),music=createMusic({enabled:preference(MUSIC_KEY,'off')});
 const unlock=()=>{void audio.unlock();void music.unlock();};document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.suspend();music.suspend();}});
+const apMemory=new Map();const portraitFiles={"geomancer":"portrait-geomancer.svg","ranger":"portrait-ranger.svg","vanguard":"portrait-vanguard.svg"};
 let s=practice(),selected='v',mode=null,pending=null,detail='',busy=false,view3d=null,epoch=0,threats=false,feedbackSerial=0;
 try{const saved=JSON.parse(localStorage.getItem(HEX_SAVE_KEY));if(validState(saved)){s=saved;s.undo=null;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);}}catch{}
 const save=()=>{try{localStorage.setItem(HEX_SAVE_KEY,JSON.stringify(checkpoint(s)));}catch{}};
@@ -36,17 +37,29 @@ function render(cues=null,before=null){const u=unit(s,selected);if(!u?.hp){selec
  $('threats').setAttribute('aria-pressed',String(threats));$('threats').disabled=locked;$('threat-summary').textContent=threat?threat.damage.length?'If you end now: '+threat.damage.map(d=>d.name+' −'+d.amount+' HP').join(' · '):'If you end now: no predicted squad damage.':'';$('damage-breakdown').replaceChildren(...(overlay?.details??[]).map(d=>{const p=document.createElement('p');p.textContent=d.name+': '+d.amount+' HP · '+d.breakdown.map(b=>b.label+' '+(b.amount>0?'+':'')+b.amount).join(', ');return p;}));
  $('round').textContent=s.outcome?(s.outcome==='victory'?'Victory!':'Squad defeated'):'Round '+s.round+' · '+(s.phase==='player'?'Your phase':'Enemy phase');
  $('squad').replaceChildren(...s.units.filter(v=>v.team==='player').map(v=>{
- const b=button(unitName(v),v.hp+'/'+CLASSES[v.kind].hp+' HP · '+v.ap+' AP',()=>select(v.id),selected===v.id,locked||!v.hp);const hp=document.createElement('span');hp.className='hp-track';const bar=document.createElement('i');bar.style.width=100*v.hp/CLASSES[v.kind].hp+'%';bar.dataset.severity=v.hp<=CLASSES[v.kind].hp/3?'critical':v.hp<=CLASSES[v.kind].hp*2/3?'wounded':'healthy';hp.append(bar);b.append(hp);return b;
+ const b=document.createElement('button');b.dataset.unit=v.id;b.classList.toggle('active',v.id===selected);b.setAttribute('aria-pressed',String(v.id===selected));b.disabled=locked||!v.hp;
+ const label=unitName(v);b.setAttribute('aria-label',label+', '+v.hp+' of '+CLASSES[v.kind].hp+' HP, '+v.ap+' action points');b.title=label;
+ const portrait=document.createElement('img');portrait.className='squad-icon squad-portrait';portrait.alt='';portrait.src='./'+portraitFiles[v.kind];
+ const name=document.createElement('span');name.className='unit-name';name.textContent=label;
+ const hp=document.createElement('span');hp.className='unit-hp';hp.textContent=v.hp+'/'+CLASSES[v.kind].hp+' HP';
+ const track=document.createElement('span');track.className='health-track';track.setAttribute('aria-hidden','true');const fill=document.createElement('i');fill.className='health-fill';fill.style.width=(100*v.hp/CLASSES[v.kind].hp)+'%';fill.dataset.health=v.hp===0?'empty':v.hp/CLASSES[v.kind].hp<=.33?'critical':v.hp/CLASSES[v.kind].hp<=.66?'wounded':'healthy';track.append(fill);
+ const ap=document.createElement('span');ap.className='ap';ap.setAttribute('aria-hidden','true');const prior=apMemory.get(v.id)??v.ap;for(let i=0;i<2;i++){const pip=document.createElement('i');pip.className='ap-pip'+(i<v.ap?' filled':'')+(i<v.ap&&i>=prior?' refill':i>=v.ap&&i<prior?' spent':'');ap.append(pip);}apMemory.set(v.id,v.ap);
+ b.append(portrait,name,hp,track,ap);b.onclick=()=>select(v.id);return b;
  }));
- $('actions').replaceChildren(...(hero?.hp?unitActions(s,hero.id):[]).map(a=>{const spec=actionSpec(s,hero.id,a);return button(spec.name,spec.cost+' AP',()=>{mode=mode===a?null:a;pending=null;detail=mode?spec.description:'';render();},mode===a,locked||hero.ap<spec.cost);}));
+ const info=$('selected-info');info.replaceChildren();if(hero?.hp){const name=document.createElement('strong'),role=document.createElement('span'),ap=document.createElement('span');name.textContent=unitName(hero);role.textContent=({vanguard:'Frontline defender',ranger:'Ranged precision',geomancer:'Terrain control'})[hero.kind];ap.className='selected-ap';ap.textContent=hero.ap+' AP';info.append(name,role,ap);}else info.textContent='No squad members remain.';
+ $('ability-insight').hidden=true;
+ $('actions').replaceChildren(...(hero?.hp?unitActions(s,hero.id):[]).map(a=>{const spec=actionSpec(s,hero.id,a),b=document.createElement('button');b.dataset.action=a;b.dataset.target=spec.target;const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('class','action-icon');icon.setAttribute('aria-hidden','true');const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',({pebble:'M3 18Q7 2 19 7m-4-3 4 3-4 3M3 18l4 3 4-3-4-4z',move:'M3 12h17m-6-6 6 6-6 6M4 5v14',strike:'M17 3h4v4L10 18l-4-4zM4 12l8 8M7 17l-4 4',shove:'M3 8h8m-8 8h8m2-12 8 8-8 8',shoot:'M6 3c15 0 15 18 0 18l7-9zM3 12h18m-4-4 4 4-4 4',reposition:'M3 17h6V7h12m-5-5 5 5-5 5',raise:'M3 21h18M7 16v-5h10v5M12 3v6m-4-2 4-4 4 4',lower:'M3 21h18M7 16v-5h10v5M12 2v7M8 5l4 4 4-4',rally:'M3 12h18m-6-6 6 6-6 6M6 4v5m-2-2h4',bulwark:'M12 2l8 4v8l-8 8-8-8V6zM8 12h8',leap:'M3 19Q12 0 21 19M16 15l5 4v-6',bog:'M3 9q4-5 9 0t9 0M3 15q4-5 9 0t9 0',excavate:'M3 5h18M12 5v15m-5-5 5 5 5-5',rune:'M12 2l8 5v10l-8 5-8-5V7zM12 7v10M7 12h10',cleave:'M3 5l18 14M3 19L21 5M3 5v6M21 5v6',snipe:'M12 2v5m0 10v5M2 12h5m10 0h5M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10',terraform:'M12 2l9 5v10l-9 5-9-5V7zM12 7v10M7 12h10',guard:'M12 2l9 4v7c0 5-9 9-9 9s-9-4-9-9V6zM7 12h10'})[a]??'M12 3l9 9-9 9-9-9z');path.setAttribute('fill','none');path.setAttribute('stroke','currentColor');path.setAttribute('stroke-width','1.7');path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');icon.append(path);const label=document.createElement('span');label.textContent=spec.name;const cost=document.createElement('small');cost.className='ability-cost';cost.textContent=spec.cost+' AP';b.append(icon,label,cost);const legal=targets(s,hero.id,a),unavailable=locked?'Wait for your turn.':hero.ap<spec.cost?'Not enough action points.':!legal.length?'No valid targets from this position.':'';b.dataset.unavailable=String(!!unavailable);b.setAttribute('aria-disabled',String(!!unavailable));b.disabled=locked;b.classList.toggle('active',mode===a);b.setAttribute('aria-pressed',String(mode===a));b.title=spec.description+(unavailable?' · '+unavailable:'');b.onclick=()=>{if(locked)return;if(unavailable){$('ability-insight').textContent=spec.name+' · '+unavailable;$('ability-insight').hidden=false;return;}mode=mode===a?null:a;pending=null;detail=mode?spec.description+' · '+legal.length+' valid targets':'';render();};return b;}));
  $('details').textContent=s.outcome?s.resultReason:detail||(mode?'Choose a highlighted hex.':'Select a hero and an action.');
  $('commit').disabled=locked||pending===null;$('cancel').disabled=locked||!mode;$('undo').disabled=locked||!s.undo;$('end').disabled=locked;$('left').disabled=$('right').disabled=locked||!hero?.hp;
+ $('commit').hidden=pending===null;$('undo').hidden=!s.undo;$('cancel').hidden=!mode;$('threat-summary').hidden=!threat;$('damage-breakdown').hidden=!(overlay?.details?.length);
+ $('end').textContent=locked?(s.outcome?'Battle ended':'Enemy turn'):'End turn';const apLeft=alive(s).filter(v=>v.team==='player').reduce((n,v)=>n+v.ap,0);$('end-ap').hidden=locked||!apLeft;$('end-ap').textContent=apLeft+' squad AP remaining';
+ $('result').hidden=!s.outcome;$('result').dataset.outcome=s.outcome??'';$('result-title').textContent=s.outcome==='victory'?'Victory':'Defeat';$('result-detail').textContent=(s.resultReason??'')+' · Round '+s.round+' · '+s.stats.actions+' actions';$('result-stats').replaceChildren(...[['Rounds',s.round],['Survivors',alive(s).filter(v=>v.team==='player').length+'/3'],['Terrain changes',s.stats.terrain]].map(([label,value])=>{const d=document.createElement('div'),n=document.createElement('strong'),l=document.createElement('span');n.textContent=value;l.textContent=label;d.append(n,l);return d;}));
  $('log').replaceChildren(...s.events.slice(-12).reverse().map(e=>{const li=document.createElement('li');li.textContent=e.message;return li;}));
 }
 function feedback(before){
  const cues=combatCues(before,s);audio.play(soundPlan(cues,cues.events));
  const text=cues.hits.map(h=>unitName(unit(s,h.id))+' −'+h.amount+' HP').concat(cues.terrain.map(t=>'Elevation '+t.from+' → '+t.to)).join(' · ');
- const node=$('combat-feedback'),serial=++feedbackSerial;node.textContent=text||cues.events.at(-1)?.message||'';node.hidden=!node.textContent;
+ const node=$('combat-feedback'),serial=++feedbackSerial;node.classList.remove('show');void node.offsetWidth;node.classList.add('show');node.textContent=text||cues.events.at(-1)?.message||'';node.hidden=!node.textContent;
  setTimeout(()=>{if(serial===feedbackSerial)node.hidden=true;},1100);
  return cues;
 }
@@ -61,6 +74,17 @@ $('restart').onclick=()=>{feedbackSerial++;$('combat-feedback').hidden=true;thre
 function audioButtons(){for(const [id,player] of [['sound',audio],['music',music]]){const b=$(id);b.textContent=(id==='sound'?'Sound':'Music')+': '+(player.enabled?'on':'off');b.setAttribute('aria-pressed',String(player.enabled));}}
 for(const [id,player,key] of [['sound',audio,SOUND_KEY],['music',music,MUSIC_KEY]])$(id).onclick=()=>{player.setEnabled(!player.enabled);try{localStorage.setItem(key,player.enabled?'on':'off');}catch{}if(player.enabled)void player.unlock();audioButtons();};
 audioButtons();
+const title=$('title-screen'),dialog=$('dialog');
+function openDialog(name,build){$('dialog-title').textContent=name;$('dialog-content').replaceChildren();build($('dialog-content'));if(!dialog.open)dialog.showModal();}
+function menuButton(c,label,fn,disabled=false){const b=document.createElement('button');b.textContent=label;b.disabled=disabled;b.onclick=fn;c.append(b);return b;}
+function settings(){openDialog('Settings',c=>{menuButton(c,'Sound effects: '+(audio.enabled?'on':'off'),()=>{$('sound').click();settings();});menuButton(c,'Music: '+(music.enabled?'on':'off'),()=>{$('music').click();settings();});menuButton(c,'How to play',help);menuButton(c,'Back to game menu',gameMenu);});}
+function help(){openDialog('How to play',c=>{const p=document.createElement('p');p.textContent='Select a hero, choose an ability, select a highlighted hex and confirm. Each hero has 2 AP per turn. Rotate 60° freely. Move climbs one level; Reposition climbs two. Drops of two or more levels cause damage and end movement. Raise and Lower reshape terrain from −2 to +2. Threats previews the next enemy turn.';c.append(p);menuButton(c,'Back',gameMenu);});}
+function gameMenu(){openDialog('Game menu',c=>{menuButton(c,'Return to battle',()=>dialog.close());menuButton(c,'Expedition · migration pending',()=>{},true);menuButton(c,'Training grounds · migration pending',()=>{},true);menuButton(c,'Journal · migration pending',()=>{},true);menuButton(c,'Settings',settings);menuButton(c,'Restart encounter',()=>{dialog.close();$('restart').click();});menuButton(c,'Title screen',()=>{dialog.close();showTitle();});});}
+function showTitle(){if(busy)return;document.body.classList.add('title-active');if(!title.open)title.showModal();}
+function leaveTitle(){title.close();document.body.classList.remove('title-active');render();}
+$('title-practice').onclick=leaveTitle;$('title-settings').onclick=settings;$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>$('restart').click();
+$('log-toggle').onclick=()=>openDialog('Combat log',c=>{for(const e of s.events.slice(-30).reverse()){const p=document.createElement('p');p.textContent=e.message;c.append(p);}if(!s.events.length)c.textContent='No combat events yet.';});
+title.addEventListener('cancel',e=>{e.preventDefault();leaveTitle();});
 function setView(mode){
  const is3d=mode==='3d',stage=$('stage');
  stage.dataset.view=mode;
@@ -78,7 +102,7 @@ $('view-mode').onclick=async()=>{
  if($('stage').dataset.view==='3d'){setView('2d');render();return;}
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-4');view3d=createView($('view'),pick);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-5');view3d=createView($('view'),pick);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){
@@ -86,4 +110,4 @@ $('view-mode').onclick=async()=>{
   setView('2d');detail='3D unavailable. Continue in 2D. '+(e?.message??'Unknown renderer error');render();
  }finally{button.disabled=false;}
 };
-setView('2d');render();
+setView('2d');render();showTitle();
