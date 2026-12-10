@@ -21,6 +21,8 @@ jobs:
         run: node tools/8thwall-game-preview/serve-private-check.mjs
       - name: Stage original engine outside checkout
         run: bash tools/8thwall-game-preview/prepare.sh "$RUNNER_TEMP/private-game"
+      - name: Verify staged package manifest
+        run: node tools/8thwall-game-preview/verify-stage.mjs "$RUNNER_TEMP/private-game"
       - name: Install isolated browser test tools
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
@@ -43,3 +45,24 @@ jobs:
             ${{ runner.temp }}/webkit.json
           if-no-files-found: warn
           retention-days: 7
+  windows-stage:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Stage original engine using native PowerShell
+        shell: pwsh
+        run: |
+          ./tools/8thwall-game-preview/prepare-windows.ps1 -Output "$env:RUNNER_TEMP/private-game"
+      - name: Verify staged package manifest
+        shell: pwsh
+        run: |
+          node tools/8thwall-game-preview/verify-stage.mjs "$env:RUNNER_TEMP/private-game"
+          if ($LASTEXITCODE -ne 0) { throw 'Stage verification failed' }
+      - name: Remove staged proprietary package
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path "$env:RUNNER_TEMP/private-game") { Remove-Item "$env:RUNNER_TEMP/private-game" -Recurse -Force }
