@@ -144,8 +144,16 @@ try{
   await page.locator('#game-menu').click();await page.getByRole('button',{name:'Title screen',exact:true}).click();await page.getByRole('button',{name:'Continue expedition',exact:true}).click();assert.equal((await saved()).stage,0);
   await page.screenshot({path:'/tmp/tectonic-visual-review/battle-'+tag+'.png'});
   if(await page.locator('#view-mode').isEnabled()&&await page.locator('#view-mode').textContent()==='2D')await page.locator('#view-mode').click();
-  await page.locator('#flat-board').waitFor({state:'visible'});await page.screenshot({path:'/tmp/tectonic-visual-review/flat-'+tag+'.png'});
+  assert.equal(await page.locator('#squad [data-unit]').count(),3);assert.ok(await page.locator('#actions [data-action]').count()>0);await page.locator('#flat-board').waitFor({state:'visible'});await page.locator('#flat-board [data-tile]').first().waitFor();await page.screenshot({path:'/tmp/tectonic-visual-review/flat-'+tag+'.png'});
   assert.deepEqual(errors,[]);await page.close();console.log('TITLE FLOW PASS '+tag);
+ }
+ // Missing optional presentation nodes must not prevent a cold start or reset.
+ {
+  const page=await browser.newPage({viewport:{width:1280,height:800}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/tactical-gym/?view=2d',async route=>{const response=await route.fetch();let body=await response.text();for(const id of ['encounter-intro','result-emblem','result-stats','result-survivors'])body=body.replace(new RegExp('<div id="'+id+'"[^>]*></div>'),'');await route.fulfill({response,body});});
+  await page.goto('http://127.0.0.1:8765/tactical-gym/?view=2d');await page.locator('#title-screen[open]').waitFor();await page.locator('#title-practice').click();
+  assert.equal(await page.locator('#squad [data-unit]').count(),3);assert.ok(await page.locator('#actions [data-action]').count()>0);await page.locator('#flat-board [data-tile]').first().waitFor();
+  await page.locator('#title-screen').waitFor({state:'hidden'});await page.locator('#expedition').click();await page.locator('[data-expedition-start]').click();assert.equal(await page.locator('#squad [data-unit]').count(),3);assert.ok(await page.locator('#actions [data-action]').count()>0);assert.deepEqual(errors,[]);await page.close();console.log('OPTIONAL PRESENTATION COLD LOAD PASS');
  }
  // Verify fresh creation separately from deterministic checkpoint replay.
  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){

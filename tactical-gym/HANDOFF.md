@@ -391,3 +391,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Tactical-30 regression, browser (48471873231) and Pages deployment passed. Existing screenshots not independently inspected.
 - Add nonblocking encounter introductions for opening-round expedition battles, AP spend/refill animations, class-dependent idle breathing, selection ring pulse, acting enemy outline/ring, terrain impact symbols and particles, reward acquisition acknowledgement and sounds. More specific reward glyph mapping (fallback by hero), nine additional SVG symbols. Reduced motion respected. No action timing or simulation changes.
 - Optional original synthesized ambient melody, default off; independent settings and storage key from effects. Audio remains dependent on browser gesture unlock and physical listening review. Music is a simple first arrangement, not full adaptive soundtrack. Added browser assertions for encounter intro and reward acknowledgement; cache tactical-31. Pending CI and visual/audio/device review.
+
+## Tactical-32: startup resilience
+
+- Tactical-31 regression and browser workflows passed (48472438638 and 48472438701). Reported blank battlefield root cause remains unconfirmed without console evidence or reproduction. Guard optional encounter intro and result decoration nodes; preserve core UI update when those nodes are absent. Cache tactical-32.
+- Add cold-load test with optional presentation nodes removed, assert squad/actions/2D tiles and expedition start; strengthen title-flow checks. Pending CI. No simulation, save or progression changes.
