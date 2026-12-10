@@ -404,3 +404,9 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Frozen source: f1f6e0faf82af86242347d61be4024ae04944d22 (Tactical-32, Tectonic Tactics). New canonical migration plan: HEX-MIGRATION.md. It supersedes older next-work and recruitment guidance while conversion is underway.
 - Added hex.mjs geometry and provisional elevation rule helpers plus hex.test.mjs. Foundation only; live simulation/rendering and old saves are still square until integrated. Tests authored; CI pending. Do not claim hex gameplay or parity yet.
 - Next: integrate board topology, movement and damage, directional combat, exact hex occlusion, new save identity, then 2D/3D presentation and encounter reconstruction. Use parity ledger for every replacement, redesign or intentional retirement.
+
+
+## Hex simulation rules pass
+
+- Added hex-battlefield.mjs and hex-battlefield.test.mjs: indexed arbitrary footprints, weighted movement, damaging terminal drops, separate safe/terminal path bookkeeping, six-way frontal/rear tests, exact closed hex footprint ray clipping with elevation/walls, shove landing classification and independent geometry serialization. Eight tests authored, CI pending. No live combat mutation, damage events, undo, AI, renderer or save namespace integration yet.
+- Decisions: retain mud cost and Reposition climb allowance; provisional uphill shove treated as collision; closed-edge occlusion blocks if either touched solid column blocks the ray. Movement selects cheapest destination route, safe wins equal-cost ties; route choice and AI risk need review. Existing square simulation remains the live entrypoint during incremental migration; reference branch untouched. Next integrate these rules into actual action resolution, saves and rendering; do not call this a playable hex build.

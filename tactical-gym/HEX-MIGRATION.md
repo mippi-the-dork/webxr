@@ -16,8 +16,8 @@ Status: foundation means independent utility authored, not live game conversion.
 |---|---|---|
 | Coordinates, distance, six neighbors, direction, world transform, variable footprint | sim.mjs, game.mjs | Foundation |
 | Elevation limits and drop rule | sim.mjs | Foundation; combat integration pending |
-| Exact occlusion, firing lanes, facing, frontal/rear damage | sim.mjs | Pending |
-| Move, Reposition, Leap, mud, occupancy, path preview, undo and AI | sim.mjs, game.mjs | Pending |
+| Exact occlusion, firing lanes, facing, frontal/rear damage | sim.mjs | Hex rules authored; combat integration pending |
+| Move, Reposition, Leap, mud, occupancy, path preview, undo and AI | sim.mjs, game.mjs | Weighted hex routes authored; action/AI/undo integration pending |
 | Strike, Shoot, Shove (ally/enemy, collisions, edges, falls), Raise, Lower, Stone Toss | sim.mjs | Pending |
 | Rally, Shield Bash, Leap, Bog, Excavate, Rune Mend, Cleave, Snipe, Terraform, Guard | sim.mjs | Pending |
 | All modifiers, job stones, reward synergies, specialization identities | sim.mjs, expedition.mjs | Pending |
@@ -40,3 +40,7 @@ Status: foundation means independent utility authored, not live game conversion.
 5. Remove obsolete square-only code from main after replacement coverage exists. Keep reference branch frozen.
 
 The first commit is intentionally additive so main remains functional during incremental conversion. It does not present the square game as a completed hex build.
+
+## Simulation rules pass
+
+Independent hex-battlefield.mjs now provides movement routes, facing, exact occlusion, shove landing classification and geometry payload encoding/decoding. Eight tests authored; CI pending. No live entrypoint integration yet. Uphill shove collision and cheapest-route preference are provisional. Full save schema and storage namespaces remain pending.
