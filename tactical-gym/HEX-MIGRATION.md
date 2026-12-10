@@ -44,3 +44,5 @@ The first commit is intentionally additive so main remains functional during inc
 ## Simulation rules pass
 
 Independent hex-battlefield.mjs now provides movement routes, facing, exact occlusion, shove landing classification and geometry payload encoding/decoding. Eight tests authored; CI pending. No live entrypoint integration yet. Uphill shove collision and cheapest-route preference are provisional. Full save schema and storage namespaces remain pending.
+
+- First rules regression 48480478016: 229 passed, 1 failed. Cliff fixture accidentally provided a safe alternate diagonal route via [0,1]; moved safe neighbor to [-1,1] to isolate terminal descent. No rule changes or relaxed assertions. Retest pending.

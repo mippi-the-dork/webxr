@@ -13,11 +13,11 @@ test('six-direction movement, holes, blockers and mud cost',()=>{
  assert.ok(movementRoutes(f,[u],u,{budget:1,ignoreMud:true}).has(at(f,0,1)));
 });
 test('safe steps, damaging drops terminate and Reposition climbs two',()=>{
- const f=field([[0,0],[1,0],[2,0],[0,1]]),u=hero(f);
- f.tiles[u.pos].h=2;f.tiles[at(f,1,0)].h=0;f.tiles[at(f,2,0)].h=-2;f.tiles[at(f,0,1)].h=1;
+ const f=field([[0,0],[1,0],[2,0],[-1,1]]),u=hero(f);
+ f.tiles[u.pos].h=2;f.tiles[at(f,1,0)].h=0;f.tiles[at(f,2,0)].h=-2;f.tiles[at(f,-1,1)].h=1;
  const routes=movementRoutes(f,[u],u,{budget:3});
  assert.deepEqual(routes.get(at(f,1,0)),{cost:1,path:[at(f,1,0)],damage:1,terminal:true});
- assert.equal(routes.has(at(f,2,0)),false);assert.equal(routes.get(at(f,0,1)).damage,0);
+ assert.equal(routes.has(at(f,2,0)),false);assert.equal(routes.get(at(f,-1,1)).damage,0);
  const low=hero(f,1,0);assert.equal(movementRoutes(f,[low],low,{budget:1}).has(u.pos),false);
  assert.equal(movementRoutes(f,[low],low,{budget:1,maxClimb:2}).has(u.pos),true);
 });
