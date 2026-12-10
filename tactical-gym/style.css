@@ -561,3 +561,41 @@ dialog button:focus-visible,dialog summary:focus-visible{outline-color:#0a6f73}
 .flat-tile.legal.enemy,.flat-tile.legal.unit{border-style:dashed}
 .flat-tile.legal.terrain{border-style:double}
 .flat-tile.legal.ally{border-style:solid}
+
+/* Primary tactical decisions: light cards on dark teal framing.
+   Use darker semantic ink on cream; keep bright board highlights unchanged. */
+#hud{--decision-bg:#fff1e6;--decision-ink:#174f53;--decision-hover:#ffe1d2;--decision-selected:#ffd4c1;--decision-outline:#d95d59;--move-ink:#286184;--attack-ink:#9b4934;--terrain-ink:#74518d;--protect-ink:#21664f}
+#squad button,#actions button,#threats{background:var(--decision-bg);color:var(--decision-ink);border:1px solid #e0cbbb;border-radius:7px;box-shadow:0 2px 0 #103f4366;font-weight:400}
+#squad button{border-inline-start:4px solid var(--move-ink)}
+#squad button[data-unit="r"]{border-inline-start-color:var(--protect-ink)}
+#squad button[data-unit="g"]{border-inline-start-color:var(--terrain-ink)}
+#squad .unit-name{color:#174f53;font-weight:600}
+#squad .unit-hp{color:#315b5c;font-weight:500;font-variant-numeric:tabular-nums}
+#squad .health-track{background:#c8d9cd;height:5px;border-radius:3px}
+#squad .health-fill{background:#0a6f73}
+#squad .ap{color:#a34438;font-weight:500}
+#squad [data-unit="v"] .squad-icon{color:var(--move-ink)}
+#squad [data-unit="r"] .squad-icon{color:var(--protect-ink)}
+#squad [data-unit="g"] .squad-icon{color:var(--terrain-ink)}
+#squad button:hover:not(:disabled),#actions button:hover:not(:disabled),#threats:hover:not(:disabled){background:var(--decision-hover);border-color:#c46b5b}
+#squad button.active,#actions button.active,#threats.active{background:var(--decision-selected);border-color:var(--decision-outline);box-shadow:inset 0 0 0 2px var(--decision-outline),0 2px 0 #103f4366;color:#174f53}
+#squad button.active{border-inline-start-color:var(--decision-outline)}
+#actions button{--ability-ink:var(--decision-ink);justify-content:center;gap:4px}
+#actions button[data-target="tile"]{--ability-ink:var(--move-ink)}
+#actions button[data-target="enemy"],#actions button[data-target="unit"]{--ability-ink:var(--attack-ink)}
+#actions button[data-target="terrain"]{--ability-ink:var(--terrain-ink)}
+#actions button[data-target="ally"]{--ability-ink:var(--protect-ink)}
+#actions button .action-icon{color:var(--ability-ink);width:25px;height:25px}
+#actions button .ability-cost{color:#526d69;letter-spacing:0;font-size:11px;font-weight:500}
+#actions button.active .action-icon{color:var(--ability-ink)}
+#squad button:disabled,#actions button:disabled,#threats:disabled{opacity:1;background:#b7cfca;color:#456766;border-color:#94b4af;box-shadow:none;cursor:default}
+#squad button:disabled .unit-name,#squad button:disabled .unit-hp,#squad button:disabled .ap,#actions button:disabled .action-icon,#actions button:disabled .ability-cost{color:#456766}
+#squad button:disabled .health-fill{background:#719e98}
+#squad button:disabled .health-track{background:#d5e3de}
+#hud #end-ap{color:#fff1e6}
+#hud #end,#hud #commit-action{background:#ff8a72;color:#174448;border-color:#ffbba6;box-shadow:0 2px 0 #103f4366;font-weight:500}
+#hud #end:hover:not(:disabled),#hud #commit-action:hover:not(:disabled){background:#ffad96}
+#hud #end:disabled{opacity:.6;box-shadow:none}
+#hud #squad button:focus-visible,#hud #actions button:focus-visible,#hud #threats:focus-visible{outline:2px solid #ff8a72;outline-offset:2px}
+@media(max-width:760px) and (orientation:portrait){#actions button .action-icon{width:20px;height:20px}#actions button .ability-cost{font-size:10px}#squad .health-track{height:4px}#squad button{border-inline-start-width:3px}}
+@media(max-height:500px) and (orientation:landscape){#actions button .action-icon{width:17px;height:17px}#actions button .ability-cost{font-size:10px}#squad .health-track{height:4px}}
