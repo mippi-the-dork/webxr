@@ -1,3 +1,4 @@
+import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=1';
 import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=2';
 import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=20261209-pan1';
 import {boardCompass,compassBounds,compassRotation,COMPASS_SIZE,paintCompassArrow,paintCompassLetter,paintCompass2D} from './compass.mjs?v=20261208-compass1';
@@ -56,7 +57,7 @@ let canvas=$('view');const canvasListeners=[];function onCanvas(type,listener){c
 const overlay=$('overlay');const dwell=createDwellHelp(2000);let dwellPointer=false,dwellText='',mouseBoard=false;const activePointers=new Set();
 function resetDwell(){dwell.reset();if(dwellText){dwellText='';$('ar-dwell-help').hidden=true;}}
 function updateDwell(t){const aiming=session?placed&&aimValid:mouseBoard;const id=aiming&&!paused&&!debugOpen&&$('dialog').hidden&&!hold&&!dwellPointer&&!activePointers.size?hoverTile:-1;const ready=dwell.update(id>=0?id:null,t,session?2000:1000);if(!ready){if(dwellText){dwellText='';$('ar-dwell-help').hidden=true;}return;}const info=boardHelpForTile(id),key=info?info.title+' · '+info.body:'';if(key===dwellText)return;dwellText=key;const panel=$('ar-dwell-help');panel.hidden=!info;if(info){panel.firstElementChild.textContent=info.title;panel.lastElementChild.textContent=info.body;}}
-const storage=(()=>{try{return window.localStorage}catch{return null}})();let tutorialProgress=loadTutorial(storage),guided=null,titleActive=false;let progressData=loadProgress(storage),controlSeen=loadControlGuide(storage),guideMode=null,guideAfter=null,guideFirst=null;
+const storage=(()=>{try{return window.localStorage}catch{return null}})();let tutorialProgress=loadTutorial(storage),guided=null,titleActive=false,titleSaved=null;let progressData=loadProgress(storage),controlSeen=loadControlGuide(storage),guideMode=null,guideAfter=null,guideFirst=null;
 let sharedPark=null,shareError=null;try{if(location.hash.startsWith('#level='))sharedPark=readShared(location.hash);}catch(e){shareError=e.message;}
 const customQuery=new URLSearchParams(location.search),customTestID=customQuery.get('testPark');
 const tabStorage=(()=>{try{return window.sessionStorage}catch{return null}})(),viewHandoff=takeViewHandoff(tabStorage,location.href);
@@ -91,11 +92,11 @@ function exportDiagnostics(){const blob=new Blob([JSON.stringify(currentDiagnost
 const playtestLog=createPlaytestLog(storage),traceHighlights=new Set(),birdWarnings=new Set();
 let liveBirds=[],logLevel,logWave,logKey,logVisit=null,logClock=0,practiceSession=null;
 function logPlaytest(field,n=1){if(!playtestLog.enabled||practiceSession||testOriginal||debugSession||customTestID)return;if(logLevel!==game.customLevel||logWave!==game.wave){logLevel=game.customLevel;logWave=game.wave;logKey=reportOrderKey(game,logLevel?encodeLevel(logLevel):'');}if(logVisit!==logKey){logVisit=logKey;playtestLog.add(logKey,'visits');}playtestLog.add(logKey,field,n);}
-function samplePlaytest(dt){if(!playtestLog.enabled||document.hidden||paused||!arReady()||$('dialog').hidden&&!['plan','run','failed'].includes(game.phase))return;logPlaytest(!$('dialog').hidden?'guideSeconds':game.phase==='run'?'productionSeconds':'planningSeconds',dt);logClock+=dt;if(logClock>=10){playtestLog.flush();logClock=0;}}
+function samplePlaytest(dt){if(titleActive||!playtestLog.enabled||document.hidden||paused||!arReady()||$('dialog').hidden&&!['plan','run','failed'].includes(game.phase))return;logPlaytest(!$('dialog').hidden?'guideSeconds':game.phase==='run'?'productionSeconds':'planningSeconds',dt);logClock+=dt;if(logClock>=10){playtestLog.flush();logClock=0;}}
 window.addEventListener('pagehide',()=>playtestLog.flush());document.addEventListener('visibilitychange',()=>{if(document.hidden)playtestLog.flush();});
 const featureHighlights=new Set();
 const traceMarked=id=>traceHighlights.has(id)||featureHighlights.has(id);
-const persist=()=>{if(practiceSession||testOriginal||debugSession)return;if(game.customLevel){if(!customTestID)parkSaveAvailable=saveParkRun(storage,game,customResults);}else{checkpoint(progressData,game);saveProgress(storage,progressData);}};
+const persist=()=>{if(titleActive||practiceSession||testOriginal||debugSession)return;if(game.customLevel){if(!customTestID)parkSaveAvailable=saveParkRun(storage,game,customResults);}else{checkpoint(progressData,game);saveProgress(storage,progressData);}};
 function restartCustomPark(){if(customTestID){location.reload();return;}if(discardParkRun(storage,game.customLevel))location.reload();else msg('Could not clear the saved park. Check browser storage and try again.');}
 function remember(){if(['plan','failed'].includes(game.phase)&&!testOriginal){undoLayouts.push(layoutSnapshot(game));if(undoLayouts.length>40)undoLayouts.shift();redoLayouts=[];}}
 function clearHistory(){undoLayouts=[];redoLayouts=[];}
@@ -114,7 +115,7 @@ controls.enableDamping=true;controls.enablePan=true;controls.minDistance=5;contr
 let viewportW=0,viewportH=0,fitPending=true,viewFrame=null;
 const flatCamera=new FlatCamera(),flatGesture=new CameraGesture(9);
 // Fit the board between the actual HUD rectangles, not the full-screen camera.
-function playArea(w,h){const portrait=w<h,compact=!portrait&&h<=500,top=$('top-hud').getBoundingClientRect?.(),bottom=$('bottom-hud').querySelector('.controls').getBoundingClientRect?.();
+function playArea(w,h){if(titleActive){const wide=w>=850&&w>h,menu=$('title-screen').querySelector('.title-card').getBoundingClientRect(),left=wide?menu.right+24:12,right=w-16,top=wide?24:12,bottom=wide?h-24:Math.max(100,menu.top-12);return {left,right,top,bottom,cx:(left+right)/2,cy:(top+bottom)/2,w:Math.max(60,right-left),h:Math.max(72,bottom-top),portrait:w<h,compact:h<=500};}const portrait=w<h,compact=!portrait&&h<=500,top=$('top-hud').getBoundingClientRect?.(),bottom=$('bottom-hud').querySelector('.controls').getBoundingClientRect?.();
  const measured=top?.width>0&&bottom?.width>0;
  let left=measured?Math.max(6,top.left+5):12,right=measured?Math.min(w-6,top.right-5):w-12;
  let y1=measured?top.bottom+8:portrait?125:compact?74:110;
@@ -626,16 +627,17 @@ $('guided-skip').onclick=()=>{if(confirm(guided?.mandatory?'Skip guided lessons 
 
 
 function showTitleScreen(){
- if(game.customLevel||practiceSession||session||game.phase==='run')return;
- titleActive=true;document.body.classList.add('title-active');canvas.inert=true;controls.enabled=false;
+ if(titleActive||game.customLevel||practiceSession||session||game.phase==='run')return;
+ let demo;try{demo=createTitlePark();}catch(e){console.warn('Title park unavailable',e);}
+ titleSaved={game,selected,selectedPattern,inspect,keyTile,hoverTile};titleActive=true;document.body.classList.add('title-active');canvas.inert=true;controls.enabled=false;
  const done=Object.keys(progressData.records||{}).filter(k=>Number(k)<50).length,hasProgress=done>0||!!progressData.checkpoint||tutorialProgress.done.length>0;
  $('title-play').textContent=hasProgress?'CONTINUE':'PLAY';
- $('title-progress').textContent=done?done+' / 50 campaign orders complete':hasProgress?'Your park awaits':'A little planning. A lot of scoops.';
- $('title-creator').disabled=!canCreate(progressData);$('title-creator').textContent=canCreate(progressData)?'BUILD A PARK':'BUILD A PARK · LOCKED';$('title-creator').title=canCreate(progressData)?'Create and share a park':'Complete the campaign to unlock';
- $('title-screen').hidden=false;$('title-play').focus({preventScroll:true});
+ $('title-progress').textContent=hasProgress?(isBonus(game)?'Bonus order '+(orderIndex(game)+1):'Level '+(levelIndex(game)+1)+' · Order '+(orderIndex(game)+1)):'Build stands. Catch the beat. Serve the perfect scoop.';$('title-count').textContent=done+' / 50 campaign orders complete';$('title-meter').value=done;
+ $('title-creator').disabled=!canCreate(progressData);$('title-creator').innerHTML='Build a Park<small>'+(canCreate(progressData)?'Create and share':'Complete campaign to unlock')+'</small>';$('title-creator').title=canCreate(progressData)?'Create and share a park':'Complete the campaign to unlock';
+ $('title-screen').hidden=false;if(demo){game=demo;selected=null;inspect=keyTile=hoverTile=-1;clearFX();rebuildBoard();}fitPending=true;$('title-play').focus({preventScroll:true});
 }
 let titleSubmenu=false;
-function leaveTitleScreen(){titleActive=false;document.body.classList.remove('title-active');$('title-screen').hidden=true;canvas.inert=false;controls.enabled=!!renderer&&!session;fitPending=true;}
+function leaveTitleScreen(){if(titleSaved){const saved=titleSaved;titleSaved=null;game=saved.game;({selected,selectedPattern,inspect,keyTile,hoverTile}=saved);clearFX();rebuildBoard();}titleActive=false;document.body.classList.remove('title-active');$('title-screen').hidden=true;canvas.inert=false;controls.enabled=!!renderer&&!session;fitPending=true;refresh();}
 $('title-play').onclick=()=>{leaveTitleScreen();if(['plan','failed'].includes(game.phase)){if(pendingLesson(tutorialProgress,game.wave,progressData.records)){showGuide(true);}else if(!controlSeen.standard&&!tutorialProgress.done.length&&!tutorialProgress.skipped)showControls(renderer?'standard':'flat',()=>showGuide(true),true);else showGuide(true);}else refresh();};
 $('title-practice').onclick=()=>{leaveTitleScreen();titleSubmenu=true;renderPractice();};
 $('title-orders').onclick=()=>{leaveTitleScreen();titleSubmenu=true;drawLevels('campaign');};
@@ -1002,6 +1004,7 @@ function drawFallback(covers,preview){const ctx=canvas.getContext('2d'),d=device
  ctx.restore();}
 function tick(t,frame){const ms=last?t-last:0,dt=Math.min(.25,ms/1000||0);last=t;updatePerf(dt,ms);samplePlaytest(dt);if(!session){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(w!==viewportW||h!==viewportH)resize();if(fitPending)fit();}if(browserAR)updateBrowserAR();if(paused){resetDwell();if(renderer)renderer.render(scene,browserAR?.camera||camera);return;}if(feedbackLife>0){feedbackLife-=dt;if(feedbackLife<=0)$('feedback').hidden=true;}if(orderToastLife>0){orderToastLife-=dt;if(orderToastLife<=0){$('order-toast').hidden=true;$('confetti').replaceChildren();}}updateHold();let arFrame=null;if(session&&frame&&!browserAR){arFrame=readNativeFrame(frame,renderer.xr.getReferenceSpace(),placed?null:hitSource);const vp=arFrame.pose;aimValid=!!vp;if(vp){const p=vp.transform.position,q=vp.transform.orientation;aimOrigin.set(p.x,p.y,p.z);aimDirection.set(0,0,-1).applyQuaternion(new T.Quaternion(q.x,q.y,q.z,q.w)).normalize();}}if(session&&placed&&aimValid){hoverTile=xrHit();if(hold?.source==='xr'&&hold.id!==hoverTile)hold.cancelled=true;const valid=hoverTile>=0&&(!selected||placementPreview(game,hoverTile,selected,selectedPattern)?.valid);$('aim-crosshair').classList.toggle('on-tile',valid);$('aim-crosshair').classList.toggle('invalid-tile',hoverTile>=0&&!valid);}updateDwell(t);
  if(session&&frame&&hitSource&&!placed){reticleVisible=!!arFrame?.placementMatrix;reticle.visible=reticleVisible;if(reticleVisible)reticle.matrix.fromArray(arFrame.placementMatrix);}
+ if(titleActive&&titleSaved&&game!==titleSaved.game){const demo=advanceTitlePark(game,dt);if(demo!==game){game=demo;clearCarrierViews();}const covers=coverage(null);syncPlacementPreview(null);syncMachines(covers,null);syncCarriers();if(renderer)renderer.render(scene,camera);else drawFallback(covers,null);return;}
  if(!titleActive&&!paused&&!arLeaving&&arReady()&&$('dialog').hidden&&!guidedFrozen()&&(!testOriginal||!testManual||game.phase!=='run')){
   const rate=activeRate();if(game.phase==='run')deliveryAuto=autoActive();
   acc+=dt*rate;while(acc>=1/60){syncDeliveries(1/60,rate);step(game,1/60);game.events.forEach(effect);acc-=1/60;if(guidedFrozen()){acc=0;break;}}
