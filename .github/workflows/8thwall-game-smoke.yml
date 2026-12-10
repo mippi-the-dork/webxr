@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           persist-credentials: false
+      - name: Application interaction and integration outcome fixtures
+        run: node tools/8thwall-game-preview/application-rules-check.mjs
       - name: Stage original engine outside checkout
         run: bash tools/8thwall-game-preview/prepare.sh "$RUNNER_TEMP/private-game"
       - name: Install isolated browser test tools
