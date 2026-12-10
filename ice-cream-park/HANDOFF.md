@@ -42,3 +42,5 @@
 - Ultrawide correction: camera projects a conservative park volume including tall arches and stacks into view space and fits both axes with margin, independent of aspect ratio or camera motion. Centered bounded desktop composition, full available showcase height, ultrawide browser regression. Direct push; visual confirmation pending.
 
 - Startup polish: removed automatic Continue focus, retained native keyboard focus indicators, concealed game canvas and HUD using inline first-paint boot CSS until entry module resolves. Error panel remains visible on startup failure; direct/custom view paths still reveal after initialization. Added delayed-module browser assertions. Direct push; validation pending.
+
+- Title submenu continuity: Choose Order (renamed), Sundae School and Community Parks now open existing dialogs over the live title presentation. Gameplay canvas/HUD stay hidden; modal receives input and title controls are inert while open. Close restores title controls without remounting the demo; selecting an order or practice launches gameplay, with practice return-to-title preserved. Added browser checks for all three. Direct push; validation pending.
