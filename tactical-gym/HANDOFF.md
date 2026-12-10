@@ -396,3 +396,11 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 - Tactical-31 regression and browser workflows passed (48472438638 and 48472438701). Reported blank battlefield root cause remains unconfirmed without console evidence or reproduction. Guard optional encounter intro and result decoration nodes; preserve core UI update when those nodes are absent. Cache tactical-32.
 - Add cold-load test with optional presentation nodes removed, assert squad/actions/2D tiles and expedition start; strengthen title-flow checks. Pending CI. No simulation, save or progression changes.
+
+
+## Hex conversion: active branch policy and foundation
+
+- User approved hexes based on paper prototypes and explicitly requested main as the hex development branch, with square-grid-reference frozen for parity review. No other players or testers currently; no need for parallel square development. Preserve unrelated WebXR projects.
+- Frozen source: f1f6e0faf82af86242347d61be4024ae04944d22 (Tactical-32, Tectonic Tactics). New canonical migration plan: HEX-MIGRATION.md. It supersedes older next-work and recruitment guidance while conversion is underway.
+- Added hex.mjs geometry and provisional elevation rule helpers plus hex.test.mjs. Foundation only; live simulation/rendering and old saves are still square until integrated. Tests authored; CI pending. Do not claim hex gameplay or parity yet.
+- Next: integrate board topology, movement and damage, directional combat, exact hex occlusion, new save identity, then 2D/3D presentation and encounter reconstruction. Use parity ledger for every replacement, redesign or intentional retirement.

@@ -1,0 +1,42 @@
+# Hex migration: functional parity ledger
+
+## Branch policy
+- main: sole active development branch; hexes are the approved destination.
+- square-grid-reference: frozen Tactical-32 source at f1f6e0faf82af86242347d61be4024ae04944d22; never merge it back wholesale or develop features there.
+- The repository also contains unrelated WebXR projects; scope edits to tactical-gym and its own workflows.
+- Owner is the only current player/tester; no dual live support or external playtest recruitment required.
+
+## Decisions
+Axial q,r, implicit cube s, pointy-top hexes, clockwise directions from east. Variable-radius and irregular footprints. Proposed five elevations -2..2, normal climb one, Reposition climb two, safe descent one, damage max(0,drop-1), damaging voluntary drop terminates movement. Values are initial migration assumptions, not balance approval. Centerline helper is not yet a line-of-sight implementation; preserve solid-column occlusion and boundary tie behavior explicitly.
+
+## Parity ledger
+Status: foundation means independent utility authored, not live game conversion. Pending means must be implemented, redesigned or explicitly retired with owner approval. Verify against reference source, tests and authored encounter contracts.
+
+| Area | Reference | Hex status |
+|---|---|---|
+| Coordinates, distance, six neighbors, direction, world transform, variable footprint | sim.mjs, game.mjs | Foundation |
+| Elevation limits and drop rule | sim.mjs | Foundation; combat integration pending |
+| Exact occlusion, firing lanes, facing, frontal/rear damage | sim.mjs | Pending |
+| Move, Reposition, Leap, mud, occupancy, path preview, undo and AI | sim.mjs, game.mjs | Pending |
+| Strike, Shoot, Shove (ally/enemy, collisions, edges, falls), Raise, Lower, Stone Toss | sim.mjs | Pending |
+| Rally, Shield Bash, Leap, Bog, Excavate, Rune Mend, Cleave, Snipe, Terraform, Guard | sim.mjs | Pending |
+| All modifiers, job stones, reward synergies, specialization identities | sim.mjs, expedition.mjs | Pending |
+| Warden, Oracle, Titan and other enemy roles, forecasts, threat overlays | sim.mjs, presentation.mjs | Pending |
+| Objectives, encounter layouts, tutorials, lab/debug fixtures | sim.mjs, lab.mjs, presentation.mjs, ENCOUNTER-DESIGN.md | Pending |
+| Expedition catalogs, twelve battles, routes, reward choices, recovery, journal | expedition.mjs, profile.mjs | Pending |
+| Save isolation: new geometry schema and storage namespace; do not reinterpret square saves | sim.mjs, expedition.mjs, game.mjs | Pending |
+| 3D tile meshes, picking, facing UI, walls, paths, animations, particles and terrain previews | game.mjs, art.mjs | Pending |
+| 2D fallback, touch, keyboard, orientation, responsive layout | game.mjs, style.css | Pending |
+| AR providers, placement, tracking, fallback | game.mjs, shared | Pending |
+| Title, teal/cream/coral HUD, rewards, menus, audio and accessibility | index.html, game.mjs, style.css, audio.mjs | Preserve and adapt |
+| Tactical accomplishments, recorder, profile and mastery | mastery.mjs, playtest.mjs, profile.mjs | Pending |
+| Automated regression, browser coverage, planner studies and replay fixtures | tactical-gym/tests, tactical workflows | Pending; historical square tests still run until migrated |
+
+## Migration order
+1. Integrate board index, movement/height, facing, ray occlusion and save identity into simulation.
+2. Integrate rendering and input in 2D/3D; rebuild first encounter and training.
+3. Port abilities and all modifiers, AI, objectives, mastery and authored content; audit each ledger item.
+4. Rebuild campaign fixtures and validate expedition progression, reward choices, saves, browser/AR and device behavior.
+5. Remove obsolete square-only code from main after replacement coverage exists. Keep reference branch frozen.
+
+The first commit is intentionally additive so main remains functional during incremental conversion. It does not present the square game as a completed hex build.
