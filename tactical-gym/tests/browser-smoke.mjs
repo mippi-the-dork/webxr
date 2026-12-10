@@ -9,6 +9,9 @@ try{
   const page=await browser.newPage({viewport,acceptDownloads:true});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/tactical-gym/?view=2d');
+  await page.locator('#title-screen[open]').waitFor();
+  assert.equal(await page.locator('#game-title').textContent(),'Tectonic Tactics');
+  await page.locator('#title-practice').click();
   await page.locator('#flat-board button').first().waitFor();
   await page.locator('#expedition').click();
   const start=page.locator('[data-expedition-start]');
@@ -52,6 +55,9 @@ try{
   await page.addInitScript(({key,value})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(value));},{key:EXPEDITION_KEY,value:initial});
   await page.goto('http://127.0.0.1:8765/tactical-gym/?view=2d');
   const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),EXPEDITION_KEY);
+  await page.locator('#title-screen[open]').waitFor();
+  assert.equal(await page.locator('#game-title').textContent(),'Tectonic Tactics');
+  await page.locator('#title-practice').click();
   await page.locator('#flat-board button').first().waitFor();
   await page.locator('#expedition').click();
   await page.getByRole('button',{name:'Playtest recorder',exact:true}).click();
@@ -111,7 +117,10 @@ try{
   assert.deepEqual(report.events.filter(e=>e.type==='reward').map(e=>e.data.choice),['closeaim','aegis']);
   assert.deepEqual(report.events.filter(e=>e.type==='route').map(e=>e.data.choice),['escort','spillway']);
   assert.equal(report.events.filter(e=>e.type==='action').length,fixture.battles.slice(0,2).flatMap(b=>b.trace).filter(a=>a[0]!=='end').length);
-  await page.reload();await page.locator('#flat-board button').first().waitFor();
+  await page.reload();await page.locator('#title-screen[open]').waitFor();
+  assert.equal(await page.locator('#game-title').textContent(),'Tectonic Tactics');
+  await page.locator('#title-practice').click();
+  await page.locator('#flat-board button').first().waitFor();
   await page.locator('#expedition').click();await page.locator('[data-expedition-resume]').click();
   const resumed=await saved();assert.equal(resumed.stage,2);assert.equal(resumed.node,'spillway');assert.ok(validExpedition(resumed));
   assert.deepEqual(errors,[]);await page.close();console.log('EXPEDITION PASS '+(touch?'touch':'mouse'));
@@ -121,6 +130,9 @@ try{
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});
   const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/tactical-gym/?view=2d');
+  await page.locator('#title-screen[open]').waitFor();
+  assert.equal(await page.locator('#game-title').textContent(),'Tectonic Tactics');
+  await page.locator('#title-practice').click();
   await page.locator('#flat-board button').first().waitFor();
   await page.locator('#expedition').click();
   await page.locator('[data-expedition-start]').click();

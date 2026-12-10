@@ -1,4 +1,4 @@
-# Tactical Gym: First-act playtest protocol
+# Tectonic Tactics: First-act playtest protocol
 
 ## Purpose
 

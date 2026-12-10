@@ -1,4 +1,4 @@
-# Tactical Gym
+# Tectonic Tactics
 
 Prototype 05, working title. The purpose is to validate spatial reasoning,
 terrain manipulation, and squad synergy, not a complete rogue-lite.

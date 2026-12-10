@@ -1,4 +1,4 @@
-# Tactical Gym: Playtester guide
+# Tectonic Tactics: Playtester guide
 
 [Open the game](https://mippi-the-dork.github.io/webxr/tactical-gym/)
 

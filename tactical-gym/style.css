@@ -602,3 +602,42 @@ dialog button:focus-visible,dialog summary:focus-visible{outline-color:#0a6f73}
 
 #squad .health-fill[data-health="wounded"]{background:#b7763f}
 #squad .health-fill[data-health="critical"]{background:#b74743}
+
+/* Tectonic Tactics: player-facing presentation, pass 1. */
+#title-screen{width:min(880px,94vw);max-width:880px;max-height:94dvh;background:#164f53;color:#fff1e6;border:1px solid #98c7ba;border-radius:22px;overflow:auto;padding:0}
+#title-screen[open]{display:grid;grid-template-columns:1fr 1fr;align-items:stretch}
+#title-screen::backdrop{background:#0a4549ed}
+.title-art{min-height:420px;background:radial-gradient(ellipse,#a3cec4,#55a6a2 65%,#0a6f73);background-image:url('./cover.svg');background-position:center;background-size:cover}
+.title-copy{padding:clamp(18px,4vw,42px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.title-kicker,.title-foot{font-size:10px;letter-spacing:.14em;color:#d0e5df}
+#game-title{font-family:Georgia,serif;font-size:clamp(36px,5vw,62px);line-height:.95;letter-spacing:-.045em;color:#fff1e6}
+#game-title em{display:block;color:#ffad96;font-style:normal}
+.title-copy p{font-size:15px;line-height:1.4;color:#d0e5df}
+.title-choices{display:grid;gap:7px;margin:8px 0}
+#title-screen button{text-align:left;min-height:44px;border-radius:9px;background:#23676a;color:#fff1e6;padding:10px 15px}
+#title-screen .title-primary{background:#fff1e6;color:#174f53;border-color:#e0cbbb;font-weight:500}
+#title-screen button:hover{background:#328084}
+#title-screen .title-primary:hover{background:#ffe1d2}
+#game-menu{font-size:21px;line-height:1}
+#squad .ap{display:flex;gap:4px;align-items:center;letter-spacing:0}
+.ap-pip{width:10px;height:10px;border:1px solid #456766;border-radius:50%;background:transparent;display:inline-block}
+.ap-pip.filled{background:#0a6f73;border-color:#0a6f73}
+#turn-banner{position:absolute;z-index:3;top:35%;left:50%;transform:translate(-50%,-50%);background:#164f53;color:#fff1e6;border:1px solid #b6ded4;border-radius:8px;padding:8px 24px;font-size:clamp(16px,3vw,26px);font-weight:650;pointer-events:none;white-space:nowrap}
+#turn-banner[data-phase="enemy"]{background:#873e3c;border-color:#ffad96}
+#turn-banner.announce{animation:turn-announce 1s both}
+@keyframes turn-announce{0%,100%{opacity:0}15%,80%{opacity:1}}
+#result{width:min(420px,90%);max-height:95%;overflow:auto;padding:15px;border-radius:16px}
+#result-emblem{font-size:36px;line-height:1;color:#ffad96}
+#result[data-outcome="defeat"] #result-emblem{color:#f6aaa3}
+#result h2{font-family:Georgia,serif;font-size:clamp(22px,4vw,36px);color:#fff1e6}
+#result-detail{font-size:12px}
+#result-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}
+#result-stats div{background:#23676a;border-radius:7px;padding:6px 3px;display:grid;gap:2px}
+#result-stats strong{font-size:20px;color:#fff1e6}
+#result-stats span{font-size:10px;color:#d0e5df;overflow-wrap:anywhere}
+#retry{background:#ff8a72;color:#174448;border-color:#ffbba6;width:100%;min-height:40px}
+dialog[data-screen="reward"] #dialog-content .mission-choice[data-reward]{padding:14px;border-inline-start-width:5px;box-shadow:0 3px 0 #0a6f7314}
+dialog[data-screen="reward"] #dialog-content .mission-choice[data-reward] strong{font-size:18px}
+@media(max-width:650px){#title-screen[open]{grid-template-columns:1fr}.title-art{min-height:0;height:clamp(100px,24dvh,220px);background-size:contain;background-repeat:no-repeat}.title-copy{gap:9px;padding:17px}.title-choices{margin:3px 0}.title-foot{letter-spacing:.05em}}
+@media(max-height:500px) and (orientation:landscape){.title-art{min-height:0}.title-copy{padding:12px;gap:5px}.title-choices{gap:4px;margin:2px 0}#title-screen button{min-height:32px;padding:5px 10px}#game-title{font-size:35px}#result{padding:6px}#result-emblem{font-size:20px}#result-stats{margin:4px 0}#result-stats strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){#turn-banner.announce{animation:none}}

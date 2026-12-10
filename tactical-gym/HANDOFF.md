@@ -366,3 +366,9 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
 - Browser caching: index currently uses tactical-27 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
+
+## Tectonic Tactics: presentation roadmap, first implementation
+
+- Player-facing rename approved: Tectonic Tactics. Retain webxr repository, tactical-gym directory, URL, existing storage keys, workflow names and simulation contracts. Cache tactical-28.
+- First pass adds title screen with existing cover art (static, not yet live diorama), expedition/continue, training, quick battle, journal and settings; consolidates secondary HUD controls into game menu. Adds visual AP pips, turn announcement, outcome stats and reward hierarchy. Existing selectors retained for browser tests, adapted to dismiss title screen through Quick battle. No mechanics, rewards, layouts or save contract changes.
+- Pending CI and actual screenshot review. Remaining roadmap: direct title-flow browser coverage, responsive HUD/inspection, full reward and route map treatment, feedback/audio/music, character and world polish, onboarding/accessibility and physical AR/human tests. Do not claim these complete.
