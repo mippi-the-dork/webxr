@@ -1,8 +1,8 @@
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs';
 import {hexToWorld} from './hex.mjs';
 import {forecast,actionOverlay,combatCues} from './hex-presentation.mjs';
-import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-16';
-import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS} from './hex-expedition.mjs?v=hex-16';
+import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-17';
+import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS} from './hex-expedition.mjs?v=hex-17';
 import {MODIFIERS} from './hex-combat.mjs';
 import {LESSONS,lessonState} from './hex-training.mjs?v=hex-10';
 import {tokenArt} from './art.mjs';
@@ -119,7 +119,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-16');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-17');view3d=createView($('view'),pick,hover);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){
