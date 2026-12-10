@@ -5,6 +5,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox','--enabl
 try{
  for(const [name,viewport,query] of [
   ['desktop 3D',{width:1440,height:900},''],
+  ['ultrawide 3D',{width:2560,height:976},''],
   ['mobile 2D',{width:390,height:844},'?view=2d'],
   ['short landscape 2D',{width:844,height:390},'?view=2d']
  ]){
@@ -21,6 +22,7 @@ try{
    assert.ok(await page.locator('.title-brand img').evaluate(i=>i.complete&&i.naturalWidth>0),'logo loaded');
    await page.locator('#title-park[data-ready="true"]').waitFor({timeout:15000});
    assert.equal(await page.locator('#title-park').getAttribute('data-renderer'),'3d','WebGL title presentation');
+   assert.equal(await page.locator('#title-park').getAttribute('data-fit'),'true','complete park volume inside camera frame');
    assert.ok(await page.locator('#title-meter').isVisible(),'campaign meter visible');
    assert.match(await page.locator('#title-creator-note').textContent(),/Complete the campaign/);
    const layout=await page.evaluate(()=>{const a=document.querySelector('.title-card').getBoundingClientRect(),b=document.querySelector('.title-showcase').getBoundingClientRect();return {overlap:a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,game:getComputedStyle(document.querySelector('#view')).visibility};});
