@@ -154,3 +154,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-20: Build Lab restoration
 
 - Hex-19 all workflows passed. Four of six policy audits completed all 12 battles, three without recovery rewards (existing transition recovery still applies); both variety runs failed to find subsequent wins after early Gate Watch losses. Archive summary. Restore isolated Build Lab from Training Grounds, all hex modifiers, automatic prerequisites and one job per hero, test AP 1–4/reserve 0–2, all 20 encounters, editable test build and restart preserving entry configuration. No campaign AP rewards or balance changes. New unit/browser tests pending. Lab configuration is session-only. Square reference untouched.
+
+
+## Hex-21: experimental legendary AP rewards and reward comparisons
+
+- Add hex-only Tempo (+1 base AP) and Reserve (+1 reserve capacity) stones for each hero. New expeditions offer a mutually exclusive pair for one seeded living hero after Act II only; old saves keep original offers. Catalog recovery/transition reused via skip path for these new rewards. Build Lab supports stones, explicit capacity override retained for experiments. Reward cards project post-transition HP and direct ability/AP differences, conditional effects remain in descriptions. Tests cover all hero variants and offer/recovery contract. No encounter tuning yet; AP stones are provisional pending comparison audits. Square reference untouched.

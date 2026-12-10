@@ -190,7 +190,8 @@ export const EXPANSION_MODIFIERS={
   "description": "Lower also affects an eligible tile behind the target."
  }
 };
-export const MODIFIERS={...EXPANSION_MODIFIERS,
+export const AP_STONES=Object.fromEntries(['v','r','g'].flatMap(unit=>[['tempo-'+unit,{name:'Tempo Stone',unit,rarity:'legendary',capacity:'baseAP',description:'Gain one additional standard AP each turn.'}],['reserve-'+unit,{name:'Reserve Stone',unit,rarity:'legendary',capacity:'reserveCapacity',description:'Carry up to two unused AP into the next turn.'}]]));
+export const MODIFIERS={...EXPANSION_MODIFIERS,...AP_STONES,
  edge:{name:'Keen Edge',unit:'v',description:'Vanguard Strike deals 4 damage instead of 3.'},
  sight:{name:'Long Sight',unit:'r',description:'Ranger Shoot reaches 5 tiles instead of 4.'},
  reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'},

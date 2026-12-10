@@ -57,7 +57,7 @@ export function encounterState(id,hp=null,mods=[]){
  s=createState(cells,units,{encounter:id,objective});
  }
  if(hp)for(const u of s.units)if(u.team==='player')u.hp=hp[u.id];
- s.modifiers=[...mods];return s;
+ s.modifiers=[...mods];for(const u of s.units.filter(u=>u.team==='player')){if(mods.includes('tempo-'+u.id)){u.baseAP=3;u.ap=3;}if(mods.includes('reserve-'+u.id))u.reserveCapacity=2;}return s;
 }
 export function objectiveInfo(s){
  const e=ENCOUNTERS[s.encounter],o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
