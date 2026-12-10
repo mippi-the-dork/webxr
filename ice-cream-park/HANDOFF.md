@@ -36,3 +36,5 @@
 
 ## 3D title presentation
 - Replaced default 2D title rendering with a separate Three.js scene using existing GLB models, private late-game simulation, seven stands including a fixed stand and directional upgrades, winding route, log hazard and denser scenery. 2D remains fallback. Camera subtly moves; reduced motion supported. No campaign state swapping. Direct push; CI and visual verification pending.
+
+- Title feedback pass: corrected chevron orientation, synchronized path arrows and endpoint circles to production beat via pathFlash, relocated exit picnic table, removed showcase caption and reclaimed its space. Direct push; visual validation pending.
