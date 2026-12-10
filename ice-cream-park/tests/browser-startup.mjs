@@ -39,10 +39,21 @@ try{
    assert.match(await page.locator('#title-creator-note').textContent(),/Complete the campaign/);
    const layout=await page.evaluate(()=>{const a=document.querySelector('.title-card').getBoundingClientRect(),b=document.querySelector('.title-showcase').getBoundingClientRect();return {overlap:a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,game:getComputedStyle(document.querySelector('#view')).visibility};});
    assert.equal(layout.overlap,false,'menu and park do not overlap');assert.equal(layout.game,'hidden','campaign canvas hidden');
-   await page.locator('#title-practice').click();
-   await page.locator('#dialog').waitFor({state:'visible'});
-   await page.locator('#closeHelp').click();
-   await page.locator('#title-screen').waitFor({state:'visible'});
+   // Opening or closing title submenus must not replace the animated title park.
+   await page.locator('#title-park').evaluate(el=>window.__titleCanvas=el);
+   for(const [id,heading] of [['title-orders','Choose Order'],['title-practice','Practice parks'],['title-community','Community parks']]){
+    await page.locator('#'+id).click();
+    await page.locator('#dialog').waitFor({state:'visible'});
+    assert.equal(await page.locator('#dialog-title').textContent(),heading);
+    assert.ok(await page.locator('#title-screen').isVisible(),'title remains visible');
+    assert.equal(await page.locator('#top-hud').isVisible(),false,'game HUD stays hidden');
+    assert.equal(await page.locator('#view').isVisible(),false,'game canvas stays hidden');
+    assert.ok(await page.locator('#title-park').evaluate(el=>el===window.__titleCanvas),'presentation is not remounted');
+    await page.locator('#closeHelp').click();
+    await page.locator('#dialog').waitFor({state:'hidden'});
+    assert.ok(await page.locator('#title-screen').isVisible());
+    assert.ok(await page.locator('#title-park').evaluate(el=>el===window.__titleCanvas));
+   }
    await page.locator('#title-play').click();
    await page.locator('#guided-overlay').waitFor({state:'visible',timeout:10000});
    assert.match(await page.locator('#guided-title').textContent(),/Read the order/);
