@@ -44,11 +44,35 @@ export const GUIDED_LESSONS={
   start,
   {target:{eventTile:true},title:'The Cherry protects the scoop',body:'The Cherry is now on top. Further stands cannot add scoops while the Cherry remains.',action:'observe',event:'process',type:'cherry'},
   finish
+ ],
+ fast:[
+  ui('#order-panel','Double-speed cones','A 2× cone moves two tiles each beat. It can skip a tile that a normal cone would reach.'),
+  tile(-3,1,'Select Apple','Apple activates on Beat 2. The fast cone has already moved past this stand’s reach.','tile',{inspect:true}),
+  tile(-1,1,'Move Apple here','Move the stand to reach the cone on Beat 2.','tile',{type:'apple',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'Caught it!',body:'The faster cone reached this pattern on Beat 2. The stand’s timing has not changed.',action:'observe',event:'process',type:'apple'},
+  finish
+ ],
+ clash:[
+  ui('.palette-shell','Two stands, one beat','Mango and Blackberry both activate on Beat 1. If both target the same cone on that beat, neither adds a scoop.'),
+  tile(-3,-1,'Select Blackberry','Its coverage overlaps Mango’s coverage at the entrance.','tile',{inspect:true}),
+  tile(1,1,'Separate their reach','Move Blackberry farther along the path so each flavor gets its own turn.','tile',{type:'blackberry',empty:[-3,-1]}),
+  start,
+  {target:{eventTile:true},title:'Mango first','Only Mango reaches this cone on this Beat 1. Blackberry can serve it on a later Beat 1.',action:'observe',event:'process',type:'mango'},
+  finish
+ ],
+ unscoop:[
+  ui('#order-panel','Remove the extra scoop','These cones arrive with Mango and Apple. OUT wants only Mango.'),
+  tile(-3,1,'Select the Unscooper','The Unscooper removes the top scoop on Beat 4. It cannot remove a scoop underneath another.','tile',{inspect:true}),
+  tile(0,1,'Move it here','Place its reach where the cone will be on Beat 4.','tile',{type:'reclaim',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'Apple removed','The top scoop is gone. Mango underneath stays in place.',action:'observe',event:'process',type:'reclaim'},
+  finish
  ]
 };
 export function loadTutorial(storage){try{const x=JSON.parse(storage?.getItem(TUTORIAL_KEY));return {done:Array.isArray(x?.done)?x.done.filter(id=>Object.hasOwn(GUIDED_LESSONS,id)):[],skipped:x?.skipped===true};}catch{return {done:[],skipped:false};}}
 export function saveTutorial(storage,state){try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(state));return !!storage;}catch{return false;}}
-export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
+export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['fast',9],['clash',10],['unscoop',20]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
 export function makeTutorial(id){if(!Object.hasOwn(GUIDED_LESSONS,id))return null;return {id,index:0,observed:false,eventTile:null};}
 export const tutorialStep=t=>t?GUIDED_LESSONS[t.id]?.[t.index]??null:null;
 export function advanceTutorial(t,action){if(tutorialStep(t)?.action!==action)return false;t.index++;return true;}
