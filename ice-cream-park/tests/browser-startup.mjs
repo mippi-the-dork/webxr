@@ -14,9 +14,21 @@ try{
   page.on('pageerror',e=>errors.push(String(e)));
   page.on('console',m=>{if(m.type()==='error'&&m.text().includes('startup failed'))errors.push(m.text());});
   try{
-   await page.goto(base+query,{waitUntil:'domcontentloaded'});
+   // Delay the entry module to inspect the initial HTML before game initialization.
+   let releaseBoot;const bootGate=new Promise(resolve=>{releaseBoot=resolve;});
+   await page.route('**/main.mjs?*',async route=>{await bootGate;await route.continue();});
+   try{
+    await page.goto(base+query,{waitUntil:'commit'});
+    await page.locator('#top-hud').waitFor({state:'attached'});
+    assert.ok(await page.locator('body').evaluate(el=>el.classList.contains('booting')));
+    assert.equal(await page.locator('#top-hud').isVisible(),false,'no initial gameplay HUD flash');
+    assert.equal(await page.locator('#view').isVisible(),false,'no initial gameplay canvas flash');
+   }finally{releaseBoot();}
+
    await page.locator('#title-screen').waitFor({state:'visible',timeout:20000});
    await page.locator('#title-play').waitFor({state:'visible'});
+   assert.equal(await page.locator('#title-play').evaluate(el=>el===document.activeElement),false,'Continue is not automatically focused');
+   assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('booting')),false,'startup concealment released');
    assert.ok(await page.locator('#palette [data-type]').count()>0,'palette initialized');
    assert.ok(await page.locator('#wave').textContent(),'order ticket initialized');
    assert.ok(await page.locator('.title-brand img').evaluate(i=>i.complete&&i.naturalWidth>0),'logo loaded');
