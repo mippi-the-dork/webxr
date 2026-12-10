@@ -1,0 +1,34 @@
+# Private physical AR acceptance
+This is a game-only test of the original engine. Do not publish the staged distribution or use it for independent tracker research. Public redistribution approval remains separate.
+
+## Developer setup
+Use a Bash environment with Node/npm and the repository checked out. From the repository root:
+```sh
+bash tools/8thwall-game-preview/prepare.sh /tmp/private-game-preview
+```
+Choose a new output path outside the checkout. Serve that directory using an existing private HTTPS host with a certificate trusted by the phone. Restrict access to authorized testers; do not use a public tunnel or GitHub Pages. Preserve original engine files and notices. No phone app or npm installation on the phone is needed. Hosting is not provisioned by this repository.
+
+## First device session
+1. Open the private URL in Android Chrome or iOS Safari. Record device/browser/OS and orientation.
+2. Tap Start AR; grant camera/motion access. Record status and whether live rear-camera imagery appears.
+3. In a textured, well-lit room, slowly aim toward the floor. Record time from granted permissions to placement readiness; target 3 s with sufficient features.
+4. Place board on estimated ground plane; measure 197 mm width using a physical ruler (target error <=10 mm). This is not a tabletop detector.
+5. Tap distinct tiles; confirm score increments once per tile. Observe stationary drift over 30 s (<=10 mm); quantitative jitter needs a separate measurement method, not visual estimation.
+6. Interrupt tracking, verify interactions blocked and alignment confirmation required before continuing. Record recovery time (target <=2 s when recoverable).
+7. Exit AR; confirm camera indicator clears. Reload and repeat ten times (same-page restart not yet supported).
+8. Deny camera access and repeat; record clear failure and disabled interaction. Test backgrounding and orientation changes separately.
+9. If stable, try ten minutes of play. Record frame timing if measured; target >=30 FPS. Do not mark unmeasured metrics passed.
+10. Remove staged files when testing ends according to applicable license obligations.
+
+## Report
+Device / OS / browser:
+Camera acquisition and release:
+Floor placement and measured width:
+Acquisition/recovery times:
+30 s drift / measured jitter:
+Interaction / confirmation:
+Ten start-exit cycles:
+Permission denial / background / orientation:
+Frame timing / endurance:
+Errors and observations:
+Unmeasured or blocked requirements:
