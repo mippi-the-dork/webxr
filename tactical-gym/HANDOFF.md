@@ -332,6 +332,13 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - f12f8c369df0a39d11a930bf75144ee0c49996f4: replaces slate pass with teal HUD/background, cream menus, coral primary actions, light-surface reward contrast and rarity accents, matched 2D terrain colors and distinct target border patterns. Existing layout selectors retained. Need actual browser screenshots and contrast/overflow inspection; CSS has older cascading overrides and may need further cleanup.
 - 181f71acdb3ed67335974d248868aa073cad82a1: Tactical-26 cache/theme-color. All latest art/UI changes pending regression/browser verification. No combat or progression rules changed. Next inspect screenshots at desktop/mobile portrait/landscape (2D and 3D), verify all workflows, refine visual/UX flaws and onboarding in a second pass. No human results yet.
 
+## Latest pass: primary combat decision controls
+
+- User screenshot feedback: hero cards and action buttons blend into teal background. Explicitly requested light cream backgrounds with adjusted text/icons.
+- 43d91ac2c72472ad06e4dc4edd55be9b1672a00a: cream squad/ability/Threats buttons, dark teal text, darker semantic icon colors, peach hover, coral selected outline, muted teal unavailable state; retained teal framing and coral phase/confirmation buttons. Board tactical highlights unchanged. Responsive icon sizes.
+- 05fedc0963992d732ca7b2628cbb0c250341ce35: explicit numeric ability AP costs, health severity data attribute. 8ea2bb9057931deeb2e7862bf7cd3b07b0f2371e: wounded and critical health bar colors. No combat/progression changes.
+- Tactical-27 cache. Latest UI changes pending regression/browser checks and screenshot review. Next validate contrast, responsive layout and states, then continue focused visual/onboarding pass based on user feedback.
+
 ## Next work, in order
 
 1. Verify Tactical-25 regression and expanded browser smoke tests after 6e914c271fb821580b34e911811ec4809c9ef6e8 and cache update. Resolve failures. If green, promote Tactical-25 as verified playtest candidate; no speculative feature expansion.
@@ -351,5 +358,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Visual presentation and audio quality have not been independently validated on real devices.
 - Catalog12 and catalog13 full replay fixtures both validated.
 - Potential healing exploitation (Rune/Uplift repeatedly), shielded solo Geomancer stalls and save-ledger validation deserve targeted investigation, not unapproved tuning.
-- Browser caching: index currently uses tactical-26 cache query; inspect imports/caching when debugging stale behavior.
+- Browser caching: index currently uses tactical-27 cache query; inspect imports/caching when debugging stale behavior.
 - Do not confuse authored guidance or design contracts with verified experiential outcomes.
