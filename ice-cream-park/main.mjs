@@ -1,5 +1,5 @@
 import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=1';
-import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=2';
+import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=3';
 import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=20261209-pan1';
 import {boardCompass,compassBounds,compassRotation,COMPASS_SIZE,paintCompassArrow,paintCompassLetter,paintCompass2D} from './compass.mjs?v=20261208-compass1';
 import {campaignBriefing} from './briefing.mjs?v=20261209-practice2';
@@ -115,7 +115,7 @@ controls.enableDamping=true;controls.enablePan=true;controls.minDistance=5;contr
 let viewportW=0,viewportH=0,fitPending=true,viewFrame=null;
 const flatCamera=new FlatCamera(),flatGesture=new CameraGesture(9);
 // Fit the board between the actual HUD rectangles, not the full-screen camera.
-function playArea(w,h){if(titleActive){const wide=w>=850&&w>h,menu=$('title-screen').querySelector('.title-card').getBoundingClientRect(),left=wide?menu.right+24:12,right=w-16,top=wide?24:12,bottom=wide?h-24:Math.max(100,menu.top-12);return {left,right,top,bottom,cx:(left+right)/2,cy:(top+bottom)/2,w:Math.max(60,right-left),h:Math.max(72,bottom-top),portrait:w<h,compact:h<=500};}const portrait=w<h,compact=!portrait&&h<=500,top=$('top-hud').getBoundingClientRect?.(),bottom=$('bottom-hud').querySelector('.controls').getBoundingClientRect?.();
+function playArea(w,h){if(titleActive){const wide=w>h,menu=$('title-screen').querySelector('.title-card').getBoundingClientRect(),left=wide?menu.right+24:12,right=w-16,top=wide?24:12,bottom=wide?h-24:Math.max(100,menu.top-12);return {left,right,top,bottom,cx:(left+right)/2,cy:(top+bottom)/2,w:Math.max(60,right-left),h:Math.max(72,bottom-top),portrait:w<h,compact:h<=500};}const portrait=w<h,compact=!portrait&&h<=500,top=$('top-hud').getBoundingClientRect?.(),bottom=$('bottom-hud').querySelector('.controls').getBoundingClientRect?.();
  const measured=top?.width>0&&bottom?.width>0;
  let left=measured?Math.max(6,top.left+5):12,right=measured?Math.min(w-6,top.right-5):w-12;
  let y1=measured?top.bottom+8:portrait?125:compact?74:110;
