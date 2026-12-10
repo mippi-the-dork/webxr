@@ -628,7 +628,7 @@ $('guided-skip').onclick=()=>{if(confirm(guided?.mandatory?'Skip guided lessons 
 
 let titlePresentation=null,titlePresentationEpoch=0;
 function stopTitlePresentation(){titlePresentationEpoch++;titlePresentation?.();titlePresentation=null;}
-function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=1').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
+function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=3').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
 function showTitleScreen(){
  if(game.customLevel||practiceSession||session||game.phase==='run')return;
  titleActive=true;document.body.classList.add('title-active');canvas.inert=true;controls.enabled=false;
