@@ -159,3 +159,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-21: experimental legendary AP rewards and reward comparisons
 
 - Add hex-only Tempo (+1 base AP) and Reserve (+1 reserve capacity) stones for each hero. New expeditions offer a mutually exclusive pair for one seeded living hero after Act II only; old saves keep original offers. Catalog recovery/transition reused via skip path for these new rewards. Build Lab supports stones, explicit capacity override retained for experiments. Reward cards project post-transition HP and direct ability/AP differences, conditional effects remain in descriptions. Tests cover all hero variants and offer/recovery contract. No encounter tuning yet; AP stones are provisional pending comparison audits. Square reference untouched.
+
+
+## Hex-22: persistent expedition journal and AP comparison
+
+- Hex-21 regression, browser and encounter workflows passed. Add nine-job paired AP audit (three heroes, three encounters, default/tempo/reserve; 24k command budget each). Restore local profile and journal, eight initial accomplishments, encounter mastery tiers based on full squad survival/full final HP, best rounds/HP, expedition-only settlement ledger with per-run/stage deduplication and legacy run IDs. No sandbox credit. These are initial outcome-based mastery criteria, not full original tactical accomplishment parity; no claim of damage-free victory because final HP can include healing. No balance adjustments pending audit. Tests pending. Square reference untouched.

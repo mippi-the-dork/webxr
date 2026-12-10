@@ -1,0 +1,31 @@
+name: Tactical Gym hex AP comparison
+on:
+  push:
+    branches: [main]
+    paths: ['tactical-gym/tools/audit-hex-ap.mjs', '.github/workflows/tactical-hex-ap-audit.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  comparison:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        hero: [v, r, g]
+        encounter: [redoubt, titan, defend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          set -o pipefail
+          mkdir -p audit-results
+          node tactical-gym/tools/audit-hex-ap.mjs ${{ matrix.hero }} ${{ matrix.encounter }} | tee audit-results/comparison.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hex-ap-${{ matrix.hero }}-${{ matrix.encounter }}
+          path: audit-results/
