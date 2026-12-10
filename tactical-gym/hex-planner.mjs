@@ -1,6 +1,6 @@
 // Bounded deterministic search using only public combat commands. A miss is not a proof of impossibility.
 import {alive,copy,unit,unitActions,targets,act,endRound,distance,clearLine,actionSpec,CLASSES,checkpoint} from './hex-combat.mjs';
-export function combatKey(s){return JSON.stringify([s.round,s.phase,s.outcome,s.guard,s.objective?.held,s.units.map(u=>[u.id,u.pos,u.hp,u.ap,u.face,u.reserve??0]),s.tiles.map(t=>[t.h,t.surface])]);}
+export function combatKey(s){return JSON.stringify([s.round,s.phase,s.outcome,s.guard,s.objective?.held,s.combo??{},s.units.map(u=>[u.id,u.pos,u.hp,u.ap,u.face,u.reserve??0]),s.tiles.map(t=>[t.h,t.surface])]);}
 export function score(s,policy='baseline'){
  const preserve=policy==='preserve';
  if(s.outcome==='victory')return 100000-s.round*(preserve?1:10)+alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp*(preserve?8:1)+(preserve?70:0),0);
@@ -8,6 +8,9 @@ export function score(s,policy='baseline'){
  const friends=alive(s).filter(u=>u.team==='player'),foes=alive(s).filter(u=>u.team==='enemy'),o=s.objective;
  let n=friends.reduce((n,u)=>n+u.hp*(preserve?12:5)+(preserve?85:14)+u.ap*.8,0)-foes.reduce((n,u)=>n+u.hp*(preserve?6:9)+20,0)-s.round*2;
  for(const u of friends){const nearest=Math.min(10,...foes.map(v=>distance(s,u.pos,v.pos)));if(u.kind==='vanguard')n-=nearest*2.2;else if(u.kind==='ranger')n+=foes.some(v=>distance(s,u.pos,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,u.pos,v.pos))?5:-nearest*.8;n+=s.tiles[u.pos].h*1.4;}
+ if(o?.kind==='assassinate')n-=unit(s,o.target).hp*20;
+ if(o?.kind==='rallypoint')for(const u of friends)n-=Math.min(...o.zone.map(p=>distance(s,u.pos,p)))*16;
+ if(o?.kind==='dominion'){n+=o.held*70;for(const p of o.zone)n-=Math.min(...friends.map(u=>distance(s,u.pos,p)))*14;}
  if(o?.kind==='escort'){const u=unit(s,o.escort);n-=Math.min(...o.zone.map(p=>distance(s,u.pos,p)))*18;}
  if(o?.kind==='capture'){n+=o.held*70;for(const p of o.zone){if(friends.some(u=>u.pos===p))n+=28;if(foes.some(u=>u.pos===p))n-=24;}n-=Math.min(...friends.flatMap(u=>o.zone.map(p=>distance(s,u.pos,p))))*5;}
  if(o?.kind==='defend'||o?.kind==='survive'){n+=s.round*30;if(preserve)for(const u of friends){const near=Math.min(10,...foes.map(v=>distance(s,u.pos,v.pos)));n+=near*3;}}

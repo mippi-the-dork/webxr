@@ -130,3 +130,5 @@
 #dialog-content .reward-health{display:block;font-size:11px;line-height:1.5;text-transform:none}#dialog-content .reward-delta{display:block;font-size:12px;font-weight:600;text-transform:none}#dialog-content [data-reward]{text-align:left;white-space:normal}
 
 .journal-entry{padding:8px 10px;border:1px solid #76a79b66;border-radius:6px;margin-bottom:5px;text-align:left}.journal-entry strong,.journal-entry small{display:block}.journal-entry small{font-size:12px;opacity:.85;margin-top:3px}.journal-entry[data-earned=true]{border-color:#c38120}.journal-entry[data-earned=false]{opacity:.75}
+
+#dialog-content [data-curse=true]{border-color:#d95d59}

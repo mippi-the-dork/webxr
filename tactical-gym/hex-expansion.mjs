@@ -1329,5 +1329,385 @@ export const EXPANSION_LAYOUTS={
       6
     ],
     "radius": 4
+  },
+  "headhunter": {
+    "name": "Headhunter",
+    "brief": "Eliminate the exposed Mender before the deadline.",
+    "objective": [
+      "assassinate",
+      [],
+      4,
+      "me"
+    ],
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        6,
+        "breaker"
+      ],
+      [
+        "me",
+        2,
+        -1,
+        6,
+        null
+      ],
+      [
+        "b2",
+        1,
+        1,
+        5,
+        "sentinel"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "radius": 3
+  },
+  "oraclehunt": {
+    "name": "Oracle Hunt",
+    "brief": "Eliminate the high-ground Oracle within five rounds.",
+    "objective": [
+      "assassinate",
+      [],
+      5,
+      "m"
+    ],
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        8,
+        "breaker"
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "oracle"
+      ],
+      [
+        "sh",
+        1,
+        1,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "radius": 4
+  },
+  "extraction": {
+    "name": "Extraction",
+    "brief": "Bring every surviving hero into the marked exit region.",
+    "objective": [
+      "rallypoint",
+      [
+        [
+          2,
+          -1
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          -1
+        ]
+      ],
+      5
+    ],
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        6,
+        "breaker"
+      ],
+      [
+        "m",
+        1,
+        -2,
+        5,
+        "hunter"
+      ],
+      [
+        "as",
+        0,
+        2,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [],
+    "radius": 3
+  },
+  "lastbridge": {
+    "name": "Last Bridge",
+    "brief": "Move the surviving squad across a raised bridge to safety.",
+    "objective": [
+      "rallypoint",
+      [
+        [
+          3,
+          -1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          -1
+        ]
+      ],
+      6
+    ],
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        8,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -2,
+        6,
+        "hunter"
+      ],
+      [
+        "as",
+        1,
+        2,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [
+      [
+        1,
+        -1
+      ]
+    ],
+    "radius": 4
+  },
+  "dualward": {
+    "name": "Dual Ward",
+    "brief": "Occupy both marked sites for two consecutive enemy phases.",
+    "objective": [
+      "dominion",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      5
+    ],
+    "enemies": [
+      [
+        "b",
+        1,
+        -1,
+        6,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        5,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [],
+    "radius": 3
+  },
+  "triad": {
+    "name": "Triad",
+    "brief": "Occupy all three marked sites simultaneously for two phases.",
+    "objective": [
+      "dominion",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      6
+    ],
+    "enemies": [
+      [
+        "b",
+        1,
+        -1,
+        7,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        6,
+        "hunter"
+      ],
+      [
+        "me",
+        1,
+        1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "mud": [],
+    "radius": 3
   }
 };

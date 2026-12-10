@@ -537,3 +537,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Hex-23 workflows completed successfully; six extended expedition searches found 2–15 wins, none completed. Add nine Job Stones (18 total), four new action definitions and three enemy classes (Earthbinder, Mender, Shade), integrated into six late encounters. New enemies use actual terrain/healing/leap actions; shared existing miniature/portrait assets with recoloring. Tests cover unlocks and AI termination. No claim of final balance or unique art. Square reference untouched.
 
 - Hex-24 initial regression caught nested emergency-action array in unitActions (missing spread); fixed, added string-only action assertion, new ability icons and ranged preview classification. Re-run pending.
+
+
+## Hex-25: synergy, cursed stones and mission variety
+
+- Hex-24b regression/browser/encounter jobs passed; prior extended audit 48667226927 produced one legitimate 24-battle victory (variety seed 1), five misses. Add six synergy and three cursed stones with committed/preview combat logic; per-player-phase combo flags included in planner state and cleared at enemy phase. Add assassination, squad extraction and multi-site dominion objectives across six layouts (46 total). New route eligibility excludes insufficient squad for dominion. Extend presentation classifications. No claim of balance or full objective browser validation; CI pending. Square reference untouched.

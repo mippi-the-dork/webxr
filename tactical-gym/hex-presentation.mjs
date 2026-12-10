@@ -13,7 +13,7 @@ export function actionOverlay(s,id,mode,target){
  if(!mode||target===null)return null;
  const p=previewAction(s,id,mode,target);if(!p.ok)return null;
  const u=unit(s,id);
- const path=['move','reposition'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap'].includes(mode)?[u.pos,target]:[];
+ const path=['move','reposition'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap','volley','pinning','lunge'].includes(mode)?[u.pos,target]:[];
  return {path,moves:p.moves??[],terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[]};
 }
 
@@ -30,7 +30,7 @@ export function combatCues(before,after){
  });
  const terrain=after.tiles.flatMap((t,i)=>t.h!==before.tiles[i].h||t.surface!==before.tiles[i].surface?[{pos:i,from:before.tiles[i].h,to:t.h}]:[]);
  const hits=before.units.flatMap(u=>{const v=unit(after,u.id);return v.hp<u.hp?[{id:u.id,pos:v.pos,amount:u.hp-v.hp,fallen:v.hp===0}]:[];});
- const shot=actor&&['shoot','snipe','pebble'].includes(action.action)?{from:actor.pos,to:action.target}:null;
- const strike=actor&&['strike','cleave','bulwark','shove'].includes(action.action)?{from:actor.pos,to:action.target}:null;
+ const shot=actor&&['shoot','snipe','pebble','volley','pinning'].includes(action.action)?{from:actor.pos,to:action.target}:null;
+ const strike=actor&&['strike','cleave','bulwark','shove','lunge','riposte'].includes(action.action)?{from:actor.pos,to:action.target}:null;
  return {moves,terrain,hits,shot,strike,guard:fresh.find(e=>e.type==='guard')?.target??null,outcome:before.outcome===after.outcome?null:after.outcome,events:fresh};
 }

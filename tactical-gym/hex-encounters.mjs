@@ -24,7 +24,7 @@ crownpath:{"name":"Crown Approach","goal":"Defeat the enemy squad","brief":"A mo
 oracle:{"name":"Storm Oracle","goal":"Defeat the enemy squad","brief":"The Oracle shoots for 2 extra damage from higher ground. Raise your squad or lower the Oracle."},
 titan:{"name":"Stone Titan","goal":"Defeat the enemy squad","brief":"The Titan deals 2 extra damage when shoving. Stay away from ledges and blocked landing tiles."}
 };
-for(const [id,l] of Object.entries(EXPANSION_LAYOUTS)){const o=l.objective;ENCOUNTERS[id]={name:l.name,brief:l.brief,goal:!o?'Defeat the enemy squad':o[0]==='defend'?'Protect the gate for '+o[2]+' rounds':o[0]==='capture'?'Control the stones for 2 consecutive rounds':o[0]==='escort'?'Deliver the Geomancer to the exit':'Survive '+o[2]+' enemy phases'};}
+for(const [id,l] of Object.entries(EXPANSION_LAYOUTS)){const o=l.objective;ENCOUNTERS[id]={name:l.name,brief:l.brief,goal:!o?'Defeat the enemy squad':o[0]==='defend'?'Protect the gate for '+o[2]+' rounds':o[0]==='capture'?'Control the stones for 2 consecutive rounds':o[0]==='escort'?'Deliver the Geomancer to the exit':o[0]==='assassinate'?'Eliminate the priority target':o[0]==='rallypoint'?'Extract all surviving heroes':o[0]==='dominion'?'Control every site for 2 consecutive rounds':'Survive '+o[2]+' enemy phases'};}
 const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark',sh:'shaper',me:'medic',as:'assassin'};
 export function encounterState(id,hp=null,mods=[]){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
@@ -37,7 +37,7 @@ export function encounterState(id,hp=null,mods=[]){
  const units=[];const add=(id,q,r,face,hp=CLASSES[kinds[id]].hp,role)=>units.push({id,kind:kinds[id],team:['v','r','g'].includes(id)?'player':'enemy',pos:at(q,r),hp,face,ap:MAX_AP,...(role?{role}:{})});
  add('v',-2,0,0);add('r',-2,1,0);add('g',-1,1,0);
  let objective=null;
- if(layout){for(const [k,q,r,h,role] of layout.enemies)add(k,q,r,3,h,role);heights(layout.h);walls(layout.walls);mud(layout.mud);if(layout.objective){const [kind,zone,limit]=layout.objective;objective={kind,zone:zone.map(([q,r])=>at(q,r)),limit,held:0,...(kind==='escort'?{escort:'g'}:{})};if(kind==='defend')for(const i of objective.zone)cells[i].immutable=true;}}
+ if(layout){for(const [k,q,r,h,role] of layout.enemies)add(k,q,r,3,h,role);heights(layout.h);walls(layout.walls);mud(layout.mud);if(layout.objective){const [kind,zone,limit,target]=layout.objective;objective={kind,zone:zone.map(([q,r])=>at(q,r)),limit,held:0,...(target?{target}:{}),...(kind==='escort'?{escort:'g'}:{})};if(kind==='defend')for(const i of objective.zone)cells[i].immutable=true;}}
  else if(id==='defend'){add('b',1,-1,3,5);add('m',2,-1,3,4);add('b2',1,1,3,3);heights([[-1,-1,1],[-1,0,1],[0,1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(-3,1)],limit:3,held:0};cells[at(-3,1)].immutable=true;}
  else if(id==='capture'){add('b',1,0,3,5);add('m',2,-1,3,4);heights([[0,0,1],[0,-1,1],[1,0,1]]);walls([[1,-2],[-1,-1]]);objective={kind:id,zone:[at(0,0),at(0,-1)],limit:5,held:0};}
  else if(id==='escort'){add('b',1,-1,3,5);add('m',2,0,3,4);heights([[0,-1,2],[0,0,2],[1,0,1],[2,-1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(3,-1)],limit:4,held:0,escort:'g'};}
@@ -64,6 +64,6 @@ export function encounterState(id,hp=null,mods=[]){
 }
 export function objectiveInfo(s){
  const e=ENCOUNTERS[s.encounter],o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
- const completed=s.phase==='player'?s.round-1:s.round-1;const progress=o.kind==='capture'?'Held '+o.held+'/2 · Round '+s.round+'/'+o.limit:o.kind==='escort'?'Round '+s.round+'/'+o.limit:o.kind==='defend'||o.kind==='survive'?'Enemy phases '+Math.min(o.limit,completed)+'/'+o.limit:'';
+ const completed=s.phase==='player'?s.round-1:s.round-1;const progress=['capture','dominion'].includes(o.kind)?'Held '+o.held+'/2 · Round '+s.round+'/'+o.limit:['escort','assassinate','rallypoint'].includes(o.kind)?'Round '+s.round+'/'+o.limit:o.kind==='defend'||o.kind==='survive'?'Enemy phases '+Math.min(o.limit,completed)+'/'+o.limit:'';
  return {goal:e.goal,progress:s.outcome?s.resultReason:progress};
 }
