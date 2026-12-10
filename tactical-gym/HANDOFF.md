@@ -372,3 +372,10 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Player-facing rename approved: Tectonic Tactics. Retain webxr repository, tactical-gym directory, URL, existing storage keys, workflow names and simulation contracts. Cache tactical-28.
 - First pass adds title screen with existing cover art (static, not yet live diorama), expedition/continue, training, quick battle, journal and settings; consolidates secondary HUD controls into game menu. Adds visual AP pips, turn announcement, outcome stats and reward hierarchy. Existing selectors retained for browser tests, adapted to dismiss title screen through Quick battle. No mechanics, rewards, layouts or save contract changes.
 - Pending CI and actual screenshot review. Remaining roadmap: direct title-flow browser coverage, responsive HUD/inspection, full reward and route map treatment, feedback/audio/music, character and world polish, onboarding/accessibility and physical AR/human tests. Do not claim these complete.
+
+## Tactical-29: title and squad command refinement
+
+- Tactical-28 regression and Pages deployment passed; browser #48457095061 failed before tests due to Ubuntu 26.04 missing font packages. Pin browser runner to Ubuntu 24.04; preserve full smoke assertions. Add screenshot artifact and title-flow coverage at 1280x800, 390x844, 844x390, including 2D fallback and 3D when available.
+- Refine wordmark; live orbiting title background on wide desktop when WebGL available (static cover on mobile/fallback, reduced-motion honored). Title modal blocks combat, continue directly resumes active battle, quick battle leaves expedition for saved practice. Keep repository/path/save keys unchanged.
+- Larger existing portraits, selected hero role/AP strip, stable minimum instruction space and actionable explanations for unavailable abilities without committing actions. Unavailable actions are aria-disabled but inspectable during player turn; existing gameplay guards retained. No simulation/progression changes.
+- Pending CI and screenshot inspection; remaining presentation roadmap unchanged. Cache tactical-29.

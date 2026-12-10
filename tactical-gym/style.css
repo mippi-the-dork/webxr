@@ -641,3 +641,47 @@ dialog[data-screen="reward"] #dialog-content .mission-choice[data-reward] strong
 @media(max-width:650px){#title-screen[open]{grid-template-columns:1fr}.title-art{min-height:0;height:clamp(100px,24dvh,220px);background-size:contain;background-repeat:no-repeat}.title-copy{gap:9px;padding:17px}.title-choices{margin:3px 0}.title-foot{letter-spacing:.05em}}
 @media(max-height:500px) and (orientation:landscape){.title-art{min-height:0}.title-copy{padding:12px;gap:5px}.title-choices{gap:4px;margin:2px 0}#title-screen button{min-height:32px;padding:5px 10px}#game-title{font-size:35px}#result{padding:6px}#result-emblem{font-size:20px}#result-stats{margin:4px 0}#result-stats strong{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#turn-banner.announce{animation:none}}
+
+/* Tactical-29: title composition and readable squad command surfaces. */
+#title-screen{border-radius:20px}
+#game-title{font-family:Georgia,serif;font-weight:800;letter-spacing:-.065em;line-height:.96;text-shadow:0 3px 0 #0b3639}
+#game-title .wordmark-top{display:block}
+#game-title em{letter-spacing:.015em;text-transform:uppercase}
+.title-kicker{letter-spacing:.19em}
+.title-art{background-color:#55a6a2}
+.title-active #stage .stage-top,.title-active #stage .stage-bottom,.title-active #hud,.title-active #stage .world-facing,.title-active #stage #result,.title-active #turn-banner,.title-active #combat-feedback{visibility:hidden}
+@media(min-width:900px) and (min-height:550px){
+.title-active:has(#view:not([hidden])) #title-screen{margin:auto max(4vw,24px) auto auto;width:min(420px,43vw);grid-template-columns:1fr;background:#164f53ed;box-shadow:0 16px 60px #083b3e55}
+.title-active:has(#view:not([hidden])) #title-screen::backdrop{background:linear-gradient(90deg,#0a454911,#0a4549a6)}
+.title-active:has(#view:not([hidden])) .title-art{display:none}
+}
+#hud #selected-info{display:flex;align-items:center;gap:6px;min-height:24px;font-size:11px;color:#d0e5df;overflow:hidden}
+#selected-info strong{font-size:13px;flex:none;color:#fff1e6}
+#selected-info>span:not(.selected-ap){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selected-ap{margin-inline-start:auto;white-space:nowrap;color:#fff1e6;border:1px solid #b6ded466;border-radius:12px;padding:2px 6px}
+#squad button{grid-template-columns:40px minmax(0,1fr) auto;grid-template-rows:auto auto;gap:4px 7px;min-height:53px}
+#squad .squad-portrait{width:38px;height:38px;border-radius:7px}
+#squad .unit-name{font-size:12px}
+#actions button{min-height:58px;min-width:62px}
+#actions button[data-unavailable="true"]{background:#b7cfca;color:#456766;border-color:#94b4af;box-shadow:none}
+#actions button[data-unavailable="true"] .action-icon,#actions button[data-unavailable="true"] .ability-cost{color:#456766}
+#ability-insight:not([hidden]){font-size:11px;line-height:1.35;color:#fff1e6;background:#103f43;border-inline-start:3px solid #ff8a72;padding:5px 7px;border-radius:4px}
+#details{min-height:2.7em;max-height:3.9em;overscroll-behavior:contain}
+@media(max-width:760px) and (orientation:portrait){
+#squad button{grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto auto;min-height:52px;gap:3px;padding:4px}
+#squad .squad-portrait{width:28px;height:28px}
+#squad .unit-name{font-size:10px}
+#squad .health-track{grid-column:1/2}
+#hud #selected-info{min-height:20px;font-size:10px}
+#selected-info strong{font-size:11px}
+#actions button{min-height:44px;min-width:48px}
+#details{min-height:2.7em;max-height:3.2em}
+}
+@media(max-height:500px) and (orientation:landscape){
+#squad button{grid-template-columns:23px minmax(0,1fr) auto;min-height:30px;padding:3px;gap:2px 4px}
+#squad .squad-portrait{width:22px;height:22px}
+#actions button{min-height:32px;min-width:44px}
+#hud #selected-info{min-height:17px;font-size:9px}
+#selected-info strong{font-size:10px}
+#details{min-height:1.4em;max-height:2.8em}
+}

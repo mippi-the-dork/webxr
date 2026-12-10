@@ -1,6 +1,8 @@
 // Run with Playwright installed at repository root and a local static server.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+await mkdir('/tmp/tectonic-visual-review',{recursive:true});
 import fixture from './expedition-replay-catalog14.mjs';
 import {newExpedition,checkpoint,validExpedition,EXPEDITION_KEY,rewardOptions,CURRENT_CATALOG} from '../expedition.mjs';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -124,6 +126,19 @@ try{
   await page.locator('#expedition').click();await page.locator('[data-expedition-resume]').click();
   const resumed=await saved();assert.equal(resumed.stage,2);assert.equal(resumed.node,'spillway');assert.ok(validExpedition(resumed));
   assert.deepEqual(errors,[]);await page.close();console.log('EXPEDITION PASS '+(touch?'touch':'mouse'));
+ }
+ // Verify title navigation and capture actual 2D/3D presentation at representative aspect ratios.
+ for(const viewport of [{width:1280,height:800},{width:390,height:844},{width:844,height:390}]){
+  const page=await browser.newPage({viewport,reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://127.0.0.1:8765/tactical-gym/');await page.locator('#title-screen[open]').waitFor();
+  const tag=viewport.width+'x'+viewport.height;await page.screenshot({path:'/tmp/tectonic-visual-review/title-'+tag+'.png'});
+  await page.locator('#title-expedition').click();await page.locator('#title-screen').waitFor({state:'hidden'});
+  const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),EXPEDITION_KEY);assert.ok(validExpedition(await saved()));
+  await page.locator('#game-menu').click();await page.getByRole('button',{name:'Title screen',exact:true}).click();await page.getByRole('button',{name:'Continue expedition',exact:true}).click();assert.equal((await saved()).stage,0);
+  await page.screenshot({path:'/tmp/tectonic-visual-review/battle-'+tag+'.png'});
+  if(await page.locator('#view-mode').isEnabled()&&await page.locator('#view-mode').textContent()==='2D')await page.locator('#view-mode').click();
+  await page.locator('#flat-board').waitFor({state:'visible'});await page.screenshot({path:'/tmp/tectonic-visual-review/flat-'+tag+'.png'});
+  assert.deepEqual(errors,[]);await page.close();console.log('TITLE FLOW PASS '+tag);
  }
  // Verify fresh creation separately from deterministic checkpoint replay.
  for(const viewport of [{width:1280,height:800},{width:390,height:844}]){

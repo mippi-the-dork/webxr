@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -20,3 +20,9 @@ jobs:
       - run: |
           python3 -m http.server 8765 > /tmp/tactical-server.log 2>&1 &
           node tactical-gym/tests/browser-smoke.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tectonic-visual-review
+          path: /tmp/tectonic-visual-review/
+          if-no-files-found: ignore
