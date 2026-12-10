@@ -18,12 +18,22 @@ try{
  await context.addInitScript(()=>{
   const devices=navigator.mediaDevices;
   const tracks=new Set();
-  const state={requests:0,resolved:0,rejected:0};
+  const state={requests:0,resolved:0,rejected:0,legacyRequests:0,videoStreams:0};
+  const remember=stream=>{for(const track of stream?.getTracks?.()??[])tracks.add(track);};
   if(devices?.getUserMedia){
    const original=devices.getUserMedia.bind(devices);
-   devices.getUserMedia=async(...args)=>{state.requests++;try{const stream=await original(...args);state.resolved++;for(const track of stream.getTracks())tracks.add(track);return stream;}catch(e){state.rejected++;throw e;}};
+   devices.getUserMedia=async(...args)=>{state.requests++;try{const stream=await original(...args);state.resolved++;remember(stream);return stream;}catch(e){state.rejected++;throw e;}};
   }
-  window.gameSmokeCamera=()=>({...state,tracks:tracks.size,live:[...tracks].filter(t=>t.readyState==='live').length});
+  for(const name of ['getUserMedia','webkitGetUserMedia','mozGetUserMedia']){
+   if(typeof navigator[name]!=='function')continue;
+   const original=navigator[name].bind(navigator);
+   navigator[name]=(constraints,success,failure)=>{state.legacyRequests++;return original(constraints,stream=>{remember(stream);success(stream);},failure);};
+  }
+  const descriptor=Object.getOwnPropertyDescriptor(HTMLMediaElement.prototype,'srcObject');
+  if(descriptor?.set&&descriptor.configurable){
+   Object.defineProperty(HTMLMediaElement.prototype,'srcObject',{...descriptor,set(value){descriptor.set.call(this,value);if(value?.getTracks){state.videoStreams++;remember(value);}}});
+  }
+  window.gameSmokeCamera=()=>{for(const video of document.querySelectorAll('video'))remember(video.srcObject);return {...state,tracks:tracks.size,live:[...tracks].filter(t=>t.readyState==='live').length,liveVideo:[...tracks].filter(t=>t.kind==='video'&&t.readyState==='live').length};};
  });
  p.on('response',r=>{if(r.status()>=400)report.missing.push({path:new URL(r.url()).pathname,status:r.status()});});
  await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin!==origin&&!['blob:','data:'].includes(u.protocol)){report.external.push(u.origin);return r.abort();}return r.continue();});
@@ -39,18 +49,25 @@ try{
  report.startStatus=await p.locator('#status').textContent();
  report.stages.push(await p.locator('#view').getAttribute('data-phase'));
  if(report.stages[0]!=='active')throw Error('Session did not enter active state: '+report.startStatus);
+ // Active pipeline can precede camera availability. Observe for a bounded interval.
+ let cameraObserved=true;
+ try{await p.waitForFunction(()=>window.gameSmokeCamera().liveVideo>0,null,{timeout:10000});}catch{cameraObserved=false;}
  report.camera.beforeExit=await p.evaluate(()=>window.gameSmokeCamera());
- if(!report.camera.beforeExit.live)throw Error('No observed live camera track during active session');
+ report.camera.statusesBeforeExit=JSON.parse(await p.locator('#view').getAttribute('data-camera-statuses')??'[]');
+ report.camera.observed=cameraObserved;
+ // Always exercise exit even if acquisition could not be independently observed.
  stage='exit';
  if(!await p.locator('#stop').isDisabled())await p.locator('#stop').click();
  report.endStatus=await p.locator('#status').textContent();
  await p.waitForFunction(()=>window.gameSmokeCamera().live===0,null,{timeout:10000});
  report.camera.afterExit=await p.evaluate(()=>window.gameSmokeCamera());
- report.checks.push('observed camera tracks ended after exit');
+ report.camera.statusesAfterExit=JSON.parse(await p.locator('#view').getAttribute('data-camera-statuses')??'[]');
+ if(cameraObserved)report.checks.push('observed camera tracks ended after exit');
  await p.waitForTimeout(500);
  if(!await p.locator('#place').isDisabled()||!await p.locator('#confirm').isDisabled())throw Error('Interaction enabled after exit');
  report.checks.push('exit blocks placement and interaction');
  if(report.external.length||report.missing.length||report.errors.length)throw Error('Network or page errors; inspect report');
+ if(!cameraObserved)throw Error('Camera acquisition not independently observed; release not established');
  report.passed=true;
 }catch(e){report.failure=String(e);}
 finally{await browser?.close();server.close();await writeFile(output,JSON.stringify(report,null,2));console.log(JSON.stringify(report));if(!report.passed)process.exitCode=1;}
