@@ -6,9 +6,9 @@ await mkdir('/tmp/tectonic-visual-review',{recursive:true});
 try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  const page=await browser.newPage({viewport:{width,height}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto('http://localhost:8765/tactical-gym/');await page.locator('.tile').first().waitFor();assert.equal(await page.locator('.tile').count(),37);
- await page.getByRole('button',{name:'Move 1 AP',exact:true}).click();const target=page.locator('.tile[data-valid=true]').first();await target.click();assert.equal(await page.locator('#commit').isEnabled(),true);
+ assert.equal(await page.locator('.hp-track').count(),3);await page.locator('#sound').click();assert.equal(await page.locator('#sound').getAttribute('aria-pressed'),'false');await page.locator('#music').click();assert.equal(await page.locator('#music').getAttribute('aria-pressed'),'true');await page.locator('#music').click();await page.getByRole('button',{name:'Move 1 AP',exact:true}).click();const target=page.locator('.tile[data-valid=true]').first();await target.click();assert.equal(await page.locator('#commit').isEnabled(),true);
  await page.locator('#cancel').click();assert.equal(await page.locator('#commit').isEnabled(),false);
- await page.getByRole('button',{name:'Move 1 AP',exact:true}).click();await page.locator('.tile[data-valid=true]').first().click();await page.locator('#commit').click();assert.equal(await page.locator('#undo').isEnabled(),true);
+ await page.getByRole('button',{name:'Move 1 AP',exact:true}).click();await page.locator('.tile[data-valid=true]').first().click();await page.locator('#commit').click();assert.equal(await page.locator('#combat-feedback').isVisible(),true);assert.equal(await page.locator('#undo').isEnabled(),true);
  await page.locator('#undo').click();assert.equal(await page.locator('#undo').isEnabled(),false);
  await page.locator('#threats').click();assert.match(await page.locator('#threat-summary').textContent(),/If you end now:/);await page.locator('#threats').click();await page.locator('#right').click();await page.locator('#end').click();await page.waitForFunction(()=>document.querySelector('#round').textContent.includes('Round 2'),{},{timeout:15000});
  await page.reload();await page.locator('.tile').first().waitFor();assert.match(await page.locator('#round').textContent(),/Round 2/);

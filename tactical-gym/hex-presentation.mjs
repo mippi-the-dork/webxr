@@ -16,3 +16,21 @@ export function actionOverlay(s,id,mode,target){
  const path=['move','reposition'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap'].includes(mode)?[u.pos,target]:[];
  return {path,terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[]};
 }
+
+// Derive feedback from committed state changes, never from guessed damage.
+export function combatCues(before,after){
+ let overlap=Math.min(before.events.length,after.events.length);while(overlap&&JSON.stringify(before.events.slice(-overlap))!==JSON.stringify(after.events.slice(0,overlap)))overlap--;const events=after.events.slice(overlap);
+ // Event arrays are capped; locate the last action explicitly when one was committed.
+ const start=after.stats.actions>before.stats.actions?after.events.findLastIndex(e=>e.type==='action'):-1;
+ const fresh=start>=0?after.events.slice(start):events;
+ const action=fresh.find(e=>e.type==='action'),actor=action?unit(before,action.id):null;
+ const moves=before.units.filter(u=>u.hp>0&&unit(after,u.id).pos!==u.pos).map(u=>{
+  const v=unit(after,u.id),path=actor?.id===u.id&&['move','reposition'].includes(action?.action)?reachable(before,u,action.action).get(v.pos):null;
+  return {id:u.id,from:u.pos,to:v.pos,pushed:fresh.some(e=>e.type==='push'&&e.id===u.id),path:[u.pos,...(path??[v.pos])]};
+ });
+ const terrain=after.tiles.flatMap((t,i)=>t.h!==before.tiles[i].h||t.surface!==before.tiles[i].surface?[{pos:i,from:before.tiles[i].h,to:t.h}]:[]);
+ const hits=before.units.flatMap(u=>{const v=unit(after,u.id);return v.hp<u.hp?[{id:u.id,pos:v.pos,amount:u.hp-v.hp,fallen:v.hp===0}]:[];});
+ const shot=actor&&['shoot','snipe','pebble'].includes(action.action)?{from:actor.pos,to:action.target}:null;
+ const strike=actor&&['strike','cleave','bulwark','shove'].includes(action.action)?{from:actor.pos,to:action.target}:null;
+ return {moves,terrain,hits,shot,strike,guard:fresh.find(e=>e.type==='guard')?.target??null,outcome:before.outcome===after.outcome?null:after.outcome,events:fresh};
+}

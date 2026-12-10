@@ -433,3 +433,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-3: 2D/3D switch repair
 
 - Hex-2 browser 48490862323 completed successfully but only checked canvas visibility, not SVG exclusion or rendered geometry. User reported no visual change when toggling. Identified SVG hidden property assignment as a concrete bug: SVGElement does not implement HTMLElement.hidden; assigning it did not reflect the hidden attribute. The still-visible full-height SVG could push the canvas outside the clipped stage. Replace with explicit stage view state, reflected attributes and exclusive CSS positioning; roll back cleanly on WebGL errors, show diagnostic details, disable toggle during load, and cache-bust UI and lazy view module. Add renderer triangle/call counters and strict browser assertions for exclusive visibility, nonzero draw calls and repeat switching at three viewports. CI pending. No gameplay or reference branch changes.
+
+
+## Hex-4: game feel and audio restoration
+
+- Hex-3 regression 48492662817 and strict browser 48492662780 passed; owner confirms 3D now visible. Restore shared synthesized sound effects and opt-in ambient music with separate persistent toggles and gesture unlock. Add actual committed-state combat cues, movement path interpolation in SVG and 3D (model only), damage/terrain feedback banner, squad HP bars, reduced-motion support. New cue tests and browser audio-control/feedback assertions. No combat balance changes, no AR/campaign integration. CI pending; physical audio, animation appearance and mobile gesture behavior require review. Movement bases/facing markers still snap; terrain and attack animations not yet complete. Square reference untouched.

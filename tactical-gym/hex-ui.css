@@ -4,3 +4,5 @@
 /* Explicit mutually exclusive presentation; SVG has no HTMLElement.hidden setter. */
 #stage[data-view=2d] #view,#stage[data-view=3d] #board,#stage #board[hidden],#stage #view[hidden]{display:none!important}
 #stage[data-view=3d] #view,#stage[data-view=2d] #board{position:absolute;inset:0;width:100%;height:100%}
+
+.hp-track{display:block;width:100%;height:6px;background:#d1c8ba;border-radius:4px;overflow:hidden}.hp-track i{display:block;height:100%;background:#247e65;border-radius:4px}.hp-track i[data-severity=wounded]{background:#b46b22}.hp-track i[data-severity=critical]{background:#b83d3c}#combat-feedback{position:absolute;left:50%;top:12px;transform:translateX(-50%);max-width:90%;background:#123d40;color:#fff1e6;padding:8px 14px;border-radius:9px;font-size:.85rem;text-align:center;pointer-events:none;z-index:2}#combat-feedback[hidden]{display:none}.tools{max-width:52%}
