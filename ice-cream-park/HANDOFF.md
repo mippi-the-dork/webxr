@@ -40,3 +40,5 @@
 - Title feedback pass: corrected chevron orientation, synchronized path arrows and endpoint circles to production beat via pathFlash, relocated exit picnic table, removed showcase caption and reclaimed its space. Direct push; visual validation pending.
 
 - Ultrawide correction: camera projects a conservative park volume including tall arches and stacks into view space and fits both axes with margin, independent of aspect ratio or camera motion. Centered bounded desktop composition, full available showcase height, ultrawide browser regression. Direct push; visual confirmation pending.
+
+- Startup polish: removed automatic Continue focus, retained native keyboard focus indicators, concealed game canvas and HUD using inline first-paint boot CSS until entry module resolves. Error panel remains visible on startup failure; direct/custom view paths still reveal after initialization. Added delayed-module browser assertions. Direct push; validation pending.
