@@ -100,6 +100,7 @@ try{
    const result=await p.evaluate(()=>({status:document.querySelector('#status').textContent,diagnostic:JSON.parse(document.querySelector('#diagnostic').textContent),camera:window.gameSmokeCamera(),blocked:['place','confirm','stop'].every(id=>document.getElementById(id).disabled)}));
    const failures=[];
    if(result.diagnostic.attempts!==i)failures.push('attempt-count');
+   if(result.diagnostic.history.filter(x=>x.event==='engine-configured').length!==1)failures.push('configuration-count');
    if(result.diagnostic.cleanupFailed)failures.push('cleanup');
    if(!result.blocked)failures.push('interaction');
    if(result.camera.live!==0)failures.push('live-camera');
@@ -120,11 +121,13 @@ try{
  await p.locator('#fallback-toggle').tap();
  stage='cancel';
  // Dispatch both real application handlers in one browser task, without injecting poses.
- await p.evaluate(()=>{document.querySelector('#start').click();document.querySelector('#stop').click();});
+ report.cancelRequest=await p.evaluate(()=>{document.querySelector('#start').click();document.querySelector('#stop').click();return {phase:document.querySelector('#view').dataset.phase,blocked:['start','stop','place','confirm'].every(id=>document.getElementById(id).disabled),diagnostic:JSON.parse(document.querySelector('#diagnostic').textContent)};});
+ if(!report.cancelRequest.blocked||!report.cancelRequest.diagnostic.cancelRequested)throw Error('Cancellation did not immediately block interaction');
  await p.waitForFunction(()=>document.querySelector('#view').dataset.phase==='ended',null,{timeout:25000});
  await p.waitForTimeout(1000);
  report.cancellation=await p.evaluate(()=>({status:document.querySelector('#status').textContent,diagnostic:JSON.parse(document.querySelector('#diagnostic').textContent),camera:window.gameSmokeCamera()}));
  if(report.cancellation.diagnostic.cleanupFailed||report.cancellation.camera.live!==0||!report.cancellation.status.startsWith('AR startup cancelled.'))throw Error('Cancellation acceptance not met');
+ report.checks.push('startup cancellation waits for engine callback with interaction blocked');
  stage='diagnostic';
  await p.locator('#diagnostics summary').tap();
  const d=JSON.parse(await p.locator('#diagnostic').textContent());
