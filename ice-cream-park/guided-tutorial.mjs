@@ -58,7 +58,7 @@ export const GUIDED_LESSONS={
   tile(-3,-1,'Select Blackberry','Its coverage overlaps Mango’s coverage at the entrance.','tile',{inspect:true}),
   tile(1,1,'Separate their reach','Move Blackberry farther along the path so each flavor gets its own turn.','tile',{type:'blackberry',empty:[-3,-1]}),
   start,
-  {target:{eventTile:true},title:'Mango first','Only Mango reaches this cone on this Beat 1. Blackberry can serve it on a later Beat 1.',action:'observe',event:'process',type:'mango'},
+  {target:{eventTile:true},title:'Mango first',body:'Only Mango reaches this cone on this Beat 1. Blackberry can serve it on a later Beat 1.',action:'observe',event:'process',type:'mango'},
   finish
  ],
  unscoop:[
