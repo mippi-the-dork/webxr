@@ -1,4 +1,4 @@
-import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=20261210-guided-safe1';
+import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=20261210-syntaxfix1';
 import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=20261209-pan1';
 import {boardCompass,compassBounds,compassRotation,COMPASS_SIZE,paintCompassArrow,paintCompassLetter,paintCompass2D} from './compass.mjs?v=20261208-compass1';
 import {campaignBriefing} from './briefing.mjs?v=20261209-practice2';
