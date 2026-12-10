@@ -82,11 +82,25 @@ export const GUIDED_LESSONS={
   tile(0,1,'Select your Apple stand','Work around the fixed Mango stand. Only your own stands can be changed.','tile',{inspect:true}),
   tile(-2,-1,'Move Apple here','Mango serves first, then Apple finishes the recipe.','tile',{type:'apple',empty:[0,1]}),
   start,finish
+ ],
+ patterns:[
+  tile(-3,2,'Hold the Mango stand','Hold this stand to open its pattern options. On a keyboard, select this tile and press U.','hold'),
+  ui('#pattern-picker [data-pattern="north"]','Choose the north pattern','Use the compass to extend reach north toward the path. This costs $2 and does not change the activation beat.','pattern'),
+  {target:{coverage:[-3,2]},title:'Reach farther',body:'The upgraded stand can now reach the path without moving. It still activates on Beat 1.',action:'continue'},
+  start,finish
+ ],
+ hazard:[
+  {target:{x:1,z:0},title:'Watch out for logs',body:'A log knocks off the top scoop once when a cone crosses it. Hazards act before stands on the same beat.',action:'continue'},
+  tile(-3,1,'Select Mango','Adding Mango too early means the log removes it.','tile',{inspect:true}),
+  tile(1,1,'Move Mango here','Let the log remove Apple first. Mango can then serve on that same beat.','tile',{type:'mango',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'Hazard first, scoop second',body:'The log removed Apple and Mango replaced it on this beat. Look at the new stack.',action:'observe',event:'process',type:'mango'},
+  finish
  ]
 };
 export function loadTutorial(storage){try{const x=JSON.parse(storage?.getItem(TUTORIAL_KEY));return {done:Array.isArray(x?.done)?x.done.filter(id=>Object.hasOwn(GUIDED_LESSONS,id)):[],skipped:x?.skipped===true};}catch{return {done:[],skipped:false};}}
 export function saveTutorial(storage,state){try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(state));return !!storage;}catch{return false;}}
-export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['cherry-empty',6],['fast',9],['clash',10],['unscoop',20],['fixed',25]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
+export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['cherry-empty',6],['fast',9],['clash',10],['unscoop',20],['fixed',25],['patterns',30],['hazard',35]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
 export function makeTutorial(id){if(!Object.hasOwn(GUIDED_LESSONS,id))return null;return {id,index:0,observed:false,eventTile:null};}
 export const tutorialStep=t=>t?GUIDED_LESSONS[t.id]?.[t.index]??null:null;
 export function advanceTutorial(t,action){if(tutorialStep(t)?.action!==action)return false;t.index++;return true;}
