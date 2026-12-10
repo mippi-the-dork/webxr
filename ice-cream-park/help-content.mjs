@@ -173,7 +173,7 @@ export const GAME_IDS={
  incoming:tip('Entrance sequence','CONE ORDER lists numbered recipes in entrance order, not exit order. Faster cones may exit first.'),
  mastery:tip('Mastery targets','Optional medals: all cones correct, peak player stand value and count within targets, no production edits. Fixed stands count toward neither limit.'),
  'order-results':tip('Arrival results','Each marker is one arrival. Any accepted cones count toward NEED. An order stops early if NEED is impossible. Select completed markers for their history.'),
- 'hazard-hint':tip('Bird launch beat','This is when a bird starts flying from OUT toward IN, not its drop beat. Drops happen at the splatter-marked tiles when the bird reaches them.'),
+ 'park-features':tip('Park Features','This is when a bird starts flying from OUT toward IN, not its drop beat. Drops happen at the splatter-marked tiles when the bird reaches them.'),
  mode:tip('AR tracking','Follow the scan or tracking instructions here. Use the camera button to place the park again.'),
  inspect:tip('Selected Ice Cream Stand','Tap empty grass to move or another ready, movable stand to swap, for free. Tap the selected stand again to deselect. Double tap to sell; hold for patterns when unlocked.'),
  trace:tip('Cone history','Review the actions and hazards that affected this cone. Choose an event to highlight its location.'),
