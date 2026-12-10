@@ -68,11 +68,25 @@ export const GUIDED_LESSONS={
   start,
   {target:{eventTile:true},title:'Apple removed',body:'The top scoop is gone. Mango underneath stays in place.',action:'observe',event:'process',type:'reclaim'},
   finish
+ ],
+ 'cherry-empty':[
+  ui('#order-panel','A Cherry needs a scoop','These cones arrive empty. A Cherry cannot be placed on an empty cone.'),
+  tile(-1,1,'Select Cherry','This stand activates too early, before Mango is added.','tile',{inspect:true}),
+  tile(3,1,'Move Cherry later','Let the fixed Mango stand serve first, then add the Cherry.','tile',{type:'cherry',empty:[-1,1]}),
+  start,
+  {target:{eventTile:true},title:'Now the Cherry can stick',body:'There is already Mango beneath the Cherry, so the topping succeeds.',action:'observe',event:'process',type:'cherry'},
+  finish
+ ],
+ fixed:[
+  {target:{coverage:[-3,1]},title:'A stand belongs to the park',body:'The stone base identifies a fixed stand. It serves cones normally but cannot be moved, sold or upgraded.',action:'continue'},
+  tile(0,1,'Select your Apple stand','Work around the fixed Mango stand. Only your own stands can be changed.','tile',{inspect:true}),
+  tile(-2,-1,'Move Apple here','Mango serves first, then Apple finishes the recipe.','tile',{type:'apple',empty:[0,1]}),
+  start,finish
  ]
 };
 export function loadTutorial(storage){try{const x=JSON.parse(storage?.getItem(TUTORIAL_KEY));return {done:Array.isArray(x?.done)?x.done.filter(id=>Object.hasOwn(GUIDED_LESSONS,id)):[],skipped:x?.skipped===true};}catch{return {done:[],skipped:false};}}
 export function saveTutorial(storage,state){try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(state));return !!storage;}catch{return false;}}
-export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['fast',9],['clash',10],['unscoop',20]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
+export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['cherry-empty',6],['fast',9],['clash',10],['unscoop',20],['fixed',25]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
 export function makeTutorial(id){if(!Object.hasOwn(GUIDED_LESSONS,id))return null;return {id,index:0,observed:false,eventTile:null};}
 export const tutorialStep=t=>t?GUIDED_LESSONS[t.id]?.[t.index]??null:null;
 export function advanceTutorial(t,action){if(tutorialStep(t)?.action!==action)return false;t.index++;return true;}
