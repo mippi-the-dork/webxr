@@ -2,14 +2,14 @@ name: Tactical Gym hex expedition audit
 on:
   push:
     branches: [main]
-    paths: ['tactical-gym/tools/replay-hex-expedition.mjs', '.github/workflows/tactical-hex-expedition-audit.yml']
+    paths: ['tactical-gym/tools/replay-hex-expedition.mjs', 'tactical-gym/hex-expedition.mjs', 'tactical-gym/hex-expansion.mjs', '.github/workflows/tactical-hex-expedition-audit.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   expedition:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
