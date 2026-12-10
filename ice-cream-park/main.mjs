@@ -626,17 +626,20 @@ $('guided-next').onclick=()=>{const st=tutorialStep(guided);if(st&&['continue','
 $('guided-skip').onclick=()=>{if(confirm(guided?.mandatory?'Skip guided lessons and return to the campaign?':'Leave this guided practice?'))skipGuided();};
 
 
+let titlePresentation=null,titlePresentationEpoch=0;
+function stopTitlePresentation(){titlePresentationEpoch++;titlePresentation?.();titlePresentation=null;}
+function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=1').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
 function showTitleScreen(){
  if(game.customLevel||practiceSession||session||game.phase==='run')return;
  titleActive=true;document.body.classList.add('title-active');canvas.inert=true;controls.enabled=false;
  const done=Object.keys(progressData.records||{}).filter(k=>Number(k)<50).length,hasProgress=done>0||!!progressData.checkpoint||tutorialProgress.done.length>0;
  $('title-play').textContent=hasProgress?'CONTINUE':'PLAY';
- $('title-progress').textContent=done?done+' / 50 campaign orders complete':hasProgress?'Your park awaits':'A little planning. A lot of scoops.';
- $('title-creator').disabled=!canCreate(progressData);$('title-creator').textContent=canCreate(progressData)?'BUILD A PARK':'BUILD A PARK · LOCKED';$('title-creator').title=canCreate(progressData)?'Create and share a park':'Complete the campaign to unlock';
- $('title-screen').hidden=false;$('title-play').focus({preventScroll:true});
+ $('title-progress').textContent=hasProgress?(isBonus(game)?'Bonus Order '+(orderIndex(game)+1):'Level '+(levelIndex(game)+1)+' · Order '+(orderIndex(game)+1)):'Build stands. Catch the beat.';$('title-meter').value=done;$('title-count').textContent=done+' / 50 campaign orders complete';
+ $('title-creator').disabled=!canCreate(progressData);$('title-creator-note').textContent=canCreate(progressData)?'Create and share your own park':'Complete the campaign to unlock';$('title-creator').title=canCreate(progressData)?'Create and share a park':'Complete the campaign to unlock';
+ $('title-screen').hidden=false;startTitlePresentation();$('title-play').focus({preventScroll:true});
 }
 let titleSubmenu=false;
-function leaveTitleScreen(){titleActive=false;document.body.classList.remove('title-active');$('title-screen').hidden=true;canvas.inert=false;controls.enabled=!!renderer&&!session;fitPending=true;}
+function leaveTitleScreen(){stopTitlePresentation();titleActive=false;document.body.classList.remove('title-active');$('title-screen').hidden=true;canvas.inert=false;controls.enabled=!!renderer&&!session;fitPending=true;}
 $('title-play').onclick=()=>{leaveTitleScreen();if(['plan','failed'].includes(game.phase)){if(pendingLesson(tutorialProgress,game.wave,progressData.records)){showGuide(true);}else if(!controlSeen.standard&&!tutorialProgress.done.length&&!tutorialProgress.skipped)showControls(renderer?'standard':'flat',()=>showGuide(true),true);else showGuide(true);}else refresh();};
 $('title-practice').onclick=()=>{leaveTitleScreen();titleSubmenu=true;renderPractice();};
 $('title-orders').onclick=()=>{leaveTitleScreen();titleSubmenu=true;drawLevels('campaign');};
