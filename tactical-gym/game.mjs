@@ -29,7 +29,7 @@ let renderer,flat=false,SurfaceProvider,ImageProvider,arPending=null;
 try{renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});}catch(e){flat=true;}
 if(renderer){renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(0,0);renderer.xr.enabled=false;}
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(39,1,.01,100),anchor=new T.Group(),board=new T.Group(),raycaster=new T.Raycaster();
-scene.add(anchor,new T.HemisphereLight(0xfff4df,0x687b8b,1.65));anchor.add(board);
+scene.add(anchor,new T.HemisphereLight(0xfff4df,0x55a6a2,1.65));anchor.add(board);
 const sun=new T.DirectionalLight(0xffe4bc,2.3);sun.position.set(4,9,6);scene.add(sun);const fillLight=new T.DirectionalLight(0xc2ddec,.45);fillLight.position.set(-5,4,-6);scene.add(fillLight);
 const control=new OrbitControls(camera,canvas);control.enableDamping=true;control.enablePan=true;control.screenSpacePanning=true;control.mouseButtons.RIGHT=T.MOUSE.PAN;control.minDistance=6;control.maxDistance=24;control.maxPolarAngle=Math.PI*.47;control.minPolarAngle=.05;
 function recenter(){overview=false;camera.position.set(8,10,11);control.target.set(0,.3,0);control.update();$('overview').classList.remove('active');}
@@ -60,7 +60,7 @@ function rebuild(){
   return;
  }
  board.clear();picks=[];labels=[];const legal=new Set(mode&&selected?targets(s,selected,mode):[]);
- mesh(geom.base,0x51443a,board,0,-.18,0,1.10,1.6,1.10);mesh(geom.base,0xb99c72,board,0,-.025,0,1.09,.35,1.09);art.compass(board);
+ mesh(geom.base,0x174f53,board,0,-.18,0,1.10,1.6,1.10);mesh(geom.base,0xfff1e6,board,0,-.025,0,1.09,.35,1.09);art.compass(board);
  s.tiles.forEach((t,i)=>{const [x,z]=pos(i),y=top(i),style=terrainArt(t.h,t.surface,x+z+6),color=style.side;
  const block=mesh(geom.tile,color,board,x,y/2,z,1,y,1);block.userData.tile=i;picks.push(block);tileMeshes.set(i,block);const decor=new T.Group();decor.position.set(x,y,z);board.add(decor);tileDecor.set(i,decor);art.ground(decor,style,t,i);if(reach.has(i))mesh(geom.tile,0xd58d51,board,x,y+.018,z,.88,.023,.88);
  if(zone.has(i)){for(const [dx,dz] of [[-.35,-.35],[.35,-.35],[-.35,.35],[.35,.35]]){const marker=mesh(geom.tile,0xffdc81,board,x+dx,y+.045,z+dz,.18,.07,.18);marker.userData.tile=i;picks.push(marker);}}
@@ -69,7 +69,7 @@ function rebuild(){
  });
  for(const u of alive(s)){const [x,z]=pos(u.pos),y=top(u.pos),g=new T.Group();g.position.set(x,y,z);board.add(g);unitMeshes.set(u.id,g);
  const friendly=u.team==='player';art.shadow(g);
- mesh(geom.disk,friendly?0x416d9c:0xb24d43,g,0,.045,0);
+ mesh(geom.disk,friendly?0x416d9c:0xd95d59,g,0,.045,0);
  if(guardActive(s,u.id))mesh(geom.ring,0x94e7b0,g,0,.025,0,1.3,1,1.3);
  if(forecast&&forecast.damage.some(v=>v.id===u.id))mesh(geom.ring,0xf76b68,g,0,.04,0,1.4,1,1.4);
  if(u.id===selected)mesh(geom.ring,0xe6c577,g,0,.012,0);
