@@ -1,0 +1,421 @@
+// Hex action engine, sharing the reference ability and modifier definitions.
+// State is plain serializable data; the board index is rebuilt on demand.
+import {hexDisk,hexNeighbor,hexDistance,validHeight,MIN_HEIGHT,MAX_HEIGHT} from './hex.mjs';
+import {createBattlefield,movementRoutes,clearLine as rayClear,distance as fieldDistance,facing as fieldFacing,shoveLanding,encodeBattlefield,decodeBattlefield,HEX_SCHEMA} from './hex-battlefield.mjs';
+export const MAX_AP=2;
+export const copy=x=>structuredClone(x);
+export const tile=(s,i)=>s.tiles[i];
+export const alive=s=>s.units.filter(u=>u.hp>0);
+export const unit=(s,id)=>s.units.find(u=>u.id===id);
+export const occupant=(s,i)=>alive(s).find(u=>u.pos===i);
+const field=s=>createBattlefield(s.coordinates.map((coord,i)=>({...s.tiles[i],coord})));
+export const distance=(s,a,b)=>hexDistance(s.coordinates[a],s.coordinates[b]);
+export const facing=(s,a,b)=>fieldFacing(field(s),a,b);
+export const clearLine=(s,a,b)=>rayClear(field(s),a,b);
+export function createState(cells,units,{encounter='hex-practice',modifiers=[],campaignRules=14,objective=null}={}){
+ const f=createBattlefield(cells);
+ const state={geometry:HEX_SCHEMA,version:1,encounter,coordinates:f.board.coordinates.map(p=>[...p]),tiles:f.tiles,units:copy(units),modifiers:[...modifiers],campaignRules,objective:copy(objective),round:1,phase:'player',outcome:null,events:[],stats:{actions:0,moves:0,terrain:0,shoves:0,fallDamage:0,damage:0},undo:null};
+ if(!validState(state))throw new Error('Invalid hex combat state');
+ return state;
+}
+export function practice(){
+ const cells=hexDisk(3).map(coord=>({coord,h:0}));
+ const f=createBattlefield(cells),at=(q,r)=>f.board.index([q,r]);
+ const height=(q,r,h)=>cells[at(q,r)].h=h;
+ height(0,0,1);height(1,0,2);height(2,0,-1);height(0,-1,1);height(-1,1,-1);
+ cells[at(0,1)].surface='mud';
+ const make=(id,kind,team,q,r,face)=>({id,kind,team,pos:at(q,r),hp:CLASSES[kind].hp,ap:MAX_AP,face});
+ return createState(cells,[make('v','vanguard','player',-1,0,0),make('r','ranger','player',-2,1,0),make('g','geomancer','player',-1,-1,0),make('b','bulwark','enemy',0,0,3),make('m','marksman','enemy',2,-1,3)]);
+}
+export function routes(s,u,action='move'){
+ const spec=actionSpec(s,u.id,action);
+ return movementRoutes(field(s),s.units,u,{budget:spec.range,maxClimb:action==='reposition'?2:1,ignoreMud:action==='reposition'||hasModifier(s,u.id,'surefoot')||hasModifier(s,u.id,'earthwalk')});
+}
+export function reachable(s,u,action='move'){return new Map([...routes(s,u,action)].map(([i,r])=>[i,r.path]));}
+export function reason(s,id,action,target){
+ const u=unit(s,id),a=actionSpec(s,id,action);
+ if(s.outcome)return 'Encounter finished';
+ if(!u||u.hp<=0||!a||!unitActions(s,id).includes(action))return 'Action unavailable';
+ if(u.team!==s.phase)return 'Not this unit’s phase';
+ if(u.ap<a.cost)return 'Not enough AP';
+ if(!Number.isInteger(target)||!s.tiles[target])return 'Outside battlefield';
+ if(action==='leap')return distance(s,u.pos,target)<=a.range&&!occupant(s,target)&&!tile(s,target).wall?null:'Invalid landing tile';
+ if(action==='move'||action==='reposition')return routes(s,u,action).has(target)?null:'No legal path within range';
+ const d=distance(s,u.pos,target),v=occupant(s,target),t=tile(s,target);
+ if(d>a.range)return 'Out of range';
+ if(a.target==='terrain'){
+  if(t.immutable||t.wall)return 'Terrain is fixed';
+  if(action==='bog')return t.surface==='grass'?null:'Requires grass';
+  return validHeight(t.h+a.delta)?null:'Elevation limit';
+ }
+ if(!v||v.id===id||(a.target==='enemy'&&v.team===u.team)||(a.target==='ally'&&v.team!==u.team))return 'Invalid unit target';
+ if(action==='rally')return v.ap<MAX_AP?null:'Ally already has full AP';
+ if(action==='rune')return v.hp<CLASSES[v.kind].hp?null:'Ally already has full HP';
+ if(action==='guard'&&s.guard===v.id)return 'Already guarded';
+ if(['shoot','snipe','pebble'].includes(action))return clearLine(s,u.pos,target)?null:'Firing line blocked';
+ if(d!==1||Math.abs(tile(s,u.pos).h-t.h)>1)return 'Target is not adjacent at a reachable height';
+ return null;
+}
+export function targets(s,id,action){return s.tiles.map((_,i)=>i).filter(i=>reason(s,id,action,i)===null);}
+export const CLASSES={
+ vanguard:{name:'Vanguard',hp:12,actions:['move','strike','shove'],description:'Controls space with strikes and displacements.'},
+ ranger:{name:'Ranger',hp:8,actions:['move','shoot','reposition'],description:'Exploits firing lanes and elevation.'},
+ geomancer:{name:'Geomancer',hp:9,actions:['move','raise','lower'],description:'Changes the battlefield for the whole squad.'},
+ bulwark:{name:'Bulwark',hp:9,actions:['move','strike'],description:'Frontal shield reduces direct damage by 2.'},
+ marksman:{name:'Marksman',hp:6,actions:['move','shoot'],description:'Seeks firing lanes and higher ground.'}
+};
+// Optional authored enemy roles; the standard campaign keeps its original AI.
+export const ENEMY_ROLES={warden:{name:'Iron Warden',description:'Extra frontal protection while an adjacent ally survives.'},oracle:{name:'Storm Oracle',description:'Shots from higher ground deal 2 extra damage.'},titan:{name:'Stone Titan',description:'Shoves deal 2 extra initial damage and threaten falls and collisions.'},
+ sentinel:{name:'Sentinel',description:'Holds its post, strikes adjacent foes and does not pursue.'},
+ skirmisher:{name:'Skirmisher',description:'Withdraws when an enemy is adjacent if it can open a firing lane at safer distance, then shoots.'},
+ breaker:{name:'Breaker',description:'Uses Shove instead of Strike when it can inflict a fall, edge impact or collision.'},
+ hunter:{name:'Hunter',description:'Prioritizes vulnerable targets at lower elevation when it has a clear shot.'}
+};
+export function unitName(u){return ENEMY_ROLES[u.role]?.name??CLASSES[u.kind].name;}
+export function unitDescription(u){return CLASSES[u.kind].description+(ENEMY_ROLES[u.role]?' '+ENEMY_ROLES[u.role].description:'');}
+export const ACTIONS={
+ pebble:{name:'Stone Toss',cost:2,range:2,target:'enemy',damage:2,description:'Emergency attack when the Geomancer is the last surviving hero. Requires a clear firing line.'},
+ move:{name:'Move',cost:1,range:3,target:'tile',description:'Walk up to 3 tiles; climb one level or descend. Drops of two or more cause damage and end movement.'},
+ strike:{name:'Strike',cost:1,range:1,target:'enemy',damage:3,description:'Deal 3 damage to an adjacent foe within one elevation level.'},
+ shove:{name:'Shove',cost:1,range:1,target:'unit',damage:1,description:'Push an adjacent unit one tile; collisions and falls deal damage. Can push allies.'},
+ shoot:{name:'Shoot',cost:1,range:4,target:'enemy',damage:3,description:'Deal 3 damage along a clear firing line within 4 tiles.'},
+ reposition:{name:'Reposition',cost:1,range:4,target:'tile',description:'Traverse up to 4 tiles; climb two levels. Damaging drops end movement.'},
+ raise:{name:'Raise',cost:1,range:3,target:'terrain',delta:1,description:'Raise a mutable tile by one level, carrying its occupant.'},
+ lower:{name:'Lower',cost:1,range:3,target:'terrain',delta:-1,description:'Lower a mutable tile by one level, carrying its occupant.'},
+ rally:{name:'Rally',cost:1,range:2,target:'ally',description:'Restore 1 AP to an ally who has spent AP. Cannot exceed 2 AP.'},
+ bulwark:{name:'Shield Bash',cost:1,range:1,target:'enemy',damage:2,description:'Damage an adjacent enemy without frontal shield reduction.'},
+ leap:{name:'Leap',cost:1,range:3,target:'tile',description:'Jump directly to an unoccupied tile, ignoring intervening terrain.'},
+ bog:{name:'Bog',cost:1,range:3,target:'terrain',description:'Turn a mutable grass tile into mud without changing elevation.'},
+ excavate:{name:'Excavate',cost:1,range:2,target:'terrain',delta:-2,description:'Lower a mutable tile by two levels within elevation limits.'},
+ rune:{name:'Rune Mend',cost:2,range:2,target:'ally',description:'Restore up to 3 HP to a living ally.'},
+ cleave:{name:'Cleave',cost:2,range:1,target:'enemy',damage:3,description:'Strike the target and all other adjacent enemies within one elevation level.'},
+ snipe:{name:'Snipe',cost:2,range:6,target:'enemy',damage:6,description:'A powerful long-range shot requiring a clear firing line.'},
+ terraform:{name:'Terraform',cost:2,range:3,target:'terrain',delta:1,description:'Raise a tile and its eligible six adjacent neighbors by one level.'},
+ guard:{name:'Guard',cost:1,range:1,target:'ally',description:'Protect an adjacent ally: the next direct enemy hit is reduced by 2 while the Vanguard remains adjacent. Expires next player phase.'}
+};
+// Expedition modifiers are scoped to the battle state and never modify base specs.
+export const EXPANSION_MODIFIERS={
+ "march": {
+  "name": "Forced March",
+  "unit": "v",
+  "rarity": "uncommon",
+  "description": "Move has one extra movement point."
+ },
+ "flank": {
+  "name": "Flanking Strike",
+  "unit": "v",
+  "rarity": "uncommon",
+  "description": "Strike deals 2 extra damage from behind."
+ },
+ "ledgeforce": {
+  "name": "Ledge Force",
+  "unit": "v",
+  "rarity": "rare",
+  "description": "Shove falls deal 1 extra damage."
+ },
+ "collisionforce": {
+  "name": "Crushing Impact",
+  "unit": "v",
+  "rarity": "rare",
+  "description": "Shove collisions deal 1 extra damage to the displaced enemy."
+ },
+ "edgeforce": {
+  "name": "Boundary Break",
+  "unit": "v",
+  "rarity": "rare",
+  "description": "Shove edge impacts deal 1 extra damage."
+ },
+ "surefoot": {
+  "name": "Surefooted",
+  "unit": "r",
+  "rarity": "uncommon",
+  "description": "Move ignores mud movement penalties."
+ },
+ "closeaim": {
+  "name": "Close Aim",
+  "unit": "r",
+  "rarity": "uncommon",
+  "description": "Shoot deals 1 extra damage at range 1 or 2."
+ },
+ "farshot": {
+  "name": "Far Shot",
+  "unit": "r",
+  "rarity": "rare",
+  "description": "Shoot deals 1 extra damage at range 4 or beyond."
+ },
+ "rearshot": {
+  "name": "Rear Shot",
+  "unit": "r",
+  "rarity": "rare",
+  "description": "Shoot deals 2 extra damage from behind."
+ },
+ "steadyshot": {
+  "name": "Steady Shot",
+  "unit": "r",
+  "rarity": "uncommon",
+  "description": "Shoot deals 1 extra damage at equal elevation."
+ },
+ "earthwalk": {
+  "name": "Earthwalk",
+  "unit": "g",
+  "rarity": "uncommon",
+  "description": "Move ignores mud movement penalties."
+ },
+ "stonepath": {
+  "name": "Stone Path",
+  "unit": "g",
+  "rarity": "uncommon",
+  "description": "Move has one extra movement point."
+ },
+ "uplift": {
+  "name": "Uplift",
+  "unit": "g",
+  "rarity": "rare",
+  "description": "Raise an allied occupied tile to restore 1 HP to its occupant."
+ },
+ "subsidence": {
+  "name": "Subsidence",
+  "unit": "g",
+  "rarity": "rare",
+  "description": "Lower an enemy occupied tile to deal 1 damage."
+ },
+ "landslide": {
+  "name": "Landslide",
+  "unit": "g",
+  "rarity": "rare",
+  "description": "Lower also affects an eligible tile behind the target."
+ }
+};
+export const MODIFIERS={...EXPANSION_MODIFIERS,
+ edge:{name:'Keen Edge',unit:'v',description:'Vanguard Strike deals 4 damage instead of 3.'},
+ sight:{name:'Long Sight',unit:'r',description:'Ranger Shoot reaches 5 tiles instead of 4.'},
+ reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'},
+ aftershock:{name:'Aftershock',unit:'v',description:'After a shove causes a fall, deal 2 damage to other enemies adjacent to the landing tile at its elevation.'},
+ ricochet:{name:'Ricochet',unit:'r',description:'Shoot also deals 2 damage to the first enemy on the straight continuation of the shot, up to 2 tiles beyond the first target. Allies and terrain stop it.'},
+ fault:{name:'Fault Line',unit:'g',description:'Raise or Lower also affects the next tile away from the Geomancer if mutable and within elevation limits.'},
+ pursuit:{name:'Pursuit',unit:'v',description:'After a lethal Strike, refund its AP once per action. Requires a living target and cannot exceed 2 AP.'},
+ highground:{name:'High Ground',unit:'r',description:'Shoot deals 2 additional damage when the Ranger is above the target.'},
+ tremor:{name:'Tremor',unit:'g',description:'Lower an enemy-occupied tile to deal 2 damage to that enemy.'},
+ shieldmaster:{name:'Shieldmaster',unit:'v',requires:'guardian',rarity:'legendary',description:'Unlock Shield Bash: bypass frontal armor.'},
+ commander:{name:'Commander',unit:'v',requires:'warlord',rarity:'legendary',description:'Unlock Rally: transfer one AP to an ally.'},
+ windwalker:{name:'Windwalker',unit:'r',requires:'scout',rarity:'legendary',description:'Unlock Leap: jump over intervening terrain.'},
+ mirecraft:{name:'Mirecraft',unit:'r',requires:'trapper',rarity:'legendary',description:'Unlock Bog: create movement-slowing mud.'},
+ deepcut:{name:'Deep Cut',unit:'g',requires:'elementalist',rarity:'legendary',description:'Unlock Excavate: lower terrain by two levels in one action.'},
+ liferune:{name:'Life Rune',unit:'g',requires:'runesmith',rarity:'legendary',description:'Unlock Rune Mend: restore 3 HP to a living ally.'},
+ whirlwind:{name:'Whirlwind',unit:'v',requires:'berserker',rarity:'legendary',description:'Unlock Cleave: 2 AP to strike all adjacent enemies.'},
+ marksmanmaster:{name:'Perfect Shot',unit:'r',requires:'sniper',rarity:'legendary',description:'Unlock Snipe: 2 AP, 6 range, 6 damage.'},
+ worldshape:{name:'Worldshaper',unit:'g',requires:'earthshaper',rarity:'legendary',description:'Unlock Terraform: raise a tile and its six neighbors for 2 AP.'},
+ guardian:{name:'Guardian Stone',unit:'v',description:'Job Stone: unlock Guard without Bulwark Stance.',job:true,rarity:'rare'},
+ berserker:{name:'Berserker Stone',unit:'v',description:'Job Stone: Strike deals 1 extra damage.',job:true,rarity:'rare'},
+ warlord:{name:'Warlord Stone',unit:'v',description:'Job Stone: Shove deals 1 extra initial damage.',job:true,rarity:'rare'},
+ sniper:{name:'Sniper Stone',unit:'r',description:'Job Stone: Shoot reaches one extra tile.',job:true,rarity:'rare'},
+ scout:{name:'Scout Stone',unit:'r',description:'Job Stone: Reposition reaches one extra tile.',job:true,rarity:'rare'},
+ trapper:{name:'Trapper Stone',unit:'r',description:'Job Stone: shots against enemies in mud deal 2 extra damage.',job:true,rarity:'rare'},
+ earthshaper:{name:'Earthshaper Stone',unit:'g',description:'Job Stone: Raise and Lower reach one extra tile.',job:true,rarity:'rare'},
+ elementalist:{name:'Elementalist Stone',unit:'g',description:'Job Stone: Lower deals 2 damage to an enemy occupant.',job:true,rarity:'rare'},
+ runesmith:{name:'Runesmith Stone',unit:'g',description:'Job Stone: Raise and Lower affect the next eligible tile too.',job:true,rarity:'rare'},
+ aegis:{name:'Aegis',unit:'v',requires:'guardian',rarity:'epic',description:'Guardian Strike deals 2 additional damage.'},
+ frenzy:{name:'Frenzy',unit:'v',requires:'berserker',rarity:'epic',description:'Lethal Strike refunds its AP.'},
+ hammer:{name:'Hammer of the Line',unit:'v',requires:'warlord',rarity:'epic',description:'Shove causes aftershock damage after a fall.'},
+ deadeye:{name:'Deadeye',unit:'r',requires:'sniper',rarity:'epic',description:'Shoot deals 2 extra damage from higher ground.'},
+ trailblazer:{name:'Trailblazer',unit:'r',requires:'scout',rarity:'epic',description:'Move reaches one extra tile.'},
+ snare:{name:'Snare Shot',unit:'r',requires:'trapper',rarity:'epic',description:'Shoot deals 1 additional damage.'},
+ tectonic:{name:'Tectonic Echo',unit:'g',requires:'earthshaper',rarity:'epic',description:'Raise and Lower affect the next eligible tile too.'},
+ upheaval:{name:'Upheaval',unit:'g',requires:'elementalist',rarity:'epic',description:'Lower deals 2 further damage to enemies.'},
+ ward:{name:'Rune Reach',unit:'g',requires:'runesmith',rarity:'epic',description:'Raise and Lower reach one additional tile.'},
+ stance:{name:'Bulwark Stance',unit:'v',description:'Unlock Guard: spend 1 AP to protect an adjacent ally from 2 damage on the next direct enemy hit. Stay adjacent; expires next player phase.'}
+};
+export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.modifiers)&&s.modifiers.includes(m)&&MODIFIERS[m]?.unit===id;
+export function unitActions(s,id){
+ const u=unit(s,id);if(!u)return [];
+ if(['breaker','titan'].includes(u.role))return [...CLASSES[u.kind].actions,'shove'];
+ return [...CLASSES[u.kind].actions,...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)];
+}
+export function actionSpec(s,id,action){
+ const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player')return u?.role==='titan'&&action==='shove'?{...base,damage:3}:base;
+ const mods=s.modifiers??[];let spec={...base};
+ // Catalog 12 uses the revised Stone Toss; older expeditions retain their original rules.
+ if(action==='pebble'&&s.campaignRules>=12)Object.assign(spec,{cost:1,damage:1,description:'Deal 1 damage, plus 1 from higher ground. Emergency attack for the last surviving Geomancer. Requires a clear firing line.'});
+ if(id==='v'&&action==='strike'&&mods.includes('edge'))Object.assign(spec,{damage:4,description:'Deal 4 damage to an adjacent foe within one elevation level.'});
+ if(id==='r'&&action==='shoot'&&mods.includes('sight'))Object.assign(spec,{range:5,description:'Deal 3 damage along a clear firing line within 5 tiles.'});
+ if(id==='g'&&['raise','lower'].includes(action)&&mods.includes('reach'))Object.assign(spec,{range:4,description:base.description+' Extended reach: 4 tiles.'});
+ if(action==='strike')spec.damage+=(hasModifier(s,id,'berserker')?1:0)+(hasModifier(s,id,'aegis')?2:0);
+ if(action==='shove'&&hasModifier(s,id,'warlord'))spec.damage++;
+ if(action==='shoot'){if(hasModifier(s,id,'sniper'))spec.range++;if(hasModifier(s,id,'snare'))spec.damage++;}
+ if(action==='reposition'&&hasModifier(s,id,'scout'))spec.range++;
+ if(action==='move'&&(hasModifier(s,id,'trailblazer')||hasModifier(s,id,'march')||hasModifier(s,id,'stonepath')))spec.range++;
+ if(['raise','lower'].includes(action))spec.range+=(hasModifier(s,id,'earthshaper')?1:0)+(hasModifier(s,id,'ward')?1:0);
+ const extra=action==='shove'?'aftershock':action==='shoot'?'ricochet':['raise','lower'].includes(action)?'fault':null;
+ if(extra&&hasModifier(s,id,extra))spec.description+=' '+MODIFIERS[extra].description;
+ const conditional=action==='strike'?'pursuit':action==='shoot'?'highground':action==='lower'?'tremor':null;if(conditional&&hasModifier(s,id,conditional))spec.description+=' '+MODIFIERS[conditional].description;
+ return spec;
+}
+function event(s,type,message,detail={}){s.events.push({type,message,...detail});if(s.events.length>80)s.events.shift();}
+export function guardActive(s,id){
+ const v=unit(s,id),guard=unit(s,'v');
+ return s.guard===id&&v?.hp>0&&guard?.hp>0&&distance(s,v.pos,guard.pos)===1&&Math.abs(tile(s,v.pos).h-tile(s,guard.pos).h)<=1;
+}
+// The actual damage resolver produces the explanation; UI never reimplements combat math.
+function damage(s,v,n,source,{direct=false,components=null}={}){
+ const breakdown=components?components.map(x=>({...x})):[{label:'Impact',amount:n}];
+ const reduce=(label,amount)=>{const blocked=Math.min(n,amount);n=Math.max(0,n-amount);if(blocked)breakdown.push({label,amount:-blocked});};
+ const protectedHit=direct&&source.team==='enemy'&&v.team==='player'&&guardActive(s,v.id);
+ if(protectedHit){reduce('Guard',2);s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
+ if(direct&&v.role==='warden'&&v.face===facing(s,v.pos,source.pos)&&alive(s).some(w=>w.id!==v.id&&w.team===v.team&&distance(s,w.pos,v.pos)===1))reduce('Warden formation',2);
+ if(direct&&v.kind==='bulwark'&&v.face===facing(s,v.pos,source.pos))reduce('Frontal armor',2);
+ const amount=Math.min(v.hp,Math.max(0,n)),overkill=Math.max(0,n-v.hp);
+ if(overkill)breakdown.push({label:'Excess damage',amount:-overkill});
+ v.hp-=amount;s.stats.damage+=amount;event(s,'damage',unitName(v)+' takes '+amount+' damage',{id:v.id,amount,source:source.id??null,breakdown});
+ if(v.hp===0){if(v.id===s.guard||v.id==='v'&&s.guard)s.guard=null;event(s,'death',unitName(v)+' defeated',{id:v.id});}
+ return amount;
+}
+// Conditional attack modifiers are shared by committed actions and cloned previews.
+function attackComponents(s,u,v,action,a){
+ const parts=[{label:'Base '+a.name,amount:a.damage}];
+ const add=(label,n)=>{if(n)parts.push({label,amount:n});};
+ const high=tile(s,u.pos).h>tile(s,v.pos).h,dist=distance(s,u.pos,v.pos),rear=v.face===(facing(s,v.pos,u.pos)+3)%6,same=tile(s,u.pos).h===tile(s,v.pos).h,id=u.id;
+ if(action==='strike'&&rear&&hasModifier(s,id,'flank'))add('Flanking Strike',2);
+ if(action==='shoot'){
+  if(high&&(hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye')))add('High ground',2);
+  if(hasModifier(s,id,'trapper')&&tile(s,v.pos).surface==='mud')add('Trapper · mud',2);
+  if(dist<=2&&hasModifier(s,id,'closeaim'))add('Close Aim',1);
+  if(dist>=4&&hasModifier(s,id,'farshot'))add('Far Shot',1);
+  if(rear&&hasModifier(s,id,'rearshot'))add('Rear Shot',2);
+  if(same&&hasModifier(s,id,'steadyshot'))add('Steady Shot',1);
+  if(high&&u.role==='oracle')add('Oracle · high ground',2);
+ }
+ if(action==='pebble'&&s.campaignRules>=12&&high)add('High ground',1);
+ return parts;
+}
+function finish(s,outcome,message){s.outcome=outcome;s.undo=null;s.resultReason=message;event(s,'objective',message);}
+function checkOutcome(s,roundEnded=false){
+ if(s.outcome)return;
+ const o=s.objective;
+ if(!alive(s).some(u=>u.team==='player')){finish(s,'defeat','Squad defeated');return;}
+ if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&(['vanguard','ranger'].includes(u.kind)||u.kind==='geomancer'&&(s.campaignRules>=11||hasModifier(s,u.id,'tremor')||hasModifier(s,u.id,'elementalist')||hasModifier(s,u.id,'subsidence')))))finish(s,'defeat','No combat-capable squad members remain');return;}
+ if(o.kind==='defend'&&o.zone.some(p=>occupant(s,p)?.team==='enemy')){finish(s,'defeat','Gate breached');return;}
+ if(o.kind==='escort'){
+  const courier=unit(s,o.escort);
+  if(!courier.hp){finish(s,'defeat','Courier defeated');return;}
+  if(o.zone.includes(courier.pos)){finish(s,'victory','Courier reached the exit');return;}
+ }
+ if(!roundEnded)return;
+ if(o.kind==='capture'){
+  const controlled=o.zone.some(p=>occupant(s,p)?.team==='player')&&!o.zone.some(p=>occupant(s,p)?.team==='enemy');
+  o.held=controlled?o.held+1:0;
+  event(s,'objective',controlled?'Stones held '+o.held+'/2':'Control interrupted · hold reset');
+  if(o.held>=2){finish(s,'victory','Stones secured');return;}
+ }
+ if(s.round>=o.limit){
+  if(o.kind==='defend'||o.kind==='survive')finish(s,'victory',o.kind==='defend'?'Gate protected':'Squad survived');
+  else finish(s,'defeat','Objective deadline expired');
+ }
+}
+// Determine secondary effects once from the committed geometry. No recursive triggers.
+function faultTile(s,u,target,delta){
+ const board=field(s).board,d=target===u.pos?u.face:facing(s,u.pos,target);
+ const p=board.index(hexNeighbor(s.coordinates[target],d)),t=s.tiles[p];
+ return t&&!t.wall&&!t.immutable&&validHeight(t.h+delta)?p:null;
+}
+function ricochetTarget(s,u,target){
+ const [q,r]=s.coordinates[u.pos],[t,z]=s.coordinates[target],dq=t-q,dr=z-r;
+ const gcd=(a,b)=>b?gcd(b,a%b):a,div=gcd(Math.abs(dq),Math.abs(dr));
+ if(!div)return null;
+ const step=[dq/div,dr/div],length=hexDistance([0,0],step),board=field(s).board;
+ for(let i=1;i*length<=2;i++){
+  const p=board.index([t+step[0]*i,z+step[1]*i]);
+  if(p<0||tile(s,p).wall||!clearLine(s,target,p))break;
+  const v=occupant(s,p);if(v)return v.team!==u.team?v:null;
+ }
+ return null;
+}
+export function act(s,id,action,target){
+ const error=reason(s,id,action,target);if(error)return {ok:false,error};
+ const u=unit(s,id),a=actionSpec(s,id,action),v=occupant(s,target);
+ if(action==='move'||action==='reposition'){s.undo=u.team==='player'?copy({...s,undo:null}):null;}
+ else s.undo=null;
+ u.ap-=a.cost;s.stats.actions++;event(s,'action',unitName(u)+' uses '+a.name,{id,action,target});
+ if(a.target==='tile'){const route=action==='leap'?{path:[target],damage:0}:routes(s,u,action).get(target);u.face=facing(s,route.path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;if(route.damage){s.stats.fallDamage+=damage(s,u,route.damage,u);event(s,'fall','Damaging descent',{id:u.id,target});}}
+ else if(action==='bog'){tile(s,target).surface='mud';event(s,'terrain','Grass becomes mud',{target});s.stats.terrain++;}
+ else if(a.target==='terrain'){
+  const secondary=(hasModifier(s,id,'fault')||hasModifier(s,id,'tectonic')||hasModifier(s,id,'runesmith')||action==='lower'&&hasModifier(s,id,'landslide'))?faultTile(s,u,target,a.delta):null;
+  tile(s,target).h+=a.delta;s.stats.terrain++;event(s,'terrain','Elevation is now '+tile(s,target).h,{target});
+  if(['lower','excavate'].includes(action)&&v&&v.team!==u.team){const n=(hasModifier(s,id,'tremor')||hasModifier(s,id,'elementalist')?2:0)+(hasModifier(s,id,'upheaval')?2:0)+(hasModifier(s,id,'subsidence')?1:0);if(n)damage(s,v,n,u);}
+  if(action==='raise'&&v&&v.team===u.team&&hasModifier(s,id,'uplift')&&v.hp<CLASSES[v.kind].hp){v.hp++;s.healed??={};s.healed[v.id]=(s.healed[v.id]??0)+1;event(s,'heal',unitName(v)+' recovers 1 HP',{id:v.id,target,amount:1});}
+  if(action==='terraform'){for(const p of field(s).board.neighbors(target)){const t=tile(s,p);if(!t.wall&&!t.immutable&&t.h<MAX_HEIGHT){t.h++;s.stats.terrain++;event(s,'fault','Terraform raises neighboring tile',{target:p});}}}
+   if(secondary!==null&&action!=='terraform'){tile(s,secondary).h+=a.delta;s.stats.terrain++;event(s,'fault','Fault Line changes neighboring elevation',{target:secondary});}
+ }
+ else if(action==='rally'){v.ap=Math.min(MAX_AP,v.ap+1);event(s,'refund',unitName(v)+' gains 1 AP',{id:v.id,target});}
+ else if(action==='rune'){const amount=Math.min(3,CLASSES[v.kind].hp-v.hp);v.hp+=amount;s.healed??={};s.healed[v.id]=(s.healed[v.id]??0)+amount;event(s,'heal',unitName(v)+' recovers '+amount+' HP',{id:v.id,target,amount});}
+ else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
+ else{
+  const secondary=action==='shoot'&&hasModifier(s,id,'ricochet')?ricochetTarget(s,u,target):null;
+  u.face=facing(s,u.pos,target);const components=attackComponents(s,u,v,action,a);damage(s,v,components.reduce((n,x)=>n+x.amount,0),u,{direct:!['shove','bulwark'].includes(action),components});
+  if(action==='strike'&&!v.hp&&(hasModifier(s,id,'pursuit')||hasModifier(s,id,'frenzy'))){u.ap=Math.min(MAX_AP,u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
+  if(action==='cleave')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(s,w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1)){event(s,'aftershock','Cleave hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,a.damage,u,{direct:true});}
+  if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
+  if(action==='shove'){s.stats.shoves++;if(v.hp>0){
+   const landing=shoveLanding(field(s),s.units,u,v);
+   if(landing.kind==='edge'){damage(s,v,3+(hasModifier(s,id,'edgeforce')?1:0),u);event(s,'edge','Edge impact',{id:v.id});}
+   else if(landing.kind==='collision'){damage(s,v,2+(hasModifier(s,id,'collisionforce')?1:0),u);if(landing.blocker)damage(s,unit(s,landing.blocker),1,u);event(s,'collision','Blocked displacement');}
+   else if(landing.kind==='push'){v.pos=landing.dest;event(s,'push',unitName(v)+' displaced',{id:v.id,target:v.pos});if(landing.damage>0){s.stats.fallDamage+=damage(s,v,landing.damage+(hasModifier(s,id,'ledgeforce')?1:0),u);event(s,'fall','Fall from '+landing.drop+' levels',{id:v.id,target:v.pos});if(hasModifier(s,id,'aftershock')||hasModifier(s,id,'hammer'))for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(s,w.pos,v.pos)===1&&tile(s,w.pos).h===tile(s,v.pos).h)){event(s,'aftershock','Aftershock hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,2,u);}}}
+  }}
+ }
+ checkOutcome(s);return {ok:true};
+}
+// Immediate consequence only. No enemy turns, advice, or mutation of live state.
+export function previewAction(s,id,action,target){
+ const error=reason(s,id,action,target);if(error)return {ok:false,error};
+ const next=copy(s);next.events=[];act(next,id,action,target);
+ const impacts=next.events.filter(e=>e.type!=='action');
+ const damage=impacts.filter(e=>e.type==='damage').reduce((n,e)=>n+e.amount,0);
+ let summary=impacts.map(e=>e.message).join(' · ');
+ if(ACTIONS[action].target==='tile'){
+  const path=action==='leap'?[target]:reachable(s,unit(s,id),action).get(target);
+  summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h+(damage?' · '+damage+' fall damage':'')+(next.outcome?' · '+next.resultReason:'');
+ }
+ const terrainChanges=next.tiles.flatMap((t,i)=>t.h!==s.tiles[i].h||t.surface!==s.tiles[i].surface?[{pos:i,from:s.tiles[i].h,to:t.h,fromSurface:s.tiles[i].surface,toSurface:t.surface}]:[]);
+ const laneChanges=[];
+ if(terrainChanges.length){
+  const lanes=state=>new Map(alive(state).flatMap(u=>{
+   const abilities=unitActions(state,u.id).filter(a=>['shoot','snipe','pebble'].includes(a));
+   return abilities.flatMap(a=>alive(state).filter(v=>v.team!==u.team&&distance(s,u.pos,v.pos)<=actionSpec(state,u.id,a).range&&clearLine(s,state,u.pos,v.pos)).map(v=>[u.id+':'+a+':'+v.id,{source:u.id,target:v.id,team:u.team,action:a,from:u.pos,to:v.pos}]));
+  }));
+  const before=lanes(s),after=lanes(next);
+  for(const [k,l] of after)if(!before.has(k))laneChanges.push({...l,kind:'opened'});
+  for(const [k,l] of before)if(!after.has(k)&&unit(next,l.source).hp>0&&unit(next,l.target).hp>0)laneChanges.push({...l,kind:'closed'});
+  for(const team of ['player','enemy'])for(const kind of ['opened','closed']){
+   const n=laneChanges.filter(l=>l.team===team&&l.kind===kind).length;
+   if(n)summary+=' · '+(team==='player'?'Squad':'Enemy')+': '+n+' firing option'+(n===1?'':'s')+' '+kind;
+  }
+ }
+ const targetId=occupant(s,target)?.id;const targetDamage=impacts.filter(e=>e.type==='damage'&&e.id===targetId).reduce((n,e)=>n+e.amount,0);
+ return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
+}
+export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo;for(const k of Object.keys(s))delete s[k];Object.assign(s,copy(snap));return true;}
+export function orient(s,id,face){const u=unit(s,id);if(s.phase!=='player'||s.outcome||!u||u.team!=='player'||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
+export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;s.phase='enemy';for(const u of alive(s))if(u.team==='enemy')u.ap=MAX_AP;event(s,'phase','Enemy phase');return true;}
+// Initial deterministic AI. Specialized role policies and objective strategy remain to port.
+export function enemyAction(s){
+ if(s.phase!=='enemy'||s.outcome)return null;
+ const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);
+ if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;for(const p of alive(s))if(p.team==='player')p.ap=MAX_AP;event(s,'phase','Player phase');}return null;}
+ const foes=alive(s).filter(v=>v.team==='player');
+ const attack=u.kind==='marksman'?'shoot':'strike';
+ const target=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>a.hp-b.hp||a.id.localeCompare(b.id))[0];
+ if(target){act(s,u.id,attack,target.pos);return {id:u.id,action:attack};}
+ const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
+ const moves=[...routes(s,u)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
+ if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,'move',moves[0][0]);return {id:u.id,action:'move'};}
+ u.ap=0;return {id:u.id,action:'wait'};
+}
+export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
+export function validState(s){
+ if(s?.geometry!==HEX_SCHEMA||s.version!==1||!Array.isArray(s.coordinates)||!Array.isArray(s.tiles)||s.coordinates.length!==s.tiles.length||!s.tiles.length||!Array.isArray(s.units))return false;
+ try{createBattlefield(s.coordinates.map((coord,i)=>({...s.tiles[i],coord})));}catch{return false;}
+ if(!s.tiles.every(t=>typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','mud','water'].includes(t.surface)))return false;
+ if(!s.units.length||new Set(s.units.map(u=>u.id)).size!==s.units.length||!s.units.every(u=>typeof u.id==='string'&&Object.hasOwn(CLASSES,u.kind)&&['player','enemy'].includes(u.team)&&Number.isInteger(u.pos)&&!!s.tiles[u.pos]&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=MAX_AP&&Number.isInteger(u.face)&&u.face>=0&&u.face<6))return false;
+ return new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&['actions','moves','terrain','shoves','fallDamage','damage'].every(k=>Number.isFinite(s.stats[k])&&s.stats[k]>=0)&&Array.isArray(s.modifiers)&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m));
+}
+export const HEX_SAVE_KEY='tectonic-tactics.hex.battle.v1';
+export function checkpoint(s){return copy({...s,undo:null});}

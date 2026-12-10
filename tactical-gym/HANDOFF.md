@@ -412,3 +412,9 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Decisions: retain mud cost and Reposition climb allowance; provisional uphill shove treated as collision; closed-edge occlusion blocks if either touched solid column blocks the ray. Movement selects cheapest destination route, safe wins equal-cost ties; route choice and AI risk need review. Existing square simulation remains the live entrypoint during incremental migration; reference branch untouched. Next integrate these rules into actual action resolution, saves and rendering; do not call this a playable hex build.
 
 - First rules regression 48480478016: 229 passed, 1 failed. Cliff fixture accidentally provided a safe alternate diagonal route via [0,1]; moved safe neighbor to [-1,1] to isolate terminal descent. No rule changes or relaxed assertions. Retest pending.
+
+
+## Hex action execution pass
+
+- Corrected cliff fixture regression 48480649592 passed. Added hex-combat.mjs, a serializable hex combat engine using the reference action/modifier definitions, geometry helpers, action validation, AP consumption, movement/fall damage, full movement undo snapshot, core and advanced attack/terrain resolution, guard/heal/refund, six-way facing, outcome checks, cloned previews, provisional deterministic enemy turns, practice fixture and isolated checkpoint key. Eight new tests authored; CI pending.
+- This engine is not yet the live entrypoint. Existing square code remains temporarily on main until presentation and expedition integration. Specialized enemy tactics, full save validation, objective/campaign integration, feature parity and balancing remain unverified. Initial AI avoids damaging routes; Leap retains no fall damage, terrain manipulation carries occupants, Terraform affects six neighbors. Existing square ability definitions adapted in hex engine; consolidate/remove duplicate implementation after live migration.
