@@ -17,6 +17,8 @@ jobs:
           persist-credentials: false
       - name: Application interaction and integration outcome fixtures
         run: node tools/8thwall-game-preview/application-rules-check.mjs
+      - name: Private HTTPS synthetic asset and access checks
+        run: node tools/8thwall-game-preview/serve-private-check.mjs
       - name: Stage original engine outside checkout
         run: bash tools/8thwall-game-preview/prepare.sh "$RUNNER_TEMP/private-game"
       - name: Install isolated browser test tools
