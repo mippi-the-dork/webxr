@@ -130,3 +130,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-16: landscape HUD and real WebGL interaction coverage
 
 - Hex-15 regression passed; browser passed desktop and portrait but failed landscape due to inherited side-column HUD overlay. Reset landscape positioning/grid and constrain rosters. Add committed melee lunge, short action input gate, projected canvas tile/model/ghost diagnostics and real pointer-driven WebGL hover, animated move and restart assertions. Add exhaustive initially legal practice action preview/commit parity tests. CI pending; no claim of visual verification yet. No balance, save schema, AR or square branch changes. Planner and reward additions deferred until presentation tests pass.
+
+
+## Hex-17 development tooling: bounded combat planner
+
+- Hex-16 regression passed; browser workflow still running at inspection, logs not yet available. Add deterministic bounded beam search over actual legal player commands and actual AI enemy phases, objective-aware scoring, replay verification, standalone JSON-lines analyzer for all 20 encounters and regression fixtures for real lesson victory, determinism, immutability and budget exhaustion. A search miss is not proof of impossibility. This is developer-only tooling; no gameplay rules or live HUD changes, no full campaign replay or encounter difficulty results claimed yet. CI pending. Square reference untouched.
