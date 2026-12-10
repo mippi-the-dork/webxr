@@ -4,7 +4,7 @@ import {hexDisk,hexNeighbor,hexDistance,validHeight,MIN_HEIGHT,MAX_HEIGHT} from 
 import {createBattlefield,movementRoutes,clearLine as rayClear,distance as fieldDistance,facing as fieldFacing,shoveLanding,encodeBattlefield,decodeBattlefield,HEX_SCHEMA} from './hex-battlefield.mjs';
 export const MAX_AP=2;
 export const RESERVE_CAP=1;
-export const apLimit=u=>MAX_AP+(u.team==='player'?RESERVE_CAP:0);
+export const apLimit=u=>MAX_AP+RESERVE_CAP;
 export const copy=x=>structuredClone(x);
 export const tile=(s,i)=>s.tiles[i];
 export const alive=s=>s.units.filter(u=>u.hp>0);
@@ -63,8 +63,8 @@ export const CLASSES={
  vanguard:{name:'Vanguard',hp:12,actions:['move','strike','shove'],description:'Controls space with strikes and displacements.'},
  ranger:{name:'Ranger',hp:8,actions:['move','shoot','reposition'],description:'Exploits firing lanes and elevation.'},
  geomancer:{name:'Geomancer',hp:9,actions:['move','raise','lower'],description:'Changes the battlefield for the whole squad.'},
- bulwark:{name:'Bulwark',hp:9,actions:['move','strike'],description:'Frontal shield reduces direct damage by 2.'},
- marksman:{name:'Marksman',hp:6,actions:['move','shoot'],description:'Seeks firing lanes and higher ground.'}
+ bulwark:{name:'Bulwark',hp:9,actions:['move','strike','shove'],description:'Frontal shield reduces direct damage by 2.'},
+ marksman:{name:'Marksman',hp:6,actions:['move','shoot','reposition'],description:'Seeks firing lanes and higher ground.'}
 };
 // Optional authored enemy roles; the standard campaign keeps its original AI.
 export const ENEMY_ROLES={warden:{name:'Iron Warden',description:'Extra frontal protection while an adjacent ally survives.'},oracle:{name:'Storm Oracle',description:'Shots from higher ground deal 2 extra damage.'},titan:{name:'Stone Titan',description:'Shoves deal 2 extra initial damage and threaten falls and collisions.'},
@@ -230,7 +230,7 @@ export const MODIFIERS={...EXPANSION_MODIFIERS,
 export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.modifiers)&&s.modifiers.includes(m)&&MODIFIERS[m]?.unit===id;
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
- if(['breaker','titan'].includes(u.role))return [...CLASSES[u.kind].actions,'shove'];
+ if(['breaker','titan'].includes(u.role))return [...new Set([...CLASSES[u.kind].actions,'shove'])];
  return [...CLASSES[u.kind].actions,...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)];
 }
 export function actionSpec(s,id,action){
@@ -395,8 +395,8 @@ export function previewAction(s,id,action,target){
  return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
 }
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo;for(const k of Object.keys(s))delete s[k];Object.assign(s,copy(snap));return true;}
-export function orient(s,id,face){const u=unit(s,id);if(s.phase!=='player'||s.outcome||!u||u.team!=='player'||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
-export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(RESERVE_CAP,u.ap);s.phase='enemy';for(const u of alive(s))if(u.team==='enemy')u.ap=MAX_AP;event(s,'phase','Enemy phase');return true;}
+export function orient(s,id,face){const u=unit(s,id);if(s.outcome||!u||u.team!==s.phase||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
+export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(RESERVE_CAP,u.ap);s.phase='enemy';for(const u of alive(s))if(u.team==='enemy'){u.ap=MAX_AP+(u.reserve??0);u.reserve=0;}event(s,'phase','Enemy phase');return true;}
 // Initial deterministic AI. Specialized role policies and objective strategy remain to port.
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
@@ -405,13 +405,13 @@ export function enemyAction(s){
  const foes=alive(s).filter(v=>v.team==='player');
  const attack=u.kind==='marksman'?'shoot':'strike';
  const target=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>(u.role==='hunter'?tile(s,a.pos).h-tile(s,b.pos).h:0)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
- if(['breaker','titan'].includes(u.role)){const push=foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>({v,landing:shoveLanding(field(s),s.units,u,v)})).filter(({landing:l})=>l.kind==='edge'||l.kind==='collision'||l.damage>0).sort((a,b)=>(b.landing.damage??0)-(a.landing.damage??0)||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];if(push){act(s,u.id,'shove',push.v.pos);return {id:u.id,action:'shove'};}}
+ if(unitActions(s,u.id).includes('shove')){const push=foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>({v,landing:shoveLanding(field(s),s.units,u,v)})).filter(({landing:l})=>l.kind==='edge'||l.kind==='collision'||l.damage>0).sort((a,b)=>(b.landing.damage??0)-(a.landing.damage??0)||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];if(push){act(s,u.id,'shove',push.v.pos);return {id:u.id,action:'shove'};}}
  if(u.role==='skirmisher'&&foes.some(v=>distance(s,u.pos,v.pos)===1)){const retreat=[...routes(s,u)].filter(([p,r])=>r.damage===0&&foes.every(v=>distance(s,p,v.pos)>1)&&foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||a-b)[0];if(retreat){act(s,u.id,'move',retreat[0]);return {id:u.id,action:'move'};}}
  if(target){act(s,u.id,attack,target.pos);return {id:u.id,action:attack};}
  const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
- const moves=[...routes(s,u)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
- if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,'move',moves[0][0]);return {id:u.id,action:'move'};}
- u.ap=0;return {id:u.id,action:'wait'};
+ const moveAction=u.kind==='marksman'?'reposition':'move';const moves=[...routes(s,u,moveAction)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
+ if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,moveAction,moves[0][0]);return {id:u.id,action:moveAction};}
+ u.reserve=Math.min(RESERVE_CAP,u.ap);u.ap=0;return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
 export function validState(s){
