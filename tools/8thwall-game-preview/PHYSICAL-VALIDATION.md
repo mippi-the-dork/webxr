@@ -1,12 +1,19 @@
 # Private physical AR acceptance
 This is a game-only test of the original engine. Do not publish the staged distribution or use it for independent tracker research. Public redistribution approval remains separate.
 
+## Recommended Windows launch
+With Node.js, Windows tar, a trusted server certificate and its key already available, run from the checkout:
+```powershell
+.\tools\8thwall-game-preview\start-private-windows.ps1 -LanIP 192.168.1.10 -Certificate C:\private\cert.pem -Key C:\private\key.pem
+```
+Replace the example IP and paths. The script stages and checks the original engine, generates a temporary password, prints the private URL and launches the server. It attempts cleanup on exit. No firewall or certificate-store changes are made. Keep firewall access restricted to your trusted LAN, and never forward the port. If interrupted forcibly, remove the printed temporary staging directory manually. Certificate issuance/trust remains manual; no public deployment.
+
 ## Windows developer setup
 From PowerShell in the checkout, with Node.js/npm and tar.exe available:
 ```powershell
 .\tools\8thwall-game-preview\prepare-windows.ps1 -Output "$env:TEMP\private-game-preview"
 ```
-Choose a new directory for each staging run. Use the same Node HTTPS server command below with Windows paths. Set AR_PREVIEW_PASSWORD via a local environment variable; do not commit credentials. Windows staging is not yet exercised on a Windows runner.
+Choose a new directory for each staging run. Use the same Node HTTPS server command below with Windows paths. Set AR_PREVIEW_PASSWORD via a local environment variable; do not commit credentials. Windows staging verification now runs on a Windows GitHub Actions runner; first result pending.
 
 ## Certificate trust
 Use a certificate issued by a CA you control or already trust, with the actual LAN IP in its subject alternative name. Keep the CA private key and server key on the developer computer. For a dedicated test device, import only the public CA certificate using the OS certificate settings: Android typically Settings > Security > Encryption & credentials > Install a certificate > CA certificate; iOS install the certificate profile, then Settings > General > About > Certificate Trust Settings and enable full trust for that test CA. Menu labels vary by OS. Remove the test CA after testing. Never disable TLS verification or install unknown certificates. No CA is generated or installed by these scripts.
