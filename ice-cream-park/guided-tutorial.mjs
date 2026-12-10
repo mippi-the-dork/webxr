@@ -66,7 +66,7 @@ export const GUIDED_LESSONS={
   tile(-3,1,'Select the Unscooper','The Unscooper removes the top scoop on Beat 4. It cannot remove a scoop underneath another.','tile',{inspect:true}),
   tile(0,1,'Move it here','Place its reach where the cone will be on Beat 4.','tile',{type:'reclaim',empty:[-3,1]}),
   start,
-  {target:{eventTile:true},title:'Apple removed','The top scoop is gone. Mango underneath stays in place.',action:'observe',event:'process',type:'reclaim'},
+  {target:{eventTile:true},title:'Apple removed',body:'The top scoop is gone. Mango underneath stays in place.',action:'observe',event:'process',type:'reclaim'},
   finish
  ]
 };
