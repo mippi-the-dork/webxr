@@ -118,3 +118,6 @@
 @media(prefers-reduced-motion:reduce){.unit-token .flat-portrait{animation:none!important}}
 @media(max-width:760px) and (orientation:portrait){#hud .squad-stack,#hud .enemy-stack{width:100%}}
 @media(max-height:500px) and (orientation:landscape){#hud .squad-stack,#hud .enemy-stack{width:100%}#view-mode{width:28px!important;height:28px!important}}
+
+/* Hex-15: facing controls belong to the selected-character command panel. */
+#action-panel .hex-facing{position:static;display:flex;justify-content:center;gap:6px;width:100%;grid-column:auto}#action-panel .hex-facing button{width:28px;height:28px;min-height:0;padding:3px}.hex-predicted-hit{font:700 12px system-ui;fill:#ffe0a0;stroke:#793e38;stroke-width:2;paint-order:stroke;text-anchor:middle;pointer-events:none}.hex-world-prediction{position:absolute;transform:translate(-50%,-100%);font:700 13px system-ui;color:#ffe0a0;text-shadow:0 1px 3px #40251d;pointer-events:none;white-space:nowrap}

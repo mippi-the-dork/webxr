@@ -14,7 +14,7 @@ export function actionOverlay(s,id,mode,target){
  const p=previewAction(s,id,mode,target);if(!p.ok)return null;
  const u=unit(s,id);
  const path=['move','reposition'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap'].includes(mode)?[u.pos,target]:[];
- return {path,terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[]};
+ return {path,moves:p.moves??[],terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[]};
 }
 
 // Derive feedback from committed state changes, never from guessed damage.

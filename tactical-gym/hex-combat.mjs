@@ -4,7 +4,9 @@ import {hexDisk,hexNeighbor,hexDistance,validHeight,MIN_HEIGHT,MAX_HEIGHT} from 
 import {createBattlefield,movementRoutes,clearLine as rayClear,distance as fieldDistance,facing as fieldFacing,shoveLanding,encodeBattlefield,decodeBattlefield,HEX_SCHEMA} from './hex-battlefield.mjs';
 export const MAX_AP=2;
 export const RESERVE_CAP=1;
-export const apLimit=u=>MAX_AP+RESERVE_CAP;
+export const baseAP=u=>u.baseAP??MAX_AP;
+export const reserveCapacity=u=>u.reserveCapacity??RESERVE_CAP;
+export const apLimit=u=>baseAP(u)+reserveCapacity(u);
 export const copy=x=>structuredClone(x);
 export const tile=(s,i)=>s.tiles[i];
 export const alive=s=>s.units.filter(u=>u.hp>0);
@@ -51,7 +53,7 @@ export function reason(s,id,action,target){
   return validHeight(t.h+a.delta)?null:'Elevation limit';
  }
  if(!v||v.id===id||(a.target==='enemy'&&v.team===u.team)||(a.target==='ally'&&v.team!==u.team))return 'Invalid unit target';
- if(action==='rally')return v.ap<MAX_AP?null:'Ally already has full AP';
+ if(action==='rally')return v.ap<baseAP(v)?null:'Ally already has full AP';
  if(action==='rune')return v.hp<CLASSES[v.kind].hp?null:'Ally already has full HP';
  if(action==='guard'&&s.guard===v.id)return 'Already guarded';
  if(['shoot','snipe','pebble'].includes(action))return clearLine(s,u.pos,target)?null:'Firing line blocked';
@@ -347,7 +349,7 @@ export function act(s,id,action,target){
   if(action==='terraform'){for(const p of field(s).board.neighbors(target)){const t=tile(s,p);if(!t.wall&&!t.immutable&&t.h<MAX_HEIGHT){t.h++;s.stats.terrain++;event(s,'fault','Terraform raises neighboring tile',{target:p});}}}
    if(secondary!==null&&action!=='terraform'){tile(s,secondary).h+=a.delta;s.stats.terrain++;event(s,'fault','Fault Line changes neighboring elevation',{target:secondary});}
  }
- else if(action==='rally'){v.ap=Math.min(MAX_AP,v.ap+1);event(s,'refund',unitName(v)+' gains 1 AP',{id:v.id,target});}
+ else if(action==='rally'){v.ap=Math.min(baseAP(v),v.ap+1);event(s,'refund',unitName(v)+' gains 1 AP',{id:v.id,target});}
  else if(action==='rune'){const amount=Math.min(3,CLASSES[v.kind].hp-v.hp);v.hp+=amount;s.healed??={};s.healed[v.id]=(s.healed[v.id]??0)+amount;event(s,'heal',unitName(v)+' recovers '+amount+' HP',{id:v.id,target,amount});}
  else if(action==='guard'){s.guard=v.id;event(s,'guard',unitName(v)+' guarded until next player phase',{id:v.id,target});}
  else{
@@ -392,16 +394,17 @@ export function previewAction(s,id,action,target){
   }
  }
  const targetId=occupant(s,target)?.id;const targetDamage=impacts.filter(e=>e.type==='damage'&&e.id===targetId).reduce((n,e)=>n+e.amount,0);
- return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
+ const moves=s.units.flatMap(u=>{const v=unit(next,u.id);return v.pos!==u.pos?[{id:u.id,from:u.pos,to:v.pos}]:[];});
+ return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,moves,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
 }
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo;for(const k of Object.keys(s))delete s[k];Object.assign(s,copy(snap));return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.outcome||!u||u.team!==s.phase||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
-export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(RESERVE_CAP,u.ap);s.phase='enemy';for(const u of alive(s))if(u.team==='enemy'){u.ap=MAX_AP+(u.reserve??0);u.reserve=0;}event(s,'phase','Enemy phase');return true;}
+export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(reserveCapacity(u),u.ap);s.phase='enemy';for(const u of alive(s))if(u.team==='enemy'){u.ap=baseAP(u)+(u.reserve??0);u.reserve=0;}event(s,'phase','Enemy phase');return true;}
 // Initial deterministic AI. Specialized role policies and objective strategy remain to port.
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
  const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);
- if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;for(const p of alive(s))if(p.team==='player'){p.ap=MAX_AP+(p.reserve??0);p.reserve=0;}event(s,'phase','Player phase');}return null;}
+ if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;for(const p of alive(s))if(p.team==='player'){p.ap=baseAP(p)+(p.reserve??0);p.reserve=0;}event(s,'phase','Player phase');}return null;}
  const foes=alive(s).filter(v=>v.team==='player');
  const attack=u.kind==='marksman'?'shoot':'strike';
  const target=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>(u.role==='hunter'?tile(s,a.pos).h-tile(s,b.pos).h:0)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
@@ -411,14 +414,14 @@ export function enemyAction(s){
  const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
  const moveAction=u.kind==='marksman'?'reposition':'move';const moves=[...routes(s,u,moveAction)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
  if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,moveAction,moves[0][0]);return {id:u.id,action:moveAction};}
- u.reserve=Math.min(RESERVE_CAP,u.ap);u.ap=0;return {id:u.id,action:'wait'};
+ u.reserve=Math.min(reserveCapacity(u),u.ap);u.ap=0;return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
 export function validState(s){
  if(s?.geometry!==HEX_SCHEMA||s.version!==1||!Array.isArray(s.coordinates)||!Array.isArray(s.tiles)||s.coordinates.length!==s.tiles.length||!s.tiles.length||!Array.isArray(s.units))return false;
  try{createBattlefield(s.coordinates.map((coord,i)=>({...s.tiles[i],coord})));}catch{return false;}
  if(!s.tiles.every(t=>typeof t.wall==='boolean'&&typeof t.immutable==='boolean'&&['grass','mud','water'].includes(t.surface)))return false;
- if(!s.units.length||new Set(s.units.map(u=>u.id)).size!==s.units.length||!s.units.every(u=>typeof u.id==='string'&&Object.hasOwn(CLASSES,u.kind)&&['player','enemy'].includes(u.team)&&Number.isInteger(u.pos)&&!!s.tiles[u.pos]&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=apLimit(u)&&(u.reserve===undefined||Number.isInteger(u.reserve)&&u.reserve>=0&&u.reserve<=RESERVE_CAP)&&Number.isInteger(u.face)&&u.face>=0&&u.face<6))return false;
+ if(!s.units.length||new Set(s.units.map(u=>u.id)).size!==s.units.length||!s.units.every(u=>typeof u.id==='string'&&Object.hasOwn(CLASSES,u.kind)&&['player','enemy'].includes(u.team)&&Number.isInteger(u.pos)&&!!s.tiles[u.pos]&&Number.isInteger(u.hp)&&u.hp>=0&&u.hp<=CLASSES[u.kind].hp&&Number.isInteger(u.ap)&&u.ap>=0&&u.ap<=apLimit(u)&&Number.isInteger(baseAP(u))&&baseAP(u)>=1&&baseAP(u)<=4&&Number.isInteger(reserveCapacity(u))&&reserveCapacity(u)>=0&&reserveCapacity(u)<=2&&(u.reserve===undefined||Number.isInteger(u.reserve)&&u.reserve>=0&&u.reserve<=reserveCapacity(u))&&Number.isInteger(u.face)&&u.face>=0&&u.face<6))return false;
  return new Set(alive(s).map(u=>u.pos)).size===alive(s).length&&alive(s).every(u=>!tile(s,u.pos).wall)&&['player','enemy'].includes(s.phase)&&[null,'victory','defeat'].includes(s.outcome)&&Number.isInteger(s.round)&&s.round>=1&&Array.isArray(s.events)&&s.stats&&['actions','moves','terrain','shoves','fallDamage','damage'].every(k=>Number.isFinite(s.stats[k])&&s.stats[k]>=0)&&Array.isArray(s.modifiers)&&s.modifiers.every(m=>Object.hasOwn(MODIFIERS,m));
 }
 export const HEX_SAVE_KEY='tectonic-tactics.hex.battle.v1';
