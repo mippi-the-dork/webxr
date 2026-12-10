@@ -110,6 +110,7 @@ try{
    await page.locator('[data-reward="'+battle.choice+'"]').click();
    const rewarded=await saved();assert.equal(rewarded.status,'route');assert.ok(validExpedition(rewarded));
    assert.equal(rewarded.rewards.at(-1),battle.choice);
+   assert.ok(await page.locator('.reward-acquired').isVisible());
    assert.equal(await page.locator('.run-node.available').count(),await page.locator('[data-route]').count());
    await page.screenshot({path:'/tmp/tectonic-visual-review/route-'+(touch?'touch':'mouse')+'-'+index+'.png'});
    await page.locator('[data-route="'+fixture.battles[index+1].node+'"]').click();
@@ -138,7 +139,7 @@ try{
   const page=await browser.newPage({viewport,reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://127.0.0.1:8765/tactical-gym/');await page.locator('#title-screen[open]').waitFor();
   const tag=viewport.width+'x'+viewport.height;await page.screenshot({path:'/tmp/tectonic-visual-review/title-'+tag+'.png'});
-  await page.locator('#title-expedition').click();await page.locator('#title-screen').waitFor({state:'hidden'});
+  await page.locator('#title-expedition').click();await page.locator('#title-screen').waitFor({state:'hidden'});assert.ok(await page.locator('#encounter-intro').isVisible());
   const saved=()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)),EXPEDITION_KEY);assert.ok(validExpedition(await saved()));
   await page.locator('#game-menu').click();await page.getByRole('button',{name:'Title screen',exact:true}).click();await page.getByRole('button',{name:'Continue expedition',exact:true}).click();assert.equal((await saved()).stage,0);
   await page.screenshot({path:'/tmp/tectonic-visual-review/battle-'+tag+'.png'});

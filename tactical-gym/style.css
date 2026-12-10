@@ -734,3 +734,24 @@ dialog[data-screen="reward"] #dialog-content .mission-choice[data-reward] strong
 #result-survivors .exp-hero{padding:5px}
 @media(max-width:500px){.exp-hero{grid-template-columns:20px minmax(0,1fr);padding:4px}.exp-hero .squad-portrait{width:20px;height:20px}.exp-hero strong{font-size:10px}.run-health .exp-hero .exp-hp{font-size:9px}.exp-progress{padding:6px;gap:4px}.exp-steps{gap:2px}#dialog-content .mission-choice[data-reward]:has(.choice-emblem){grid-template-columns:48px minmax(0,1fr);gap:7px}.choice-emblem{min-height:46px}.choice-emblem .ui-icon{width:25px;height:25px}}
 @media(max-height:500px) and (orientation:landscape){#result-emblem .ui-icon{width:23px;height:23px}#result-survivors{display:none}#result-stats .ui-icon{width:13px;height:13px}}
+
+/* Tactical-31: nonblocking encounter and action feedback. */
+#encounter-intro{position:absolute;z-index:4;left:50%;top:28%;transform:translate(-50%,-50%);width:min(340px,88%);padding:12px 18px;background:#164f53f5;color:#fff1e6;border:1px solid #ffad96;border-radius:13px;display:grid;gap:4px;text-align:center;justify-items:center;pointer-events:none;box-shadow:0 8px 24px #093d4150}
+#encounter-intro .ui-icon{width:30px;height:30px;color:#ffad96}
+#encounter-intro strong{font:700 clamp(20px,4vw,28px)/1.1 Georgia,serif}
+#encounter-intro span{font-size:11px;color:#d0e5df}
+#encounter-intro.announce{animation:encounter-intro 1.8s both}
+@keyframes encounter-intro{0%,100%{opacity:0;transform:translate(-50%,-45%)}10%,78%{opacity:1;transform:translate(-50%,-50%)}}
+.title-active #encounter-intro{visibility:hidden}
+#stage:has(#encounter-intro:not([hidden])) #turn-banner{visibility:hidden}
+.ap-pip.refill{animation:ap-refill .4s ease-out}
+.ap-pip.spent{animation:ap-spent .35s ease-out}
+@keyframes ap-refill{0%{transform:scale(.5);background:#fff1e6}65%{transform:scale(1.3)}100%{transform:scale(1)}}
+@keyframes ap-spent{0%{background:#ff8a72;transform:scale(1.25)}100%{transform:scale(1)}}
+.flat-tile.acting-enemy{outline:3px solid #ff826b;outline-offset:-2px}
+.terrain-pulse{position:absolute;z-index:3;pointer-events:none;color:#fff1e6;background:#74518d;border-radius:50%;padding:3px;left:35%;top:22%}
+.terrain-pulse .ui-icon{width:17px;height:17px}
+.reward-acquired{display:flex;align-items:center;gap:8px;padding:10px;background:#dce9d8;border:1px solid #49836d;border-radius:9px;color:#21664f;font-weight:600;animation:reward-acquired .45s ease-out}
+@keyframes reward-acquired{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media(max-height:500px) and (orientation:landscape){#encounter-intro{top:38%;width:min(250px,55%);padding:6px;gap:2px}#encounter-intro .ui-icon{width:20px;height:20px}#encounter-intro strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){#encounter-intro.announce,.ap-pip.refill,.ap-pip.spent,.reward-acquired{animation:none}}

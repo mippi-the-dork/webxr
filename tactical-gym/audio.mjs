@@ -1,6 +1,8 @@
 // Original synthesized effects; no external audio assets or third-party services.
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ arrival:{type:'triangle',from:260,to:390,length:.25,gain:.07},
+ reward:{type:'sine',from:520,to:780,length:.27,gain:.09},
  select:{type:'sine',from:540,to:680,length:.075,gain:.06},
  move:{type:'triangle',from:180,to:110,length:.10,gain:.08},
  strike:{type:'noise',from:1200,to:360,length:.16,gain:.15},
@@ -45,4 +47,14 @@ export function createAudio({contextFactory=()=>new (globalThis.AudioContext||gl
   }
  }
  return {unlock,play,setEnabled(on){muted=!on;if(muted)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return !muted;}};
+}
+
+// Optional original ambient music. Independent context and persistence from combat effects.
+export const MUSIC_KEY='webxr-tactical-music-v1';
+export function createMusic({enabled=false,contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)()}={}){
+ let context=null,master=null,timer=null,on=enabled,pending=null,step=0;const active=new Set(),melody=[0,7,9,4,0,7,12,9,2,9,11,5,2,9,7,4];
+ function stop(){if(timer!==null)clearInterval(timer);timer=null;for(const source of active){try{source.stop();}catch{}}active.clear();}
+ function note(){if(!on||context?.state!=='running')return;try{const t=context.currentTime+.02,n=melody[step++%melody.length],osc=context.createOscillator(),gain=context.createGain();osc.type='sine';osc.frequency.value=220*2**(n/12);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.045,t+.08);gain.gain.exponentialRampToValueAtTime(.0001,t+.88);osc.connect(gain);gain.connect(master);active.add(osc);osc.onended=()=>{active.delete(osc);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+.9);}catch{}}
+ async function unlock(){if(!on)return false;if(pending)return pending;pending=(async()=>{try{if(!context){context=contextFactory();master=context.createGain();master.gain.value=.35;master.connect(context.destination);}if(context.state==='suspended')await context.resume();if(!on||context.state!=='running')return false;if(timer===null){note();timer=setInterval(note,720);}return true;}catch{return false;}})();try{return await pending;}finally{pending=null;}}
+ return {unlock,setEnabled(value){on=!!value;if(!on)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return on;}};
 }
