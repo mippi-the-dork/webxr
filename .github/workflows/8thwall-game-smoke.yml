@@ -23,6 +23,8 @@ jobs:
         run: bash tools/8thwall-game-preview/prepare.sh "$RUNNER_TEMP/private-game"
       - name: Verify staged package manifest
         run: node tools/8thwall-game-preview/verify-stage.mjs "$RUNNER_TEMP/private-game"
+      - name: Verify real original-engine assets over authenticated TLS
+        run: node tools/8thwall-game-preview/https-stage-check.mjs "$RUNNER_TEMP/private-game"
       - name: Install isolated browser test tools
         run: |
           npm install --no-save --no-package-lock playwright@1.56.1
