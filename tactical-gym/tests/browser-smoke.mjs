@@ -103,9 +103,15 @@ try{
    assert.equal(Object.values(victory.hp).reduce((a,b)=>a+b,0),battle.hp);
    assert.deepEqual(rewardOptions(victory),battle.offers);
    await page.locator('#retry').click();
+   assert.equal(await page.locator('.exp-step').count(),12);
+   assert.equal(await page.locator('.exp-hero').count(),6); // battle result and expedition roster
+   assert.ok(await page.locator('[data-reward] .choice-emblem svg').count()>0);
+   await page.screenshot({path:'/tmp/tectonic-visual-review/rewards-'+(touch?'touch':'mouse')+'-'+index+'.png'});
    await page.locator('[data-reward="'+battle.choice+'"]').click();
    const rewarded=await saved();assert.equal(rewarded.status,'route');assert.ok(validExpedition(rewarded));
    assert.equal(rewarded.rewards.at(-1),battle.choice);
+   assert.equal(await page.locator('.run-node.available').count(),await page.locator('[data-route]').count());
+   await page.screenshot({path:'/tmp/tectonic-visual-review/route-'+(touch?'touch':'mouse')+'-'+index+'.png'});
    await page.locator('[data-route="'+fixture.battles[index+1].node+'"]').click();
    const next=await saved();assert.equal(next.stage,index+1);assert.equal(next.node,fixture.battles[index+1].node);assert.ok(validExpedition(next));
   }
