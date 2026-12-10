@@ -1,17 +1,17 @@
 // Shared procedural art; all geometry/materials are cached for inexpensive rebuilds.
 export const CLASS_ART={
- vanguard:{color:0x437fb8,accent:0xf0c47f,letter:'V',icon:'sword',shape:'sword-and-shield'},
- ranger:{color:0x308b79,accent:0xc3e5a4,letter:'R',icon:'bow',shape:'hood-and-bow'},
- geomancer:{color:0x8c64bc,accent:0xe2c4ff,letter:'G',icon:'crystal',shape:'robe-and-staff'},
- bulwark:{color:0xb14c45,accent:0xded7c5,letter:'B',icon:'shield',shape:'tower-shield'},
- marksman:{color:0xbb7040,accent:0xf5d19b,letter:'M',icon:'crossbow',shape:'crossbow'}
+ vanguard:{color:0x286f92,accent:0xfff1e6,letter:'V',icon:'sword',shape:'sword-and-shield'},
+ ranger:{color:0x0a6f73,accent:0xa4d7c8,letter:'R',icon:'bow',shape:'hood-and-bow'},
+ geomancer:{color:0x9270b8,accent:0xffe3f1,letter:'G',icon:'crystal',shape:'robe-and-staff'},
+ bulwark:{color:0xd95d59,accent:0xfff1e6,letter:'B',icon:'shield',shape:'tower-shield'},
+ marksman:{color:0xc77959,accent:0xffc9a9,letter:'M',icon:'crossbow',shape:'crossbow'}
 };
 export const CARDINALS=[{label:'N',x:0,z:-3.73,face:0,arrow:'↑'},{label:'E',x:3.73,z:0,face:1,arrow:'→'},{label:'S',x:0,z:3.73,face:2,arrow:'↓'},{label:'W',x:-3.73,z:0,face:3,arrow:'←'}];
 export const tokenArt=u=>({...CLASS_ART[u.kind],...(u.role==='warden'?{color:0x4c596b,accent:0xffcf72,letter:'W'}:u.role==='oracle'?{color:0x6c4caa,accent:0x8fe9f5,letter:'O'}:u.role==='titan'?{color:0x675a49,accent:0xed8358,letter:'T'}:u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{})});
 export function terrainArt(h,surface,parity){
- const ground=[[[0x82966b,0x8b9e74],0x736754],[[0xa3aa7b,0xaab083],0x8c7e64],[[0xc1b58a,0xc9bd94],0xa3977a]][h];
- if(surface==='mud')return {cap:parity%2?0x9d7b5e:0x927052,side:0x75604e,accent:0xc9a37e};
- return {cap:surface==='water'?0x478d9f:ground[0][parity%2],side:surface==='water'?0x416a73:ground[1],accent:surface==='water'?0xa5dce0:0xd1d6ac};
+ const ground=[[[0x73a99b,0x7eafa0],0x54837d],[[0xa8c6aa,0xb4cdb5],0x7eaa9a],[[0xe5ddc9,0xf0e7d6],0xb6b7a1]][h];
+ if(surface==='mud')return {cap:parity%2?0xc79075:0xb77e65,side:0x966d5a,accent:0xffc5a7};
+ return {cap:surface==='water'?0x0a6f73:ground[0][parity%2],side:surface==='water'?0x275f66:ground[1],accent:surface==='water'?0x91d7d0:0xd9e4cd};
 }
 export function createArt(T,mesh){
  const box=new T.BoxGeometry(1,1,1),ball=new T.IcosahedronGeometry(1,0),cone=new T.ConeGeometry(1,1,6),cylinder=new T.CylinderGeometry(1,1,1,8),robe=new T.CylinderGeometry(.57,1,1,8),bow=new T.TorusGeometry(1,.13,5,12,Math.PI),crystal=new T.OctahedronGeometry(1);
@@ -31,9 +31,9 @@ export function createArt(T,mesh){
   const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d');
   ctx.fillStyle='#'+style.cap.toString(16).padStart(6,'0');ctx.fillRect(0,0,128,128);
   let n=style.cap;const rand=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
-  for(let j=0;j<110;j++){const x=rand()*128,y=rand()*128;ctx.fillStyle=j%2?'rgba(255,245,198,.065)':'rgba(30,44,24,.075)';ctx.fillRect(x,y,2+rand()*9,1+rand()*3);}
+  for(let j=0;j<110;j++){const x=rand()*128,y=rand()*128;ctx.fillStyle=j%2?'rgba(255,241,230,.085)':'rgba(10,111,115,.065)';ctx.fillRect(x,y,2+rand()*9,1+rand()*3);}
   if(water){ctx.strokeStyle='rgba(206,245,235,.22)';ctx.lineWidth=1.5;for(let j=0;j<8;j++){const x=rand()*100,y=rand()*128;ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+10,y-3,x+24,y);ctx.stroke();}}
-  else {for(let j=0;j<8;j++){const x=rand()*128,y=rand()*128;ctx.strokeStyle=j%2?'rgba(218,225,155,.24)':'rgba(49,84,42,.23)';ctx.beginPath();ctx.moveTo(x-2,y+3);ctx.lineTo(x,y);ctx.lineTo(x+2,y+3);ctx.stroke();}}
+  else {for(let j=0;j<8;j++){const x=rand()*128,y=rand()*128;ctx.strokeStyle=j%2?'rgba(255,241,230,.23)':'rgba(10,111,115,.18)';ctx.beginPath();ctx.moveTo(x-2,y+3);ctx.lineTo(x,y);ctx.lineTo(x+2,y+3);ctx.stroke();}}
   const tex=new T.CanvasTexture(cv);tex.colorSpace=T.SRGBColorSpace;
   const mat=new T.MeshStandardMaterial({map:tex,roughness:water?.58:.94});surfaces.set(k,mat);return mat;
  }
@@ -42,14 +42,14 @@ export function createArt(T,mesh){
  function compass(board){
   // Arrows are fixed to board coordinates; letters face the viewer.
   for(const d of CARDINALS){
-   put(board,box,0x40352a,d.x,.075,d.z,.43,.1,.43);
+   put(board,box,0x174f55,d.x,.075,d.z,.43,.1,.43);
    if(!plaques.has(d.label)){
     const cv=document.createElement('canvas');cv.width=cv.height=128;const ctx=cv.getContext('2d');
-    ctx.fillStyle='#f6d994';ctx.textAlign='center';ctx.font='bold 90px system-ui';ctx.textBaseline='middle';ctx.fillText(d.label,64,67);
+    ctx.fillStyle='#fff1e6';ctx.textAlign='center';ctx.font='bold 90px system-ui';ctx.textBaseline='middle';ctx.fillText(d.label,64,67);
     const texture=new T.CanvasTexture(cv);texture.colorSpace=T.SRGBColorSpace;plaques.set(d.label,new T.SpriteMaterial({map:texture,transparent:true,depthWrite:false}));
    }
    const m=new T.Sprite(plaques.get(d.label));m.scale.set(.35,.35,1);m.position.set(d.x,.30,d.z);board.add(m);
-   const dx=Math.sign(d.x),dz=Math.sign(d.z);const arrow=put(board,cone,0xf6d994,d.x+dx*.13,.15,d.z+dz*.13,.09,.15,.09);arrow.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,0,dz));
+   const dx=Math.sign(d.x),dz=Math.sign(d.z);const arrow=put(board,cone,0xfff1e6,d.x+dx*.13,.15,d.z+dz*.13,.09,.15,.09);arrow.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),new T.Vector3(dx,0,dz));
   }
  }
  function ground(group,style,t,i){
@@ -60,12 +60,12 @@ export function createArt(T,mesh){
 
  }
  function wall(group){
-  put(group,box,0x69777b,0,.41,0,.82,.82,.82);
-  put(group,box,0xb6b5a3,0,.86,0,.9,.12,.9);
+  put(group,box,0x889d9c,0,.41,0,.82,.82,.82);
+  put(group,box,0xe5ddc9,0,.86,0,.9,.12,.9);
   put(group,box,0x888a77,0,.42,-.424,.72,.05,.025);
   put(group,box,0x888a77,.424,.42,0,.025,.05,.72);
   for(const h of [.22,.62]){
-   put(group,box,0x46565d,0,h,-.415,.78,.025,.015);
+   put(group,box,0x587573,0,h,-.415,.78,.025,.015);
    put(group,box,0x4e5750,.415,h,0,.015,.025,.78);
   }
   put(group,box,0x4e5750,-.12,.43,-.415,.024,.19,.02);
