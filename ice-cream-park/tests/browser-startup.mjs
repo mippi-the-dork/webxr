@@ -20,6 +20,7 @@ try{
    assert.ok(await page.locator('#wave').textContent(),'order ticket initialized');
    assert.ok(await page.locator('.title-brand img').evaluate(i=>i.complete&&i.naturalWidth>0),'logo loaded');
    await page.locator('#title-park[data-ready="true"]').waitFor({timeout:15000});
+   assert.equal(await page.locator('#title-park').getAttribute('data-renderer'),'3d','WebGL title presentation');
    assert.ok(await page.locator('#title-meter').isVisible(),'campaign meter visible');
    assert.match(await page.locator('#title-creator-note').textContent(),/Complete the campaign/);
    const layout=await page.evaluate(()=>{const a=document.querySelector('.title-card').getBoundingClientRect(),b=document.querySelector('.title-showcase').getBoundingClientRect();return {overlap:a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top,game:getComputedStyle(document.querySelector('#view')).visibility};});
