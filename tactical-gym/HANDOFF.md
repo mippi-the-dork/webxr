@@ -694,3 +694,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-53: settings and progression presentation
 
 - Hex-52 regression, encounter audit and Pages passed; browser still running at start. Replace audio menu buttons with native checkbox switches and independent real master-gain sliders persisted in new preference keys; preserve original default gain and enable keys. Add objective-specific route emblems, compact accomplishment cards, aligned mastery ranks, successful-build empty state, loadout stat cards and actual ability descriptions. Expand stone silhouettes and eight job-specific engravings. Added audio preference regression and browser control checks. No combat or expedition save changes. CI and direct screenshot review pending. Next: expanded interactive lessons (Hex-54).
+
+
+## Hex-54: expanded training curriculum
+
+- Hex-53 all four workflows passed. Expand three lessons to ten with reserve AP, rear attacks, Guard, earthworks, extraction, Lunge and Flare cooperation. Use existing combat state and objectives; add contextual guidance and chapter grouping. Tests exercise actual combat mechanics; reserve and guard tests verify the mechanic, not full victory paths. CI pending. Next: validate lesson solvability and guidance, then enemy telegraphing. No expedition or combat rule changes.
