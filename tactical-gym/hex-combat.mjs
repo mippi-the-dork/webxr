@@ -43,13 +43,23 @@ export function reason(s,id,action,target){
  if(u.team!==s.phase)return 'Not this unit’s phase';
  if(u.ap<a.cost)return 'Not enough AP';
  if(!Number.isInteger(target)||!s.tiles[target])return 'Outside battlefield';
- if(action==='leap')return distance(s,u.pos,target)<=a.range&&!occupant(s,target)&&!tile(s,target).wall?null:'Invalid landing tile';
+ if(action==='leap'||action==='dash')return distance(s,u.pos,target)<=a.range&&!occupant(s,target)&&!tile(s,target).wall?null:'Invalid landing tile';
  if(action==='move'||action==='reposition')return routes(s,u,action).has(target)?null:'No legal path within range';
  const d=distance(s,u.pos,target),v=occupant(s,target),t=tile(s,target);
  if(d>a.range)return 'Out of range';
+ if(action==='brace')return target===u.pos&&!s.braced?.[id]?null:'Already braced or invalid target';
+ if(action==='hook'){if(!v||v.team===u.team||d!==2||!clearLine(s,u.pos,target))return 'Requires an enemy two tiles away';return pullTile(s,u,v)!==null?null:'Pull landing blocked';}
+ if(['challenge','tether','flare','siphon','scatter'].includes(action))return v&&v.team!==u.team&&clearLine(s,u.pos,target)?null:'Invalid or blocked enemy target';
+ if(action==='transpose')return v&&v.id!==id&&v.team===u.team?null:'Requires another ally';
+ if(action==='exchange')return v&&v.id!==id&&v.team===u.team&&d===1&&Math.abs(tile(s,u.pos).h-t.h)<=1?null:'Requires reachable adjacent ally';
+ if(['intercede','fieldaid'].includes(action))return v&&v.id!==id&&v.team===u.team&&d===1&&v.hp<CLASSES[v.kind].hp&&(action!=='intercede'||u.hp>1)?null:'Requires wounded adjacent ally';
  if(a.target==='terrain'){
   if(t.immutable||t.wall)return 'Terrain is fixed';
   if(action==='bog')return t.surface==='grass'?null:'Requires grass';
+  if(action==='clearmud')return t.surface==='mud'?null:'Requires mud';
+  if(action==='barrier'||action==='anchor')return !v&&!(s.objective?.zone??[]).includes(target)?null:'Requires empty non-objective tile';
+  if(action==='level')return t.h!==0?null:'Already level';
+  if(action==='pulse')return alive(s).some(w=>w.team!==u.team&&distance(s,w.pos,target)<=1)?null:'No enemy in pulse area';
   return validHeight(t.h+a.delta)?null:'Elevation limit';
  }
  if(!v||v.id===id||(a.target==='enemy'&&v.team===u.team)||(a.target==='ally'&&v.team!==u.team))return 'Invalid unit target';
@@ -85,7 +95,8 @@ export const ENEMY_ROLES={warden:{name:'Iron Warden',description:'Extra frontal 
 };
 export function unitName(u){return ENEMY_ROLES[u.role]?.name??CLASSES[u.kind].name;}
 export function unitDescription(u){return CLASSES[u.kind].description+(ENEMY_ROLES[u.role]?' '+ENEMY_ROLES[u.role].description:'');}
-export const ACTIONS={
+export const EXTRA_ACTIONS={"hook":{"name":"Hook","cost":1,"range":2,"target":"enemy","description":"Pull an enemy one tile toward the Vanguard, if its landing is open.","damage":0},"exchange":{"name":"Exchange","cost":1,"range":1,"target":"ally","description":"Swap positions with an adjacent ally at reachable height."},"brace":{"name":"Brace","cost":1,"range":0,"target":"self","description":"Reduce the next direct enemy hit by 3 before the next player phase."},"challenge":{"name":"Challenge","cost":1,"range":2,"target":"enemy","description":"Reduce an enemy's next turn AP by 1 (minimum 1)."},"intercede":{"name":"Intercede","cost":1,"range":1,"target":"ally","description":"Transfer up to 3 HP from Vanguard to an adjacent wounded ally; leave at least 1 HP."},"sweep":{"name":"Sweep","cost":2,"range":1,"target":"enemy","description":"Deal 2 damage to all adjacent enemies within one elevation level.","damage":2},"tether":{"name":"Tether Shot","cost":1,"range":4,"target":"enemy","description":"Deal 1 damage and reduce target's next turn AP by 1 (minimum 1).","damage":1},"flare":{"name":"Flare","cost":1,"range":4,"target":"enemy","description":"Turn an enemy toward Ranger, opening its rear to allies."},"scatter":{"name":"Scatter Shot","cost":2,"range":3,"target":"enemy","description":"Deal 2 damage to the target and all adjacent enemies regardless of elevation.","damage":2},"dash":{"name":"Dash","cost":1,"range":2,"target":"tile","description":"Jump directly to an open tile within two tiles."},"fieldaid":{"name":"Field Aid","cost":1,"range":1,"target":"ally","description":"Restore 2 HP to an adjacent wounded ally."},"clearmud":{"name":"Clear Path","cost":1,"range":3,"target":"terrain","description":"Convert a mutable mud tile into grass."},"transpose":{"name":"Transpose","cost":2,"range":3,"target":"ally","description":"Swap positions with a living ally within three tiles."},"barrier":{"name":"Stone Barrier","cost":2,"range":3,"target":"terrain","description":"Create a permanent wall on an empty mutable non-objective tile."},"anchor":{"name":"Anchor","cost":1,"range":3,"target":"terrain","description":"Make a mutable tile immutable for the remainder of this encounter."},"siphon":{"name":"Siphon","cost":1,"range":3,"target":"enemy","description":"Deal up to 2 damage and restore that much HP to Geomancer.","damage":2},"level":{"name":"Level Ground","cost":1,"range":3,"target":"terrain","description":"Set a mutable tile's elevation to zero."},"pulse":{"name":"Earth Pulse","cost":2,"range":2,"target":"terrain","description":"Deal 2 damage to enemies on and adjacent to the selected tile."}};
+export const ACTIONS={...EXTRA_ACTIONS,
  pebble:{name:'Stone Toss',cost:2,range:2,target:'enemy',damage:2,description:'Emergency attack when the Geomancer is the last surviving hero. Requires a clear firing line.'},
  move:{name:'Move',cost:1,range:3,target:'tile',description:'Walk up to 3 tiles; climb one level or descend. Drops of two or more cause damage and end movement.'},
  strike:{name:'Strike',cost:1,range:1,target:'enemy',damage:3,description:'Deal 3 damage to an adjacent foe within one elevation level.'},
@@ -207,7 +218,8 @@ export const EXTRA_STONES={"rangerward":{"name":"Ranger Ward","unit":"v","descri
 export const STONE_SETS={"formation":{"name":"Shield Formation","requires":["sentineljob","watchful","sentinelfortress"],"description":"Vanguard Guard blocks 1 additional damage."},"marksman":{"name":"Long Watch","requires":["sniper","deadeye","marksmanmaster"],"description":"Ranger Snipe gains 1 range."},"terrain":{"name":"Living Earth","requires":["lifebinder","lifereach","greatermend"],"description":"Geomancer Rune Mend restores 1 additional HP."},"coordination":{"name":"Combined Arms","requires":["faultstrike","followthrough","markedearth"],"description":"Each of these three synergy damage bonuses increases by 1."},"mobility":{"name":"Trail Company","requires":["ironstep","longstride","earthstride"],"description":"All heroes gain one additional Move range."}};
 export function activeStoneSets(modifiers=[]){return Object.keys(STONE_SETS).filter(id=>STONE_SETS[id].requires.every(m=>modifiers.includes(m)));}
 const hasSet=(s,id)=>STONE_SETS[id].requires.every(m=>s.modifiers?.includes(m));
-export const MODIFIERS={...EXPANSION_MODIFIERS,...AP_STONES,...CAMPAIGN_STONES,...NEW_JOBS,...SYNERGY_STONES,...JOB_BRANCHES,...EXTRA_STONES,
+export const ABILITY_STONES={"ability-hook":{"name":"Hook Stone","unit":"v","rarity":"rare","description":"Unlock Hook: Pull an enemy one tile toward the Vanguard, if its landing is open.","ability":"hook"},"ability-exchange":{"name":"Exchange Stone","unit":"v","rarity":"rare","description":"Unlock Exchange: Swap positions with an adjacent ally at reachable height.","ability":"exchange"},"ability-brace":{"name":"Brace Stone","unit":"v","rarity":"rare","description":"Unlock Brace: Reduce the next direct enemy hit by 3 before the next player phase.","ability":"brace"},"ability-challenge":{"name":"Challenge Stone","unit":"v","rarity":"rare","description":"Unlock Challenge: Reduce an enemy's next turn AP by 1 (minimum 1).","ability":"challenge"},"ability-intercede":{"name":"Intercede Stone","unit":"v","rarity":"rare","description":"Unlock Intercede: Transfer up to 3 HP from Vanguard to an adjacent wounded ally; leave at least 1 HP.","ability":"intercede"},"ability-sweep":{"name":"Sweep Stone","unit":"v","rarity":"epic","description":"Unlock Sweep: Deal 2 damage to all adjacent enemies within one elevation level.","ability":"sweep"},"ability-tether":{"name":"Tether Shot Stone","unit":"r","rarity":"rare","description":"Unlock Tether Shot: Deal 1 damage and reduce target's next turn AP by 1 (minimum 1).","ability":"tether"},"ability-flare":{"name":"Flare Stone","unit":"r","rarity":"rare","description":"Unlock Flare: Turn an enemy toward Ranger, opening its rear to allies.","ability":"flare"},"ability-scatter":{"name":"Scatter Shot Stone","unit":"r","rarity":"epic","description":"Unlock Scatter Shot: Deal 2 damage to the target and all adjacent enemies regardless of elevation.","ability":"scatter"},"ability-dash":{"name":"Dash Stone","unit":"r","rarity":"rare","description":"Unlock Dash: Jump directly to an open tile within two tiles.","ability":"dash"},"ability-fieldaid":{"name":"Field Aid Stone","unit":"r","rarity":"rare","description":"Unlock Field Aid: Restore 2 HP to an adjacent wounded ally.","ability":"fieldaid"},"ability-clearmud":{"name":"Clear Path Stone","unit":"r","rarity":"rare","description":"Unlock Clear Path: Convert a mutable mud tile into grass.","ability":"clearmud"},"ability-transpose":{"name":"Transpose Stone","unit":"g","rarity":"epic","description":"Unlock Transpose: Swap positions with a living ally within three tiles.","ability":"transpose"},"ability-barrier":{"name":"Stone Barrier Stone","unit":"g","rarity":"epic","description":"Unlock Stone Barrier: Create a permanent wall on an empty mutable non-objective tile.","ability":"barrier"},"ability-anchor":{"name":"Anchor Stone","unit":"g","rarity":"rare","description":"Unlock Anchor: Make a mutable tile immutable for the remainder of this encounter.","ability":"anchor"},"ability-siphon":{"name":"Siphon Stone","unit":"g","rarity":"rare","description":"Unlock Siphon: Deal up to 2 damage and restore that much HP to Geomancer.","ability":"siphon"},"ability-level":{"name":"Level Ground Stone","unit":"g","rarity":"rare","description":"Unlock Level Ground: Set a mutable tile's elevation to zero.","ability":"level"},"ability-pulse":{"name":"Earth Pulse Stone","unit":"g","rarity":"epic","description":"Unlock Earth Pulse: Deal 2 damage to enemies on and adjacent to the selected tile.","ability":"pulse"}};
+export const MODIFIERS={...ABILITY_STONES,...EXPANSION_MODIFIERS,...AP_STONES,...CAMPAIGN_STONES,...NEW_JOBS,...SYNERGY_STONES,...JOB_BRANCHES,...EXTRA_STONES,
  edge:{name:'Keen Edge',unit:'v',description:'Vanguard Strike deals 4 damage instead of 3.'},
  sight:{name:'Long Sight',unit:'r',description:'Ranger Shoot reaches 5 tiles instead of 4.'},
  reach:{name:'Earth Reach',unit:'g',description:'Geomancer Raise and Lower reach 4 tiles instead of 3.'},
@@ -250,7 +262,7 @@ export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
  if(['breaker','titan','gravelord','obsidian','worldbreaker','lasttitan'].includes(u.role))return [...new Set([...CLASSES[u.kind].actions,'shove'])];
- return [...new Set([...CLASSES[u.kind].actions,...Object.entries({lancer:['lunge'],sentineljob:['guard'],duelist:['riposte'],volleyjob:['volley'],pathfinder:['leap'],disruptor:['bog','pinning'],lifebinder:['rune'],riftwalker:['leap','excavate'],geomagus:['pebble','terraform']}).filter(([m])=>hasModifier(s,id,m)).flatMap(([,a])=>a),...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)])];
+ return [...new Set([...CLASSES[u.kind].actions,...Object.entries(ABILITY_STONES).filter(([m])=>hasModifier(s,id,m)).map(([,m])=>m.ability),...Object.entries({lancer:['lunge'],sentineljob:['guard'],duelist:['riposte'],volleyjob:['volley'],pathfinder:['leap'],disruptor:['bog','pinning'],lifebinder:['rune'],riftwalker:['leap','excavate'],geomagus:['pebble','terraform']}).filter(([m])=>hasModifier(s,id,m)).flatMap(([,a])=>a),...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)])];
 }
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player'){const spec={...base};if(['titan','gravelord','obsidian','lasttitan'].includes(u?.role)&&action==='shove')spec.damage=3;if(u?.role==='worldbreaker'&&action==='shove')spec.damage=4;if(u?.role==='voidoracle'&&action==='shoot')spec.range=6;if(u?.role==='glassoracle'&&action==='shoot'){spec.range=5;spec.damage=4;}if(u?.role==='thunderhand'&&action==='volley'){spec.cost=1;spec.damage=3;}return spec;}
@@ -297,6 +309,7 @@ function damage(s,v,n,source,{direct=false,components=null}={}){
  if(direct&&source.team==='enemy'&&hasModifier(s,v.id,'bloodedge')){n++;breakdown.push({label:'Blood Edge vulnerability',amount:1});}
  if(direct&&v.team!==source.team){if(v.role==='rustwarden'&&tile(s,v.pos).surface==='mud')reduce('Rust armor',2);if(v.role==='glassoracle'&&distance(s,v.pos,source.pos)===1){n++;breakdown.push({label:'Fragile glass',amount:1});}if(v.role==='siegekeeper'&&alive(s).some(w=>w.kind==='medic'&&w.team===v.team&&distance(s,w.pos,v.pos)<=2))reduce('Mender protection',2);if(v.role==='riftwarden'&&tile(s,v.pos).h>tile(s,source.pos).h)reduce('Rift armor',2);if(v.role==='obsidian'&&distance(s,v.pos,source.pos)===1)reduce('Obsidian armor',1);if(v.role==='lasttitan'&&alive(s).some(w=>w.id!==v.id&&w.team===v.team))reduce('Last Titan formation',1);if(v.kind==='geomguard'&&tile(s,v.pos).h>tile(s,source.pos).h)reduce('Stone Sentinel armor',1);}
  if(direct&&source.team==='enemy'&&v.team==='player'){for(const [m,ally] of [['rangerward','r'],['earthward','g'],['shieldline','v'],['earthshield','v']]){const a=unit(s,ally);if(hasModifier(s,v.id,m)&&a?.hp>0&&distance(s,a.pos,v.pos)===1)reduce(MODIFIERS[m].name,1);}if(hasModifier(s,v.id,'ironburden'))reduce('Iron Burden',1);for(const m of ['brittleguard','fragilesight','fragileearth'])if(hasModifier(s,v.id,m)){n++;breakdown.push({label:MODIFIERS[m].name+' vulnerability',amount:1});}}
+ if(direct&&source.team!==v.team&&s.braced?.[v.id]){reduce('Brace',3);delete s.braced[v.id];}
  const protectedHit=direct&&source.team==='enemy'&&v.team==='player'&&guardActive(s,v.id);
  if(protectedHit){reduce('Guard',2+(hasSet(s,'formation')?1:0)+(hasModifier(s,'v','brittleguard')?2:0)+(hasModifier(s,'v','watchful')?1:0)+(hasModifier(s,'v','highguard')&&tile(s,v.pos).h>tile(s,source.pos).h?2:0));s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
  if(direct&&v.role==='warden'&&v.face===facing(s,v.pos,source.pos)&&alive(s).some(w=>w.id!==v.id&&w.team===v.team&&distance(s,w.pos,v.pos)===1))reduce('Warden formation',2);
@@ -395,13 +408,23 @@ function ricochetTarget(s,u,target){
  }
  return null;
 }
+function pullTile(s,u,v){return field(s).board.neighbors(v.pos).filter(p=>distance(s,u.pos,p)===1&&!occupant(s,p)&&!tile(s,p).wall&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1).sort((a,b)=>a-b)[0]??null;}
 export function act(s,id,action,target){
  const error=reason(s,id,action,target);if(error)return {ok:false,error};
  const u=unit(s,id),a=actionSpec(s,id,action),v=occupant(s,target);
  if(action==='move'||action==='reposition'){s.undo=u.team==='player'?copy({...s,undo:null}):null;}
  else s.undo=null;
  u.ap-=a.cost;s.stats.actions++;event(s,'action',unitName(u)+' uses '+a.name,{id,action,target});
- if(a.target==='tile'){const route=action==='leap'?{path:[target],damage:0}:routes(s,u,action).get(target);u.face=facing(s,route.path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;if(route.damage){s.stats.fallDamage+=damage(s,u,route.damage,u);event(s,'fall','Damaging descent',{id:u.id,target});}}
+ if(action==='hook'){v.pos=pullTile(s,u,v);s.combo??={};(s.combo[v.id]??={}).pushed=true;event(s,'push',unitName(v)+' pulled',{id:v.id,target:v.pos});}
+ else if(action==='exchange'||action==='transpose'){const p=u.pos;u.pos=v.pos;v.pos=p;event(s,'move','Positions exchanged',{id:u.id,target:u.pos});}
+ else if(action==='brace'){s.braced??={};s.braced[id]=true;event(s,'guard',unitName(u)+' braced',{id});}
+ else if(action==='challenge'||action==='tether'){s.slowed??={};s.slowed[v.id]=true;if(action==='tether')damage(s,v,1,u,{direct:true});event(s,'status',unitName(v)+' loses 1 AP next turn',{id:v.id});}
+ else if(action==='flare'){v.face=facing(s,v.pos,u.pos);event(s,'status',unitName(v)+' faces Ranger',{id:v.id});}
+ else if(action==='intercede'||action==='fieldaid'){const amount=Math.min(action==='intercede'?Math.min(3,u.hp-1):2,CLASSES[v.kind].hp-v.hp);if(action==='intercede')u.hp-=amount;v.hp+=amount;event(s,'heal',unitName(v)+' recovers '+amount+' HP',{id:v.id,target,amount});}
+ else if(action==='clearmud'||action==='barrier'||action==='anchor'||action==='level'){const t=tile(s,target);if(action==='clearmud')t.surface='grass';if(action==='barrier'){t.wall=true;t.immutable=true;}if(action==='anchor')t.immutable=true;if(action==='level')t.h=0;s.stats.terrain++;event(s,'terrain',a.name,{target});}
+ else if(action==='pulse'){for(const w of alive(s).filter(w=>w.team!==u.team&&distance(s,w.pos,target)<=1))damage(s,w,2,u);}
+ else if(action==='siphon'){const amount=damage(s,v,2,u,{direct:true});const heal=Math.min(amount,CLASSES[u.kind].hp-u.hp);u.hp+=heal;event(s,'heal',unitName(u)+' recovers '+heal+' HP',{id:u.id,target:u.pos,amount:heal});}
+ else if(a.target==='tile'){const route=['leap','dash'].includes(action)?{path:[target],damage:0}:routes(s,u,action).get(target);u.face=facing(s,route.path.at(-2)??u.pos,target);u.pos=target;s.stats.moves++;if(route.damage){s.stats.fallDamage+=damage(s,u,route.damage,u);event(s,'fall','Damaging descent',{id:u.id,target});}}
  else if(action==='bog'){tile(s,target).surface='mud';event(s,'terrain','Grass becomes mud',{target});s.stats.terrain++;}
  else if(a.target==='terrain'){
   const secondary=(hasModifier(s,id,'fault')||hasModifier(s,id,'tectonic')||hasModifier(s,id,'runesmith')||action==='lower'&&hasModifier(s,id,'landslide'))?faultTile(s,u,target,a.delta):null;
@@ -420,6 +443,8 @@ export function act(s,id,action,target){
   if(action==='strike'&&!v.hp&&(hasModifier(s,id,'pursuit')||hasModifier(s,id,'frenzy'))){u.ap=Math.min(apLimit(u),u.ap+a.cost);event(s,'refund','Pursuit refunds 1 AP',{id});}
   if(action==='shoot'&&id==='r'&&u.team==='player'){s.combo??={};(s.combo[v.id]??={}).shot=true;}
   if(action==='pinning'&&!tile(s,target).immutable&&!tile(s,target).wall&&tile(s,target).surface==='grass'){tile(s,target).surface='mud';s.stats.terrain++;event(s,'terrain','Pinning Shot creates mud',{target});}
+  if(action==='scatter')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(s,w.pos,v.pos)===1))damage(s,other,a.damage,u);
+  if(action==='sweep')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(s,w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1))damage(s,other,a.damage,u,{direct:true});
   if(action==='volley')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(s,w.pos,v.pos)===1&&tile(s,w.pos).h===tile(s,v.pos).h))damage(s,other,a.damage,u);
   if(action==='cleave')for(const other of alive(s).filter(w=>w.id!==v.id&&w.team!==u.team&&distance(s,w.pos,u.pos)===1&&Math.abs(tile(s,w.pos).h-tile(s,u.pos).h)<=1)){event(s,'aftershock','Cleave hits '+unitName(other),{id:other.id,target:other.pos});damage(s,other,a.damage,u,{direct:true});}
   if(secondary){event(s,'ricochet','Ricochet hits '+CLASSES[secondary.kind].name,{id:secondary.id,target:secondary.pos});damage(s,secondary,2,{pos:target,team:u.team},{direct:true});}
@@ -440,15 +465,15 @@ export function previewAction(s,id,action,target){
  const damage=impacts.filter(e=>e.type==='damage').reduce((n,e)=>n+e.amount,0);
  let summary=impacts.map(e=>e.message).join(' · ');
  if(ACTIONS[action].target==='tile'){
-  const path=action==='leap'?[target]:reachable(s,unit(s,id),action).get(target);
+  const path=['leap','dash'].includes(action)?[target]:reachable(s,unit(s,id),action).get(target);
   summary=path.length+' step'+(path.length===1?'':'s')+' · Elevation '+tile(s,target).h+(damage?' · '+damage+' fall damage':'')+(next.outcome?' · '+next.resultReason:'');
  }
- const terrainChanges=next.tiles.flatMap((t,i)=>t.h!==s.tiles[i].h||t.surface!==s.tiles[i].surface?[{pos:i,from:s.tiles[i].h,to:t.h,fromSurface:s.tiles[i].surface,toSurface:t.surface}]:[]);
+ const terrainChanges=next.tiles.flatMap((t,i)=>t.h!==s.tiles[i].h||t.surface!==s.tiles[i].surface||t.wall!==s.tiles[i].wall||t.immutable!==s.tiles[i].immutable?[{pos:i,from:s.tiles[i].h,to:t.h,fromSurface:s.tiles[i].surface,toSurface:t.surface,wall:t.wall,immutable:t.immutable}]:[]);
  const laneChanges=[];
  if(terrainChanges.length){
   const lanes=state=>new Map(alive(state).flatMap(u=>{
    const abilities=unitActions(state,u.id).filter(a=>['shoot','snipe','pebble'].includes(a));
-   return abilities.flatMap(a=>alive(state).filter(v=>v.team!==u.team&&distance(s,u.pos,v.pos)<=actionSpec(state,u.id,a).range&&clearLine(s,state,u.pos,v.pos)).map(v=>[u.id+':'+a+':'+v.id,{source:u.id,target:v.id,team:u.team,action:a,from:u.pos,to:v.pos}]));
+   return abilities.flatMap(a=>alive(state).filter(v=>v.team!==u.team&&distance(s,u.pos,v.pos)<=actionSpec(state,u.id,a).range&&clearLine(state,u.pos,v.pos)).map(v=>[u.id+':'+a+':'+v.id,{source:u.id,target:v.id,team:u.team,action:a,from:u.pos,to:v.pos}]));
   }));
   const before=lanes(s),after=lanes(next);
   for(const [k,l] of after)if(!before.has(k))laneChanges.push({...l,kind:'opened'});
@@ -464,12 +489,12 @@ export function previewAction(s,id,action,target){
 }
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo;for(const k of Object.keys(s))delete s[k];Object.assign(s,copy(snap));return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.outcome||!u||u.team!==s.phase||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
-export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(reserveCapacity(u),u.ap);s.combo={};s.phase='enemy';for(const u of alive(s))if(u.team==='enemy'){u.ap=baseAP(u)+(u.reserve??0);u.reserve=0;}event(s,'phase','Enemy phase');return true;}
+export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(reserveCapacity(u),u.ap);s.combo={};s.phase='enemy';for(const u of alive(s))if(u.team==='enemy'){u.ap=Math.max(1,baseAP(u)+(u.reserve??0)-(s.slowed?.[u.id]?1:0));u.reserve=0;}s.slowed={};event(s,'phase','Enemy phase');return true;}
 // Initial deterministic AI. Specialized role policies and objective strategy remain to port.
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
  const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);
- if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;for(const p of alive(s))if(p.team==='player'){p.ap=baseAP(p)+(p.reserve??0);p.reserve=0;}event(s,'phase','Player phase');}return null;}
+ if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;s.braced={};for(const p of alive(s))if(p.team==='player'){p.ap=baseAP(p)+(p.reserve??0);p.reserve=0;}event(s,'phase','Player phase');}return null;}
  const foes=alive(s).filter(v=>v.team==='player');
  if(u.kind==='medic'){const ally=alive(s).filter(v=>v.team===u.team&&v.id!==u.id&&!reason(s,u.id,'rune',v.pos)).sort((a,b)=>(CLASSES[b.kind].hp-b.hp)-(CLASSES[a.kind].hp-a.hp))[0];if(ally){act(s,u.id,'rune',ally.pos);return {id:u.id,action:'rune'};}}
  if(u.kind==='shaper'){const target=foes.filter(v=>!reason(s,u.id,'lower',v.pos)).sort((a,b)=>a.hp-b.hp)[0];if(target){act(s,u.id,'lower',target.pos);return {id:u.id,action:'lower'};}}

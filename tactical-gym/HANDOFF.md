@@ -579,3 +579,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-32: stone catalog and sets
 
 - Hex-31 regression/browser passed; large audits still running at start. Add 12 synergy and 15 cursed stones with combat effects, five automatic three-stone sets, searchable Stone Compendium from Journal and Game menu, active set summaries in Build Lab and expedition. Ability-specific stones require relevant jobs; cursed shrine respects prerequisites. Initial values provisional; no new action count. Tests cover catalog, set eligibility and representative stat changes. No undiscovered-stone tracking yet. Square reference untouched.
+
+
+## Hex-33: ability unlocking stones
+
+- Hex-32 regression/browser passed; audits still running. Add 18 ability stones and 18 actions (40 total): pull, exchange, brace, AP disruption, HP transfer, area attacks, direct leap, healing, mud removal, teleport exchange, walls, anchor, siphon, level and terrain pulse. Existing shared target validation, previews and planner commands; planner keys include brace/slow and wall/immutable flags. New tests exercise legal opening targets, preview isolation and committed validity. Presentation uses generic icons; dedicated ability feedback and balance pending. Square reference untouched.

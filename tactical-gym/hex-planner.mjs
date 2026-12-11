@@ -1,6 +1,6 @@
 // Bounded deterministic search using only public combat commands. A miss is not a proof of impossibility.
 import {alive,copy,unit,unitActions,targets,act,endRound,distance,clearLine,actionSpec,CLASSES,checkpoint} from './hex-combat.mjs';
-export function combatKey(s){return JSON.stringify([s.round,s.phase,s.outcome,s.guard,s.objective?.held,s.objective?.visited,s.combo??{},s.units.map(u=>[u.id,u.pos,u.hp,u.ap,u.face,u.reserve??0,u.baseAP??2,u.reserveCapacity??1]),s.tiles.map(t=>[t.h,t.surface])]);}
+export function combatKey(s){return JSON.stringify([s.round,s.phase,s.outcome,s.guard,s.objective?.held,s.objective?.visited,s.combo??{},s.braced??{},s.slowed??{},s.units.map(u=>[u.id,u.pos,u.hp,u.ap,u.face,u.reserve??0,u.baseAP??2,u.reserveCapacity??1]),s.tiles.map(t=>[t.h,t.surface,t.wall,t.immutable])]);}
 export function score(s,policy='baseline'){
  const preserve=policy==='preserve';
  if(s.outcome==='victory')return 100000-s.round*(preserve?1:10)+alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp*(preserve?8:1)+(preserve?70:0),0);
