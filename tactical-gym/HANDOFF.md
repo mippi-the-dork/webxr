@@ -633,3 +633,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-42: journey map and loadout UI
 
 - Replace numbered full-run grid with connected current-act nodes, compact act strip and portrait health/salvage panel. Actual route choices remain separate cards (no invented future branches). Add read-only expedition squad loadout with hero tabs, equipped stones and ability chips. Build Lab uses hero tabs and selectable stone tiles with native checkbox semantics, hover/focus details, preserved filters and capacity overrides. Correct dialog class reset. No balance changes. Hex-41 regression passed; browser/audit pending at start. Visual review pending.
+
+- Hex-41 browser smoke passed desktop/mobile combat and training/lab but asserted expedition title before asynchronous renderer initialization completed. Add explicit wait for expedition activation to test; rerun required to distinguish timing from runtime bug.
