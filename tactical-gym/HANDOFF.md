@@ -666,3 +666,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-48: journal and long-term progression
 
 - Hex-47 regression/audit/Pages passed; browser failed on hover due to ability-detail resizing and moving action buttons. Fix with fixed-height contextual pane at all viewport sizes, retain hover check. Journal hub now has five destinations with progress, hero-specific collection tabs and filters, separate set book with discovered vs activated distinctions, accomplishment emblems, searchable mastery ranks and visual successful build records. Undiscovered stone information remains inspectable as before. Pure presentation and mobile journal tests added. No profile/save/combat changes. CI and direct screenshot review pending. Next: onboarding.
+
+
+## Hex-49: guided onboarding
+
+- Hex-48 regression/audit/Pages passed. Browser desktop and portrait passed including HUD hover; landscape failed pan test at center of board, likely HUD interception. Change test to find a real unobstructed battlefield drag start/end, retain camera movement assertion. Add optional first-time Learn to play entry, three guided existing lessons, contextual hero/action/target highlighting, hide/show guidance, local lesson completion tracking separate from expedition profile, visual training path. No combat changes or mandatory tutorial gate. Guidance uses actual legal targets; existing 3D legal target overlays retained. Add pure hint tests and browser guide interaction check. CI and direct visual review pending. Next: responsive/accessibility audit and close outstanding browser failures.

@@ -448,3 +448,22 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 .build-showcase-hero{margin-top:8px;border-top:1px solid #9ebdb0;padding-top:6px}
 .build-showcase-hero>div:first-child{display:flex;gap:6px;align-items:center}.build-showcase-hero img{width:30px;height:34px;object-fit:contain}
 @media(max-width:520px){.collection-heroes{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-card-grid{grid-template-columns:1fr}.journal-navigation{gap:6px}#dialog #dialog-content .journal-nav{padding:8px}}
+
+/* Hex-49: optional guided lessons, no input lock or simulated actions. */
+#title-screen .title-learn{display:grid;gap:3px;background:#d3e5d9;color:#173f41;border:1px solid #9ebdb0}
+#title-screen .title-learn small{font-size:11px;color:#315653}
+#training-guide{position:absolute;top:120px;left:50%;transform:translateX(-50%);width:min(360px,85vw);z-index:6;background:#174f53f5;color:#fff1e6;border:1px solid #e3bc7e;border-radius:8px;padding:8px;box-shadow:0 3px 10px #093d4150;pointer-events:none}
+#training-guide[hidden]{display:none}
+.training-guide-head{display:flex;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#e6cb9a}
+#training-toggle{pointer-events:auto;background:#fff1e6;color:#173f41;padding:4px 7px;min-height:26px;font-size:10px}
+#training-instruction{margin:5px 0 0;font-size:12px;line-height:1.3}
+#hud .tutorial-focus{outline:3px solid #e3bc7e!important;outline-offset:2px}
+#board .tutorial-focus polygon{stroke:#e3bc7e;stroke-width:3px}
+.training-path{display:grid;gap:8px}
+#dialog #dialog-content .training-lesson{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:4px 8px;align-items:center;text-align:left;white-space:normal;background:#fffaf4;border:1px solid #9ebdb0;padding:10px}
+.training-lesson .menu-art{grid-row:1/3}.training-lesson small{grid-column:2}.training-state{grid-column:3;grid-row:1/3;font-size:11px;color:#52645e}
+#dialog .training-lesson[data-complete=true]{background:#e1eee6;border-color:#39765d}
+#dialog .training-start{background:#174f53;color:#fff1e6}
+@media(max-width:760px) and (orientation:portrait){#training-guide{top:114px;width:min(340px,90vw);padding:6px}}
+@media(max-height:500px) and (orientation:landscape){#training-guide{top:50px;width:min(300px,40vw);padding:5px}#training-instruction{font-size:10px}#training-toggle{min-height:22px}}
+.title-active #training-guide{visibility:hidden}
