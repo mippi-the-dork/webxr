@@ -22,3 +22,6 @@ Open the game. Move across both boundaries and around the seam, click and hold, 
 
 ## Prototype 02
 Corrected screen-right to positive tangent in both renderers, keyboard and pointer projection. Added XP thresholds, paused upgrade selection, six data-defined upgrades and multi-projectile bursts. Added road markings and camera matrix refresh. Browser verification pending. Tilt-shift, reference inventory and AR remain outstanding.
+
+## Prototype 03
+Six independently timed weapons, rank progression and acquisition, six weapon slots, passive slot groundwork, seeded upgrade choices, four enemy types, spatial grid projectile collision, capped shots/mines/effects/pickups with XP preservation. Both renderers display mines and damage effects. Tests added; browser and Node verification pending. Next: weapon-specific rank curves, evolutions, full reference catalog, miniature art/tilt-shift, AR.
