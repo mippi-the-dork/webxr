@@ -154,3 +154,5 @@
 .hex-expedition-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.expedition-act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.expedition-act small{grid-column:1/-1;font-size:11px}.expedition-act span{padding:4px 0;font-size:10px}
 @media(max-width:520px){.hex-expedition-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .build-lab .lab-upgrade[hidden]{display:none!important}.build-lab .stone-filters input[type=search]{width:100%;padding:8px;font:inherit}
+
+.collection-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #76a79b;border-radius:8px;margin:8px 0}.collection-summary div{display:grid;gap:4px;font-size:12px}.collection-summary progress{width:100%;height:7px;accent-color:#0a6f73}.journal-entry[data-discovered=true]{border-inline-start:4px solid #216b65}.journal-entry[data-discovered=false]{border-inline-start:4px solid #a0b5ae}.stone-filters select{width:100%}

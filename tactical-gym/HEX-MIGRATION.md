@@ -257,3 +257,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-39: progression UI refinement
 
 - Hex-38 regression, browser and encounter audit workflows passed. Add structured reward/camp/route cards, act-grouped map, full-squad stat deltas, set completion/loss previews, route objective/enemy summaries, Build Lab search/rarity/selected filters, automatic AP/reserve option and preserve scroll/focus on upgrade changes. Pure comparison helpers and tests. No new balance rules. Browser verification pending. Square reference retired.
+
+
+## Hex-40: collection and persistent build history
+
+- Hex-39 regression/browser/encounter audit passed. Profile records acquired expedition stones, completed sets and up to 30 successful final builds; idempotent and backward-compatible. Compendium discovery/owned filters, prerequisites and set relationships, collection bars by hero, Journal successful build menu and three new accomplishments. No permanent stat boosts, sandbox excluded, older unrecoverable build histories not reconstructed. Current run may backfill from retained rewards/current stones; traded-away historical camp acquisitions cannot always be recovered. Regression/browser pending.
