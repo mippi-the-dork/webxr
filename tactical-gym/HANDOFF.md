@@ -806,3 +806,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-75: health and status visual language
 
 - Hex-74 regression, design diagnostics, encounter audit and Pages passed; browser failed due strict selector `.hex-ghost` matching the newly added preview primitives, not an observed gameplay error. Narrow selector to ghost group and assert route/ring existence rather than weaken test. Add shared health thresholds and colors, distinct guard/brace/slow/priority/lowered/marked/displaced status SVG icons across 3D labels, flat tokens, roster and selected detail. Preserve exact status labels through titles/ARIA and selected detail. No mechanics changes. CI and direct visual review pending; next HUD cohesion and visual/performance QA. AR deferred.
+
+
+## Hex-76: gameplay HUD cohesion
+
+- Hex-75 all five workflows passed, including Hex-74 preview selector correction. Add compact squad/enemy roster headings and live survivor counts, unified cream/dark tactical console, clearer AP cost badges and ability group treatment, compact actual range/damage/target chips, contextual remaining AP/targeting/enemy turn summary beside End turn/Cancel. Preserve existing action IDs, semantics, keyboard navigation, fixed inspection height, responsive behavior and combat rules. Browser tests verify new contextual summary and ability chips. CI/direct visual review pending. Next comprehensive visual and performance QA; AR deferred.
