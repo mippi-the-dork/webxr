@@ -232,3 +232,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 - Hex-33 regression/browser/encounter workflows passed. Add thirteen functional three-stone sets (18 total) and fifteen deterministic battlefield conditions (20 total), including terrain changes, HP, AP and reserve adjustments. New runs use expanded condition catalog flag; existing runs retain prior route condition selection. All 100 layouts x 20 conditions structural validation, set activation tests. Terrain/condition solvability and full build balance not claimed. Square reference untouched.
 
 - Hex-34 first regression caught stale Lunge damage expectation: full Lancer branch now activates Pike Line (+1 damage beyond +2 Piercing Lance). Updated assertion; rerun pending.
+
+
+## Hex-35: salvage and four trade events
+
+- Hex-34 corrected regression passed. Add salvage (1 per victory, 3 boss, +1 elite), merchant purchases, same-hero stone exchange, two-stone epic forge, treasure vault choice. One activity per camp; transaction preview exposes costs and removed/gained stones; no job/AP stone trades or orphaned prerequisites. New runs only. Reference branch remains at f1f6e0faf82af86242347d61be4024ae04944d22; user authorized deletion if no longer needed, but connector has no delete-ref action and dependency scan incomplete; do not claim deleted. Square code still imported from main by hex expedition for legacy reward/recovery logic. Tests pending.
