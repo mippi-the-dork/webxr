@@ -25,7 +25,7 @@ oracle:{"name":"Storm Oracle","goal":"Defeat the enemy squad","brief":"The Oracl
 titan:{"name":"Stone Titan","goal":"Defeat the enemy squad","brief":"The Titan deals 2 extra damage when shoving. Stay away from ledges and blocked landing tiles."}
 };
 for(const [id,l] of Object.entries(EXPANSION_LAYOUTS)){const o=l.objective;ENCOUNTERS[id]={name:l.name,brief:l.brief,goal:!o?'Defeat the enemy squad':o[0]==='defend'?'Protect the gate for '+o[2]+' rounds':o[0]==='capture'?'Control the stones for 2 consecutive rounds':o[0]==='escort'?'Deliver the Geomancer to the exit':o[0]==='assassinate'?'Eliminate the priority target':o[0]==='rallypoint'?'Extract all surviving heroes':o[0]==='dominion'?'Control every site for 2 consecutive rounds':'Survive '+o[2]+' enemy phases'};}
-const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark',sh:'shaper',me:'medic',as:'assassin'};
+const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark',sh:'shaper',me:'medic',as:'assassin',pk:'pikeman',sb:'saboteur',bo:'bombardier',sg:'geomguard'};
 export function encounterState(id,hp=null,mods=[]){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;

@@ -69,10 +69,15 @@ export const CLASSES={
  marksman:{name:'Marksman',hp:6,actions:['move','shoot','reposition'],description:'Seeks firing lanes and higher ground.'},
  shaper:{name:'Earthbinder',hp:7,actions:['move','raise','lower'],description:'Reshapes terrain and damages enemies with Lower.'},
  medic:{name:'Mender',hp:6,actions:['move','rune','pebble'],description:'Restores wounded allies; uses Stone Toss otherwise.'},
- assassin:{name:'Shade',hp:7,actions:['leap','strike','reposition'],description:'Jumps over terrain to reach vulnerable targets.'}
+ assassin:{name:'Shade',hp:7,actions:['leap','strike','reposition'],description:'Jumps over terrain to reach vulnerable targets.'},
+ pikeman:{name:'Pikeman',hp:8,actions:['move','lunge','shove'],description:'Threatens enemies from two tiles away.'},
+ saboteur:{name:'Saboteur',hp:6,actions:['reposition','pinning','bog'],description:'Slows approaches with mud and ranged attacks.'},
+ bombardier:{name:'Bombardier',hp:7,actions:['move','volley','pebble'],description:'Punishes clustered heroes with area damage.'},
+ geomguard:{name:'Stone Sentinel',hp:9,actions:['move','strike','raise'],description:'Raises its own position to protect against direct attacks.'}
 };
 // Optional authored enemy roles; the standard campaign keeps its original AI.
 export const ENEMY_ROLES={warden:{name:'Iron Warden',description:'Extra frontal protection while an adjacent ally survives.'},oracle:{name:'Storm Oracle',description:'Shots from higher ground deal 2 extra damage.'},titan:{name:'Stone Titan',description:'Shoves deal 2 extra initial damage and threaten falls and collisions.'},
+ rustwarden:{name:'Rust Warden',description:'Reduces direct damage by 2 while standing in mud.'},glassoracle:{name:'Glass Oracle',description:'Long-range shots deal 1 extra damage, but adjacent direct attacks deal 1 extra damage to it.'},gravelord:{name:'Gravel Lord',description:'Shove deals 2 extra damage and gains 1 further damage against targets below it.'},siegekeeper:{name:'Siege Keeper',description:'Reduces direct damage by 2 while a living Mender is within two tiles.'},thunderhand:{name:'Thunder Hand',description:'Volley costs 1 AP and deals 3 damage.'},riftwarden:{name:'Rift Warden',description:'Direct damage from lower ground is reduced by 2.'},obsidian:{name:'Obsidian King',description:'Shove deals 3 damage; direct attacks from adjacent foes are reduced by 1.'},ashmarshal:{name:'Ash Marshal',description:'Strike gains 2 damage while a living ally is adjacent.'},ashqueen:{name:'Ash Queen',description:'Shoot gains 2 damage against targets in mud.'},voidoracle:{name:'Void Oracle',description:'Shoot has 6 range and ignores frontal armor only through normal facing rules.'},worldbreaker:{name:'Worldbreaker',description:'Shove deals 4 initial damage and prioritizes displacement impacts.'},lasttitan:{name:'The Last Titan',description:'Shove deals 3 damage; reduces direct damage by 1 while an ally survives.'},
  sentinel:{name:'Sentinel',description:'Holds its post, strikes adjacent foes and does not pursue.'},
  skirmisher:{name:'Skirmisher',description:'Withdraws when an enemy is adjacent if it can open a firing lane at safer distance, then shoots.'},
  breaker:{name:'Breaker',description:'Uses Shove instead of Strike when it can inflict a fall, edge impact or collision.'},
@@ -240,11 +245,11 @@ export const MODIFIERS={...EXPANSION_MODIFIERS,...AP_STONES,...CAMPAIGN_STONES,.
 export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.modifiers)&&s.modifiers.includes(m)&&MODIFIERS[m]?.unit===id;
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
- if(['breaker','titan'].includes(u.role))return [...new Set([...CLASSES[u.kind].actions,'shove'])];
+ if(['breaker','titan','gravelord','obsidian','worldbreaker','lasttitan'].includes(u.role))return [...new Set([...CLASSES[u.kind].actions,'shove'])];
  return [...new Set([...CLASSES[u.kind].actions,...Object.entries({lancer:['lunge'],sentineljob:['guard'],duelist:['riposte'],volleyjob:['volley'],pathfinder:['leap'],disruptor:['bog','pinning'],lifebinder:['rune'],riftwalker:['leap','excavate'],geomagus:['pebble','terraform']}).filter(([m])=>hasModifier(s,id,m)).flatMap(([,a])=>a),...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)])];
 }
 export function actionSpec(s,id,action){
- const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player')return u?.role==='titan'&&action==='shove'?{...base,damage:3}:base;
+ const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player'){const spec={...base};if(['titan','gravelord','obsidian','lasttitan'].includes(u?.role)&&action==='shove')spec.damage=3;if(u?.role==='worldbreaker'&&action==='shove')spec.damage=4;if(u?.role==='voidoracle'&&action==='shoot')spec.range=6;if(u?.role==='glassoracle'&&action==='shoot'){spec.range=5;spec.damage=4;}if(u?.role==='thunderhand'&&action==='volley'){spec.cost=1;spec.damage=3;}return spec;}
  const mods=s.modifiers??[];let spec={...base};
  // Catalog 12 uses the revised Stone Toss; older expeditions retain their original rules.
  if(action==='pebble'&&s.campaignRules>=12)Object.assign(spec,{cost:1,damage:1,description:'Deal 1 damage, plus 1 from higher ground. Emergency attack for the last surviving Geomancer. Requires a clear firing line.'});
@@ -283,6 +288,7 @@ function damage(s,v,n,source,{direct=false,components=null}={}){
  const breakdown=components?components.map(x=>({...x})):[{label:'Impact',amount:n}];
  const reduce=(label,amount)=>{const blocked=Math.min(n,amount);n=Math.max(0,n-amount);if(blocked)breakdown.push({label,amount:-blocked});};
  if(direct&&source.team==='enemy'&&hasModifier(s,v.id,'bloodedge')){n++;breakdown.push({label:'Blood Edge vulnerability',amount:1});}
+ if(direct&&v.team!==source.team){if(v.role==='rustwarden'&&tile(s,v.pos).surface==='mud')reduce('Rust armor',2);if(v.role==='glassoracle'&&distance(s,v.pos,source.pos)===1){n++;breakdown.push({label:'Fragile glass',amount:1});}if(v.role==='siegekeeper'&&alive(s).some(w=>w.kind==='medic'&&w.team===v.team&&distance(s,w.pos,v.pos)<=2))reduce('Mender protection',2);if(v.role==='riftwarden'&&tile(s,v.pos).h>tile(s,source.pos).h)reduce('Rift armor',2);if(v.role==='obsidian'&&distance(s,v.pos,source.pos)===1)reduce('Obsidian armor',1);if(v.role==='lasttitan'&&alive(s).some(w=>w.id!==v.id&&w.team===v.team))reduce('Last Titan formation',1);if(v.kind==='geomguard'&&tile(s,v.pos).h>tile(s,source.pos).h)reduce('Stone Sentinel armor',1);}
  const protectedHit=direct&&source.team==='enemy'&&v.team==='player'&&guardActive(s,v.id);
  if(protectedHit){reduce('Guard',2+(hasModifier(s,'v','watchful')?1:0)+(hasModifier(s,'v','highguard')&&tile(s,v.pos).h>tile(s,source.pos).h?2:0));s.guard=null;event(s,'guard','Bulwark Stance blocks 2 damage',{id:v.id});}
  if(direct&&v.role==='warden'&&v.face===facing(s,v.pos,source.pos)&&alive(s).some(w=>w.id!==v.id&&w.team===v.team&&distance(s,w.pos,v.pos)===1))reduce('Warden formation',2);
@@ -302,6 +308,9 @@ function attackComponents(s,u,v,action,a){
  if(action==='strike'&&hasModifier(s,id,'faultstrike')&&s.combo?.[v.id]?.lowered)add('Fault Strike',2);
  if(action==='shoot'&&hasModifier(s,id,'followthrough')&&s.combo?.[v.id]?.pushed)add('Follow Through',2);
  if(action==='shoot'&&hasModifier(s,id,'coverfire')&&unit(s,'v')?.hp>0&&distance(s,unit(s,'v').pos,v.pos)===1)add('Cover Fire',2);
+ if(action==='shove'&&u.role==='gravelord'&&high)add('Gravel Lord',1);
+ if(action==='strike'&&u.role==='ashmarshal'&&alive(s).some(w=>w.id!==u.id&&w.team===u.team&&distance(s,w.pos,u.pos)===1))add('Ash Marshal formation',2);
+ if(action==='shoot'&&u.role==='ashqueen'&&tile(s,v.pos).surface==='mud')add('Ash Queen',2);
  if(action==='strike'&&rear&&hasModifier(s,id,'flank'))add('Flanking Strike',2);
  if(action==='riposte'&&v.hp>u.hp)add('Riposte',2+(hasModifier(s,id,'duelistmaster')?2:0));
  if(action==='shove'&&hasModifier(s,id,'counterweight')&&tile(s,u.pos).h<tile(s,v.pos).h)add('Counterweight',1);
@@ -447,13 +456,15 @@ export function enemyAction(s){
  if(u.kind==='medic'){const ally=alive(s).filter(v=>v.team===u.team&&v.id!==u.id&&!reason(s,u.id,'rune',v.pos)).sort((a,b)=>(CLASSES[b.kind].hp-b.hp)-(CLASSES[a.kind].hp-a.hp))[0];if(ally){act(s,u.id,'rune',ally.pos);return {id:u.id,action:'rune'};}}
  if(u.kind==='shaper'){const target=foes.filter(v=>!reason(s,u.id,'lower',v.pos)).sort((a,b)=>a.hp-b.hp)[0];if(target){act(s,u.id,'lower',target.pos);return {id:u.id,action:'lower'};}}
  if(u.kind==='assassin'&&!foes.some(v=>!reason(s,u.id,'strike',v.pos))){const landing=targets(s,u.id,'leap').filter(p=>foes.some(v=>distance(s,p,v.pos)===1&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1)).sort((a,b)=>tile(s,b).h-tile(s,a).h||a-b)[0];if(landing!==undefined){act(s,u.id,'leap',landing);return {id:u.id,action:'leap'};}}
- const attack=u.kind==='marksman'?'shoot':u.kind==='medic'?'pebble':'strike';
+ if(u.kind==='geomguard'&&tile(s,u.pos).h<1&&!reason(s,u.id,'raise',u.pos)&&foes.some(v=>distance(s,u.pos,v.pos)<=3)){act(s,u.id,'raise',u.pos);return {id:u.id,action:'raise'};}
+ if(u.kind==='bombardier'){const groups=foes.filter(v=>!reason(s,u.id,'volley',v.pos)).map(v=>({v,n:foes.filter(w=>w.id!==v.id&&distance(s,w.pos,v.pos)===1&&tile(s,w.pos).h===tile(s,v.pos).h).length})).sort((a,b)=>b.n-a.n||a.v.hp-b.v.hp);if(groups.length){act(s,u.id,'volley',groups[0].v.pos);return {id:u.id,action:'volley'};}}
+ const attack=u.kind==='marksman'?'shoot':['medic','bombardier'].includes(u.kind)?'pebble':u.kind==='pikeman'?'lunge':u.kind==='saboteur'?'pinning':'strike';
  const target=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>(u.role==='hunter'?tile(s,a.pos).h-tile(s,b.pos).h:0)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
  if(unitActions(s,u.id).includes('shove')){const push=foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>({v,landing:shoveLanding(field(s),s.units,u,v)})).filter(({landing:l})=>l.kind==='edge'||l.kind==='collision'||l.damage>0).sort((a,b)=>(b.landing.damage??0)-(a.landing.damage??0)||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];if(push){act(s,u.id,'shove',push.v.pos);return {id:u.id,action:'shove'};}}
  if(u.role==='skirmisher'&&foes.some(v=>distance(s,u.pos,v.pos)===1)){const retreat=[...routes(s,u)].filter(([p,r])=>r.damage===0&&foes.every(v=>distance(s,p,v.pos)>1)&&foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||a-b)[0];if(retreat){act(s,u.id,'move',retreat[0]);return {id:u.id,action:'move'};}}
  if(target){act(s,u.id,attack,target.pos);return {id:u.id,action:attack};}
  const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
- const moveAction=['marksman','assassin'].includes(u.kind)?'reposition':'move';const moves=[...routes(s,u,moveAction)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
+ const moveAction=['marksman','assassin','saboteur'].includes(u.kind)?'reposition':'move';const moves=[...routes(s,u,moveAction)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
  if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,moveAction,moves[0][0]);return {id:u.id,action:moveAction};}
  u.reserve=Math.min(reserveCapacity(u),u.ap);u.ap=0;return {id:u.id,action:'wait'};
 }

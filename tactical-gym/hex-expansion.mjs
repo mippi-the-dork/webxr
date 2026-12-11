@@ -1720,7 +1720,7 @@ export const EXPANSION_LAYOUTS={
         0,
         -1,
         8,
-        "warden"
+        "rustwarden"
       ],
       [
         "m",
@@ -1763,6 +1763,10 @@ export const EXPANSION_LAYOUTS={
       [
         1,
         -1
+      ],
+      [
+        0,
+        -1
       ]
     ],
     "objective": null
@@ -1784,7 +1788,7 @@ export const EXPANSION_LAYOUTS={
         2,
         -1,
         6,
-        "oracle"
+        "glassoracle"
       ],
       [
         "sh",
@@ -1830,7 +1834,7 @@ export const EXPANSION_LAYOUTS={
         -1,
         0,
         9,
-        "titan"
+        "gravelord"
       ],
       [
         "m",
@@ -1888,7 +1892,7 @@ export const EXPANSION_LAYOUTS={
         0,
         0,
         9,
-        "warden"
+        "siegekeeper"
       ],
       [
         "me",
@@ -1937,11 +1941,11 @@ export const EXPANSION_LAYOUTS={
     "radius": 4,
     "enemies": [
       [
-        "sh",
+        "bo",
         1,
         -1,
         7,
-        null
+        "thunderhand"
       ],
       [
         "m",
@@ -1994,7 +1998,7 @@ export const EXPANSION_LAYOUTS={
         -1,
         0,
         9,
-        "warden"
+        "riftwarden"
       ],
       [
         "sh",
@@ -2052,7 +2056,7 @@ export const EXPANSION_LAYOUTS={
         0,
         -1,
         9,
-        "titan"
+        "obsidian"
       ],
       [
         "me",
@@ -2110,7 +2114,7 @@ export const EXPANSION_LAYOUTS={
         3,
         -1,
         6,
-        "oracle"
+        "ashqueen"
       ],
       [
         "as",
@@ -2167,7 +2171,7 @@ export const EXPANSION_LAYOUTS={
         -1,
         0,
         9,
-        "titan"
+        "worldbreaker"
       ],
       [
         "sh",
@@ -2177,10 +2181,10 @@ export const EXPANSION_LAYOUTS={
         null
       ],
       [
-        "me",
+        "bo",
         2,
         1,
-        6,
+        7,
         null
       ]
     ],
@@ -2230,7 +2234,7 @@ export const EXPANSION_LAYOUTS={
         0,
         -1,
         9,
-        "warden"
+        "ashmarshal"
       ],
       [
         "me",
@@ -2240,10 +2244,10 @@ export const EXPANSION_LAYOUTS={
         null
       ],
       [
-        "as",
+        "pk",
         1,
         1,
-        7,
+        8,
         null
       ]
     ],
@@ -2283,7 +2287,7 @@ export const EXPANSION_LAYOUTS={
         3,
         -1,
         6,
-        "oracle"
+        "voidoracle"
       ],
       [
         "sh",
@@ -2293,11 +2297,11 @@ export const EXPANSION_LAYOUTS={
         null
       ],
       [
-        "b",
+        "sb",
         1,
         1,
-        9,
-        "breaker"
+        6,
+        null
       ]
     ],
     "h": [
@@ -2341,7 +2345,7 @@ export const EXPANSION_LAYOUTS={
         -1,
         0,
         9,
-        "titan"
+        "lasttitan"
       ],
       [
         "b2",
@@ -2351,10 +2355,10 @@ export const EXPANSION_LAYOUTS={
         "breaker"
       ],
       [
-        "me",
+        "sg",
         3,
         -1,
-        6,
+        9,
         null
       ]
     ],
@@ -2464,11 +2468,11 @@ export const EXPANSION_LAYOUTS={
         "hunter"
       ],
       [
-        "b2",
+        "pk",
         1,
         1,
-        4,
-        "breaker"
+        7,
+        null
       ]
     ],
     "h": [
@@ -2608,10 +2612,10 @@ export const EXPANSION_LAYOUTS={
         "hunter"
       ],
       [
-        "me",
+        "sb",
         1,
         1,
-        5,
+        6,
         null
       ]
     ],
@@ -2910,11 +2914,11 @@ export const EXPANSION_LAYOUTS={
         null
       ],
       [
-        "b2",
+        "sg",
         1,
         1,
         9,
-        "breaker"
+        null
       ]
     ],
     "h": [
@@ -2968,7 +2972,7 @@ export const EXPANSION_LAYOUTS={
         "oracle"
       ],
       [
-        "as",
+        "bo",
         2,
         1,
         7,

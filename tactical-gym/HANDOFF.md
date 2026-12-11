@@ -564,3 +564,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Hex-28 regression/browser/encounter workflows passed; expedition audit still running at start of pass. Add 29 authored layouts (75 total), including 12 alternate/new boss encounters (18 total), nine-act 36-battle default Grand Expedition with two boss routes per act. Classic 12 and extended 24 modes retained. Existing saves retain length and fixed boss routes. Camps, conditions, reward eligibility and journal support 36 stages. Synthetic progression test validates all 36 stages and both boss choices; actual solvability pending. Bosses use existing classes/roles, no unique new AI mechanics claimed. Square reference untouched.
 
 - Corrected Hex-29 count: 30 new layouts (12 bosses, 18 regular), 76 total. Initial regression failed only on expected count 75; corrected assertion. All layouts and actual 36-battle completion still require validation.
+
+
+## Hex-30: enemy and boss identities
+
+- Hex-29 corrected regression passed. Grand expedition audit logs unavailable (GitHub blob 404); do not claim combat completion. Add four enemy classes (Pikeman, Saboteur, Bombardier, Stone Sentinel), actual AI behavior and 12 distinct alternate boss role rules. Integrate into eight additional formations. Temporary existing art proxies. Tests cover boss role identity, action specs and bounded AI execution. No new layout or mission count this pass. Square reference untouched.
