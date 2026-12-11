@@ -242,3 +242,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-36: branch retirement and combat readability
 
 - Verified reference SHA f1f6e0faf82af86242347d61be4024ae04944d22 is ancestor of main (129 ahead / 0 behind before pass). No code search hits for branch name; full tracked dependency audit pending. Hex-35 four workflows passed. Extract classic Catalog 14 reward/recovery contract into hex-classic-rewards.mjs, using hex catalog ordered legacy subset; parity test against retained square implementation. New extended runs use length-aware recovery, old saves preserve old behavior. Add 18 ability icons, selected hero status labels, flat objective completion and priority-target markers, expanded action overlays. Branch not deleted; user will delete manually after verification. Legacy square files remain for historical regression workflows, not for hex runtime.
+
+
+## Hex-37: reference retirement verification and 3D markers
+
+- Hex-36 all four workflows passed. Inspected all 28 repository workflow definitions and hex runtime module imports (including shared art/audio); no reference branch dependency. Reference is ancestor of main. Pages configuration endpoint not available to connector; verify deployment source in Settings > Pages is main or GitHub Actions before manual deletion. Add shared objective/status marker functions, 3D objective completion and priority/guard/disruption/combo labels, improved dash/ranged previews. No new balance changes. Reference branch not deleted by assistant.
