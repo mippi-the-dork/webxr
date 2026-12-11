@@ -252,3 +252,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-38: enemy visual differentiation and combat feedback
 
 - User deleted square-grid-reference; branch search confirms absent; main remained at Hex-37 with regression/browser/encounter workflows all successful. No reference branch required. Add distinct procedural models and seven dedicated portrait SVGs for Earthbinder, Mender, Shade, Pikeman, Saboteur, Bombardier and Stone Sentinel. Add committed healing/status cues, floating 3D labels and synthesized healing/disruption audio. No combat balance changes. Actual visual screenshot review pending.
+
+
+## Hex-39: progression UI refinement
+
+- Hex-38 regression, browser and encounter audit workflows passed. Add structured reward/camp/route cards, act-grouped map, full-squad stat deltas, set completion/loss previews, route objective/enemy summaries, Build Lab search/rarity/selected filters, automatic AP/reserve option and preserve scroll/focus on upgrade changes. Pure comparison helpers and tests. No new balance rules. Browser verification pending. Square reference retired.

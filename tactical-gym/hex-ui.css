@@ -144,3 +144,13 @@
 .hex-world-objective{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:600;white-space:nowrap;color:#ffe6a5;background:#173f42e8;padding:2px 5px;border-radius:4px;pointer-events:none}.hex-world-objective[data-complete=true]{color:#a9e9b8}.hex-world-status{display:block;font-size:10px;line-height:1.2;color:#ffe6a5}.hex-world-status[data-kind=priority]{color:#ffad9b}.hex-world-status[data-kind=synergy]{color:#a9e9b8}.hex-world-status[data-kind=slow]{color:#f6d78b}
 
 .hex-world-heal{color:#a9e9b8!important}.hex-world-effect{color:#ffe6a5!important;font-size:11px!important;max-width:160px;text-align:center;white-space:normal!important}
+
+/* Progression UI: separate choice title, description and consequences. */
+#dialog-content.progression-menu{display:grid;gap:9px}
+#dialog-content .progression-card{display:grid;gap:5px;text-align:left;padding:12px;white-space:normal;line-height:1.4;min-width:0}
+.progression-card strong{font-size:15px;font-weight:600}.progression-description{font-size:13px;line-height:1.4}
+#dialog-content .progression-card small{display:block;margin:0;text-transform:none;font-size:12px;line-height:1.35}
+#dialog-content .set-change{border-top:1px solid #76a79b88;padding-top:5px;font-weight:600}
+.hex-expedition-map{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.expedition-act{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}.expedition-act small{grid-column:1/-1;font-size:11px}.expedition-act span{padding:4px 0;font-size:10px}
+@media(max-width:520px){.hex-expedition-map{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.build-lab .lab-upgrade[hidden]{display:none!important}.build-lab .stone-filters input[type=search]{width:100%;padding:8px;font:inherit}
