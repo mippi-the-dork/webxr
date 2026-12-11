@@ -751,3 +751,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-64: committed character reactions and defeat animation
 
 - Hex-63 regression and Pages passed; browser/design/encounter audit pending at start. Add actual defeated unit snapshot, temporary non-interactive 3D miniature retained through lethal displacement and collapse, flat equivalent portrait departure, living hit recoil and actor-specific casting/archery posture. No simulation changes. Reduced-motion skips added body motion. Tests cover actual lethal shove positions and reaction endpoints. CI and direct audiovisual verification pending. Next: audio layering / focused attack QA; AR deferred.
+
+
+## Hex-65: layered attack audio
+
+- Add bow tension, multi-target impacts, earth rumble, shield clang and aftershock debris layers, scheduled from committed action/impact cues. Preserve volume, mute and active-source cap. No external assets or combat changes. CI and direct listening pending. User requested focused combat presentation passes; next review actual visual/audio behavior, then return to broader polish and onboarding. AR remains deferred.

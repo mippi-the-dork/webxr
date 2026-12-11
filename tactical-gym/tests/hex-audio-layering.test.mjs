@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {soundPlan,SOUNDS} from '../audio.mjs';import {actionEffect} from '../hex-attack-effects.mjs';
+const cue=(action)=>({action,fx:actionEffect(action),impact:{kind:'ranged',impact:230,duration:420},events:[],moves:[],terrain:[],hits:[],heals:[],status:[],guard:null});
+test('layered audio uses committed multi-target and terrain effects',()=>{const c=cue('volley');c.hits=[{pos:1},{pos:2}];const p=soundPlan(c,[]);assert.ok(p.some(x=>x.id==='multiImpact'));assert.ok(p.every(x=>SOUNDS[x.id]&&x.at>=0));const t=cue('terraform');t.terrain=[{pos:1},{pos:2}];assert.ok(soundPlan(t,[]).some(x=>x.id==='earthRumble'));});
+test('single ordinary shot does not receive multi-target cue',()=>{const c=cue('shoot');c.hits=[{pos:1}];assert.ok(!soundPlan(c,[]).some(x=>x.id==='multiImpact'));});
