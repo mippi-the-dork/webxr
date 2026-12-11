@@ -31,3 +31,6 @@ See [the category checklists](./docs/README.md). Native terminology only; initia
 
 ## Prototype 05
 Central stat derivation and 19 ordinary equipment definitions, additive/multiplicative stacking, weighted selection, armor, contact immunity, regeneration, revival, variable HP, XP multipliers and weapon area/velocity/duration hooks. Existing weapon rank curves remain provisional. Luck, scrap, density and fever consumers pending. Tests authored but not run; no browser verification. Next: weapon-specific rank tables and advanced recipes.
+
+## Prototype 06
+Nine base weapon rank tables, seven advanced forms, stat allowlists, rank descriptions, returning blades, boundary ricochet, randomized area strikes and per-projectile piercing. Recipes temporarily offered at level-up; crate eligibility, fusions and gifts remain pending. Added dedicated test workflow; results not yet verified. All numbers provisional. Next: reward crates, enemy/wave director, additional weapon families.

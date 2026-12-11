@@ -35,3 +35,17 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 04-031 | Recipe discovery collection
 
 Recipes are initial design targets; each condition, rank and behavior must be checked before locking. No claim of exhaustive recipes.
+
+## Prototype 06 implemented recipe rules
+
+| Base weapon | Equipment | Advanced result |
+|---|---|---|
+| Machine Gun | Velocity Kit | Bulletstorm |
+| Rocket Pod | High-Caliber Rounds | Inferno Rockets |
+| Shock Coil | Repair Pump | Life Circuit |
+| Defense Drones | Extended Battery | Drone Fortress |
+| Returning Saw | Lucky Dice | Fortune Cutter |
+| Ricochet Cannon | Armor Plating | Reactor Ricochet |
+| Tesla Strike | Twin Mount | Thunder Grid |
+
+Requires base rank 8 and equipment rank 1. Provisional delivery via level-up choice (reward crates pending). Replaces base weapon in same slot, preserves equipment and prevents reacquisition of evolved parent. These are prototype recipes; distinct future facing-directed weapon may require revisiting Bulletstorm naming. Fusion and gift mechanics remain outstanding.

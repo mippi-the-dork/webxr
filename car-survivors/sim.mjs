@@ -1,6 +1,6 @@
 import {baseStats,hit} from './stats.mjs';
 import {SpatialGrid} from './spatial.mjs';
-import {tickWeapons,tickTraps,blast} from './weapons.mjs';
+import {tickWeapons,tickTraps,tickShots} from './weapons.mjs';
 import {checkLevel} from './upgrades.mjs';
 export const INNER=82,OUTER=118,MID=100,TAU=Math.PI*2;
 export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -11,4 +11,4 @@ function rand(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed
 export function step(s,input,dt){if(s.p.hp<=0||s.pending.length)return;s.time+=dt;s.invuln=Math.max(0,s.invuln-dt);const p=s.p;p.hp=Math.min(s.stats.hp,p.hp+s.stats.recovery*dt);move(p,input.x,input.y,dt,s.build.speed);const a=Math.atan2(p.z,p.x);s.spawn-=dt;if(s.spawn<=0&&s.enemies.length<350){s.spawn=Math.max(.11,.65-s.time*.008)/s.stats.threat;const b=a+(rand(s)<.5?-1:1)*(.38+rand(s)*.15),r=INNER+3+rand(s)*(OUTER-INNER-6);const roll=rand(s),kind=s.time>35&&roll<.18?"truck":s.time>15&&roll<.42?"bike":s.time>60&&roll>.85?"interceptor":"car";const spec={car:[2,5,10],bike:[1,9,7],truck:[9,3.5,18],interceptor:[4,7,12]}[kind];s.enemies.push({x:r*Math.cos(b),z:r*Math.sin(b),yaw:0,hp:spec[0]*s.stats.threat,speed:spec[1]*s.stats.threat,contact:spec[2],kind})}
 let nearest=null,best=Infinity;for(const e of s.enemies){const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<best){nearest=e;best=d}const dr=Math.hypot(p.x,p.z)-Math.hypot(e.x,e.z),da=wrap(a+(e.kind==="interceptor"?input.x*.12:0)-Math.atan2(e.z,e.x))*Math.hypot(e.x,e.z);move(e,da/Math.max(1,Math.hypot(da,dr)),dr/Math.max(1,Math.hypot(da,dr)),dt,e.speed||5);if(d<1.8)hit(s,e.contact||10)}
 s.grid.rebuild(s.enemies);tickWeapons(s,s.grid,nearest,best,dt);tickTraps(s,s.grid,dt);
-for(const b of s.shots){b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;for(const e of s.grid.near(b.x,b.z,1.3)){if(e.hp>0&&Math.hypot(e.x-b.x,e.z-b.z)<1.3){if(b.kind==="rocket")blast(s,s.grid,b.x,b.z,3.5*s.stats.area,b.damage,"rocket");else e.hp-=b.damage;b.life=0;break}}}s.shots=s.shots.filter(b=>b.life>0);s.enemies=s.enemies.filter(e=>{if(e.hp>0)return true;s.kills++;if(s.drops.length<4000)s.drops.push({x:e.x,z:e.z,value:1});else s.drops[s.kills%s.drops.length].value++;return false});s.drops=s.drops.filter(d=>{if(Math.hypot(d.x-p.x,d.z-p.z)<s.build.magnet){s.xp+=(d.value||1)*s.stats.growth;return false}return true});checkLevel(s)}
+tickShots(s,s.grid,dt,INNER,OUTER);s.enemies=s.enemies.filter(e=>{if(e.hp>0)return true;s.kills++;if(s.drops.length<4000)s.drops.push({x:e.x,z:e.z,value:1});else s.drops[s.kills%s.drops.length].value++;return false});s.drops=s.drops.filter(d=>{if(Math.hypot(d.x-p.x,d.z-p.z)<s.build.magnet){s.xp+=(d.value||1)*s.stats.growth;return false}return true});checkLevel(s)}

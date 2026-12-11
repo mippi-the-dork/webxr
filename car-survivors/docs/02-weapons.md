@@ -47,3 +47,7 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 02-043 | Afterimage | original damaging circuit trail
 
 Each weapon requires targeting, hitbox, base damage, timing, speed, count, lifetime, pierce, knockback, rarity, unlock, all rank deltas, stat flags, advanced recipe and tests. Existing prototypes are not complete parity. Additional content families need item-by-item expansion.
+
+## Prototype 06 weapon rank contract
+
+Nine base weapons now have eight authored ranks. Seven advanced forms have separate base values. Runtime definitions in [weapon-data.mjs](../weapon-data.mjs) are the numeric source of truth; each rank records cumulative deltas to damage, interval, count, velocity, lifetime, radius or pierce. Stat allowlists prevent irrelevant global modifiers from affecting weapons. Returning Saw reverses toward vehicle at half lifetime; Ricochet Cannon reflects at ring boundaries; Tesla Strike selects nearby enemies without replacement. All values provisional, not verified parity. Piercing tracks already-hit enemies per projectile; returning blades clear history once on return. Knockback remains pending.
