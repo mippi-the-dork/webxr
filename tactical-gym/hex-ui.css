@@ -586,3 +586,12 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #dialog .loadout-ability small{font-size:12px;line-height:1.4}
 
 #dialog .training-chapter{margin:10px 0 2px;color:#174f53;font-size:15px}
+
+/* Hex-55: optional, conditional threat forecast and enemy intelligence. */
+#enemy-forecast[aria-pressed=true]{background:#ffd5c6;color:#783e38;border-color:#e3bc7e}
+#forecast-summary:not([hidden]){display:block;color:#ffe0c7;font-size:12px;line-height:1.35;border-top:1px solid #9ebdb0;padding-top:4px}
+#dialog .enemy-intel-card{display:grid;gap:7px;background:#fffaf4;border:1px solid #9ebdb0;border-radius:8px;padding:12px}
+.enemy-intel-heading{display:flex;align-items:center;gap:10px}.enemy-intel-heading img{width:44px;height:48px;object-fit:contain}.enemy-intel-heading div{display:grid;gap:3px}
+#dialog .enemy-intel-card p{margin:0;font-size:13px;line-height:1.4}
+#dialog .enemy-counter{background:#e1eee6;border-radius:5px;padding:8px}
+.enemy-sequence{display:flex;flex-wrap:wrap;gap:5px}.enemy-sequence span{background:#f3e4de;color:#783e38;border:1px solid #c99f8d;border-radius:5px;padding:6px;font-size:12px}

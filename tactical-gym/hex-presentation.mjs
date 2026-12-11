@@ -4,7 +4,7 @@ export function forecast(s){
  if(s.phase!=='player'||s.outcome)return null;
  const next=copy(s);next.events=[];beginEnemy(next);
  const steps=[];let guard=0;
- while(next.phase==='enemy'&&!next.outcome&&guard++<1000){const result=enemyAction(next);if(result)steps.push(result);}
+ while(next.phase==='enemy'&&!next.outcome&&guard++<1000){const prior=next.units.map(u=>({id:u.id,pos:u.pos,hp:u.hp})),eventCount=next.stats.actions;const result=enemyAction(next);if(result){const event=next.stats.actions>eventCount?next.events.findLast(e=>e.type==='action'):null;steps.push({...result,target:event?.target??null,from:prior.find(u=>u.id===result.id)?.pos,changes:prior.flatMap(u=>{const v=unit(next,u.id);return v.hp!==u.hp||v.pos!==u.pos?[{id:u.id,from:u.pos,to:v.pos,hpBefore:u.hp,hpAfter:v.hp}]:[];})});}}
  if(next.phase==='enemy'&&!next.outcome)return null;
  const damage=alive(s).filter(u=>u.team==='player').map(u=>({id:u.id,pos:u.pos,name:unitName(u),amount:u.hp-unit(next,u.id).hp,remaining:unit(next,u.id).hp})).filter(u=>u.amount>0);
  return {damage,steps,outcome:next.outcome};

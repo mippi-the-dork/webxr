@@ -699,3 +699,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-54: expanded training curriculum
 
 - Hex-53 all four workflows passed. Expand three lessons to ten with reserve AP, rear attacks, Guard, earthworks, extraction, Lunge and Flare cooperation. Use existing combat state and objectives; add contextual guidance and chapter grouping. Tests exercise actual combat mechanics; reserve and guard tests verify the mechanic, not full victory paths. CI pending. Next: validate lesson solvability and guidance, then enemy telegraphing. No expedition or combat rule changes.
+
+
+## Hex-55: enemy intelligence and conditional threat preview
+
+- Hex-54 all four workflows passed. Restore optional threat preview using existing deterministic forecast on cloned combat state, enrich forecast steps with actual action targets and HP/position deltas, expose enemy class behavior and counterplay, per-enemy predicted action sequence, damage markers in 2D/3D and summary. No AI policy, combat balance or save changes. Prediction assumes immediate End Turn; never promises future behavior after player changes state. Added purity/parity and browser interaction checks. CI pending. Reserve/Guard full victory paths still need verification. Next: encounter variety and tactical identity.
