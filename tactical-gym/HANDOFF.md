@@ -848,3 +848,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-82: uniform action controls and environmental water motion
 
 - Hex-81 all five workflows passed. User screenshot: unequal direct/category widths, dark movement accent, redundant numeric and pip AP in selected header. Shared responsive width/height for all action tiles including Back; bright blue movement accent and darker readable icon; remove numeric AP badge, keep capacity/reserve pips with accessible exact AP title. Browser tests verify uniform dimensions, movement color and single AP display; Build Lab AP assertion uses accessible label. Add subtle deterministic water rings using existing throttled pulse loop, suppressed during action/preview/reduced-motion/hidden/dialog/title, disposed on redraw. No additional render loop or simulation changes. Ambient audio and broader environmental detail deferred to next pass; CI and direct visual review pending. AR remains deferred.
+
+
+## Hex-83: user-requested HUD and hex masonry cleanup
+
+- Hex-82 all five workflows passed. Remove side roster AP pips, retain selected character AP star silhouettes (standard/reserve), align both roster headings, move existing End turn/Cancel control into action tray with matching dimensions and 0 AP badge, preserve actual turn flow and input lock. Replace square wall core/cap with cached six-sided geometry and masonry joints on all six faces. Updated browser assertions for new roster/turn semantics. No simulation/AR changes. CI and visual review pending; soundscape follows separately.

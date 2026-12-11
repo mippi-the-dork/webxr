@@ -14,7 +14,7 @@ export function terrainArt(h,surface,parity){
  return {cap:surface==='water'?0x0a6f73:ground[0][parity%2],side:surface==='water'?0x275f66:ground[1],accent:surface==='water'?0x91d7d0:0xd9e4cd};
 }
 export function createArt(T,mesh){
- const box=new T.BoxGeometry(1,1,1),helm=new T.IcosahedronGeometry(1,1),pauldron=new T.DodecahedronGeometry(1,0),ball=new T.IcosahedronGeometry(1,0),cone=new T.ConeGeometry(1,1,6),cylinder=new T.CylinderGeometry(1,1,1,8),robe=new T.CylinderGeometry(.57,1,1,8),bow=new T.TorusGeometry(1,.13,5,12,Math.PI),crystal=new T.OctahedronGeometry(1);
+ const wallHex=new T.CylinderGeometry(1,1,1,6),box=new T.BoxGeometry(1,1,1),helm=new T.IcosahedronGeometry(1,1),pauldron=new T.DodecahedronGeometry(1,0),ball=new T.IcosahedronGeometry(1,0),cone=new T.ConeGeometry(1,1,6),cylinder=new T.CylinderGeometry(1,1,1,8),robe=new T.CylinderGeometry(.57,1,1,8),bow=new T.TorusGeometry(1,.13,5,12,Math.PI),crystal=new T.OctahedronGeometry(1);
  // Shared painted surface textures and one shadow plane per miniature.
  const plaques=new Map(),surfaces=new Map();
  const surfaceGeo=new T.PlaneGeometry(.91,.91).rotateX(-Math.PI/2);
@@ -61,16 +61,15 @@ export function createArt(T,mesh){
  }
  function hexDecoration(group,kind){if(kind==='stones'){put(group,ball,0x919685,.38,.045,.13,.075,.055,.065);put(group,ball,0xb0ab94,.30,.028,.24,.045,.035,.05);}else{for(const [x,z,r] of [[.34,.19,-.22],[.39,.12,.18],[.29,.23,-.1]]){const blade=put(group,cone,0x527c59,x,.065,z,.025,.12,.025);blade.rotation.z=r;}}}
  function wall(group){
-  put(group,box,0x778b87,0,.41,0,.82,.82,.82);
-  put(group,box,0xb8b9a4,0,.86,0,.9,.12,.9);put(group,box,0xd4cdb5,0,.935,0,.84,.035,.84);
-  put(group,box,0x888a77,0,.42,-.424,.72,.05,.025);
-  put(group,box,0x888a77,.424,.42,0,.025,.05,.72);
-  for(const h of [.22,.62]){
-   put(group,box,0x587573,0,h,-.415,.78,.025,.015);
-   put(group,box,0x4e5750,.415,h,0,.015,.025,.78);
-  }
-  put(group,box,0x4e5750,-.12,.43,-.415,.024,.19,.02);
-  put(group,box,0x4e5750,.415,.43,.12,.02,.19,.024);for(const y of [.19,.61]){put(group,box,0x53635d,.12,y,-.415,.022,.19,.025);put(group,box,0x53635d,.415,y,-.12,.025,.19,.022);}
+  // Six-sided masonry follows the same footprint and orientation as the hex terrain.
+  // Cached geometry: one wall family shared by all redraws.
+  const geo=wallHex;
+  put(group,geo,0x778b87,0,.41,0,.46,.82,.46);
+  put(group,geo,0xb8b9a4,0,.86,0,.51,.12,.51);
+  put(group,geo,0xd4cdb5,0,.935,0,.485,.035,.485);
+  for(const h of [.22,.62])put(group,geo,0x53635d,0,h,0,.463,.025,.463);
+  put(group,geo,0x888a77,0,.42,0,.47,.045,.47);
+  for(let face=0;face<6;face++){const angle=(face+.5)*Math.PI/3,r=.46*Math.cos(Math.PI/6)+.008;for(const [height,shift] of [[.12,-.10],[.32,.10],[.52,-.10],[.72,.10]]){const joint=put(group,box,0x53635d,Math.sin(angle)*r+Math.cos(angle)*shift,height,Math.cos(angle)*r-Math.sin(angle)*shift,.022,.15,.015);joint.rotation.y=angle;}}
  }
  function miniatureParts(turn,u){
   const art=tokenArt(u),armor=art.color,accent=art.accent,leather=0x554332,skin=0xe4b994,metal=0xc4cdce;

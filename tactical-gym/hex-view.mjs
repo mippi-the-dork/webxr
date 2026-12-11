@@ -16,7 +16,7 @@ import {placeLabels,shouldRenderPulse} from './hex-label-layout.mjs';
 import {movementProgress,lungeProgress} from './hex-feedback-timing.mjs';
 import * as T from 'three';
 import {hexToWorld} from './hex.mjs';
-import {createArt} from './art.mjs?v=hex-72';
+import {createArt} from './art.mjs?v=hex-83';
 import {objectiveMarker,unitMarkers} from './hex-presentation.mjs';
 import {CLASSES,unitName} from './hex-combat.mjs';
 export function createView(canvas,pick,hover=()=>{}){
