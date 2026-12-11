@@ -688,3 +688,14 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 @media(max-width:760px){.stage-controls{--camera-button-size:32px;}}
 @media(max-width:760px) and (orientation:portrait){#hud :is(#squad,#enemy-squad) button{grid-template-columns:24px minmax(0,1fr);}}
 @media(max-height:500px) and (orientation:landscape){.stage-controls{--camera-button-size:30px;}#hud :is(#squad,#enemy-squad) button{grid-template-columns:22px minmax(0,1fr);}#hud .hex-facing button svg{width:17px;height:17px;}}
+
+/* Hex-81: category-first action tray, no mixed category grids. */
+#hud #actions{display:flex;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:5px;overflow-x:auto;overflow-y:hidden;max-height:none;min-height:72px;padding:3px;scrollbar-width:thin;}
+#hud #actions .ability-group{display:flex;flex:none;max-width:none;padding:0;border:0;background:none;}
+#hud #actions .ability-group-buttons{display:flex;flex-wrap:nowrap;gap:5px;align-items:center;}
+#hud #actions button{flex:none;width:68px;height:64px;}
+#hud #actions .ability-category-button{width:78px;background:#fff1e6;border-top-color:#e3bc7e;}
+#hud #actions .ability-category-button[data-group=attack]{border-top-color:#ff927e;}#hud #actions .ability-category-button[data-group=terrain]{border-top-color:#b99bdc;}#hud #actions .ability-category-button[data-group=support]{border-top-color:#83cfb0;}
+#hud #actions .ability-back{width:42px;background:#27575a;color:#fff1e6;border-color:#82a99e;}
+@media(max-width:760px) and (orientation:portrait){#hud #actions{min-height:59px;max-height:none;}#hud #actions button{width:56px;height:52px;}#hud #actions .ability-category-button{width:65px;}#hud #actions .ability-back{width:44px;}}
+@media(max-height:500px) and (orientation:landscape){#hud #actions{min-height:52px;max-height:none;}#hud #actions button{width:48px;height:44px;}#hud #actions .ability-category-button{width:58px;}#hud #actions .ability-back{width:44px;}}

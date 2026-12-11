@@ -838,3 +838,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-80: Geomancer casting presentation
 
 - Distinct committed casting profiles for Raise/Terraform, Lower/Excavate/Bog, Pebble, Rune Mend and Siphon. Animated caster charge crystal and target rune pairs with expanding/contracting motion, capped six affected sites; flat equivalent ring; reduced-motion skips animated 3D effects. Added three quiet synthesized charge accents (gather, descend, mend) on existing audio mix. Tests for profile identity, timing/expiry and target bounds. No rules or AR changes. Direct visual/listening verification and CI pending. Next environmental ambience and animated water.
+
+
+## Hex-81: category-first action picker
+
+- Hex-80 all five workflows passed. User requested replacing overcrowded ability grid with category-first navigation. Empty categories omitted, one ability rendered directly, multiple abilities open exclusive horizontal subtray with Back. All equipped abilities remain inspectable regardless of AP/targets. Active action keeps category open, character/state change resets, training highlights category when necessary, keyboard focus preserved. Horizontal overflow only for unusually large category; no vertical mixed-category scrolling. Added pure category tests and updated build lab browser checks. No rules or AR changes. CI pending. Environmental motion follows as separate pass.
