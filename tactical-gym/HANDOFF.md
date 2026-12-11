@@ -714,3 +714,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-57: stone diversity diagnostics and sandbox presets
 
 - Hex-56 all four workflows passed. Add stone-by-stone prerequisite-aware action/capacity audit, legal presets for six existing sets, and live base-stat/ability comparison in Build Lab. Presets replace sandbox draft only, preserve chosen encounter, reset manual capacity overrides. Conditional effects are not rated by the static signature. Full catalog opening/stone diagnostics not yet executed; no numeric balance or layout changes. Run `node tactical-gym/tools/audit-hex-stone-diversity.mjs` for JSON. CI pending. Next: run diagnostics, then expedition pacing and difficulty.
+
+
+## Hex-58: expedition pacing contracts and diagnostic execution
+
+- Hex-57 regression, browser and encounter workflows passed; Pages not separately confirmed. Added dedicated design diagnostic workflow executing full encounter/stone audits and 24 synthetic route/reward pacing traces across 12/24/36 battles, four seeds, two reward policies. Synthetic wins intentionally do not measure combat difficulty. New expeditions use objective-derived eligibility for missing Geomancer and insufficient dominion squad; existing runs preserve prior routing. Fixed missing encounter metadata for objective-based training lessons. No balance values changed. Local container has no GitHub network; reports are generated in CI, not yet verified at commit. Next: retrieve design reports and legitimate expedition replay results before tuning difficulty; then game feel.

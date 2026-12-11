@@ -1,0 +1,30 @@
+name: Tactical Gym design diagnostics
+on:
+  push:
+    branches: [main]
+    paths: ['tactical-gym/hex-*.mjs', 'tactical-gym/tools/audit-hex-*.mjs', '.github/workflows/tactical-design-diagnostics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  diagnostics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Execute catalog diagnostics
+        run: |
+          set -euo pipefail
+          mkdir -p design-audit
+          node tactical-gym/tools/audit-hex-stone-diversity.mjs > design-audit/stones.json
+          node tactical-gym/tools/audit-hex-encounter-identity.mjs > design-audit/encounters.json
+          node tactical-gym/tools/audit-hex-pacing.mjs > design-audit/pacing.json
+          node --input-type=module -e "import fs from 'node:fs'; const s=JSON.parse(fs.readFileSync('design-audit/stones.json')); const e=JSON.parse(fs.readFileSync('design-audit/encounters.json')); const p=JSON.parse(fs.readFileSync('design-audit/pacing.json')); console.log(JSON.stringify({stones:s.total,unlocks:s.unlockCount,statChanges:s.statChangeCount,conditionalOnly:s.conditionalOnlyCount,encounters:e.encounters,terrainOpportunities:e.openingTerrainOpportunityCount,pacingRuns:p.length,byLength:[12,24,36].map(length=>({length,builds:p.filter(x=>x.length===length&&x.policy==='build').map(x=>({stones:x.finalStones,sets:x.sets.length}))}))},null,2));"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tactical-design-diagnostics
+          path: design-audit/

@@ -65,5 +65,5 @@ export function encounterState(id,hp=null,mods=[]){
 export function objectiveInfo(s){
  const e=ENCOUNTERS[s.encounter],o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
  const completed=s.phase==='player'?s.round-1:s.round-1;const progress=o.kind==='patrol'?'Visited '+(o.visited?.length??0)+'/'+o.zone.length+' · Round '+s.round+'/'+o.limit:['construct','demolish'].includes(o.kind)?'Completed '+o.zone.filter(p=>o.kind==='construct'?s.tiles[p].h>=o.height:s.tiles[p].h<=o.height).length+'/'+o.zone.length+' · Round '+s.round+'/'+o.limit:o.kind==='rescue'?'Round '+s.round+'/'+o.limit:['capture','dominion'].includes(o.kind)?'Held '+o.held+'/2 · Round '+s.round+'/'+o.limit:['escort','assassinate','rallypoint'].includes(o.kind)?'Round '+s.round+'/'+o.limit:o.kind==='defend'||o.kind==='survive'?'Enemy phases '+Math.min(o.limit,completed)+'/'+o.limit:'';
- return {goal:e.goal,progress:s.outcome?s.resultReason:progress};
+ return {goal:e?.goal??(o.kind==='construct'?'Raise all marked earthworks to height '+o.height:o.kind==='demolish'?'Lower all marked foundations to height '+o.height:o.kind==='escort'?'Deliver the Geomancer to the exit':o.kind==='rallypoint'?'Extract all surviving heroes':o.kind==='rescue'?'Extract the Geomancer and defeat all enemies':'Complete the marked objective'),progress:s.outcome?s.resultReason:progress};
 }
