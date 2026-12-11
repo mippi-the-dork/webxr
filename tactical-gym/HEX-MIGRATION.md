@@ -225,3 +225,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-33: ability unlocking stones
 
 - Hex-32 regression/browser passed; audits still running. Add 18 ability stones and 18 actions (40 total): pull, exchange, brace, AP disruption, HP transfer, area attacks, direct leap, healing, mud removal, teleport exchange, walls, anchor, siphon, level and terrain pulse. Existing shared target validation, previews and planner commands; planner keys include brace/slow and wall/immutable flags. New tests exercise legal opening targets, preview isolation and committed validity. Presentation uses generic icons; dedicated ability feedback and balance pending. Square reference untouched.
+
+
+## Hex-34: expanded conditions and sets
+
+- Hex-33 regression/browser/encounter workflows passed. Add thirteen functional three-stone sets (18 total) and fifteen deterministic battlefield conditions (20 total), including terrain changes, HP, AP and reserve adjustments. New runs use expanded condition catalog flag; existing runs retain prior route condition selection. All 100 layouts x 20 conditions structural validation, set activation tests. Terrain/condition solvability and full build balance not claimed. Square reference untouched.
