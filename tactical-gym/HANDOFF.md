@@ -746,3 +746,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-63: attack VFX and audio identity (user-requested focused pass)
 
 - Hex-62 all five workflows passed. User requested several combat presentation passes before wider visual polish. Add shared action effect families, directional arrow/stone projectiles, volley trajectories to committed targets, melee arcs, bounded impact/debris particles, terrain/healing/support cues, flat SVG attack lines/arcs/rings and differentiated layered synthesized audio. No changes to combat, AI, rewards or AR. Reduced-motion preserves static cues; particle cap 7 sites × 8 particles. Tests cover effect profiles, audio keys and target deduplication; CI pending. Follow-up: lethal displacement/body animation and stronger character-specific anticipation/recovery; then visual/audio QA.
+
+
+## Hex-64: committed character reactions and defeat animation
+
+- Hex-63 regression and Pages passed; browser/design/encounter audit pending at start. Add actual defeated unit snapshot, temporary non-interactive 3D miniature retained through lethal displacement and collapse, flat equivalent portrait departure, living hit recoil and actor-specific casting/archery posture. No simulation changes. Reduced-motion skips added body motion. Tests cover actual lethal shove positions and reaction endpoints. CI and direct audiovisual verification pending. Next: audio layering / focused attack QA; AR deferred.

@@ -1,0 +1,3 @@
+// Presentation-only reactions derived from committed changes.
+export function reactionPose(t,{fallen=false,drop=false,pushed=false}={}){t=Math.max(0,Math.min(1,t));return {lift:drop?Math.sin(Math.PI*t)*.16:0,tilt:fallen?Math.min(1,t*1.6)*1.35:pushed?Math.sin(Math.PI*t)*.24:Math.sin(Math.PI*t)*.13,scale:fallen?Math.max(.02,1-Math.max(0,t-.65)/.35):1};}
+export function actorPose(t,family){t=Math.max(0,Math.min(1,t));const pulse=Math.sin(Math.PI*t);return {lift:['rise','sink','mud','rune','heal','shield'].includes(family)?pulse*.11:0,lean:['arrow','heavyArrow','volley','pin','flare','stone'].includes(family)?-pulse*.12:0,scale:1+pulse*(family==='heavyArrow'?.07:.025)};}
