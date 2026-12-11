@@ -1,0 +1,27 @@
+# Presentation, controls and validation
+
+Status: In Progress. Each row is an individual delivery target. Check only after implementation and automated verification; browser presentation also requires manual verification. Values and names are provisional unless locked in the design contract.
+
+- [ ] 13-001 | 45-degree outward-facing 3D camera
+- [ ] 13-002 | Top-down 2D renderer
+- [ ] 13-003 | Both road boundaries visible at target framing
+- [ ] 13-004 | Independent controlled vehicle
+- [ ] 13-005 | Keyboard movement direction
+- [ ] 13-006 | Click destination and hold steering
+- [ ] 13-007 | Touch steering
+- [ ] 13-008 | Stationary anchored surrounding AR ring
+- [ ] 13-009 | AR aim-to-move and tap movement
+- [ ] 13-010 | No artificial physical tracking rotation
+- [ ] 13-011 | Shared combat simulation and world-space damage
+- [ ] 13-012 | Miniature die-cast vehicles
+- [ ] 13-013 | Outer architecture and inner low vegetation
+- [ ] 13-014 | Selective tilt-shift with sharp gameplay surface
+- [ ] 13-015 | Scalable graphics quality and fallback
+- [ ] 13-016 | Weapon attachments and persistent drone models
+- [ ] 13-017 | Destruction effects and audio voice budget
+- [ ] 13-018 | Performance benchmark with enemy/projectile/pickup counts
+- [ ] 13-019 | Mobile portrait and landscape verification
+- [ ] 13-020 | Accessibility and readable HUD
+- [ ] 13-021 | Deterministic unit tests and browser smoke tests
+
+

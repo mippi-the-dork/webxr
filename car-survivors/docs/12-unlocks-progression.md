@@ -1,0 +1,28 @@
+# Unlocks, discoveries and modes
+
+Status: In Progress. Each row is an individual delivery target. Check only after implementation and automated verification; browser presentation also requires manual verification. Values and names are provisional unless locked in the design contract.
+
+- [ ] 12-001 | Vehicle unlock conditions
+- [ ] 12-002 | Weapon unlock conditions
+- [ ] 12-003 | Passive unlock conditions
+- [ ] 12-004 | Advanced recipe discovery
+- [ ] 12-005 | Stage completion unlocks
+- [ ] 12-006 | Rule modifier unlocks
+- [ ] 12-007 | Garage upgrade unlocks
+- [ ] 12-008 | Map scanner feature unlock
+- [ ] 12-009 | Bestiary feature unlock
+- [ ] 12-010 | Recipe catalog feature unlock
+- [ ] 12-011 | Collection feature unlock
+- [ ] 12-012 | Random event feature unlock
+- [ ] 12-013 | Advanced upgrade feature unlock
+- [ ] 12-014 | Endless mode unlock
+- [ ] 12-015 | High-speed mode unlock
+- [ ] 12-016 | Inverted mode unlock
+- [ ] 12-017 | Secret unlock challenges
+- [ ] 12-018 | Achievement journal
+- [ ] 12-019 | Collection completion tracking
+- [ ] 12-020 | Run history and statistics
+- [ ] 12-021 | Adventure chapter resets and permanent rewards
+- [ ] 12-022 | Save migration, reset and export
+
+

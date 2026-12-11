@@ -1,0 +1,28 @@
+# Pickups, rewards and leveling
+
+Status: In Progress. Each row is an individual delivery target. Check only after implementation and automated verification; browser presentation also requires manual verification. Values and names are provisional unless locked in the design contract.
+
+- [ ] 11-001 | XP fragments | multiple values
+- [ ] 11-002 | Scrap coins | currency
+- [ ] 11-003 | Scrap cache | larger currency reward
+- [ ] 11-004 | Repair pickup | fixed healing
+- [ ] 11-005 | Pickup vacuum | collect all eligible XP
+- [ ] 11-006 | Freeze burst | temporary global stasis
+- [ ] 11-007 | Screen blast | immediate damage event
+- [ ] 11-008 | Lucky bonus | favorable reward chance
+- [ ] 11-009 | Special gold event | temporary currency chain
+- [ ] 11-010 | Reward crate | single, triple and quintuple rewards
+- [ ] 11-011 | Advanced recipe crate | eligible transformation
+- [ ] 11-012 | Map equipment pickup | slot exception rules
+- [ ] 11-013 | Destructible scenery reward table
+- [ ] 11-014 | Experience thresholds and level curve
+- [ ] 11-015 | Choice weighting and rarity
+- [ ] 11-016 | Three/four choice rule
+- [ ] 11-017 | New item versus rank-up eligibility
+- [ ] 11-018 | Reroll, Skip, Banish and Blacklist
+- [ ] 11-019 | Full inventory fallback rewards
+- [ ] 11-020 | Post-max random stat upgrade choices
+- [ ] 11-021 | XP consolidation preserves value
+- [ ] 11-022 | Reward screen pause and overflow handling
+
+

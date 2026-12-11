@@ -3,11 +3,11 @@
 Prototype 01: spatial and combat foundation. Run via GitHub Pages or a static HTTP server. No build step. Uses the existing shared Three.js vendor file, read-only.
 
 ## Design contract
-- Vehicular survival roguelite: Vampire Survivors mechanical coverage, original miniature die-cast combat theme.
+- Vehicular survival roguelite: comprehensive survivor-genre mechanical coverage, original miniature die-cast combat theme.
 - Annular boulevard; buildings outside, low greenery inside. Character independent of physical player. Direct movement, automatic weapons.
 - Browser 3D perspective near 45 degrees, camera faces outward and follows circumferential position; radial movement stays in frame. Top-down 2D alternative. AR anchored surrounding ring planned; never tie physical position to vehicle.
 - WASD/arrows, click destination, hold to steer, touch equivalent.
-- 20 starting vehicles, 50 total; finite refundable Garage upgrades; no Golden Eggs.
+- 20 starting vehicles, 50 total; finite refundable Garage upgrades; no unlimited permanent stat growth.
 - Tilt-shift planned, preserve combat readability, optional quality settings.
 - Shared fixed-step simulation, modular data-driven abilities planned.
 
@@ -25,3 +25,6 @@ Corrected screen-right to positive tangent in both renderers, keyboard and point
 
 ## Prototype 03
 Six independently timed weapons, rank progression and acquisition, six weapon slots, passive slot groundwork, seeded upgrade choices, four enemy types, spatial grid projectile collision, capped shots/mines/effects/pickups with XP preservation. Both renderers display mines and damage effects. Tests added; browser and Node verification pending. Next: weapon-specific rank curves, evolutions, full reference catalog, miniature art/tilt-shift, AR.
+
+## Development registers
+See [the category checklists](./docs/README.md). Native terminology only; initial scope is incomplete and all entries remain unchecked until verified.

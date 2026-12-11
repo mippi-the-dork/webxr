@@ -1,0 +1,37 @@
+# Advanced weapons and recipes
+
+Status: In Progress. Each row is an individual delivery target. Check only after implementation and automated verification; browser presentation also requires manual verification. Values and names are provisional unless locked in the design contract.
+
+- [ ] 04-001 | Side Cleavers + Reinforced Chassis → Bloodsteel Blades
+- [ ] 04-002 | Guided Bolt Launcher + Quick Loader → Relentless Guidance
+- [ ] 04-003 | Forward Machine Gun + Velocity Kit → Bulletstorm
+- [ ] 04-004 | Mortar + Blast Amplifier → Demolition Rain
+- [ ] 04-005 | Returning Saw + Lucky Dice → Fortune Cutter
+- [ ] 04-006 | Defense Drones + Extended Battery → Drone Fortress
+- [ ] 04-007 | Incendiary Rocket + High-Caliber Rounds → Inferno Rockets
+- [ ] 04-008 | Burning Fuel Pools + Salvage Magnet → Furnace Pools
+- [ ] 04-009 | Ricochet Cannon + Armor Plating → Reactor Ricochet
+- [ ] 04-010 | Tesla Strike + Twin Mount → Thunder Grid
+- [ ] 04-011 | Shock Coil + Repair Pump → Life Circuit
+- [ ] 04-012 | EMP Overload + Training Computer → Clean Sweep
+- [ ] 04-013 | Plasma Column + Threat Beacon → Overpressure Beam
+- [ ] 04-014 | Drill Trail + Turbocharger → Drag Strip
+- [ ] 04-015 | Rogue RC Cars + Scrap License → Salvage Swarm
+- [ ] 04-016 | Inferno Cannon + Overdrive Module → Hellfire Engine
+- [ ] 04-017 | Cryo Projector + both Signal Antennas → Absolute Zero
+- [ ] 04-018 | Reactive Shield + both Access Chips → Fortress Shell
+- [ ] 04-019 | Assault Drone + Bomber Drone → Twin Squadron
+- [ ] 04-020 | Port Gatling + Starboard Gatling + Spare Engine → Crossfire Array
+- [ ] 04-021 | Side Cleavers advanced form + Turbo Cleavers → Redline Blades
+- [ ] 04-022 | Burst Blaster → Dual Burst → Triple Burst
+- [ ] 04-023 | Retribution Blade + Overdrive Module → Retribution Array (bonus ability)
+- [ ] 04-024 | Stasis Spear + Extended Battery → Permafrost Lance
+- [ ] 04-025 | Advanced weapon crate eligibility
+- [ ] 04-026 | Maximum rank requirements and special dual-max requirements
+- [ ] 04-027 | Reward crate time and eligibility rules
+- [ ] 04-028 | Fusion frees slot; bonus ability retains parent
+- [ ] 04-029 | Alternate forms and character-specific transformations
+- [ ] 04-030 | Advanced weapon further-rank exceptions
+- [ ] 04-031 | Recipe discovery collection
+
+Recipes are initial design targets; each condition, rank and behavior must be checked before locking. No claim of exhaustive recipes.
