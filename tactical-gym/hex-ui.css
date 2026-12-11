@@ -196,3 +196,31 @@
 .stone-inspect{padding:10px;border:1px solid #8ba9a1;border-radius:8px;margin:12px 0;background:#fffaf4}
 #dialog .lab-hero{background:#fffaf4}#dialog .lab-upgrade:has(input:checked){background:#d5e9df}
 @media(max-width:600px){#dialog .progression-menu{grid-template-columns:1fr}#dialog .visual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dialog .stone-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Journey and loadout: cream ink on dark map, dark ink on light cards. */
+#dialog .journey-map{grid-column:1/-1;background:#174f53;color:#fff1e6;border-radius:12px;padding:16px;display:grid;gap:12px}
+#dialog .journey-map :is(strong,small,span){color:#fff1e6}
+.journey-nodes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));position:relative;gap:5px}
+.journey-nodes:before{content:'';position:absolute;left:12%;right:12%;top:23px;border-top:2px dashed #8dbcb0}
+.journey-node{position:relative;display:grid;justify-items:center;gap:6px;text-align:center;min-width:0}
+.journey-node .menu-art{box-sizing:content-box;background:#23676a;padding:9px;border:2px solid #9bc5b8;border-radius:50%;width:26px;height:26px}
+.journey-node[data-state=complete] .menu-art{background:#216b65;border-color:#b4e4bf}
+.journey-node[data-state=current] .menu-art{background:#ffad96;color:#173f41;border-color:#fff1e6}
+.journey-node[data-state=future] .menu-art{background:#174f53;border-style:dashed}
+#dialog .journey-node small{font-size:11px;overflow-wrap:anywhere;text-align:center}
+.journey-acts{display:flex;gap:4px;justify-content:center}.journey-acts span{border:1px solid #9bc5b8;border-radius:5px;min-width:24px;padding:3px;text-align:center;font-size:11px}
+#dialog .journey-acts [data-state=current]{background:#ffad96;color:#173f41}#dialog .journey-acts [data-state=complete]{background:#216b65}
+.journey-squad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.journey-hero,.journey-currency{background:#e1eee6;border:1px solid #9ebdb0;border-radius:8px;padding:8px;display:grid;justify-items:center;gap:4px;min-width:0;text-align:center}
+.journey-hero img{width:44px;height:48px;object-fit:contain}.journey-hero strong{font-size:12px}.journey-hero progress{width:100%;height:7px;accent-color:#21664f}.journey-currency .menu-art{color:#8b5623}
+#dialog .journey-route{border-top:4px solid #0a6f73}
+.loadout-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.loadout-tabs button{display:grid;justify-items:center;gap:4px;text-align:center;min-width:0;padding:8px}
+.loadout-tabs img{width:60px;height:68px;object-fit:contain}.loadout-tabs [aria-pressed=true]{outline:3px solid #0a6f73;background:#d0e5dc!important}
+#dialog .lab-hero[hidden]{display:none!important}.lab-stone-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+#dialog .lab-upgrade{position:relative;display:grid;justify-items:center;align-content:center;gap:5px;text-align:center;min-height:95px;border:2px solid #9ebdb0;border-radius:8px;padding:8px;font-size:11px;cursor:pointer}
+#dialog .lab-upgrade input{position:absolute;top:4px;right:4px;margin:0;appearance:auto;padding:0;width:16px;height:16px}
+#dialog .lab-upgrade[data-rarity=epic]{border-color:#74518d}#dialog .lab-upgrade[data-rarity=legendary]{border-color:#9a5b23}
+#dialog .lab-upgrade[data-hero=v] .menu-art{color:#286184}#dialog .lab-upgrade[data-hero=r] .menu-art{color:#21664f}#dialog .lab-upgrade[data-hero=g] .menu-art{color:#74518d}
+#dialog .lab-upgrade:has(input:checked){border-color:#0a6f73;background:#d5e9df}
+.sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.loadout-abilities{display:flex;flex-wrap:wrap;gap:6px}.loadout-abilities span{border:1px solid #9ebdb0;background:#e1eee6;border-radius:5px;padding:6px;font-size:12px}
+@media(max-width:520px){.journey-squad{grid-template-columns:repeat(2,minmax(0,1fr))}.loadout-tabs img{width:40px;height:45px}.loadout-tabs span{font-size:11px}.lab-stone-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
