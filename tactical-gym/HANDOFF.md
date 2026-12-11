@@ -843,3 +843,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-81: category-first action picker
 
 - Hex-80 all five workflows passed. User requested replacing overcrowded ability grid with category-first navigation. Empty categories omitted, one ability rendered directly, multiple abilities open exclusive horizontal subtray with Back. All equipped abilities remain inspectable regardless of AP/targets. Active action keeps category open, character/state change resets, training highlights category when necessary, keyboard focus preserved. Horizontal overflow only for unusually large category; no vertical mixed-category scrolling. Added pure category tests and updated build lab browser checks. No rules or AR changes. CI pending. Environmental motion follows as separate pass.
+
+
+## Hex-82: uniform action controls and environmental water motion
+
+- Hex-81 all five workflows passed. User screenshot: unequal direct/category widths, dark movement accent, redundant numeric and pip AP in selected header. Shared responsive width/height for all action tiles including Back; bright blue movement accent and darker readable icon; remove numeric AP badge, keep capacity/reserve pips with accessible exact AP title. Browser tests verify uniform dimensions, movement color and single AP display; Build Lab AP assertion uses accessible label. Add subtle deterministic water rings using existing throttled pulse loop, suppressed during action/preview/reduced-motion/hidden/dialog/title, disposed on redraw. No additional render loop or simulation changes. Ambient audio and broader environmental detail deferred to next pass; CI and direct visual review pending. AR remains deferred.

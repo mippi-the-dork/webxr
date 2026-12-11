@@ -699,3 +699,13 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #hud #actions .ability-back{width:42px;background:#27575a;color:#fff1e6;border-color:#82a99e;}
 @media(max-width:760px) and (orientation:portrait){#hud #actions{min-height:59px;max-height:none;}#hud #actions button{width:56px;height:52px;}#hud #actions .ability-category-button{width:65px;}#hud #actions .ability-back{width:44px;}}
 @media(max-height:500px) and (orientation:landscape){#hud #actions{min-height:52px;max-height:none;}#hud #actions button{width:48px;height:44px;}#hud #actions .ability-category-button{width:58px;}#hud #actions .ability-back{width:44px;}}
+
+/* Hex-82: uniform action tiles, readable movement accent, single selected AP display. */
+#hud #actions{--action-width:78px;--action-height:64px;}
+#hud #actions button,#hud #actions .ability-category-button,#hud #actions .ability-back{width:var(--action-width);min-width:var(--action-width);max-width:var(--action-width);height:var(--action-height);min-height:var(--action-height);flex:0 0 var(--action-width);box-sizing:border-box;}
+#hud #actions button[data-group=movement]{--ability-ink:#6ec5ff;border-top-color:#6ec5ff;}
+#hud #actions button[data-group=movement] .action-icon{color:#236b91;}
+#hud .selected-economy{margin-inline-start:auto;flex-wrap:wrap;justify-content:flex-end;min-width:0;max-width:40%;gap:4px;}
+#hud .selected-pip{flex:none;}
+@media(max-width:760px) and (orientation:portrait){#hud #actions{--action-width:65px;--action-height:52px;}}
+@media(max-height:500px) and (orientation:landscape){#hud #actions{--action-width:58px;--action-height:44px;}}
