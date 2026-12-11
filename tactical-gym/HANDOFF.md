@@ -858,3 +858,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-83B: quiet battlefield soundscape
 
 - Add one equipment accent per committed movement for armored, leather-clad and staff-wielding classes. Actual actor kind supplied by combat cues. Quiet filtered procedural ambient bed uses existing audio context/master and switches between dry and water-containing battlefields; stops on title, outcome, mute or suspension. No extra timer, gameplay RNG, external assets or mechanics. Pure audio profile tests. CI/direct listening pending. Next encounter introductions/victory/defeat presentation. AR deferred.
+
+
+## Hex-84A: clarify roster AP request
+
+- User clarified individual roster AP must remain; only aggregate party AP next to End Turn should disappear. Restore individual AP stars under HP for both teams with reserve distinction, remove aggregate numerical summary, retain targeting/enemy/outcome context, uppercase ALIVE counts. Browser assertions updated. Hex-83B regression/design/audit/Pages passed; browser running at check. No simulation or AR changes.

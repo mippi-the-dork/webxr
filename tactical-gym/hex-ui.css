@@ -720,3 +720,8 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #hud[data-targeting=true] #actions #end{background:#ffd5c6;border-color:#ff927e;}#hud #actions #end:disabled{background:#b7cfca;color:#456766;border-color:#81968d;}
 #hud .turn-control{min-height:0;padding:0 2px;}#hud #turn-summary{font-size:10px;}
 @media(max-width:760px){#hud .selected-pip{width:10px;height:10px;}#hud .squad-stack>.roster-heading,#hud .enemy-stack>.roster-heading{font-size:9px;}}
+
+/* Hex-84A: restore individual AP stars; omit aggregate AP total. */
+#hud :is(#squad,#enemy-squad) button{grid-template-rows:auto auto auto;}#hud :is(#squad,#enemy-squad) .squad-portrait{grid-row:1/4;}#hud :is(#squad,#enemy-squad) .ap{grid-column:2/-1;grid-row:3;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:3px;margin:0;}#hud :is(#squad,#enemy-squad) .hex-roster-status-strip{grid-row:4;}
+#hud :is(#squad,#enemy-squad) .ap-pip{width:11px;height:11px;flex:0 0 11px;transform:none;border:0;clip-path:polygon(50% 0,63% 36%,100% 50%,63% 64%,50% 100%,37% 64%,0 50%,37% 36%);background:#a0b5ae;}#hud :is(#squad,#enemy-squad) .ap-pip.filled{background:#0a6f73;}#hud :is(#squad,#enemy-squad) .ap-pip.reserve{background:#c9ad78;}#hud :is(#squad,#enemy-squad) .ap-pip.reserve.filled{background:#9a681b;}#hud :is(#squad,#enemy-squad) .ap-pip.reserve{margin-inline-start:1px;}
+#hud .roster-heading>span:last-child{text-transform:uppercase;}#hud .turn-control[hidden]{display:none;}
