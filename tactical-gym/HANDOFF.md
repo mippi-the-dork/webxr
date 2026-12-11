@@ -823,3 +823,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - User reported party/enemy bottom-corner cards do not adapt above 3 AP. Replace fixed AP column with content-driven width; four or more capacity pips receive a dedicated wrapping row, health expands across available width, reserve pips remain distinct, status icons occupy separate row. Applies both rosters and desktop/portrait/landscape. Browser test injects 4/5/6/8/12 pip layout fixtures in both teams, asserts containment, minimum size and no health overlap, then restores original DOM. No simulation changes. CI pending. Hex-77 impact synchronization also pending validation.
 
 - Hex-77/78 browser logs identify the same immediate feedback visibility assertion after movement; intentional delayed impact reveal requires waiting for visible feedback. Hex-78 desktop AP overflow fixture completed before this assertion. Corrected test to wait for actual visible feedback; full rerun pending.
+
+
+## Hex-79: locomotion presentation
+
+- Corrected Hex-78 follow-up browser run passed desktop/portrait/landscape smoke including injected 4/5/6/8/12 AP layout fixtures, actual 3D hover/move, training, build lab, expedition save and four responsive audits. Final forced 2D fallback test had another immediate feedback visibility assertion; corrected to await visible feedback. Add distinct walk bob/roll, leap arc, dash lean, push recoil and warp squash, preserving authoritative path and base/shadow position. Add bounded step sounds per walking path. Pure pose endpoint and sound timing tests. No mechanics/AR changes. CI pending; actual locomotion screenshots/listening and physical-device profiling remain outstanding. Next casting and magical presentation.

@@ -1,3 +1,4 @@
+import {footstepSchedule} from './hex-locomotion.mjs';
 import {impactSchedule} from './hex-impact-schedule.mjs';
 import {soundVariation,mixGain,soundBus} from './hex-audio-mix.mjs';
 // Original synthesized effects; no external audio assets or third-party services.
@@ -6,6 +7,7 @@ export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
 export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ footstep:{type:'noise',from:460,to:100,length:.065,gain:.055},
  blade:{type:'noise',from:2600,to:520,length:.12,gain:.095},
  bash:{type:'triangle',from:180,to:65,length:.17,gain:.12},
  chain:{type:'noise',from:1900,to:450,length:.16,gain:.085},
@@ -52,6 +54,7 @@ export function soundPlan(cues,events,moment=null){
  if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
  if(cues.fx?.family==='heavyArrow')add('bowTension',.02);if(cues.fx?.family==='sweep')add('blade',.075);if(cues.fx?.family==='volley')add('bow',.045);if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if(moment?.tier===2&&moment.kind!=='defense')add('tactical',impact+.08);else if(moment?.tier===3||cues.emphasis?.tier===3)add('systemic',impact+.10);
+ for(const at of footstepSchedule(cues.moves??[],cues.action,cues.impact?.duration??420))add('footstep',at/1000);
  if(cues.outcome==='victory')add('victory',Math.max(.42,timing.duration/1000));else if(cues.outcome==='defeat')add('defeat',Math.max(.42,timing.duration/1000));else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
 }
