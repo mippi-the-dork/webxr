@@ -1,0 +1,21 @@
+# Wreckoning
+
+Prototype 01: spatial and combat foundation. Run via GitHub Pages or a static HTTP server. No build step. Uses the existing shared Three.js vendor file, read-only.
+
+## Design contract
+- Vehicular survival roguelite: Vampire Survivors mechanical coverage, original miniature die-cast combat theme.
+- Annular boulevard; buildings outside, low greenery inside. Character independent of physical player. Direct movement, automatic weapons.
+- Browser 3D perspective near 45 degrees, camera faces outward and follows circumferential position; radial movement stays in frame. Top-down 2D alternative. AR anchored surrounding ring planned; never tie physical position to vehicle.
+- WASD/arrows, click destination, hold to steer, touch equivalent.
+- 20 starting vehicles, 50 total; finite refundable Garage upgrades; no Golden Eggs.
+- Tilt-shift planned, preserve combat readability, optional quality settings.
+- Shared fixed-step simulation, modular data-driven abilities planned.
+
+## Status
+Implemented: ring movement, basic pursuit, automatic projectile, HP, wrecks, experience pickups, 2D/3D switch, pause/restart. Placeholder geometry and tuning; no progression choices, AR, store or full reference inventory yet.
+
+## Next
+Validate camera orientation and framing, pointer/keyboard parity, then add upgrade choices, enemy waves, weapon definition system and exhaustive reference coverage matrix (base game and expansions separately; every item and upgrade tracked). Build AR on existing tracking architecture after browser spatial test.
+
+## Manual verification
+Open the game. Move across both boundaries and around the seam, click and hold, switch 2D/3D mid-run, verify health and kills persist, pause/restart, test mobile. Check that other launcher entries remain unchanged.

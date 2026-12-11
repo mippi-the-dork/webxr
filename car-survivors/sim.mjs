@@ -1,0 +1,10 @@
+export const INNER=82,OUTER=118,MID=100,TAU=Math.PI*2;
+export const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
+export function clampPoint(x,z){const a=Math.atan2(z,x),r=Math.max(INNER+1,Math.min(OUTER-1,Math.hypot(x,z)));return {x:r*Math.cos(a),z:r*Math.sin(a)}}
+export function move(p,tangent,radial,dt,speed){const len=Math.hypot(tangent,radial)||1,a=Math.atan2(p.z,p.x),r=Math.hypot(p.x,p.z),n=Math.max(INNER+1,Math.min(OUTER-1,r+radial/Math.max(1,len)*speed*dt)),b=a+tangent/Math.max(1,len)*speed*dt/r;const x=n*Math.cos(b),z=n*Math.sin(b);if(Math.hypot(x-p.x,z-p.z)>1e-7)p.yaw=Math.atan2(x-p.x,z-p.z);p.x=x;p.z=z;}
+export function create(seed=123){return {p:{x:MID,z:0,yaw:0,hp:100},enemies:[],shots:[],drops:[],time:0,kills:0,xp:0,spawn:0,fire:0,seed}}
+function rand(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed/4294967296}
+export function step(s,input,dt){if(s.p.hp<=0)return;s.time+=dt;const p=s.p;move(p,input.x,input.y,dt,12);const a=Math.atan2(p.z,p.x);s.spawn-=dt;if(s.spawn<=0&&s.enemies.length<350){s.spawn=Math.max(.11,.65-s.time*.008);const b=a+(rand(s)<.5?-1:1)*(.38+rand(s)*.15),r=INNER+3+rand(s)*(OUTER-INNER-6);s.enemies.push({x:r*Math.cos(b),z:r*Math.sin(b),yaw:0,hp:2})}
+let nearest=null,best=Infinity;for(const e of s.enemies){const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<best){nearest=e;best=d}const dr=Math.hypot(p.x,p.z)-Math.hypot(e.x,e.z),da=wrap(a-Math.atan2(e.z,e.x))*Math.hypot(e.x,e.z);move(e,da/Math.max(1,Math.hypot(da,dr)),dr/Math.max(1,Math.hypot(da,dr)),dt,5);if(d<1.8)p.hp=Math.max(0,p.hp-dt*10)}
+s.fire-=dt;if(s.fire<=0&&nearest&&best<30){s.fire=.27;const dx=nearest.x-p.x,dz=nearest.z-p.z,d=Math.hypot(dx,dz)||1;s.shots.push({x:p.x,z:p.z,vx:dx/d*42,vz:dz/d*42,life:1})}
+for(const b of s.shots){b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;for(const e of s.enemies){if(e.hp>0&&Math.hypot(e.x-b.x,e.z-b.z)<1.3){e.hp--;b.life=0;break}}}s.shots=s.shots.filter(b=>b.life>0);s.enemies=s.enemies.filter(e=>{if(e.hp>0)return true;s.kills++;s.drops.push({x:e.x,z:e.z});return false});s.drops=s.drops.filter(d=>{if(Math.hypot(d.x-p.x,d.z-p.z)<3){s.xp++;return false}return true})}
