@@ -569,3 +569,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-30: enemy and boss identities
 
 - Hex-29 corrected regression passed. Grand expedition audit logs unavailable (GitHub blob 404); do not claim combat completion. Add four enemy classes (Pikeman, Saboteur, Bombardier, Stone Sentinel), actual AI behavior and 12 distinct alternate boss role rules. Integrate into eight additional formations. Temporary existing art proxies. Tests cover boss role identity, action specs and bounded AI execution. No new layout or mission count this pass. Square reference untouched.
+
+
+## Hex-31: 100 encounters and four new mission types
+
+- Hex-30 regression and audit workflows passed; browser failed only on stale 24-battle assertion, updated to 36. Add 24 data-authored layouts, six each for Demolish (lower marked tiles), Construct (raise marked tiles), Rescue (defeat enemies and extract Geomancer), Patrol (visit marked tiles at enemy-phase end, cumulative). New grand route pools, Geomancer eligibility, HUD progress, planner state and scoring, real terrain-action tests. No claim of individual solvability until audit results reviewed. Square reference untouched.

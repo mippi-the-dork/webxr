@@ -3411,5 +3411,1634 @@ export const EXPANSION_LAYOUTS={
       ],
       6
     ]
+  },
+  "foundation": {
+    "name": "Foundation Ruins",
+    "brief": "Lower the marked foundations before the deadline.",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        4,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "demolish",
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      5,
+      0
+    ]
+  },
+  "stoneworks": {
+    "name": "Stoneworks",
+    "brief": "Lower the marked foundations before the deadline.",
+    "radius": 3,
+    "enemies": [
+      [
+        "m",
+        1,
+        -1,
+        4,
+        "hunter"
+      ],
+      [
+        "pk",
+        2,
+        -1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "demolish",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      5,
+      0
+    ]
+  },
+  "sunkenaltar": {
+    "name": "Sunken Altar",
+    "brief": "Lower the marked foundations before the deadline.",
+    "radius": 3,
+    "enemies": [
+      [
+        "pk",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sb",
+        2,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        1,
+        -1,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "demolish",
+      [
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      5,
+      -1
+    ]
+  },
+  "faultmonument": {
+    "name": "Fault Monument",
+    "brief": "Lower the marked foundations before the deadline.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sb",
+        0,
+        -1,
+        5,
+        null
+      ],
+      [
+        "bo",
+        1,
+        -1,
+        6,
+        null
+      ],
+      [
+        "me",
+        1,
+        1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "mud": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "objective": [
+      "demolish",
+      [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      5,
+      0
+    ]
+  },
+  "brokenobelisk": {
+    "name": "Broken Obelisk",
+    "brief": "Lower the marked foundations before the deadline.",
+    "radius": 4,
+    "enemies": [
+      [
+        "bo",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sg",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "me",
+        1,
+        1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "mud": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "objective": [
+      "demolish",
+      [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      5,
+      0
+    ]
+  },
+  "riftfoundation": {
+    "name": "Rift Foundation",
+    "brief": "Lower the marked foundations before the deadline.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sg",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "b",
+        2,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "me",
+        1,
+        1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "demolish",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      5,
+      -1
+    ]
+  },
+  "earthenwall": {
+    "name": "Earthen Wall",
+    "brief": "Raise the marked earthworks before the deadline.",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        4,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        -1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "construct",
+      [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      5,
+      1
+    ]
+  },
+  "raisedroad": {
+    "name": "Raised Road",
+    "brief": "Raise the marked earthworks before the deadline.",
+    "radius": 3,
+    "enemies": [
+      [
+        "m",
+        1,
+        -1,
+        4,
+        "hunter"
+      ],
+      [
+        "pk",
+        2,
+        -1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "construct",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      5,
+      1
+    ]
+  },
+  "hillfort": {
+    "name": "Hill Fort",
+    "brief": "Raise the marked earthworks before the deadline.",
+    "radius": 3,
+    "enemies": [
+      [
+        "pk",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sb",
+        2,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        1,
+        -1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "construct",
+      [
+        [
+          1,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      5,
+      2
+    ]
+  },
+  "stonecauseway": {
+    "name": "Stone Causeway",
+    "brief": "Raise the marked earthworks before the deadline.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sb",
+        0,
+        -1,
+        5,
+        null
+      ],
+      [
+        "bo",
+        1,
+        -1,
+        6,
+        null
+      ],
+      [
+        "me",
+        1,
+        1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        2,
+        -1,
+        0
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "mud": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "objective": [
+      "construct",
+      [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      5,
+      1
+    ]
+  },
+  "watchplatform": {
+    "name": "Watch Platform",
+    "brief": "Raise the marked earthworks before the deadline.",
+    "radius": 4,
+    "enemies": [
+      [
+        "bo",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sg",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "me",
+        1,
+        1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "mud": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "objective": [
+      "construct",
+      [
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      5,
+      2
+    ]
+  },
+  "riftbridge": {
+    "name": "Rift Bridge",
+    "brief": "Raise the marked earthworks before the deadline.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sg",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "b",
+        2,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "me",
+        1,
+        1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        0
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "construct",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          2,
+          0
+        ]
+      ],
+      5,
+      1
+    ]
+  },
+  "lostcourier": {
+    "name": "Lost Courier",
+    "brief": "Defeat the enemy squad and deliver the living Geomancer to the exit.",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "m",
+        1,
+        -1,
+        4,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        2,
+        -1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "rescue",
+      [
+        [
+          2,
+          -1
+        ]
+      ],
+      7,
+      null
+    ]
+  },
+  "shelterroad": {
+    "name": "Shelter Road",
+    "brief": "Defeat the enemy squad and deliver the living Geomancer to the exit.",
+    "radius": 3,
+    "enemies": [
+      [
+        "m",
+        0,
+        -1,
+        4,
+        "hunter"
+      ],
+      [
+        "pk",
+        1,
+        -1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        1
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "rescue",
+      [
+        [
+          2,
+          0
+        ]
+      ],
+      7,
+      null
+    ]
+  },
+  "guardedexit": {
+    "name": "Guarded Exit",
+    "brief": "Defeat the enemy squad and deliver the living Geomancer to the exit.",
+    "radius": 3,
+    "enemies": [
+      [
+        "pk",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sb",
+        1,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        2,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        1
+      ]
+    ],
+    "mud": [
+      [
+        2,
+        0
+      ]
+    ],
+    "objective": [
+      "rescue",
+      [
+        [
+          3,
+          -1
+        ]
+      ],
+      7,
+      null
+    ]
+  },
+  "longescape": {
+    "name": "Long Escape",
+    "brief": "Defeat the enemy squad and deliver the living Geomancer to the exit.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sb",
+        0,
+        -1,
+        5,
+        null
+      ],
+      [
+        "bo",
+        1,
+        -1,
+        6,
+        null
+      ],
+      [
+        "me",
+        2,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        3,
+        -1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "rescue",
+      [
+        [
+          3,
+          -1
+        ]
+      ],
+      7,
+      null
+    ]
+  },
+  "lastrefuge": {
+    "name": "Last Refuge",
+    "brief": "Defeat the enemy squad and deliver the living Geomancer to the exit.",
+    "radius": 4,
+    "enemies": [
+      [
+        "bo",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sg",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "me",
+        2,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        3,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "rescue",
+      [
+        [
+          3,
+          0
+        ]
+      ],
+      7,
+      null
+    ]
+  },
+  "farhaven": {
+    "name": "Far Haven",
+    "brief": "Defeat the enemy squad and deliver the living Geomancer to the exit.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sg",
+        0,
+        -1,
+        7,
+        null
+      ],
+      [
+        "b",
+        1,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "me",
+        2,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        4,
+        -2,
+        2
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "rescue",
+      [
+        [
+          4,
+          -2
+        ]
+      ],
+      7,
+      null
+    ]
+  },
+  "waystones": {
+    "name": "Waystones",
+    "brief": "Occupy each marked site at the end of an enemy phase; visits persist.",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        4,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        -1,
+        0
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        -1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "patrol",
+      [
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          -1
+        ]
+      ],
+      5,
+      null
+    ]
+  },
+  "ridgepatrol": {
+    "name": "Ridge Patrol",
+    "brief": "Occupy each marked site at the end of an enemy phase; visits persist.",
+    "radius": 3,
+    "enemies": [
+      [
+        "m",
+        1,
+        -1,
+        4,
+        "hunter"
+      ],
+      [
+        "pk",
+        1,
+        1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "mud": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "objective": [
+      "patrol",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      5,
+      null
+    ]
+  },
+  "threepaths": {
+    "name": "Three Paths",
+    "brief": "Occupy each marked site at the end of an enemy phase; visits persist.",
+    "radius": 3,
+    "enemies": [
+      [
+        "pk",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sb",
+        1,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        -1,
+        2
+      ],
+      [
+        0,
+        1,
+        2
+      ],
+      [
+        2,
+        -1,
+        2
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "patrol",
+      [
+        [
+          -1,
+          -1
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          2,
+          -1
+        ]
+      ],
+      5,
+      null
+    ]
+  },
+  "outerwatch": {
+    "name": "Outer Watch",
+    "brief": "Occupy each marked site at the end of an enemy phase; visits persist.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sb",
+        0,
+        -1,
+        5,
+        null
+      ],
+      [
+        "bo",
+        1,
+        -1,
+        6,
+        null
+      ],
+      [
+        "me",
+        2,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -2,
+        0
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        3,
+        -1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        2,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        2
+      ]
+    ],
+    "objective": [
+      "patrol",
+      [
+        [
+          0,
+          -2
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          3,
+          -1
+        ]
+      ],
+      5,
+      null
+    ]
+  },
+  "farstones": {
+    "name": "Far Stones",
+    "brief": "Occupy each marked site at the end of an enemy phase; visits persist.",
+    "radius": 4,
+    "enemies": [
+      [
+        "bo",
+        0,
+        -1,
+        6,
+        null
+      ],
+      [
+        "sg",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "me",
+        2,
+        -1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        3,
+        -2,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "mud": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "objective": [
+      "patrol",
+      [
+        [
+          0,
+          0
+        ],
+        [
+          2,
+          0
+        ],
+        [
+          3,
+          -2
+        ]
+      ],
+      5,
+      null
+    ]
+  },
+  "riftpatrol": {
+    "name": "Rift Patrol",
+    "brief": "Occupy each marked site at the end of an enemy phase; visits persist.",
+    "radius": 4,
+    "enemies": [
+      [
+        "sg",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "b",
+        1,
+        1,
+        5,
+        "breaker"
+      ],
+      [
+        "me",
+        2,
+        0,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        2,
+        -1,
+        2
+      ],
+      [
+        3,
+        0,
+        2
+      ],
+      [
+        0,
+        2,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        3,
+        -1
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "patrol",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          2,
+          -1
+        ],
+        [
+          3,
+          0
+        ]
+      ],
+      5,
+      null
+    ]
   }
 };

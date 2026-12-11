@@ -336,6 +336,10 @@ function checkOutcome(s,roundEnded=false){
  const o=s.objective;
  if(!alive(s).some(u=>u.team==='player')){finish(s,'defeat','Squad defeated');return;}
  if(!o){if(!alive(s).some(u=>u.team==='enemy'))finish(s,'victory','Enemy squad defeated');else if(s.expedition&&!alive(s).some(u=>u.team==='player'&&(['vanguard','ranger'].includes(u.kind)||u.kind==='geomancer'&&(s.campaignRules>=11||hasModifier(s,u.id,'tremor')||hasModifier(s,u.id,'elementalist')||hasModifier(s,u.id,'subsidence')))))finish(s,'defeat','No combat-capable squad members remain');return;}
+ if(o.kind==='demolish'&&o.zone.every(p=>tile(s,p).h<=o.height)){finish(s,'victory','Foundations dismantled');return;}
+ if(o.kind==='construct'&&o.zone.every(p=>tile(s,p).h>=o.height)){finish(s,'victory','Earthworks completed');return;}
+ if(o.kind==='rescue'&&!unit(s,o.escort)?.hp){finish(s,'defeat','Protected hero defeated');return;}
+ if(o.kind==='rescue'&&o.zone.includes(unit(s,o.escort).pos)&&!alive(s).some(u=>u.team==='enemy')){finish(s,'victory','Protected hero extracted and enemies defeated');return;}
  if(o.kind==='assassinate'&&!unit(s,o.target)?.hp){finish(s,'victory','Priority target defeated');return;}
  if(o.kind==='rallypoint'&&alive(s).filter(u=>u.team==='player').every(u=>o.zone.includes(u.pos))){finish(s,'victory','Surviving squad reached extraction');return;}
  if(o.kind==='defend'&&o.zone.some(p=>occupant(s,p)?.team==='enemy')){finish(s,'defeat','Gate breached');return;}
@@ -345,6 +349,7 @@ function checkOutcome(s,roundEnded=false){
   if(o.zone.includes(courier.pos)){finish(s,'victory','Courier reached the exit');return;}
  }
  if(!roundEnded)return;
+ if(o.kind==='patrol'){const reached=o.zone.filter(p=>occupant(s,p)?.team==='player');o.visited=[...new Set([...(o.visited??[]),...reached])].sort((a,b)=>a-b);if(o.visited.length===o.zone.length){finish(s,'victory','Patrol route secured');return;}}
  if(o.kind==='dominion'){
   const controlled=o.zone.every(p=>occupant(s,p)?.team==='player');o.held=controlled?o.held+1:0;if(o.held>=2){finish(s,'victory','All sites secured');return;}
  }
