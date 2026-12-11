@@ -29,7 +29,7 @@ import {BUILD_PRESETS,presetBuild,buildComparison} from './hex-build-diversity.m
 import {buildState,validateBuild,changeBuild,buildSummary} from './hex-build-lab.mjs?v=hex-42';
 import {LESSONS,lessonState} from './hex-training.mjs?v=hex-54';
 import {tokenArt} from './art.mjs';
-import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-85';
+import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-87';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const preference=(key,fallback)=>{try{return (localStorage.getItem(key)??fallback)==='on';}catch{return fallback==='on';}};
 function volumePreference(key){try{const v=localStorage.getItem(key);return v===null?1:clampVolume(Number(v));}catch{return 1;}}
@@ -281,7 +281,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-86');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-87');view3d=createView($('view'),pick,hover);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){

@@ -3,7 +3,7 @@ import {equipmentAccent,ambienceProfile} from './hex-soundscape.mjs';
 import {castProfile} from './hex-casting.mjs';
 import {footstepSchedule} from './hex-locomotion.mjs';
 import {impactSchedule} from './hex-impact-schedule.mjs';
-import {soundVariation,mixGain,soundBus} from './hex-audio-mix.mjs';
+import {soundVariation,mixGain,soundBus,prioritizeSounds} from './hex-audio-mix.mjs?v=hex-87';
 // Original synthesized effects; no external audio assets or third-party services.
 export const SOUND_VOLUME_KEY='webxr-tactical-sound-volume-v1';
 export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
@@ -87,7 +87,7 @@ export function createAudio({contextFactory=()=>new (globalThis.AudioContext||gl
    if(context.state==='suspended')await context.resume();syncAmbience();return !muted&&context.state==='running';
   }catch{return false;}
  }
- function play(plan){if(muted||context?.state!=='running')return;const start=context.currentTime+.015;
+ function play(plan){if(muted||context?.state!=='running')return;const start=context.currentTime+.015;plan=prioritizeSounds(plan.filter(e=>SOUNDS[e.id]),16-active.size);
   for(const {id,at} of plan){const spec=SOUNDS[id];if(!spec||active.size>=16)continue;
    const t=start+Math.max(0,at),g=context.createGain(),bus=soundBus(id),variation=bus==='ui'?{pitch:1,gain:1}:soundVariation(id,++serial),near=plan.filter(e=>Math.abs(e.at-at)<.10).length,level=spec.gain*variation.gain*mixGain(near);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+spec.length);g.connect(master);
    let src,filter=null;
