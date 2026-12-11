@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        encounter: [ridge, defend, capture, escort, survive, ford, watchtower, orchard, spillway, warden, quarry, causeway, switchback, terraces, redoubt, ravine, citadel, crownpath, oracle, titan, floodgate, beacon, pilgrim, refuge, sluice, archway, basin, crosswind, bastiongate, crownstones, longroad, nightwatch, highcourt, shatterfield, ironbridge, stormcourt, marshal, tempest, colossus, citadelgate, headhunter, oraclehunt, extraction, lastbridge, dualward, triad]
+        encounter: [ridge, defend, capture, escort, survive, ford, watchtower, orchard, spillway, warden, quarry, causeway, switchback, terraces, redoubt, ravine, citadel, crownpath, oracle, titan, floodgate, beacon, pilgrim, refuge, sluice, archway, basin, crosswind, bastiongate, crownstones, longroad, nightwatch, highcourt, shatterfield, ironbridge, stormcourt, marshal, tempest, colossus, citadelgate, headhunter, oraclehunt, extraction, lastbridge, dualward, triad, rustwarden, glassoracle, gravelord, siegekeeper, thunderhand, riftwarden, obsidian, ashqueen, worldbreaker, ashmarshal, voidoracle, lasttitan, ashford, stonealley, amberridge, brokenwell, saltmarsh, hollowcourt, blackstairs, emberpass, moonbridge, deepvault, spirewalk, faultcourt, goldgate, watchstones, eastroad, dawnwatch, runehunt, westexit]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

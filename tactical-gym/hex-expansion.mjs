@@ -1709,5 +1709,1703 @@ export const EXPANSION_LAYOUTS={
     ],
     "mud": [],
     "radius": 3
+  },
+  "rustwarden": {
+    "name": "Rust Warden",
+    "brief": "Shield formation across muddy approaches",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        8,
+        "warden"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        5,
+        "hunter"
+      ],
+      [
+        "b2",
+        1,
+        1,
+        5,
+        "sentinel"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "objective": null
+  },
+  "glassoracle": {
+    "name": "Glass Oracle",
+    "brief": "Elevated marksman protected by an Earthbinder",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        7,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        6,
+        "oracle"
+      ],
+      [
+        "sh",
+        1,
+        1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        2,
+        -1,
+        2
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "gravelord": {
+    "name": "Gravel Lord",
+    "brief": "Displacement specialist on a broken ledge",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        -1,
+        0,
+        9,
+        "titan"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        6,
+        "hunter"
+      ],
+      [
+        "as",
+        1,
+        1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        -2,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "siegekeeper": {
+    "name": "Siege Keeper",
+    "brief": "Defender supported by a healer",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        0,
+        9,
+        "warden"
+      ],
+      [
+        "me",
+        2,
+        -1,
+        6,
+        null
+      ],
+      [
+        "b2",
+        1,
+        1,
+        8,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "thunderhand": {
+    "name": "Thunder Hand",
+    "brief": "Terrain controller and mobile ranged formation",
+    "radius": 4,
+    "enemies": [
+      [
+        "sh",
+        1,
+        -1,
+        7,
+        null
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "oracle"
+      ],
+      [
+        "as",
+        1,
+        1,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        1,
+        -1,
+        2
+      ],
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        0,
+        0,
+        -1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "riftwarden": {
+    "name": "Rift Warden",
+    "brief": "Armored commander across a deep ravine",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        -1,
+        0,
+        9,
+        "warden"
+      ],
+      [
+        "sh",
+        2,
+        -1,
+        7,
+        null
+      ],
+      [
+        "b2",
+        1,
+        1,
+        9,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        0,
+        1,
+        -2
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "obsidian": {
+    "name": "Obsidian King",
+    "brief": "Titan with healer and ranged support",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        9,
+        "titan"
+      ],
+      [
+        "me",
+        2,
+        -1,
+        6,
+        null
+      ],
+      [
+        "m",
+        2,
+        1,
+        6,
+        "oracle"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        2,
+        -1,
+        1
+      ],
+      [
+        2,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        -2
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "ashqueen": {
+    "name": "Ash Queen",
+    "brief": "Oracle supported by a Shade and shield defender",
+    "radius": 4,
+    "enemies": [
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "oracle"
+      ],
+      [
+        "as",
+        0,
+        -1,
+        7,
+        null
+      ],
+      [
+        "b",
+        1,
+        1,
+        9,
+        "warden"
+      ]
+    ],
+    "h": [
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        0
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "worldbreaker": {
+    "name": "Worldbreaker",
+    "brief": "Titan and Earthbinder across a fractured plateau",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        -1,
+        0,
+        9,
+        "titan"
+      ],
+      [
+        "sh",
+        2,
+        -1,
+        7,
+        null
+      ],
+      [
+        "me",
+        2,
+        1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        2
+      ],
+      [
+        -2,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        0,
+        1,
+        -2
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "ashmarshal": {
+    "name": "Ash Marshal",
+    "brief": "Armored formation with healing support",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        9,
+        "warden"
+      ],
+      [
+        "me",
+        2,
+        -1,
+        6,
+        null
+      ],
+      [
+        "as",
+        1,
+        1,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        2,
+        -1,
+        2
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "voidoracle": {
+    "name": "Void Oracle",
+    "brief": "Long-range threat across a split ridge",
+    "radius": 4,
+    "enemies": [
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "oracle"
+      ],
+      [
+        "sh",
+        0,
+        -1,
+        7,
+        null
+      ],
+      [
+        "b",
+        1,
+        1,
+        9,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        1,
+        1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "lasttitan": {
+    "name": "The Last Titan",
+    "brief": "Twin displacement threats on a narrow ridge",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        -1,
+        0,
+        9,
+        "titan"
+      ],
+      [
+        "b2",
+        1,
+        1,
+        9,
+        "breaker"
+      ],
+      [
+        "me",
+        3,
+        -1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        2
+      ],
+      [
+        -2,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        0,
+        1,
+        -2
+      ],
+      [
+        1,
+        1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "ashford": {
+    "name": "Ash Ford",
+    "brief": "Cross flooded ground against a mobile patrol",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        5,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        4,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ]
+    ],
+    "objective": null
+  },
+  "stonealley": {
+    "name": "Stone Alley",
+    "brief": "Flank defenders through staggered walls",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        6,
+        "sentinel"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        5,
+        "hunter"
+      ],
+      [
+        "b2",
+        1,
+        1,
+        4,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "amberridge": {
+    "name": "Amber Ridge",
+    "brief": "Contest a raised lane against a skirmisher",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        6,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        5,
+        "skirmisher"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        2
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "brokenwell": {
+    "name": "Broken Well",
+    "brief": "Use a central depression to separate enemies",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        6,
+        "breaker"
+      ],
+      [
+        "sh",
+        2,
+        -1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        2,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        1,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "saltmarsh": {
+    "name": "Salt Marsh",
+    "brief": "Muddy flanks slow the approach",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        7,
+        "breaker"
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "hunter"
+      ],
+      [
+        "me",
+        1,
+        1,
+        5,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        3,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        1,
+        -1
+      ]
+    ],
+    "objective": null
+  },
+  "hollowcourt": {
+    "name": "Hollow Court",
+    "brief": "Break an elevated support formation",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        8,
+        "warden"
+      ],
+      [
+        "me",
+        2,
+        -1,
+        6,
+        null
+      ],
+      [
+        "as",
+        1,
+        1,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        2,
+        -1,
+        1
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "blackstairs": {
+    "name": "Black Stairs",
+    "brief": "Navigate alternating height bands",
+    "radius": 4,
+    "enemies": [
+      [
+        "sh",
+        0,
+        -1,
+        7,
+        null
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "hunter"
+      ],
+      [
+        "b",
+        1,
+        1,
+        8,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        -1,
+        2
+      ],
+      [
+        2,
+        -1,
+        1
+      ],
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        1,
+        1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "emberpass": {
+    "name": "Ember Pass",
+    "brief": "Mobile enemies exploit open approach lanes",
+    "radius": 4,
+    "enemies": [
+      [
+        "as",
+        0,
+        -1,
+        7,
+        null
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "skirmisher"
+      ],
+      [
+        "b",
+        1,
+        1,
+        8,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "moonbridge": {
+    "name": "Moon Bridge",
+    "brief": "Cross a narrow ridge while denying enemy high ground",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        0,
+        8,
+        "sentinel"
+      ],
+      [
+        "sh",
+        3,
+        -1,
+        7,
+        null
+      ],
+      [
+        "as",
+        2,
+        1,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        1,
+        0,
+        2
+      ],
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        3,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "objective": null
+  },
+  "deepvault": {
+    "name": "Deep Vault",
+    "brief": "Defeat healers and heavy defenders across a basin",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        9,
+        "warden"
+      ],
+      [
+        "me",
+        2,
+        -1,
+        6,
+        null
+      ],
+      [
+        "b2",
+        1,
+        1,
+        9,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        1,
+        0,
+        -2
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        2
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "spirewalk": {
+    "name": "Spire Walk",
+    "brief": "Open routes between elevated enemy positions",
+    "radius": 4,
+    "enemies": [
+      [
+        "sh",
+        0,
+        -1,
+        7,
+        null
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "oracle"
+      ],
+      [
+        "as",
+        2,
+        1,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        2
+      ],
+      [
+        3,
+        -1,
+        2
+      ],
+      [
+        2,
+        1,
+        2
+      ],
+      [
+        1,
+        0,
+        -1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "faultcourt": {
+    "name": "Fault Court",
+    "brief": "Manage displacement and terrain attacks",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        -1,
+        0,
+        9,
+        "breaker"
+      ],
+      [
+        "sh",
+        2,
+        -1,
+        7,
+        null
+      ],
+      [
+        "as",
+        1,
+        1,
+        7,
+        null
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        -2
+      ],
+      [
+        0,
+        1,
+        -2
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [],
+    "objective": null
+  },
+  "goldgate": {
+    "name": "Gold Gate",
+    "brief": "Defend a gate against a mixed assault",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        6,
+        "breaker"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        5,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        0,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "defend",
+      [
+        [
+          -3,
+          1
+        ]
+      ],
+      3
+    ]
+  },
+  "watchstones": {
+    "name": "Watch Stones",
+    "brief": "Secure two high-ground sites",
+    "radius": 3,
+    "enemies": [
+      [
+        "b",
+        1,
+        -1,
+        6,
+        "sentinel"
+      ],
+      [
+        "m",
+        2,
+        -1,
+        5,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "dominion",
+      [
+        [
+          0,
+          -1
+        ],
+        [
+          1,
+          0
+        ]
+      ],
+      5
+    ]
+  },
+  "eastroad": {
+    "name": "East Road",
+    "brief": "Escort around a fortified ridge",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        7,
+        "breaker"
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        2
+      ],
+      [
+        1,
+        0,
+        2
+      ],
+      [
+        3,
+        -1,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        -2
+      ]
+    ],
+    "mud": [
+      [
+        0,
+        1
+      ]
+    ],
+    "objective": [
+      "escort",
+      [
+        [
+          4,
+          -2
+        ]
+      ],
+      5
+    ]
+  },
+  "dawnwatch": {
+    "name": "Dawn Watch",
+    "brief": "Survive a mobile assault for four phases",
+    "radius": 4,
+    "enemies": [
+      [
+        "as",
+        0,
+        -1,
+        7,
+        null
+      ],
+      [
+        "m",
+        3,
+        -1,
+        6,
+        "skirmisher"
+      ],
+      [
+        "b",
+        1,
+        1,
+        7,
+        "breaker"
+      ]
+    ],
+    "h": [
+      [
+        -1,
+        0,
+        1
+      ],
+      [
+        3,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "survive",
+      [],
+      4
+    ]
+  },
+  "runehunt": {
+    "name": "Rune Hunt",
+    "brief": "Eliminate the enemy terrain controller",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        8,
+        "breaker"
+      ],
+      [
+        "sh",
+        3,
+        -1,
+        7,
+        null
+      ],
+      [
+        "me",
+        1,
+        1,
+        6,
+        null
+      ]
+    ],
+    "h": [
+      [
+        0,
+        -1,
+        1
+      ],
+      [
+        3,
+        -1,
+        2
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        0
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "assassinate",
+      [],
+      5,
+      "sh"
+    ]
+  },
+  "westexit": {
+    "name": "West Exit",
+    "brief": "Extract the entire surviving squad",
+    "radius": 4,
+    "enemies": [
+      [
+        "b",
+        0,
+        -1,
+        8,
+        "breaker"
+      ],
+      [
+        "as",
+        1,
+        1,
+        7,
+        null
+      ],
+      [
+        "m",
+        3,
+        -2,
+        6,
+        "hunter"
+      ]
+    ],
+    "h": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "walls": [
+      [
+        0,
+        1
+      ]
+    ],
+    "mud": [],
+    "objective": [
+      "rallypoint",
+      [
+        [
+          3,
+          -1
+        ],
+        [
+          3,
+          0
+        ],
+        [
+          4,
+          -1
+        ]
+      ],
+      6
+    ]
   }
 };

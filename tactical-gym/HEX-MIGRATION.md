@@ -198,3 +198,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-28: specialization branches and camp events
 
 - Hex-27 workflows passed; audit 48688912872: four complete 24-battle wins, adaptive seeds 1/17 achieved 18/23 wins. Add 18 prerequisite-bound stones (two per newer job), real range/damage/guard/healing effects. Add deterministic optional purification, training and cursed shrine activities to later camps; one activity per camp, training costs 3 HP, shrine costs 4 HP, no lethal cost, purification removes dependent upgrades. New runs only event flag; old camp rules retained. Tests pending. Square reference untouched.
+
+
+## Hex-29: grand expedition and alternate bosses
+
+- Hex-28 regression/browser/encounter workflows passed; expedition audit still running at start of pass. Add 29 authored layouts (75 total), including 12 alternate/new boss encounters (18 total), nine-act 36-battle default Grand Expedition with two boss routes per act. Classic 12 and extended 24 modes retained. Existing saves retain length and fixed boss routes. Camps, conditions, reward eligibility and journal support 36 stages. Synthetic progression test validates all 36 stages and both boss choices; actual solvability pending. Bosses use existing classes/roles, no unique new AI mechanics claimed. Square reference untouched.
