@@ -821,3 +821,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-78: responsive roster AP capacity
 
 - User reported party/enemy bottom-corner cards do not adapt above 3 AP. Replace fixed AP column with content-driven width; four or more capacity pips receive a dedicated wrapping row, health expands across available width, reserve pips remain distinct, status icons occupy separate row. Applies both rosters and desktop/portrait/landscape. Browser test injects 4/5/6/8/12 pip layout fixtures in both teams, asserts containment, minimum size and no health overlap, then restores original DOM. No simulation changes. CI pending. Hex-77 impact synchronization also pending validation.
+
+- Hex-77/78 browser logs identify the same immediate feedback visibility assertion after movement; intentional delayed impact reveal requires waiting for visible feedback. Hex-78 desktop AP overflow fixture completed before this assertion. Corrected test to wait for actual visible feedback; full rerun pending.
