@@ -719,3 +719,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-58: expedition pacing contracts and diagnostic execution
 
 - Hex-57 regression, browser and encounter workflows passed; Pages not separately confirmed. Added dedicated design diagnostic workflow executing full encounter/stone audits and 24 synthetic route/reward pacing traces across 12/24/36 battles, four seeds, two reward policies. Synthetic wins intentionally do not measure combat difficulty. New expeditions use objective-derived eligibility for missing Geomancer and insufficient dominion squad; existing runs preserve prior routing. Fixed missing encounter metadata for objective-based training lessons. No balance values changed. Local container has no GitHub network; reports are generated in CI, not yet verified at commit. Next: retrieve design reports and legitimate expedition replay results before tuning difficulty; then game feel.
+
+
+## Hex-59: build-aware reward selection
+
+- Hex-58 all six workflows passed. Diagnostics: 157 stones, 38 ability unlocks, 52 stat changes, 62 conditional-only; 30/100 encounters with opening offensive terrain setup; one completed set across 12 upgrade-focused synthetic runs. New expeditions opt into one deterministic same-hero reward substitution favoring partially completed sets, with completion prioritized, existing job/AP slots preserved and eligibility/rarity gates enforced. Classic new-run settlement uses the exposed offer contract; legacy saves retain frozen selection. Added paired synthetic baseline/build-aware comparisons with dedicated specialization policy (72 runs). No combat or reward-count changes. CI pending; inspect paired results before further tuning. Merchant weighting deferred.
