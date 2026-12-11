@@ -29,3 +29,29 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 03-025 | Specialty Catalyst Modules | additional content families, enumerate individually
 
 Each passive requires rank count, exact delta per rank, rarity, unlock, slots, stacking, map pickup exceptions and recipes. Repair Kit is an instant reward, not a passive slot.
+
+## Equipment specifications 05
+
+| Equipment | Ranks | Per rank | Weight |
+|---|---:|---|---:|
+| High-Caliber Rounds | 5 | +10% firepower | 100 |
+| Armor Plating | 5 | +1 armor | 100 |
+| Reinforced Chassis | 5 | ×1.2 durability | 90 |
+| Repair Pump | 5 | +0.2 HP/s | 90 |
+| Quick Loader | 5 | -8 percentage points cooldown | 50 |
+| Blast Amplifier | 5 | +10% area | 100 |
+| Velocity Kit | 5 | +10% velocity | 100 |
+| Extended Battery | 5 | +10% duration | 100 |
+| Twin Mount | 2 | +1 amount | 50 |
+| Turbocharger | 5 | +10% speed | 50 |
+| Salvage Magnet | 5 | approximately ×1.3183 pickup radius (rank curve provisional) | 100 |
+| Lucky Dice | 5 | +10% luck | 100 |
+| Training Computer | 5 | +8% XP gain | 70 |
+| Scrap License | 5 | +10% scrap gain | 70 |
+| Threat Beacon | 5 | +10% threat | 40 |
+| Spare Engine | 2 | +1 revival | 40 |
+| Overdrive Module | 9 | rank 1 +4% four offensive stats, ranks 2–8 +3% each, rank 9 +100% threat | 40 |
+| Impact Buffer | 5 | +0.05s immunity | 40 |
+| Traffic Transmitter | 5 | +10 density and +10% fever | 40 |
+
+Six ordinary slots, instant repair consumes none. Selection weights implemented with a provisional guaranteed new weapon choice. Special map items, overflow rules and advanced catalyst inventory remain outstanding. Stat-only entries without consumers are not complete.

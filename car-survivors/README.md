@@ -28,3 +28,6 @@ Six independently timed weapons, rank progression and acquisition, six weapon sl
 
 ## Development registers
 See [the category checklists](./docs/README.md). Native terminology only; initial scope is incomplete and all entries remain unchecked until verified.
+
+## Prototype 05
+Central stat derivation and 19 ordinary equipment definitions, additive/multiplicative stacking, weighted selection, armor, contact immunity, regeneration, revival, variable HP, XP multipliers and weapon area/velocity/duration hooks. Existing weapon rank curves remain provisional. Luck, scrap, density and fever consumers pending. Tests authored but not run; no browser verification. Next: weapon-specific rank tables and advanced recipes.

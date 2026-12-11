@@ -1,0 +1,25 @@
+export const baseStats={hp:100,recovery:0,armor:0,firepower:1,area:1,velocity:1,duration:1,amount:0,cooldown:1,speed:1,luck:1,growth:1,greed:1,threat:1,magnet:1,revival:0,invulnerability:.5,density:0,fever:1};
+export const equipment=[
+['damage','High-Caliber Rounds',5,100,'firepower',.1],
+['armor','Armor Plating',5,100,'armor',1],
+['health','Reinforced Chassis',5,90,'hp',.2,'multiply'],
+['regen','Repair Pump',5,90,'recovery',.2],
+['rate','Quick Loader',5,50,'cooldown',-.08],
+['area','Blast Amplifier',5,100,'area',.1],
+['velocity','Velocity Kit',5,100,'velocity',.1],
+['duration','Extended Battery',5,100,'duration',.1],
+['amount','Twin Mount',2,50,'amount',1],
+['speed','Turbocharger',5,50,'speed',.1],
+['magnet','Salvage Magnet',5,100,'magnet',.3182567,'multiply'],
+['luck','Lucky Dice',5,100,'luck',.1],
+['growth','Training Computer',5,70,'growth',.08],
+['greed','Scrap License',5,70,'greed',.1],
+['threat','Threat Beacon',5,40,'threat',.1],
+['revival','Spare Engine',2,40,'revival',1],
+['omni','Overdrive Module',9,40,'special',0],
+['guard','Impact Buffer',5,40,'invulnerability',.05],
+['density','Traffic Transmitter',5,40,'special',0]
+].map(([id,name,max,weight,stat,delta,mode])=>({id,name,max,weight,stat,delta,mode}));
+export function derive(ranks){const v={...baseStats};for(const e of equipment){const n=Math.min(e.max,Math.max(0,ranks[e.id]||0));if(e.id==='omni'){const bonus=n? .04+Math.min(n-1,7)*.03:0;for(const k of ['firepower','area','velocity','duration'])v[k]+=bonus;if(n===9)v.threat+=1}else if(e.id==='density'){v.density+=10*n;v.fever+=.1*n}else if(e.mode==='multiply')v[e.stat]*=Math.pow(1+e.delta,n);else v[e.stat]+=e.delta*n}v.cooldown=Math.max(.1,v.cooldown);return v}
+export function refresh(s){const old=s.stats?.hp||100;s.stats=derive(s.ranks);s.p.hp=Math.min(s.stats.hp,s.p.hp+Math.max(0,s.stats.hp-old));const v=s.stats;s.build={damage:v.firepower,interval:.27*v.cooldown,amount:1+v.amount,speed:12*v.speed,magnet:3*v.magnet}}
+export function hit(s,damage){if(s.invuln>0||s.p.hp<=0)return false;s.p.hp=Math.max(0,s.p.hp-Math.max(1,damage-s.stats.armor));s.invuln=s.stats.invulnerability;if(s.p.hp<=0&&s.revivesUsed<s.stats.revival){s.revivesUsed++;s.p.hp=s.stats.hp*.5;s.invuln=2}return true}
