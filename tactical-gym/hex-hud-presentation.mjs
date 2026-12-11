@@ -1,6 +1,6 @@
 // HUD presentation only: legal targets and AP costs come from the action engine.
 import {unit,unitActions,actionSpec,targets,baseAP,reserveCapacity} from './hex-combat.mjs';
-export const ACTION_GROUPS=[['movement','Movement'],['attack','Attack'],['terrain','Terrain'],['support','Support'],['rotate','Rotate']];
+export const ACTION_GROUPS=[['movement','Move'],['rotate','Rotate'],['attack','Attack'],['terrain','Terrain'],['support','Support']];
 export function abilityGroup(spec){return spec.target==='tile'?'movement':spec.target==='terrain'?'terrain':['ally','self'].includes(spec.target)?'support':'attack';}
 export function abilityHUD(state,id,locked=false){
  const hero=unit(state,id);if(!hero?.hp)return [];

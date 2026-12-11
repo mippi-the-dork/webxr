@@ -872,3 +872,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-84B: rotation action group and global End Turn
 
 - Correct misunderstanding of user request: End Turn returns to global bottom control without AP cost badge, retaining Cancel behavior. Rotate group exposes two immediate 0 AP facing actions (60 degrees each), uses existing orient resolver, remains available at zero AP, retains category for repeated rotations. Five groups: Movement, Attack, Terrain, Support, Rotate. Individual AP and all combat rules unchanged. Added HUD and browser assertions; CI and direct visual review pending. Hex-84 all five workflows passed. Next Hex-85 terrain presentation.
+
+## Hex-84C: fixed five-category tray and HP formatting
+
+- Keep Move, Rotate, Attack, Terrain, Support in fixed order for every selected character. Empty groups show 0 abilities and are disabled/dimmed; singleton groups also open a submenu for consistent navigation. Root tray uses five equal columns. Selected identity stacks HP below name; spaced HP slash also used in side rosters. Update picker tests, browser navigation and training focus assertions. Hex-84B regression/browser/design/encounter workflows passed. No combat or save changes. CI and direct visual review pending. Next Hex-85.
