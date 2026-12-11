@@ -6,4 +6,4 @@ export function impactProfile(cues){
 }
 export const smooth=t=>t*t*(3-2*t);
 export function movementProgress(t,pushed=false){return pushed?1-Math.pow(1-t,2):smooth(t);}
-export function lungeProgress(t){return t<.18?-.12*Math.sin(t/.18*Math.PI):t<.38?(t-.18)/.20:1-smooth((t-.38)/.62);}
+export function lungeProgress(t){return t<=0||t>=1?0:t<.18?-.12*Math.sin(t/.18*Math.PI):t<.38?(t-.18)/.20:1-smooth((t-.38)/.62);}

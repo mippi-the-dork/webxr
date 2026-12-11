@@ -734,3 +734,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-61: combat feedback timing and impact hierarchy
 
 - Hex-60 regression, browser, design, encounter audit and Pages passed; expedition audit still running. All six paired revised/original layouts won in bounded replay. Old Sluice setups 0→3, HP 23→20; Archway HP 20→21; Crosswind HP 27→17 (monitor attrition). Opening opportunities now 31/100. Add presentation-only timing profiles, eased movement, melee anticipation/recovery, projectile timing, stronger fall/collision markers, distinct shove/collision/landing/defeat audio, synchronized damage labels and action locks. Reduced-motion path retained. No combat rules changed. Direct visual/audio review pending; tests cover committed fall and timing. Next: AR integration readiness and visual review.
+
+- Hex-61 initial regression detected signed negative zero at the lunge start boundary. Normalize exact endpoints to zero; preserve the original strict regression assertion. Corrective CI pending.
