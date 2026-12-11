@@ -547,3 +547,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-26: seeded optional conditions and elite routes
 
 - Hex-25 all workflows passed; six expedition searches missed (2–3 wins). Add five deterministic conditions (anchored, mire, fortified, haste, elite). New extended runs offer optional modified routes from Act II onward; third combat route can be elite, with advanced reward option where eligible. Normal route always retained. Conditions persist through save/restart and are disclosed on route cards and objective HUD. Older runs without flag remain unmodified. Add deterministic geometry/entry tests. Priority target name shown in objective HUD/inspection; full board marker and synergy readiness indicators still pending. No claim of final balance. Square reference untouched.
+
+
+## Hex-27: field camps and recovery choices
+
+- Hex-26 four workflows passed. Six expedition reports show Ranger finishes ridge at 2 HP, all lose at least one hero in second battle; no run reaches Act II. New 24-battle runs gain one optional field camp choice after nonboss battles: rescue one fallen hero at half HP, heal one hero up to 4 HP, or study a seeded eligible stone after third battle of later acts. Camp choice persisted per stage; route entry gated until choice/leave. Older runs unchanged. Audit CLI handles camps and reports post-camp HP. No enemy HP tuning or new campaign length. Tests pending. Square reference untouched.

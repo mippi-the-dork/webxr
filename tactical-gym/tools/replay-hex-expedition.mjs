@@ -1,5 +1,5 @@
 // Audits use real combat, reward and route contracts. Policies are test heuristics, not game balance.
-import {newExpedition,settleBattle,chooseReward,rewardOptions,routeOptions,enterNode,validExpedition,JOBS} from '../hex-expedition.mjs';
+import {newExpedition,settleBattle,chooseReward,rewardOptions,routeOptions,enterNode,validExpedition,JOBS,campOptions,chooseCamp,campPreview} from '../hex-expedition.mjs';
 import {plan,replay,combatKey} from '../hex-planner.mjs';
 import {CLASSES,MODIFIERS} from '../hex-combat.mjs';
 export const POLICIES=['recover','adaptive','build','variety'];
@@ -35,7 +35,7 @@ export function attempt(seed=1,options={width:10,maxNodes:18000,maxDepth:64},pol
   if(!chooseReward(run,reward))throw Error('Reward rejected');entry.reward=reward;entry.afterRewardHP={...run.hp};
   if(!validExpedition(run))throw Error('Invalid expedition after reward');
   if(run.status==='victory')return finish('victory');
-  const next=chooseAuditRoute(run,policy);
+  const camp=campOptions(run);if(camp.length){const choice=camp.find(x=>x.id.startsWith('rescue-'))??camp.filter(x=>x.id.startsWith('rest-')).sort((a,b)=>total(campPreview(run,b.id).hp)-total(campPreview(run,a.id).hp))[0]??camp.find(x=>x.id.startsWith('study-'))??camp.at(-1);if(!chooseCamp(run,choice.id))throw Error('Camp rejected');entry.camp=choice.id;entry.afterCampHP={...run.hp};}const next=chooseAuditRoute(run,policy);
   if(!enterNode(run,next))throw Error('Route rejected');entry.next=next;
  }
  return finish('not-completed');
