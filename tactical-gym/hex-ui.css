@@ -616,3 +616,6 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 .lab-compare-hero img{width:36px;height:42px;object-fit:contain}
 .lab-compare-hero div{display:grid;gap:3px}
 #dialog .lab-compare-hero p{margin:0;font-size:12px}
+
+/* Hex-61: committed impact hierarchy, shared by flat and world labels. */
+.hex-impact-ring{fill:none;stroke:#fff1e6;stroke-width:3;pointer-events:none}.hex-impact-ring[data-impact=fall],.hex-impact-ring[data-impact=collision],.hex-impact-ring[data-impact=edge]{stroke:#ffac74;stroke-width:5}.hex-impact-caption{font:700 12px system-ui;text-anchor:middle;fill:#fff1e6;stroke:#783e38;stroke-width:3;paint-order:stroke;pointer-events:none}.hex-hit-float[data-impact=fall],.hex-hit-float[data-impact=collision],.hex-hit-float[data-impact=edge]{font-size:17px;fill:#ffdf9c}.hex-world-hit[data-impact=fall],.hex-world-hit[data-impact=collision],.hex-world-hit[data-impact=edge]{background:#783e38;color:#ffe0c7;font-size:16px}.hex-world-hit[data-fallen=true]{border:2px solid #ffac74}#combat-feedback[data-impact=fall],#combat-feedback[data-impact=collision],#combat-feedback[data-impact=edge]{border-color:#ffac74;color:#fff1e6;background:#783e38}

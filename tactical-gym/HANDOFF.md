@@ -729,3 +729,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-60: targeted encounter differentiation
 
 - Hex-59 regression, design diagnostics, encounter audit and Pages passed; browser and expedition audit still running at start. Paired specialization simulations increased completed sets from 3 to 27. Revise Old Sluice (Saboteur), Broken Archway (Mender), Crosswind Pass (Pikeman), with modest allied approach elevation and updated briefs. Preserve enemy count, total HP, objectives, board size, original layouts and existing expedition layout version. New expeditions opt into layout version 2; practice uses latest. Add paired bounded opening and combat replay diagnostic to design workflow. No combat rules or stone changes. CI pending; verify results before expanding revisions. Next: game feel, subject to validation.
+
+
+## Hex-61: combat feedback timing and impact hierarchy
+
+- Hex-60 regression, browser, design, encounter audit and Pages passed; expedition audit still running. All six paired revised/original layouts won in bounded replay. Old Sluice setups 0→3, HP 23→20; Archway HP 20→21; Crosswind HP 27→17 (monitor attrition). Opening opportunities now 31/100. Add presentation-only timing profiles, eased movement, melee anticipation/recovery, projectile timing, stronger fall/collision markers, distinct shove/collision/landing/defeat audio, synchronized damage labels and action locks. Reduced-motion path retained. No combat rules changed. Direct visual/audio review pending; tests cover committed fall and timing. Next: AR integration readiness and visual review.

@@ -1,3 +1,4 @@
+import {impactProfile} from './hex-feedback-timing.mjs';
 import {copy,beginEnemy,enemyAction,unit,alive,unitName,previewAction,reachable} from './hex-combat.mjs';
 // Conditional forecast uses the same deterministic enemy phase as committed play.
 export function forecast(s){
@@ -33,7 +34,7 @@ export function combatCues(before,after){
  const shot=actor&&['shoot','snipe','pebble','volley','pinning','tether','scatter','siphon','flare'].includes(action.action)?{from:actor.pos,to:action.target}:null;
  const strike=actor&&['strike','cleave','bulwark','shove','lunge','riposte','sweep','hook'].includes(action.action)?{from:actor.pos,to:action.target}:null;
  const heals=before.units.flatMap(u=>{const v=unit(after,u.id);return v.hp>u.hp?[{id:u.id,pos:v.pos,amount:v.hp-u.hp}]:[];});const status=fresh.filter(e=>e.type==='status'||e.type==='guard').map(e=>({id:e.id,message:e.message}));
- return {moves,terrain,hits,heals,status,action:action?.action??null,target:action?.target??null,shot,strike,guard:fresh.find(e=>e.type==='guard')?.target??null,outcome:before.outcome===after.outcome?null:after.outcome,events:fresh};
+ const cues={moves,terrain,hits,heals,status,action:action?.action??null,target:action?.target??null,shot,strike,guard:fresh.find(e=>e.type==='guard')?.target??null,outcome:before.outcome===after.outcome?null:after.outcome,events:fresh};return {...cues,impact:impactProfile(cues)};
 }
 
 // Shared markers for flat and 3D presentation; no combat mutations.
