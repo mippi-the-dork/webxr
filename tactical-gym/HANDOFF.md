@@ -651,3 +651,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-45: field camp locations
 
 - Hex-44 regression, browser, encounter audit and Pages passed. Group legal camp choices by location with authored SVG vignettes, recipient portraits, HP previews, salvage deltas, input/output stone art, set and build comparisons, distinct activity labels and a one-shot receipt. Leave remains separate. All transactions use campPreview/chooseCamp; no camp rules, balance or persistence changes. Add pure transaction parity tests and mobile rescue browser fixture with screenshot. Direct visual review and CI pending. Next: start screen and navigation.
+
+
+## Hex-46: title screen and expedition setup
+
+- Hex-45 regression/browser/encounter audit/Pages all passed. Redesign title with cover artwork, primary resume/new hierarchy, icon-based secondary navigation, phase/act/battle and squad health preview using current battle HP, completed-battle progress. New expedition setup uses selectable length cards and optional hero-grouped starting specialization, with explicit launch and unchanged replacement confirmation. No changes to save schema or combat rules. Browser screenshots across three viewport sizes and resume/length checks added, pure preview test added. CI and direct visual review pending. Next: combat HUD.
