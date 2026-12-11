@@ -656,3 +656,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-46: title screen and expedition setup
 
 - Hex-45 regression/browser/encounter audit/Pages all passed. Redesign title with cover artwork, primary resume/new hierarchy, icon-based secondary navigation, phase/act/battle and squad health preview using current battle HP, completed-battle progress. New expedition setup uses selectable length cards and optional hero-grouped starting specialization, with explicit launch and unchanged replacement confirmation. No changes to save schema or combat rules. Browser screenshots across three viewport sizes and resume/length checks added, pure preview test added. CI and direct visual review pending. Next: combat HUD.
+
+
+## Hex-47: combat HUD and ability organization
+
+- Hex-46 regression, audit and Pages passed; browser failed after successful desktop/mobile gameplay checks because numeric CSS attribute selectors were unquoted. Correct selectors in this pass. Categorize actual abilities into movement/attack/terrain/support groups, provide hover/focus/selected contextual details (cost/range/base damage/legal target count or unavailable reason), separate standard and reserve AP pips, compact facing controls and responsive scrollable ability tray, distinguish fallen/spent roster entries and include healing/status in combat feedback. No action or save changes. Added pure presentation tests and HUD screenshot/browser assertions. CI and direct visual review pending. Enemy forecast not exposed in this pass; inspection only, no invented intentions. Next: Journal/progression.
