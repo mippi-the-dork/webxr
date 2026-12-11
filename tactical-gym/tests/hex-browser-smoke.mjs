@@ -16,7 +16,7 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  assert.equal(await page.locator('#board').isVisible(),false,'SVG must disappear in 3D');
  assert.equal(await page.locator('#view').isVisible(),true,'Canvas must be visible in 3D');
  const frame=await page.locator('#view').evaluate(c=>({width:c.width,height:c.height,triangles:Number(c.dataset.renderTriangles),calls:Number(c.dataset.renderCalls)}));
- assert.ok(frame.width>0&&frame.height>0&&frame.triangles>0&&frame.calls>0);
+ assert.ok(frame.width>0&&frame.height>0&&frame.triangles>0&&frame.calls>0);assert.equal(await page.locator('#view').getAttribute('data-shadow-mode'),'contact-texture');
  await page.screenshot({path:'/tmp/tectonic-visual-review/hex-3d-'+width+'x'+height+'.png'});
  await page.locator('#view-mode').click();assert.equal(await page.locator('#board').isVisible(),true);assert.equal(await page.locator('#view').isVisible(),false);
  await page.locator('#view-mode').click();await page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&!document.querySelector('#view-mode').disabled);assert.equal(await page.locator('#board').isVisible(),false);

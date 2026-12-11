@@ -791,3 +791,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-72: terrain geometry and environmental detail
 
 - Hex-71 all five workflows passed. Add beveled caps, contrasting edge rims, bounded layered cliff strata, deterministic sparse stones/grass on unoccupied non-target non-objective grass, and more detailed masonry walls. Decorative meshes do not enter tile raycast lists. Terrain rims and strata follow committed elevation animations. No simulation, AR or balance changes. Added pure tests for strata and decoration rules. CI and direct visual review pending; next lighting/contact shadows, visual depth, then tactical previews.
+
+
+## Hex-73: lighting and contact depth
+
+- Hex-72 all five workflows passed. Warm directional key, cool fill, reduced hemisphere intensity, metal/paint roughness distinction, differentiated water/mud/grass/stone finishes, soft radial contact shadows under units and walls (shared texture, no shadow maps). Existing unit movement attachments carry shadows; target materials unchanged. Added pure material/lighting tests and browser shadow-mode assertion. CI pending; physical-device and screenshot validation outstanding. Next tactical paths/previews. AR remains deferred.

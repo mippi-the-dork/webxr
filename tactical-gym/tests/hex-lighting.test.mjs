@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {LIGHT_RIG,surfaceFinish,miniatureFinish,contactShadow} from '../hex-lighting.mjs';
+test('surface finishes distinguish wet and dry surfaces while remaining nonmetallic',()=>{assert.ok(surfaceFinish('water').roughness<surfaceFinish('grass').roughness);assert.equal(surfaceFinish('water').metalness,0);assert.ok(miniatureFinish(0xc4cdce).metalness>miniatureFinish(0x286f92).metalness);});
+test('contact shadow fits tile footprint and lighting remains finite',()=>{for(const k of ['wall','unit']){const s=contactShadow(k);assert.ok(s.radius<=.5&&s.opacity>=0&&s.opacity<=1);}assert.ok(Object.values(LIGHT_RIG).every(Number.isFinite));});
