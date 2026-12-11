@@ -709,3 +709,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-56: encounter identity and variety diagnostic
 
 - Hex-55 all four workflows passed. Static expansion catalog audit: 80 layouts, 35 combat, 45 alternative objectives; 25 use Bulwark/Marksman with or without second Bulwark; 39 radius 3, 41 radius 4. Legacy strategy/opportunity audits import square simulation. Add hex-native structural catalog and bounded opening terrain/attack opportunity probe, objective-filterable practice cards with grounded terrain/enemy tags, and route identity derived from actual objective rather than string matching. No layouts or balance changed pending diagnostic results; no claim of optimal strategy or human difficulty. Regression/CI pending. Run `node tactical-gym/tools/audit-hex-encounter-identity.mjs` for full JSON. Next: verify audit, select targeted encounter revisions and stone balance work.
+
+
+## Hex-57: stone diversity diagnostics and sandbox presets
+
+- Hex-56 all four workflows passed. Add stone-by-stone prerequisite-aware action/capacity audit, legal presets for six existing sets, and live base-stat/ability comparison in Build Lab. Presets replace sandbox draft only, preserve chosen encounter, reset manual capacity overrides. Conditional effects are not rated by the static signature. Full catalog opening/stone diagnostics not yet executed; no numeric balance or layout changes. Run `node tactical-gym/tools/audit-hex-stone-diversity.mjs` for JSON. CI pending. Next: run diagnostics, then expedition pacing and difficulty.
