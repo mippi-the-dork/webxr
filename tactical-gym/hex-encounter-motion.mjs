@@ -10,3 +10,7 @@ export function encounterPose(kind,phase,elapsed,index=0){
  return {lift:pulse*(heavy?.045:caster?.13:.085),scale:1+.035*pulse,lean:caster?-.07*pulse:0,roll:archer?-.08*pulse:0,weapon:pulse*(heavy?-.42:caster?-.28:-.18)};
 }
 export function encounterPresentation(state,seen,visible,reduced){return visible&&!reduced&&state!==seen&&!state.outcome&&state.round===1&&state.stats.actions===0;}
+
+// A single outcome clock survives renderer changes and redraws; restored outcomes reveal immediately.
+export function outcomeTimeline(now,start,impactDuration,reduced=false){const elapsed=Math.max(0,now-start),impact=reduced?0:Math.max(0,impactDuration),duration=reduced?0:RESULT_DURATION;return {phase:elapsed<impact?'impact':elapsed<impact+duration?'pose':'complete',poseElapsed:Math.max(0,Math.min(duration,elapsed-impact)),remaining:Math.max(0,impact+duration-elapsed)};}
+export function flatEncounterFrames(kind,phase){const duration=phase==='deploy'?DEPLOY_DURATION:RESULT_DURATION;return [0,.25,.5,.75,1].map(t=>{const p=encounterPose(kind,phase,t*duration);return {offset:t,transform:'translateY('+(-p.lift*24)+'px) rotate('+p.roll*57.3+'deg) scale('+p.scale+')',opacity:phase==='deploy'?.4+.6*t:1};});}
