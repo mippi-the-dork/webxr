@@ -1,3 +1,4 @@
+import {soundVariation,mixGain,soundBus} from './hex-audio-mix.mjs';
 // Original synthesized effects; no external audio assets or third-party services.
 export const SOUND_VOLUME_KEY='webxr-tactical-sound-volume-v1';
 export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
@@ -54,21 +55,21 @@ export function soundPlan(cues,events,moment=null){
  return out;
 }
 export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true,volume=1}={}){
- let context=null,master=null,noise=null,muted=!enabled,active=new Set();volume=clampVolume(volume);
+ let context=null,master=null,noise=null,compressor=null,muted=!enabled,active=new Set(),serial=0;volume=clampVolume(volume);
  function stop(){for(const source of active){try{source.stop();}catch{}}active.clear();}
  async function unlock(){
   if(muted)return false;
   try{
-   if(!context){context=contextFactory();master=context.createGain();master.gain.value=.36*volume;master.connect(context.destination);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.3),context.sampleRate);const data=noise.getChannelData(0);let seed=17;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/4294967296)*2-1;}}
+   if(!context){context=contextFactory();master=context.createGain();master.gain.value=.36*volume;if(typeof context.createDynamicsCompressor==='function'){compressor=context.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=.004;compressor.release.value=.12;master.connect(compressor);compressor.connect(context.destination);}else master.connect(context.destination);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.3),context.sampleRate);const data=noise.getChannelData(0);let seed=17;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/4294967296)*2-1;}}
    if(context.state==='suspended')await context.resume();return !muted&&context.state==='running';
   }catch{return false;}
  }
  function play(plan){if(muted||context?.state!=='running')return;const start=context.currentTime+.015;
   for(const {id,at} of plan){const spec=SOUNDS[id];if(!spec||active.size>=16)continue;
-   const t=start+Math.max(0,at),g=context.createGain();g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(spec.gain,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+spec.length);g.connect(master);
+   const t=start+Math.max(0,at),g=context.createGain(),bus=soundBus(id),variation=bus==='ui'?{pitch:1,gain:1}:soundVariation(id,++serial),near=plan.filter(e=>Math.abs(e.at-at)<.10).length,level=spec.gain*variation.gain*mixGain(near);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+spec.length);g.connect(master);
    let src,filter=null;
-   if(spec.type==='noise'){src=context.createBufferSource();src.buffer=noise;filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(spec.from,t);filter.frequency.exponentialRampToValueAtTime(spec.to,t+spec.length);src.connect(filter);filter.connect(g);}
-   else{src=context.createOscillator();src.type=spec.type;src.frequency.setValueAtTime(spec.from,t);src.frequency.exponentialRampToValueAtTime(spec.to,t+spec.length);src.connect(g);}
+   if(spec.type==='noise'){src=context.createBufferSource();src.buffer=noise;filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(spec.from*variation.pitch,t);filter.frequency.exponentialRampToValueAtTime(spec.to*variation.pitch,t+spec.length);src.connect(filter);filter.connect(g);}
+   else{src=context.createOscillator();src.type=spec.type;src.frequency.setValueAtTime(spec.from*variation.pitch,t);src.frequency.exponentialRampToValueAtTime(spec.to*variation.pitch,t+spec.length);src.connect(g);}
    active.add(src);src.onended=()=>{active.delete(src);src.disconnect();filter?.disconnect();g.disconnect();};src.start(t);src.stop(t+spec.length);
   }
  }

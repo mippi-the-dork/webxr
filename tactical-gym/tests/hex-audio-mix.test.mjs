@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {soundVariation,mixGain,soundBus} from '../hex-audio-mix.mjs';
+test('sound variation is deterministic, bounded and varies repeated actions',()=>{assert.deepEqual(soundVariation('blade',1),soundVariation('blade',1));assert.notDeepEqual(soundVariation('blade',1),soundVariation('blade',2));for(let i=0;i<100;i++){const v=soundVariation('fall',i);assert.ok(v.pitch>=.94&&v.pitch<=1.06);assert.ok(v.gain>=.90&&v.gain<=1.08);}});
+test('dense effects attenuate without boosting isolated cues',()=>{assert.equal(mixGain(1),1);assert.ok(mixGain(5)<mixGain(2));assert.equal(soundBus('impact'),'impact');assert.equal(soundBus('victory'),'ui');});

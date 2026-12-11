@@ -771,3 +771,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-68: selective impact emphasis
 
 - Hex-67 cumulative build passed all five workflows. Add committed impact tier (ordinary, significant, exceptional), 45/85 ms cosmetic 3D hit-stop for significant/exceptional events, synchronized action lock, tiered damage labels, exceptional captions and stronger ring emphasis. Ordinary hits retain timing; reduced-motion skips pauses. No camera shake, no simulation changes. Flat view receives tier labels but not timeline pause. CI pending. Next: audio variation/mix then actual combat presentation QA.
+
+
+## Hex-69: audio variation and mixing
+
+- Add bounded deterministic per-play pitch/gain variation for combat cues (not UI), local attenuation of simultaneous audio layers, optional Web Audio compressor with fallback, preserve mute/volume and 16-source cap. No combat RNG or rules affected. Tests cover variation bounds and mixing. CI and direct listening outstanding. Next: focused actual combat presentation QA with real screenshots and additional motion assertions. AR remains deferred.
