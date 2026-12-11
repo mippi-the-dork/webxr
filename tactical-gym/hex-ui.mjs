@@ -1,10 +1,10 @@
-import {actionCategories,pickerGroup} from './hex-action-picker.mjs?v=hex-84c';
+import {actionCategories,pickerGroup} from './hex-action-picker.mjs?v=hex-85';
 import {castProfile,castSites} from './hex-casting.mjs';
 import {impactSchedule} from './hex-impact-schedule.mjs';
 import {healthDisplay,statusIcon,statusNode} from './hex-unit-status.mjs';
 import {PREVIEW_COLORS} from './hex-tactical-preview.mjs';
 import {battlefieldPalette} from './hex-battlefield-art.mjs';
-import {environmentEffect} from './hex-environment-effects.mjs';
+import {environmentEffect} from './hex-environment-effects.mjs?v=hex-85';
 import {fxTargets} from './hex-attack-effects.mjs';
 import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=hex-54';
 import {journalOverview,setCollection,masteryEntries,buildShowcase} from './hex-journal-presentation.mjs?v=hex-48';
@@ -17,7 +17,7 @@ import {stoneArtwork} from './hex-stone-art.mjs?v=hex-53';
 import {setProgress,buildDelta,stoneFilter} from './hex-progression.mjs';
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs';
 import {hexToWorld} from './hex.mjs';
-import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs?v=hex-83b';
+import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs?v=hex-85';
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-42';
@@ -29,7 +29,7 @@ import {BUILD_PRESETS,presetBuild,buildComparison} from './hex-build-diversity.m
 import {buildState,validateBuild,changeBuild,buildSummary} from './hex-build-lab.mjs?v=hex-42';
 import {LESSONS,lessonState} from './hex-training.mjs?v=hex-54';
 import {tokenArt} from './art.mjs';
-import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-83b';
+import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-85';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const preference=(key,fallback)=>{try{return (localStorage.getItem(key)??fallback)==='on';}catch{return fallback==='on';}};
 function volumePreference(key){try{const v=localStorage.getItem(key);return v===null?1:clampVolume(Number(v));}catch{return 1;}}
@@ -112,7 +112,7 @@ function render(cues=null,before=null){audio.setAmbience(document.getElementById
 }
 function feedback(before){
  const cues=combatCues(before,s);try{audio.play(soundPlan(cues,cues.events));}catch(e){console.warn('Audio feedback unavailable',e);}
- const text=cues.hits.map(h=>unitName(unit(s,h.id))+' −'+h.amount+' HP').concat(cues.heals.map(h=>unitName(unit(s,h.id))+' +'+h.amount+' HP'),cues.terrain.map(t=>'Elevation '+t.from+' → '+t.to),cues.status.map(t=>t.message)).join(' · ');
+ const text=cues.hits.map(h=>unitName(unit(s,h.id))+' −'+h.amount+' HP').concat(cues.heals.map(h=>unitName(unit(s,h.id))+' +'+h.amount+' HP'),cues.terrain.flatMap(t=>[t.from!==t.to?'Elevation '+t.from+' → '+t.to:'',t.fromWall&&!t.toWall?'Wall destroyed':!t.fromWall&&t.toWall?'Wall constructed':'',t.fromSurface!==t.toSurface?t.fromSurface+' → '+t.toSurface:'',t.fromImmutable!==t.toImmutable?(t.toImmutable?'Terrain anchored':'Terrain released'):''].filter(Boolean)),cues.status.map(t=>t.message)).join(' · ');
  const node=$('combat-feedback'),serial=++feedbackSerial;node.classList.remove('show');node.hidden=true;node.dataset.impact=cues.impact.kind;node.dataset.tier=String(cues.emphasis?.tier??1);node.textContent=[cues.emphasis?.caption||cues.impact.label,text||cues.events.at(-1)?.message||'',cues.impact.fallen?'Unit defeated':''].filter(Boolean).join(' · ');const timing=impactSchedule(cues,matchMedia('(prefers-reduced-motion: reduce)').matches);const reveal=()=>{if(serial!==feedbackSerial)return;node.hidden=!node.textContent;void node.offsetWidth;node.classList.add('show');};if(timing.impact)setTimeout(reveal,timing.impact);else reveal();setTimeout(()=>{if(serial===feedbackSerial)node.hidden=true;},timing.impact+timing.feedback);
  return cues;
 }
@@ -281,7 +281,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-83');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-85');view3d=createView($('view'),pick,hover);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){

@@ -1,3 +1,4 @@
+import {terrainSoundKinds} from './hex-environment-effects.mjs?v=hex-85';
 import {equipmentAccent,ambienceProfile} from './hex-soundscape.mjs';
 import {castProfile} from './hex-casting.mjs';
 import {footstepSchedule} from './hex-locomotion.mjs';
@@ -9,6 +10,12 @@ export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
 export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ masonryBreak:{type:'noise',from:1150,to:140,length:.25,gain:.095},
+ stoneSettle:{type:'triangle',from:105,to:42,length:.21,gain:.085},
+ earthCollapse:{type:'noise',from:420,to:75,length:.24,gain:.09},
+ waterSplash:{type:'noise',from:2200,to:550,length:.19,gain:.075},
+ mudSquelch:{type:'noise',from:340,to:130,length:.16,gain:.06},
+ soilBrush:{type:'noise',from:1200,to:360,length:.13,gain:.05},
  castGather:{type:'sine',from:220,to:610,length:.16,gain:.045},
  castDescend:{type:'triangle',from:460,to:145,length:.19,gain:.045},
  castMend:{type:'sine',from:392,to:660,length:.22,gain:.045},
@@ -63,6 +70,7 @@ export function soundPlan(cues,events,moment=null){
  if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
  if(cues.fx?.family==='heavyArrow')add('bowTension',.02);if(cues.fx?.family==='sweep')add('blade',.075);if(cues.fx?.family==='volley')add('bow',.045);if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if(moment?.tier===2&&moment.kind!=='defense')add('tactical',impact+.08);else if(moment?.tier===3||cues.emphasis?.tier===3)add('systemic',impact+.10);
+ for(const id of terrainSoundKinds(cues))add(id,impact+.025);
  const steps=footstepSchedule(cues.moves??[],cues.action,cues.impact?.duration??420),equipment=equipmentAccent(cues.actorKind,cues.action);for(const at of steps)add('footstep',at/1000);if(equipment&&cues.moves?.some(m=>!m.pushed))add(equipment,steps.length?steps[0]/1000:(cues.impact?.impact??150)/1000);
  if(cues.outcome==='victory')add('victory',Math.max(.42,timing.duration/1000));else if(cues.outcome==='defeat')add('defeat',Math.max(.42,timing.duration/1000));else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
