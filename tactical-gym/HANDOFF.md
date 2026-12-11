@@ -641,3 +641,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 
 - Verified Hex-42 final main correction bb3fa45: regression 48713026270, browser 48713026379 and Pages 48713024465 passed; encounter audit 48712899523 passed on Hex-42 UI commit. Only main remains.
 - Add presentation-only deterministic SVG stone artwork: six silhouettes, hero materials, twelve mechanic-family engravings, rarity pips, job/ability emblems, curse fracture and stable per-stone markings. Reuse in Compendium, Squad Loadout, Build Lab, starting specialization and reward cards. Add catalog-wide uniqueness/determinism tests and representative family tests. No changes to combat, saves or stone effects. CI and direct visual review pending. Next: reward presentation.
+
+
+## Hex-44: collectible reward presentation
+
+- Hex-43 regression and Pages passed; browser in progress and encounter audit queued at start. Add dedicated reward deck with large stone art, rarity/type, hero portrait, actual build deltas, set progress and explicit claim affordance. Recovery/skip are secondary alternatives; shared transition HP is displayed once, additional recovery compared against skip. Commit selection immediately through existing chooseReward/persistExpedition before one-shot acquisition banner; reduced-motion respected. No changes to reward eligibility, combat, balance, or save schema. Add pure presentation parity test across campaign lengths and mobile seeded reward claim browser test with screenshot. CI pending. Next: field camp visual identity.
