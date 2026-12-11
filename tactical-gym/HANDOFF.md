@@ -704,3 +704,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-55: enemy intelligence and conditional threat preview
 
 - Hex-54 all four workflows passed. Restore optional threat preview using existing deterministic forecast on cloned combat state, enrich forecast steps with actual action targets and HP/position deltas, expose enemy class behavior and counterplay, per-enemy predicted action sequence, damage markers in 2D/3D and summary. No AI policy, combat balance or save changes. Prediction assumes immediate End Turn; never promises future behavior after player changes state. Added purity/parity and browser interaction checks. CI pending. Reserve/Guard full victory paths still need verification. Next: encounter variety and tactical identity.
+
+
+## Hex-56: encounter identity and variety diagnostic
+
+- Hex-55 all four workflows passed. Static expansion catalog audit: 80 layouts, 35 combat, 45 alternative objectives; 25 use Bulwark/Marksman with or without second Bulwark; 39 radius 3, 41 radius 4. Legacy strategy/opportunity audits import square simulation. Add hex-native structural catalog and bounded opening terrain/attack opportunity probe, objective-filterable practice cards with grounded terrain/enemy tags, and route identity derived from actual objective rather than string matching. No layouts or balance changed pending diagnostic results; no claim of optimal strategy or human difficulty. Regression/CI pending. Run `node tactical-gym/tools/audit-hex-encounter-identity.mjs` for full JSON. Next: verify audit, select targeted encounter revisions and stone balance work.

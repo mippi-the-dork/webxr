@@ -595,3 +595,12 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #dialog .enemy-intel-card p{margin:0;font-size:13px;line-height:1.4}
 #dialog .enemy-counter{background:#e1eee6;border-radius:5px;padding:8px}
 .enemy-sequence{display:flex;flex-wrap:wrap;gap:5px}.enemy-sequence span{background:#f3e4de;color:#783e38;border:1px solid #c99f8d;border-radius:5px;padding:6px;font-size:12px}
+
+/* Hex-56: objective-first practice catalog. */
+.encounter-catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dialog #dialog-content .encounter-catalog-card{display:grid;grid-template-columns:36px minmax(0,1fr);gap:5px 8px;align-content:start;white-space:normal;text-align:left;background:#fffaf4;color:#173f41;border:1px solid #9ebdb0;padding:10px}
+.encounter-catalog-card .menu-art{grid-row:1/4;color:#39765d}
+#dialog .encounter-kind{color:#315653;font-size:12px}
+#dialog .encounter-goal,#dialog .encounter-tags{grid-column:2;font-size:12px;line-height:1.35}
+#dialog .encounter-tags{color:#52645e}
+@media(max-width:520px){.encounter-catalog{grid-template-columns:1fr}}
