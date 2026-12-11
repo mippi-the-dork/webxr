@@ -215,3 +215,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-31: 100 encounters and four new mission types
 
 - Hex-30 regression and audit workflows passed; browser failed only on stale 24-battle assertion, updated to 36. Add 24 data-authored layouts, six each for Demolish (lower marked tiles), Construct (raise marked tiles), Rescue (defeat enemies and extract Geomancer), Patrol (visit marked tiles at enemy-phase end, cumulative). New grand route pools, Geomancer eligibility, HUD progress, planner state and scoring, real terrain-action tests. No claim of individual solvability until audit results reviewed. Square reference untouched.
+
+
+## Hex-32: stone catalog and sets
+
+- Hex-31 regression/browser passed; large audits still running at start. Add 12 synergy and 15 cursed stones with combat effects, five automatic three-stone sets, searchable Stone Compendium from Journal and Game menu, active set summaries in Build Lab and expedition. Ability-specific stones require relevant jobs; cursed shrine respects prerequisites. Initial values provisional; no new action count. Tests cover catalog, set eligibility and representative stat changes. No undiscovered-stone tracking yet. Square reference untouched.

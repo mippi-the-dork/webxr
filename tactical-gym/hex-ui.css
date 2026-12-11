@@ -136,3 +136,5 @@
 #dialog-content [data-condition=elite]{border:2px solid #c38120}#dialog-content [data-condition] small{display:block;white-space:normal;font-size:12px;margin-top:5px}
 
 #dialog-content [data-event=shrine]{border-color:#d95d59}#dialog-content [data-event=train],#dialog-content [data-event=purify]{border-color:#c38120}
+
+.stone-filters{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.stone-filters input{grid-column:1/-1;min-width:0}.stone-filters select{min-width:0}.journal-entry[data-curse=true]{border-color:#d95d59}
