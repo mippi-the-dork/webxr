@@ -724,3 +724,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-59: build-aware reward selection
 
 - Hex-58 all six workflows passed. Diagnostics: 157 stones, 38 ability unlocks, 52 stat changes, 62 conditional-only; 30/100 encounters with opening offensive terrain setup; one completed set across 12 upgrade-focused synthetic runs. New expeditions opt into one deterministic same-hero reward substitution favoring partially completed sets, with completion prioritized, existing job/AP slots preserved and eligibility/rarity gates enforced. Classic new-run settlement uses the exposed offer contract; legacy saves retain frozen selection. Added paired synthetic baseline/build-aware comparisons with dedicated specialization policy (72 runs). No combat or reward-count changes. CI pending; inspect paired results before further tuning. Merchant weighting deferred.
+
+
+## Hex-60: targeted encounter differentiation
+
+- Hex-59 regression, design diagnostics, encounter audit and Pages passed; browser and expedition audit still running at start. Paired specialization simulations increased completed sets from 3 to 27. Revise Old Sluice (Saboteur), Broken Archway (Mender), Crosswind Pass (Pikeman), with modest allied approach elevation and updated briefs. Preserve enemy count, total HP, objectives, board size, original layouts and existing expedition layout version. New expeditions opt into layout version 2; practice uses latest. Add paired bounded opening and combat replay diagnostic to design workflow. No combat rules or stone changes. CI pending; verify results before expanding revisions. Next: game feel, subject to validation.

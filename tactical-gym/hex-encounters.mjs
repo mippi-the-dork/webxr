@@ -2,6 +2,7 @@
 import {hexDisk} from './hex.mjs';
 import {createState,CLASSES,MAX_AP,practice,occupant} from './hex-combat.mjs';
 import {EXPANSION_LAYOUTS} from './hex-expansion.mjs';
+import {REVISED_LAYOUTS} from './hex-layout-revisions.mjs';
 export const ENCOUNTERS={
  ridge:{name:'Ridge Crossing',goal:'Defeat the enemy squad',brief:'Coordinate the squad. Use elevation to open a shot or create a downhill shove.'},
  defend:{name:'Gate Watch',goal:'Protect the gate for 3 rounds',brief:'Keep enemies off the gold gate until three enemy phases are completed. A breach loses the battle.'},
@@ -24,13 +25,13 @@ crownpath:{"name":"Crown Approach","goal":"Defeat the enemy squad","brief":"A mo
 oracle:{"name":"Storm Oracle","goal":"Defeat the enemy squad","brief":"The Oracle shoots for 2 extra damage from higher ground. Raise your squad or lower the Oracle."},
 titan:{"name":"Stone Titan","goal":"Defeat the enemy squad","brief":"The Titan deals 2 extra damage when shoving. Stay away from ledges and blocked landing tiles."}
 };
-for(const [id,l] of Object.entries(EXPANSION_LAYOUTS)){const o=l.objective;ENCOUNTERS[id]={name:l.name,brief:l.brief,goal:!o?'Defeat the enemy squad':o[0]==='defend'?'Protect the gate for '+o[2]+' rounds':o[0]==='capture'?'Control the stones for 2 consecutive rounds':o[0]==='escort'?'Deliver the Geomancer to the exit':o[0]==='assassinate'?'Eliminate the priority target':o[0]==='rallypoint'?'Extract all surviving heroes':o[0]==='dominion'?'Control every site for 2 consecutive rounds':o[0]==='demolish'?'Lower all marked foundations to height '+o[3]:o[0]==='construct'?'Raise all marked earthworks to height '+o[3]:o[0]==='rescue'?'Extract the Geomancer and defeat all enemies':o[0]==='patrol'?'Visit every marked site at the end of an enemy phase':'Survive '+o[2]+' enemy phases'};}
+for(const [id,l] of Object.entries({...EXPANSION_LAYOUTS,...REVISED_LAYOUTS})){const o=l.objective;ENCOUNTERS[id]={name:l.name,brief:l.brief,goal:!o?'Defeat the enemy squad':o[0]==='defend'?'Protect the gate for '+o[2]+' rounds':o[0]==='capture'?'Control the stones for 2 consecutive rounds':o[0]==='escort'?'Deliver the Geomancer to the exit':o[0]==='assassinate'?'Eliminate the priority target':o[0]==='rallypoint'?'Extract all surviving heroes':o[0]==='dominion'?'Control every site for 2 consecutive rounds':o[0]==='demolish'?'Lower all marked foundations to height '+o[3]:o[0]==='construct'?'Raise all marked earthworks to height '+o[3]:o[0]==='rescue'?'Extract the Geomancer and defeat all enemies':o[0]==='patrol'?'Visit every marked site at the end of an enemy phase':'Survive '+o[2]+' enemy phases'};}
 const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark',sh:'shaper',me:'medic',as:'assassin',pk:'pikeman',sb:'saboteur',bo:'bombardier',sg:'geomguard'};
-export function encounterState(id,hp=null,mods=[]){
+export function encounterState(id,hp=null,mods=[],layoutVersion=2){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ const layout=(layoutVersion===2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
