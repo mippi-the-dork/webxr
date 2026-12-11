@@ -59,9 +59,10 @@ export function createArt(T,mesh){
   if(t.surface!=='water'&&i%7===0){put(group,ball,0x91927b,.34,.025,-.32,.07,.035,.055);}
 
  }
+ function hexDecoration(group,kind){if(kind==='stones'){put(group,ball,0x919685,.38,.045,.13,.075,.055,.065);put(group,ball,0xb0ab94,.30,.028,.24,.045,.035,.05);}else{for(const [x,z,r] of [[.34,.19,-.22],[.39,.12,.18],[.29,.23,-.1]]){const blade=put(group,cone,0x527c59,x,.065,z,.025,.12,.025);blade.rotation.z=r;}}}
  function wall(group){
-  put(group,box,0x889d9c,0,.41,0,.82,.82,.82);
-  put(group,box,0xe5ddc9,0,.86,0,.9,.12,.9);
+  put(group,box,0x778b87,0,.41,0,.82,.82,.82);
+  put(group,box,0xb8b9a4,0,.86,0,.9,.12,.9);put(group,box,0xd4cdb5,0,.935,0,.84,.035,.84);
   put(group,box,0x888a77,0,.42,-.424,.72,.05,.025);
   put(group,box,0x888a77,.424,.42,0,.025,.05,.72);
   for(const h of [.22,.62]){
@@ -69,7 +70,7 @@ export function createArt(T,mesh){
    put(group,box,0x4e5750,.415,h,0,.015,.025,.78);
   }
   put(group,box,0x4e5750,-.12,.43,-.415,.024,.19,.02);
-  put(group,box,0x4e5750,.415,.43,.12,.02,.19,.024);
+  put(group,box,0x4e5750,.415,.43,.12,.02,.19,.024);for(const y of [.19,.61]){put(group,box,0x53635d,.12,y,-.415,.022,.19,.025);put(group,box,0x53635d,.415,y,-.12,.025,.19,.022);}
  }
  function miniatureParts(turn,u){
   const art=tokenArt(u),armor=art.color,accent=art.accent,leather=0x554332,skin=0xe4b994,metal=0xc4cdce;
@@ -185,5 +186,5 @@ export function createArt(T,mesh){
   else if(u.kind==='assassin'){collect('blade',[.26,.29,-.13],n=>n.position.x>.23&&n.position.z<-.09);}
   turn.userData.weaponGroups=groups;
  }
- return {compass,ground,wall,miniature,shadow};
+ return {compass,ground,wall,miniature,shadow,hexDecoration};
 }

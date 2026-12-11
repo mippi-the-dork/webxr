@@ -786,3 +786,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-71: miniature silhouette and equipment polish
 
 - Hex-70 all five workflows passed. Refine hero and enemy miniature silhouettes with faceted helmets/hoods, rounded armor shoulders, larger sword and bow, clearer staff crystal, painted shield heraldry, contrasting cloaks and sparse equipment accents. Add dark miniature plinth rim; keep team base and selected ring. Preserve existing weapon articulation, broaden sword pivot to include new tip/highlight. Browser asserts hero weapon groups and captures actual miniature screenshots across existing viewports. Procedural models remain; no mechanics, AR or balance changes. Direct review and CI pending. Next: terrain geometry/cliff/wall polish.
+
+
+## Hex-72: terrain geometry and environmental detail
+
+- Hex-71 all five workflows passed. Add beveled caps, contrasting edge rims, bounded layered cliff strata, deterministic sparse stones/grass on unoccupied non-target non-objective grass, and more detailed masonry walls. Decorative meshes do not enter tile raycast lists. Terrain rims and strata follow committed elevation animations. No simulation, AR or balance changes. Added pure tests for strata and decoration rules. CI and direct visual review pending; next lighting/contact shadows, visual depth, then tactical previews.
