@@ -689,3 +689,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-52: collection and specialization browsing
 
 - Hex-51 all four workflows passed. User screenshots showed unreadable journey labels, long scrolling catalog and starting job list, tiny secondary text. Add scrollable collection grid with persistent adjacent inspector (stacked on mobile), accessible filters and top Journal back navigation, differentiated discovery treatments, journey text contrast, larger expedition counts, hero-tabbed six-at-a-time Job Stone inspection with explicit confirmation and actual description/set/prerequisite relationships. No rule or save changes. Browser audit now verifies inspection does not commit until confirmed. CI and visual review pending. Next: settings, route identity, accomplishments and empty states (Hex-53), then expanded lessons (Hex-54).
+
+
+## Hex-53: settings and progression presentation
+
+- Hex-52 regression, encounter audit and Pages passed; browser still running at start. Replace audio menu buttons with native checkbox switches and independent real master-gain sliders persisted in new preference keys; preserve original default gain and enable keys. Add objective-specific route emblems, compact accomplishment cards, aligned mastery ranks, successful-build empty state, loadout stat cards and actual ability descriptions. Expand stone silhouettes and eight job-specific engravings. Added audio preference regression and browser control checks. No combat or expedition save changes. CI and direct screenshot review pending. Next: expanded interactive lessons (Hex-54).

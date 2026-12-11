@@ -556,3 +556,31 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #dialog #dialog-content .setup-confirm{width:100%;background:#174f53;color:#fff1e6;text-align:center;margin-bottom:6px}
 #dialog #dialog-content .setup-confirm:disabled{background:#d3e5d9;color:#52645e}
 @media(max-width:600px){#dialog .collection-workspace{grid-template-columns:1fr;gap:6px}#dialog .collection-inspect{grid-row:1;min-height:90px;max-height:22dvh;padding:8px;display:block}#dialog .collection-inspect .stone-art{float:left;width:48px;height:52px;margin:0 8px 4px 0}#dialog .collection-browsing{max-height:36dvh}#dialog .collection-workspace .stone-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#dialog .setup-count{font-size:24px}#dialog .setup-job-tabs strong{font-size:11px}}
+
+/* Hex-53: interactive audio preferences and differentiated objective/record presentation. */
+#dialog .audio-setting{display:grid;gap:10px;padding:14px;background:#fffaf4;border:1px solid #9ebdb0;border-radius:9px}
+.audio-toggle{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.audio-toggle .menu-art{width:25px;height:25px;color:#174f53}
+.audio-toggle input{margin-left:auto;width:44px;height:24px;appearance:none;border:1px solid #52645e;border-radius:14px;background:#d1d9d0;position:relative;cursor:pointer}
+.audio-toggle input:before{content:'';position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#52645e}
+.audio-toggle input:checked{background:#21664f;border-color:#21664f}.audio-toggle input:checked:before{left:23px;background:#fff1e6}
+.audio-volume{display:grid;grid-template-columns:1fr auto;gap:5px;font-size:13px}.audio-volume input{grid-column:1/-1;width:100%;accent-color:#21664f;min-height:30px}
+#dialog .journey-route{--route:#52645e;border-top-color:var(--route)}
+#dialog .journey-route .progression-emblem{background:var(--route);color:#fff1e6}
+#dialog .journey-route[data-objective=defend]{--route:#285d7c}#dialog .journey-route[data-objective=capture]{--route:#21664f}#dialog .journey-route[data-objective=assassinate]{--route:#8c3730}#dialog .journey-route[data-objective=escort]{--route:#81511e}#dialog .journey-route[data-objective=survive]{--route:#684581}#dialog .journey-route[data-objective=construct],#dialog .journey-route[data-objective=demolish]{--route:#74518d}
+#dialog .route-type{font-size:12px;font-weight:600;color:var(--route)}
+#dialog .achievement-card{grid-template-columns:66px minmax(0,1fr);text-align:left;justify-items:start;align-content:start;gap:4px 10px}
+#dialog .achievement-emblem{grid-row:1/4;width:64px;height:64px}.achievement-emblem .menu-art{width:34px;height:34px}
+#dialog .achievement-card p{margin:0;font-size:13px;line-height:1.4}
+#dialog .achievement-card[data-earned=true] .achievement-emblem{box-shadow:inset 0 0 0 3px #f6ead1}
+#dialog .mastery-card{align-content:start;align-items:start;min-height:70px}
+#dialog .mastery-card[data-rank=Flawless]{border-color:#a56b26;background:#f6ead1}
+#dialog .mastery-card[data-rank="Squad intact"]{border-color:#39765d}
+#dialog .build-empty{display:grid;justify-items:center;text-align:center;padding:28px 18px;gap:10px;background:#e1eee6;border:1px solid #9ebdb0;border-radius:12px}
+#dialog .build-empty .menu-art{width:64px;height:64px;color:#81511e}
+#dialog .build-empty h3,#dialog .build-empty p{margin:0}
+#dialog .loadout-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.loadout-stats>span{display:grid;text-align:center;padding:8px;background:#e1eee6;border-radius:6px;gap:4px}
+#dialog .loadout-stats strong{font-size:20px}
+#dialog .loadout-abilities{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px}
+#dialog .loadout-ability{display:grid;gap:5px;background:#fffaf4;border:1px solid #9ebdb0;border-radius:6px;padding:8px}
+#dialog .loadout-ability small{font-size:12px;line-height:1.4}

@@ -1,4 +1,7 @@
 // Original synthesized effects; no external audio assets or third-party services.
+export const SOUND_VOLUME_KEY='webxr-tactical-sound-volume-v1';
+export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
+export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
  heal:{type:'sine',from:440,to:880,length:.25,gain:.08},
@@ -30,13 +33,13 @@ export function soundPlan(cues,events,moment=null){
  if(cues.outcome==='victory')add('victory',.42);else if(cues.outcome==='defeat')add('defeat',.42);else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
 }
-export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true}={}){
- let context=null,master=null,noise=null,muted=!enabled,active=new Set();
+export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true,volume=1}={}){
+ let context=null,master=null,noise=null,muted=!enabled,active=new Set();volume=clampVolume(volume);
  function stop(){for(const source of active){try{source.stop();}catch{}}active.clear();}
  async function unlock(){
   if(muted)return false;
   try{
-   if(!context){context=contextFactory();master=context.createGain();master.gain.value=.36;master.connect(context.destination);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.3),context.sampleRate);const data=noise.getChannelData(0);let seed=17;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/4294967296)*2-1;}}
+   if(!context){context=contextFactory();master=context.createGain();master.gain.value=.36*volume;master.connect(context.destination);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.3),context.sampleRate);const data=noise.getChannelData(0);let seed=17;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/4294967296)*2-1;}}
    if(context.state==='suspended')await context.resume();return !muted&&context.state==='running';
   }catch{return false;}
  }
@@ -49,15 +52,15 @@ export function createAudio({contextFactory=()=>new (globalThis.AudioContext||gl
    active.add(src);src.onended=()=>{active.delete(src);src.disconnect();filter?.disconnect();g.disconnect();};src.start(t);src.stop(t+spec.length);
   }
  }
- return {unlock,play,setEnabled(on){muted=!on;if(muted)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return !muted;}};
+ return {unlock,play,get volume(){return volume;},setVolume(value){volume=clampVolume(value);if(master)master.gain.value=.36*volume;},setEnabled(on){muted=!on;if(muted)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return !muted;}};
 }
 
 // Optional original ambient music. Independent context and persistence from combat effects.
 export const MUSIC_KEY='webxr-tactical-music-v1';
-export function createMusic({enabled=false,contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)()}={}){
- let context=null,master=null,timer=null,on=enabled,pending=null,step=0;const active=new Set(),melody=[0,7,9,4,0,7,12,9,2,9,11,5,2,9,7,4];
+export function createMusic({enabled=false,volume=1,contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)()}={}){
+ let context=null,master=null,timer=null,on=enabled,pending=null,step=0;volume=clampVolume(volume);const active=new Set(),melody=[0,7,9,4,0,7,12,9,2,9,11,5,2,9,7,4];
  function stop(){if(timer!==null)clearInterval(timer);timer=null;for(const source of active){try{source.stop();}catch{}}active.clear();}
  function note(){if(!on||context?.state!=='running')return;try{const t=context.currentTime+.02,n=melody[step++%melody.length],osc=context.createOscillator(),gain=context.createGain();osc.type='sine';osc.frequency.value=220*2**(n/12);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.045,t+.08);gain.gain.exponentialRampToValueAtTime(.0001,t+.88);osc.connect(gain);gain.connect(master);active.add(osc);osc.onended=()=>{active.delete(osc);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+.9);}catch{}}
- async function unlock(){if(!on)return false;if(pending)return pending;pending=(async()=>{try{if(!context){context=contextFactory();master=context.createGain();master.gain.value=.35;master.connect(context.destination);}if(context.state==='suspended')await context.resume();if(!on||context.state!=='running')return false;if(timer===null){note();timer=setInterval(note,720);}return true;}catch{return false;}})();try{return await pending;}finally{pending=null;}}
- return {unlock,setEnabled(value){on=!!value;if(!on)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return on;}};
+ async function unlock(){if(!on)return false;if(pending)return pending;pending=(async()=>{try{if(!context){context=contextFactory();master=context.createGain();master.gain.value=.35*volume;master.connect(context.destination);}if(context.state==='suspended')await context.resume();if(!on||context.state!=='running')return false;if(timer===null){note();timer=setInterval(note,720);}return true;}catch{return false;}})();try{return await pending;}finally{pending=null;}}
+ return {unlock,get volume(){return volume;},setVolume(value){volume=clampVolume(value);if(master)master.gain.value=.35*volume;},setEnabled(value){on=!!value;if(!on)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return on;}};
 }

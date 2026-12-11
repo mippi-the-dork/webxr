@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createAudio,createMusic,clampVolume} from '../audio.mjs';
+test('independent audio volume preferences clamp and persist before audio unlock',()=>{const effects=createAudio({volume:.4}),music=createMusic({volume:.8});assert.equal(effects.volume,.4);assert.equal(music.volume,.8);effects.setVolume(2);assert.equal(effects.volume,1);music.setVolume(-1);assert.equal(music.volume,0);assert.equal(clampVolume(NaN),1);effects.setEnabled(false);assert.equal(effects.volume,1);});

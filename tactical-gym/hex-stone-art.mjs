@@ -1,8 +1,8 @@
 // Presentation-only stone artwork. Identity is stable across every inventory and reward.
 const PALETTES={v:['#527d92','#c9e0e8','#24485d'],r:['#53876b','#d5e6bd','#294e3d'],g:['#8870a0','#e2d4ed','#49385e'],curse:['#97534e','#f4c7a3','#492c39']};
 const RARITY={common:1,uncommon:2,rare:3,epic:4,legendary:5};
-const SHAPES=['M13 8L35 5 48 18 43 42 25 50 7 34 6 19Z','M24 4L43 12 49 32 33 49 12 45 5 24Z','M10 10L38 7 48 27 38 47 15 49 5 30Z','M26 4L47 20 42 43 25 51 7 40 5 18Z','M8 14L24 5 44 10 50 30 32 49 11 43Z','M17 5L39 9 48 31 34 48 13 44 5 25Z'];
-const GLYPHS={
+const SHAPES=['M27 4L47 14 47 38 27 51 7 38 7 14Z','M8 8L38 5 49 29 33 51 6 41Z','M27 4L43 18 48 36 27 50 6 36 11 18Z','M15 5L39 5 49 25 39 46 15 46 5 25Z','M13 8L35 5 48 18 43 42 25 50 7 34 6 19Z','M24 4L43 12 49 32 33 49 12 45 5 24Z','M10 10L38 7 48 27 38 47 15 49 5 30Z','M26 4L47 20 42 43 25 51 7 40 5 18Z','M8 14L24 5 44 10 50 30 32 49 11 43Z','M17 5L39 9 48 31 34 48 13 44 5 25Z'];
+const GLYPHS={lancer:'M13 40L39 14 42 12 40 23 20 43M14 33L24 43',duelist:'M13 14L40 41M40 14L13 41M13 14L16 24M40 14L30 17',berserker:'M27 13V43M27 15Q10 12 12 29L27 25Q44 12 42 29L27 25',warlord:'M16 43V12L40 17 34 27 16 23',sentinel:'M14 42V17L27 10 40 17V42M20 21V36M34 21V36',scout:'M27 12L38 42 27 35 16 42ZM27 12V35',elementalist:'M27 12Q13 26 18 36Q27 46 36 36Q42 27 27 12ZM27 26L23 35 32 35Z',runesmith:'M13 17H41L33 28H29V38H35V43H19V38H25V28H21Z',
  blade:'M17 36L36 17 39 13 35 25 21 39M14 28L28 42M13 41L19 35',
  shield:'M27 13L39 18V29Q39 37 27 43Q15 37 15 29V18ZM27 19V36M21 27H33',
  bow:'M20 14Q43 27 20 40L20 14M12 27H41M35 22L41 27 35 32',
@@ -33,7 +33,7 @@ function hash(id){let h=2166136261;for(const ch of id){h=Math.imul(h^ch.charCode
 export function stoneDesign(id,mod){
  const h=hash(id),curse=Boolean(mod.curse),rarity=mod.rarity??'common';
  const family=GROUPS.find(([,re])=>re.test(id+' '+mod.name))?.[0]??(mod.unit==='v'?'blade':mod.unit==='r'?'bow':'rune');
- return {shape:SHAPES[h%SHAPES.length],glyph:GLYPHS[family],family,palette:PALETTES[curse?'curse':mod.unit]??PALETTES.g,rank:RARITY[rarity]??1,curse,job:Boolean(mod.job),ability:Boolean(mod.ability),mark:h%4096,facet:(h>>>12)%3};
+ return {shape:SHAPES[h%SHAPES.length],glyph:GLYPHS[mod.job?Object.keys(GLYPHS).find(k=>['lancer','duelist','berserker','warlord','sentinel','scout','elementalist','runesmith'].includes(k)&&mod.name.toLowerCase().includes(k))??family:family],family,palette:PALETTES[curse?'curse':mod.unit]??PALETTES.g,rank:RARITY[rarity]??1,curse,job:Boolean(mod.job),ability:Boolean(mod.ability),mark:h%4096,facet:(h>>>12)%3};
 }
 export function stoneArtwork(id,mod){
  const d=stoneDesign(id,mod),[base,light,dark]=d.palette;
