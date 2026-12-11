@@ -262,3 +262,5 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-40: collection and persistent build history
 
 - Hex-39 regression/browser/encounter audit passed. Profile records acquired expedition stones, completed sets and up to 30 successful final builds; idempotent and backward-compatible. Compendium discovery/owned filters, prerequisites and set relationships, collection bars by hero, Journal successful build menu and three new accomplishments. No permanent stat boosts, sandbox excluded, older unrecoverable build histories not reconstructed. Current run may backfill from retained rewards/current stones; traded-away historical camp acquisitions cannot always be recovered. Regression/browser pending.
+
+- Hex-40 initial regression identified a legacy minimal settlement record without modifiers/seed. Preserve its completion count but only capture build history when real build data exists; correction submitted.
