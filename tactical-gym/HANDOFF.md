@@ -589,3 +589,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-34: expanded conditions and sets
 
 - Hex-33 regression/browser/encounter workflows passed. Add thirteen functional three-stone sets (18 total) and fifteen deterministic battlefield conditions (20 total), including terrain changes, HP, AP and reserve adjustments. New runs use expanded condition catalog flag; existing runs retain prior route condition selection. All 100 layouts x 20 conditions structural validation, set activation tests. Terrain/condition solvability and full build balance not claimed. Square reference untouched.
+
+- Hex-34 first regression caught stale Lunge damage expectation: full Lancer branch now activates Pike Line (+1 damage beyond +2 Piercing Lance). Updated assertion; rerun pending.
