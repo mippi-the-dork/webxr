@@ -1,3 +1,4 @@
+import {tacticalPreview} from './hex-tactical-preview.mjs';
 import {impactEmphasis} from './hex-impact-emphasis.mjs';
 import {actionEffect} from './hex-attack-effects.mjs';
 import {impactProfile} from './hex-feedback-timing.mjs';
@@ -17,7 +18,7 @@ export function actionOverlay(s,id,mode,target){
  const p=previewAction(s,id,mode,target);if(!p.ok)return null;
  const u=unit(s,id);
  const path=['move','reposition'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap','volley','pinning','lunge','dash','hook','tether','flare','scatter','siphon','transpose','exchange'].includes(mode)?[u.pos,target]:[];
- return {path,moves:p.moves??[],terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[]};
+ const overlay={path,moves:p.moves??[],terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[],laneChanges:p.laneChanges??[]};return {...overlay,tactical:tacticalPreview(s,id,mode,target,overlay)};
 }
 
 // Derive feedback from committed state changes, never from guessed damage.

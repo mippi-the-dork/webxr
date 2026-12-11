@@ -796,3 +796,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-73: lighting and contact depth
 
 - Hex-72 all five workflows passed. Warm directional key, cool fill, reduced hemisphere intensity, metal/paint roughness distinction, differentiated water/mud/grass/stone finishes, soft radial contact shadows under units and walls (shared texture, no shadow maps). Existing unit movement attachments carry shadows; target materials unchanged. Added pure material/lighting tests and browser shadow-mode assertion. CI pending; physical-device and screenshot validation outstanding. Next tactical paths/previews. AR remains deferred.
+
+
+## Hex-74: tactical visualization
+
+- Hex-73 all five workflows passed. Shared tactical preview derives directional paths, elevation steps, displacement destinations, predicted damage, fall/collision/edge hazards, terrain changes and opened/closed firing lanes from legal previewAction results. 3D arrows/rings/labels and flat SVG equivalents update on hover and clear with preview. No combat changes. Tests cover actual lethal shove and terrain lesson preview purity. CI pending; direct visual review needed, especially label crowding and mobile targeting. AR deferred. Next health/status indicators.

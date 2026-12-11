@@ -644,3 +644,6 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #board .tile[data-pending=true]>polygon:first-child{stroke:#ff927e;stroke-width:4}
 @media(max-width:760px) and (orientation:portrait){#hud #ability-detail{height:38px;min-height:38px;max-height:38px}#hud #action-panel{gap:3px}#hud #actions{max-height:75px}}
 @media(max-height:500px) and (orientation:landscape){#hud #ability-detail{height:32px;min-height:32px;max-height:32px}#hud #action-panel{gap:2px}#hud #actions{max-height:64px}}
+
+/* Hex-74: predicted consequences, distinct from committed damage. */
+.hex-world-tactical{position:absolute;transform:translate(-50%,-100%);background:#123e43ed;border:1px dashed #ffdf9c;border-radius:4px;padding:3px 5px;color:#fff1e6;font:600 11px system-ui;white-space:nowrap;pointer-events:none;z-index:4}.hex-tactical-label{font:700 10px system-ui;fill:#fff1e6;stroke:#173f41;stroke-width:3;paint-order:stroke;text-anchor:middle}.hex-tactical-line,.hex-tactical-ring{opacity:.9}
