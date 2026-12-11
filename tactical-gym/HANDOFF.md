@@ -756,3 +756,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-65: layered attack audio
 
 - Add bow tension, multi-target impacts, earth rumble, shield clang and aftershock debris layers, scheduled from committed action/impact cues. Preserve volume, mute and active-source cap. No external assets or combat changes. CI and direct listening pending. User requested focused combat presentation passes; next review actual visual/audio behavior, then return to broader polish and onboarding. AR remains deferred.
+
+
+## Hex-66: weapon articulation and attack trails
+
+- Hex-65 all five workflows passed. Add local equipment pivot groups to procedural miniatures (swords/shields/bows/staves and selected enemy weapons), distinct anticipation/impact/recovery pose functions and dynamic projectile trails. No skeleton or external asset requirement. Equipment groups retain original neutral geometry; simulation facing remains unchanged. Automated pose tests added; actual visual review and CI pending. Next: terrain VFX and focused combat QA. AR deferred.

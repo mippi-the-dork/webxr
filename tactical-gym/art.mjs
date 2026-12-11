@@ -71,7 +71,7 @@ export function createArt(T,mesh){
   put(group,box,0x4e5750,-.12,.43,-.415,.024,.19,.02);
   put(group,box,0x4e5750,.415,.43,.12,.02,.19,.024);
  }
- function miniature(turn,u){
+ function miniatureParts(turn,u){
   const art=tokenArt(u),armor=art.color,accent=art.accent,leather=0x554332,skin=0xe4b994,metal=0xc4cdce;
   // Distinct equipment and silhouette, not just palette swaps.
   const special=['shaper','medic','assassin','pikeman','saboteur','bombardier','geomguard'].includes(u.kind);
@@ -162,6 +162,18 @@ export function createArt(T,mesh){
    put(turn,box,accent,0,.40,-.13,.075,.075,.035);
    put(turn,box,accent,0,.16,-.17,.22,.045,.035);
   }
+ }
+ function miniature(turn,u){
+  miniatureParts(turn,u);
+  const groups={};
+  const collect=(slot,pivot,filter)=>{const parts=turn.children.filter(filter);if(!parts.length)return;const g=new T.Group();g.position.set(...pivot);turn.add(g);for(const part of parts){part.position.sub(g.position);g.add(part);}groups[slot]=g;};
+  if(['vanguard','bulwark'].includes(u.kind)){collect('blade',[.24,.23,-.08],n=>n.position.x>.21&&Math.abs(n.position.z+.08)<.035&&n.position.y<=.71);collect('shield',[-.16,.35,-.23],n=>n.position.x<-.08&&n.position.z<-.21);}
+  else if(u.kind==='pikeman'){collect('blade',[.24,.4,-.13],n=>n.position.x>.20&&n.position.y>=.5);}
+  else if(u.kind==='geomguard'){collect('shield',[-.16,.40,-.24],n=>n.position.x<-.08&&n.position.z<-.21);collect('blade',[.26,.43,-.09],n=>n.position.x>.24&&n.position.y>=.4&&Math.abs(n.position.z+.09)<.05);}
+  else if(['ranger','marksman','saboteur'].includes(u.kind)){collect('bow',[.24,.42,-.10],n=>n.position.x>.20&&n.position.z<-.06&&n.position.y>=.38&&n.position.y<.60);}
+  else if(['geomancer','shaper','medic'].includes(u.kind)){collect('staff',[.25,.4,-.06],n=>n.position.x>.22&&n.position.y>=.4);}
+  else if(u.kind==='assassin'){collect('blade',[.26,.29,-.13],n=>n.position.x>.23&&n.position.z<-.09);}
+  turn.userData.weaponGroups=groups;
  }
  return {compass,ground,wall,miniature,shadow};
 }
