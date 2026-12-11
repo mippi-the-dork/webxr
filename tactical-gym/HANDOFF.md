@@ -776,3 +776,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-69: audio variation and mixing
 
 - Add bounded deterministic per-play pitch/gain variation for combat cues (not UI), local attenuation of simultaneous audio layers, optional Web Audio compressor with fallback, preserve mute/volume and 16-source cap. No combat RNG or rules affected. Tests cover variation bounds and mixing. CI and direct listening outstanding. Next: focused actual combat presentation QA with real screenshots and additional motion assertions. AR remains deferred.
+
+
+## Hex-70: screenshot-driven battlefield visual polish
+
+- Hex-69 all five workflows passed. Reviewed actual CI artifact 16555127537, desktop/portrait/landscape 3D, flat, preview and training. Board is obscured by center HUD, selection washes out miniature colors, targeting rings low contrast, terrain hues too similar. Add adaptive camera framing based on bottom action panel, more compact stable details pane, shared earthy five-height terrain palette, stronger surface texture, unlit thicker target rings, selected base rim and reduced emissive wash. Existing AR deferred; no gameplay changes. Tests cover palette and framing; browser CI and new screenshots pending. Comprehensive attack-specific QA remains outstanding.

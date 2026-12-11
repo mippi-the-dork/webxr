@@ -630,3 +630,17 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 
 /* Hex-68: selective impact emphasis. */
 .hex-world-impact-title{position:absolute;transform:translate(-50%,-50%);z-index:4;white-space:nowrap;font:800 12px system-ui;text-transform:uppercase;letter-spacing:.06em;color:#ffe0a0;text-shadow:0 1px 3px #40251d,0 0 4px #40251d;pointer-events:none}.hex-world-hit[data-tier="2"],.hex-hit-float[data-tier="2"]{font-size:18px}.hex-world-hit[data-tier="3"],.hex-hit-float[data-tier="3"]{font-size:21px;font-weight:800}.hex-world-hit[data-tier="3"]{color:#ffe0a0;background:#783e38;border-radius:4px;padding:2px 4px}#combat-feedback[data-tier="3"]{border-color:#e6c291;box-shadow:0 0 8px #e6c29155}
+
+/* Hex-70: more board visibility and a cohesive terrain palette. */
+#stage{background:radial-gradient(ellipse at 50% 37%,#2c6667 0%,#174a50 53%,#10363e 100%)}
+#hud #action-panel{background:#123e43f5;border-color:#82a99e88;box-shadow:0 4px 12px #092f3850}
+#hud #ability-detail{height:52px;min-height:52px;max-height:52px}
+#hud #actions button{border-radius:7px}
+#board .tile>polygon:first-child{stroke:#42665e;stroke-width:1.4}
+#board .tile[data-valid=true]>polygon:first-child{stroke:#87d8ff;stroke-width:3}
+#board .tile[data-valid=true][data-kind=enemy]>polygon:first-child,#board .tile[data-valid=true][data-kind=unit]>polygon:first-child{stroke:#ffae74}
+#board .tile[data-valid=true][data-kind=terrain]>polygon:first-child{stroke:#d7b1ff}
+#board .tile[data-valid=true][data-kind=ally]>polygon:first-child{stroke:#8be0b1}
+#board .tile[data-pending=true]>polygon:first-child{stroke:#ff927e;stroke-width:4}
+@media(max-width:760px) and (orientation:portrait){#hud #ability-detail{height:38px;min-height:38px;max-height:38px}#hud #action-panel{gap:3px}#hud #actions{max-height:75px}}
+@media(max-height:500px) and (orientation:landscape){#hud #ability-detail{height:32px;min-height:32px;max-height:32px}#hud #action-panel{gap:2px}#hud #actions{max-height:64px}}

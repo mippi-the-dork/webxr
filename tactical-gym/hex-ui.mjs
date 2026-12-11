@@ -1,3 +1,4 @@
+import {battlefieldPalette} from './hex-battlefield-art.mjs';
 import {environmentEffect} from './hex-environment-effects.mjs';
 import {fxTargets} from './hex-attack-effects.mjs';
 import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=hex-54';
@@ -56,7 +57,7 @@ function renderBoard(valid,overlay,threat,targetKind,cues=null,before=null){
  for(let i=0;i<s.tiles.length;i++){const [x,y]=points[i],t=s.tiles[i],u=occupant(s,i);
  const g=element('g',{class:'tile',transform:'translate('+x+' '+y+')','data-tile':i,'data-valid':valid.has(i),'data-pending':pending===i,'data-selected':u?.id===selected,'data-kind':targetKind,'data-threat':!!threat?.damage.some(d=>d.pos===i),tabindex:0,role:'button','aria-label':'Hex '+s.coordinates[i].join(', ')+' elevation '+t.h+(u?' '+unitName(u)+' '+u.hp+' HP':'')});
  const polygon=Array.from({length:6},(_,j)=>{const a=(60*j-30)*Math.PI/180;return (34*Math.cos(a))+','+(34*Math.sin(a));}).join(' ');
- g.append(element('polygon',{points:polygon,fill:fill(t)}));if(s.objective?.zone.includes(i)){const o=s.objective,done=o.kind==='patrol'&&o.visited?.includes(i)||o.kind==='construct'&&t.h>=o.height||o.kind==='demolish'&&t.h<=o.height;g.append(element('polygon',{class:'objective-hex',points:polygon,fill:'none',stroke:done?'#82d4a0':'#f6d78b','stroke-width':3}));if(done)g.append(element('text',{x:0,y:22,fill:'#82d4a0'},'✓'));}if(u&&s.objective?.target===u.id)g.append(element('polygon',{points:polygon,fill:'none',stroke:'#ff927e','stroke-width':4,'stroke-dasharray':'5 3'}));g.append(element('text',{y:u?-18:4},t.h>0?'+'+t.h:t.h));
+ const style=battlefieldPalette(t,i);g.append(element('polygon',{points:polygon,fill:'#'+style.cap.toString(16).padStart(6,'0'),'data-surface':t.surface}));if(s.objective?.zone.includes(i)){const o=s.objective,done=o.kind==='patrol'&&o.visited?.includes(i)||o.kind==='construct'&&t.h>=o.height||o.kind==='demolish'&&t.h<=o.height;g.append(element('polygon',{class:'objective-hex',points:polygon,fill:'none',stroke:done?'#82d4a0':'#f6d78b','stroke-width':3}));if(done)g.append(element('text',{x:0,y:22,fill:'#82d4a0'},'✓'));}if(u&&s.objective?.target===u.id)g.append(element('polygon',{points:polygon,fill:'none',stroke:'#ff927e','stroke-width':4,'stroke-dasharray':'5 3'}));g.append(element('text',{y:u?-18:4},t.h>0?'+'+t.h:t.h));
  if(u){const moving=cues?.moves.find(m=>m.id===u.id),group=element('g',{class:'unit-token','data-unit':u.id,'data-selected':String(u.id===selected),'data-critical':String(u.hp/CLASSES[u.kind].hp<.25)});const c='#'+tokenArt(u).color.toString(16).padStart(6,'0');group.append(element('circle',{r:17,cy:4,fill:u.id===selected?'#fff1e6':c,stroke:u.id===selected?'#ffad96':c,'stroke-width':2}));const angle=u.face*Math.PI/3;group.append(element('line',{x1:Math.cos(angle)*13,y1:4+Math.sin(angle)*13,x2:Math.cos(angle)*25,y2:4+Math.sin(angle)*25,stroke:c,'stroke-width':5,'stroke-linecap':'round'}));const portrait=portraitFiles[u.kind];if(portrait)group.append(element('image',{class:'flat-portrait',href:'./'+portrait,x:-13,y:-12,width:26,height:26}));else group.append(element('text',{class:'unit-label',y:5},tokenArt(u).letter));group.append(element('rect',{class:'flat-hp-bg',x:-15,y:16,width:30,height:10,rx:4,fill:u.team==='enemy'?'#813e3e':'#174f53'}));group.append(element('text',{class:'unit-hp',y:23},u.hp+'/'+CLASSES[u.kind].hp));g.append(group);if(moving&&!matchMedia('(prefers-reduced-motion: reduce)').matches){const offsets=moving.path.map(i=>{const [px,py]=points[i];return {transform:'translate('+(px-x)+'px,'+(py-y)+'px)'};});group.animate(offsets,{duration:cues.impact.duration,easing:moving.pushed?'cubic-bezier(.12,.7,.35,1)':'ease-in-out'});}}
  g.addEventListener('click',()=>pick(i));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(i);}});svg.append(g);}
  if(overlay?.path.length>1)svg.append(element('polyline',{class:'route',points:overlay.path.map(i=>points[i].join(',')).join(' ')}));
@@ -276,7 +277,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-68');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-70');view3d=createView($('view'),pick,hover);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){
