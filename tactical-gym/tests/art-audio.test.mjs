@@ -38,7 +38,7 @@ test('audio requires unlock, caps voices, mutes scheduled sources, and can resum
  const ctx={state:'suspended',sampleRate:100,currentTime:0,destination:{},createGain:node,createBuffer:()=>({getChannelData:()=>new Float32Array(30)}),createBufferSource:node,createBiquadFilter:node,createOscillator:node,async resume(){stats.resumes++;this.state='running';},async suspend(){this.state='suspended';}};
  const a=createAudio({contextFactory:()=>{stats.contexts++;return ctx;}});
  a.play([{id:'move',at:0}]);assert.equal(stats.starts,0);assert.ok(await a.unlock());assert.equal(stats.contexts,1);
- a.play(Array.from({length:25},()=>({id:'move',at:0})));assert.equal(stats.starts,16);a.setEnabled(false);assert.equal(stats.stops,32);
+ a.play(Array.from({length:25},(_,i)=>({id:'move',at:i*.06})));assert.equal(stats.starts,16);a.setEnabled(false);assert.equal(stats.stops,32);
  a.play([{id:'strike',at:0}]);assert.equal(stats.starts,16);assert.equal(await a.unlock(),false);
  a.setEnabled(true);assert.ok(await a.unlock());a.play([{id:'fall',at:0}]);assert.equal(stats.starts,17);a.suspend();assert.equal(ctx.state,'suspended');await a.unlock();assert.equal(stats.contexts,1);assert.equal(stats.resumes,2);
 });

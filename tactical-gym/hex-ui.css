@@ -742,3 +742,6 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 
 /* Hex-85: fixed root slots, including direct single actions; no empty status panels. */
 #hud #actions[data-category=''] .ability-category>button{width:100%;min-width:0;max-width:none;flex:1;padding-inline:2px;}#hud #actions[data-category='']{overflow-x:hidden;}#encounter-intro[hidden],#turn-banner[hidden],#combat-feedback[hidden],#encounter-intro:empty,#turn-banner:empty,#combat-feedback:empty{display:none!important;}
+
+/* Hex-88: survivor card entrance, no animation for reduced motion. */
+#result:not([hidden]) .result-hero{animation:hex-survivor-in .28s ease-out both;}#result:not([hidden]) .result-hero:nth-child(2){animation-delay:.05s;}#result:not([hidden]) .result-hero:nth-child(3){animation-delay:.1s;}@keyframes hex-survivor-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}#result:not([hidden]) .result-hero[data-fallen=true]{animation:none;}@media(prefers-reduced-motion:reduce){#result:not([hidden]) .result-hero{animation:none;}}

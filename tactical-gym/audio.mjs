@@ -10,6 +10,9 @@ export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
 export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ deploySettle:{type:'triangle',from:140,to:75,length:.16,gain:.055},
+ victoryResolve:{type:'sine',from:660,to:880,length:.28,gain:.065},
+ defeatResolve:{type:'triangle',from:165,to:82,length:.3,gain:.055},
  masonryBreak:{type:'noise',from:1150,to:140,length:.25,gain:.095},
  stoneSettle:{type:'triangle',from:105,to:42,length:.21,gain:.085},
  earthCollapse:{type:'noise',from:420,to:75,length:.24,gain:.09},
@@ -72,7 +75,7 @@ export function soundPlan(cues,events,moment=null){
  if(cues.fx?.family==='heavyArrow')add('bowTension',.02);if(cues.fx?.family==='sweep')add('blade',.075);if(cues.fx?.family==='volley')add('bow',.045);if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if(moment?.tier===2&&moment.kind!=='defense')add('tactical',impact+.08);else if(moment?.tier===3||cues.emphasis?.tier===3)add('systemic',impact+.10);
  for(const id of terrainSoundKinds(cues))add(id,impact+.025);
  const steps=footstepSchedule(cues.moves??[],cues.action,cues.impact?.duration??420),equipment=equipmentAccent(cues.actorKind,cues.action);for(const at of steps)add('footstep',at/1000);if(equipment&&cues.moves?.some(m=>!m.pushed))add(equipment,steps.length?steps[0]/1000:(cues.impact?.impact??150)/1000);
- if(cues.outcome==='victory')add('victory',Math.max(.42,timing.duration/1000));else if(cues.outcome==='defeat')add('defeat',Math.max(.42,timing.duration/1000));else if(events.some(e=>e.type==='phase'))add('phase',.05);
+ if(cues.outcome==='victory'){add('victory',Math.max(.42,timing.duration/1000));if(cues.impact)add('victoryResolve',timing.duration/1000+.24);}else if(cues.outcome==='defeat'){add('defeat',Math.max(.42,timing.duration/1000));if(cues.impact)add('defeatResolve',timing.duration/1000+.24);}else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
 }
 export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true,volume=1}={}){
