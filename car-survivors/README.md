@@ -19,3 +19,6 @@ Validate camera orientation and framing, pointer/keyboard parity, then add upgra
 
 ## Manual verification
 Open the game. Move across both boundaries and around the seam, click and hold, switch 2D/3D mid-run, verify health and kills persist, pause/restart, test mobile. Check that other launcher entries remain unchanged.
+
+## Prototype 02
+Corrected screen-right to positive tangent in both renderers, keyboard and pointer projection. Added XP thresholds, paused upgrade selection, six data-defined upgrades and multi-projectile bursts. Added road markings and camera matrix refresh. Browser verification pending. Tilt-shift, reference inventory and AR remain outstanding.
