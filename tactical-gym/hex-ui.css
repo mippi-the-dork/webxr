@@ -224,3 +224,17 @@
 .sr-only{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .loadout-abilities{display:flex;flex-wrap:wrap;gap:6px}.loadout-abilities span{border:1px solid #9ebdb0;background:#e1eee6;border-radius:5px;padding:6px;font-size:12px}
 @media(max-width:520px){.journey-squad{grid-template-columns:repeat(2,minmax(0,1fr))}.loadout-tabs img{width:40px;height:45px}.loadout-tabs span{font-size:11px}.lab-stone-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Hex-43: carved stone artwork, consistent across all acquisition and inventory surfaces. */
+#dialog .stone-art{display:block;width:54px;height:59px;flex:none;overflow:visible}
+#dialog .stone-tile,#dialog .lab-upgrade{min-height:110px;gap:5px;overflow-wrap:anywhere}
+#dialog .stone-tile[data-rarity=rare],#dialog .lab-upgrade[data-rarity=rare]{border-color:#487b91}
+#dialog .stone-tile[data-rarity=uncommon],#dialog .lab-upgrade[data-rarity=uncommon]{border-color:#4b8065}
+#dialog .lab-upgrade[data-curse=true]{border-color:#a44239}
+#dialog .progression-card[data-reward]:has(.stone-art){grid-template-columns:64px minmax(0,1fr)}
+#dialog .progression-card[data-reward]:has(.stone-art) .progression-emblem{width:64px;height:70px;background:#e7e1d5;border:1px solid #9ebdb0}
+#dialog .stone-inspect .stone-art{float:left;margin:0 10px 5px 0}
+#dialog .stone-inspect:after{content:'';display:block;clear:both}
+#dialog .stone-tile:focus-visible,#dialog .lab-upgrade:has(input:focus-visible){outline:3px solid #0a6f73;outline-offset:2px}
+#dialog .stone-tile[data-discovered=false] .stone-art{filter:saturate(.55)}
+@media(max-width:520px){#dialog .stone-art{width:43px;height:47px}#dialog .stone-tile,#dialog .lab-upgrade{min-height:94px;padding:5px}}

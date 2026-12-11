@@ -635,3 +635,9 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 - Replace numbered full-run grid with connected current-act nodes, compact act strip and portrait health/salvage panel. Actual route choices remain separate cards (no invented future branches). Add read-only expedition squad loadout with hero tabs, equipped stones and ability chips. Build Lab uses hero tabs and selectable stone tiles with native checkbox semantics, hover/focus details, preserved filters and capacity overrides. Correct dialog class reset. No balance changes. Hex-41 regression passed; browser/audit pending at start. Visual review pending.
 
 - Hex-41 browser smoke passed desktop/mobile combat and training/lab but asserted expedition title before asynchronous renderer initialization completed. Add explicit wait for expedition activation to test; rerun required to distinguish timing from runtime bug.
+
+
+## Hex-43: stone visual identity
+
+- Verified Hex-42 final main correction bb3fa45: regression 48713026270, browser 48713026379 and Pages 48713024465 passed; encounter audit 48712899523 passed on Hex-42 UI commit. Only main remains.
+- Add presentation-only deterministic SVG stone artwork: six silhouettes, hero materials, twelve mechanic-family engravings, rarity pips, job/ability emblems, curse fracture and stable per-stone markings. Reuse in Compendium, Squad Loadout, Build Lab, starting specialization and reward cards. Add catalog-wide uniqueness/determinism tests and representative family tests. No changes to combat, saves or stone effects. CI and direct visual review pending. Next: reward presentation.
