@@ -676,3 +676,15 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #hud :is(#squad,#enemy-squad) .unit-hp{flex:none}
 @media(max-width:760px) and (orientation:portrait){#hud #squad button,#hud #enemy-squad button{grid-template-columns:24px minmax(0,1fr) max-content}#hud :is(#squad,#enemy-squad) .ap-pip{flex-basis:9px;width:9px;height:9px}}
 @media(max-height:500px) and (orientation:landscape){#hud #squad button,#hud #enemy-squad button{grid-template-columns:22px minmax(0,1fr) max-content}#hud :is(#squad,#enemy-squad) .ap-pip{flex-basis:9px;width:9px;height:9px}}
+
+/* Hex-80A: uniform roster rows and camera controls. */
+#hud :is(#squad,#enemy-squad) button{grid-template-columns:32px minmax(0,1fr);grid-template-rows:auto auto auto;}
+#hud :is(#squad,#enemy-squad) .health-track{grid-column:2/-1;grid-row:2;}
+#hud :is(#squad,#enemy-squad) .ap,#hud :is(#squad,#enemy-squad) .ap[data-expanded=true]{grid-column:2/-1;grid-row:3;flex-wrap:wrap;justify-content:flex-end;row-gap:3px;}
+#hud :is(#squad,#enemy-squad) .squad-portrait{grid-row:1/4;align-self:start;}
+#hud .hex-facing button svg{width:20px;height:20px;transform:none;}
+.stage-controls{--camera-button-size:42px;}
+.stage-controls>button,.stage-controls>#view-mode{width:var(--camera-button-size)!important;height:var(--camera-button-size)!important;min-width:var(--camera-button-size)!important;min-height:var(--camera-button-size)!important;max-width:var(--camera-button-size);max-height:var(--camera-button-size);padding:0!important;box-sizing:border-box;flex:none;aspect-ratio:1;}
+@media(max-width:760px){.stage-controls{--camera-button-size:32px;}}
+@media(max-width:760px) and (orientation:portrait){#hud :is(#squad,#enemy-squad) button{grid-template-columns:24px minmax(0,1fr);}}
+@media(max-height:500px) and (orientation:landscape){.stage-controls{--camera-button-size:30px;}#hud :is(#squad,#enemy-squad) button{grid-template-columns:22px minmax(0,1fr);}#hud .hex-facing button svg{width:17px;height:17px;}}

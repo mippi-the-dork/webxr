@@ -828,3 +828,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-79: locomotion presentation
 
 - Corrected Hex-78 follow-up browser run passed desktop/portrait/landscape smoke including injected 4/5/6/8/12 AP layout fixtures, actual 3D hover/move, training, build lab, expedition save and four responsive audits. Final forced 2D fallback test had another immediate feedback visibility assertion; corrected to await visible feedback. Add distinct walk bob/roll, leap arc, dash lean, push recoil and warp squash, preserving authoritative path and base/shadow position. Add bounded step sounds per walking path. Pure pose endpoint and sound timing tests. No mechanics/AR changes. CI pending; actual locomotion screenshots/listening and physical-device profiling remain outstanding. Next casting and magical presentation.
+
+
+## Hex-80A: screenshot-driven HUD corrections
+
+- Hex-79 all five workflows passed. User requested circular counterclockwise/clockwise facing controls, equal square 2D/3D/AR/recenter controls, and AP below HP for every roster card. Replaced ambiguous arrows with mirrored circular SVGs; shared responsive control size; unified two-column roster with dedicated wrapping AP row regardless of capacity. Browser assertions verify row order and equal control dimensions. CI pending. No game rules or AR changes.
