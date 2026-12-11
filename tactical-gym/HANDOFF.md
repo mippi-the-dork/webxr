@@ -811,3 +811,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-76: gameplay HUD cohesion
 
 - Hex-75 all five workflows passed, including Hex-74 preview selector correction. Add compact squad/enemy roster headings and live survivor counts, unified cream/dark tactical console, clearer AP cost badges and ability group treatment, compact actual range/damage/target chips, contextual remaining AP/targeting/enemy turn summary beside End turn/Cancel. Preserve existing action IDs, semantics, keyboard navigation, fixed inspection height, responsive behavior and combat rules. Browser tests verify new contextual summary and ability chips. CI/direct visual review pending. Next comprehensive visual and performance QA; AR deferred.
+
+
+## Hex-77: impact synchronization and directional reactions
+
+- Hex-76 all five workflows passed. Correct damage labels appearing before impact due to backwards animation fill; apply matching timing to healing/status labels and feedback banner, hide projectile/arc meshes before first animation frame, add directional survivor recoil that returns to final position, align heal/disruption/victory audio with impact/recovery and add exceptional impact accent. Shared pure timing module; tests for timing, recoil and sound scheduling. No gameplay or AR changes. Direct screenshot/listening review, attack-specific QA and physical-device profiling remain outstanding. User requested continued visual/audio/animation improvements.

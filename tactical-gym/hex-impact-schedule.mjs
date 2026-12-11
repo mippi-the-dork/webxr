@@ -1,0 +1,4 @@
+// A common presentation schedule, independent of simulation timing.
+export function impactSchedule(cues,reduced=false){const impact=reduced?0:cues.impact?.impact??150,pause=reduced?0:cues.emphasis?.pause??0,duration=reduced?0:(cues.impact?.duration??420)+pause;return {impact,pause,duration,recovery:impact+pause,feedback:Math.max(850,duration+220)};}
+export function directionalRecoil(progress,from,to){const dx=to[0]-from[0],dz=to[1]-from[1],length=Math.hypot(dx,dz)||1,pulse=Math.sin(Math.PI*Math.max(0,Math.min(1,progress)));return {x:dx/length*.075*pulse,z:dz/length*.075*pulse};}
+export function healthFeedbackFrames(distance=25){return [{opacity:0,marginTop:'0px'},{opacity:1,marginTop:'0px',offset:.06},{opacity:1,marginTop:'-'+Math.round(distance*.35)+'px',offset:.36},{opacity:0,marginTop:'-'+distance+'px'}];}

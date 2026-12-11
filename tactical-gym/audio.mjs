@@ -1,3 +1,4 @@
+import {impactSchedule} from './hex-impact-schedule.mjs';
 import {soundVariation,mixGain,soundBus} from './hex-audio-mix.mjs';
 // Original synthesized effects; no external audio assets or third-party services.
 export const SOUND_VOLUME_KEY='webxr-tactical-sound-volume-v1';
@@ -45,13 +46,13 @@ export const SOUNDS={
  defeat:{type:'triangle',from:330,to:98,length:.32,gain:.10}
 };
 export function soundPlan(cues,events,moment=null){
- const out=[],add=(id,at=0)=>out.push({id,at});const impact=(cues.impact?.impact??150)/1000;
+ const out=[],add=(id,at=0)=>out.push({id,at});const timing=impactSchedule(cues),impact=timing.impact/1000;
  if(cues.fx?.sound&&SOUNDS[cues.fx.sound])add(cues.fx.sound);else if(cues.action==='shove')add('shove');else if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
  if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
- if(cues.heals?.length)add('heal',.12);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',.12);
+ if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
- if(cues.fx?.family==='heavyArrow')add('bowTension',.02);if(cues.fx?.family==='sweep')add('blade',.075);if(cues.fx?.family==='volley')add('bow',.045);if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if(moment?.tier===2&&moment.kind!=='defense')add('tactical',.28);else if(moment?.tier===3)add('systemic',.32);
- if(cues.outcome==='victory')add('victory',Math.max(.42,(cues.impact?.duration??420)/1000));else if(cues.outcome==='defeat')add('defeat',Math.max(.42,(cues.impact?.duration??420)/1000));else if(events.some(e=>e.type==='phase'))add('phase',.05);
+ if(cues.fx?.family==='heavyArrow')add('bowTension',.02);if(cues.fx?.family==='sweep')add('blade',.075);if(cues.fx?.family==='volley')add('bow',.045);if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if(moment?.tier===2&&moment.kind!=='defense')add('tactical',impact+.08);else if(moment?.tier===3||cues.emphasis?.tier===3)add('systemic',impact+.10);
+ if(cues.outcome==='victory')add('victory',Math.max(.42,timing.duration/1000));else if(cues.outcome==='defeat')add('defeat',Math.max(.42,timing.duration/1000));else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
 }
 export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true,volume=1}={}){
