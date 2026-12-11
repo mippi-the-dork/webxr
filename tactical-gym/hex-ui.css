@@ -518,3 +518,41 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
  #hud #squad button,#hud #enemy-squad button{min-height:30px}
  #hud #squad button.active,#hud #enemy-squad button.active{min-height:30px}
 }
+
+/* Hex-52: screenshot-driven collection browsing and specialization inspection. */
+#dialog #dialog-content .journey-map .journey-node small{color:#fff1e6!important;font-size:12px}
+#dialog #dialog-content .journey-map .journey-acts span{color:#fff1e6}
+#dialog #dialog-content .journey-map .journey-acts [data-state=current]{color:#173f41}
+#dialog #dialog-content .journal-back{position:sticky;top:60px;z-index:3;background:#d3e5d9;text-align:center}
+#dialog .journal-nav .journal-meter>span{visibility:hidden}
+#dialog .collection-controls{display:grid;gap:8px}
+#dialog .collection-workspace{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(190px,1fr);gap:12px;align-items:start}
+#dialog .collection-browsing{min-width:0;max-height:52dvh;overflow:auto;overscroll-behavior:contain;padding:3px}
+#dialog .collection-browsing>p{margin:3px 0 8px;font-size:13px}
+#dialog .collection-workspace .stone-gallery{grid-template-columns:repeat(auto-fill,minmax(93px,1fr));gap:7px}
+#dialog .collection-inspect{margin:0;min-height:170px;max-height:52dvh;overflow:auto;padding:14px;display:grid;gap:8px;align-content:start}
+#dialog .collection-inspect .stone-art{float:none;width:84px;height:92px;margin:0 auto}
+#dialog .collection-inspect strong{font-size:18px}
+#dialog .collection-inspect p{font-size:14px;line-height:1.45}
+#dialog .collection-inspect small{font-size:12px;line-height:1.4}
+#dialog .collection-screen .stone-tile[data-discovered=false]{background:#e9e8e0;border-color:#a1ada6}
+#dialog .collection-screen .stone-tile[data-discovered=false] .stone-art{filter:grayscale(.85);opacity:.5}
+#dialog .collection-screen .stone-tile[data-discovered=true]{background:#fffaf4}
+#dialog .collection-screen .stone-tile[data-owned=true]{background:#d3e5d9;border-color:#21664f}
+#dialog .collection-screen .stone-tile[aria-pressed=true]{outline:3px solid #0a6f73;outline-offset:-3px}
+#dialog .collection-screen .stone-tile>span{font-size:12px;line-height:1.25}
+#dialog .collection-mark{font-size:11px}
+#dialog .setup-count{font-size:32px;font-weight:700;line-height:1;color:#174f53}
+#dialog .expedition-length small{font-size:12px;line-height:1.35}
+#dialog .setup-launch{text-align:center}
+.setup-job-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:8px}
+#dialog #dialog-content .setup-job-tabs button{display:grid;justify-items:center;gap:4px;text-align:center;white-space:normal;min-width:0;padding:8px}
+.setup-job-tabs img{width:40px;height:44px;object-fit:contain}
+#dialog .setup-job-tabs button[aria-pressed=true],#dialog .setup-job-stones button[aria-pressed=true]{outline:2px solid #0a6f73;background:#c9e3d9}
+#dialog .setup-job-stones{grid-template-columns:repeat(3,minmax(0,1fr))}
+#dialog .setup-job-inspector{background:#174f53;color:#fff1e6;border-radius:8px;padding:12px;margin:8px 0;display:grid;gap:5px}
+#dialog #dialog-content .setup-job-inspector :is(strong,p,small){color:#fff1e6;margin:0;line-height:1.4}
+#dialog .setup-job-inspector .stone-art{width:64px;height:70px}
+#dialog #dialog-content .setup-confirm{width:100%;background:#174f53;color:#fff1e6;text-align:center;margin-bottom:6px}
+#dialog #dialog-content .setup-confirm:disabled{background:#d3e5d9;color:#52645e}
+@media(max-width:600px){#dialog .collection-workspace{grid-template-columns:1fr;gap:6px}#dialog .collection-inspect{grid-row:1;min-height:90px;max-height:22dvh;padding:8px;display:block}#dialog .collection-inspect .stone-art{float:left;width:48px;height:52px;margin:0 8px 4px 0}#dialog .collection-browsing{max-height:36dvh}#dialog .collection-workspace .stone-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#dialog .setup-count{font-size:24px}#dialog .setup-job-tabs strong{font-size:11px}}

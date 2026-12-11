@@ -684,3 +684,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-51: screenshot-driven QA polish
 
 - Hex-50 all four workflows passed: regression 48720740937, browser 48720740904, encounter audit 48720740928, Pages 48720739695. Directly inspected Hex-49 screenshot artifact 16490236530 (18 captures, contact sheet covering 12). Found dark legacy header backgrounds behind dark reward/camp text, expedition overview consuming the initial mobile viewport before choices, and clipped/scrolling portrait End Turn. Corrected local header styling, collapsed squad/journey overview during reward/route choices (expand on demand), compacted portrait HUD and removed inherited action-panel height cap. Added reward/camp contrast background and initial choice visibility checks. No combat/save changes. Latest screenshot verification and CI pending. Next: expanded combat lessons.
+
+
+## Hex-52: collection and specialization browsing
+
+- Hex-51 all four workflows passed. User screenshots showed unreadable journey labels, long scrolling catalog and starting job list, tiny secondary text. Add scrollable collection grid with persistent adjacent inspector (stacked on mobile), accessible filters and top Journal back navigation, differentiated discovery treatments, journey text contrast, larger expedition counts, hero-tabbed six-at-a-time Job Stone inspection with explicit confirmation and actual description/set/prerequisite relationships. No rule or save changes. Browser audit now verifies inspection does not commit until confirmed. CI and visual review pending. Next: settings, route identity, accomplishments and empty states (Hex-53), then expanded lessons (Hex-54).
