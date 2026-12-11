@@ -868,3 +868,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-84: matched roster spacing and encounter presentation
 
 - User screenshot shows unequal header-to-roster gap; explicitly use identical flex stack gap, header margin, card container padding and card gap. Browser checks actual header-to-container gaps. Add brief nonblocking 1.5-second encounter intro on fresh round-one state (skip button, dismiss on tile click/title, no replay on redraw, reduced-motion bypass), defer result reveal until final committed presentation finishes, distinct victory/defeat emblem treatment and actual survivor portraits/HP. No deployment pose or new victory audio in this pass; existing combat audio retained. Hex-84A regression/design/audit/Pages passed, browser pending at check. CI/direct visual review pending. No mechanics/AR changes.
+
+## Hex-84B: rotation action group and global End Turn
+
+- Correct misunderstanding of user request: End Turn returns to global bottom control without AP cost badge, retaining Cancel behavior. Rotate group exposes two immediate 0 AP facing actions (60 degrees each), uses existing orient resolver, remains available at zero AP, retains category for repeated rotations. Five groups: Movement, Attack, Terrain, Support, Rotate. Individual AP and all combat rules unchanged. Added HUD and browser assertions; CI and direct visual review pending. Hex-84 all five workflows passed. Next Hex-85 terrain presentation.
