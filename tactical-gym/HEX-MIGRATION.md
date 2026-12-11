@@ -183,3 +183,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-25: synergy, cursed stones and mission variety
 
 - Hex-24b regression/browser/encounter jobs passed; prior extended audit 48667226927 produced one legitimate 24-battle victory (variety seed 1), five misses. Add six synergy and three cursed stones with committed/preview combat logic; per-player-phase combo flags included in planner state and cleared at enemy phase. Add assassination, squad extraction and multi-site dominion objectives across six layouts (46 total). New route eligibility excludes insufficient squad for dominion. Extend presentation classifications. No claim of balance or full objective browser validation; CI pending. Square reference untouched.
+
+
+## Hex-26: seeded optional conditions and elite routes
+
+- Hex-25 all workflows passed; six expedition searches missed (2–3 wins). Add five deterministic conditions (anchored, mire, fortified, haste, elite). New extended runs offer optional modified routes from Act II onward; third combat route can be elite, with advanced reward option where eligible. Normal route always retained. Conditions persist through save/restart and are disclosed on route cards and objective HUD. Older runs without flag remain unmodified. Add deterministic geometry/entry tests. Priority target name shown in objective HUD/inspection; full board marker and synergy readiness indicators still pending. No claim of final balance. Square reference untouched.
