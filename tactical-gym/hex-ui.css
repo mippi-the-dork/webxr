@@ -625,3 +625,5 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 
 /* Hex-63: action-specific flat VFX */
 .hex-fx-projectile,.hex-fx-slash,.hex-fx-special{pointer-events:none;filter:drop-shadow(0 0 2px #fff1e680)}
+
+.hex-environment-fx{pointer-events:none;filter:drop-shadow(0 0 2px #fff1e650)}

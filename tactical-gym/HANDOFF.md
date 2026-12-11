@@ -761,3 +761,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-66: weapon articulation and attack trails
 
 - Hex-65 all five workflows passed. Add local equipment pivot groups to procedural miniatures (swords/shields/bows/staves and selected enemy weapons), distinct anticipation/impact/recovery pose functions and dynamic projectile trails. No skeleton or external asset requirement. Equipment groups retain original neutral geometry; simulation facing remains unchanged. Automated pose tests added; actual visual review and CI pending. Next: terrain VFX and focused combat QA. AR deferred.
+
+
+## Hex-67: environmental VFX expansion
+
+- Added bounded committed terrain fragments, expanding shockwaves, rising magical fragments for healing/guard/rune/flare/warp, and flat-view equivalents. Effects use actual affected positions, not speculative targets; limit seven sites with six fragments each. No mechanics or AR changes. Tests cover direction, deduplication and effect bounds. CI and direct screenshot/audio review pending. Next: impact emphasis and QA.
