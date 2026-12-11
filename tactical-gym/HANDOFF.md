@@ -552,3 +552,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-27: field camps and recovery choices
 
 - Hex-26 four workflows passed. Six expedition reports show Ranger finishes ridge at 2 HP, all lose at least one hero in second battle; no run reaches Act II. New 24-battle runs gain one optional field camp choice after nonboss battles: rescue one fallen hero at half HP, heal one hero up to 4 HP, or study a seeded eligible stone after third battle of later acts. Camp choice persisted per stage; route entry gated until choice/leave. Older runs unchanged. Audit CLI handles camps and reports post-camp HP. No enemy HP tuning or new campaign length. Tests pending. Square reference untouched.
+
+
+## Hex-28: specialization branches and camp events
+
+- Hex-27 workflows passed; audit 48688912872: four complete 24-battle wins, adaptive seeds 1/17 achieved 18/23 wins. Add 18 prerequisite-bound stones (two per newer job), real range/damage/guard/healing effects. Add deterministic optional purification, training and cursed shrine activities to later camps; one activity per camp, training costs 3 HP, shrine costs 4 HP, no lethal cost, purification removes dependent upgrades. New runs only event flag; old camp rules retained. Tests pending. Square reference untouched.

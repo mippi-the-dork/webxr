@@ -134,3 +134,5 @@
 #dialog-content [data-curse=true]{border-color:#d95d59}
 
 #dialog-content [data-condition=elite]{border:2px solid #c38120}#dialog-content [data-condition] small{display:block;white-space:normal;font-size:12px;margin-top:5px}
+
+#dialog-content [data-event=shrine]{border-color:#d95d59}#dialog-content [data-event=train],#dialog-content [data-event=purify]{border-color:#c38120}
