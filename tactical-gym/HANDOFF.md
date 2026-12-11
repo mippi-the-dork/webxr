@@ -853,3 +853,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-83: user-requested HUD and hex masonry cleanup
 
 - Hex-82 all five workflows passed. Remove side roster AP pips, retain selected character AP star silhouettes (standard/reserve), align both roster headings, move existing End turn/Cancel control into action tray with matching dimensions and 0 AP badge, preserve actual turn flow and input lock. Replace square wall core/cap with cached six-sided geometry and masonry joints on all six faces. Updated browser assertions for new roster/turn semantics. No simulation/AR changes. CI and visual review pending; soundscape follows separately.
+
+
+## Hex-83B: quiet battlefield soundscape
+
+- Add one equipment accent per committed movement for armored, leather-clad and staff-wielding classes. Actual actor kind supplied by combat cues. Quiet filtered procedural ambient bed uses existing audio context/master and switches between dry and water-containing battlefields; stops on title, outcome, mute or suspension. No extra timer, gameplay RNG, external assets or mechanics. Pure audio profile tests. CI/direct listening pending. Next encounter introductions/victory/defeat presentation. AR deferred.

@@ -1,3 +1,4 @@
+import {equipmentAccent,ambienceProfile} from './hex-soundscape.mjs';
 import {castProfile} from './hex-casting.mjs';
 import {footstepSchedule} from './hex-locomotion.mjs';
 import {impactSchedule} from './hex-impact-schedule.mjs';
@@ -11,6 +12,9 @@ export const SOUNDS={
  castGather:{type:'sine',from:220,to:610,length:.16,gain:.045},
  castDescend:{type:'triangle',from:460,to:145,length:.19,gain:.045},
  castMend:{type:'sine',from:392,to:660,length:.22,gain:.045},
+ armorStep:{type:'triangle',from:650,to:180,length:.09,gain:.035},
+ leatherStep:{type:'noise',from:850,to:230,length:.09,gain:.028},
+ staffStep:{type:'triangle',from:370,to:145,length:.075,gain:.034},
  footstep:{type:'noise',from:460,to:100,length:.065,gain:.055},
  blade:{type:'noise',from:2600,to:520,length:.12,gain:.095},
  bash:{type:'triangle',from:180,to:65,length:.17,gain:.12},
@@ -59,18 +63,20 @@ export function soundPlan(cues,events,moment=null){
  if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
  if(cues.fx?.family==='heavyArrow')add('bowTension',.02);if(cues.fx?.family==='sweep')add('blade',.075);if(cues.fx?.family==='volley')add('bow',.045);if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if(moment?.tier===2&&moment.kind!=='defense')add('tactical',impact+.08);else if(moment?.tier===3||cues.emphasis?.tier===3)add('systemic',impact+.10);
- for(const at of footstepSchedule(cues.moves??[],cues.action,cues.impact?.duration??420))add('footstep',at/1000);
+ const steps=footstepSchedule(cues.moves??[],cues.action,cues.impact?.duration??420),equipment=equipmentAccent(cues.actorKind,cues.action);for(const at of steps)add('footstep',at/1000);if(equipment&&cues.moves?.some(m=>!m.pushed))add(equipment,steps.length?steps[0]/1000:(cues.impact?.impact??150)/1000);
  if(cues.outcome==='victory')add('victory',Math.max(.42,timing.duration/1000));else if(cues.outcome==='defeat')add('defeat',Math.max(.42,timing.duration/1000));else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
 }
 export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true,volume=1}={}){
- let context=null,master=null,noise=null,compressor=null,muted=!enabled,active=new Set(),serial=0;volume=clampVolume(volume);
- function stop(){for(const source of active){try{source.stop();}catch{}}active.clear();}
+ let context=null,master=null,noise=null,compressor=null,muted=!enabled,active=new Set(),serial=0,ambience=null,ambientSpec=null;volume=clampVolume(volume);
+ function stopAmbience(){if(!ambience)return;const {source,filter,gain}=ambience;ambience=null;try{source.stop();}catch{}source.disconnect();filter.disconnect();gain.disconnect();}
+ function syncAmbience(){if(!ambientSpec||muted||context?.state!=='running'){stopAmbience();return;}if(ambience){ambience.filter.frequency.value=ambientSpec.frequency;ambience.gain.gain.value=ambientSpec.level;return;}try{const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();source.buffer=noise;source.loop=true;filter.type='lowpass';filter.frequency.value=ambientSpec.frequency;gain.gain.value=ambientSpec.level;source.connect(filter);filter.connect(gain);gain.connect(master);source.start();ambience={source,filter,gain};}catch{stopAmbience();}}
+ function stop(){stopAmbience();for(const source of active){try{source.stop();}catch{}}active.clear();}
  async function unlock(){
   if(muted)return false;
   try{
    if(!context){context=contextFactory();master=context.createGain();master.gain.value=.36*volume;if(typeof context.createDynamicsCompressor==='function'){compressor=context.createDynamicsCompressor();compressor.threshold.value=-18;compressor.knee.value=18;compressor.ratio.value=3;compressor.attack.value=.004;compressor.release.value=.12;master.connect(compressor);compressor.connect(context.destination);}else master.connect(context.destination);noise=context.createBuffer(1,Math.ceil(context.sampleRate*.3),context.sampleRate);const data=noise.getChannelData(0);let seed=17;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/4294967296)*2-1;}}
-   if(context.state==='suspended')await context.resume();return !muted&&context.state==='running';
+   if(context.state==='suspended')await context.resume();syncAmbience();return !muted&&context.state==='running';
   }catch{return false;}
  }
  function play(plan){if(muted||context?.state!=='running')return;const start=context.currentTime+.015;
@@ -82,7 +88,7 @@ export function createAudio({contextFactory=()=>new (globalThis.AudioContext||gl
    active.add(src);src.onended=()=>{active.delete(src);src.disconnect();filter?.disconnect();g.disconnect();};src.start(t);src.stop(t+spec.length);
   }
  }
- return {unlock,play,get volume(){return volume;},setVolume(value){volume=clampVolume(value);if(master)master.gain.value=.36*volume;},setEnabled(on){muted=!on;if(muted)stop();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return !muted;}};
+ return {unlock,play,setAmbience(tiles){ambientSpec=Array.isArray(tiles)?ambienceProfile(tiles):null;syncAmbience();},get volume(){return volume;},setVolume(value){volume=clampVolume(value);if(master)master.gain.value=.36*volume;},setEnabled(on){muted=!on;if(muted)stop();else syncAmbience();},suspend(){stop();if(context?.state==='running')context.suspend().catch(()=>{});},get enabled(){return !muted;}};
 }
 
 // Optional original ambient music. Independent context and persistence from combat effects.
