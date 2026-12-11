@@ -277,7 +277,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-70');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-71');view3d=createView($('view'),pick,hover);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){

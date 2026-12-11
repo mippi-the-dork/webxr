@@ -781,3 +781,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-70: screenshot-driven battlefield visual polish
 
 - Hex-69 all five workflows passed. Reviewed actual CI artifact 16555127537, desktop/portrait/landscape 3D, flat, preview and training. Board is obscured by center HUD, selection washes out miniature colors, targeting rings low contrast, terrain hues too similar. Add adaptive camera framing based on bottom action panel, more compact stable details pane, shared earthy five-height terrain palette, stronger surface texture, unlit thicker target rings, selected base rim and reduced emissive wash. Existing AR deferred; no gameplay changes. Tests cover palette and framing; browser CI and new screenshots pending. Comprehensive attack-specific QA remains outstanding.
+
+
+## Hex-71: miniature silhouette and equipment polish
+
+- Hex-70 all five workflows passed. Refine hero and enemy miniature silhouettes with faceted helmets/hoods, rounded armor shoulders, larger sword and bow, clearer staff crystal, painted shield heraldry, contrasting cloaks and sparse equipment accents. Add dark miniature plinth rim; keep team base and selected ring. Preserve existing weapon articulation, broaden sword pivot to include new tip/highlight. Browser asserts hero weapon groups and captures actual miniature screenshots across existing viewports. Procedural models remain; no mechanics, AR or balance changes. Direct review and CI pending. Next: terrain geometry/cliff/wall polish.
