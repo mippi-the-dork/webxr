@@ -1,12 +1,12 @@
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs';
 import {hexToWorld} from './hex.mjs';
 import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs';
-import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-37';
-import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,encounterEntry,campOptions,campPreview,chooseCamp} from './hex-expedition.mjs?v=hex-37';
+import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-38';
+import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,encounterEntry,campOptions,campPreview,chooseCamp} from './hex-expedition.mjs?v=hex-38';
 import {MODIFIERS,STONE_SETS,activeStoneSets} from './hex-combat.mjs';
 import {CONDITIONS} from './hex-conditions.mjs';
-import {PROFILE_KEY,newProfile,validProfile,recordExpedition,accomplishments,mastery} from './hex-profile.mjs?v=hex-37';
-import {buildState,validateBuild,changeBuild,buildSummary} from './hex-build-lab.mjs?v=hex-37';
+import {PROFILE_KEY,newProfile,validProfile,recordExpedition,accomplishments,mastery} from './hex-profile.mjs?v=hex-38';
+import {buildState,validateBuild,changeBuild,buildSummary} from './hex-build-lab.mjs?v=hex-38';
 import {LESSONS,lessonState} from './hex-training.mjs?v=hex-10';
 import {tokenArt} from './art.mjs';
 import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY} from './audio.mjs';
@@ -14,7 +14,7 @@ const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const preference=(key,fallback)=>{try{return (localStorage.getItem(key)??fallback)==='on';}catch{return fallback==='on';}};
 const audio=createAudio({enabled:preference(SOUND_KEY,'on')}),music=createMusic({enabled:preference(MUSIC_KEY,'off')});
 const unlock=()=>{void audio.unlock();void music.unlock();};document.addEventListener('pointerdown',unlock);document.addEventListener('keydown',unlock);document.addEventListener('visibilitychange',()=>{if(document.hidden){audio.suspend();music.suspend();}});
-const apMemory=new Map();const portraitFiles={"geomancer":"portrait-geomancer.svg","ranger":"portrait-ranger.svg","vanguard":"portrait-vanguard.svg","bulwark":"portrait-bulwark.svg","marksman":"portrait-marksman.svg","shaper":"portrait-geomancer.svg","medic":"portrait-geomancer.svg","assassin":"portrait-ranger.svg","pikeman":"portrait-vanguard.svg","saboteur":"portrait-ranger.svg","bombardier":"portrait-marksman.svg","geomguard":"portrait-bulwark.svg"};
+const apMemory=new Map();const portraitFiles={"geomancer":"portrait-geomancer.svg","ranger":"portrait-ranger.svg","vanguard":"portrait-vanguard.svg","bulwark":"portrait-bulwark.svg","marksman":"portrait-marksman.svg","shaper":"portrait-shaper.svg","medic":"portrait-medic.svg","assassin":"portrait-assassin.svg","pikeman":"portrait-pikeman.svg","saboteur":"portrait-saboteur.svg","bombardier":"portrait-bombardier.svg","geomguard":"portrait-geomguard.svg"};
 let actionLockUntil=0;let s=practice(),selected='v',mode=null,pending=null,detail='',busy=false,view3d=null,epoch=0,threats=false,feedbackSerial=0;
 try{const saved=JSON.parse(localStorage.getItem(HEX_SAVE_KEY));if(validState(saved)){s=saved;s.undo=null;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);}}catch{}
 let savedPractice=copy(s),lesson=null,practiceEncounter=null,labConfig=null,expedition=null,inExpedition=false;
@@ -128,7 +128,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-37');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-38');view3d=createView($('view'),pick,hover);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){

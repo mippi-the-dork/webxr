@@ -142,3 +142,5 @@
 .combat-status{display:block;color:#f6d78b;font-size:11px;line-height:1.3;flex-basis:100%}
 
 .hex-world-objective{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:600;white-space:nowrap;color:#ffe6a5;background:#173f42e8;padding:2px 5px;border-radius:4px;pointer-events:none}.hex-world-objective[data-complete=true]{color:#a9e9b8}.hex-world-status{display:block;font-size:10px;line-height:1.2;color:#ffe6a5}.hex-world-status[data-kind=priority]{color:#ffad9b}.hex-world-status[data-kind=synergy]{color:#a9e9b8}.hex-world-status[data-kind=slow]{color:#f6d78b}
+
+.hex-world-heal{color:#a9e9b8!important}.hex-world-effect{color:#ffe6a5!important;font-size:11px!important;max-width:160px;text-align:center;white-space:normal!important}

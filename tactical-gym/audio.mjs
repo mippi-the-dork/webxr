@@ -1,6 +1,8 @@
 // Original synthesized effects; no external audio assets or third-party services.
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ heal:{type:'sine',from:440,to:880,length:.25,gain:.08},
+ disruption:{type:'triangle',from:520,to:160,length:.22,gain:.08},
  arrival:{type:'triangle',from:260,to:390,length:.25,gain:.07},
  reward:{type:'sine',from:520,to:780,length:.27,gain:.09},
  select:{type:'sine',from:540,to:680,length:.075,gain:.06},
@@ -22,6 +24,7 @@ export function soundPlan(cues,events,moment=null){
  const out=[],add=(id,at=0)=>out.push({id,at});
  if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
  if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
+ if(cues.heals?.length)add('heal',.12);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',.12);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':'impact',cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);
  if(moment?.tier===2&&moment.kind!=='defense')add('tactical',.28);else if(moment?.tier===3)add('systemic',.32);
  if(cues.outcome==='victory')add('victory',.42);else if(cues.outcome==='defeat')add('defeat',.42);else if(events.some(e=>e.type==='phase'))add('phase',.05);

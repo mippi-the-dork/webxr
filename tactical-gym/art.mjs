@@ -73,6 +73,45 @@ export function createArt(T,mesh){
  }
  function miniature(turn,u){
   const art=tokenArt(u),armor=art.color,accent=art.accent,leather=0x554332,skin=0xe4b994,metal=0xc4cdce;
+  // Distinct equipment and silhouette, not just palette swaps.
+  const special=['shaper','medic','assassin','pikeman','saboteur','bombardier','geomguard'].includes(u.kind);
+  if(special){
+   const kind=u.kind,armored=['pikeman','geomguard'].includes(kind),wide=kind==='geomguard',hood=['assassin','saboteur'].includes(kind);
+   const bodyWidth=wide?.39:kind==='bombardier'?.33:.25;
+   for(const x of [-.095,.095])put(turn,box,leather,x,.12,0,.13,.19,.17);
+   put(turn,armored?box:robe,armor,0,.36,0,bodyWidth,.39,.27);
+   put(turn,box,accent,0,.28,-.145,bodyWidth,.045,.035);
+   put(turn,ball,armored?metal:hood?armor:skin,0,.64,0,.18,.18,.17);
+   if(hood){put(turn,ball,skin,0,.61,-.13,.105,.08,.05);put(turn,box,0x30383b,0,.62,-.174,.09,.023,.02);}
+   else if(armored)put(turn,box,0x354448,0,.64,-.145,.20,.04,.035);
+   else put(turn,cone,armor,0,.79,0,.21,.24,.21);
+   for(const x of [-.18,.18]){put(turn,box,armor,x,.43,0,wide?.18:.10,.20,.14);put(turn,box,armored?metal:skin,x,.32,-.07,.085,.08,.09);}
+   if(kind==='pikeman'){
+    const shaft=put(turn,cylinder,leather,.24,.55,-.13,.027,1.01,.027);shaft.rotation.x=-.23;
+    const head=put(turn,cone,metal,.24,1.08,-.25,.078,.24,.078);head.rotation.x=-.23;
+    put(turn,box,accent,.24,.93,-.21,.10,.04,.08);
+    put(turn,box,metal,-.19,.37,-.20,.20,.27,.055);
+   }else if(kind==='geomguard'){
+    for(const x of [-.22,.22]){put(turn,box,armor,x,.53,0,.20,.19,.25);put(turn,crystal,accent,x,.66,0,.08,.10,.08);}
+    put(turn,box,metal,-.16,.40,-.24,.36,.49,.08);put(turn,crystal,accent,-.16,.43,-.295,.105,.16,.035);
+    put(turn,box,leather,.26,.43,-.09,.065,.46,.065);put(turn,box,armor,.26,.68,-.09,.24,.17,.19);
+   }else if(kind==='assassin'){
+    for(const x of [-.26,.26]){const dagger=put(turn,box,metal,x,.40,-.13,.045,.30,.035);dagger.rotation.z=x<0?-.42:.42;put(turn,box,accent,x,.29,-.13,.11,.04,.05);}
+    put(turn,robe,armor,0,.36,.15,.25,.38,.10);
+   }else if(kind==='saboteur'){
+    put(turn,box,leather,.23,.42,-.14,.09,.08,.37);put(turn,box,accent,.23,.42,-.28,.33,.045,.055);
+    for(const x of [-.14,0,.14])put(turn,ball,accent,x,.32,.16,.067,.09,.065);
+   }else if(kind==='bombardier'){
+    put(turn,box,leather,0,.43,.19,.31,.36,.19);
+    for(const x of [-.10,.10])put(turn,ball,0x444849,x,.66,.19,.11,.11,.11);
+    put(turn,ball,0x444849,.25,.42,-.14,.135,.135,.135);put(turn,box,accent,.25,.57,-.14,.035,.11,.035);
+   }else{
+    put(turn,box,leather,.25,.45,-.07,.055,.78,.055);
+    if(kind==='medic'){put(turn,box,accent,.25,.85,-.07,.18,.055,.055);put(turn,box,accent,.25,.85,-.07,.055,.18,.055);put(turn,box,accent,0,.42,-.15,.15,.04,.035);put(turn,box,accent,0,.42,-.15,.04,.15,.035);}
+    else {put(turn,crystal,accent,.25,.9,-.07,.16,.23,.16);put(turn,crystal,accent,-.20,.40,-.12,.11,.15,.11);}
+   }
+   return;
+  }
   const heavy=u.kind==='vanguard'||u.kind==='bulwark',archer=u.kind==='ranger'||u.kind==='marksman';
   // Broad heraldic shapes read at tabletop distance; decoration stays on the miniature.
   if(heavy)put(turn,box,armor,0,.35,.16,.37,.42,.065);

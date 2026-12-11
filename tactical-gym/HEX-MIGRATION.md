@@ -247,3 +247,8 @@ Hex combat state, action resolution, previews, undo, provisional AI and practice
 ## Hex-37: reference retirement verification and 3D markers
 
 - Hex-36 all four workflows passed. Inspected all 28 repository workflow definitions and hex runtime module imports (including shared art/audio); no reference branch dependency. Reference is ancestor of main. Pages configuration endpoint not available to connector; verify deployment source in Settings > Pages is main or GitHub Actions before manual deletion. Add shared objective/status marker functions, 3D objective completion and priority/guard/disruption/combo labels, improved dash/ranged previews. No new balance changes. Reference branch not deleted by assistant.
+
+
+## Hex-38: enemy visual differentiation and combat feedback
+
+- User deleted square-grid-reference; branch search confirms absent; main remained at Hex-37 with regression/browser/encounter workflows all successful. No reference branch required. Add distinct procedural models and seven dedicated portrait SVGs for Earthbinder, Mender, Shade, Pikeman, Saboteur, Bombardier and Stone Sentinel. Add committed healing/status cues, floating 3D labels and synthesized healing/disruption audio. No combat balance changes. Actual visual screenshot review pending.
