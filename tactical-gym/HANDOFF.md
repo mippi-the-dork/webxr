@@ -671,3 +671,5 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-49: guided onboarding
 
 - Hex-48 regression/audit/Pages passed. Browser desktop and portrait passed including HUD hover; landscape failed pan test at center of board, likely HUD interception. Change test to find a real unobstructed battlefield drag start/end, retain camera movement assertion. Add optional first-time Learn to play entry, three guided existing lessons, contextual hero/action/target highlighting, hide/show guidance, local lesson completion tracking separate from expedition profile, visual training path. No combat changes or mandatory tutorial gate. Guidance uses actual legal targets; existing 3D legal target overlays retained. Add pure hint tests and browser guide interaction check. CI and direct visual review pending. Next: responsive/accessibility audit and close outstanding browser failures.
+
+- Hex-49 initial regression 312/313: tutorial used scalar preview damage as an array and assumed a returned state. Corrected to damageDetails and cloned committed move simulation; rerun pending.
