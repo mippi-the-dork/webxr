@@ -646,3 +646,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-44: collectible reward presentation
 
 - Hex-43 regression and Pages passed; browser in progress and encounter audit queued at start. Add dedicated reward deck with large stone art, rarity/type, hero portrait, actual build deltas, set progress and explicit claim affordance. Recovery/skip are secondary alternatives; shared transition HP is displayed once, additional recovery compared against skip. Commit selection immediately through existing chooseReward/persistExpedition before one-shot acquisition banner; reduced-motion respected. No changes to reward eligibility, combat, balance, or save schema. Add pure presentation parity test across campaign lengths and mobile seeded reward claim browser test with screenshot. CI pending. Next: field camp visual identity.
+
+
+## Hex-45: field camp locations
+
+- Hex-44 regression, browser, encounter audit and Pages passed. Group legal camp choices by location with authored SVG vignettes, recipient portraits, HP previews, salvage deltas, input/output stone art, set and build comparisons, distinct activity labels and a one-shot receipt. Leave remains separate. All transactions use campPreview/chooseCamp; no camp rules, balance or persistence changes. Add pure transaction parity tests and mobile rescue browser fixture with screenshot. Direct visual review and CI pending. Next: start screen and navigation.
