@@ -1,0 +1,4 @@
+// Impact emphasis is cosmetic. Keep simulation, camera controls and ordinary action pacing unchanged.
+export function impactEmphasis(cues){const hits=cues.hits??[],events=cues.events??[],environment=events.some(e=>['fall','collision','edge'].includes(e.type)),chain=events.some(e=>e.type==='aftershock'),defeats=hits.filter(h=>h.fallen).length,damage=hits.reduce((n,h)=>n+h.amount,0);const tier=chain||defeats>=2||environment&&defeats?3:environment||defeats||hits.length>=2||damage>=6?2:1;return {tier,pause:tier===3?85:tier===2?45:0,caption:chain?'Aftershock':defeats>=2?'Multiple defeats':environment&&defeats?'Lethal impact':hits.length>=2?'Multi-hit':'',damage,defeats};}
+export function presentationElapsed(elapsed,impact,pause){return elapsed<=impact?elapsed:Math.max(impact,elapsed-pause);}
+export function impactScale(tier,progress){return 1+(tier===3?.65:tier===2?.35:.12)*Math.sin(Math.PI*Math.max(0,Math.min(1,progress)));}

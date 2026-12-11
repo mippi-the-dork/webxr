@@ -766,3 +766,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-67: environmental VFX expansion
 
 - Added bounded committed terrain fragments, expanding shockwaves, rising magical fragments for healing/guard/rune/flare/warp, and flat-view equivalents. Effects use actual affected positions, not speculative targets; limit seven sites with six fragments each. No mechanics or AR changes. Tests cover direction, deduplication and effect bounds. CI and direct screenshot/audio review pending. Next: impact emphasis and QA.
+
+
+## Hex-68: selective impact emphasis
+
+- Hex-67 cumulative build passed all five workflows. Add committed impact tier (ordinary, significant, exceptional), 45/85 ms cosmetic 3D hit-stop for significant/exceptional events, synchronized action lock, tiered damage labels, exceptional captions and stronger ring emphasis. Ordinary hits retain timing; reduced-motion skips pauses. No camera shake, no simulation changes. Flat view receives tier labels but not timeline pause. CI pending. Next: audio variation/mix then actual combat presentation QA.
