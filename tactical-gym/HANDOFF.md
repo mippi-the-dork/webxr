@@ -816,3 +816,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-77: impact synchronization and directional reactions
 
 - Hex-76 all five workflows passed. Correct damage labels appearing before impact due to backwards animation fill; apply matching timing to healing/status labels and feedback banner, hide projectile/arc meshes before first animation frame, add directional survivor recoil that returns to final position, align heal/disruption/victory audio with impact/recovery and add exceptional impact accent. Shared pure timing module; tests for timing, recoil and sound scheduling. No gameplay or AR changes. Direct screenshot/listening review, attack-specific QA and physical-device profiling remain outstanding. User requested continued visual/audio/animation improvements.
+
+
+## Hex-78: responsive roster AP capacity
+
+- User reported party/enemy bottom-corner cards do not adapt above 3 AP. Replace fixed AP column with content-driven width; four or more capacity pips receive a dedicated wrapping row, health expands across available width, reserve pips remain distinct, status icons occupy separate row. Applies both rosters and desktop/portrait/landscape. Browser test injects 4/5/6/8/12 pip layout fixtures in both teams, asserts containment, minimum size and no health overlap, then restores original DOM. No simulation changes. CI pending. Hex-77 impact synchronization also pending validation.

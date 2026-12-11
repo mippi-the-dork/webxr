@@ -662,3 +662,17 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 #hud .turn-control{grid-column:1/-1;display:flex;align-items:center;gap:6px}#hud #turn-summary{flex:1;min-width:0;color:#d3e5d9;font-size:10px;line-height:1.15}#hud .turn-control #end{flex:0 0 56%;width:auto;min-height:36px;background:#fff1e6;color:#173f41;border:1px solid #e3bc7e;border-radius:5px;box-shadow:0 2px 0 #9a7742}#hud[data-targeting=true] .turn-control #end{background:#ffd5c6;border-color:#ff927e;box-shadow:0 2px 0 #a84c3d}#hud .turn-control #end:disabled{background:#b7cfca;color:#456766;box-shadow:none}#round[data-phase=player]{color:#d3e5d9}#round[data-phase=enemy]{color:#ffbfa5}
 @media(max-width:760px) and (orientation:portrait){#hud .roster-heading{font-size:9px;padding:2px 4px}#hud #action-panel{padding:4px}#hud .ability-group{padding:1px 2px 2px}#hud .ability-group-label{font-size:8px}#hud #actions{max-height:82px;gap:3px}#hud #ability-detail{height:42px;min-height:42px;max-height:42px}#hud .turn-control #end{min-height:40px}}
 @media(max-height:500px) and (orientation:landscape){#hud .roster-heading{font-size:8px;padding:2px 4px}#hud #action-panel{padding:3px}#hud .ability-group{padding:1px 2px 2px}#hud .ability-group-label{font-size:8px}#hud #actions{max-height:68px;gap:3px}#hud .turn-control #end{min-height:28px}#hud #turn-summary{font-size:9px}}
+
+/* Hex-78: roster AP capacity is content-driven on both teams. */
+#hud #squad button,#hud #enemy-squad button{grid-template-columns:32px minmax(0,1fr) max-content}
+#hud :is(#squad,#enemy-squad) .ap{grid-column:3;grid-row:2;display:flex;flex-wrap:nowrap;justify-content:flex-end;align-items:center;gap:2px;min-width:0;max-width:100%}
+#hud :is(#squad,#enemy-squad) .ap-pip{flex:0 0 10px;width:10px;height:10px;margin:0}
+#hud :is(#squad,#enemy-squad) .ap-pip.reserve{margin-inline-start:1px}
+#hud :is(#squad,#enemy-squad) .ap[data-expanded=true]{grid-column:2/-1;grid-row:3;flex-wrap:wrap;justify-content:flex-end;row-gap:3px}
+#hud :is(#squad,#enemy-squad) button:has(.ap[data-expanded=true]) .health-track{grid-column:2/-1}
+#hud :is(#squad,#enemy-squad) .hex-roster-status-strip{grid-row:4}
+#hud :is(#squad,#enemy-squad) .hex-squad-heading{grid-column:2/-1;grid-row:1;flex-direction:row;align-items:center;min-width:0}
+#hud :is(#squad,#enemy-squad) .unit-name{flex:1;min-width:0}
+#hud :is(#squad,#enemy-squad) .unit-hp{flex:none}
+@media(max-width:760px) and (orientation:portrait){#hud #squad button,#hud #enemy-squad button{grid-template-columns:24px minmax(0,1fr) max-content}#hud :is(#squad,#enemy-squad) .ap-pip{flex-basis:9px;width:9px;height:9px}}
+@media(max-height:500px) and (orientation:landscape){#hud #squad button,#hud #enemy-squad button{grid-template-columns:22px minmax(0,1fr) max-content}#hud :is(#squad,#enemy-squad) .ap-pip{flex-basis:9px;width:9px;height:9px}}
