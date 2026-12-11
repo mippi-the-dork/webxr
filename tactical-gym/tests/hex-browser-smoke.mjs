@@ -46,5 +46,15 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
 
 
 
+
+ for(const [width,height] of [[320,568],[390,844],[844,390],[1280,800]]){
+ const p=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(e.message));await p.goto('http://localhost:8765/tactical-gym/');
+ const check=async(selector,label)=>{const box=p.locator(selector);await box.waitFor();assert.ok(await box.evaluate(el=>el.scrollWidth<=el.clientWidth+3),label+' horizontal overflow '+width+'x'+height);};
+ await check('#title-screen','Title');await p.locator('#title-expedition').click();await check('#dialog','Expedition setup');await p.locator('[data-length="12"]').click();await p.getByRole('button',{name:'Choose starting Job Stone',exact:true}).click();await check('#dialog','Specialization');await p.locator('#close').click();
+ await p.locator('#title-journal').click();await check('#dialog','Journal');for(const name of ['Stone Compendium','Stone sets','Accomplishments','Encounter mastery','Successful builds']){await p.locator('.journal-nav').filter({hasText:name}).click();await check('#dialog',name);await p.getByRole('button',{name:'Back to Journal',exact:true}).click();}await p.locator('#close').click();
+ await p.locator('#title-settings').click();await p.getByRole('button',{name:'Back to title',exact:true}).click();assert.equal(await p.locator('#title-screen').isVisible(),true);assert.equal(await p.locator('#dialog').isVisible(),false);
+ await p.locator('#title-practice').click();await p.waitForFunction(()=>!document.querySelector('#title-screen').open);await p.locator('#view-mode').click();await p.locator('[data-action=move]').focus();await p.keyboard.press('Enter');assert.equal(await p.locator('[data-action=move]').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('[data-action=move]').evaluate(el=>document.activeElement===el),true);await p.keyboard.press('Enter');assert.equal(await p.locator('[data-action=move]').getAttribute('aria-pressed'),'false');
+ assert.deepEqual(errors,[]);await p.screenshot({path:'/tmp/tectonic-visual-review/audit-'+width+'x'+height+'.png'});await p.close();console.log('HEX RESPONSIVE AUDIT PASS',width,height);
+ }
  const fallback=await browser.newPage({viewport:{width:390,height:844}});await fallback.route('**/hex-view.mjs*',route=>route.abort());await fallback.goto('http://localhost:8765/tactical-gym/');await fallback.locator('#title-practice').click();await fallback.waitForFunction(()=>document.querySelector('#stage').dataset.view==='2d'&&!document.querySelector('#view-mode').disabled&&document.querySelector('#stage').dataset.rendererError==='true');assert.equal(await fallback.locator('#board').isVisible(),true);assert.equal(await fallback.locator('#view').isVisible(),false);await fallback.getByRole('button',{name:'Move 1 AP',exact:true}).click();await fallback.locator('.tile[data-valid=true]').first().click();assert.equal(await fallback.locator('#combat-feedback').isVisible(),true);console.log('HEX STARTUP FALLBACK PASS');await fallback.close();
 }finally{await browser.close();}

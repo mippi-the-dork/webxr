@@ -467,3 +467,30 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 @media(max-width:760px) and (orientation:portrait){#training-guide{top:114px;width:min(340px,90vw);padding:6px}}
 @media(max-height:500px) and (orientation:landscape){#training-guide{top:50px;width:min(300px,40vw);padding:5px}#training-instruction{font-size:10px}#training-toggle{min-height:22px}}
 .title-active #training-guide{visibility:hidden}
+
+/* Hex-50: responsive and accessibility consolidation. */
+#dialog{box-sizing:border-box;max-width:min(850px,96vw);max-height:94dvh;overflow:auto;overscroll-behavior:contain}
+#dialog-content{min-width:0;overflow-wrap:anywhere}
+#dialog-content>*{min-width:0;max-width:100%;box-sizing:border-box}
+#dialog #dialog-content :is(button,input,select,summary):focus-visible,#dialog #close:focus-visible{outline:3px solid #0a6f73;outline-offset:2px}
+#dialog-title:focus{outline:none}
+#dialog #close{min-width:44px;min-height:44px}
+#dialog #dialog-content button:not(.stone-tile):not(.visual-button){min-height:44px}
+#dialog #dialog-content :is(input[type=search],select){min-height:44px;max-width:100%}
+#dialog #dialog-content input[type=checkbox]{accent-color:#0a6f73}
+#dialog #dialog-content .reward-rarity{color:#435d55}
+#dialog #dialog-content [data-rarity=uncommon] .reward-rarity{color:#21664f}
+#dialog #dialog-content [data-rarity=rare] .reward-rarity{color:#285d7c}
+#dialog #dialog-content [data-rarity=epic] .reward-rarity{color:#684581}
+#dialog #dialog-content [data-rarity=legendary] .reward-rarity{color:#81511e}
+#dialog #dialog-content [data-curse=true] .reward-rarity{color:#8c3730}
+#dialog #dialog-content .reward-change{min-width:0;overflow-wrap:anywhere}
+#dialog #dialog-content .reward-claim,#dialog #dialog-content .camp-action{color:#fff1e6}
+#dialog #dialog-content .training-start:hover:not(:disabled),#dialog #dialog-content .setup-launch:hover:not(:disabled){background:#23676a;color:#fff1e6}
+#dialog #dialog-content .lab-upgrade:has(input:checked){outline:2px solid #39765d;outline-offset:-2px}
+#hud #actions button:focus-visible,#hud #squad button:focus-visible,#hud #enemy-squad button:focus-visible,#hud #end:focus-visible,#hud .hex-facing button:focus-visible{outline:3px solid #e3bc7e;outline-offset:2px}
+#hud #actions,#hud #ability-detail{overscroll-behavior:contain}
+#title-screen .title-save-hero{min-width:0;flex-wrap:wrap}
+@media(max-width:380px){#dialog-content{padding:10px}#dialog .stone-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}#dialog .journal-navigation{grid-template-columns:1fr}#dialog .reward-deck{grid-template-columns:1fr}#dialog .collection-heroes{gap:5px}#dialog .journey-node small{font-size:10px}.title-secondary{grid-template-columns:1fr}#title-screen .title-copy{padding:10px}#title-screen .title-primary{padding:9px}}
+@media(pointer:coarse){#hud #actions button{min-width:44px;min-height:44px}#dialog #dialog-content button{touch-action:manipulation}#hud #end{min-height:40px}}
+@media(prefers-reduced-motion:reduce){#dialog *,#title-screen *,#hud *{scroll-behavior:auto!important;animation-duration:.001ms!important;transition-duration:.001ms!important}}
