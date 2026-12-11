@@ -1,0 +1,8 @@
+// Read-only journal presentation; progression remains owned by the profile ledger.
+import {MODIFIERS,STONE_SETS,CLASSES} from './hex-combat.mjs';
+import {ENCOUNTERS} from './hex-encounters.mjs';
+import {collectionProgress,accomplishments,mastery} from './hex-profile.mjs';
+export function journalOverview(p){const achievements=accomplishments(p),encounters=Object.keys(ENCOUNTERS),cleared=encounters.filter(id=>p.encounters[id]),flawless=cleared.filter(id=>p.encounters[id].flawless);return {collection:collectionProgress(p),achievements:{found:achievements.filter(a=>a.earned).length,total:achievements.length},mastery:{found:cleared.length,total:encounters.length,flawless:flawless.length},builds:(p.buildHistory??[]).length,victories:p.victories,defeats:p.defeats,completed:p.completed};}
+export function setCollection(p,owned=[]){return Object.entries(STONE_SETS).map(([id,s])=>({id,name:s.name,description:s.description,discovered:(p.sets??[]).includes(id),members:s.requires.map(id=>({id,name:MODIFIERS[id].name,discovered:(p.discovered??[]).includes(id),owned:owned.includes(id)}))}));}
+export function masteryEntries(p,query='',filter='all'){return Object.entries(ENCOUNTERS).map(([id,e])=>({id,name:e.name,rank:mastery(p,id),stats:p.encounters[id]??null})).filter(x=>(filter==='all'||x.rank===filter)&&x.name.toLowerCase().includes(query.trim().toLowerCase()));}
+export function buildShowcase(b){return {length:b.length,seed:b.seed,sets:b.sets.map(id=>({id,name:STONE_SETS[id].name})),heroes:[['v','vanguard'],['r','ranger'],['g','geomancer']].map(([id,kind])=>({id,name:CLASSES[kind].name,stones:b.modifiers.filter(m=>MODIFIERS[m].unit===id)}))};}

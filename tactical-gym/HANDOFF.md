@@ -661,3 +661,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-47: combat HUD and ability organization
 
 - Hex-46 regression, audit and Pages passed; browser failed after successful desktop/mobile gameplay checks because numeric CSS attribute selectors were unquoted. Correct selectors in this pass. Categorize actual abilities into movement/attack/terrain/support groups, provide hover/focus/selected contextual details (cost/range/base damage/legal target count or unavailable reason), separate standard and reserve AP pips, compact facing controls and responsive scrollable ability tray, distinguish fallen/spent roster entries and include healing/status in combat feedback. No action or save changes. Added pure presentation tests and HUD screenshot/browser assertions. CI and direct visual review pending. Enemy forecast not exposed in this pass; inspection only, no invented intentions. Next: Journal/progression.
+
+
+## Hex-48: journal and long-term progression
+
+- Hex-47 regression/audit/Pages passed; browser failed on hover due to ability-detail resizing and moving action buttons. Fix with fixed-height contextual pane at all viewport sizes, retain hover check. Journal hub now has five destinations with progress, hero-specific collection tabs and filters, separate set book with discovered vs activated distinctions, accomplishment emblems, searchable mastery ranks and visual successful build records. Undiscovered stone information remains inspectable as before. Pure presentation and mobile journal tests added. No profile/save/combat changes. CI and direct screenshot review pending. Next: onboarding.
