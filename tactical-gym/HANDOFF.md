@@ -833,3 +833,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-80A: screenshot-driven HUD corrections
 
 - Hex-79 all five workflows passed. User requested circular counterclockwise/clockwise facing controls, equal square 2D/3D/AR/recenter controls, and AP below HP for every roster card. Replaced ambiguous arrows with mirrored circular SVGs; shared responsive control size; unified two-column roster with dedicated wrapping AP row regardless of capacity. Browser assertions verify row order and equal control dimensions. CI pending. No game rules or AR changes.
+
+
+## Hex-80: Geomancer casting presentation
+
+- Distinct committed casting profiles for Raise/Terraform, Lower/Excavate/Bog, Pebble, Rune Mend and Siphon. Animated caster charge crystal and target rune pairs with expanding/contracting motion, capped six affected sites; flat equivalent ring; reduced-motion skips animated 3D effects. Added three quiet synthesized charge accents (gather, descend, mend) on existing audio mix. Tests for profile identity, timing/expiry and target bounds. No rules or AR changes. Direct visual/listening verification and CI pending. Next environmental ambience and animated water.

@@ -1,3 +1,4 @@
+import {castProfile} from './hex-casting.mjs';
 import {footstepSchedule} from './hex-locomotion.mjs';
 import {impactSchedule} from './hex-impact-schedule.mjs';
 import {soundVariation,mixGain,soundBus} from './hex-audio-mix.mjs';
@@ -7,6 +8,9 @@ export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
 export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ castGather:{type:'sine',from:220,to:610,length:.16,gain:.045},
+ castDescend:{type:'triangle',from:460,to:145,length:.19,gain:.045},
+ castMend:{type:'sine',from:392,to:660,length:.22,gain:.045},
  footstep:{type:'noise',from:460,to:100,length:.065,gain:.055},
  blade:{type:'noise',from:2600,to:520,length:.12,gain:.095},
  bash:{type:'triangle',from:180,to:65,length:.17,gain:.12},
@@ -50,6 +54,7 @@ export const SOUNDS={
 export function soundPlan(cues,events,moment=null){
  const out=[],add=(id,at=0)=>out.push({id,at});const timing=impactSchedule(cues),impact=timing.impact/1000;
  if(cues.fx?.sound&&SOUNDS[cues.fx.sound])add(cues.fx.sound);else if(cues.action==='shove')add('shove');else if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
+ const cast=castProfile(cues.action);if(cast)add(cast.sound,.025);
  if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
  if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
