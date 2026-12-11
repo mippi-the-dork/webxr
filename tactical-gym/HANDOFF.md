@@ -801,3 +801,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-74: tactical visualization
 
 - Hex-73 all five workflows passed. Shared tactical preview derives directional paths, elevation steps, displacement destinations, predicted damage, fall/collision/edge hazards, terrain changes and opened/closed firing lanes from legal previewAction results. 3D arrows/rings/labels and flat SVG equivalents update on hover and clear with preview. No combat changes. Tests cover actual lethal shove and terrain lesson preview purity. CI pending; direct visual review needed, especially label crowding and mobile targeting. AR deferred. Next health/status indicators.
+
+
+## Hex-75: health and status visual language
+
+- Hex-74 regression, design diagnostics, encounter audit and Pages passed; browser failed due strict selector `.hex-ghost` matching the newly added preview primitives, not an observed gameplay error. Narrow selector to ghost group and assert route/ring existence rather than weaken test. Add shared health thresholds and colors, distinct guard/brace/slow/priority/lowered/marked/displaced status SVG icons across 3D labels, flat tokens, roster and selected detail. Preserve exact status labels through titles/ARIA and selected detail. No mechanics changes. CI and direct visual review pending; next HUD cohesion and visual/performance QA. AR deferred.
