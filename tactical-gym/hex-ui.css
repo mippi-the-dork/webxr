@@ -156,3 +156,43 @@
 .build-lab .lab-upgrade[hidden]{display:none!important}.build-lab .stone-filters input[type=search]{width:100%;padding:8px;font:inherit}
 
 .collection-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid #76a79b;border-radius:8px;margin:8px 0}.collection-summary div{display:grid;gap:4px;font-size:12px}.collection-summary progress{width:100%;height:7px;accent-color:#0a6f73}.journal-entry[data-discovered=true]{border-inline-start:4px solid #216b65}.journal-entry[data-discovered=false]{border-inline-start:4px solid #a0b5ae}.stone-filters select{width:100%}
+
+/* Explicit surface/ink pairs: never inherit bright HUD ink onto cream controls. */
+#dialog{--surface-ink:#173f41;--surface-muted:#3d5b58;background:#fff1e6;color:var(--surface-ink);width:min(850px,94vw);max-width:850px}
+#dialog :is(p,small,span,label,summary,h3,strong){color:inherit;letter-spacing:normal}
+#dialog #dialog-content p,#dialog #dialog-content small{color:var(--surface-muted);opacity:1}
+#dialog #dialog-content button{color:var(--surface-ink);background:#e1eee6}
+#dialog #dialog-content button:hover:not(:disabled){color:#173f41;background:#c9e3d9}
+#dialog #dialog-content :is(input,select){background:#fffaf4;color:#173f41;border:1px solid #8ba9a1;border-radius:6px;padding:8px;font:inherit;min-width:0}
+#dialog #dialog-content input::placeholder{color:#48645e;opacity:1}
+#dialog .journal-entry[data-earned=false]{opacity:1}
+#hud #squad button :is(.unit-name,.unit-hp),#hud #enemy-squad button :is(.unit-name,.unit-hp){color:#173f41}
+#hud #actions button small,#hud #actions button .ability-cost{color:#24494a}
+#hud #actions button:disabled small,#hud #actions button[data-unavailable=true] small{color:#355653}
+#title-screen #title-continue small{display:block;color:#315653;font-size:11px;letter-spacing:normal}
+#title-screen #title-expedition{background:#fff1e6;color:#174448}
+#dialog .visual-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:9px}
+#dialog .visual-button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:88px;text-align:center;padding:12px}
+.menu-art{width:34px;height:34px;flex:none}
+#dialog .progression-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+#dialog .progression-menu>:not(.progression-card){grid-column:1/-1}
+#dialog .progression-card{grid-template-columns:44px minmax(0,1fr);align-items:start;gap:6px 10px;background:#fffaf4;border:1px solid #9ebdb0;border-radius:10px;padding:12px}
+#dialog .progression-card .progression-emblem{grid-row:1/3;width:44px;height:44px;display:grid;place-items:center;background:#174f53;color:#fff1e6;border-radius:8px}
+#dialog .progression-card strong,#dialog .progression-card .progression-description{grid-column:2}
+#dialog .progression-card small,#dialog .route-enemies{grid-column:1/-1}
+#dialog .progression-card[data-hero=v] .progression-emblem{background:#286184}
+#dialog .progression-card[data-hero=r] .progression-emblem{background:#21664f}
+#dialog .progression-card[data-hero=g] .progression-emblem{background:#74518d}
+#dialog .progression-card[data-curse=true]{border:2px solid #a44239}
+#dialog .progression-card[data-rarity=legendary]{border-inline-start:5px solid #9a5b23}
+#dialog .progression-card[data-rarity=epic]{border-inline-start:5px solid #74518d}
+.route-enemies{display:flex;gap:5px;flex-wrap:wrap}.route-enemies img{width:34px;height:34px;object-fit:cover;border-radius:5px}
+#dialog .stone-gallery{grid-template-columns:repeat(auto-fill,minmax(95px,1fr))}
+#dialog .stone-tile{display:grid;justify-items:center;align-content:center;gap:6px;min-height:90px;text-align:center;font-size:11px;padding:7px;border:2px solid #8ca8a0}
+#dialog .stone-tile .menu-art{width:31px;height:31px;color:#286184}
+#dialog .stone-tile[data-hero=r] .menu-art{color:#21664f}#dialog .stone-tile[data-hero=g] .menu-art{color:#74518d}
+#dialog .stone-tile[data-rarity=legendary]{border-color:#9a5b23}#dialog .stone-tile[data-rarity=epic]{border-color:#74518d}#dialog .stone-tile[data-curse=true]{border-color:#a44239}
+#dialog .stone-tile[data-discovered=false]{background:#f0e7db}#dialog .stone-tile[aria-pressed=true]{outline:3px solid #0a6f73;outline-offset:1px}
+.stone-inspect{padding:10px;border:1px solid #8ba9a1;border-radius:8px;margin:12px 0;background:#fffaf4}
+#dialog .lab-hero{background:#fffaf4}#dialog .lab-upgrade:has(input:checked){background:#d5e9df}
+@media(max-width:600px){#dialog .progression-menu{grid-template-columns:1fr}#dialog .visual-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#dialog .stone-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
