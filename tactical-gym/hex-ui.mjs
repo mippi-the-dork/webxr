@@ -1,3 +1,4 @@
+import {fxTargets} from './hex-attack-effects.mjs';
 import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=hex-54';
 import {journalOverview,setCollection,masteryEntries,buildShowcase} from './hex-journal-presentation.mjs?v=hex-48';
 import {ACTION_GROUPS,abilityHUD,actionEconomy} from './hex-hud-presentation.mjs?v=hex-47';
@@ -9,7 +10,7 @@ import {stoneArtwork} from './hex-stone-art.mjs?v=hex-53';
 import {setProgress,buildDelta,stoneFilter} from './hex-progression.mjs';
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs';
 import {hexToWorld} from './hex.mjs';
-import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs?v=hex-61';
+import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs?v=hex-63';
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-42';
@@ -21,7 +22,7 @@ import {BUILD_PRESETS,presetBuild,buildComparison} from './hex-build-diversity.m
 import {buildState,validateBuild,changeBuild,buildSummary} from './hex-build-lab.mjs?v=hex-42';
 import {LESSONS,lessonState} from './hex-training.mjs?v=hex-54';
 import {tokenArt} from './art.mjs';
-import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-61';
+import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-63';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const preference=(key,fallback)=>{try{return (localStorage.getItem(key)??fallback)==='on';}catch{return fallback==='on';}};
 function volumePreference(key){try{const v=localStorage.getItem(key);return v===null?1:clampVolume(Number(v));}catch{return 1;}}
@@ -60,7 +61,7 @@ function renderBoard(valid,overlay,threat,targetKind,cues=null,before=null){
  if(overlay?.path.length>1)svg.append(element('polyline',{class:'route',points:overlay.path.map(i=>points[i].join(',')).join(' ')}));
  for(const t of overlay?.terrain??[]){const [x,y]=points[t.pos];svg.append(element('text',{class:'terrain-preview',x,y:y-26},t.from+' → '+t.to));}
  for(const hit of cues?.hits??[]){const [x,y]=points[hit.pos];const n=element('text',{class:'hex-hit-float',x,y:y-25,'data-impact':cues.impact.kind,'data-fallen':String(hit.fallen)},'−'+hit.amount+' HP');svg.append(n);n.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-16px)'}],{duration:matchMedia('(prefers-reduced-motion: reduce)').matches?800:850,delay:matchMedia('(prefers-reduced-motion: reduce)').matches?0:cues.impact.impact,fill:'both'});}
- if(cues){const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;for(const hit of cues.hits){const [x,y]=points[hit.pos];const ring=element('circle',{class:'hex-impact-ring',cx:x,cy:y,r:17,'data-impact':cues.impact.kind});svg.append(ring);if(!reduced)ring.animate([{opacity:0,strokeWidth:5},{opacity:1,strokeWidth:4,offset:.18},{opacity:0,strokeWidth:1}],{delay:cues.impact.impact,duration:270,fill:'both'});else ring.setAttribute('opacity','.65');}if(cues.impact.label&&cues.hits.length){const [x,y]=points[cues.hits[0].pos];svg.append(element('text',{class:'hex-impact-caption',x,y:y-40},cues.impact.label));}}
+ if(cues){const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const color='#'+(cues.fx?.color??0xffe0a0).toString(16).padStart(6,'0');if(cues.shot&&!reduced){const [ax,ay]=points[cues.shot.from];for(const target of (cues.fx?.family==='volley'?fxTargets(cues).slice(0,6):[cues.shot.to])){const [bx,by]=points[target],arrow=element('line',{class:'hex-fx-projectile',x1:0,y1:0,x2:-13,y2:0,stroke:color,'stroke-width':3,'stroke-linecap':'round'});svg.append(arrow);const angle=Math.atan2(by-ay,bx-ax)*180/Math.PI;arrow.animate([{transform:'translate('+ax+'px,'+ay+'px) rotate('+angle+'deg)',opacity:1},{transform:'translate('+bx+'px,'+by+'px) rotate('+angle+'deg)',opacity:0}],{duration:cues.impact.impact,fill:'both'});}}if(cues.strike){const [x,y]=points[cues.strike.to],slash=element('path',{class:'hex-fx-slash',d:'M'+(x-15)+' '+(y+7)+' Q'+x+' '+(y-22)+' '+(x+18)+' '+(y-4),stroke:color,'stroke-width':4,fill:'none','stroke-linecap':'round'});svg.append(slash);if(!reduced)slash.animate([{opacity:0},{opacity:1,offset:.15},{opacity:0}],{delay:cues.impact.impact,duration:220,fill:'both'});}for(const target of fxTargets(cues).slice(0,7)){if(!cues.terrain.some(t=>t.pos===target)&&!cues.heals.some(h=>h.pos===target)&&!['shield','rune','flare','mud'].includes(cues.fx?.family))continue;const [x,y]=points[target],ring=element('circle',{class:'hex-fx-special',cx:x,cy:y,r:20,fill:'none',stroke:color,'stroke-width':3});svg.append(ring);if(!reduced)ring.animate([{opacity:0},{opacity:1,offset:.2},{opacity:0}],{delay:cues.impact.impact,duration:260,fill:'both'});}for(const hit of cues.hits){const [x,y]=points[hit.pos];const ring=element('circle',{class:'hex-impact-ring',cx:x,cy:y,r:17,'data-impact':cues.impact.kind});svg.append(ring);if(!reduced)ring.animate([{opacity:0,strokeWidth:5},{opacity:1,strokeWidth:4,offset:.18},{opacity:0,strokeWidth:1}],{delay:cues.impact.impact,duration:270,fill:'both'});else ring.setAttribute('opacity','.65');}if(cues.impact.label&&cues.hits.length){const [x,y]=points[cues.hits[0].pos];svg.append(element('text',{class:'hex-impact-caption',x,y:y-40},cues.impact.label));}}
  for(const d of threat?.damage??[]){const [x,y]=points[d.pos];svg.append(element('text',{class:'threat-label',x,y:y+29},'−'+d.amount+' HP'));}
 }
 function showPreviewDamage(overlay){const svg=$('board');svg.querySelectorAll('.hex-predicted-hit').forEach(n=>n.remove());for(const d of overlay?.details??[]){const v=unit(s,d.id);if(!v)continue;const [x,y]=center(v.pos);svg.append(element('text',{class:'hex-predicted-hit',x,y:y-30},'−'+d.amount+' HP'));}}
@@ -274,7 +275,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-62');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-63');view3d=createView($('view'),pick,hover);}
   setView('3d');render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){

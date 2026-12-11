@@ -622,3 +622,6 @@ body.title-active #title-screen .title-art{display:flex;position:relative;align-
 
 /* Hex-62: compact world labels, stable screen-space placement, visual hierarchy. */
 .hex-world-unit{grid-template-columns:minmax(0,1fr) auto;column-gap:5px;row-gap:2px;padding:3px 5px;font-size:10px;min-width:52px;max-width:150px;box-shadow:0 1px 3px #082f3850}.hex-world-unit[hidden]{display:none!important}.hex-world-unit .world-unit-name{overflow:hidden;text-overflow:ellipsis;text-align:left}.hex-world-unit .world-unit-hp{font-variant-numeric:tabular-nums;white-space:nowrap}.hex-world-unit .world-hp-track,.hex-world-unit .hex-world-status{grid-column:1/-1}.hex-world-unit[data-selected=true]{border:2px solid #fff1e6;z-index:2}.hex-world-unit[data-team=enemy]{background:#542e32ed}.hex-world-unit[data-team=player]{background:#123e43ed}.hex-world-hit,.hex-world-prediction{z-index:3}.hex-world-elevation{font-variant-numeric:tabular-nums}.hex-world-objective{z-index:1}@media(max-width:600px){.hex-world-unit{font-size:9px;padding:2px 4px;max-width:115px;column-gap:3px}.hex-world-unit .world-hp-track{height:3px}}
+
+/* Hex-63: action-specific flat VFX */
+.hex-fx-projectile,.hex-fx-slash,.hex-fx-special{pointer-events:none;filter:drop-shadow(0 0 2px #fff1e680)}

@@ -741,3 +741,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-62: battlefield readability and rendering polish (AR deferred)
 
 - User explicitly deferred AR integration until separate holistic AR project is ready. No new AR implementation or shared AR changes. Hex-61 corrective build passed all five workflows. Add deterministic screen-space unit-label collision resolution with selected/player priority, compact name/HP labels, small-screen treatment, impact and terrain rings in 3D, 24 Hz idle pulse cap and coarse-pointer pixel ratio cap 1.5. Keep active movement/preview rendering full-rate, existing 2D fallback and reduced-motion behavior. Added placement/pulse unit tests and real browser overlap assertion. No measured FPS gain yet; CI and direct visual review pending. Next: further screenshot-driven polish, complete training playthrough, expedition balance and release readiness. AR remains deferred until user signals shared solution ready.
+
+
+## Hex-63: attack VFX and audio identity (user-requested focused pass)
+
+- Hex-62 all five workflows passed. User requested several combat presentation passes before wider visual polish. Add shared action effect families, directional arrow/stone projectiles, volley trajectories to committed targets, melee arcs, bounded impact/debris particles, terrain/healing/support cues, flat SVG attack lines/arcs/rings and differentiated layered synthesized audio. No changes to combat, AI, rewards or AR. Reduced-motion preserves static cues; particle cap 7 sites × 8 particles. Tests cover effect profiles, audio keys and target deduplication; CI pending. Follow-up: lethal displacement/body animation and stronger character-specific anticipation/recovery; then visual/audio QA.
