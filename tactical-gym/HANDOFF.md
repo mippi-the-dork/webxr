@@ -596,3 +596,8 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-35: salvage and four trade events
 
 - Hex-34 corrected regression passed. Add salvage (1 per victory, 3 boss, +1 elite), merchant purchases, same-hero stone exchange, two-stone epic forge, treasure vault choice. One activity per camp; transaction preview exposes costs and removed/gained stones; no job/AP stone trades or orphaned prerequisites. New runs only. Reference branch remains at f1f6e0faf82af86242347d61be4024ae04944d22; user authorized deletion if no longer needed, but connector has no delete-ref action and dependency scan incomplete; do not claim deleted. Square code still imported from main by hex expedition for legacy reward/recovery logic. Tests pending.
+
+
+## Hex-36: branch retirement and combat readability
+
+- Verified reference SHA f1f6e0faf82af86242347d61be4024ae04944d22 is ancestor of main (129 ahead / 0 behind before pass). No code search hits for branch name; full tracked dependency audit pending. Hex-35 four workflows passed. Extract classic Catalog 14 reward/recovery contract into hex-classic-rewards.mjs, using hex catalog ordered legacy subset; parity test against retained square implementation. New extended runs use length-aware recovery, old saves preserve old behavior. Add 18 ability icons, selected hero status labels, flat objective completion and priority-target markers, expanded action overlays. Branch not deleted; user will delete manually after verification. Legacy square files remain for historical regression workflows, not for hex runtime.
