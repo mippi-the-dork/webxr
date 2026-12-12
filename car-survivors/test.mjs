@@ -131,4 +131,8 @@ import {landmarks} from './landmarks.mjs';
 {for(const stage of stages){const parts=landmarks(stage.id);assert.ok(parts.length>0&&parts.length<=96);assert.equal(parts,landmarks(stage.id));assert.ok(parts.every(p=>p.radius+Math.hypot(p.w,p.d)/2+Math.abs(p.t)<82&&p.w>0&&p.h>0&&p.d>0));assert.ok(parts.filter(p=>p.kind==='tank').length<=32)}assert.notDeepEqual(landmarks('terminal'),landmarks('training'))}
 
 import {itemDescription,itemContext} from './item-help.mjs';
-{const q=create();assert.ok(itemDescription('magnetic-core').includes('Does not increase XP'));assert.ok(itemContext('magnetic-core',q).includes('No compatible'));q.weapons=[{id:'event-horizon',rank:1}];assert.ok(itemContext('magnetic-core',q).includes('Event Horizon'));assert.notEqual(iconPath('magnetic-core'),iconPath('magnet'));for(const e of equipment)assert.ok(itemDescription(e.id).length>10)}
+{const q=create();assert.ok(itemDescription('magnetic-core').includes('Does not increase XP'));assert.ok(itemContext('magnetic-core',q).includes('No compatible'));q.weapons=[{id:'event-horizon',rank:1}];assert.ok(itemContext('magnetic-core',q).includes('Event Horizon'));assert.notEqual(iconPath('magnetic-core'),iconPath('magnet'));for(const e of feedbackEquipment)assert.ok(itemDescription(e.id).length>10)}
+
+import {equipment as feedbackEquipment} from './stats.mjs';
+import {groundMist,mistPixels,FOG_CAP} from './night.mjs';
+{for(const st of stages){const fog=groundMist(st.id,20,100,0);assert.equal(fog.length,FOG_CAP);assert.deepEqual(fog,groundMist(st.id,20,100,0));assert.notDeepEqual(fog,groundMist(st.id,21,100,0));assert.ok(fog.every(q=>q.alpha>=0&&q.alpha<=1&&q.y<.5&&q.w>0&&q.l>0));assert.ok(fog.filter(q=>Math.hypot(q.x-100,q.z)<=9).every(q=>q.alpha===0))}const pixels=mistPixels();assert.equal(pixels.length,64*64*4);assert.equal(pixels[3],0);assert.ok(pixels[(32*64+32)*4+3]>100)}
