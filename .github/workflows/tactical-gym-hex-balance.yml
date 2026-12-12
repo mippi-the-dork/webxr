@@ -1,0 +1,27 @@
+name: Tactical Gym hex balance study
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tactical-gym/tools/audit-hex-balance.mjs'
+      - '.github/workflows/tactical-gym-hex-balance.yml'
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        seed: [1, 43, 211]
+        length: [12, 36]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node tactical-gym/tools/audit-hex-balance.mjs ${{ matrix.seed }} ${{ matrix.length }} > balance.jsonl
+      - run: cat balance.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hex-balance-${{ matrix.seed }}-${{ matrix.length }}
+          path: balance.jsonl
