@@ -1,3 +1,4 @@
+import {trackOffset,normal,constrain} from './track.mjs';
 import {hitProps} from './pickups.mjs';
 import {activateSpecial,damageEnemy} from './combat-effects.mjs';
 import {allWeapons,weaponStats} from './weapon-data.mjs';
@@ -18,7 +19,7 @@ export function tickWeapons(s,grid,nearest,best,dt){
 function shot(s,a,v,kind){if(s.shots.length>=1000)return;s.shots.push({x:s.p.x,z:s.p.z,vx:Math.cos(a)*v.speed,vz:Math.sin(a)*v.speed,life:v.life,totalLife:v.life,damage:v.damage,kind,radius:v.radius,pierce:v.pierce,hits:new Set()})}
 export function tickShots(s,grid,dt,inner,outer){for(const b of s.shots){if(b.kind==='saw'&&b.life<b.totalLife*.5){const dx=s.p.x-b.x,dz=s.p.z-b.z,d=Math.hypot(dx,dz);if(d<1){b.life=0;continue}const speed=Math.hypot(b.vx,b.vz);b.vx=dx/d*speed;b.vz=dz/d*speed;if(!b.returning){b.returning=true;b.hits.clear()}}
  b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;
- if(b.kind==='ricochet'){const r=Math.hypot(b.x,b.z);if(r<inner||r>outer){const nx=b.x/r,nz=b.z/r,d=b.vx*nx+b.vz*nz;if((r<inner&&d<0)||(r>outer&&d>0)){b.vx-=2*d*nx;b.vz-=2*d*nz}const safe=Math.max(inner+.01,Math.min(outer-.01,r));b.x=nx*safe;b.z=nz*safe}}
+ if(b.kind==='ricochet'){const r=trackOffset(b.x,b.z);if(r<inner||r>outer){const n=normal(Math.atan2(b.z,b.x),r<inner?inner:outer),nx=n.x,nz=n.z,d=b.vx*nx+b.vz*nz;if((r<inner&&d<0)||(r>outer&&d>0)){b.vx-=2*d*nx;b.vz-=2*d*nz}Object.assign(b,constrain(b.x,b.z,.01))}}
  const radius=b.kind==='rocket'?1.3:Math.max(.7,b.radius);
  if(s.propGrid){let struck=false;for(const p of s.propGrid.near(b.x,b.z,radius+1)){if(p.hp<=0||b.hits.has(p)||Math.hypot(p.x-b.x,p.z-b.z)>radius+1)continue;b.hits.add(p);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;struck=true;break}p.hp=Math.max(0,p.hp-b.damage);if(b.pierce<=0){b.life=0;struck=true;break}b.pierce--}if(struck)continue}
  for(const e of grid.near(b.x,b.z,radius)){if(e.hp<=0||b.hits.has(e)||Math.hypot(e.x-b.x,e.z-b.z)>=radius)continue;b.hits.add(e);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;break}damageEnemy(e,b.damage,b.x-b.vx*.01,b.z-b.vz*.01,b.kind==='scatter'?3:1);if(b.pierce<=0){b.life=0;break}b.pierce--}

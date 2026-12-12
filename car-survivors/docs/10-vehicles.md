@@ -92,3 +92,21 @@ All twenty starting vehicles selectable, each with provisional starting weapon a
 - Junkyard War Rig | Win 1 runs | Starting weapon ID: rocket
 
 All 50 records now exist, with 20 initially available and 30 persistent unlocks. Weapon substitutions and visual placeholders remain. Conditions are provisional and evaluated at run settlement; old profiles retain known statistics but unavailable historical totals cannot be reconstructed.
+
+## Prototype 18 starter revision
+Five starters replace the earlier twenty: Outlaw, Roadkill, Last Call, Backfire, Hell Rider. Other 45 unlockable. Existing earned unlocks and prior selected/history vehicles retained on migration. Newly gated vehicles:
+- brain-freeze: best 90
+- flatline: runs 2
+- undertaker: kills 75
+- dumpster-fire: best 150
+- wrecker: kills 150
+- detention: runs 4
+- overkill: best 240
+- jackpot: earned 250
+- fast-food: kills 350
+- buzzkill: best 360
+- short-circuit: discovered 6
+- hot-water: kills 600
+- gridlock: best 480
+- payload: discovered 10
+- delivery-doom: best 540

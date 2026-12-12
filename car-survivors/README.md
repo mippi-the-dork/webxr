@@ -67,3 +67,6 @@ Prototype 15 regression passed (48934818955). Stage-specific deterministic scene
 
 ## Progression pass A
 400 XP pickup cap, farthest pickup accumulation preserving raw value, three visual tiers, piecewise XP requirements, archetype-specific level scaling at spawn, Threat population scaling and distant ordinary enemy recycling preserving health and kill count. Camera-independent provisional recycle envelope. Track deformation, individually authored wave events, milestone XP adjustments, viewport-aware spawning and performance balancing remain pending.
+
+## Prototype 18
+Prototype 17 regression passed (48936041428). Five-lobed radial circuit (23-unit amplitude), shared boundary and spawn geometry, curb-blocking player movement, track-following enemy pursuit, curved ricochet normals, scenery and camera alignment. Five starters: Outlaw, Roadkill, Last Call, Backfire, Hell Rider. Remaining 45 gated; prior earned unlocks and selected/history vehicles preserved. Browser and new regression verification pending. Radial width 36, perpendicular width varies. Future: viewport-aware spawning, wave identities and pacing benchmarks.

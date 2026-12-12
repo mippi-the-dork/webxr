@@ -1,0 +1,2 @@
+import * as T from 'three';import {trackPoint} from './track.mjs';
+export function trackBand(lo,hi,segments=512){const p=[],idx=[];for(let i=0;i<=segments;i++){const a=i/segments*Math.PI*2;for(const r of [lo,hi]){const v=r===0?{x:0,z:0}:trackPoint(a,r);p.push(v.x,0,v.z)}}for(let i=0;i<segments;i++){const j=i*2;idx.push(j,j+2,j+1,j+1,j+2,j+3)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(idx);g.computeVertexNormals();return g}

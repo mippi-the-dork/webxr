@@ -36,3 +36,6 @@ Layouts remain annular, with original scenery. Stage count and names provisional
 
 ## Prototype 12
 Six playable stage configurations: Dead End Drive, Scrap City, Terminal Velocity, Gridlock, Training Circuit and The Final Circuit. Shared geometry, palettes, pressure and enemy weights differ. Training lasts 10 minutes; others 30. Unlock thresholds are best elapsed survival 0/3/5/10/0/30 minutes respectively. Six mutually exclusive modes: Standard, Accelerated Clock (2× stage time and spawn cadence), High-Speed (1.5× movement and +15% Threat), Inverted Difficulty (+80% Threat), Endless (repeat wave schedule with continued HP scaling), Single Weapon (one slot). Mode gates 0/3/5/10/30/5 minutes. Not final stage-specific encounter design; no visual inversion or post-max upgrading yet.
+
+## Prototype 18 circuit
+Shared five-lobed centerline radius 100 + 23 sin(5 angle). Radial road width 36. Tangential player input does not follow the centerline; blocked at curbs until corrected. Enemy pursuit uses track-relative coordinates. Both renderers, spawns, props, scenery and ricochet use shared track data. All stages share this provisional shape. Perpendicular width varies; browser tuning pending.

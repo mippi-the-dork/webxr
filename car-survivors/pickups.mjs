@@ -1,6 +1,7 @@
+import {trackPoint} from './track.mjs';
 import {rand} from './director.mjs';
 export const pickupTypes={repair:{label:'Repair',color:0x75e096},scrap:{label:'Scrap',color:0xffd16a},cache:{label:'Scrap Cache',color:0xffac42},vacuum:{label:'Salvage Sweep',color:0x6ed7ef},freeze:{label:'Cold Snap',color:0xa9eaff},blast:{label:'Shockwave',color:0xff7859},fever:{label:'Scrap Rush',color:0xf6e382}};
-export function makeProps(){return Array.from({length:80},(_,i)=>{const a=i*Math.PI*2/80,r=i%2?85:115;return {id:i,x:r*Math.cos(a),z:r*Math.sin(a),hp:3,kind:i%3===0?'barrel':'crate',respawn:0}})}
+export function makeProps(){return Array.from({length:80},(_,i)=>{const a=i*Math.PI*2/80,r=i%2?85:115;return {id:i,...trackPoint(a,r),hp:3,kind:i%3===0?'barrel':'crate',respawn:0}})}
 export function damageProp(p,n){if(p.hp>0)p.hp=Math.max(0,p.hp-n)}
 export function hitProps(s,x,z,radius,damage){for(const p of s.propGrid.near(x,z,radius+1))if(p.hp>0&&Math.hypot(p.x-x,p.z-z)<=radius+1)damageProp(p,damage)}
 export function dropPickup(s,x,z,kind){if(s.pickups.length>=128)return false;s.pickups.push({x,z,kind,life:90});return true}
