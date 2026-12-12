@@ -1012,3 +1012,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-114: encounter variety
 
 - Hex-113 all four workflows passed. Four targeted version-3 layout revisions (Sunken Basin, Iron Bridge, High Court, Stone Alley) change deployment, approach geometry and in three cases enemy composition; preserve counts, total HP, objectives and IDs. Version 1 and 2 expedition layout behavior retained; new runs use 3. Add deployment signature to encounter identity and compare version 2 vs 3 in existing replay audit. Tests cover state validity, deployment/terrain difference and version compatibility. Balance and human playtesting pending; next Hex-115 objective variety.
+
+## Hex-115: objective-specific enemy pressure
+
+- Hex-114 all five workflows passed including expedition audit. Existing objective types retained. Non-sentinel Bulwark/Pikeman frontliners in defend/capture/dominion now prioritize directly reachable unoccupied objective sites via safe legal movement; when no attack is available, advance toward contested sites, and hold controlled capture/dominion sites instead of chasing. Hunter/Breaker/Titan prioritize legal direct attacks on protected courier in escort/rescue; existing environmental shove and support priorities retained. No objective rule, deadline, reward, AP or save changes. Added deterministic breach, control hold and escort targeting regression tests. New AI applies to existing saves; difficulty impact and encounter solvability pending CI and human review. Next Hex-116 Stones and build diversity.

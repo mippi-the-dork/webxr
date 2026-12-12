@@ -519,6 +519,17 @@ function formationLower(s,u,foes){
  }).filter(x=>x.value>0).sort((a,b)=>b.value-a.value||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id));
  return options[0]?.v??null;
 }
+// Objective pressure uses legal safe routes. Do not override support or ranged archetypes.
+function objectiveMove(s,u){
+ const o=s.objective;if(!o||!['defend','capture','dominion'].includes(o.kind)||!['bulwark','pikeman'].includes(u.kind)||u.role==='sentinel')return null;
+ const sites=o.zone.filter(p=>occupant(s,p)?.team!=='enemy');if(!sites.length)return null;
+ const options=[...routes(s,u,'move')].filter(([,r])=>r.damage===0);
+ const direct=options.filter(([p])=>sites.includes(p)).sort(([a],[b])=>a-b)[0];
+ if(direct)return {target:direct[0],urgent:true};
+ const dist=p=>Math.min(...sites.map(z=>distance(s,p,z)));
+ const best=options.filter(([p])=>dist(p)<dist(u.pos)).sort(([a],[b])=>dist(a)-dist(b)||tile(s,b).h-tile(s,a).h||a-b)[0];
+ return best?{target:best[0],urgent:false}:null;
+}
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
  const ready=alive(s).filter(u=>u.team==='enemy'&&u.ap>0),foesNow=alive(s).filter(u=>u.team==='player');
@@ -526,16 +537,20 @@ export function enemyAction(s){
  const u=support??ready[0];
  if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;s.braced={};for(const p of alive(s))if(p.team==='player'){p.ap=baseAP(p)+(p.reserve??0);p.reserve=0;}event(s,'phase','Player phase');}return null;}
  const foes=alive(s).filter(v=>v.team==='player');
+ const pressure=objectiveMove(s,u);if(pressure?.urgent){act(s,u.id,'move',pressure.target);return {id:u.id,action:'move'};}
  if(u.kind==='medic'){const ally=alive(s).filter(v=>v.team===u.team&&v.id!==u.id&&!reason(s,u.id,'rune',v.pos)).sort((a,b)=>(CLASSES[b.kind].hp-b.hp)-(CLASSES[a.kind].hp-a.hp))[0];if(ally){act(s,u.id,'rune',ally.pos);return {id:u.id,action:'rune'};}const cost=actionSpec(s,u.id,'rune').cost;if(u.ap>cost){const wounded=alive(s).filter(v=>v.team===u.team&&v.id!==u.id&&CLASSES[v.kind].hp-v.hp>=2);const options=[...routes(s,u,'move')].filter(([,route])=>!route.damage).flatMap(([p])=>wounded.filter(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'rune').range&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1).map(v=>({p,v,missing:CLASSES[v.kind].hp-v.hp,threat:Math.min(...foes.map(w=>distance(s,p,w.pos)))}))).sort((a,b)=>b.missing-a.missing||b.threat-a.threat||a.p-b.p);if(options.length){act(s,u.id,'move',options[0].p);return {id:u.id,action:'move'};}}}
  if(u.kind==='shaper'){const target=formationLower(s,u,foes)??foes.filter(v=>!reason(s,u.id,'lower',v.pos)).sort((a,b)=>a.hp-b.hp)[0];if(target){act(s,u.id,'lower',target.pos);return {id:u.id,action:'lower'};}}
  if(u.kind==='assassin'&&!foes.some(v=>!reason(s,u.id,'strike',v.pos))){const landing=targets(s,u.id,'leap').filter(p=>foes.some(v=>distance(s,p,v.pos)===1&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1)).sort((a,b)=>tile(s,b).h-tile(s,a).h||a-b)[0];if(landing!==undefined){act(s,u.id,'leap',landing);return {id:u.id,action:'leap'};}}
  if(u.kind==='geomguard'&&tile(s,u.pos).h<1&&!reason(s,u.id,'raise',u.pos)&&foes.some(v=>distance(s,u.pos,v.pos)<=3)){act(s,u.id,'raise',u.pos);return {id:u.id,action:'raise'};}
  if(u.kind==='bombardier'){const groups=foes.filter(v=>!reason(s,u.id,'volley',v.pos)).map(v=>({v,n:foes.filter(w=>w.id!==v.id&&distance(s,w.pos,v.pos)===1&&tile(s,w.pos).h===tile(s,v.pos).h).length})).sort((a,b)=>b.n-a.n||a.v.hp-b.v.hp);if(groups.length){act(s,u.id,'volley',groups[0].v.pos);return {id:u.id,action:'volley'};}}
  const attack=u.kind==='marksman'?'shoot':['medic','bombardier'].includes(u.kind)?'pebble':u.kind==='pikeman'?'lunge':u.kind==='saboteur'?'pinning':'strike';
- const target=tacticalEnemyTarget(s,u,foes,attack);
+ const protectedHero=['escort','rescue'].includes(s.objective?.kind)?unit(s,s.objective.escort):null;
+ const target=protectedHero?.hp&&['hunter','breaker','titan'].includes(u.role)&&!reason(s,u.id,attack,protectedHero.pos)?protectedHero:tacticalEnemyTarget(s,u,foes,attack);
  if(unitActions(s,u.id).includes('shove')){const push=tacticalPush(s,u,foes);if(push&&(!target||!['titan','breaker'].includes(u.role)||push.score>=Math.min(target.hp,actionSpec(s,u.id,attack).damage)*2+(actionSpec(s,u.id,attack).damage>=target.hp?12:0))){act(s,u.id,'shove',push.v.pos);return {id:u.id,action:'shove'};}}
  if(u.role==='skirmisher'&&foes.some(v=>distance(s,u.pos,v.pos)===1)){const retreat=[...routes(s,u)].filter(([p,r])=>r.damage===0&&foes.every(v=>distance(s,p,v.pos)>1)&&foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||a-b)[0];if(retreat){act(s,u.id,'move',retreat[0]);return {id:u.id,action:'move'};}}
  if(target){act(s,u.id,attack,target.pos);return {id:u.id,action:attack};}
+ if(pressure){act(s,u.id,'move',pressure.target);return {id:u.id,action:'move'};}
+ if(['capture','dominion'].includes(s.objective?.kind)&&s.objective.zone.includes(u.pos)&&['bulwark','pikeman'].includes(u.kind)){u.reserve=Math.min(reserveCapacity(u),u.ap);u.ap=0;return {id:u.id,action:'wait'};}
  const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
  const moveAction=['marksman','assassin','saboteur'].includes(u.kind)?'reposition':'move';const moves=[...routes(s,u,moveAction)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
  if(['hunter','oracle'].includes(u.role)&&u.kind==='marksman'&&u.ap>actionSpec(s,u.id,'shoot').cost){const firing=moves.filter(([p])=>foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||nearest(b)-nearest(a)||a-b)[0];if(firing){act(s,u.id,moveAction,firing[0]);return {id:u.id,action:moveAction};}}
