@@ -43,3 +43,6 @@ Prototype 07 tests passed (48907007753). Added five base weapons, three advanced
 
 ## Prototype 09
 Prototype 08 tests passed (48910407967). Added title screen, 20 selectable starting vehicles, 20 finite Garage upgrades, refunds/toggles, local profile, run settlement, reroll/skip/banish. Provisional weapon substitutions and vehicle visuals; no active-run persistence, additional unlockable roster, blacklist or disarm. New tests pending. Next: unlocks, pickup variety, stage selection, presentation.
+
+## Prototype 10
+Prototype 09 regression passed (48928917769). Full 50-record vehicle roster, 30 individual unlock conditions, persistent discovery counters, lifetime statistics and last 30 runs in Journal. Provisional unlock thresholds, weapon substitutions and placeholder geometry. New regression tests pending. Next: destructible props, pickups, stage modes and UI polish.

@@ -57,3 +57,38 @@ Locked scope: first 20 available initially, remaining 30 unlockable. Each vehicl
 
 ## Prototype 09
 All twenty starting vehicles selectable, each with provisional starting weapon and bonuses; existing weapons temporarily substitute for unimplemented signature weapons. Color and scale placeholders, not distinct final chassis. Thirty unlockable vehicles remain planned. See profile.mjs for current definitions.
+
+## Prototype 10 unlock conditions
+
+- Taxi | Complete 1 runs | Starting weapon ID: gun
+- Steamroller | Destroy 250 enemies across runs | Starting weapon ID: cleaver
+- Tractor | Survive 120 seconds in one run | Starting weapon ID: mine
+- Fuel Tanker | Destroy 500 enemies across runs | Starting weapon ID: fuel
+- Forklift | Complete 3 runs | Starting weapon ID: saw
+- Golf Cart | Survive 180 seconds in one run | Starting weapon ID: pulse
+- Snowplow | Destroy 750 enemies across runs | Starting weapon ID: cryo
+- Party Bus | Discover 8 weapons | Starting weapon ID: scatter
+- Street Sweeper | Survive 300 seconds in one run | Starting weapon ID: cleaver
+- Personnel Carrier | Destroy 1000 enemies across runs | Starting weapon ID: drone
+- News Van | Complete 5 runs | Starting weapon ID: tesla
+- Combine Harvester | Destroy 1500 enemies across runs | Starting weapon ID: saw
+- Camper Van | Survive 420 seconds in one run | Starting weapon ID: shield
+- Three-Wheeler | Discover 12 weapons | Starting weapon ID: scatter
+- Monster Limousine | Earn 500 lifetime Scrap | Starting weapon ID: ricochet
+- Mobile Crane | Destroy 2500 enemies across runs | Starting weapon ID: mortar
+- Logging Truck | Survive 600 seconds in one run | Starting weapon ID: cleaver
+- Lunar Rover | Discover 1 advanced weapons | Starting weapon ID: tesla
+- Armored Locomotive | Destroy 4000 enemies across runs | Starting weapon ID: rocket
+- Dragster | Survive 720 seconds in one run | Starting weapon ID: fuel
+- Formula Car | Complete 10 runs | Starting weapon ID: gun
+- Derby Car | Destroy 6000 enemies across runs | Starting weapon ID: cleaver
+- Luxury SUV | Earn 1500 lifetime Scrap | Starting weapon ID: shield
+- Mail Truck | Discover 20 weapons | Starting weapon ID: mine
+- Radar Station | Discover 3 advanced weapons | Starting weapon ID: tesla
+- Cement Mixer | Survive 900 seconds in one run | Starting weapon ID: mortar
+- Experimental Prototype | Discover 5 advanced weapons | Starting weapon ID: ricochet
+- Remote-Controlled Car | Destroy 10000 enemies across runs | Starting weapon ID: drone
+- Alien Hover Vehicle | Survive 1200 seconds in one run | Starting weapon ID: cryo
+- Junkyard War Rig | Win 1 runs | Starting weapon ID: rocket
+
+All 50 records now exist, with 20 initially available and 30 persistent unlocks. Weapon substitutions and visual placeholders remain. Conditions are provisional and evaluated at run settlement; old profiles retain known statistics but unavailable historical totals cannot be reconstructed.

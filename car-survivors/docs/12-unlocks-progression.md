@@ -26,3 +26,6 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 12-022 | Save migration, reset and export
 
 
+
+## Prototype 10
+Persistent vehicle unlocks, lifetime kills and earned Scrap, weapon and advanced weapon discoveries, last 30 settled runs, and a Journal tab. Unlocks evaluated on settlement and profile load. Existing v1 saves migrate additively. Full achievement catalog, active-run persistence, collection detail and stage unlocks remain pending.
