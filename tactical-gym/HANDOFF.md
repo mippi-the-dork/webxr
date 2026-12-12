@@ -900,3 +900,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-90: character identity and motion profiles
 
 - Hex-89 all four automated workflows passed. Add distinct cosmetic profiles for all twelve current classes, varying walk cadence/body weight, melee anticipation and follow-through, ranged bracing, casting lift, equipment gestures and subtle idle equipment sway on existing 24 Hz ambient loop. Keep special travel, facing, coordinates, combat timing and reduced-motion behavior unchanged. Pure profile and endpoint tests added. No new skeletal art, simulation/audio/save/AR changes. CI and direct visual review pending. Next Hex-91 battlefield atmosphere and environmental polish.
+
+## Hex-91: battlefield atmosphere
+
+- Hex-90 regression/design/audit/browser all passed. Add deterministic vegetation sway (existing grass decorations only; cap 20 desktop/10 coarse pointer), terrain-composition lighting balance, very small ambient key-light modulation, and proportional water/mud ambience with smoothed filter and gain transitions. Reuse existing 24 Hz loop; no additional particles, lights, audio voices, geometry or animation loops. Existing targeting exclusions, reduced motion and action/preview suspension retained. Add pure bounds and ambience blend tests. CI/direct audiovisual verification pending. Next Hex-92 combat readability and cumulative review. No simulation/save/AR changes.

@@ -1,5 +1,5 @@
 import {terrainSoundKinds} from './hex-environment-effects.mjs?v=hex-85';
-import {equipmentAccent,ambienceProfile} from './hex-soundscape.mjs';
+import {equipmentAccent,ambienceProfile} from './hex-soundscape.mjs?v=hex-91';
 import {castProfile} from './hex-casting.mjs';
 import {footstepSchedule} from './hex-locomotion.mjs';
 import {impactSchedule} from './hex-impact-schedule.mjs';
@@ -81,7 +81,7 @@ export function soundPlan(cues,events,moment=null){
 export function createAudio({contextFactory=()=>new (globalThis.AudioContext||globalThis.webkitAudioContext)(),enabled=true,volume=1}={}){
  let context=null,master=null,noise=null,compressor=null,muted=!enabled,active=new Set(),serial=0,ambience=null,ambientSpec=null;volume=clampVolume(volume);
  function stopAmbience(){if(!ambience)return;const {source,filter,gain}=ambience;ambience=null;try{source.stop();}catch{}source.disconnect();filter.disconnect();gain.disconnect();}
- function syncAmbience(){if(!ambientSpec||muted||context?.state!=='running'){stopAmbience();return;}if(ambience){ambience.filter.frequency.value=ambientSpec.frequency;ambience.gain.gain.value=ambientSpec.level;return;}try{const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();source.buffer=noise;source.loop=true;filter.type='lowpass';filter.frequency.value=ambientSpec.frequency;gain.gain.value=ambientSpec.level;source.connect(filter);filter.connect(gain);gain.connect(master);source.start();ambience={source,filter,gain};}catch{stopAmbience();}}
+ function syncAmbience(){if(!ambientSpec||muted||context?.state!=='running'){stopAmbience();return;}if(ambience){const now=context.currentTime;for(const [param,value] of [[ambience.filter.frequency,ambientSpec.frequency],[ambience.gain.gain,ambientSpec.level]]){if(typeof param.setTargetAtTime==='function')param.setTargetAtTime(value,now,.25);else param.value=value;}return;}try{const source=context.createBufferSource(),filter=context.createBiquadFilter(),gain=context.createGain();source.buffer=noise;source.loop=true;filter.type='lowpass';filter.frequency.value=ambientSpec.frequency;gain.gain.value=ambientSpec.level;source.connect(filter);filter.connect(gain);gain.connect(master);source.start();ambience={source,filter,gain};}catch{stopAmbience();}}
  function stop(){stopAmbience();for(const source of active){try{source.stop();}catch{}}active.clear();}
  async function unlock(){
   if(muted)return false;

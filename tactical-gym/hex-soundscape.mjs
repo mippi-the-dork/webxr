@@ -1,3 +1,3 @@
 // A quiet extra equipment accent, distinct from the primary action sound.
 export function equipmentAccent(kind,action){if(['move','reposition','dash','leap'].includes(action))return ['vanguard','bulwark','pikeman','geomguard'].includes(kind)?'armorStep':['ranger','marksman','assassin','saboteur'].includes(kind)?'leatherStep':['geomancer','shaper','medic'].includes(kind)?'staffStep':null;return null;}
-export function ambienceProfile(tiles){const water=tiles.filter(t=>t.surface==='water').length;return {frequency:water?430:230,level:water?.018:.009};}
+export function ambienceProfile(tiles){const n=Math.max(1,tiles.length),water=tiles.filter(t=>t.surface==='water').length/n,mud=tiles.filter(t=>t.surface==='mud').length/n;return {frequency:230+200*Math.sqrt(water)-45*mud,level:.009+.009*Math.sqrt(water)-.002*mud};}
