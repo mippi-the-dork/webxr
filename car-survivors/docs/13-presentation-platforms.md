@@ -31,3 +31,6 @@ Dedicated stage clock, progress meter, durability and XP, wreck and Scrap counte
 
 ## Prototype 14
 Vehicle gallery with procedural portraits using shared chassis dimensions; twelve silhouette families cover all fifty vehicles. Selected vehicle detail, readable percentage/flat bonuses, locked progress meters and retained scroll position. Both renderers use the same visual chassis definitions; no gameplay collision changes. Original block geometry remains provisional. Corrected duplicate clock import in Prototype 13 regression suite; new workflow and browser verification pending.
+
+## Prototype 15
+3D miniature detail pass: beveled paint and glass, round wheels, hubs, lights, bumpers, contact planes and weapon-dependent mounts. Shared chassis dimensions unchanged. Added bounded instanced detail batches. Browser appearance and device performance not yet verified. Final individual models and tilt-shift pending.

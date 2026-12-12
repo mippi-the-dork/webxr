@@ -1,0 +1,3 @@
+// Local chassis fittings; no gameplay dimensions are modified.
+export function fittings(c){const p=[];for(const side of [-1,1]){p.push({role:'head',x:side*c.width*.31,y:c.bodyY,z:c.length*.505,w:c.width*.22,h:c.height*.32,l:.07});p.push({role:'tail',x:side*c.width*.32,y:c.bodyY,z:-c.length*.505,w:c.width*.19,h:c.height*.28,l:.07})}for(const side of [-1,1])p.push({role:'bumper',x:0,y:c.bodyY-c.height*.33,z:side*c.length*.51,w:c.width*.94,h:.12,l:.14});return p}
+export function mountFor(behavior){return ({rocket:[.65,.34,1.1],mortar:[.52,.48,.95],scatter:[.75,.22,.95],cleaver:[1.65,.12,.5],shield:[.65,.25,.65],cryo:[.6,.35,.95],drone:[.85,.24,.8],fuel:[.65,.38,.8]})[behavior]||[.35,.23,1.25]}

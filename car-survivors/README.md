@@ -58,3 +58,6 @@ Prototype 12 regression passed (48930800425). Replaced long gameplay text with i
 
 ## Prototype 14
 Prototype 13 workflow failed due to duplicate clock identifier in test.mjs; alias corrected. Added twelve procedural chassis families mapped to all 50 vehicles, shared dimensions for 2D/3D and generated SVG gallery portraits, selected vehicle summary, readable stat labels and lock progress. Enemy silhouettes also vary by class. Geometry is still block-based and not final art; no collision or tuning changes. Browser verification and new workflow result pending. Next: beveled meshes, detailed fittings, lighting, environmental variation and tilt-shift.
+
+## Prototype 15
+Prototype 14 regression passed (48933553959). Added beveled body/cabin meshes, cylindrical tires and hubs, paired lights and bumpers, translucent contact planes, paint/glass material differentiation, fill lighting and up to six weapon-dependent roof fittings. Instanced batches retained; no simulation changes. Models remain procedural; shadows are flat translucent planes, not physically rendered shadows. Browser and GPU performance verification pending. Next: environment art, soft shadows and tilt-shift.
