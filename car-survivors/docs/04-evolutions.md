@@ -60,3 +60,6 @@ Side Cleavers + Reinforced Chassis → Bloodsteel Blades (heal on successful swe
 
 ## Prototype 30
 Scattergun + Quick Steering Rack = Buckshot Storm; Road Mines + Ceramic Brakes = Minefield; Cryo Projector + High-Flow Pump = Absolute Zero; Reactive Shield + Impact Cage = Aegis Array. Existing rank-eight and advanced crate requirements apply. All 14 base weapons now have a recipe. At player level 25, equipped weapons may gain five additional overclock ranks after their normal cap. Evolution replaces base weapon and resets rank, including any overclock investment; provisional tradeoff. Advanced weapons cannot be acquired directly through normal choices. New tests pending.
+
+## Recipe contract (48B)
+Every ingredient has an explicit required rank, currently its normal maximum. A recipe may consume any number of weapons and equipment items. An evolution-capable crate is necessary; one evolution per crate, ordinary crates cannot evolve. Remove all ingredients and their bonuses, exclude consumed IDs for the rest of the run, insert result at rank 1, and free all unused slots. Each evolved weapon has six normal ranks and five optional overclocks. Thunder Grid requires Tesla Strike, Twin Mount, Metering Valve; Black Thunder requires Thunder Grid, Absolute Zero, High-Torque Starter. All implemented recipes are listed in Journal. Verification pending.
