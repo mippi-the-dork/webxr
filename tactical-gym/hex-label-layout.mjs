@@ -7,4 +7,4 @@ export function placeLabels(items,width,height,gap=4){
   if(choice){placed.push(choice);result[item.id]={x:choice.x+w/2,y:choice.y+h,hidden:false};}else result[item.id]={x:item.x,y:item.y,hidden:true};
  }return result;
 }
-export function shouldRenderPulse(now,last,visible,animating,preview){return visible&&!animating&&!preview&&now-last>=1000/24;}
+export function shouldRenderPulse(now,last,visible,animating,preview,coarse=false){return visible&&!animating&&!preview&&now-last>=1000/(coarse?18:24);}
