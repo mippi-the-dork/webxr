@@ -142,3 +142,6 @@ Prototype 40 simulation and browser tests passed (48961427438, 48961427283). Add
 
 ## Prototype 42
 Prototype 41 simulation and browser tests passed (48961889787, 48961889835). Added seven distinct procedural chassis kit styles across the twelve families (reinforced rams, exposed engines, pursuit spoilers, heavy armor, exhaust pipes, hover rails). Shared kits in portraits and both views. Health-driven paint darkening, damaged panels and 3D smoke below 45% durability, critical appearance below 20%. Removed hover wheels. Corrected 2D chassis heading to align local forward with the screen projection. Bounded instanced geometry, no collision or balance changes. Manual visual QA pending.
+
+## Prototype 43
+Prototype 42 simulation and browser tests passed (48962855534, 48962855527). Added layered fire, smoke and ballistic debris to rocket/mine/mortar blasts, enemy bombs and wrecks; 384-particle budget, original deterministic cosmetic motion, billboard gradients, projectile tracers in both views. Existing dynamic flash pool now also receives mortar and enemy bomb events. No damage or gameplay changes. New tests and visual review pending.

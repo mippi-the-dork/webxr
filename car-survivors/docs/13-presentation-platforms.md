@@ -67,3 +67,6 @@ World-space asphalt UVs, procedural grain and roughness maps, deterministic road
 
 ## Prototype 42 vehicle identity
 Family-specific armor and mechanical kits, health-driven damage panels and paint wear, 3D engine smoke at low HP. Shared portrait and gameplay chassis geometry. Hover chassis no longer display wheels. Cosmetic only; no structural collision changes. Browser visual QA pending.
+
+## Prototype 43 combat pyrotechnics
+Layered hot fire cores, expanding smoke and flying debris using bounded cosmetic particles. Rocket, mine, mortar, enemy bomb and wreck events feed the effect system. Projectile tracers align with velocity; both views support shared particle state. No gameplay RNG, hitbox or damage changes. Manual visual QA pending.
