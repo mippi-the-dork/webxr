@@ -54,3 +54,6 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 10-050 | Junkyard War Rig | unlockable
 
 Locked scope: first 20 available initially, remaining 30 unlockable. Each vehicle requires starting weapon, all starting stats, passive, scaling milestones, unlock condition, silhouette and tests. Additional passive mechanics can be distributed across equipment/perks rather than exceeding 50 vehicles.
+
+## Prototype 09
+All twenty starting vehicles selectable, each with provisional starting weapon and bonuses; existing weapons temporarily substitute for unimplemented signature weapons. Color and scale placeholders, not distinct final chassis. Thirty unlockable vehicles remain planned. See profile.mjs for current definitions.

@@ -30,3 +30,6 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 06-026 | Finite ceilings; no infinite permanent character stat purchases
 
 Numbers are provisional conversion targets, not verified balances.
+
+## Prototype 09
+20 finite upgrade definitions with per-rank pricing (base price × next rank), exact refunds, individual enable/disable, versioned local profile and next-run application. Reroll, Skip and Banish have run-local consumable counters. Blacklist and Disarm pending. Run settlement awards crate Scrap plus floor-scaled kill/time/victory rewards; no duplicate settlement per run. Local storage only; no active-run persistence or cloud synchronization. Values provisional. See profile.mjs for actual catalog.

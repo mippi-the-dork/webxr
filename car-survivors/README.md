@@ -40,3 +40,6 @@ Prototype 06 GitHub Actions passed (48891784039). Added 30 authored wave rows, 1
 
 ## Prototype 08
 Prototype 07 tests passed (48907007753). Added five base weapons, three advanced forms, persistent zones, delayed ballistic impacts, directional sweeps, rotating stasis, regenerating shields and knockback/resistance. 14 base weapons / 10 advanced forms. Both renderers show basic indicators. New regression tests pending; browser art and balance pending. Next: fusion, additional pickup types, Garage and further weapon behaviors.
+
+## Prototype 09
+Prototype 08 tests passed (48910407967). Added title screen, 20 selectable starting vehicles, 20 finite Garage upgrades, refunds/toggles, local profile, run settlement, reroll/skip/banish. Provisional weapon substitutions and vehicle visuals; no active-run persistence, additional unlockable roster, blacklist or disarm. New tests pending. Next: unlocks, pickup variety, stage selection, presentation.
