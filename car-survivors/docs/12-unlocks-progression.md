@@ -38,3 +38,6 @@ Stage and mode selection persist in profile v1. Access based on best survival cl
 
 ## Prototype 50 Unlocks screen
 Dedicated searchable achievement board with vehicle, stage, rule and evolution categories, incomplete/ready/completed filters, exact progress, costs, and confirmed vehicle purchases. Counts exclude free starting content. Recent acquisition eligibility persists. Evolution discoveries are binary lifetime accomplishments; recipe rank progress applies only within a run. Browser and regression verification pending.
+
+## Prototype 51 weapon availability
+Five initial base weapons and nine achievement-gated additions. Starting weapon guaranteed regardless of pool. Snapshot pool at run start; unlocks awarded on settlement. Legacy discoveries grandfathered, but future discovery via a vehicle starter does not bypass its achievement gate. Weapon unlocks tracked separately from discoveries. See weapon-unlocks.mjs for authored gates. New verification pending.

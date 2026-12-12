@@ -169,3 +169,6 @@ Prototype 48B regression, benchmark and browser suites passed (49010942292, 4901
 
 ## Prototype 50 unlock board
 Prototype 49 simulation and browser suites passed (49011322480, 49011322416). Added dedicated Unlocks navigation, searchable category/status filters, completion counts, exact achievement progress and direct vehicle purchase. Covers 45 vehicle achievements, four stage gates, five rule gates and 15 evolution discoveries. Preserves recent unlock notices on reload. Evolution discovery is binary, not misleading cross-run ingredient progress. Weapon pool gating remains next. New tests pending.
+
+## Prototype 51 weapon progression
+Prototype 50 simulation and browser suites passed (49013256780, 49013256747). Five free base weapons; nine gated by survival, stage, vehicle level, prop destruction or evolution discovery. Unlocks persist and affect new runs only. Selected vehicle's starting weapon remains upgradeable independently of the pool. Previously discovered base weapons grandfathered on migration, not every previously available weapon. Unlocks board includes weapon requirements. Simulation benchmarks retain unrestricted pools for controlled comparisons; new tests pending.
