@@ -499,7 +499,9 @@ export function previewAction(s,id,action,target){
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo;for(const k of Object.keys(s))delete s[k];Object.assign(s,copy(snap));return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.outcome||!u||u.team!==s.phase||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
 export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(reserveCapacity(u),u.ap);s.combo={};s.phase='enemy';for(const u of alive(s))if(u.team==='enemy'){u.ap=Math.max(1,baseAP(u)+(u.reserve??0)-(s.slowed?.[u.id]?1:0));u.reserve=0;}s.slowed={};event(s,'phase','Enemy phase');return true;}
-// Initial deterministic AI. Specialized role policies and objective strategy remain to port.
+// Deterministic role policies. All decisions use legal commands and committed geometry.
+function tacticalEnemyTarget(s,u,foes,attack){const candidates=foes.filter(v=>!reason(s,u.id,attack,v.pos));if(!['hunter','oracle','titan','breaker'].includes(u.role))return candidates.sort((a,b)=>a.hp-b.hp||a.id.localeCompare(b.id))[0];const value=v=>{const a=actionSpec(s,u.id,attack),n=attackComponents(s,u,v,attack,a).reduce((sum,x)=>sum+x.amount,0);return (n>=v.hp?20:0)+Math.min(n,v.hp)*2+(u.role==='hunter'&&tile(s,v.pos).h<tile(s,u.pos).h?1:0)-v.hp*.15;};return candidates.sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id))[0];}
+function tacticalPush(s,u,foes){const board=field(s);return foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>{const l=shoveLanding(board,s.units,u,v),base=actionSpec(s,u.id,'shove').damage,extra=l.kind==='edge'?3:l.kind==='collision'?2:l.damage??0,blocker=l.blocker?unit(s,l.blocker):null;return {v,l,score:Math.min(v.hp,base+extra)*2+(base+extra>=v.hp?12:0)+(blocker?.team==='player'?1:blocker?.team==='enemy'?-5:0)};}).filter(x=>x.l.kind==='edge'||x.l.kind==='collision'||x.l.damage>0).sort((a,b)=>b.score-a.score||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];}
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
  const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);
@@ -511,12 +513,13 @@ export function enemyAction(s){
  if(u.kind==='geomguard'&&tile(s,u.pos).h<1&&!reason(s,u.id,'raise',u.pos)&&foes.some(v=>distance(s,u.pos,v.pos)<=3)){act(s,u.id,'raise',u.pos);return {id:u.id,action:'raise'};}
  if(u.kind==='bombardier'){const groups=foes.filter(v=>!reason(s,u.id,'volley',v.pos)).map(v=>({v,n:foes.filter(w=>w.id!==v.id&&distance(s,w.pos,v.pos)===1&&tile(s,w.pos).h===tile(s,v.pos).h).length})).sort((a,b)=>b.n-a.n||a.v.hp-b.v.hp);if(groups.length){act(s,u.id,'volley',groups[0].v.pos);return {id:u.id,action:'volley'};}}
  const attack=u.kind==='marksman'?'shoot':['medic','bombardier'].includes(u.kind)?'pebble':u.kind==='pikeman'?'lunge':u.kind==='saboteur'?'pinning':'strike';
- const target=foes.filter(v=>!reason(s,u.id,attack,v.pos)).sort((a,b)=>(u.role==='hunter'?tile(s,a.pos).h-tile(s,b.pos).h:0)||a.hp-b.hp||a.id.localeCompare(b.id))[0];
- if(unitActions(s,u.id).includes('shove')){const push=foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>({v,landing:shoveLanding(field(s),s.units,u,v)})).filter(({landing:l})=>l.kind==='edge'||l.kind==='collision'||l.damage>0).sort((a,b)=>(b.landing.damage??0)-(a.landing.damage??0)||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];if(push){act(s,u.id,'shove',push.v.pos);return {id:u.id,action:'shove'};}}
+ const target=tacticalEnemyTarget(s,u,foes,attack);
+ if(unitActions(s,u.id).includes('shove')){const push=tacticalPush(s,u,foes);if(push&&(!target||!['titan','breaker'].includes(u.role)||push.score>=Math.min(target.hp,actionSpec(s,u.id,attack).damage)*2+(actionSpec(s,u.id,attack).damage>=target.hp?12:0))){act(s,u.id,'shove',push.v.pos);return {id:u.id,action:'shove'};}}
  if(u.role==='skirmisher'&&foes.some(v=>distance(s,u.pos,v.pos)===1)){const retreat=[...routes(s,u)].filter(([p,r])=>r.damage===0&&foes.every(v=>distance(s,p,v.pos)>1)&&foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||a-b)[0];if(retreat){act(s,u.id,'move',retreat[0]);return {id:u.id,action:'move'};}}
  if(target){act(s,u.id,attack,target.pos);return {id:u.id,action:attack};}
  const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
  const moveAction=['marksman','assassin','saboteur'].includes(u.kind)?'reposition':'move';const moves=[...routes(s,u,moveAction)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
+ if(['hunter','oracle'].includes(u.role)&&u.kind==='marksman'&&u.ap>actionSpec(s,u.id,'shoot').cost){const firing=moves.filter(([p])=>foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||nearest(b)-nearest(a)||a-b)[0];if(firing){act(s,u.id,moveAction,firing[0]);return {id:u.id,action:moveAction};}}
  if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,moveAction,moves[0][0]);return {id:u.id,action:moveAction};}
  u.reserve=Math.min(reserveCapacity(u),u.ap);u.ap=0;return {id:u.id,action:'wait'};
 }

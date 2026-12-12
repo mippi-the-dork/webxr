@@ -2,7 +2,7 @@ import {tacticalPreview} from './hex-tactical-preview.mjs?v=hex-101';
 import {impactEmphasis} from './hex-impact-emphasis.mjs';
 import {actionEffect} from './hex-attack-effects.mjs';
 import {impactProfile} from './hex-feedback-timing.mjs';
-import {copy,beginEnemy,enemyAction,unit,alive,unitName,previewAction,reachable} from './hex-combat.mjs?v=hex-111';
+import {copy,beginEnemy,enemyAction,unit,alive,unitName,previewAction,reachable} from './hex-combat.mjs?v=hex-112';
 // Conditional forecast uses the same deterministic enemy phase as committed play.
 export function forecast(s){
  if(s.phase!=='player'||s.outcome)return null;
