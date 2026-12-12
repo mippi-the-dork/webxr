@@ -13,6 +13,29 @@ export const MODEL_FILES=Object.freeze({...Object.fromEntries([
  ['terrain/kit','terrain/kit.glb'],['terrain/paver','terrain/pebble-paver.glb'],
 ]),...TERRAIN_OVERRIDES});
 export function modelMode(){return 'imported';}
+// Cart finish is applied per authored mesh role, not by flavor color.
+// Existing fruit silhouettes, awning patterns and gameplay flashes remain authoritative.
+export const CART_FINISH=Object.freeze({
+ cabinet:Object.freeze({roughness:.77,metalness:0}),
+ flavor:Object.freeze({roughness:.57,metalness:.04}),
+ signage:Object.freeze({roughness:.61,metalness:0}),
+ crest:Object.freeze({roughness:.55,metalness:0})
+});
+export function cartFinishRole(name=''){
+ const label=name.toLowerCase().replaceAll('_',' ');
+ if(label.includes('cabinet'))return 'cabinet';
+ if(label.includes('flavor awning'))return 'flavor';
+ if(label.includes('fruit signage'))return 'signage';
+ if(label.includes('roof crest'))return 'crest';
+ return null;
+}
+export function applyCartFinish(material,role){
+ const spec=CART_FINISH[role];if(!spec||!material.isMeshStandardMaterial)return material;
+ if(!material.roughnessMap)material.roughness=spec.roughness;
+ if(!material.metalnessMap)material.metalness=spec.metalness;
+ return material;
+}
+
 export class ModelBank {
  constructor({files=MODEL_FILES,base=new URL('./assets/models/',import.meta.url),loader=new GLTFLoader(),revision=MODEL_REVISION,onError=()=>{}}={}){
   this.mode='imported';this.files=files;this.base=base;this.loader=loader;this.revision=revision;this.onError=onError;this.cache=new Map();this.sharedGeometry=new WeakSet();
@@ -39,10 +62,10 @@ export class ModelBank {
    if(!slot.active)return false;if(!template)return showFallback();
    const copy=template.clone(true);if(validate&&!validate(copy)){this.onError(key,Error('Model does not meet the required node contract'));return showFallback();}
    const materialMap=new Map();
-   if(mutable||ghost)copy.traverse(o=>{if(!o.isMesh)return;const clone=m=>{if(materialMap.has(m))return materialMap.get(m);
-    const c=m.clone();c.userData={...c.userData,parkOwnedMaterial:true};const baseline={material:c,color:c.color?.clone(),opacity:c.opacity,transparent:c.transparent,depthWrite:c.depthWrite,emissive:c.emissive?.clone(),emissiveIntensity:c.emissiveIntensity};
+   if(mutable||ghost||key.startsWith('cart/'))copy.traverse(o=>{if(!o.isMesh)return;const role=key.startsWith('cart/')?cartFinishRole(o.name):null;const clone=m=>{let roles=materialMap.get(m);if(!roles){roles=new Map();materialMap.set(m,roles);}if(roles.has(role))return roles.get(role);
+    const c=applyCartFinish(m.clone(),role);c.userData={...c.userData,parkOwnedMaterial:true};const baseline={material:c,color:c.color?.clone(),opacity:c.opacity,transparent:c.transparent,depthWrite:c.depthWrite,emissive:c.emissive?.clone(),emissiveIntensity:c.emissiveIntensity};
     if(ghost){c.transparent=true;c.depthWrite=false;c.opacity=.35;if(c.emissive)c.emissiveIntensity=0;}
-    slot.materials.push(baseline);materialMap.set(m,c);return c;};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
+    slot.materials.push(baseline);roles.set(role,c);return c;};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
    group.add(copy);if(slot.fallback)slot.fallback.visible=false;slot.imported=copy;group.userData.assetSource='imported';onAttach?.(copy);return true;
   }).catch(err=>{slot.imported?.removeFromParent();slot.imported=null;this.onError(key,err);return showFallback();});return slot;
  }
