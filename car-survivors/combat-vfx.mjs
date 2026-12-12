@@ -1,4 +1,4 @@
-import {burstParticles,tickPyro} from './pyro.mjs';
+import {burstParticles,tickPyro,vehicleDebris} from './pyro.mjs';
 import {sound} from './audio-events.mjs';
 // Cosmetic primitives only; no simulation RNG, damage, or collision effects.
 export const COMBAT_FX_CAP=256,WARNING_CAP=386,MARK_CAP=128;
@@ -8,7 +8,7 @@ export function fxColor(kind){return palette[kind]||0xffe1ab}
 function shapeIsExplosion(kind,options){return options.shape==='burst'&&(kind==='rocket'||kind==='wreck')}
 export function emitFX(s,kind,x,z,options={}){if(shapeIsExplosion(kind,options))burstParticles(s,x,z,options.radius,kind);const list=s.combatFX??=[];if(list.length>=COMBAT_FX_CAP)return false;const total=options.life??.16;list.push({kind,x,z,total,life:total,angle:options.angle??0,radius:options.radius??1,shape:options.shape??'spark',width:options.width??.15});return true}
 export function muzzleFX(s,kind,a){return emitFX(s,kind,s.p.x,s.p.z,{shape:'line',angle:a,radius:kind==='rocket'?1.8:kind==='scatter'?1.3:1.1,life:.075,width:.28})}
-export function wreckFX(s,e){sound(s,'wreck',e.x,e.z);emitFX(s,'wreck',e.x,e.z,{shape:'burst',radius:Math.max(.9,(e.size||1)*2.4),life:.38});const marks=s.wreckMarks??=[];if(marks.length>=MARK_CAP)marks.shift();marks.push({x:e.x,z:e.z,yaw:e.yaw||0,size:e.size||1,life:3,total:3})}
+export function wreckFX(s,e){sound(s,'wreck',e.x,e.z);vehicleDebris(s,e);emitFX(s,'wreck',e.x,e.z,{shape:'burst',radius:Math.max(.9,(e.size||1)*2.4),life:e.crate?.65:.46});const marks=s.wreckMarks??=[];if(marks.length>=MARK_CAP)marks.shift();marks.push({x:e.x,z:e.z,yaw:e.yaw||0,size:e.size||1,life:6,total:6})}
 export function tickCombatFX(s,dt){tickPyro(s,dt);for(const key of ['combatFX','wreckMarks']){const list=s[key]||[];for(const q of list)q.life-=dt;s[key]=list.filter(q=>q.life>0)}}
 export function effectProgress(e){return clamp(1-e.life/(e.total||.22),0,1)}
 // Geometry shared by canvas and instanced 3D: world-space segments, not damage tests.
