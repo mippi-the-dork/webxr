@@ -91,3 +91,6 @@ Prototype 23 regression passed (48941749664). Vehicle-specific mass and base Nit
 
 ## Prototype 25
 Fixed Prototype 24 formation test failure (48943116822): search whole formation footprint, reject partial groups, retry farther along circuit. Seven specialist archetypes (five ordinary, two bosses) with armor, ram resistance, telegraphed charge/blast, limited ally healing and temporary Nitro disruption. Colors and chassis shared in both renderers; specialists enter authored waves at explicit milestones, relief waves unchanged. Boss schedule uses Warden and Overlord. New regression and browser playtest pending; tell is white vehicle color, not final VFX; Nitro disruption currently lacks dedicated HUD message. No new budgets.
+
+## Prototype 26
+Prototype 25 regression passed (48943775058). Headless deterministic run benchmark with actual simulation at 60 Hz, three driving policies (idle, circuit, collection), five starters, configurable seeds and duration. Records checkpoint and final level, XP conservation, enemy pressure, wrecks, damage taken/ram damage, HP/Nitro, weapon/equipment ranks. No balance changes; benchmark output is policy-dependent, not human playtest data. Run `node car-survivors/benchmark.mjs` (default five minutes), set BENCH_SECONDS=1800 for full runs. CI benchmark report generated separately. Browser validation still pending.

@@ -1,0 +1,20 @@
+name: Wreckoning pacing benchmark
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'car-survivors/benchmark.mjs'
+jobs:
+  baseline:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node car-survivors/benchmark.mjs | tee benchmark.jsonl
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wreckoning-baseline
+          path: benchmark.jsonl
