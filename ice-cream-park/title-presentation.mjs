@@ -32,6 +32,7 @@ function mountFlat(canvas){
 import * as T from 'three';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual5fix';
+import {stackTransition,scoopPose,carrierPose} from './cone-motion.mjs?v=1';
 import {standPose} from './stand-motion.mjs?v=1';
 import {TYPES,tilePulse,state,BEAT} from './sim.mjs?v=20261209-replace1';
 function mount3D(canvas){
@@ -75,8 +76,9 @@ function mount3D(canvas){
 
   const live=new Set(g.carriers.map(c=>c.id));for(const [id,v] of cones)if(!live.has(id)){disposeNode(v.root);cones.delete(id);}
   for(const c of g.carriers){let v=cones.get(c.id);if(!v){const q=group(root),body=group(q),stack=group(body);contact(q,.72,.72);model('cone/'+c.type,body,()=>{const a=new T.Group();mesh(a,coneGeo,0xd9a361,0,.37,0).rotation.z=Math.PI;return a;});v={root:q,body,stack,sig:null};cones.set(c.id,v);}
-   const p=pathAt(c.s,b.routes[c.route]);v.root.position.set(p.x,0,p.z);v.body.position.y=reduced?0:Math.sin(g.beatTime*Math.PI)*.075;
-   const sig=c.stack.join(',');if(sig!==v.sig){for(const child of [...v.stack.children])disposeNode(child);c.stack.forEach((k,i)=>{const type=flavorOf(k),q=group(v.stack,0,.79+i*.36-(type==='cherry'?.12:0),0);model('scoop/'+type,q,()=>{const a=new T.Group(),r=type==='cherry'?.10:.22;mesh(a,sphereGeo,TYPES[type]?.color||0xffd34e,0,0,0,r,r,r);return a;});});v.sig=sig;}
+   const p=pathAt(c.s,b.routes[c.route]);v.root.position.set(p.x,0,p.z);const pose=carrierPose(g.beatTime/BEAT,{reduced});v.body.position.y=pose.lift;v.body.scale.set(pose.x,pose.y,pose.z);
+   const sig=c.stack.join(',');if(sig!==v.sig){v.transition=stackTransition(v.previousStack,c.stack);v.previousStack=c.stack.slice();v.changedAt=g.pulse+g.beatTime/BEAT;for(const child of [...v.stack.children])disposeNode(child);c.stack.forEach((k,i)=>{const type=flavorOf(k),q=group(v.stack,0,.79+i*.36-(type==='cherry'?.12:0),0);model('scoop/'+type,q,()=>{const a=new T.Group(),r=type==='cherry'?.10:.22;mesh(a,sphereGeo,TYPES[type]?.color||0xffd34e,0,0,0,r,r,r);return a;});});v.sig=sig;}
+   const age=g.pulse+g.beatTime/BEAT-v.changedAt;for(const [i,layer] of v.stack.children.entries()){const type=flavorOf(c.stack[i]),q=scoopPose(v.transition,i,age,{cherry:type==='cherry',reduced});layer.position.y=.79+i*.36-(type==='cherry'?.12:0)+q.lift;layer.scale.set(q.x,q.y,q.z);}
   }
   for(const m of g.machines){if(!m)continue;const slot=stands.get(m.uid);if(!slot)continue;const ready=state(g,m)==='ready',timing=tilePulse(m.type,g.pulse,g.beatTime/BEAT),life=flashes.get(m.uid)||0;styleModel(slot,{blink:life});const pose=standPose({building:!ready,progress:ready?1:Math.max(0,Math.min(1,(g.pulse+g.beatTime/BEAT-m.begin)/(m.finish-m.begin))),charge:ready?timing.progress:0,flash:ready?timing.flash:0,actionLife:ready?life:0,upgrade:m.action==='upgrade',reduced});slot.group.scale.set(pose.x,pose.y,pose.z);}
  }
