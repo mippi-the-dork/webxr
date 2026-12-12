@@ -32,7 +32,7 @@ function mountFlat(canvas){
 import * as T from 'three';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual5fix';
-import {stackTransition,scoopPose,carrierPose} from './cone-motion.mjs?v=1';
+import {stackTransition,scoopPose,carrierPose} from './cone-motion.mjs?v=2';
 import {standPose} from './stand-motion.mjs?v=1';
 import {TYPES,tilePulse,state,BEAT} from './sim.mjs?v=20261209-replace1';
 function mount3D(canvas){

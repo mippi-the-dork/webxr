@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {test} from 'node:test';
 import {beatBob} from '../presentation.mjs';
+import {carrierPose} from '../cone-motion.mjs';
 import {PATH_BEAT_COLORS,pathBeatColorHex,PATH_IDENTITIES} from '../path-visuals.mjs';
 import {modifierVisual} from '../onboarding.mjs';
 import {coneArt,ghostCone2D,flyingBird2D} from '../park-2d.mjs';
@@ -41,7 +42,9 @@ test('beat hop has a planted trigger moment and ballistic flight, with distance 
   const s=n*speed;assert.equal(beatBob(s/speed%1),0);
   assert.equal(beatBob((s+speed/2)/speed%1),.20);
  }
- const main=read('main.mjs');assert.match(main,/v.body.position.y=c.delivery\?0:beatBob\(game.beatTime\/BEAT\)/);
+ const main=read('main.mjs');assert.match(main,/carrierPose\(game.beatTime\/BEAT,\{ghost:c.ghost,delivery:c.delivery,reduced\}\)/);
+ assert.match(main,/v.body.position.y=pose.lift/);
+ for(let i=0;i<=100;i++){const f=i/100;assert.equal(carrierPose(f).lift,beatBob(f));assert.equal(carrierPose(f,{ghost:true}).lift,beatBob(f));}
  assert.match(main,/2.13\+beatBob\(game.beatTime\/BEAT,.20\)/);assert.match(main,/lift:beatBob\(f\)/);
  // 2D artwork translates the cone after painting its ground shadow.
  const calls=[];const ctx=new Proxy({globalAlpha:1},{get(o,k){if(k in o)return o[k];return (...args)=>calls.push([k,...args]);}});

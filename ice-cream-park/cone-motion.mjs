@@ -1,4 +1,5 @@
 // Presentation only. Stack identity and order always come from the simulation.
+import {beatBob} from './presentation.mjs';
 const clamp=n=>Math.max(0,Math.min(1,Number.isFinite(n)?n:0));
 export function stackTransition(previous,next){
  if(!previous)return {kind:'initial',index:-1};
@@ -23,7 +24,7 @@ export function scoopPose(transition,index,age,{cherry=false,reduced=false}={}){
 }
 export function carrierPose(fraction,{ghost=false,delivery=false,reduced=false}={}){
  if(delivery||reduced)return {lift:0,x:1,y:1,z:1};
- const t=clamp(fraction),hop=Math.sin(Math.PI*t),land=t>.72?Math.sin(Math.PI*(t-.72)/.28):0;
+ const t=clamp(fraction),land=t>.88&&t<1?Math.sin(Math.PI*(t-.88)/.12):0;
  const compression=land*(ghost?.018:.035);
- return {lift:hop*(ghost?.10:.20),x:1+compression,y:1-compression,z:1+compression};
+ return {lift:beatBob(t),x:1+compression,y:1-compression,z:1+compression};
 }

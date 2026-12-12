@@ -67,3 +67,5 @@
 
 ## Visual polish pass 06 — carrier and stack motion
 - Shared render-only sampler for gameplay and title. Added restrained landing compression to beat-driven hops; replaced repeating flavor-beat stack bounce and whole-stack scaling with one-shot top-scoop acquisition settling, shorter cherry motion, and subtle remaining-top reaction after removal. Initial/preloaded stacks, dirt changes and unchanged recipes do not trigger acquisition. Ghosts and delivery retain stable recipe visuals; reduced-motion support. Path positions, recipe order, hazard logic and wind effects unchanged. Automated/visual validation pending.
+
+- Pass 06 validation correction: restored the original planted ballistic beatBob arc for live and staged cones, including the equal hop amplitude across variants. Retained the landing compression and localized scoop transitions. Updated the existing integration assertion to verify the new sampler actually delegates to the established hop and preserves its values. Run 115 syntax/browser startup passed; unit regression identified this communication requirement. No VFX changes until validation is green.

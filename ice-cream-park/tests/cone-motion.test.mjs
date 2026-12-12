@@ -19,3 +19,7 @@ test('carrier motion starts and ends at the same tile height',()=>{
  assert.deepEqual(carrierPose(0),neutral);assert.ok(Math.abs(carrierPose(1).lift)<1e-10);
  assert.ok(carrierPose(.5).lift>0);assert.deepEqual(carrierPose(.5,{delivery:true}),neutral);assert.deepEqual(carrierPose(.5,{reduced:true}),neutral);
 });
+test('production trigger and landing retain the planted interval in both carrier variants',()=>{
+ for(const ghost of [false,true])for(const f of [0,.03,.06,.95,.97,1])assert.equal(carrierPose(f,{ghost}).lift,0);
+ for(const ghost of [false,true])assert.equal(carrierPose(.5,{ghost}).lift,.20);
+});
