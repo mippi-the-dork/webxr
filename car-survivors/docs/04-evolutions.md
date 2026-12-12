@@ -57,3 +57,6 @@ Ordinary level-up offers no longer include advanced forms. An eligible crate dro
 ## Prototype 08 recipes
 
 Side Cleavers + Reinforced Chassis → Bloodsteel Blades (heal on successful sweep); Mortar + Blast Amplifier → Demolition Rain (multiple large impacts); Burning Fuel Pools + Salvage Magnet → Furnace Pools (larger and longer-lived zones). All use current crate eligibility and rank 8 base / rank 1 equipment. Cryo and shield special multi-catalyst recipes remain pending.
+
+## Prototype 30
+Scattergun + Quick Steering Rack = Buckshot Storm; Road Mines + Ceramic Brakes = Minefield; Cryo Projector + High-Flow Pump = Absolute Zero; Reactive Shield + Impact Cage = Aegis Array. Existing rank-eight and advanced crate requirements apply. All 14 base weapons now have a recipe. At player level 25, equipped weapons may gain five additional overclock ranks after their normal cap. Evolution replaces base weapon and resets rank, including any overclock investment; provisional tradeoff. Advanced weapons cannot be acquired directly through normal choices. New tests pending.
