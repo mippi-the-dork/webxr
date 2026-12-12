@@ -4,10 +4,21 @@ export function divineProfile(action){const p=divine[action];return p?{duration:
 export function divinePose(action,t,impact=.5){
  const p=divineProfile(action);if(!p)return null;
  t=Math.max(0,Math.min(1,t));if(t===0||t===1)return {lift:0,lean:0,roll:0,scale:1,weapon:0};
- const pre=t<impact,q=pre?t/impact:(t-impact)/(1-impact),e=pre?Math.sin(q*Math.PI/2):Math.cos(q*Math.PI/2),pulse=Math.sin(q*Math.PI);
- return {lift:p.lift*e*(p.kind==='hammer'&&pre?.35:1),lean:p.lean*e*(pre?1:-.55),roll:p.kind==='gravity'?pulse*.12:0,scale:1+e*(p.kind==='hammer'?-.06:.045),weapon:p.weapon*e*(pre?1:-.6)};
+ // Keep the mechanical impact fixed; shape the anticipation and recovery around it.
+ impact=Math.max(.01,Math.min(.99,impact));
+ const pre=t<impact,q=pre?t/impact:(t-impact)/(1-impact),pulse=Math.sin(q*Math.PI);
+ const rise=Math.sin(q*Math.PI/2),release=Math.cos(q*Math.PI/2),e=pre?rise:release;
+ switch(p.kind){
+  case 'hammer': {const wind=pre?rise*rise:release**3;return {lift:p.lift*(pre?.3*wind:release+.2*pulse),lean:p.lean*wind*(pre?1:-.65),roll:0,scale:1-.06*wind,weapon:p.weapon*wind*(pre?1:-.85)};}
+  case 'star': {const aim=pre?rise:release**2;return {lift:p.lift*aim,lean:p.lean*aim,roll:.035*pulse*(pre?1:-1),scale:1+.035*aim,weapon:p.weapon*aim*(pre?1:-.4)};}
+  case 'genesis': {const growth=pre?rise:release;return {lift:p.lift*growth,lean:p.lean*growth*(pre?1:-.35),roll:0,scale:1+.065*growth,weapon:p.weapon*growth};}
+  case 'tempo': {const beat=pre?rise:release;return {lift:p.lift*(beat+.35*pulse),lean:p.lean*beat*(pre?1:-.35),roll:.04*pulse,scale:1+.04*beat,weapon:p.weapon*beat*(pre?1:.25)};}
+  case 'gravity': {const gather=pre?rise**2:release;return {lift:p.lift*gather,lean:p.lean*gather*(pre?1:-.5),roll:.12*pulse*(pre?1:-1),scale:1-.055*gather,weapon:p.weapon*gather*(pre?1:-.75)};}
+  case 'rebirth': {const hold=pre?rise:release**.65;return {lift:p.lift*hold,lean:p.lean*hold*(pre?1:.3),roll:0,scale:1+.045*hold,weapon:p.weapon*hold};}
+ }
+ return {lift:p.lift*e,lean:p.lean*e,roll:0,scale:1,weapon:p.weapon*e};
 }
-export function revivalPose(t,impact){const q=Math.max(0,Math.min(1,(t-impact)/(1-impact)));return {visible:t>=impact,scale:.15+.85*(1-Math.pow(1-q,3)),lift:Math.sin(q*Math.PI)*.18};}
+export function revivalPose(t,impact){const q=Math.max(0,Math.min(1,(t-impact)/(1-impact)));return {visible:t>=impact,scale:.15+.85*(q*q*(3-2*q)),lift:Math.sin(q*Math.PI)*.24};}
 const profiles={secondwind:{color:0xffdd99,charge:0xfff1c2,kind:'tempo',sound:'castGather'},gravitywell:{color:0xc7a0ff,charge:0x8061cf,kind:'gravity',sound:'castDescend'},rebirth:{color:0xffe6a7,charge:0xfff9d7,kind:'rebirth',sound:'castMend'},worldhammer:{color:0xffc36e,charge:0xffe1a0,kind:'hammer',sound:'castDescend'},starfall:{color:0xe6c2ff,charge:0xfff3b0,kind:'star',sound:'castGather'},genesis:{color:0xfff1a0,charge:0xd9b5ff,kind:'genesis',sound:'castGather'},raise:{color:0xe6c291,charge:0xc9a4ff,kind:'rise',sound:'castGather'},terraform:{color:0xe6c291,charge:0xc9a4ff,kind:'rise',sound:'castGather'},lower:{color:0xd29a72,charge:0xa38ce5,kind:'sink',sound:'castDescend'},excavate:{color:0xd29a72,charge:0xa38ce5,kind:'sink',sound:'castDescend'},bog:{color:0xb69978,charge:0xa9c38f,kind:'sink',sound:'castDescend'},pebble:{color:0xc1a9e4,charge:0xc9a4ff,kind:'stone',sound:'castGather'},rune:{color:0x8fe0b7,charge:0x8fe0b7,kind:'heal',sound:'castMend'},siphon:{color:0xc9a4ff,charge:0xc9a4ff,kind:'rune',sound:'castDescend'}};
 export function castProfile(action){return profiles[action]??null;}
 export function castPose(elapsed,impact,duration,kind){const pre=Math.max(0,Math.min(1,elapsed/Math.max(1,impact))),post=Math.max(0,Math.min(1,(elapsed-impact)/Math.max(1,duration-impact))),release=elapsed>=impact,charge=release?Math.pow(1-post,2):Math.sin(pre*Math.PI/2),sink=kind==='sink',heal=kind==='heal',radius=release?(sink?1.1-.8*post:.4+(heal?.65:1.0)*post):.9-.5*pre;if(['hammer','star','genesis','tempo','gravity','rebirth'].includes(kind)){
