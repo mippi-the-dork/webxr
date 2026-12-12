@@ -4,7 +4,7 @@ import {contact} from './ramming.mjs';
 import {handling} from './handling.mjs';
 import {steerEnemy,separateTraffic,enemyTarget} from './traffic.mjs';
 import {VEHICLE_SCALE,boost} from './driving.mjs';
-import {creditXP} from './xp.mjs';
+import {collectXP} from './xp.mjs';
 import {constrain,drive,driveVehicle,pursue,trackOffset,trackPoint,trackCoords} from './track.mjs';
 import {rulesFor} from './stages.mjs';
 import {makeProps,tickProps,tickPickups} from './pickups.mjs';
@@ -24,4 +24,4 @@ function rand(s){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;return s.seed
 export function step(s,input,dt){if(s.p.hp<=0||s.pending.length||s.reward||s.victory)return;s.time+=dt*s.rules.clock;s.invuln=Math.max(0,s.invuln-dt);const p=s.p;p.hp=Math.min(s.stats.hp,p.hp+s.stats.recovery*dt);s.jamTimer=Math.max(0,(s.jamTimer||0)-dt);driveVehicle(p,input.x,input.y,dt,s.build.speed*s.rules.speed*boost(s,s.jamTimer>0?{...input,boost:false}:input,dt));const a=Math.atan2(p.z,p.x);recycleDistant(s,INNER,OUTER);tickDirector(s,dt,INNER,OUTER);tickShield(s,dt);
 s.grid.rebuild(s.enemies);let nearest=null,best=Infinity;for(const e of s.enemies){e.ramCooldown=Math.max(0,(e.ramCooldown||0)-dt);const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<best){nearest=e;best=d}const dr=Math.hypot(p.x,p.z)-Math.hypot(e.x,e.z),da=wrap(a+(e.kind==="interceptor"?input.x*.12:0)-Math.atan2(e.z,e.x))*Math.hypot(e.x,e.z);e.frozen=Math.max(0,(e.frozen||0)-dt);tickAbility(s,e,dt);if(!e.frozen)steerEnemy(e,enemyTarget(e,p,input,s.time),dt);if(e.kx||e.kz){const k=clampPoint(e.x+(e.kx||0)*dt,e.z+(e.kz||0)*dt);e.x=k.x;e.z=k.z;e.kx=(e.kx||0)*Math.exp(-8*dt);e.kz=(e.kz||0)*Math.exp(-8*dt)}if(Math.hypot(e.x-p.x,e.z-p.z)< .9*((e.size||VEHICLE_SCALE)+(p.size||VEHICLE_SCALE)))contact(s,e,dt)}
 separateTraffic(s.enemies,s.grid,dt);s.grid.rebuild(s.enemies);s.propGrid.rebuild(s.props.filter(p=>p.hp>0));tickWeapons(s,s.grid,nearest,best,dt);tickTraps(s,s.grid,dt);tickZones(s,s.grid,dt);
-tickShots(s,s.grid,dt,INNER,OUTER);tickProps(s,dt);if(s.p.hp>0)tickPickups(s,dt);s.enemies=s.enemies.filter(e=>{if(e.hp>0)return true;s.kills++;if(s.feverTimer>0)s.scrap+=Math.round(s.stats.greed);dropReward(s,e);return false});s.drops=s.drops.filter(d=>{if(Math.hypot(d.x-p.x,d.z-p.z)<s.build.magnet){creditXP(s,d.value||1);return false}return true});collectCrates(s);checkLevel(s);if(!s.rules.endless&&s.time>=s.rules.duration&&s.p.hp>0&&!s.reward&&!s.pending.length)s.victory=true}
+tickShots(s,s.grid,dt,INNER,OUTER);tickProps(s,dt);if(s.p.hp>0)tickPickups(s,dt);s.enemies=s.enemies.filter(e=>{if(e.hp>0)return true;s.kills++;if(s.feverTimer>0)s.scrap+=Math.round(s.stats.greed);dropReward(s,e);return false});collectXP(s,dt);collectCrates(s);checkLevel(s);if(!s.rules.endless&&s.time>=s.rules.duration&&s.p.hp>0&&!s.reward&&!s.pending.length)s.victory=true}

@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - 'car-survivors/benchmark.mjs'
+      - 'car-survivors/xp.mjs'
+      - 'car-survivors/director.mjs'
+      - 'car-survivors/upgrades.mjs'
+      - 'car-survivors/stats.mjs'
 jobs:
   baseline:
     runs-on: ubuntu-latest
