@@ -952,3 +952,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-99: tabletop composition and lighting
 
 - Hex-98 all four workflows passed. Add a low-profile circular display pedestal, trim and soft contact shadow beneath the 3D battlefield, excluded in AR. Three decorative meshes, no picking or collision registration. Warm directional key, cooler fill and reduced hemisphere intensity to improve sculpted form; deterministic subtle pigment variation on non-water/non-wall tiles shared by 2D/3D; subdued 3D studio backdrop. Existing camera framing and combat mechanics unchanged. New pure tests for footprint and pigment bounds. Direct visual review and new CI pending. Next Hex-100 miniature/equipment art.
+
+## Hex-100: miniature sculpt and equipment detail
+
+- Hex-99 all four workflows passed. Refine all twelve class miniatures with armor greaves/trim, scout straps/pouches, caster robe accents and class-specific shield, bow, crossbow, staff, pike, hammer, dagger and bomb details. Use cached primitive geometry, preserve existing body proportions and team colors, add differentiated metal/brass/leather finishes, and include ranger bow endcaps in existing weapon animation grouping. No new asset dependencies, animations, gameplay or collision changes. New archetype identity tests; CI and direct visual review pending. Next Hex-101 targeting/prediction visualization.

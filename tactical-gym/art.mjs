@@ -1,3 +1,4 @@
+import {miniatureDetail,equipmentDetail} from './hex-miniature-detail.mjs?v=hex-100';
 // Shared procedural art; all geometry/materials are cached for inexpensive rebuilds.
 export const CLASS_ART={
  vanguard:{color:0x286f92,accent:0xfff1e6,letter:'V',icon:'sword',shape:'sword-and-shield'},
@@ -175,12 +176,35 @@ export function createArt(T,mesh){
   if(u.kind==='ranger'){put(turn,box,0x9dbb97,-.10,.51,.17,.08,.21,.035);}
   if(u.kind==='bombardier'){put(turn,box,accent,0,.40,.30,.23,.04,.03);}
   if(u.kind==='saboteur'){put(turn,box,0x485b3b,0,.48,.16,.25,.15,.05);}
+  // Sculpted trim and equipment accents use existing cached primitives.
+  const detail=miniatureDetail(u.kind),equipment=equipmentDetail(u.kind);
+  if(detail.family==='armor'){
+   for(const x of [-.10,.10]){put(turn,box,detail.boots,x,.115,-.077,.115,.115,.05);put(turn,box,detail.trim,x,.19,-.075,.10,.035,.045);}
+   put(turn,box,detail.trim,0,.36,-.145,.22,.038,.028);
+   put(turn,box,detail.trim,0,.48,-.128,.21,.035,.025);
+  }else if(detail.family==='scout'){
+   const strap=put(turn,box,detail.boots,0,.43,-.153,.045,.27,.035);strap.rotation.z=.55;
+   put(turn,box,detail.trim,-.09,.29,-.16,.065,.085,.055);
+   put(turn,box,detail.boots,.085,.29,-.155,.07,.085,.055);
+  }else{
+   for(const x of [-.085,.085])put(turn,box,detail.trim,x,.19,-.146,.035,.14,.025);
+   put(turn,crystal,accent,0,.46,-.17,.05,.08,.025);
+  }
+  if(equipment==='roundShield'){const rim=put(turn,cylinder,0x87999a,-.17,.36,-.236,.205,.025,.205);rim.rotation.x=Math.PI/2;put(turn,ball,0xe8e8d9,-.17,.36,-.345,.048,.048,.026);}
+  if(equipment==='towerShield'){for(const x of [-.30,0])put(turn,box,0x87999a,x,.34,-.334,.022,.45,.022);for(const y of [.13,.55])put(turn,box,0x87999a,-.15,y,-.334,.31,.025,.022);}
+  if(equipment==='bow'){for(const y of [.23,.69])put(turn,ball,detail.trim,.26,y,-.10,.035,.045,.035);put(turn,box,detail.boots,.26,.46,-.10,.047,.10,.047);}
+  if(equipment==='crossbow'){put(turn,box,0x87999a,.25,.45,-.25,.31,.035,.045);put(turn,box,detail.trim,.25,.49,-.13,.055,.035,.25);}
+  if(equipment==='crystalStaff'||equipment==='mendingStaff'){const x=u.kind==='geomancer'?.27:.25,z=u.kind==='geomancer'?-.05:-.07;for(const y of [.57,.72])put(turn,cylinder,detail.trim,x,y,z,.065,.035,.065);}
+  if(equipment==='pike'){put(turn,cylinder,detail.trim,.24,.77,-.18,.04,.055,.04);}
+  if(equipment==='hammer'){put(turn,box,0x87999a,.26,.68,-.09,.25,.055,.20);}
+  if(equipment==='daggers'){for(const x of [-.26,.26])put(turn,box,detail.trim,x,.29,-.13,.12,.035,.055);}
+  if(equipment==='bomb'){put(turn,cylinder,detail.trim,.25,.55,-.14,.06,.035,.06);}
   const groups={};
   const collect=(slot,pivot,filter)=>{const parts=turn.children.filter(filter);if(!parts.length)return;const g=new T.Group();g.position.set(...pivot);turn.add(g);for(const part of parts){part.position.sub(g.position);g.add(part);}groups[slot]=g;};
   if(['vanguard','bulwark'].includes(u.kind)){collect('blade',[.24,.23,-.08],n=>n.position.x>.21&&Math.abs(n.position.z+.08)<.045&&n.position.y<=.82);collect('shield',[-.16,.35,-.23],n=>n.position.x<-.08&&n.position.z<-.21);}
   else if(u.kind==='pikeman'){collect('blade',[.24,.4,-.13],n=>n.position.x>.20&&n.position.y>=.5);}
   else if(u.kind==='geomguard'){collect('shield',[-.16,.40,-.24],n=>n.position.x<-.08&&n.position.z<-.21);collect('blade',[.26,.43,-.09],n=>n.position.x>.24&&n.position.y>=.4&&Math.abs(n.position.z+.09)<.05);}
-  else if(['ranger','marksman','saboteur'].includes(u.kind)){collect('bow',[.24,.42,-.10],n=>n.position.x>.20&&n.position.z<-.06&&n.position.y>=.38&&n.position.y<.60);}
+  else if(['ranger','marksman','saboteur'].includes(u.kind)){collect('bow',[.24,.42,-.10],n=>n.position.x>.20&&n.position.z<-.06&&(u.kind==='ranger'?n.position.y>=.22&&n.position.y<=.70:n.position.y>=.38&&n.position.y<.60));}
   else if(['geomancer','shaper','medic'].includes(u.kind)){collect('staff',[.25,.4,-.06],n=>n.position.x>.22&&n.position.y>=.4);}
   else if(u.kind==='assassin'){collect('blade',[.26,.29,-.13],n=>n.position.x>.23&&n.position.z<-.09);}
   turn.userData.weaponGroups=groups;

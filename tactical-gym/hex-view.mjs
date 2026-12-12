@@ -14,7 +14,7 @@ import {movementStyle,locomotionPose} from './hex-locomotion.mjs';
 import {impactSchedule,healthFeedbackFrames} from './hex-impact-schedule.mjs';
 import {healthDisplay,statusNode} from './hex-unit-status.mjs';
 import {PREVIEW_COLORS} from './hex-tactical-preview.mjs';
-import {LIGHT_RIG,surfaceFinish,miniatureFinish,contactShadow} from './hex-lighting.mjs?v=hex-99';
+import {LIGHT_RIG,surfaceFinish,miniatureFinish,contactShadow} from './hex-lighting.mjs?v=hex-100';
 import {terrainDetails,cliffStrata} from './hex-terrain-detail.mjs';
 import {battlefieldPalette,boardFraming,targetingInk} from './hex-battlefield-art.mjs?v=hex-99';
 import {presentationElapsed,impactScale} from './hex-impact-emphasis.mjs';
@@ -26,7 +26,7 @@ import {placeLabels,shouldRenderPulse} from './hex-label-layout.mjs?v=hex-98';
 import {movementProgress,lungeProgress} from './hex-feedback-timing.mjs';
 import * as T from 'three';
 import {hexToWorld} from './hex.mjs';
-import {createArt} from './art.mjs?v=hex-83';
+import {createArt} from './art.mjs?v=hex-100';
 import {objectiveMarker,unitMarkers} from './hex-presentation.mjs';
 import {CLASSES,unitName} from './hex-combat.mjs';
 export function createView(canvas,pick,hover=()=>{}){
