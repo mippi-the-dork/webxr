@@ -100,3 +100,6 @@ Prototype 26 tests and benchmark passed (48944375133, 48944375156). Baseline 15/
 
 ## Prototype 28
 Prototype 27 benchmark completed (48944696553): two Outlaw runs reached 300s, other starters died early. Regression failed on stale rank-one expectation after guaranteed owned upgrade; corrected assertion to compare prior rank + 1. Effective damage attribution by weapon ID across projectiles, explosions, traps, zones and direct attacks; excludes overkill and records killing blows, active seconds, DPS and shield intercepted damage. End-of-run report and focused/balanced benchmark policies. No further numerical balance changes. New regression and benchmark pending.
+
+## Prototype 29
+Prototype 28 regression and 30 benchmarks passed (48944964870, 48944964923). Starter tuning: gun interval .32 vs .27; rocket damage 3/interval 1.25/speed 28; scatter damage 2/interval .8/life .75 and nearest-target spread within 22 units; cleaver bilateral side sweep, radius 7/interval .95; fuel drops behind vehicle, interval 1.4/life 5/radius 3.5. Corrected stale/dead nearest targeting before weapon loop. Utility telemetry credits actual HP restored and incremental stasis duration applied (not elapsed freeze time). New boss crate freeze resistance. Same benchmark policies rerun via workflow. No claim of final balance; browser playtest pending.

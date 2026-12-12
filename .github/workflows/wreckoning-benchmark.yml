@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - 'car-survivors/benchmark.mjs'
+      - 'car-survivors/weapon-data.mjs'
+      - 'car-survivors/weapons.mjs'
+      - 'car-survivors/combat-effects.mjs'
+      - 'car-survivors/telemetry.mjs'
       - 'car-survivors/xp.mjs'
       - 'car-survivors/director.mjs'
       - 'car-survivors/upgrades.mjs'

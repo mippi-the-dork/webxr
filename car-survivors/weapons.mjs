@@ -1,3 +1,4 @@
+import {healFromWeapon} from './telemetry.mjs';
 import {WEAPON_SCALE} from './driving.mjs';
 import {trackOffset,normal,constrain} from './track.mjs';
 import {hitProps} from './pickups.mjs';
@@ -6,11 +7,12 @@ import {allWeapons,weaponStats} from './weapon-data.mjs';
 export {weapons,allWeapons,rankDescription} from './weapon-data.mjs';
 export function tickWeapons(s,grid,nearest,best,dt){
  const p=s.p;
+ if(nearest?.hp<=0){nearest=null;best=Infinity}for(const e of grid.near(p.x,p.z,32)){const d=Math.hypot(e.x-p.x,e.z-p.z);if(e.hp>0&&d<best){nearest=e;best=d}}
  for(const w of s.weapons){const def=allWeapons.find(d=>d.id===w.id),v=weaponStats(w.id,w.rank,s.stats),kind=def.behavior;if(kind==='shield')continue;w.cooldown-=dt;if(w.cooldown>0)continue;
  const aim=nearest?Math.atan2(nearest.z-p.z,nearest.x-p.x):Math.PI/2-p.yaw;
  if(activateSpecial(s,grid,w,v,kind,nearest)){}else if(['gun','rocket','saw','ricochet'].includes(kind)){if(!nearest||best>32)continue;for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.12,v,kind,w.id)}
- else if(kind==='scatter'){for(let i=0;i<v.count;i++)shot(s,Math.PI/2-p.yaw+(i-(v.count-1)/2)*.22,v,kind,w.id)}
- else if(kind==='pulse'){blast(s,grid,p.x,p.z,v.radius,v.damage,kind,w.id);if(w.id==='life-circuit')p.hp=Math.min(s.stats.hp,p.hp+1)}
+ else if(kind==='scatter'){if(!nearest||best>22)continue;for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.22,v,kind,w.id)}
+ else if(kind==='pulse'){blast(s,grid,p.x,p.z,v.radius,v.damage,kind,w.id);if(w.id==='life-circuit')healFromWeapon(s,w.id,1)}
  else if(kind==='mine'){if(s.mines.length<150)s.mines.push({x:p.x,z:p.z,life:v.life,arm:.4,damage:v.damage,radius:v.radius,source:w.id})}
  else if(kind==='drone'){for(let i=0;i<v.count;i++){const a=s.time*v.speed+i*2*Math.PI/v.count;blast(s,grid,p.x+4*Math.cos(a),p.z+4*Math.sin(a),v.radius,v.damage,kind,w.id)}}
  else if(kind==='tesla'){const pool=[...grid.near(p.x,p.z,30)].filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<=30);if(!pool.length)continue;for(let i=0;i<v.count&&pool.length;i++){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;const e=pool.splice(s.seed%pool.length,1)[0];blast(s,grid,e.x,e.z,v.radius,v.damage,'tesla',w.id)}}

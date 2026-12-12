@@ -12,3 +12,6 @@ Seed 123, 15 runs, all died before 300s. Survival seconds (collect/circuit/idle)
 
 ## Prototype 28
 Prototype 27 seed 123 collect survival seconds: Outlaw 300, Roadkill 241.13, Last Call 230.12, Backfire 79.13, Hell Rider 205.77. Outlaw circuit also reached 300; all other runs died. New BENCH_BUILDS=focused,balanced separates build-selection policy from driving policy. Effective enemy damage excludes overkill, records source weapon ID even for delayed projectiles/zones and evolved forms, killing blows and active simulation seconds; shield intercepted damage separate. Cryo utility and healing are not yet quantified. Do not compare different policy results as pure balance changes.
+
+## Prototype 29
+Prototype 28 focused/ balanced collector survival seconds: Outlaw 300/209.85, Roadkill 241.13/300, Last Call 230.12/300, Backfire 79.13/206.4, Hell Rider 205.77/215.1. Machine Gun was dominant in many builds; starter weapon tuning and targeting changes in Prototype 29. Effective healing excludes overheal; freezeSeconds measures incremental duration applied, not actual disabled time. Compare identical policies and seeds before drawing balance conclusions.
