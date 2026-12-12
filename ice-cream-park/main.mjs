@@ -54,6 +54,7 @@ import {DEBUG_PROGRESS_PRESETS,isDebugProgressPreset,presetDetails,saveProgressP
 import {GATE,parkTileColors,artGeometry,cartArt,awningPatterns,gatewayArt,recolorGateGeometry,gateStyle,sharedArtGeometry,propFor,flavorIcon,parkDetails,cartDecorations,roundedTileGeometry,servicePaverGeometry,boardSkirt,boardGround,tileColor,coneGeometry,coneBandGeometry,paintWaffle} from './park-art.mjs?v=visual8b';
 import {LEVEL_LESSONS,LEVEL_DEFS} from './campaign.mjs?v=20261208-teach2';
 import * as T from 'three';
+import {parkARFootprint,placementStatus} from './ar-presentation.mjs?v=1';
 import {createFountainArt} from './fountain-art.mjs?v=1';
 import {fountainRipple} from './fountain-motion.mjs?v=1';
 import {OrbitControls} from './vendor/OrbitControls.js';
@@ -884,14 +885,19 @@ window.addEventListener('blur',()=>{flatGesture.reset();hold=null;lastTap=null;h
 onCanvas('contextmenu',e=>e.preventDefault());
 onCanvas('keydown',e=>{if(paused||session||!$('dialog').hidden)return;let t=TILES[keyTile]||TILES[0],d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(d){keyTile=tileAt(t.x+d[0],t.z+d[1])?.id??t.id;hoverTile=keyTile;e.preventDefault();}else if(e.key==='Enter'){selectTile(keyTile<0?0:keyTile);e.preventDefault();}else if(e.key.toLowerCase()==='u'&&(inspect>=0||tutorialStep(guided)?.action==='hold')){const id=tutorialStep(guided)?.action==='hold'?keyTile:inspect;if(guidedAllowsTile(id))upgradeMachine(id);e.preventDefault();}else if(e.key==='Delete'&&inspect>=0){sellMachine(inspect);e.preventDefault();}else if(e.key==='Escape'){cancelUpgrade();inspect=-1;selected=null;keyTile=-1;hoverTile=-1;refresh();}});
 function resize(){if(session)return;const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(w<=0||h<=0)return;viewportW=w;viewportH=h;if(renderer)renderer.setSize(w,h,false);else{canvas.width=w*devicePixelRatio;canvas.height=h*devicePixelRatio;}camera.clearViewOffset();camera.aspect=w/h;camera.updateProjectionMatrix();fitPending=true;}window.addEventListener('resize',resize);window.addEventListener('orientationchange',resize);resize();
-const reticle=new T.Mesh(new T.RingGeometry(.09,.105,40).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x68ffbf,side:T.DoubleSide}));reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
+const reticle=new T.Group();reticle.matrixAutoUpdate=false;reticle.visible=false;scene.add(reticle);
+const placementMat=new T.MeshBasicMaterial({color:0x68ffbf,side:T.DoubleSide,transparent:true,opacity:.86,depthWrite:false});
+const placementEdgeGeo=new T.BoxGeometry(1,1,1),placementEdges=Array.from({length:4},()=>{const o=new T.Mesh(placementEdgeGeo,placementMat);o.raycast=()=>{};reticle.add(o);return o;});
+const placementCenter=new T.Mesh(new T.RingGeometry(.012,.017,32).rotateX(-Math.PI/2),placementMat);placementCenter.position.y=.003;reticle.add(placementCenter);
+function arFootprint(){return parkARFootprint(board,browserAR?.provider.mode==='image'?browserAR.provider.widthMeters:null);}
+function updatePlacementPreview(matrix){const f=arFootprint(),thickness=Math.max(.003,Math.min(.008,Math.min(f.width,f.height)*.012));for(const [i,o] of placementEdges.entries()){const horizontal=i<2,sign=i%2?1:-1;o.position.set(f.x+(horizontal?0:sign*f.width/2),.004,f.z+(horizontal?sign*f.height/2:0));o.scale.set(horizontal?f.width:thickness,.003,horizontal?thickness:f.height);}reticle.matrix.fromArray(matrix);reticle.matrixWorldNeedsUpdate=true;}
 let controller=null;
 const aimOrigin=new T.Vector3(),aimDirection=new T.Vector3(0,0,-1);let aimValid=false;
 function xrHit(){if(!aimValid)return -1;ray.set(aimOrigin,aimDirection);return hitRay();}
-function placeARBoard(){if(!arAnchor)return;const scale=browserAR?.provider.mode==='image'?browserAR.provider.widthMeters*1.5/Math.max(board.width,board.height):Math.min(.088,.98/board.width);root.position.copy(arAnchor.position);root.quaternion.copy(arAnchor.quaternion);root.scale.setScalar(scale);root.position.add(new T.Vector3(0,.24*scale,0).applyQuaternion(root.quaternion));root.updateMatrixWorld(true);}
+function placeARBoard(){if(!arAnchor)return;const scale=arFootprint().scale;root.position.copy(arAnchor.position);root.quaternion.copy(arAnchor.quaternion);root.scale.setScalar(scale);root.position.add(new T.Vector3(0,.24*scale,0).applyQuaternion(root.quaternion));root.updateMatrixWorld(true);}
 function arPress(){dwellPointer=true;resetDwell();unlockAudio();if(!paused&&!debugOpen&&$('dialog').hidden&&session&&arReady()){hoverTile=xrHit();downAt(hoverTile,'xr');}}
 function arRelease(){dwellPointer=false;resetDwell();if(!paused&&!debugOpen&&$('dialog').hidden&&session&&arReady()){releaseAt(xrHit(),'xr');if(previewConfirmed<0)hoverTile=-1;}else hold=null;}
-function scanMessage(){return browserAR?.provider.mode==='image'?'POINT AT THE PRINTED IMAGE · TAP TO PLACE':'SCAN A FLAT SURFACE · TAP TO PLACE';}
+function scanMessage(){return placementStatus(reticleVisible,browserAR?.provider.mode==='image');}
 function placeAR(){if(paused||debugOpen||!$('dialog').hidden||!session||placed)return;if(!reticleVisible){msg(browserAR?.provider.mode==='image'?'Keep the printed target in view.':'Move your phone slowly to find a flat surface.');return;}const position=new T.Vector3(),quaternion=new T.Quaternion(),scale=new T.Vector3();reticle.matrix.decompose(position,quaternion,scale);arAnchor={position,quaternion};placeARBoard();root.visible=true;placed=true;hold=null;reticle.visible=false;$('mode').textContent='AIM AT A TILE · TAP TO SELECT · HOLD TO UPGRADE';msg('Aim the center dot at the park, then tap anywhere outside the UI.');$('aim-crosshair').hidden=false;refresh();}
 function attachXRController(){if(controller)scene.remove(controller);controller=renderer?.xr.getController(0)||null;if(!controller)return;scene.add(controller);controller.addEventListener('selectstart',()=>{if(!browserAR)arPress();});controller.addEventListener('selectend',()=>{if(!browserAR)arRelease();});controller.addEventListener('select',()=>{if(!browserAR)placeAR();});}
 attachXRController();
@@ -899,7 +905,7 @@ onCanvas('pointerdown',e=>{if(!browserAR||arStarting||arLeaving||paused||debugOp
 window.addEventListener('pointerup',e=>{if(!browserAR||arPointer!==e.pointerId)return;arPointer=null;const wasPlaced=placed;arRelease();if(!wasPlaced)placeAR();});
 for(const event of ['pointercancel','blur'])window.addEventListener(event,()=>{arPointer=null;hold=null;dwellPointer=false;});
 overlay.addEventListener('beforexrselect',e=>{resetDwell();if(paused||debugOpen||e.target.closest('button,.panel,.modal'))e.preventDefault();});
-$('fit').onclick=()=>{if(paused||arStarting)return;if(session){placed=false;root.visible=false;reticleVisible=false;$('aim-crosshair').hidden=true;$('mode').textContent=scanMessage();msg(browserAR?.provider.mode==='image'?'Point at the printed target to place the park again.':'Move the phone until a surface marker appears.');refresh();}else{flatCamera.reset();flatGesture.reset();clearCameraTap();fit();}};
+$('fit').onclick=()=>{if(paused||arStarting)return;if(session){placed=false;root.visible=false;reticleVisible=false;reticle.visible=false;$('aim-crosshair').hidden=true;$('mode').textContent=scanMessage();msg(browserAR?.provider.mode==='image'?'Point at the printed target to place the park again.':'Move the phone until a surface marker appears.');refresh();}else{flatCamera.reset();flatGesture.reset();clearCameraTap();fit();}};
 function canSwitchView(){return !practiceSession&&!arStarting&&!arLeaving&&viewSwitchAllowed(game,{paused,ar:!!session,test:!!testOriginal,pending:!!pendingOrderFeedback||deliveries.items.length>0});}
 function updateViewButton(){const button=$('view-mode'),target=renderer?'2D':'3D';button.textContent=target;button.disabled=!canSwitchView();button.title=practiceSession?'Return to your park to change view':button.disabled?'Switch views between orders (exit AR first)':'Switch to '+target+' view';button.setAttribute('aria-label',button.title);}
 // Swap only the rendering surface; the live simulation, audio graph, progress,
@@ -966,7 +972,7 @@ function updateBrowserAR(){
  if(!browserAR||arStarting||arLeaving)return;
  let f;try{f=browserAR.sample();}catch(e){console.error('AR tracking error',e);f={tracking:'restart required',ray:null};void leaveAR().then(()=>msg('AR tracking failed. Continue in 3D.'));}const was=aimValid;aimValid=!!f.ray;
  root.visible=placed&&aimValid;reticleVisible=!placed&&aimValid&&!!f.placementMatrix;reticle.visible=reticleVisible;
- if(reticleVisible)reticle.matrix.fromArray(f.placementMatrix);
+ if(reticleVisible)updatePlacementPreview(f.placementMatrix);
  if(aimValid){aimOrigin.copy(f.ray.origin);aimDirection.copy(f.ray.direction);}
  else{hold=null;lastTap=null;arPointer=null;hoverTile=-1;resetDwell();}
  $('aim-crosshair').hidden=!placed||!aimValid;
@@ -999,7 +1005,7 @@ function drawFallback(covers,preview){const ctx=canvas.getContext('2d'),d=device
  for(const marker of compass)paintCompass2D(ctx,marker,k);
  ctx.restore();}
 function tick(t,frame){const ms=last?t-last:0,dt=Math.min(.25,ms/1000||0);last=t;updatePerf(dt,ms);samplePlaytest(dt);if(!session){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(w!==viewportW||h!==viewportH)resize();if(fitPending)fit();else if(framePending)updateViewFrame();}if(browserAR)updateBrowserAR();if(paused){resetDwell();if(renderer)renderer.render(scene,browserAR?.camera||camera);return;}if(feedbackLife>0){feedbackLife-=dt;if(feedbackLife<=0)$('feedback').hidden=true;}if(orderToastLife>0){orderToastLife-=dt;if(orderToastLife<=0){$('order-toast').hidden=true;$('confetti').replaceChildren();}}updateHold();let arFrame=null;if(session&&frame&&!browserAR){arFrame=readNativeFrame(frame,renderer.xr.getReferenceSpace(),placed?null:hitSource);const vp=arFrame.pose;aimValid=!!vp;if(vp){const p=vp.transform.position,q=vp.transform.orientation;aimOrigin.set(p.x,p.y,p.z);aimDirection.set(0,0,-1).applyQuaternion(new T.Quaternion(q.x,q.y,q.z,q.w)).normalize();}}if(session&&placed&&aimValid){hoverTile=xrHit();if(hold?.source==='xr'&&hold.id!==hoverTile)hold.cancelled=true;const valid=hoverTile>=0&&(!selected||placementPreview(game,hoverTile,selected,selectedPattern)?.valid);$('aim-crosshair').classList.toggle('on-tile',valid);$('aim-crosshair').classList.toggle('invalid-tile',hoverTile>=0&&!valid);}updateDwell(t);
- if(session&&frame&&hitSource&&!placed){reticleVisible=!!arFrame?.placementMatrix;reticle.visible=reticleVisible;if(reticleVisible)reticle.matrix.fromArray(arFrame.placementMatrix);}
+ if(session&&frame&&hitSource&&!placed){reticleVisible=!!arFrame?.placementMatrix;reticle.visible=reticleVisible;if(reticleVisible)updatePlacementPreview(arFrame.placementMatrix);const status=scanMessage();if($('mode').textContent!==status)$('mode').textContent=status;}
  if(!titleActive&&!paused&&!arLeaving&&arReady()&&$('dialog').hidden&&!guidedFrozen()&&(!testOriginal||!testManual||game.phase!=='run')){
   const rate=activeRate();if(game.phase==='run')deliveryAuto=autoActive();
   acc+=dt*rate;while(acc>=1/60){syncDeliveries(1/60,rate);step(game,1/60);game.events.forEach(effect);acc-=1/60;if(guidedFrozen()){acc=0;break;}}

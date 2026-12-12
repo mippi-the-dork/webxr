@@ -110,3 +110,6 @@
 
 ## Visual polish 09E — measured mobile framing
 - Validation 130 passed. Score actual HUD-free rectangles against board dimensions, including alternate portrait columns and landscape corridor. Do not inflate valid small regions; only use an explicitly obstructed central fallback if no positive free rectangle exists. Existing pan, zoom, AR and gameplay unchanged. Physical mobile review pending.
+
+## Visual polish 09F — AR footprint and placement feedback
+- Validation 131 passed. Native and browser AR now show a rectangular terrain footprint at the existing physical park scale with a center marker. Shared pure scale function preserves existing image/surface scale exactly. Placement readiness message reflects actual reticle validity; clear stale reticle during re-placement. Tracking, anchor transforms, gameplay and AR provider code unchanged. Footprint excludes approach/delivery extensions and compass. Physical-device verification pending.
