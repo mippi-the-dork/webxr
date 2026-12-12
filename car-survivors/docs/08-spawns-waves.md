@@ -40,3 +40,36 @@ Ordinary enemies retain base health modified by stage/Threat; elite and boss hea
 
 ## Prototype 19 viewport and population contract
 Both camera projections are modeled in visibility.mjs. Spawn candidates must be outside a 48-pixel padded viewport and >18 units from player; recycle origin must be beyond 1 radian, 65 units and a 100-pixel padded viewport. Bounded candidate search; no visible fallback. Recycle up to eight per step with two-stage-second per-enemy cooldown; preserve remaining HP, max HP, status and identity; no rewards. Elites and bosses exempt. Active population counts living ordinary enemies not classified as distant. Minimum soft floor 65% of scaled target, catch-up up to eight additional spawns per batch, hard limits 350 ordinary / 362 total. Not an instantaneous guarantee. Camera projection tests cover landscape, portrait and ultrawide; actual browser verification pending. Values provisional.
+
+## Prototype 20 authored pacing
+- 0: First Traffic — 1 per batch, 12 target, mixed
+- 1: Rush Hour — 2 per batch, 25 target, swarm
+- 2: Motorcycle Pursuit — 2 per batch, 35 target, pursuit
+- 3: Heavy Traffic — 2 per batch, 55 target, heavy
+- 4: Closing Lanes — 3 per batch, 70 target, pincer
+- 5: First Siege — 4 per batch, 95 target, pincer
+- 6: Clearance — 2 per batch, 55 target, relief
+- 7: Street Chase — 3 per batch, 85 target, pursuit
+- 8: Convoy Traffic — 3 per batch, 110 target, heavy
+- 9: Cross Traffic — 4 per batch, 135 target, pincer
+- 10: Second Siege — 5 per batch, 165 target, pincer
+- 11: Salvage Window — 3 per batch, 100 target, relief
+- 12: Fast Lane — 4 per batch, 145 target, pursuit
+- 13: Packed Boulevard — 4 per batch, 180 target, swarm
+- 14: Heavy Escort — 5 per batch, 210 target, heavy
+- 15: Third Siege — 6 per batch, 240 target, pincer
+- 16: Recovery Lap — 3 per batch, 150 target, relief
+- 17: Cutoff — 4 per batch, 195 target, pursuit
+- 18: Freight Jam — 5 per batch, 230 target, heavy
+- 19: Double Pursuit — 5 per batch, 260 target, pincer
+- 20: Fourth Siege — 6 per batch, 290 target, pincer
+- 21: Scrap Harvest — 4 per batch, 180 target, relief
+- 22: Interceptor Flood — 5 per batch, 240 target, pursuit
+- 23: Industrial Crush — 6 per batch, 275 target, heavy
+- 24: Full Grid — 6 per batch, 300 target, swarm
+- 25: Fifth Siege — 7 per batch, 330 target, pincer
+- 26: Final Breather — 4 per batch, 240 target, relief
+- 27: Last Chase — 6 per batch, 290 target, pursuit
+- 28: All Lanes Closed — 7 per batch, 330 target, pincer
+- 29: Final Stand — 8 per batch, 350 target, pincer
+Relief floors 35%, pincer floors 80%, otherwise 65%. Relief suppresses recycling above target and retires at most eight distant ordinary enemies every 0.25 stage seconds, without rewards. Pincer alternates spawn sides per batch; pursuit biases one side per batch. These are composition and deployment identities, not yet formation AI. Stage modifiers and compressed training schedule retained.

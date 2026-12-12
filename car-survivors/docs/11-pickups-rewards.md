@@ -37,3 +37,6 @@ Elite and boss wrecks drop a crate plus XP. XP denominations 1, 2, 3, 10, 25. Cr
 
 ## Progression pass A
 XP cap 400. New drops at capacity accumulate into the farthest existing pickup, conserving raw value. Blue 1–4, green 5–19, red 20+; tier derives from value. XP Gain applied at collection. Piecewise next-level XP: 5 + 10 per level through 20, +13 through 40, +16 thereafter. Milestone bonuses and exact pacing balance pending.
+
+## Prototype 20 milestones
+Next-level cost surcharges: level 19 +150 XP, level 39 +300 XP. At levels 20 and 40, newly collected raw XP uses +0.5 additive Growth; no retroactive amplification of banked XP. Global sweep uses same credit function. Fourth choice probability clamp((Luck − 1) × 0.5, 0, 1). Numerical pacing provisional; automated tests cover values and choice count.
