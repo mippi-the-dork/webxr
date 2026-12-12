@@ -89,3 +89,6 @@
 
 ## Visual polish 08E — wood and stone finishes
 - Validation 123 passed. Added per-prop finish for picnic, log, statue, fixture and fountain. Mixed baked vertex-color meshes distinguish cyan fountain water and wood-like picnic regions using bounded roughness response in the existing shader; all albedo, maps and geometry preserved. Respect authored roughness/metal maps. No new textures, meshes or draw calls. Procedural emergency fallbacks and 2D art unchanged. Validation and visual review pending.
+
+## Visual polish 08F — gate finishes and route identity
+- Validation 124 passed. All gate variants receive matte cloth flags, satin route accents and restrained structural finish on cloned materials. Preserve original geometry, clearance, direction and authored colors/maps. Title gates now use the same route recoloring contract as gameplay; recolored geometry marked owned for disposal. No new geometry or draw calls. Automated and visual validation pending.

@@ -1,5 +1,6 @@
 // Rendering-only, lazy GLB catalog. Gameplay coordinates are not read from models.
 import * as T from 'three';
+import {gateFinishRole,applyGateFinish} from './gate-finish.mjs?v=1';
 import {sceneryFinish,PROP_FINISH} from './scenery-finish.mjs?v=1';
 import {finishVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
 import {carrierFinishRole,applyCarrierFinish} from './carrier-finish.mjs?v=1';
@@ -90,8 +91,8 @@ export class ModelBank {
    const materialMap=new Map();
    // Give the existing fruit ornaments slightly more visual weight, without adding geometry.
    if(key.startsWith('cart/'))polishCartSignage(copy,key.slice(5));
-   if(mutable||ghost||key.startsWith('cart/'))copy.traverse(o=>{if(!o.isMesh)return;const role=key.startsWith('cart/')?cartFinishRole(o.name):null;const clone=m=>{let roles=materialMap.get(m);if(!roles){roles=new Map();materialMap.set(m,roles);}if(roles.has(role))return roles.get(role);
-    const c=applyCartFinish(m.clone(),role);c.userData={...c.userData,parkOwnedMaterial:true};const baseline={material:c,color:c.color?.clone(),opacity:c.opacity,transparent:c.transparent,depthWrite:c.depthWrite,emissive:c.emissive?.clone(),emissiveIntensity:c.emissiveIntensity};
+   if(mutable||ghost||key.startsWith('cart/')||key.startsWith('gate/'))copy.traverse(o=>{if(!o.isMesh)return;const clone=m=>{const role=key.startsWith('cart/')?cartFinishRole(o.name):key.startsWith('gate/')?gateFinishRole(o.name,m.name):null;let roles=materialMap.get(m);if(!roles){roles=new Map();materialMap.set(m,roles);}if(roles.has(role))return roles.get(role);
+    const c=key.startsWith('gate/')?applyGateFinish(m.clone(),role):applyCartFinish(m.clone(),role);c.userData={...c.userData,parkOwnedMaterial:true};const baseline={material:c,color:c.color?.clone(),opacity:c.opacity,transparent:c.transparent,depthWrite:c.depthWrite,emissive:c.emissive?.clone(),emissiveIntensity:c.emissiveIntensity};
     if(ghost){c.transparent=true;c.depthWrite=false;c.opacity=.35;if(c.emissive)c.emissiveIntensity=0;}
     slot.materials.push(baseline);roles.set(role,c);return c;};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
    group.add(copy);if(slot.fallback)slot.fallback.visible=false;slot.imported=copy;group.userData.assetSource='imported';onAttach?.(copy);return true;

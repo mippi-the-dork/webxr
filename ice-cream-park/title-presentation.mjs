@@ -33,7 +33,9 @@ import * as T from 'three';
 import {createFountainArt} from './fountain-art.mjs?v=1';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {animateVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
-import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual8e';
+import {gateColor} from './path-visuals.mjs';
+import {styleGateModel} from './terrain-models.mjs?v=visual8f';
+import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual8f';
 import {stackTransition,scoopPose,carrierPose} from './cone-motion.mjs?v=2';
 import {standPose} from './stand-motion.mjs?v=1';
 import {TYPES,tilePulse,state,BEAT} from './sim.mjs?v=20261209-replace1';
@@ -71,7 +73,7 @@ function mount3D(canvas){
   const slot=model('cart/'+m.type,cart,()=>{const q=new T.Group();box(q,0xffecd2,0,.36,0,.62,.55,.62);box(q,TYPES[m.type].color,0,.72,0,.72,.15,.7);return q;},{mutable:true});stands.set(m.uid,slot);
   if(m.level===2){const mark=mesh(stand,discGeo,0xe8b84b,.32,.08,.32,.13,.12,.13);mark.rotation.y=Math.PI/4;}
  }}
- for(const t of b.tiles)if(t.kind==='entrance'||t.kind==='exit'){const route=b.routes[t.route],p=pathAt(t.kind==='entrance'?0:route.length-.01,route),q=group(root,t.x,0,t.z);q.rotation.y=Math.abs(p.dx)>0?Math.PI/2:0;contact(q,1.16,.63);model('gate/'+t.kind+'/1',q,()=>{const a=new T.Group();for(const x of [-.35,.35])box(a,0xffe4b7,x,.65,0,.13,1.3,.18);box(a,t.kind==='entrance'?0x69ac90:0xd95b6c,0,1.3,0,.85,.18,.22);return a;});}
+ for(const t of b.tiles)if(t.kind==='entrance'||t.kind==='exit'){const route=b.routes[t.route],p=pathAt(t.kind==='entrance'?0:route.length-.01,route),q=group(root,t.x,0,t.z);q.rotation.y=Math.abs(p.dx)>0?Math.PI/2:0;contact(q,1.16,.63);model('gate/'+t.kind+'/1',q,()=>{const a=new T.Group();for(const x of [-.35,.35])box(a,0xffe4b7,x,.65,0,.13,1.3,.18);box(a,gateColor(t.route||0,t.kind),0,1.3,0,.85,.18,.22);return a;},{mutable:true,onAttach:o=>styleGateModel(o,t.kind,0,t.route||0,gateColor(t.route||0,t.kind))});}
  for(const l of b.logs){const t=b.tiles[l.tile],ground=group(root,t.x,0,t.z),q=group(ground,0,.05,0);contact(ground,1.02,.48);model('prop/fallenLog',q,()=>{const a=new T.Group();box(a,0x936140,0,.13,0,.8,.26,.22);return a;});}
  function sync(){
   for(const v of fountains)fountainArt.animate(v,clock,reduced);

@@ -2,7 +2,7 @@
 import * as T from 'three';
 import {withoutLegacyDisc} from './obstacle-disc.mjs?v=1';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
-import {namedNode} from './asset-models.mjs?v=visual8e';
+import {namedNode} from './asset-models.mjs?v=visual8f';
 import {tileColor,recolorGateGeometry} from './park-art.mjs?v=20261208-visual1';
 export const TERRAIN_NAMES=Object.freeze(['Tile','Base','Skirt0','Skirt1','Skirt2','Grass0','Grass1','Grass2','Lot0','Lot1','Lot2','Lawn0','Lawn1','Lawn2','Obstacle0','Obstacle1','Obstacle2','Path0','Path1','Path2','PathTrim']);
 const matrix=(x,y,z,rotation=0,sx=1,sy=1,sz=1)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rotation),new T.Vector3(sx,sy,sz));
@@ -66,7 +66,7 @@ export function setPaverState(group,ok){if(group.userData.paverState===ok)return
 // Old exports use colored vertices. Replacement models can instead name the
 // accent mesh or a neutral material PathAccent to receive the route color.
 export function styleGateModel(template,kind,style,route,color){
- template.traverse(n=>{if(n.isMesh&&n.geometry.getAttribute('color'))n.geometry=recolorGateGeometry(n.geometry,kind,style,route);if(n.isMesh)for(const mat of Array.isArray(n.material)?n.material:[n.material])if(mat.name==='PathAccent'&&mat.color)mat.color.set(color);});
+ template.traverse(n=>{if(n.isMesh&&n.geometry.getAttribute('color')){const original=n.geometry;n.geometry=recolorGateGeometry(original,kind,style,route);if(n.geometry!==original)n.userData.parkOwnedGeometry=true;}if(n.isMesh)for(const mat of Array.isArray(n.material)?n.material:[n.material])if(mat.name==='PathAccent'&&mat.color)mat.color.set(color);});
  for(const name of ['PathAccent','Flag'])namedNode(template,name)?.traverse(n=>{if(n.isMesh)for(const mat of Array.isArray(n.material)?n.material:[n.material])mat.color?.set(color);});
  return namedNode(template,'Flag');
 }
