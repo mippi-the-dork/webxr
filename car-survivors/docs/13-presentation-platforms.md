@@ -52,3 +52,6 @@ Weapon-specific projectile appearance, muzzle flashes, impact sparks, bilateral 
 
 ## Prototype 35 audio
 Procedural Web Audio synthesis, no external sound assets. Engine pitch follows speed and boost; tire/boost noise, weapon attacks, wrecks, enemy warnings and progression cues. Original repeating bass motif. Independent persistent master, engine, effects, music and mute. Gesture-gated AudioContext, bounded voices and event queue. In-game Audio opens while paused; close leaves pause in effect. Browser listening and mix testing pending.
+
+## Prototype 38 onboarding
+Nonmodal contextual prompts in active gameplay, highlighting Nitro and XP gauges when relevant. Steps advance by actual movement, boost time, collected XP and completing an upgrade choice. Hide during pause/menu/reward/upgrade; remember dismissal/completion separately from profile. How to Play enables prompts again. No forced tutorial or changes to encounter schedules. Browser verification pending.

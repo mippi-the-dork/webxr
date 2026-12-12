@@ -127,3 +127,6 @@ Prototype 35 regression and benchmark passed (48953326152, 48953326165). Added C
 
 ## Prototype 37
 Prototype 36 simulation passed (48954435026); browser workflow failed at Playwright dependency installation on Ubuntu 26.04 (48954435037), no browser tests executed. Pinned browser runner to Ubuntu 24.04. New dedicated Home view with selected vehicle portrait, current route, primary start/resume actions, separated configuration navigation, original CSS/SVG branding and How to Play section with Training Circuit shortcut. No forced tutorial or progression changes. Browser tests include home navigation and training entry. Visual review and CI pending.
+
+## Prototype 38
+Prototype 37 simulation passed (48955894822); browser suite ran 5/6 passed (48955894804), desktop Nitro failed because view button retained focus and gameplay movement excluded BUTTON targets. Blur view/start controls and permit driving keys on ordinary focused buttons, retaining input/textarea/select/contenteditable exclusions and pause/overlay gates. New contextual tutorial prompts progress from distance driven, boost duration, XP collection, level-up selection, then a short completion cue. Persist completion/dismissal, re-enable through How to Play, no gameplay changes or forced training. New simulation and browser tests pending.
