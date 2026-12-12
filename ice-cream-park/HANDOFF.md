@@ -83,3 +83,6 @@
 
 ## Visual polish 08C — vegetation finish and ambient wind
 - Validation 121 passed. Added shared vegetation finish and bounded asynchronous lean for standalone tree, shrub, flower and tall-grass props in gameplay and title. Existing authored colors/maps retained, matte roughness, no metallic response. Props pivot at their ground origin; shadows and gameplay footprints remain stationary. Reduced motion restores neutral pose. Instanced terrain micro-vegetation and flat artwork remain static. No new meshes, textures or draw calls. Validation and visual inspection pending.
+
+## Visual polish 08D — fountain water
+- Validation 122 passed. Shared fountain sampler and 3D art in gameplay/title, retaining 12 instanced droplets with curved gravity-inspired paths and two subtle basin ripples. Droplets remain within the lower basin footprint; water material is nonmetallic and smoother than stone. 2D ripple timing now uses ambient clock. Reduced motion hides moving droplets and freezes ripples. Shared geometry is not disposed during board rebuild; title owns and releases its resources. Two additional small ripple draw calls per fountain. Validation and visual inspection pending.

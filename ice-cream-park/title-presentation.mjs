@@ -30,6 +30,7 @@ function mountFlat(canvas){
 }
 
 import * as T from 'three';
+import {createFountainArt} from './fountain-art.mjs?v=1';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {animateVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
 import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual8c';
@@ -42,7 +43,7 @@ function mount3D(canvas){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,7,-7,.1,100),root=new T.Group();scene.add(root);
  scene.add(new T.HemisphereLight(0xfff8ed,0x9aa478,1.05));const light=new T.DirectionalLight(0xffe6c5,2.35);light.position.set(-6,10,4);scene.add(light);const rimLight=new T.DirectionalLight(0xc4e8ff,.65);rimLight.position.set(5,6,-7);scene.add(rimLight);
  const bank=new ModelBank({onError:(key,error)=>console.warn('Title model fallback',key,error)});
- const owned=new Set(),materials=new Map(),surfaceMaterials=new Map();
+ const owned=new Set(),materials=new Map(),surfaceMaterials=new Map(),fountainArt=createFountainArt();
  function surface(color,name){const key=name+':'+color;if(!surfaceMaterials.has(key)){const m=detailTerrainMaterial(mat(color),name);surfaceMaterials.set(key,m);owned.add(m);}return surfaceMaterials.get(key);}
  function mat(color){if(!materials.has(color)){const m=new T.MeshStandardMaterial({color,roughness:.82});materials.set(color,m);owned.add(m);}return materials.get(color);}
  const boxGeo=new T.BoxGeometry(1,1,1),sphereGeo=new T.SphereGeometry(1,12,8),coneGeo=new T.ConeGeometry(.24,.62,16),discGeo=new T.CylinderGeometry(1,1,1,20);[boxGeo,sphereGeo,coneGeo,discGeo].forEach(x=>owned.add(x));
@@ -55,7 +56,7 @@ function mount3D(canvas){
  function disposeNode(o){o.traverse(releaseModelNode);o.removeFromParent();}
  let g=createTitlePark(),frame=0,last=0,stopped=false,clock=0;
  for(let i=0;i<120;i++)g=advanceTitlePark(g,1/15);
- const b=boardFor(g),flashes=new Map(),stands=new Map(),cones=new Map(),indicators=[],vegetation=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const b=boardFor(g),flashes=new Map(),stands=new Map(),cones=new Map(),indicators=[],vegetation=[],fountains=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const cx=b.minX+(b.width-1)/2,cz=b.minZ+(b.height-1)/2;
  box(root,0x916b49,cx,-.25,cz,b.width+.09,.38,b.height+.09).material=surface(0x916b49,'Base');box(root,0x795638,cx,-.405,cz,b.width+.16,.075,b.height+.16).material=surface(0x795638,'Skirt');
  const grass=[0x8db963,0x92bf68,0x89b35e,0x98c16c],dirt=[0xe3bb83,0xdab07a,0xe8c18c,0xdfb57e];
@@ -63,7 +64,7 @@ function mount3D(canvas){
   if(p){const arrow=group(root,t.x,.035,t.z),material=new T.MeshStandardMaterial({color:0xf7dfb2,emissive:0xfff5cb,emissiveIntensity:0,roughness:.8});owned.add(material);if(t.kind==='path'){const a=pathAt(t.s,b.routes[t.route]),q=pathAt(t.s+.5,b.routes[t.route]);arrow.rotation.y=Math.atan2(q.x-a.x,q.z-a.z);const left=box(arrow,0xf7dfb2,-.065,0,0,.045,.012,.23),right=box(arrow,0xf7dfb2,.065,0,0,.045,.012,.23);left.rotation.y=.65;right.rotation.y=-.65;left.material=right.material=material;}else{const marker=mesh(arrow,discGeo,0xf7dfb2,0,0,0,.27,.012,.27);marker.material=material;}indicators.push({tile:t,material});}
  }
  function propFallback(type){const p=new T.Group();if(type==='tree'||type==='shrub'){box(p,0x865a36,0,.25,0,.13,.5,.13);mesh(p,sphereGeo,0x5e9d57,0,.62,0,.34,.4,.34);}else if(type==='fountain'){mesh(p,discGeo,0xdac5a3,0,.12,0,.39,.24,.39);mesh(p,discGeo,0x70c8e8,0,.25,0,.32,.03,.32);}else{box(p,0xd6a06c,0,.15,0,.65,.3,.5);}return p;}
- for(const p of g.customLevel.props||[]){const q=group(root,p.x,0,p.z);contact(q,1.15,1.05);const slot=model('prop/'+p.type,q,()=>propFallback(p.type));if(VEGETATION_FINISH[p.type])vegetation.push({group:slot.group,type:p.type,seed:p.x*17+p.z*31});}
+ for(const p of g.customLevel.props||[]){const q=group(root,p.x,0,p.z);contact(q,1.15,1.05);const slot=model('prop/'+p.type,q,()=>propFallback(p.type));if(VEGETATION_FINISH[p.type])vegetation.push({group:slot.group,type:p.type,seed:p.x*17+p.z*31});if(p.type==='fountain')slot.ready.then(ok=>{if(ok&&!stopped)fountains.push(fountainArt.mount(q,p.x*17+p.z*31));});}
  for(const t of b.tiles){const m=g.machines[t.id];if(m){const stand=group(root,t.x,0,t.z);contact(stand,1.12,.96);
   if(m.fixed)model('prop/fixturePlinth',stand,()=>{const q=new T.Group();box(q,0xb8ad98,0,.08,0,.9,.16,.9);return q;});
   const cart=group(stand,0,m.fixed?.15:0,0);
@@ -73,6 +74,7 @@ function mount3D(canvas){
  for(const t of b.tiles)if(t.kind==='entrance'||t.kind==='exit'){const route=b.routes[t.route],p=pathAt(t.kind==='entrance'?0:route.length-.01,route),q=group(root,t.x,0,t.z);q.rotation.y=Math.abs(p.dx)>0?Math.PI/2:0;contact(q,1.16,.63);model('gate/'+t.kind+'/1',q,()=>{const a=new T.Group();for(const x of [-.35,.35])box(a,0xffe4b7,x,.65,0,.13,1.3,.18);box(a,t.kind==='entrance'?0x69ac90:0xd95b6c,0,1.3,0,.85,.18,.22);return a;});}
  for(const l of b.logs){const t=b.tiles[l.tile],ground=group(root,t.x,0,t.z),q=group(ground,0,.05,0);contact(ground,1.02,.48);model('prop/fallenLog',q,()=>{const a=new T.Group();box(a,0x936140,0,.13,0,.8,.26,.22);return a;});}
  function sync(){
+  for(const v of fountains)fountainArt.animate(v,clock,reduced);
   for(const v of vegetation)animateVegetation(v.group,v.type,clock,v.seed,reduced);
   for(const {tile,material} of indicators){const flash=pathFlash(tile,g.pulse,g.beatTime,g);material.color.setHex(0xf7dfb2).lerp(new T.Color(0xffffff),flash);material.emissiveIntensity=flash*1.25;}
 
@@ -100,7 +102,7 @@ function mount3D(canvas){
   canvas.dataset.fit=String(fitCorners.every(c=>{const p=c.clone().project(camera);return Math.abs(p.x)<=.94&&Math.abs(p.y)<=.94;}));
  }
  function tick(t){if(stopped)return;try{const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(!document.hidden){if(!reduced){clock+=dt;for(const [id,v] of flashes)if(v<=dt)flashes.delete(id);else flashes.set(id,v-dt);const next=advanceTitlePark(g,dt);if(next!==g){for(const v of cones.values())disposeNode(v.root);cones.clear();flashes.clear();}g=next;for(const e of g.events)if(e.kind==='process')flashes.set(e.uid,.18);}sync();draw();}frame=requestAnimationFrame(tick);}catch(error){console.warn('Title 3D presentation stopped',error);cleanup();}}
- function cleanup(){if(stopped)return;stopped=true;cancelAnimationFrame(frame);root.traverse(releaseModelNode);for(const x of owned)x.dispose();for(const entry of bank.cache.values())entry.promise.then(template=>{if(!template)return;const geometries=new Set(),mats=new Set(),textures=new Set();template.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of [...geometries,...mats,...textures])x.dispose();});renderer.dispose();renderer.forceContextLoss();delete canvas.dataset.ready;delete canvas.dataset.renderer;}
+ function cleanup(){if(stopped)return;stopped=true;cancelAnimationFrame(frame);root.traverse(releaseModelNode);fountainArt.dispose();for(const x of owned)x.dispose();for(const entry of bank.cache.values())entry.promise.then(template=>{if(!template)return;const geometries=new Set(),mats=new Set(),textures=new Set();template.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of [...geometries,...mats,...textures])x.dispose();});renderer.dispose();renderer.forceContextLoss();delete canvas.dataset.ready;delete canvas.dataset.renderer;}
  sync();draw();frame=requestAnimationFrame(tick);return cleanup;
 }
 export function mountTitlePresentation(canvas){
