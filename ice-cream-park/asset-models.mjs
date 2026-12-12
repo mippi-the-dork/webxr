@@ -110,6 +110,6 @@ export function styleModel(slot,{blink=0,building=false,progress=1,ghost=false,f
  }
 }
 const WHITE=new T.Color(0xffffff);
-export function releaseModelNode(o){if(o.userData?.modelSlot)o.userData.modelSlot.active=false;if(o.isInstancedMesh)o.dispose();if(o.isMesh){if(o.userData?.parkOwnedGeometry)o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.userData?.parkOwnedMaterial)m.dispose();}}
+export function releaseModelNode(o,released=new Set()){const dispose=r=>{if(r&&!released.has(r)){released.add(r);r.dispose();}};if(o.userData?.modelSlot)o.userData.modelSlot.active=false;if(o.isInstancedMesh)dispose(o);if(o.isMesh){if(o.userData?.parkOwnedGeometry)dispose(o.geometry);for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.userData?.parkOwnedMaterial)dispose(m);}}
 export function visibleInTree(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
 export function namedNode(o,name){return o.getObjectByName(name)||o.getObjectByName(name.replaceAll(' ','_'));}

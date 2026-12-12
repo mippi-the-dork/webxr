@@ -92,3 +92,6 @@
 
 ## Visual polish 08F — gate finishes and route identity
 - Validation 124 passed. All gate variants receive matte cloth flags, satin route accents and restrained structural finish on cloned materials. Preserve original geometry, clearance, direction and authored colors/maps. Title gates now use the same route recoloring contract as gameplay; recolored geometry marked owned for disposal. No new geometry or draw calls. Automated and visual validation pending.
+
+## Visual polish 08G — environmental integration audit
+- Validation 125 passed. Separated ambient frame delta from simulation-scaled effect delta, including slow motion, auto and delivery frames. Board/title cleanup deduplicates owned resource disposal per traversal; shared cached model geometry remains protected. No additional assets, gameplay changes or draw calls. Physical-device visual and performance review still outstanding.

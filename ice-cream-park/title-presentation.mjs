@@ -34,8 +34,8 @@ import {createFountainArt} from './fountain-art.mjs?v=1';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {animateVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
 import {gateColor} from './path-visuals.mjs';
-import {styleGateModel} from './terrain-models.mjs?v=visual8f';
-import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual8f';
+import {styleGateModel} from './terrain-models.mjs?v=visual8g';
+import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual8g';
 import {stackTransition,scoopPose,carrierPose} from './cone-motion.mjs?v=2';
 import {standPose} from './stand-motion.mjs?v=1';
 import {TYPES,tilePulse,state,BEAT} from './sim.mjs?v=20261209-replace1';
@@ -55,7 +55,7 @@ function mount3D(canvas){
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const shadowCtx=shadowCanvas.getContext('2d'),gradient=shadowCtx.createRadialGradient(64,64,3,64,64,62);gradient.addColorStop(0,'#fff');gradient.addColorStop(.24,'#ffffffed');gradient.addColorStop(.55,'#ffffff78');gradient.addColorStop(1,'#ffffff00');shadowCtx.fillStyle=gradient;shadowCtx.fillRect(0,0,128,128);const shadowTexture=new T.CanvasTexture(shadowCanvas),shadowGeo=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shadowMat=new T.MeshBasicMaterial({color:0x4d3825,map:shadowTexture,transparent:true,opacity:.48,depthWrite:false});[shadowTexture,shadowGeo,shadowMat].forEach(x=>owned.add(x));
  function contact(parent,w=1,h=1){let o=parent.children.find(n=>n.userData.contactShadow);if(!o){o=new T.Mesh(shadowGeo,shadowMat);o.name='soft-contact-shadow';o.userData.contactShadow=true;o.position.y=.028;o.renderOrder=-1;o.raycast=()=>{};parent.add(o);}o.scale.set(w,1,h);return o;}
  function model(key,parent,fallback,opts){return bank.mount(key,parent,fallback,opts);}
- function disposeNode(o){o.traverse(releaseModelNode);o.removeFromParent();}
+ function disposeNode(o){const released=new Set();o.traverse(n=>releaseModelNode(n,released));o.removeFromParent();}
  let g=createTitlePark(),frame=0,last=0,stopped=false,clock=0;
  for(let i=0;i<120;i++)g=advanceTitlePark(g,1/15);
  const b=boardFor(g),flashes=new Map(),stands=new Map(),cones=new Map(),indicators=[],vegetation=[],fountains=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,7 +104,7 @@ function mount3D(canvas){
   canvas.dataset.fit=String(fitCorners.every(c=>{const p=c.clone().project(camera);return Math.abs(p.x)<=.94&&Math.abs(p.y)<=.94;}));
  }
  function tick(t){if(stopped)return;try{const dt=last?Math.min(.1,(t-last)/1000):0;last=t;if(!document.hidden){if(!reduced){clock+=dt;for(const [id,v] of flashes)if(v<=dt)flashes.delete(id);else flashes.set(id,v-dt);const next=advanceTitlePark(g,dt);if(next!==g){for(const v of cones.values())disposeNode(v.root);cones.clear();flashes.clear();}g=next;for(const e of g.events)if(e.kind==='process')flashes.set(e.uid,.18);}sync();draw();}frame=requestAnimationFrame(tick);}catch(error){console.warn('Title 3D presentation stopped',error);cleanup();}}
- function cleanup(){if(stopped)return;stopped=true;cancelAnimationFrame(frame);root.traverse(releaseModelNode);fountainArt.dispose();for(const x of owned)x.dispose();for(const entry of bank.cache.values())entry.promise.then(template=>{if(!template)return;const geometries=new Set(),mats=new Set(),textures=new Set();template.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of [...geometries,...mats,...textures])x.dispose();});renderer.dispose();renderer.forceContextLoss();delete canvas.dataset.ready;delete canvas.dataset.renderer;}
+ function cleanup(){if(stopped)return;stopped=true;cancelAnimationFrame(frame);const released=new Set();root.traverse(n=>releaseModelNode(n,released));fountainArt.dispose();for(const x of owned)x.dispose();for(const entry of bank.cache.values())entry.promise.then(template=>{if(!template)return;const geometries=new Set(),mats=new Set(),textures=new Set();template.traverse(o=>{if(o.geometry)geometries.add(o.geometry);if(o.material)for(const m of Array.isArray(o.material)?o.material:[o.material]){mats.add(m);for(const v of Object.values(m))if(v?.isTexture)textures.add(v);}});for(const x of [...geometries,...mats,...textures])x.dispose();});renderer.dispose();renderer.forceContextLoss();delete canvas.dataset.ready;delete canvas.dataset.renderer;}
  sync();draw();frame=requestAnimationFrame(tick);return cleanup;
 }
 export function mountTitlePresentation(canvas){
