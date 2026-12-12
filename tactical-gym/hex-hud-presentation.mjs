@@ -13,3 +13,7 @@ export function abilityHUD(state,id,locked=false){
 export function actionEconomy(hero){const base=baseAP(hero),reserve=reserveCapacity(hero);return {base,reserve,available:hero.ap,banked:hero.reserve??0,pips:Array.from({length:base+reserve},(_,i)=>({reserve:i>=base,filled:i<hero.ap}))};}
 
 export function rotationHUD(state,id,locked=false){const hero=unit(state,id);if(!hero?.hp||hero.team!=='player')return [];return [-1,1].map(direction=>({action:direction<0?'rotate-left':'rotate-right',direction,group:'rotate',spec:{name:direction<0?'Rotate Left':'Rotate Right',cost:0,target:'facing',description:direction<0?'Rotate counterclockwise 60 degrees.':'Rotate clockwise 60 degrees.'},legalCount:1,unavailable:locked||state.phase!=='player'||state.outcome?'Wait for your turn':''}));}
+
+// Readiness is independent of selection; zero AP is not a defeated unit.
+export function rosterReadiness(u){return u.hp<=0?'fallen':u.ap<=0?'spent':'ready';}
+export function abilityAvailability(data){return data.unavailable?'unavailable':data.spec.cost===0?'free':'ready';}

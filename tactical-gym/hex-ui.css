@@ -794,3 +794,23 @@ body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse a
 
 /* Hex-104: compact encounter briefing and outcome hierarchy. */
 #intro-forces{font-size:10px;letter-spacing:.04em;color:#a8d5bd;}#result-survivors .result-health-track{height:4px;width:90%;border-radius:3px;background:#092e34;overflow:hidden;}#result-survivors .result-health-track i{display:block;height:100%;background:#8be0b1;border-radius:3px;}#result[data-outcome=defeat] #result-emblem{color:#ffab92;}#result-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}#result-detail{line-height:1.3;}@media(max-height:500px) and (orientation:landscape){#result-stats{grid-template-columns:repeat(4,minmax(0,1fr));}#intro-forces{font-size:9px;}}
+
+/* Hex-105: stable, compact combat HUD hierarchy. */
+#hud :is(#squad,#enemy-squad) button{position:relative;gap:3px 6px;border-inline-start:3px solid #4b8c83;min-width:0;}
+#hud #enemy-squad button{border-inline-start-color:#b96e60;}
+#hud :is(#squad,#enemy-squad) button.active{border-inline-start-color:#e3bc7e;outline:1px solid #e3bc7e;outline-offset:-1px;}
+#hud :is(#squad,#enemy-squad) button[data-readiness=spent]:not(.active) .squad-portrait{filter:saturate(.55);}
+#hud :is(#squad,#enemy-squad) button[data-readiness=fallen] .squad-portrait{filter:grayscale(1);}
+#hud :is(#squad,#enemy-squad) .unit-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+#hud :is(#squad,#enemy-squad) .unit-hp{font-variant-numeric:tabular-nums;white-space:nowrap;}
+#hud :is(#squad,#enemy-squad) .health-track{min-height:5px;}
+#hud #selected-info .selected-health-track{display:block;width:100%;min-width:45px;height:4px;background:#092e34;border-radius:3px;overflow:hidden;}
+#hud #selected-info .selected-health-track i{display:block;height:100%;border-radius:3px;}
+#hud #selected-info .selected-ap-block{display:grid;justify-items:end;gap:3px;flex:none;margin-inline-start:auto;}
+#hud #selected-info .selected-ap-label{font-size:10px;font-weight:700;color:#e3bc7e;font-variant-numeric:tabular-nums;}
+#hud #selected-info .selected-economy{margin:0;}
+#hud #ability-detail>strong{display:flex;align-items:center;gap:6px;}
+#hud .ability-detail-cost{font-size:10px;white-space:nowrap;color:#e3bc7e;}
+#hud #ability-detail[data-unavailable=true] .ability-stat[data-kind=targets]{color:#ffd0bc;}
+#hud #actions button[data-availability=free] .ability-cost{background:#d5e6d3;color:#284b41;}
+@media(max-width:760px){#hud :is(#squad,#enemy-squad) button{gap:2px 3px;border-inline-start-width:2px;}#hud #selected-info .selected-ap-label{font-size:9px;}}

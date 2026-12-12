@@ -972,3 +972,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-104: encounter introduction and outcome presentation
 
 - Hex-103 regression/design/encounter audit passed; browser smoke running at initial check. Refine deployment with landing/compression and shared staggered 520 ms endpoint in flat and 3D. Strengthen class-specific victory and defeat poses within existing 660 ms outcome budget. Intro shows actual squad/enemy counts; results separate objective reason from four stat cards and display survivor HP bars. Cancel pending result reveal on title return and guard against title overlay. No combat, progression or save changes. New pure tests; CI and visual review pending. Next Hex-105 HUD information hierarchy.
+
+## Hex-105: gameplay HUD hierarchy
+
+- Hex-104 regression/design/encounter audit passed; browser smoke running at initial check. Refine roster team rails, selected outline, spent vs fallen portrait treatment, compact HP typography and health tracks. Selected unit gains health bar and numeric AP alongside existing star pips. Ability details separate AP cost and reset unavailable state; free actions get distinct cost treatment. Preserve uniform five categories, per-unit AP below HP, equal roster headings, and existing input behavior. New pure readiness/availability tests. CI and visual/device review pending. Next Hex-106 music and ambience.
