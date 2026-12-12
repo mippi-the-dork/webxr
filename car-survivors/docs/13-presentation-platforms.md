@@ -61,3 +61,6 @@ Soot-black and gunmetal UI, rust/blood accents, bone text, cold XP, amber Nitro.
 
 ## Prototype 40
 Headlights derive from chassis fittings with explicit forward axis, tapered fading footprints in both views. Streetlight pool uses nearest real fixture positions. Chassis armor details and multi-part weapon attachments use existing chassis dimensions; emissive energy cores and revised paint materials. No collision or simulation changes. Manual visual review outstanding.
+
+## Prototype 41 surface detail
+World-space asphalt UVs, procedural grain and roughness maps, deterministic road-surface patches and player rear-wheel skid segments. Surface marks remain within road boundaries, expire after 24 seconds, bounded to 480 segments. Both rendering modes; cosmetic only. Puddles are stylized wet patches rather than physically reflected scenes. Visual QA pending.

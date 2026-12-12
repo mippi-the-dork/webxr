@@ -136,3 +136,6 @@ Prototype 38 simulation and browser suites passed (48957493361, 48957493312). Ni
 
 ## Prototype 40
 Prototype 39 simulation and browser tests passed (48960786187, 48960786211). Fixed headlight orientation via shared local +Z forward convention and actual chassis lamp positions, tapered gradient beam meshes and 2D equivalents. Street light positions derived from actual lamp fixtures rather than camera-angle approximations. Added chassis armor/grille/roof/exhaust details, multi-part weapon mounts, emissive cores, revised vehicle paint and lane markings. Cosmetic only; regression/browser and manual visual verification pending. Further grit, lighting, VFX and vehicle refinement planned.
+
+## Prototype 41
+Prototype 40 simulation and browser tests passed (48961427438, 48961427283). Added world-space track UVs, deterministic tiled asphalt color/roughness textures, stage-seeded road puddles, oil stains, grime and crack-like marks, and persistent player tire marks emitted from rear wheel contacts under braking or sharp steering. Shared 2D/3D surface layouts; 480-mark cap, 24-second lifetime, no gameplay effects. Puddles use stylized material highlights, not scene reflections. Browser/manual visual review pending.
