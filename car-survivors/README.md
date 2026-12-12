@@ -181,3 +181,6 @@ Eight new weapon families and evolutions: road drill/distance, capacitor/speed c
 
 ## Prototype 54 late-game pacing
 Prototype 52/53 browser suites passed; simulation/benchmark runs queued at inspection. Preserve XP requirements through level 40; quadratic post-40 cost, ordinary durability ramps 1x→4x from minute 5–30, elite durability bounded by level 50 with time multiplier, global spawn interval floor .16s and batch cap 10. Targeted preliminary Bulletstorm/Furnace reductions and Drone/Fortress coverage improvements based on reported winning run. Benchmark adds evolution-oriented build and park-after-five policies, drive/stall/distance/ram metrics. Marked death explosions resolve up to eight cascading passes. No fresh full-duration benchmark results available yet; numerical tuning provisional.
+
+## Prototype 55 run debrief
+Responsive four-tab victory/defeat report: overview driving and combat totals, sortable per-weapon contribution/utility, final build/evolution history, and exact settlement reward/unlock summary. Retry and continue stay visible. Real simulation seconds distinguished from accelerated stage clock. Report reads settlement snapshot, never pays twice. Browser suites for 53/54 passed; regression and benchmark jobs queued at inspection. New tests pending. No balance changes.
