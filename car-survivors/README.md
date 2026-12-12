@@ -178,3 +178,6 @@ Prototype 51 simulation, benchmark and browser passed. Eight new weapon behavior
 
 ## Prototype 53
 Eight new weapon families and evolutions: road drill/distance, capacitor/speed charge, sentry, retaliation, chaining arcs, explosive death marks, vortex attraction and radial volleys. Nine equipment options specialize triggers and interactions. 30 base / 31 evolved / 40 equipment. Previous browser suite passed; previous simulation and benchmark were queued at start. New tests pending. Sentries use provisional mine-like meshes, marks use transient VFX. Balance not finalized.
+
+## Prototype 54 late-game pacing
+Prototype 52/53 browser suites passed; simulation/benchmark runs queued at inspection. Preserve XP requirements through level 40; quadratic post-40 cost, ordinary durability ramps 1x→4x from minute 5–30, elite durability bounded by level 50 with time multiplier, global spawn interval floor .16s and batch cap 10. Targeted preliminary Bulletstorm/Furnace reductions and Drone/Fortress coverage improvements based on reported winning run. Benchmark adds evolution-oriented build and park-after-five policies, drive/stall/distance/ram metrics. Marked death explosions resolve up to eight cascading passes. No fresh full-duration benchmark results available yet; numerical tuning provisional.
