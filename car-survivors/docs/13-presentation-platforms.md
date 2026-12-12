@@ -46,3 +46,6 @@ Three dashboard gauges replace horizontal HP/XP/Nitro bars. Keep numerical curre
 
 ## Prototype 33 vehicle feedback
 Cosmetic chassis lean and pitch, steering and wheel rotation, braking lamps, Nitro exhaust and skid smoke. Fixed timestep, shared cosmetic state across render modes, bounded particle count, no gameplay RNG consumption. 2D renders trails and braking lamps; 3D additionally animates chassis and wheel geometry. No permanent skid marks or audio yet. Visual QA pending.
+
+## Prototype 34 combat feedback
+Weapon-specific projectile appearance, muzzle flashes, impact sparks, bilateral cleaver sweeps, Tesla/cryo beams, expanding blast rings, support ability colors, enemy warning rings and temporary wreck marks. Shared cosmetic geometry, fixed-step lifetimes and bounded batches. No new assets or gameplay changes. Visual QA pending.

@@ -115,3 +115,6 @@ Prototype 31 tests and benchmark workflow passed (48946510693, 48946510559). Aut
 
 ## Prototype 33
 Prototype 32 regression passed (48948804020). Fixed-step cosmetic motion state for player and enemies: wheel spin and steering, body pitch/roll under acceleration and turning, brake light response, bounded player Nitro exhaust and skid smoke trails in both views. Uses no gameplay RNG and changes no physics or combat values. Wheel/hub/spoke instance batches; trail cap 96. Browser visual verification pending. Next: weapon-specific VFX, attack tells, audio.
+
+## Prototype 34
+Prototype 33 regression passed (48949934765). Shared deterministic cosmetic combat primitives: muzzle flashes, distinct projectile sizes/colors, impact sparks, bilateral cleaver arcs, Tesla and cryo beams, expanding explosion/pulse rings, repair/jam colors, warning rings and short-lived wreck silhouettes. Both renderers. Cap 256 effects, 128 wreck marks, 362 warnings, 16 segments per effect. No combat stat or RNG changes. Browser verification pending; warnings are simple rings, not polished directional indicators. Audio and browser integration tests next.
