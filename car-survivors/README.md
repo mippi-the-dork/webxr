@@ -184,3 +184,6 @@ Prototype 52/53 browser suites passed; simulation/benchmark runs queued at inspe
 
 ## Prototype 55 run debrief
 Responsive four-tab victory/defeat report: overview driving and combat totals, sortable per-weapon contribution/utility, final build/evolution history, and exact settlement reward/unlock summary. Retry and continue stay visible. Real simulation seconds distinguished from accelerated stage clock. Report reads settlement snapshot, never pays twice. Browser suites for 53/54 passed; regression and benchmark jobs queued at inspection. New tests pending. No balance changes.
+
+## Prototype 56 weapon presentation
+30 behavior-specific attachment layouts, cached bounded parts, evolved accent geometry, 16 new weapon family icons and 11 equipment icons. Shared 2D/3D attachment art, corrected 2D vehicle heading, dedicated sentry shape and firing yaw, persistent enemy mark rings, oil color, crate distinctions, beam/ring differentiation and seeker trails. Pass 55 browser failure (8 passed, report Continue button inaccessible) traced to global header/footer styles; report now uses scoped divs and fixed action layout. New tests pending; manual visual and GPU performance checks outstanding. No combat balance changes.
