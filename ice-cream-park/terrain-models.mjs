@@ -1,6 +1,7 @@
 // Runtime assembly of the shared, replaceable kit. No gameplay state comes from GLB.
 import * as T from 'three';
-import {namedNode} from './asset-models.mjs?v=20261208-25';
+import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
+import {namedNode} from './asset-models.mjs?v=visual3b';
 import {tileColor,recolorGateGeometry} from './park-art.mjs?v=20261208-visual1';
 export const TERRAIN_NAMES=Object.freeze(['Tile','Base','Skirt0','Skirt1','Skirt2','Grass0','Grass1','Grass2','Lot0','Lot1','Lot2','Lawn0','Lawn1','Lawn2','Obstacle0','Obstacle1','Obstacle2','Path0','Path1','Path2','PathTrim']);
 const matrix=(x,y,z,rotation=0,sx=1,sy=1,sz=1)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),rotation),new T.Vector3(sx,sy,sz));
@@ -14,9 +15,13 @@ export function validTerrain(template){return TERRAIN_NAMES.every(n=>{const node
 export function assembleTerrain(template,board,{serviceIds=new Set(),limitedLots=!!board.lots}={}){
  template.updateWorldMatrix(true,true);
  const group=new T.Group(),details=new Map(),batches=new Map(),tiles=board.tiles;
+ // One clone per instanced batch. No changes to mesh shape, tile tint or coverage.
+ const materialCache=new Map();
+ const detail=(source,name)=>{let byName=materialCache.get(source);if(!byName){byName=new Map();materialCache.set(source,byName);}if(!byName.has(name))byName.set(name,detailTerrainMaterial(source,name));return byName.get(name);};
  const queue=(name,m,color=null)=>{if(!batches.has(name))batches.set(name,[]);batches.get(name).push({m,color});};
  const add=(parent,name,entries)=>{for(const mesh of meshesFor(template,name)){
-  const inst=new T.InstancedMesh(mesh.geometry,mesh.material,entries.length);
+  const material=Array.isArray(mesh.material)?mesh.material.map(m=>detail(m,name)):detail(mesh.material,name);
+  const inst=new T.InstancedMesh(mesh.geometry,material,entries.length);
   entries.forEach(({m,color},i)=>{inst.setMatrixAt(i,m.clone().multiply(mesh.local));if(color!==null)inst.setColorAt(i,new T.Color(color));});
   inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;inst.computeBoundingSphere();parent.add(inst);
  }};

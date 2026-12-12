@@ -30,7 +30,8 @@ function mountFlat(canvas){
 }
 
 import * as T from 'three';
-import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=20261208-25';
+import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
+import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual3b';
 import {TYPES} from './sim.mjs?v=20261209-replace1';
 function mount3D(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -38,7 +39,8 @@ function mount3D(canvas){
  const scene=new T.Scene(),camera=new T.OrthographicCamera(-10,10,7,-7,.1,100),root=new T.Group();scene.add(root);
  scene.add(new T.HemisphereLight(0xfff8ed,0x9aa478,1.05));const light=new T.DirectionalLight(0xffe6c5,2.35);light.position.set(-6,10,4);scene.add(light);const rimLight=new T.DirectionalLight(0xc4e8ff,.65);rimLight.position.set(5,6,-7);scene.add(rimLight);
  const bank=new ModelBank({onError:(key,error)=>console.warn('Title model fallback',key,error)});
- const owned=new Set(),materials=new Map();
+ const owned=new Set(),materials=new Map(),surfaceMaterials=new Map();
+ function surface(color,name){const key=name+':'+color;if(!surfaceMaterials.has(key)){const m=detailTerrainMaterial(mat(color),name);surfaceMaterials.set(key,m);owned.add(m);}return surfaceMaterials.get(key);}
  function mat(color){if(!materials.has(color)){const m=new T.MeshStandardMaterial({color,roughness:.82});materials.set(color,m);owned.add(m);}return materials.get(color);}
  const boxGeo=new T.BoxGeometry(1,1,1),sphereGeo=new T.SphereGeometry(1,12,8),coneGeo=new T.ConeGeometry(.24,.62,16),discGeo=new T.CylinderGeometry(1,1,1,20);[boxGeo,sphereGeo,coneGeo,discGeo].forEach(x=>owned.add(x));
  function mesh(parent,geo,color,x,y,z,sx=1,sy=1,sz=1){const m=new T.Mesh(geo,mat(color));m.position.set(x,y,z);m.scale.set(sx,sy,sz);parent.add(m);return m;}
@@ -52,9 +54,9 @@ function mount3D(canvas){
  for(let i=0;i<120;i++)g=advanceTitlePark(g,1/15);
  const b=boardFor(g),flashes=new Map(),stands=new Map(),cones=new Map(),indicators=[],reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const cx=b.minX+(b.width-1)/2,cz=b.minZ+(b.height-1)/2;
- box(root,0x916b49,cx,-.25,cz,b.width+.09,.38,b.height+.09);box(root,0x795638,cx,-.405,cz,b.width+.16,.075,b.height+.16);
+ box(root,0x916b49,cx,-.25,cz,b.width+.09,.38,b.height+.09).material=surface(0x916b49,'Base');box(root,0x795638,cx,-.405,cz,b.width+.16,.075,b.height+.16).material=surface(0x795638,'Skirt');
  const grass=[0x8db963,0x92bf68,0x89b35e,0x98c16c],dirt=[0xe3bb83,0xdab07a,0xe8c18c,0xdfb57e];
- for(const t of b.tiles){const p=isPath(t),base=p?dirt[(t.s||0)%4]:t.kind==='approach'?0xc4b7a1:grass[t.id%4];box(root,base,t.x,-.055,t.z,.976,.14,.976);
+ for(const t of b.tiles){const p=isPath(t),base=p?dirt[(t.s||0)%4]:t.kind==='approach'?0xc4b7a1:grass[t.id%4];box(root,base,t.x,-.055,t.z,.976,.14,.976).material=surface(base,p||t.kind==='approach'?'Path':t.kind==='lawn'?'Lawn':'Grass');
   if(p){const arrow=group(root,t.x,.035,t.z),material=new T.MeshStandardMaterial({color:0xf7dfb2,emissive:0xfff5cb,emissiveIntensity:0,roughness:.8});owned.add(material);if(t.kind==='path'){const a=pathAt(t.s,b.routes[t.route]),q=pathAt(t.s+.5,b.routes[t.route]);arrow.rotation.y=Math.atan2(q.x-a.x,q.z-a.z);const left=box(arrow,0xf7dfb2,-.065,0,0,.045,.012,.23),right=box(arrow,0xf7dfb2,.065,0,0,.045,.012,.23);left.rotation.y=.65;right.rotation.y=-.65;left.material=right.material=material;}else{const marker=mesh(arrow,discGeo,0xf7dfb2,0,0,0,.27,.012,.27);marker.material=material;}indicators.push({tile:t,material});}
  }
  function propFallback(type){const p=new T.Group();if(type==='tree'||type==='shrub'){box(p,0x865a36,0,.25,0,.13,.5,.13);mesh(p,sphereGeo,0x5e9d57,0,.62,0,.34,.4,.34);}else if(type==='fountain'){mesh(p,discGeo,0xdac5a3,0,.12,0,.39,.24,.39);mesh(p,discGeo,0x70c8e8,0,.25,0,.32,.03,.32);}else{box(p,0xd6a06c,0,.15,0,.65,.3,.5);}return p;}

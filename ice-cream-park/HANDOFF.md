@@ -50,3 +50,9 @@
 
 ### Visual communication acceptance criteria (all future passes)
 - Preserve flavor hue and silhouette, scoop order readability, path direction, beat timing, placement/coverage and upgrade marks, hazard warnings and outcomes, selection states and success/failure/conflict distinctions. Decorative detail must never compete with these signals. Keep effect duration and animation timing driven by the simulation. Check desktop, mobile, 2D and AR separately; distinguish source-level preservation from visual verification. No gameplay changes for cosmetic passes. If a visual enhancement reduces communication quality, revise or revert it.
+
+## Visual polish pass 02 — terrain surface materials
+- Applied restrained neutral micro-grain and matte surface response to the actual instanced terrain GLB materials and the independent title board. Original tile colors, shape, bare lots, path trim and placement/coverage markings unchanged. Noise is bounded to 2.5–4.5% per material and fades at small screen sizes to avoid shimmer. Shared templates are not mutated; existing textures remain intact. No extra geometry or draw calls. Added surface profile and material isolation tests; visual and device verification pending.
+
+## Visual polish pass 03 — stand finish and identity
+- Distinct cabinet, awning, signage and crest material finishes. Raised fruit ornament emphasis on six fruit carts only, leaving side badges, cherry and Unscooper crests, simulation footprint and all timing/coverage cues untouched. Existing GLBs remain unchanged; runtime geometry clones are disposed. Previous finish pass CI succeeded; signage and terrain validation pending.
