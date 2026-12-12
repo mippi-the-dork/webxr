@@ -79,9 +79,23 @@ export const cueStyles=Object.freeze({
  log:{color:'#946036',life:.74},ruined:{color:'#72656e',life:.78},
  ...Object.fromEntries(Object.entries(TYPES).filter(([type])=>type!=='reclaim').map(([type,{color}])=>['add:'+type,{color:'#765137',flavorColor:'#'+color.toString(16).padStart(6,'0'),life:.62}]))
 });
-export function cueSample(kind,age){
+export function cueSample(kind,age,reduced=false){
  const life=cueStyles[kind].life,u=Math.max(0,Math.min(1,age/life));
- return {alpha:Math.min(1,(1-u)*3.5),size:.40+.1*Math.sin(Math.PI*u),rise:.22*u};
+ const alpha=Math.min(1,(1-u)*3.5);
+ if(reduced)return {alpha,size:.44,rise:0};
+ const pop=Math.sin(Math.PI*Math.min(1,u/.38)),ease=1-(1-u)*(1-u);
+ // Keep every glyph above its recipe. Motion is a secondary, redundant cue.
+ if(kind.startsWith('add:'))return {alpha,size:.40+.10*pop,rise:.24*ease};
+ if(kind==='removed')return {alpha,size:.44+.04*pop,rise:.10*Math.sin(Math.PI*u)};
+ if(kind==='log')return {alpha,size:.43+.07*pop,rise:.12*ease};
+ if(kind==='clash')return {alpha,size:.44+.06*pop,rise:.06*ease};
+ if(kind==='capped')return {alpha,size:.44+.045*pop,rise:.08*ease};
+ if(kind==='ruined')return {alpha,size:.43+.05*pop,rise:.14*ease};
+ return {alpha,size:.40+.05*pop,rise:.12*ease};
+}
+export function scoopBurstSample(age,reduced=false){
+ const u=Math.max(0,Math.min(1,age/.32)),ease=1-(1-u)*(1-u);
+ return {opacity:.8*(1-u)*(1-u),scale:reduced?1.35:1+1.45*ease};
 }
 // Draw the same compact, non-textual glyph in both renderers.
 export function paintCue(ctx,kind){
