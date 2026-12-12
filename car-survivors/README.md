@@ -34,3 +34,6 @@ Central stat derivation and 19 ordinary equipment definitions, additive/multipli
 
 ## Prototype 06
 Nine base weapon rank tables, seven advanced forms, stat allowlists, rank descriptions, returning blades, boundary ricochet, randomized area strikes and per-projectile piercing. Recipes temporarily offered at level-up; crate eligibility, fusions and gifts remain pending. Added dedicated test workflow; results not yet verified. All numbers provisional. Next: reward crates, enemy/wave director, additional weapon families.
+
+## Prototype 07
+Prototype 06 GitHub Actions passed (48891784039). Added 30 authored wave rows, 13 timed elite/boss events, threat/density-aware population caps, XP denominations, crate rewards and 30-minute survival victory. Advanced weapons now crate-only; crates dropped at or after five minutes may advance eligible weapons. Earlier crates upgrade owned equipment or grant scrap. Scrap is run-local until Garage persistence. Both renderers display crate and elite placeholders. New tests pending execution; browser and balance verification outstanding.

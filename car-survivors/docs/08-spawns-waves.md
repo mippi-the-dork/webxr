@@ -27,3 +27,7 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 08-023 | Wave stress test and mobile/AR parity
 
 Every stage needs one row per wave with start/end, enemy IDs, minimum population, interval, amount, boss, reward and event. Exact reference timings and populations remain outstanding.
+
+## Prototype 07 first circuit
+
+[Director data](../director.mjs) contains thirty individual minute rows (0–29), specifying interval, batch, population cap and relative enemy weights. Ordinary population caps grow 12→350; timed encounters reserve up to 12 additional slots. Previous enemies persist. Elites at 0:45, 2:00, 4:00; first boss at 5:00; additional alternating events from 8:00 every 2:30, last scheduled boss at 29:00. Survive 30 minutes for victory. These are original prototype pacing values, not final balanced equivalents. Separate stage tables, minimum population guarantees, formations and cleanup remain pending.

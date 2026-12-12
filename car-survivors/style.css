@@ -2,3 +2,5 @@
 #upgrades{position:absolute;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,440px);background:#252923f5;border:1px solid #ac986d;border-radius:12px;padding:22px;box-shadow:0 0 0 100vmax #0008}#upgrades h2{margin:0 0 14px;font-size:20px;color:#f0bf69}#upgrades button{display:block;width:100%;text-align:left;margin-top:8px;padding:14px}
 
 #build{position:absolute;left:12px;bottom:56px;max-width:85vw;background:#202321dd;border:1px solid #777d6e;border-radius:6px;padding:8px 12px;font-size:12px;pointer-events:none}
+
+.reward-panel{position:absolute;z-index:4;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92vw,440px);background:#252923;border:2px solid #cda65d;border-radius:12px;padding:24px;box-shadow:0 0 0 100vmax #0008}.reward-panel h2{color:#f0bf69;margin:0}.reward-panel button{width:100%}

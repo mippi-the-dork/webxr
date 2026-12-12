@@ -49,3 +49,7 @@ Recipes are initial design targets; each condition, rank and behavior must be ch
 | Tesla Strike | Twin Mount | Thunder Grid |
 
 Requires base rank 8 and equipment rank 1. Provisional delivery via level-up choice (reward crates pending). Replaces base weapon in same slot, preserves equipment and prevents reacquisition of evolved parent. These are prototype recipes; distinct future facing-directed weapon may require revisiting Bulletstorm naming. Fusion and gift mechanics remain outstanding.
+
+## Prototype 07 delivery update
+
+Ordinary level-up offers no longer include advanced forms. An eligible crate dropped at or after five minutes evolves the first eligible recipe, then resolves remaining rewards. Eligibility evaluated at collection; rank and slot rules unchanged. This is a provisional first-circuit rule, not the final stage-specific crate table.

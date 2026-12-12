@@ -26,3 +26,7 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 11-022 | Reward screen pause and overflow handling
 
 
+
+## Prototype 07 salvage crates
+
+Elite and boss wrecks drop a crate plus XP. XP denominations 1, 2, 3, 10, 25. Crates contain one, three or five rewards based on seeded roll and Luck. Owned non-max equipment upgrades are chosen independently; if none, award 25 Scrap scaled by Scrap Gain. Crates dropped at or after five minutes can evolve one eligible weapon first. Collection pauses simulation until acknowledged. Pending XP choices are processed afterward. Wallet persistence, pickup types and exact reward probabilities pending.

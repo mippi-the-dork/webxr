@@ -34,3 +34,16 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 07-030 | Complete per-stage enemy variant register | still to enumerate
 
 Each actual enemy record must include appearance, behavior, stats, scaling, drop profile, spawn groups and tests. Current four types are prototypes.
+
+## Prototype 07 enemy definitions
+
+| Enemy | Base HP | Speed | Contact | XP | Size |
+|---|---:|---:|---:|---:|---:|
+| Compact Car | 2 | 5 | 10 | 1 | 1 |
+| Motorcycle | 1 | 9 | 7 | 1 | 0.7 |
+| Heavy Truck | 9 | 3.5 | 18 | 3 | 1.35 |
+| Interceptor | 4 | 7 | 12 | 2 | 1 |
+| Elite Muscle Car | 60 | 6.5 | 22 | 10 | 1.6 |
+| Heavy War Rig | 220 | 4.5 | 30 | 25 | 2.2 |
+
+Elite and boss drop salvage crates. Both presently use pursuit steering; distinct boss attacks pending. HP scales by Threat and +12% per elapsed three-minute segment. All values provisional.
