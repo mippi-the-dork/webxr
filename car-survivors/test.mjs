@@ -129,3 +129,6 @@ import {weaponAssembly,ATTACHMENT_PART_CAP} from './weapon-art.mjs';
 
 import {landmarks} from './landmarks.mjs';
 {for(const stage of stages){const parts=landmarks(stage.id);assert.ok(parts.length>0&&parts.length<=96);assert.equal(parts,landmarks(stage.id));assert.ok(parts.every(p=>p.radius+Math.hypot(p.w,p.d)/2+Math.abs(p.t)<82&&p.w>0&&p.h>0&&p.d>0));assert.ok(parts.filter(p=>p.kind==='tank').length<=32)}assert.notDeepEqual(landmarks('terminal'),landmarks('training'))}
+
+import {itemDescription,itemContext} from './item-help.mjs';
+{const q=create();assert.ok(itemDescription('magnetic-core').includes('Does not increase XP'));assert.ok(itemContext('magnetic-core',q).includes('No compatible'));q.weapons=[{id:'event-horizon',rank:1}];assert.ok(itemContext('magnetic-core',q).includes('Event Horizon'));assert.notEqual(iconPath('magnetic-core'),iconPath('magnet'));for(const e of equipment)assert.ok(itemDescription(e.id).length>10)}

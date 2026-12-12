@@ -1,0 +1,12 @@
+# Wreckoning feedback backlog
+
+- [x] Corner HUD without panel backgrounds; center resume and Escape.
+- [x] Human-readable equipment descriptions, contextual compatibility and recipe hints; Magnetic Core icon differentiation.
+- [x] Increased speed-responsive rain and darker atmosphere; wider buildings.
+- [ ] Low ground-level moving fog with readability checks in both views.
+- [ ] Potholes with short severe slowdown; construction barriers and collapsed road routes with navigable gaps.
+- [ ] Boss-specific telegraphed ranged attacks and external garage entry spawning.
+- [ ] Weapon attack VFX audit, enemy destruction and explosions, spherical XP pickups.
+- [ ] Procedural sound synthesis improvements and impact variety.
+- [ ] Victory and defeat presentation, fanfare and transition polish.
+- [ ] Further tooltip coverage, visual verification, performance and balance.
