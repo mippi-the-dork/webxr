@@ -26,5 +26,19 @@ test('matched set pursuit measures accessibility across expedition lengths',()=>
  const rows=[];
  for(const target of Object.keys(STONE_SETS))for(const length of [12,24,36])for(const seed of [1,43,211])for(const aware of [false,true])rows.push(studyBuild(seed,length,target,aware));
  assert.equal(rows.length,21*3*3*2);
- console.log('HEX134_BUILD '+JSON.stringify(rows));
+ // Keep each log line below runner truncation limits; preserve the full comparison.
+ for(const target of Object.keys(STONE_SETS)){
+  const sample=rows.filter(r=>r.target===target);
+  const groups=[];
+  for(const length of [12,24,36])for(const aware of [false,true]){
+   const group=sample.filter(r=>r.length===length&&r.aware===aware),wins=group.filter(r=>r.completion),missing={};
+   for(const row of group)for(const id of row.missing)missing[id]=(missing[id]??0)+1;
+   groups.push({length,aware,n:group.length,completed:wins.length,completionStages:wins.map(r=>r.completion),remainingBattles:wins.map(r=>length-r.completion),missing});
+  }
+  console.log('HEX134_SET '+JSON.stringify({target,groups}));
+ }
+ for(const length of [12,24,36])for(const aware of [false,true]){
+  const group=rows.filter(r=>r.length===length&&r.aware===aware),wins=group.filter(r=>r.completion);
+  console.log('HEX134_TOTAL '+JSON.stringify({length,aware,n:group.length,completed:wins.length,usable:wins.filter(r=>r.completion<length).length,remaining:wins.reduce((n,r)=>n+length-r.completion,0)}));
+ }
 });
