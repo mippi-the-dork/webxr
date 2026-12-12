@@ -73,3 +73,6 @@ Both camera projections are modeled in visibility.mjs. Spawn candidates must be 
 - 28: All Lanes Closed — 7 per batch, 330 target, pincer
 - 29: Final Stand — 8 per batch, 350 target, pincer
 Relief floors 35%, pincer floors 80%, otherwise 65%. Relief suppresses recycling above target and retires at most eight distant ordinary enemies every 0.25 stage seconds, without rewards. Pincer alternates spawn sides per batch; pursuit biases one side per batch. These are composition and deployment identities, not yet formation AI. Stage modifiers and compressed training schedule retained.
+
+## Prototype 22 traffic
+Enemy steering follows short track-relative waypoints with limited heading changes and acceleration/braking; nearby living vehicles repel via spatial grid, bounded displacement, no damage or XP. Heavy/pincer spawn batches get temporary lane and lead assignments for six stage seconds. This is initial formation behavior, not a synchronized convoy or roadblock system. Frozen vehicles remain stationary. Recycling clears movement momentum and formation.

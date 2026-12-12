@@ -79,3 +79,6 @@ Prototype 19 regression passed (48936555235). Authored 30 named waves with five 
 
 ## Prototype 21
 Five-lobed track retained, centerline radius enlarged to 190 and amplitude 24, perpendicular width 36. Bounded player heading rate, acceleration/deceleration, curb braking, Nitro (Shift or hold button), camera angle easing, 72% vehicle scale and 88% projectile radius, dashboard-style segmented meters and odometer counters, unlocked-first roster. Previous prototype 20 tests passed. Formation/separation work deferred to avoid mixing unrelated AI changes with geometry correction. New tests and browser inspection pending; parameters provisional.
+
+## Prototype 22
+Prototype 21 regression passed (48939335102). Four physical handling multipliers for all 50 vehicles: acceleration, top speed, braking, turning. Family defaults with 11 individual overrides. Player speed bonuses stack with chassis top-speed multiplier; garage selection preview includes speed upgrade. Enemy heading-limited waypoint steering, bounded acceleration and separation through spatial grid; six-second lane/lead assignments for heavy and pincer batches. Recycling clears velocity/formation. No full rigid-body physics or coordinated roadblocks; tuning and browser playtest pending. New regression pending.

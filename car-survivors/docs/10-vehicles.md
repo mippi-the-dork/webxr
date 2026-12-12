@@ -110,3 +110,6 @@ Five starters replace the earlier twenty: Outlaw, Roadkill, Last Call, Backfire,
 - gridlock: best 480
 - payload: discovered 10
 - delivery-doom: best 540
+
+## Prototype 22
+All fifty vehicles use handling profiles via twelve chassis defaults and eleven individual overrides. Vehicle selection displays actual acceleration, top speed (including enabled garage speed), braking, turning. Distinct handling data is separate from visual chassis and weapon bonuses.

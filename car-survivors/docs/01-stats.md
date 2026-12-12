@@ -38,3 +38,6 @@ For each stat: baseline, units, modifiers, cap, calculation order, affected weap
 ## Statistical contract 05
 
 Neutral multipliers are 1. Flat stats begin at 0 unless stated. Durability starts at 100, base movement 12 world units/s, pickup radius 3 units, base contact immunity 0.5s. Equipment stat changes add to the neutral multiplier unless explicitly multiplicative. Durability and pickup radius multiply per rank. Cooldown floor is 0.1. Contact hit = max(1, attack damage - armor); one shared invulnerability timer; revival restores 50% durability and grants 2s immunity (provisional). XP retains fractions internally. Threat currently scales enemy HP/speed and spawn interval; population modifiers are outstanding. Damage and projectile rank curves remain provisional. Luck, scrap gain, traffic density and fever are specified but not connected to their full gameplay consumers. No checklist completion claimed.
+
+## Prototype 22 driving stats
+Acceleration (30 baseline units/s²), Top Speed (12 baseline units/s before existing Speed bonuses), Braking (46 baseline units/s²), Turning (3.8 baseline rad/s). Each vehicle has a chassis multiplier and optional individual overrides. Speed equipment, garage and vehicle Speed bonuses retain additive behavior before top speed multiplier. No new equipment or garage upgrades yet. Tuning provisional.
