@@ -40,7 +40,7 @@ import {tileArt,cartArt2D,propArt2D,gateArt2D,logArt2D,birdArt2D,coneArt,arrowAr
 import {encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
 import {ACCESS_KEY,canCreate,readShared,proofLayout,recordTest,loadStaticLayout} from './creative-core.mjs?v=20261208-39';
 import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './asset-models.mjs?v=20261208-25';
-import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=20261208-visual1';
+import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=visual2';
 import {MODIFIER_LESSONS,modifiersFor,lessonsThrough,loadModifiers,markModifiers,orderSpeedMarkup,orderInputMarkup,orderEntryBeatMarkup} from './modifier-guide.mjs?v=20261209-practice2';
 import {segmentDisplay,beatBob,sfxVolume,speedStreakSample,rejectionReason,arrivalMarkers,displayConePosition,interactionCue,cueStyles,cueSample,paintCue,orderSequence} from './presentation.mjs?v=20261208-hop1';
 import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261209-replace1';
@@ -628,7 +628,7 @@ $('guided-skip').onclick=()=>{if(confirm(guided?.mandatory?'Skip guided lessons 
 
 let titlePresentation=null,titlePresentationEpoch=0;
 function stopTitlePresentation(){titlePresentationEpoch++;titlePresentation?.();titlePresentation=null;}
-function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=visual1').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
+function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=visual2').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
 function showTitleScreen(){
  if(game.customLevel||practiceSession||session||game.phase==='run')return;
  titleActive=true;document.body.classList.add('title-active');canvas.inert=true;controls.enabled=false;
