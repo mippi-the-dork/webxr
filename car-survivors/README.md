@@ -121,3 +121,6 @@ Prototype 33 regression passed (48949934765). Shared deterministic cosmetic comb
 
 ## Prototype 35
 Prototype 34 regression failed (48951563384) on arc fixture missing x/z coordinates; corrected fixture. Added original procedural Web Audio engine sound, brake/boost noise, weapon and wreck cues, enemy warnings, progression sounds and simple original bass loop. User gesture unlock; master/engine/effects/music volume and mute persisted independently. Bounded queue 64 and 24 concurrent transient voices, per-kind throttling, distance attenuation, silence engine/music during pause/menu/reward, no gameplay RNG. Browser audio and regression verification pending; provisional synthesis, not final sound design.
+
+## Prototype 36
+Prototype 35 regression and benchmark passed (48953326152, 48953326165). Added Chromium Playwright browser workflow, desktop startup/3D/2D/keyboard Nitro/pause/resume/restart, audio settings persistence and three viewport layout checks, screenshots and failure traces. Browser CI installs Playwright only for testing; no runtime dependency. Fixed view initialization reentry/fallback, held Nitro reset, paused audio settings input and idle boost intent. New browser workflow pending; no claim of visual/audio listening QA.

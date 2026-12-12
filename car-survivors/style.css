@@ -32,3 +32,5 @@ header>a{font-size:12px;color:#e0d5bd;padding:8px 0}header nav{margin-left:0;fle
 @media(prefers-reduced-motion:reduce){.dial-fill{transition:none}.odo-reel{animation:none!important}}
 
 .audio-settings{z-index:40;display:grid;gap:14px}.audio-settings label{display:flex;align-items:center;justify-content:space-between;gap:12px}.audio-settings input[type=range]{width:65%;accent-color:#e8bc68}.audio-settings input[type=checkbox]{accent-color:#e8bc68}.audio-settings button{background:#f3dfb2;color:#252923}
+
+@media(max-width:650px){header nav{flex-wrap:wrap;max-width:56vw;justify-content:flex-end}.hud-clock{max-width:39vw}.hud-clock span{overflow-wrap:anywhere}.dashboard-lower{flex-wrap:wrap}.dashboard-lower #nitro-button{flex:1;min-width:70px}.audio-settings{max-height:85dvh;overflow:auto}}

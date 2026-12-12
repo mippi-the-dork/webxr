@@ -1,0 +1,2 @@
+import {defineConfig} from '@playwright/test';
+export default defineConfig({testDir:'.',testMatch:'browser.spec.mjs',timeout:45000,workers:1,use:{browserName:'chromium',headless:true,launchOptions:{args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']},trace:'retain-on-failure'},webServer:{command:'python3 -m http.server 8765 --bind 127.0.0.1',cwd:'..',url:'http://127.0.0.1:8765/car-survivors/',reuseExistingServer:false,timeout:15000}});

@@ -1,0 +1,29 @@
+name: Wreckoning browser smoke tests
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'car-survivors/**'
+      - '.github/workflows/wreckoning-browser.yml'
+jobs:
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: car-survivors
+        run: npm install --no-save --package-lock=false @playwright/test@1.56.1
+      - working-directory: car-survivors
+        run: npx playwright install --with-deps chromium
+      - working-directory: car-survivors
+        run: npx playwright test --config playwright.config.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: wreckoning-browser-results
+          path: |
+            car-survivors/browser-artifacts/
+            car-survivors/test-results/
