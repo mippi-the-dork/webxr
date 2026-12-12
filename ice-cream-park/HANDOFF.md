@@ -107,3 +107,6 @@
 
 ## Visual polish 09D — 2D/3D navigation continuity
 - Validation 129 passed. Capture camera world-space focus and relative fit zoom before in-place renderer switch, then restore the focus in the destination renderer after board reconstruction and fit. Flat camera restore uses viewport-independent world coordinates and existing pan limits. 3D restores focus and relative zoom at default orbit orientation, not the previous rotation. Existing gesture arbitration, explicit Fit and new-board reset unchanged. Validation and visual review pending.
+
+## Visual polish 09E — measured mobile framing
+- Validation 130 passed. Score actual HUD-free rectangles against board dimensions, including alternate portrait columns and landscape corridor. Do not inflate valid small regions; only use an explicitly obstructed central fallback if no positive free rectangle exists. Existing pan, zoom, AR and gameplay unchanged. Physical mobile review pending.

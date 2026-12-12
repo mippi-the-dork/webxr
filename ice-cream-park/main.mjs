@@ -1,4 +1,5 @@
 import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=guided-batch-b1';
+import {mobilePlayArea} from './mobile-framing.mjs?v=1';
 import {cameraFitDistance,cameraDistanceLimits,cameraDirection} from './camera-framing.mjs?v=1';
 import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=visual9d';
 import {boardCompass,compassBounds,compassRotation,COMPASS_SIZE,paintCompassArrow,paintCompassLetter,paintCompass2D} from './compass.mjs?v=20261208-compass1';
@@ -120,25 +121,9 @@ controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=true;
 let viewportW=0,viewportH=0,fitPending=true,viewFrame=null,framePending=false,defaultFitDistance=1;
 const flatCamera=new FlatCamera(),flatGesture=new CameraGesture(9);
 // Fit the board between the actual HUD rectangles, not the full-screen camera.
-function playArea(w,h){const portrait=w<h,compact=!portrait&&h<=500,top=$('top-hud').getBoundingClientRect?.(),bottom=$('bottom-hud').querySelector('.controls').getBoundingClientRect?.();
- const measured=top?.width>0&&bottom?.width>0;
- let left=measured?Math.max(6,top.left+5):12,right=measured?Math.min(w-6,top.right-5):w-12;
- let y1=measured?top.bottom+8:portrait?125:compact?74:110;
- const y2=measured?bottom.top-8:h-(portrait?265:compact?115:195);
- // On a short landscape screen the central corridor between the two cards
- // can be taller than the full-width strip underneath them.
- if(!portrait&&measured){const order=$('order-panel').getBoundingClientRect?.(),stats=$('park-sidebar').getBoundingClientRect?.(),header=$('instructions-hud').getBoundingClientRect?.();
-  if(order?.width>0&&stats?.width>0&&header?.width>0){const l=order.right+8,r=stats.left-8,t=header.bottom+8,score=(w,h)=>Math.min(w,h*(compact?2.1:1.6));if(score(r-l,y2-t)>score(right-left,y2-y1)*1.08){left=l;right=r;y1=t;}}
- }
- // Tall multi-recipe tickets can leave almost no space below them on a
- // narrow phone. Use the empty column under the stats instead if it fits
- // a larger, fully visible board and its compass.
- if(portrait&&measured&&y2-y1<110){const order=$('order-panel').getBoundingClientRect(),stats=$('park-sidebar').getBoundingClientRect(),header=$('instructions-hud').getBoundingClientRect(),l=order.right+8,r=w-8,t=Math.max(stats.bottom,header.bottom)+8;
-  const score=(w,h)=>Math.min(w/(board.width+4),Math.max(0,h)/(board.height+4));
-  if(r-l>=92&&score(r-l,y2-t)>score(right-left,y2-y1)*1.15){left=l;right=r;y1=t;}
- }
- const center=Math.max(42,Math.min(h-42,(y1+y2)/2)),height=Math.max(72,y2-y1);
- return {left,right,top:center-height/2,bottom:center+height/2,cx:(left+right)/2,cy:center,w:Math.max(50,right-left),h:height,portrait,compact};
+function playArea(w,h){
+ const rect=id=>$(id)?.getBoundingClientRect();
+ return mobilePlayArea(w,h,{top:rect('top-hud'),bottom:$('bottom-hud').querySelector('.controls')?.getBoundingClientRect(),order:rect('order-panel'),stats:rect('park-sidebar'),header:rect('instructions-hud')},board.width,board.height);
 }
 function updateViewFrame(){if(session)return;const w=viewportW||innerWidth,h=viewportH||innerHeight;if(w<1||h<1)return;const a=viewFrame=playArea(w,h);camera.setViewOffset(w,h,w/2-a.cx,h/2-a.cy,w,h);camera.updateProjectionMatrix();framePending=false;}
 function fit(){if(session)return;const w=viewportW||innerWidth,h=viewportH||innerHeight;if(w<1||h<1)return;
