@@ -908,3 +908,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-91A: centered 3D camera and idle orbit
 
 - User requested removal of 3D camera panning, retain rotation/pitch/zoom, automatically rotate after five seconds of inactivity. Remove pan state and translation gesture; drag orbits, pinch only zooms, 2D pan untouched. Idle orbit 2 degrees/sec on existing ambient loop, reset on camera gesture/recenter/view entry; suspend during targeting, previews, committed animations, dialogs, outcome, hidden canvas and reduced motion. Camera accent remains temporary. Add pure timing tests and camera diagnostics; direct gesture and idle verification pending. Hex-91 regression/design/audit passed, browser running at check. Next Hex-92 readability.
+
+## Hex-91B: supplied title artwork
+
+- User uploaded `tectonic-tactics-logo.png` directly to main at da99123. Replace old cover/portrait caption and redundant right-side text wordmark with the provided square logo; preserve menu choices, tagline, accessible dialog name and original image proportions. Responsive containment for desktop, portrait and short landscape. No changes to gameplay or camera. Browser validation pending. Next Hex-92.
