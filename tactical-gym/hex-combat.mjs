@@ -501,14 +501,33 @@ export function orient(s,id,face){const u=unit(s,id);if(s.outcome||!u||u.team!==
 export function beginEnemy(s){if(s.phase!=='player'||s.outcome)return false;s.undo=null;for(const u of alive(s))if(u.team==='player')u.reserve=Math.min(reserveCapacity(u),u.ap);s.combo={};s.phase='enemy';for(const u of alive(s))if(u.team==='enemy'){u.ap=Math.max(1,baseAP(u)+(u.reserve??0)-(s.slowed?.[u.id]?1:0));u.reserve=0;}s.slowed={};event(s,'phase','Enemy phase');return true;}
 // Deterministic role policies. All decisions use legal commands and committed geometry.
 function tacticalEnemyTarget(s,u,foes,attack){const candidates=foes.filter(v=>!reason(s,u.id,attack,v.pos));if(!['hunter','oracle','titan','breaker'].includes(u.role))return candidates.sort((a,b)=>a.hp-b.hp||a.id.localeCompare(b.id))[0];const value=v=>{const a=actionSpec(s,u.id,attack),n=attackComponents(s,u,v,attack,a).reduce((sum,x)=>sum+x.amount,0);return (n>=v.hp?20:0)+Math.min(n,v.hp)*2+(u.role==='hunter'&&tile(s,v.pos).h<tile(s,u.pos).h?1:0)-v.hp*.15;};return candidates.sort((a,b)=>value(b)-value(a)||a.id.localeCompare(b.id))[0];}
-function tacticalPush(s,u,foes){const board=field(s);return foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>{const l=shoveLanding(board,s.units,u,v),base=actionSpec(s,u.id,'shove').damage,extra=l.kind==='edge'?3:l.kind==='collision'?2:l.damage??0,blocker=l.blocker?unit(s,l.blocker):null;return {v,l,score:Math.min(v.hp,base+extra)*2+(base+extra>=v.hp?12:0)+(blocker?.team==='player'?1:blocker?.team==='enemy'?-5:0)};}).filter(x=>x.l.kind==='edge'||x.l.kind==='collision'||x.l.damage>0).sort((a,b)=>b.score-a.score||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];}
+function tacticalPush(s,u,foes){const board=field(s);return foes.filter(v=>!reason(s,u.id,'shove',v.pos)).map(v=>{const l=shoveLanding(board,s.units,u,v),base=actionSpec(s,u.id,'shove').damage,extra=l.kind==='edge'?3:l.kind==='collision'?2:l.damage??0,blocker=l.blocker?unit(s,l.blocker):null;const opens=l.kind==='push'&&base+extra<v.hp&&['titan','breaker'].includes(u.role)&&alive(s).some(w=>w.team===u.team&&w.kind==='marksman'&&w.ap>=actionSpec(s,w.id,'shoot').cost&&distance(s,w.pos,l.dest)<=actionSpec(s,w.id,'shoot').range&&clearLine(s,w.pos,l.dest)&&(distance(s,w.pos,v.pos)>actionSpec(s,w.id,'shoot').range||!clearLine(s,w.pos,v.pos)));return {v,l,opens,score:Math.min(v.hp,base+extra)*2+(base+extra>=v.hp?12:0)+(blocker?.team==='player'?1:blocker?.team==='enemy'?-5:0)+(opens?4:0)};}).filter(x=>x.opens||x.l.kind==='edge'||x.l.kind==='collision'||x.l.damage>0).sort((a,b)=>b.score-a.score||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id))[0];}
+// Earthbinders can prepare a shot for a living ranged ally that has AP remaining.
+function formationLower(s,u,foes){
+ const shooters=alive(s).filter(w=>w.team===u.team&&w.kind==='marksman'&&w.ap>=actionSpec(s,w.id,'shoot').cost);
+ if(!shooters.length)return null;
+ const options=foes.filter(v=>v.hp>2&&!reason(s,u.id,'lower',v.pos)).map(v=>{
+  const next=checkpoint(s);act(next,u.id,'lower',v.pos);
+  const target=unit(next,v.id);
+  if(!target.hp||next.outcome)return {v,value:0};
+  let value=0;
+  for(const w of shooters){if(reason(next,w.id,'shoot',target.pos))continue;
+   const a=actionSpec(s,w.id,'shoot'),old=reason(s,w.id,'shoot',v.pos)?0:attackComponents(s,w,v,'shoot',a).reduce((n,x)=>n+x.amount,0),now=attackComponents(next,unit(next,w.id),target,'shoot',a).reduce((n,x)=>n+x.amount,0);
+   value+=Math.max(0,now-old);
+  }
+  return {v,value};
+ }).filter(x=>x.value>0).sort((a,b)=>b.value-a.value||a.v.hp-b.v.hp||a.v.id.localeCompare(b.v.id));
+ return options[0]?.v??null;
+}
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
- const u=alive(s).find(u=>u.team==='enemy'&&u.ap>0);
+ const ready=alive(s).filter(u=>u.team==='enemy'&&u.ap>0),foesNow=alive(s).filter(u=>u.team==='player');
+ const support=ready.find(u=>u.kind==='shaper'&&formationLower(s,u,foesNow));
+ const u=support??ready[0];
  if(!u){checkOutcome(s,true);if(!s.outcome){s.phase='player';s.round++;s.guard=null;s.braced={};for(const p of alive(s))if(p.team==='player'){p.ap=baseAP(p)+(p.reserve??0);p.reserve=0;}event(s,'phase','Player phase');}return null;}
  const foes=alive(s).filter(v=>v.team==='player');
- if(u.kind==='medic'){const ally=alive(s).filter(v=>v.team===u.team&&v.id!==u.id&&!reason(s,u.id,'rune',v.pos)).sort((a,b)=>(CLASSES[b.kind].hp-b.hp)-(CLASSES[a.kind].hp-a.hp))[0];if(ally){act(s,u.id,'rune',ally.pos);return {id:u.id,action:'rune'};}}
- if(u.kind==='shaper'){const target=foes.filter(v=>!reason(s,u.id,'lower',v.pos)).sort((a,b)=>a.hp-b.hp)[0];if(target){act(s,u.id,'lower',target.pos);return {id:u.id,action:'lower'};}}
+ if(u.kind==='medic'){const ally=alive(s).filter(v=>v.team===u.team&&v.id!==u.id&&!reason(s,u.id,'rune',v.pos)).sort((a,b)=>(CLASSES[b.kind].hp-b.hp)-(CLASSES[a.kind].hp-a.hp))[0];if(ally){act(s,u.id,'rune',ally.pos);return {id:u.id,action:'rune'};}const cost=actionSpec(s,u.id,'rune').cost;if(u.ap>cost){const wounded=alive(s).filter(v=>v.team===u.team&&v.id!==u.id&&CLASSES[v.kind].hp-v.hp>=2);const options=[...routes(s,u,'move')].filter(([,route])=>!route.damage).flatMap(([p])=>wounded.filter(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'rune').range&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1).map(v=>({p,v,missing:CLASSES[v.kind].hp-v.hp,threat:Math.min(...foes.map(w=>distance(s,p,w.pos)))}))).sort((a,b)=>b.missing-a.missing||b.threat-a.threat||a.p-b.p);if(options.length){act(s,u.id,'move',options[0].p);return {id:u.id,action:'move'};}}}
+ if(u.kind==='shaper'){const target=formationLower(s,u,foes)??foes.filter(v=>!reason(s,u.id,'lower',v.pos)).sort((a,b)=>a.hp-b.hp)[0];if(target){act(s,u.id,'lower',target.pos);return {id:u.id,action:'lower'};}}
  if(u.kind==='assassin'&&!foes.some(v=>!reason(s,u.id,'strike',v.pos))){const landing=targets(s,u.id,'leap').filter(p=>foes.some(v=>distance(s,p,v.pos)===1&&Math.abs(tile(s,p).h-tile(s,v.pos).h)<=1)).sort((a,b)=>tile(s,b).h-tile(s,a).h||a-b)[0];if(landing!==undefined){act(s,u.id,'leap',landing);return {id:u.id,action:'leap'};}}
  if(u.kind==='geomguard'&&tile(s,u.pos).h<1&&!reason(s,u.id,'raise',u.pos)&&foes.some(v=>distance(s,u.pos,v.pos)<=3)){act(s,u.id,'raise',u.pos);return {id:u.id,action:'raise'};}
  if(u.kind==='bombardier'){const groups=foes.filter(v=>!reason(s,u.id,'volley',v.pos)).map(v=>({v,n:foes.filter(w=>w.id!==v.id&&distance(s,w.pos,v.pos)===1&&tile(s,w.pos).h===tile(s,v.pos).h).length})).sort((a,b)=>b.n-a.n||a.v.hp-b.v.hp);if(groups.length){act(s,u.id,'volley',groups[0].v.pos);return {id:u.id,action:'volley'};}}
