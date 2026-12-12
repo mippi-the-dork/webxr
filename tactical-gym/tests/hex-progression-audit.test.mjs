@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {baseAP,MODIFIERS} from '../hex-combat.mjs';
-import {newExpedition,routeOptions,routePreview,enterNode,settleBattle,rewardOptions,chooseReward,campOptions,chooseCamp} from '../hex-expedition.mjs';
+import {newExpedition,diverseMissionOffers,routeOptions,routePreview,enterNode,settleBattle,rewardOptions,chooseReward,campOptions,chooseCamp} from '../hex-expedition.mjs';
 function metrics(b){
  const enemies=b.units.filter(u=>u.team==='enemy'&&u.hp>0), allies=b.units.filter(u=>u.team==='player'&&u.hp>0);
  const sum=(units,fn)=>units.reduce((n,u)=>n+fn(u),0);
@@ -71,4 +71,23 @@ test('new long expeditions stage advanced mission pools without rewriting old ro
   }
  }
  assert.ok(legacyAdvanced>0);assert.ok(laterAdvanced>0);
+});
+
+test('mission diversity preserves first seeded option and fills with distinct objectives where possible',()=>{
+ const ordered=['foundation','stoneworks','earthenwall','lostcourier','waystones'];
+ assert.deepEqual(diverseMissionOffers(ordered),['foundation','earthenwall','lostcourier']);
+ assert.deepEqual(diverseMissionOffers(['foundation','stoneworks']),['foundation','stoneworks']);
+ assert.deepEqual(diverseMissionOffers([]),[]);
+});
+test('new mission route choices retain legacy first choice and improve objective variety',()=>{
+ for(const length of [24,36])for(let seed=1;seed<=32;seed++){
+  const r=newExpedition(seed,null,length);r.status='route';r.stage=4;
+  const legacy=structuredClone(r);delete legacy.replayRules;
+  const old=routeOptions(legacy),offers=routeOptions(r);
+  assert.equal(offers[0],old[0]);assert.equal(offers.length,old.length);
+  const kinds=(run,ids)=>new Set(ids.map(id=>routePreview(run,id).battle.objective?.kind??'elimination')).size;
+  assert.ok(kinds(r,offers)>=kinds(legacy,old));
+  assert.deepEqual(routeOptions(r),offers);
+  for(const id of offers){const clone=structuredClone(r);if(campOptions(clone).length)assert.ok(chooseCamp(clone,'leave'));const p=routePreview(clone,id);assert.ok(enterNode(clone,id));assert.deepEqual(p.battle,clone.battle);}
+ }
 });
