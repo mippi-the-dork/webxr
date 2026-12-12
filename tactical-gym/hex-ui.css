@@ -829,3 +829,21 @@ body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse a
 #dialog .journey-route .route-facts>span>strong,#dialog .journey-route .route-facts>span>small{grid-column:1;min-width:0;max-width:100%;white-space:normal;overflow-wrap:normal;word-break:normal;text-align:center;}
 #dialog .journey-route .route-facts>span>small{font-size:11px;line-height:1.25;}
 #dialog .journey-route .route-facts>span>strong{font-size:17px;line-height:1.1;font-variant-numeric:tabular-nums;}
+
+/* Hex-131: selected hero header uses available width; AP stays horizontal. */
+#hud #selected-info{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 10px;padding:3px 2px 8px;min-width:0;}
+#hud #selected-info>img{width:44px;height:44px;object-fit:cover;box-sizing:border-box;}
+#hud #selected-info .selected-identity{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:5px 8px;min-width:0;width:100%;}
+#hud #selected-info .selected-identity strong{font-size:15px;line-height:1.2;overflow-wrap:anywhere;}
+#hud #selected-info .selected-hp-value{font-size:11px;line-height:1.2;font-variant-numeric:tabular-nums;justify-self:end;}
+#hud #selected-info .selected-health-track{grid-column:1/-1;width:100%;min-width:0;height:6px;}
+#hud #selected-info .selected-ap-block{margin:0;min-width:0;gap:5px;justify-items:end;align-self:center;}
+#hud #selected-info .selected-ap-label{font-size:12px;line-height:1.2;}
+#hud #selected-info .selected-economy{display:flex;flex-direction:row;flex-wrap:nowrap;max-width:none;min-width:max-content;gap:4px;margin:0;}
+#hud #selected-info .selected-pip{flex:0 0 13px;width:13px;height:13px;}
+#hud #selected-info .hex-selected-status{grid-column:1/-1;min-width:0;}
+@media(max-width:760px){#hud #selected-info{gap:4px 6px;padding:2px 1px 5px;}#hud #selected-info>img{width:34px;height:34px;}#hud #selected-info .selected-identity{grid-template-columns:minmax(0,1fr);gap:2px;}#hud #selected-info .selected-identity strong{font-size:13px;}#hud #selected-info .selected-hp-value{justify-self:start;font-size:10px;}#hud #selected-info .selected-ap-label{font-size:11px;}#hud #selected-info .selected-pip{flex-basis:10px;width:10px;height:10px;}#hud #selected-info .selected-economy{gap:2px;}}
+@media(max-height:500px) and (orientation:landscape){#hud #selected-info>img{width:28px;height:28px;}#hud #selected-info{gap:3px 5px;padding-bottom:4px;}#hud #selected-info .selected-identity{grid-template-columns:minmax(0,1fr);gap:1px;}#hud #selected-info .selected-identity strong{font-size:12px;}#hud #selected-info .selected-hp-value{justify-self:start;font-size:9px;}#hud #selected-info .selected-health-track{height:4px;}#hud #selected-info .selected-pip{flex-basis:9px;width:9px;height:9px;}#hud #selected-info .selected-economy{gap:2px;}}
+/* Expanded sandbox AP capacities retain a single row without starving identity. */
+#hud #selected-info:has(.selected-pip:nth-child(7)){grid-template-columns:auto minmax(0,1fr);}
+#hud #selected-info:has(.selected-pip:nth-child(7)) .selected-ap-block{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;}
