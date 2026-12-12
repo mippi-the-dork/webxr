@@ -976,3 +976,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-105: gameplay HUD hierarchy
 
 - Hex-104 regression/design/encounter audit passed; browser smoke running at initial check. Refine roster team rails, selected outline, spent vs fallen portrait treatment, compact HP typography and health tracks. Selected unit gains health bar and numeric AP alongside existing star pips. Ability details separate AP cost and reset unavailable state; free actions get distinct cost treatment. Preserve uniform five categories, per-unit AP below HP, equal roster headings, and existing input behavior. New pure readiness/availability tests. CI and visual/device review pending. Next Hex-106 music and ambience.
+
+## Hex-106: music and environmental ambience
+
+- Hex-103/104 all four workflows passed. Hex-105 regression/design/encounter audit passed; browser smoke failed because selected HP selector matched new health track too. Added dedicated selected HP class and precise smoke locator; no assertion weakened. Original eight-bar procedural score with four melodic motifs, low sustained harmony, subtle combat pulse, sparse defeat and victory variation, common harmonic cycle across title/planning/combat/outcome, ten music voice cap, existing separate contexts and persisted settings. Ambience adds elevation influence and ducks during enemy phase; no new timers beyond existing music scheduler. Pure tests added. CI and direct listening pending. Next Hex-107 mobile UX/accessibility.

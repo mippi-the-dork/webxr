@@ -1,0 +1,6 @@
+// Original procedural score. A common eight-bar harmonic cycle avoids abrupt phase changes.
+const chords=[[0,7,12,15],[3,10,15,19],[5,12,17,20],[2,9,14,17],[0,7,12,19],[8,15,20,24],[5,12,17,20],[7,14,17,22]];
+const motifs=[[2,-1,1,-1,3,-1,1,-1],[2,1,-1,3,1,-1,2,-1],[3,-1,2,1,-1,2,-1,1],[1,-1,2,-1,3,2,-1,-1]];
+export const MUSIC_STEP_MS=480,MUSIC_VOICE_CAP=10;
+export function musicScene({title=false,outcome=null,phase='player'}={}){return title?'title':outcome==='victory'?'victory':outcome==='defeat'?'defeat':phase==='enemy'?'combat':'planning';}
+export function musicNotes(step,scene='planning'){const bar=Math.floor(step/8),beat=step%8,chord=chords[bar%chords.length],motif=motifs[Math.floor(bar/2)%motifs.length],notes=[],add=(n,type,gain,length,attack)=>notes.push({frequency:110*2**(n/12),type,gain,length,attack});const combat=scene==='combat',quiet=scene==='defeat',title=scene==='title';if(beat===0){add(chord[0]-12,'sine',.035,2.9,.28);add(chord[1],'sine',.021,2.7,.4);}if(beat===4)add(chord[0],'triangle',.019,1.4,.15);const m=motif[beat];if(m>=0&&!quiet)add(chord[m]+12,'sine',title?.028:.022,1.05,.045);if(combat&&beat%2===0)add(chord[0]-12,'triangle',.022,.28,.025);if(scene==='victory'&&beat===6)add(chord[2]+12,'sine',.024,.85,.06);return notes;}
