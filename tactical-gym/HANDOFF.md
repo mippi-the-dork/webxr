@@ -956,3 +956,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-100: miniature sculpt and equipment detail
 
 - Hex-99 all four workflows passed. Refine all twelve class miniatures with armor greaves/trim, scout straps/pouches, caster robe accents and class-specific shield, bow, crossbow, staff, pike, hammer, dagger and bomb details. Use cached primitive geometry, preserve existing body proportions and team colors, add differentiated metal/brass/leather finishes, and include ranger bow endcaps in existing weapon animation grouping. No new asset dependencies, animations, gameplay or collision changes. New archetype identity tests; CI and direct visual review pending. Next Hex-101 targeting/prediction visualization.
+
+## Hex-101: tactical prediction visual language
+
+- Hex-100 all four workflows passed. Add actual damage aggregation per unit, lethal predictions, melee direction previews, differentiated line weights/dashes and site geometry/priority, multiline flat labels and bounded 3D labels. Remove duplicate predicted HP labels when tactical overlay exists. Shared style helpers and regression test. Preserve hover/click interaction, prediction authority and combat rules. 3D dashed lines use bounded segments (up to five per line), so cost needs measurement. CI/direct visual review pending. Next Hex-102 turn transitions and pacing.

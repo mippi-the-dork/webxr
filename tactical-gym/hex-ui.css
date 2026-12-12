@@ -785,3 +785,6 @@ body.title-active #title-screen::backdrop{
 
 /* Hex-99: subdued studio backdrop, keeping terrain and miniatures as the brightest elements. */
 body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse at 50% 39%,#376667 0%,#244b50 42%,#163a42 72%,#0d2932 100%);}
+
+/* Hex-101: preview semantics remain distinct from committed combat feedback. */
+.hex-world-tactical{max-width:150px;white-space:normal;text-align:center;line-height:1.25;}.hex-world-tactical[data-kind=lethal],.hex-world-tactical[data-kind=hazard]{border-color:#ff927e;color:#ffe0cf;font-weight:800;}.hex-world-tactical[data-kind=terrain]{border-color:#d7b1ff;}.hex-world-tactical[data-kind=landing]{border-color:#ffc4a1;}.hex-tactical-label[data-kind=lethal],.hex-tactical-label[data-kind=hazard]{fill:#ffd9c5;}.hex-tactical-label[data-kind=terrain]{fill:#eadbff;}
