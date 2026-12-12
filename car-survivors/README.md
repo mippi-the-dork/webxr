@@ -70,3 +70,6 @@ Prototype 15 regression passed (48934818955). Stage-specific deterministic scene
 
 ## Prototype 18
 Prototype 17 regression passed (48936041428). Five-lobed radial circuit (23-unit amplitude), shared boundary and spawn geometry, curb-blocking player movement, track-following enemy pursuit, curved ricochet normals, scenery and camera alignment. Five starters: Outlaw, Roadkill, Last Call, Backfire, Hell Rider. Remaining 45 gated; prior earned unlocks and selected/history vehicles preserved. Browser and new regression verification pending. Radial width 36, perpendicular width varies. Future: viewport-aware spawning, wave identities and pacing benchmarks.
+
+## Prototype 19
+Prototype 18 regression passed (48936258937). Viewport-aware spawn and recycling tests use analytical projection matching the current 2D and 3D camera, with conservative vehicle height and pixel margins. Spawn positions search outward along valid lanes, never knowingly fall back to visible locations. Ordinary distant enemies retain HP/status and cannot recycle more than once per two stage seconds. Active encounter target and 65% minimum soft floor drive limited catch-up batches, bounded by 350 ordinary / 362 total enemies. Special spawns retry if no valid point. Browser verification and actual pacing benchmarks pending. Next: wave identities and milestone XP.
