@@ -64,3 +64,6 @@ Prototype 14 regression passed (48933553959). Added beveled body/cabin meshes, c
 
 ## Prototype 16
 Prototype 15 regression passed (48934818955). Stage-specific deterministic scenery: 96 buildings with varied heights, colors, windows, doors and rooftop details; sidewalks, curbs, trees, lamps and benches. Nine static instanced component batches rebuilt only on stage change; 2D shares building and tree placements. Procedural soft radial contact shadow texture replaces flat rectangular shadows. No gameplay or simulation RNG changes. Browser appearance and GPU benchmarks pending. Next: tilt-shift and combat feedback.
+
+## Progression pass A
+400 XP pickup cap, farthest pickup accumulation preserving raw value, three visual tiers, piecewise XP requirements, archetype-specific level scaling at spawn, Threat population scaling and distant ordinary enemy recycling preserving health and kill count. Camera-independent provisional recycle envelope. Track deformation, individually authored wave events, milestone XP adjustments, viewport-aware spawning and performance balancing remain pending.

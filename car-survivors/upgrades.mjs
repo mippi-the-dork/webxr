@@ -1,3 +1,4 @@
+import {xpRequired} from './xp.mjs';
 import {weapons} from './weapons.mjs';
 import {equipment,refresh} from './stats.mjs';
 export const upgrades=[
@@ -9,7 +10,7 @@ export function availableUpgrades(s){return upgrades.filter(u=>!s.evolved?.inclu
 export function choices(s){const pool=availableUpgrades(s);const result=[];const fresh=pool.filter(u=>u.weapon&&!s.ranks[u.id]);if(fresh.length&&result.length<3)result.push(fresh[Math.max(0,s.level-2)%fresh.length].id);while(result.length<Math.min(3,pool.length)){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;const rest=pool.filter(u=>!result.includes(u.id));let roll=s.seed/4294967296*rest.reduce((n,u)=>n+(u.weight||100),0);let picked=rest[rest.length-1];for(const u of rest){roll-=u.weight||100;if(roll<0){picked=u;break}}result.push(picked.id)}return result}
 export function applyUpgrade(s,id){const u=availableUpgrades(s).find(u=>u.id===id);if(!u)return false;if(id!=='repair')s.ranks[id]=(s.ranks[id]||0)+1;u.apply(s);return true}
 export function choose(s,id){if(!s.pending.includes(id)||!applyUpgrade(s,id))return false;s.pending=[];checkLevel(s);return true}
-export function checkLevel(s){if(!s.reward&&!s.pending.length&&s.p.hp>0&&s.xp>=s.nextXP){s.xp-=s.nextXP;s.level++;s.nextXP=5+3*(s.level-1);s.pending=choices(s)}}
+export function checkLevel(s){if(!s.reward&&!s.pending.length&&s.p.hp>0&&s.xp>=s.nextXP){s.xp-=s.nextXP;s.level++;s.nextXP=xpRequired(s.level);s.pending=choices(s)}}
 
 export function reroll(s){if(!s.pending.length||!s.tokens?.reroll)return false;s.tokens.reroll--;s.pending=choices(s);return true}
 export function skip(s){if(!s.pending.length||!s.tokens?.skip)return false;s.tokens.skip--;s.pending=[];checkLevel(s);return true}

@@ -34,3 +34,6 @@ Every stage needs one row per wave with start/end, enemy IDs, minimum population
 
 ## Prototype 12
 Stages transform shared wave weights, population caps and spawn interval through configuration. Training compresses wave and encounter times to 10 minutes. Endless resets encounter cursor each cycle; elapsed-time enemy HP scaling continues. Independent per-stage authored wave tables remain outstanding.
+
+## Progression pass A
+Ordinary enemies retain base health modified by stage/Threat; elite and boss health use player level at spawn; endless cycle multiplier applies. Population target incorporates Threat and Density. Ordinary live enemies beyond 1.1 radians recycle to 0.65–0.8 radians ahead or behind, up to eight per step, without XP or kill credit. Special encounters exempt. These are provisional camera-independent distances; viewport-aware spawning and formations remain outstanding.
