@@ -41,3 +41,6 @@ Neutral multipliers are 1. Flat stats begin at 0 unless stated. Durability start
 
 ## Prototype 22 driving stats
 Acceleration (30 baseline units/s²), Top Speed (12 baseline units/s before existing Speed bonuses), Braking (46 baseline units/s²), Turning (3.8 baseline rad/s). Each vehicle has a chassis multiplier and optional individual overrides. Speed equipment, garage and vehicle Speed bonuses retain additive behavior before top speed multiplier. No new equipment or garage upgrades yet. Tuning provisional.
+
+## Prototype 24
+Relative mass (Outlaw 1.0), independent of visual size. Ram damage proportional to player mass; knockback scales with mass ratio (cap 2.5), speed loss min(55%,22% × enemy/player mass). Chassis-specific base Nitro capacity, efficiency, recharge and boost power bonuses stack with equipment and Garage. All provisional.

@@ -76,3 +76,6 @@ Relief floors 35%, pincer floors 80%, otherwise 65%. Relief suppresses recycling
 
 ## Prototype 22 traffic
 Enemy steering follows short track-relative waypoints with limited heading changes and acceleration/braking; nearby living vehicles repel via spatial grid, bounded displacement, no damage or XP. Heavy/pincer spawn batches get temporary lane and lead assignments for six stage seconds. This is initial formation behavior, not a synchronized convoy or roadblock system. Frozen vehicles remain stationary. Recycling clears movement momentum and formation.
+
+## Prototype 24
+Heavy/pincer batches of at least four may allocate up to six existing spawn slots to a shared-anchor convoy/roadblock, at most once per 18 stage seconds. Each position must be on the road and outside padded viewport. Convoys use two lanes and staggered rows; roadblocks spread across lanes. Waypoint anchor moves toward original player angle; expires after 18/24 seconds or recycling. No extra enemy budget or special rewards. Not hard collision barriers. Playtest pending.
