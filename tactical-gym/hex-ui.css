@@ -752,3 +752,9 @@ body.title-active #title-screen .title-logo-image{display:block;width:100%;heigh
 body.title-active #title-screen .title-copy{justify-content:center;}
 @media(max-width:650px){body.title-active #title-screen .title-art{height:auto;min-height:0;}body.title-active #title-screen .title-logo-image{width:auto;max-width:100%;height:clamp(145px,34dvh,290px);max-height:none;}}
 @media(max-height:500px) and (orientation:landscape){body.title-active #title-screen .title-art{height:auto;min-height:0;}body.title-active #title-screen .title-logo-image{width:100%;height:auto;max-height:90dvh;}}
+
+/* Hex-91C: static hex faces over a slowly travelling gradient in the inter-cell gaps. */
+body.title-active #title-screen::backdrop{background-color:#12373d;background-image:url('./title-honeycomb.svg'),linear-gradient(115deg,#26575b 0%,#438e89 18%,#a88960 32%,#326e72 48%,#526482 66%,#438e89 82%,#26575b 100%);background-size:86.60254px 150px,300% 300%;background-position:0 0,0% 50%;background-repeat:repeat,no-repeat;animation:title-gap-flow 24s ease-in-out infinite alternate;}
+@keyframes title-gap-flow{from{background-position:0 0,0% 50%;}to{background-position:0 0,100% 50%;}}
+@media(max-width:650px){body.title-active #title-screen::backdrop{background-size:64.952px 112.5px,300% 300%;}}
+@media(prefers-reduced-motion:reduce){body.title-active #title-screen::backdrop{animation:none;background-position:0 0,40% 50%;}}

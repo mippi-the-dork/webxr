@@ -912,3 +912,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-91B: supplied title artwork
 
 - User uploaded `tectonic-tactics-logo.png` directly to main at da99123. Replace old cover/portrait caption and redundant right-side text wordmark with the provided square logo; preserve menu choices, tagline, accessible dialog name and original image proportions. Responsive containment for desktop, portrait and short landscape. No changes to gameplay or camera. Browser validation pending. Next Hex-92.
+
+## Hex-91C: animated title backdrop
+
+- Remove title footer tagline as requested. Add repeatable SVG hex faces with narrow transparent gaps over a slowly animated teal/gold/slate gradient on the title dialog backdrop. Static honeycomb, moving gradient only; 24-second alternate cycle, smaller mobile pattern, reduced-motion static state, no gameplay rendering loop or pointer interaction. Keep supplied logo and menu intact. Hex-91B regression/browser passed. Add browser checks for absent footer, backdrop asset, animation and reduced motion. CI/direct visual review pending. Next Hex-92.
