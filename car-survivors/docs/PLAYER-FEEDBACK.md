@@ -5,7 +5,7 @@
 - [x] Increased speed-responsive rain and darker atmosphere; wider buildings.
 - [x] Low ground-level moving fog implemented in both views; manual readability verification outstanding.
 - [x] Potholes with short severe slowdown; construction barriers and collapsed road routes with navigable gaps. Manual driving and AI routing verification outstanding.
-- [ ] Boss-specific telegraphed ranged attacks and external garage entry spawning.
+- [x] Boss-specific telegraphed ranged attacks and external garage entry spawning; manual visibility and balance checks outstanding.
 - [ ] Weapon attack VFX audit, enemy destruction and explosions, spherical XP pickups.
 - [ ] Procedural sound synthesis improvements and impact variety.
 - [ ] Victory and defeat presentation, fanfare and transition polish.
