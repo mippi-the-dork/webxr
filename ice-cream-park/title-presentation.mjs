@@ -32,7 +32,8 @@ function mountFlat(canvas){
 import * as T from 'three';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual4';
-import {TYPES} from './sim.mjs?v=20261209-replace1';
+import {standPose} from './stand-motion.mjs?v=1';
+import {TYPES,tilePulse,state,BEAT} from './sim.mjs?v=20261209-replace1';
 function mount3D(canvas){
  const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.6));renderer.setClearColor(0x000000,0);renderer.outputColorSpace=T.SRGBColorSpace;
@@ -77,7 +78,7 @@ function mount3D(canvas){
    const p=pathAt(c.s,b.routes[c.route]);v.root.position.set(p.x,0,p.z);v.body.position.y=reduced?0:Math.sin(g.beatTime*Math.PI)*.075;
    const sig=c.stack.join(',');if(sig!==v.sig){for(const child of [...v.stack.children])disposeNode(child);c.stack.forEach((k,i)=>{const type=flavorOf(k),q=group(v.stack,0,.79+i*.36-(type==='cherry'?.12:0),0);model('scoop/'+type,q,()=>{const a=new T.Group(),r=type==='cherry'?.10:.22;mesh(a,sphereGeo,TYPES[type]?.color||0xffd34e,0,0,0,r,r,r);return a;});});v.sig=sig;}
   }
-  for(const [id,slot] of stands)styleModel(slot,{blink:flashes.get(id)||0});
+  for(const m of g.machines){if(!m)continue;const slot=stands.get(m.uid);if(!slot)continue;const ready=state(g,m)==='ready',timing=tilePulse(m.type,g.pulse,g.beatTime/BEAT),life=flashes.get(m.uid)||0;styleModel(slot,{blink:life});const pose=standPose({building:!ready,progress:ready?1:Math.max(0,Math.min(1,(g.pulse+g.beatTime/BEAT-m.begin)/(m.finish-m.begin))),charge:ready?timing.progress:0,flash:ready?timing.flash:0,actionLife:ready?life:0,upgrade:m.action==='upgrade',reduced});slot.group.scale.set(pose.x,pose.y,pose.z);}
  }
  // Fit a conservative park volume in camera space, including tall arches and stacked cones.
  const fitCorners=[];for(const x of [b.minX-.75,b.maxX+.75])for(const y of [-.5,3.2])for(const z of [b.minZ-.75,b.maxZ+.75])fitCorners.push(new T.Vector3(x,y,z));

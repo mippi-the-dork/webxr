@@ -59,3 +59,6 @@
 
 ## Visual polish pass 04 — cones and scoop surfaces
 - Audited carrier and scoop GLB mesh roles and authored albedo textures. Added restrained waffle and ice cream bump response using existing texture maps, matte waffle, satin carrier rim, softer ice cream and glossy cherry with matte stem. Cached template materials are prepared once, including ghost clones. No changes to geometry, color, stack height, dirt marks, carrier bands or movement. Automated and visual validation pending.
+
+## Visual polish pass 05 — stand motion
+- Shared render-only stand pose sampler for gameplay and title: anticipation over final quarter of the four-beat cycle, restrained release on the actual stand beat, process-event recovery, eased construction and in-place upgrade poses. Existing material flashes, timing rings, construction/hold bars, coverage and placement remain unchanged. Fixed plinths and shadows remain stationary. Reduced-motion preference disables pose deformation. Added deterministic pose tests; browser/device visual validation pending.
