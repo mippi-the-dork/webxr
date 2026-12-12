@@ -1,10 +1,11 @@
+import {activateSpecial,damageEnemy} from './combat-effects.mjs';
 import {allWeapons,weaponStats} from './weapon-data.mjs';
 export {weapons,allWeapons,rankDescription} from './weapon-data.mjs';
 export function tickWeapons(s,grid,nearest,best,dt){
  const p=s.p;
- for(const w of s.weapons){const def=allWeapons.find(d=>d.id===w.id),v=weaponStats(w.id,w.rank,s.stats),kind=def.behavior;w.cooldown-=dt;if(w.cooldown>0)continue;
+ for(const w of s.weapons){const def=allWeapons.find(d=>d.id===w.id),v=weaponStats(w.id,w.rank,s.stats),kind=def.behavior;if(kind==='shield')continue;w.cooldown-=dt;if(w.cooldown>0)continue;
  const aim=nearest?Math.atan2(nearest.z-p.z,nearest.x-p.x):Math.PI/2-p.yaw;
- if(['gun','rocket','saw','ricochet'].includes(kind)){if(!nearest||best>32)continue;for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.12,v,kind)}
+ if(activateSpecial(s,grid,w,v,kind,nearest)){}else if(['gun','rocket','saw','ricochet'].includes(kind)){if(!nearest||best>32)continue;for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.12,v,kind)}
  else if(kind==='scatter'){for(let i=0;i<v.count;i++)shot(s,Math.PI/2-p.yaw+(i-(v.count-1)/2)*.22,v,kind)}
  else if(kind==='pulse'){blast(s,grid,p.x,p.z,v.radius,v.damage,kind);if(w.id==='life-circuit')p.hp=Math.min(s.stats.hp,p.hp+1)}
  else if(kind==='mine'){if(s.mines.length<150)s.mines.push({x:p.x,z:p.z,life:v.life,arm:.4,damage:v.damage,radius:v.radius})}
@@ -18,7 +19,7 @@ export function tickShots(s,grid,dt,inner,outer){for(const b of s.shots){if(b.ki
  b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;
  if(b.kind==='ricochet'){const r=Math.hypot(b.x,b.z);if(r<inner||r>outer){const nx=b.x/r,nz=b.z/r,d=b.vx*nx+b.vz*nz;if((r<inner&&d<0)||(r>outer&&d>0)){b.vx-=2*d*nx;b.vz-=2*d*nz}const safe=Math.max(inner+.01,Math.min(outer-.01,r));b.x=nx*safe;b.z=nz*safe}}
  const radius=b.kind==='rocket'?1.3:Math.max(.7,b.radius);
- for(const e of grid.near(b.x,b.z,radius)){if(e.hp<=0||b.hits.has(e)||Math.hypot(e.x-b.x,e.z-b.z)>=radius)continue;b.hits.add(e);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;break}e.hp-=b.damage;if(b.pierce<=0){b.life=0;break}b.pierce--}
+ for(const e of grid.near(b.x,b.z,radius)){if(e.hp<=0||b.hits.has(e)||Math.hypot(e.x-b.x,e.z-b.z)>=radius)continue;b.hits.add(e);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;break}damageEnemy(e,b.damage,b.x-b.vx*.01,b.z-b.vz*.01,b.kind==='scatter'?3:1);if(b.pierce<=0){b.life=0;break}b.pierce--}
  }s.shots=s.shots.filter(b=>b.life>0)}
-export function blast(s,grid,x,z,radius,damage,kind){for(const e of grid.near(x,z,radius))if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<=radius)e.hp-=damage;if(s.effects.length<200)s.effects.push({x,z,radius,kind,life:.22})}
+export function blast(s,grid,x,z,radius,damage,kind){for(const e of grid.near(x,z,radius))if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<=radius)damageEnemy(e,damage,x,z,kind==='rocket'?6:0);if(s.effects.length<200)s.effects.push({x,z,radius,kind,life:.22})}
 export function tickTraps(s,grid,dt){for(const m of s.mines){m.life-=dt;m.arm-=dt;if(m.life<=0||m.arm>0)continue;for(const e of grid.near(m.x,m.z,1.6)){if(e.hp>0&&Math.hypot(e.x-m.x,e.z-m.z)<1.6){blast(s,grid,m.x,m.z,m.radius,m.damage,'rocket');m.life=0;break}}}s.mines=s.mines.filter(m=>m.life>0);for(const e of s.effects)e.life-=dt;s.effects=s.effects.filter(e=>e.life>0)}

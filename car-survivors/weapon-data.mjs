@@ -8,7 +8,13 @@ const specs=[
 ['drone','Defense Drones','Orbiting damage emitters','drone',{damage:1,interval:.3,count:2,speed:2,life:0,radius:1.7,pierce:0},[{count:1},{radius:.25},{damage:1},{speed:.4},{count:1},{radius:.35},{damage:1}],['firepower','cooldown','amount','area','velocity']],
 ['saw','Returning Saw','Blade returns toward vehicle','saw',{damage:2,interval:1.1,count:1,speed:22,life:2.2,radius:1,pierce:4},[{count:1},{damage:1},{speed:4},{pierce:2},{interval:-.15},{damage:2},{count:1}],['firepower','cooldown','amount','velocity','duration','area']],
 ['ricochet','Ricochet Cannon','Bounces off road boundaries','ricochet',{damage:2,interval:1.3,count:1,speed:25,life:3,radius:.8,pierce:5},[{count:1},{damage:1},{life:.5},{speed:5},{pierce:3},{damage:2},{count:1}],['firepower','cooldown','amount','velocity','duration','area']],
-['tesla','Tesla Strike','Strikes random nearby enemies','tesla',{damage:3,interval:1.8,count:1,speed:0,life:0,radius:2.5,pierce:0},[{count:1},{radius:.5},{damage:2},{count:1},{interval:-.3},{radius:.7},{damage:3}],['firepower','cooldown','amount','area']]
+['tesla','Tesla Strike','Strikes random nearby enemies','tesla',{damage:3,interval:1.8,count:1,speed:0,life:0,radius:2.5,pierce:0},[{count:1},{radius:.5},{damage:2},{count:1},{interval:-.3},{radius:.7},{damage:3}],['firepower','cooldown','amount','area']],
+['cleaver','Side Cleavers','Sweeps a broad forward arc; gains a rear sweep','cleaver',{damage:3,interval:1.2,count:1,speed:0,life:0,radius:6,pierce:0},[{radius:1},{damage:2},{count:1},{interval:-.15},{damage:2},{radius:1},{damage:3}],['firepower','cooldown','area']],
+['mortar','Mortar','Delayed ballistic area impacts','mortar',{damage:5,interval:1.8,count:1,speed:18,life:0,radius:3,pierce:0},[{damage:2},{radius:.5},{count:1},{interval:-.2},{damage:3},{radius:1},{count:1}],['firepower','cooldown','amount','velocity','area']],
+['fuel','Burning Fuel Pools','Persistent incendiary damage zones','fuel',{damage:1,interval:2,count:1,speed:0,life:4,radius:3,pierce:0},[{life:1},{radius:.5},{count:1},{damage:1},{interval:-.3},{life:1},{radius:1}],['firepower','cooldown','amount','duration','area']],
+['cryo','Cryo Projector','Rotating beam applies temporary stasis','cryo',{damage:0,interval:.65,count:1,speed:0,life:2,radius:14,pierce:0},[{life:.5},{radius:2},{interval:-.1},{life:.5},{radius:2},{interval:-.1},{life:1}],['cooldown','duration','area']],
+['shield','Reactive Shield','Regenerates damage-blocking charges','shield',{damage:0,interval:8,count:1,speed:0,life:0,radius:0,pierce:0},[{interval:-1},{count:1},{interval:-1},{interval:-1},{count:1},{interval:-1},{interval:-1}],['cooldown']]
+
 ];
 export const weapons=specs.map(([id,name,desc,behavior,base,ranks,flags])=>({id,name,desc,behavior,base,ranks,flags,max:ranks.length+1}));
 const advanced=[
@@ -18,7 +24,10 @@ const advanced=[
 ['fortress','Drone Fortress','drone',{damage:4,interval:.2,count:6,radius:2.8}],
 ['fortune','Fortune Cutter','saw',{damage:7,interval:.75,count:3,pierce:12}],
 ['reactor','Reactor Ricochet','ricochet',{damage:7,interval:.75,count:3,life:5,pierce:15}],
-['thunder','Thunder Grid','tesla',{damage:10,interval:1,count:4,radius:5}]
+['thunder','Thunder Grid','tesla',{damage:10,interval:1,count:4,radius:5}],
+['bloodsteel','Bloodsteel Blades','cleaver',{damage:12,interval:.7,count:2,radius:10}],
+['demolition','Demolition Rain','mortar',{damage:18,interval:1.1,count:4,radius:6}],
+['furnace','Furnace Pools','fuel',{damage:5,interval:1.2,count:3,life:8,radius:6}]
 ];
 export const advancedWeapons=advanced.map(([id,name,parent,overrides])=>{const p=weapons.find(w=>w.id===parent);return {...p,id,name,desc:'Advanced weapon',base:{...p.base,...overrides},ranks:[],max:1,advanced:true}});
 export const allWeapons=[...weapons,...advancedWeapons];

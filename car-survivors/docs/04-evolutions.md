@@ -53,3 +53,7 @@ Requires base rank 8 and equipment rank 1. Provisional delivery via level-up cho
 ## Prototype 07 delivery update
 
 Ordinary level-up offers no longer include advanced forms. An eligible crate dropped at or after five minutes evolves the first eligible recipe, then resolves remaining rewards. Eligibility evaluated at collection; rank and slot rules unchanged. This is a provisional first-circuit rule, not the final stage-specific crate table.
+
+## Prototype 08 recipes
+
+Side Cleavers + Reinforced Chassis → Bloodsteel Blades (heal on successful sweep); Mortar + Blast Amplifier → Demolition Rain (multiple large impacts); Burning Fuel Pools + Salvage Magnet → Furnace Pools (larger and longer-lived zones). All use current crate eligibility and rank 8 base / rank 1 equipment. Cryo and shield special multi-catalyst recipes remain pending.

@@ -37,3 +37,6 @@ Nine base weapon rank tables, seven advanced forms, stat allowlists, rank descri
 
 ## Prototype 07
 Prototype 06 GitHub Actions passed (48891784039). Added 30 authored wave rows, 13 timed elite/boss events, threat/density-aware population caps, XP denominations, crate rewards and 30-minute survival victory. Advanced weapons now crate-only; crates dropped at or after five minutes may advance eligible weapons. Earlier crates upgrade owned equipment or grant scrap. Scrap is run-local until Garage persistence. Both renderers display crate and elite placeholders. New tests pending execution; browser and balance verification outstanding.
+
+## Prototype 08
+Prototype 07 tests passed (48907007753). Added five base weapons, three advanced forms, persistent zones, delayed ballistic impacts, directional sweeps, rotating stasis, regenerating shields and knockback/resistance. 14 base weapons / 10 advanced forms. Both renderers show basic indicators. New regression tests pending; browser art and balance pending. Next: fusion, additional pickup types, Garage and further weapon behaviors.

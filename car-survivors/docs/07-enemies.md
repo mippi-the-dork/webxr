@@ -47,3 +47,7 @@ Each actual enemy record must include appearance, behavior, stats, scaling, drop
 | Heavy War Rig | 220 | 4.5 | 30 | 25 | 2.2 |
 
 Elite and boss drop salvage crates. Both presently use pursuit steering; distinct boss attacks pending. HP scales by Threat and +12% per elapsed three-minute segment. All values provisional.
+
+## Prototype 08 status effects
+
+Stasis blocks pursuit and contact damage for its duration. Elites receive 65% duration and bosses 35%. Knockback adds exponentially decaying displacement constrained to road bounds. Trucks resist 40%, elites 65%, bosses 90%; ordinary vehicles have no resistance. Values provisional.

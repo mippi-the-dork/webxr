@@ -51,3 +51,7 @@ Each weapon requires targeting, hitbox, base damage, timing, speed, count, lifet
 ## Prototype 06 weapon rank contract
 
 Nine base weapons now have eight authored ranks. Seven advanced forms have separate base values. Runtime definitions in [weapon-data.mjs](../weapon-data.mjs) are the numeric source of truth; each rank records cumulative deltas to damage, interval, count, velocity, lifetime, radius or pierce. Stat allowlists prevent irrelevant global modifiers from affecting weapons. Returning Saw reverses toward vehicle at half lifetime; Ricochet Cannon reflects at ring boundaries; Tesla Strike selects nearby enemies without replacement. All values provisional, not verified parity. Piercing tracks already-hit enemies per projectile; returning blades clear history once on return. Knockback remains pending.
+
+## Prototype 08 special behaviors
+
+Five eight-rank definitions added: Side Cleavers (directional arc, rear sweep at rank 4), Mortar (delayed ground impact, visual ballistic arc), Burning Fuel Pools (half-second damage ticks), Cryo Projector (30-degree rotating beam steps, stasis, no damage), Reactive Shield (recharging block charges). See weapon-data.mjs for provisional numeric rank values and stat allowlists. Zone cap 150. Stasis disables movement and contact damage; boss duration reduced to 35%, elite to 65%. Shield absorbs one eligible hit before armor; normal contact immunity applies. Shield begins full. Both renderers show prototype markers; final art pending.
