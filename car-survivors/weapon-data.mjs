@@ -13,8 +13,15 @@ const specs=[
 ['mortar','Mortar','Delayed ballistic area impacts','mortar',{damage:5,interval:1.8,count:1,speed:18,life:0,radius:3,pierce:0},[{damage:2},{radius:.5},{count:1},{interval:-.2},{damage:3},{radius:1},{count:1}],['firepower','cooldown','amount','velocity','area']],
 ['fuel','Burning Fuel Pools','Persistent incendiary damage zones','fuel',{damage:1,interval:1.4,count:1,speed:0,life:5,radius:3.5,pierce:0},[{life:1},{radius:.5},{count:1},{damage:1},{interval:-.3},{life:1},{radius:1}],['firepower','cooldown','amount','duration','area']],
 ['cryo','Cryo Projector','Rotating beam applies temporary stasis','cryo',{damage:0,interval:.65,count:1,speed:0,life:2,radius:14,pierce:0},[{life:.5},{radius:2},{interval:-.1},{life:.5},{radius:2},{interval:-.1},{life:1}],['cooldown','duration','area']],
-['shield','Reactive Shield','Regenerates damage-blocking charges','shield',{damage:0,interval:8,count:1,speed:0,life:0,radius:0,pierce:0},[{interval:-1},{count:1},{interval:-1},{interval:-1},{count:1},{interval:-1},{interval:-1}],['cooldown']]
-
+['shield','Reactive Shield','Regenerates damage-blocking charges','shield',{damage:0,interval:8,count:1,speed:0,life:0,radius:0,pierce:0},[{interval:-1},{count:1},{interval:-1},{interval:-1},{count:1},{interval:-1},{interval:-1}],['cooldown']],
+["rail-lance","Rail Lance","Piercing beam along your driving direction","rail",{"damage":7,"interval":2.1,"count":1,"speed":0,"life":0,"radius":19,"pierce":0},[{"damage":2},{"radius":3},{"interval":-0.25},{"damage":3},{"radius":4},{"interval":-0.25},{"damage":4}],["firepower","cooldown","area"]],
+["tailgun","Tailgun","Rear-facing bursts punish pursuing traffic","rear",{"damage":3,"interval":0.95,"count":3,"speed":35,"life":0.9,"radius":0.7,"pierce":0},[{"count":1},{"damage":1},{"interval":-0.15},{"pierce":1},{"count":2},{"damage":2},{"interval":-0.15}],["firepower","cooldown","amount","velocity","duration"]],
+["shock-ram","Shock Ram","Nitro-powered frontal electrical impacts","boost-arc",{"damage":6,"interval":0.7,"count":1,"speed":0,"life":0,"radius":5,"pierce":0},[{"damage":2},{"radius":1},{"interval":-0.1},{"damage":3},{"radius":1},{"interval":-0.1},{"damage":4}],["firepower","cooldown","area"]],
+["harpoon","Harpoon Winch","Pulls a distant enemy toward your vehicle","harpoon",{"damage":4,"interval":1.9,"count":1,"speed":0,"life":0,"radius":20,"pierce":0},[{"damage":2},{"radius":3},{"count":1},{"interval":-0.25},{"damage":3},{"count":1},{"interval":-0.25}],["firepower","cooldown","amount","area"]],
+["oil-slick","Oil Slick","Slows pursuing enemies in a persistent trail","oil",{"damage":1,"interval":1.3,"count":1,"speed":0,"life":5,"radius":3,"pierce":0},[{"life":1},{"radius":0.5},{"damage":1},{"interval":-0.2},{"count":1},{"radius":0.75},{"life":2}],["firepower","cooldown","amount","duration","area"]],
+["crossfire","Crossfire","Alternating broadside projectile volleys","broadside",{"damage":3,"interval":1.2,"count":3,"speed":30,"life":1,"radius":0.7,"pierce":1},[{"count":1},{"damage":1},{"interval":-0.15},{"pierce":1},{"count":1},{"damage":2},{"interval":-0.2}],["firepower","cooldown","amount","velocity","duration"]],
+["seeker","Seeker Missiles","Homing missiles track moving targets","seeker",{"damage":4,"interval":1.65,"count":2,"speed":21,"life":2.8,"radius":2.5,"pierce":0},[{"damage":1},{"count":1},{"life":0.5},{"interval":-0.2},{"radius":0.5},{"damage":2},{"count":1}],["firepower","cooldown","amount","velocity","duration","area"]],
+["repulsor","Repulsor","Wide knockback pulse creates escape space","repulsor",{"damage":2,"interval":2.2,"count":1,"speed":0,"life":0,"radius":7,"pierce":0},[{"radius":1},{"damage":1},{"interval":-0.25},{"radius":1},{"damage":2},{"interval":-0.25},{"radius":2}],["firepower","cooldown","area"]]
 ];
 export const weapons=specs.map(([id,name,desc,behavior,base,ranks,flags])=>({id,name,desc,behavior,base,ranks,flags,max:ranks.length+1}));
 const advanced=[
@@ -31,7 +38,15 @@ const advanced=[
 ['thunder','Thunder Grid','tesla',{damage:10,interval:1,count:4,radius:5}],
 ['bloodsteel','Bloodsteel Blades','cleaver',{damage:12,interval:.7,count:2,radius:10}],
 ['demolition','Demolition Rain','mortar',{damage:18,interval:1.1,count:4,radius:6}],
-['furnace','Furnace Pools','fuel',{damage:5,interval:1.2,count:3,life:8,radius:6}],['black-thunder','Black Thunder','tesla',{damage:22,interval:.7,count:7,radius:7}]
+['furnace','Furnace Pools','fuel',{damage:5,interval:1.2,count:3,life:8,radius:6}],['black-thunder','Black Thunder','tesla',{damage:22,interval:.7,count:7,radius:7}],
+["dead-rail","Dead Rail","rail-lance",{"damage":25,"interval":1.2,"radius":32}],
+["rear-reaper","Rear Reaper","tailgun",{"damage":9,"interval":0.48,"count":8,"pierce":3}],
+["nitro-wrath","Nitro Wrath","shock-ram",{"damage":22,"interval":0.35,"radius":9}],
+["chain-gang","Chain Gang","harpoon",{"damage":14,"interval":1,"count":4,"radius":28}],
+["black-ice","Black Ice","oil-slick",{"damage":5,"interval":0.7,"count":3,"life":9,"radius":5}],
+["iron-curtain","Iron Curtain","crossfire",{"damage":10,"interval":0.6,"count":7,"pierce":4}],
+["hellhound","Hellhound Swarm","seeker",{"damage":12,"interval":0.75,"count":5,"radius":5,"life":4}],
+["shock-front","Shock Front","repulsor",{"damage":9,"interval":1.1,"radius":13}]
 ];
 export const advancedWeapons=advanced.map(([id,name,parent,overrides])=>{const p=weapons.find(w=>w.id===parent);return {...p,id,name,desc:'Advanced weapon',base:{...p.base,...overrides},ranks:Array.from({length:5},(_,i)=>({...((overrides.damage??p.base.damage)>0?{damage:Math.max(1,Math.round((overrides.damage??p.base.damage)*.12))}:{}),interval:-(overrides.interval??p.base.interval)*.05,...((overrides.radius??p.base.radius)>0?{radius:(overrides.radius??p.base.radius)*.04}:{}),...(p.behavior==='cryo'?{life:.35}:{}),...(p.behavior==='shield'&&i===2?{count:1}:{})})),max:6,advanced:true}});
 export const allWeapons=[...weapons,...advancedWeapons];

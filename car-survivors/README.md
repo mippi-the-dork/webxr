@@ -172,3 +172,6 @@ Prototype 49 simulation and browser suites passed (49011322480, 49011322416). Ad
 
 ## Prototype 51 weapon progression
 Prototype 50 simulation and browser suites passed (49013256780, 49013256747). Five free base weapons; nine gated by survival, stage, vehicle level, prop destruction or evolution discovery. Unlocks persist and affect new runs only. Selected vehicle's starting weapon remains upgradeable independently of the pool. Previously discovered base weapons grandfathered on migration, not every previously available weapon. Unlocks board includes weapon requirements. Simulation benchmarks retain unrestricted pools for controlled comparisons; new tests pending.
+
+## Prototype 52 weapon expansion
+Prototype 51 simulation, benchmark and browser passed. Eight new weapon behaviors (forward rail, rear gun, boost arc, pulling harpoon, oil trail, alternating broadside, homing explosive seeker, repulsion pulse) plus eight evolutions and achievement gates. Total 22 base / 23 evolved. Oil briefly interrupts enemy movement rather than implementing a new speed modifier; new visuals reuse shared primitives. New tests pending; numerical balance and dedicated models outstanding.
