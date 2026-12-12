@@ -28,3 +28,6 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 
 ## Prototype 13 HUD
 Dedicated stage clock, progress meter, durability and XP, wreck and Scrap counters, weapon and equipment capacity slots, ranks, advanced markers and timed status text. Slot rendering only rebuilds on inventory changes. Upgrade cards use category, name, next rank and actual rank delta, original SVG symbols; distinct banish and token controls. Responsive compact layout and scrollable reward dialogs. Browser/mobile/keyboard accessibility verification pending; icons provisional. No checklist completion claimed.
+
+## Prototype 14
+Vehicle gallery with procedural portraits using shared chassis dimensions; twelve silhouette families cover all fifty vehicles. Selected vehicle detail, readable percentage/flat bonuses, locked progress meters and retained scroll position. Both renderers use the same visual chassis definitions; no gameplay collision changes. Original block geometry remains provisional. Corrected duplicate clock import in Prototype 13 regression suite; new workflow and browser verification pending.

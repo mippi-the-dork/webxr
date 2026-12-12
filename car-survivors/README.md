@@ -55,3 +55,6 @@ Prototype 11 regression passed (48930557157). Six stage definitions and six excl
 
 ## Prototype 13
 Prototype 12 regression passed (48930800425). Replaced long gameplay text with instrument HUD: centered clock, stage/wave, progress, durability and XP meters, counters, weapon and passive slots with rank/advanced markers and hover/focus names, pickup/status feedback. Upgrade cards use original inline SVG icons and distinct category labels; reward panel styling, responsive layout and input gating improved. No tuning changes. Tests authored for HUD data helpers; actual browser layout and accessibility still require verification. Next: vehicle selection UX, miniature geometry and lighting.
+
+## Prototype 14
+Prototype 13 workflow failed due to duplicate clock identifier in test.mjs; alias corrected. Added twelve procedural chassis families mapped to all 50 vehicles, shared dimensions for 2D/3D and generated SVG gallery portraits, selected vehicle summary, readable stat labels and lock progress. Enemy silhouettes also vary by class. Geometry is still block-based and not final art; no collision or tuning changes. Browser verification and new workflow result pending. Next: beveled meshes, detailed fittings, lighting, environmental variation and tilt-shift.
