@@ -1,0 +1,28 @@
+name: Tactical Gym boss study
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - tactical-gym/tools/audit-hex-bosses.mjs
+      - .github/workflows/tactical-gym-boss-study.yml
+jobs:
+  study:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        boss: [warden, rustwarden]
+        scenario: [fresh, attrition, casualty, counterplay]
+        policy: [baseline, preserve]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node tactical-gym/tools/audit-hex-bosses.mjs ${{ matrix.boss }} ${{ matrix.scenario }} ${{ matrix.policy }} > boss.json
+      - run: cat boss.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: boss-${{ matrix.boss }}-${{ matrix.scenario }}-${{ matrix.policy }}
+          path: boss.json
