@@ -154,3 +154,6 @@ import {noiseProfiles,soundPan,engineProfile} from './audio-synthesis.mjs';
 
 import {outcomeData,beginOutcome,advanceOutcome,outcomeNotes} from './outcome.mjs';
 {const q=create(),seed=q.seed;q.victory=true;const o=beginOutcome(q,0);assert.equal(o.title,'CIRCUIT SURVIVED');assert.equal(advanceOutcome(q,o,100),false);assert.ok(q.combatFX.length>0);assert.equal(advanceOutcome(q,o,3500),true);assert.equal(q.seed,seed);assert.equal(q.kills,0);const dead=create();dead.p.hp=0;const loss=beginOutcome(dead,0);assert.equal(loss.title,'WRECKED');assert.ok(dead.pyro.length>0);assert.ok(outcomeNotes.victory.length>outcomeNotes.defeat.length)}
+
+import {upgradePreview,hudHelp} from './item-help.mjs';
+{const q=create();assert.deepEqual(upgradePreview('magnetic-core',q),['Enemy pull strength: 1× → 1.15×']);assert.deepEqual(upgradePreview('nitro-recycler',q),['Nitro per successful ram: 0 → 2']);assert.ok(upgradePreview('omni',q).length===4);q.ranks['magnetic-core']=5;assert.deepEqual(upgradePreview('magnetic-core',q),[]);assert.ok(Object.keys(hudHelp).length>=8);assert.ok(itemDescription('nitro-recycler').includes('successful ram'))}

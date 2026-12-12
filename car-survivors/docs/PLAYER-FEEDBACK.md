@@ -10,4 +10,4 @@
 - [x] Enemy destruction first pass: detached wheels and panels, momentum, longer scorch marks, spherical XP pickups in both views; manual visual and performance checks outstanding.
 - [x] Procedural sound synthesis: filtered noise layers, event pitch variation, stereo positioning and mass-dependent engine harmonics; manual listening review outstanding.
 - [x] Victory and defeat presentation: distinct cinematic overlays, camera easing, celebration/destruction effects, original fanfare and report skip; manual review outstanding.
-- [ ] Further tooltip coverage, visual verification, performance and balance.
+- [x] Further tooltip coverage and live equipment stat previews.\n- [ ] Manual visual verification, performance and balance.
