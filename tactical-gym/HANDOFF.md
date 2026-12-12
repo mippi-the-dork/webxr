@@ -896,3 +896,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-89: encounter flow and flat presentation parity
 
 - Hex-88 regression/design/audit passed; browser failed because restart sampled deployment lift rather than settled transform. Wait for deployment completion before asserting exact position. Introduce outcome clock independent of renderer redraw, resume remaining outcome pose on redraw/switch, result panel uses same deadline; flat tokens receive class-dependent victory/defeat motion and deployment profiles. Reduced motion bypasses outcome delay; restored completed encounters show result immediately; stale flat animation callbacks guarded. No combat/save/AR changes. CI and direct visual/audio review pending. Next Hex-90 character identity and animation refinement.
+
+## Hex-90: character identity and motion profiles
+
+- Hex-89 all four automated workflows passed. Add distinct cosmetic profiles for all twelve current classes, varying walk cadence/body weight, melee anticipation and follow-through, ranged bracing, casting lift, equipment gestures and subtle idle equipment sway on existing 24 Hz ambient loop. Keep special travel, facing, coordinates, combat timing and reduced-motion behavior unchanged. Pure profile and endpoint tests added. No new skeletal art, simulation/audio/save/AR changes. CI and direct visual review pending. Next Hex-91 battlefield atmosphere and environmental polish.
