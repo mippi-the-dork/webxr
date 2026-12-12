@@ -154,3 +154,6 @@ Prototype 44 simulation and browser suites passed (49002549166, 49002549606). Re
 
 ## Prototype 46
 Prototype 45 simulation and browser tests passed (49003346165, 49003346113). Added subtle player ground marker in both renderers, localized cool player fill, stronger vehicle contact shadows, three nearest burning fuel lights and weapon attachments that track recent matching muzzle/beam direction without changing attacks. New tests pending; manual visual and performance review outstanding. Weapon/content progression expansion next.
+
+## Prototype 47
+Prototype 46 browser/simulation passed. Player-centered smoothed radial camera and speed zoom in both views, projection-aware spawn visibility, six-unit launch circle gates timer/waves, engine shuts down below 2 units/s for five seconds and automatically cranks for 1.15 seconds when steering resumes. New attacks and shield disabled while stalled; existing traps/projectiles persist. Boost-only frontal rams against equal/smaller nominal size, stronger knockback and recoil damage against larger vehicles. Added persistent achievement counters and per-vehicle records without removing old unlocks. Benchmarks bypass start gate intentionally. New tests pending; progression gates and purchasing next. Values provisional.
