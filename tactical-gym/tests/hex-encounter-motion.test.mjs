@@ -4,3 +4,7 @@ test('fresh deployment is one-shot and respects reduced motion',()=>{const s={ro
 
 import {outcomeTimeline,flatEncounterFrames} from '../hex-encounter-motion.mjs';
 test('outcome timeline survives redraws and reduced motion bypasses delay',()=>{assert.equal(outcomeTimeline(100,0,400).phase,'impact');assert.deepEqual(outcomeTimeline(500,0,400),{phase:'pose',poseElapsed:100,remaining:560});assert.equal(outcomeTimeline(1060,0,400).phase,'complete');assert.equal(outcomeTimeline(0,0,400,true).remaining,0);assert.equal(flatEncounterFrames('ranger','victory').at(-1).transform,'translateY(0px) rotate(0deg) scale(1)');});
+
+import {deploymentTiming,encounterFacts} from '../hex-encounter-motion.mjs';
+test('deployment staggers but both renderers complete within one shared budget',()=>{for(let i=0;i<12;i++){const p=deploymentTiming(i);assert.equal(p.delay+p.duration,DEPLOY_DURATION);assert.ok(p.duration>0);}});
+test('briefing facts reflect actual living units',()=>{assert.deepEqual(encounterFacts({units:[{team:'player',hp:3},{team:'player',hp:0},{team:'enemy',hp:2},{team:'enemy',hp:0}],stats:{terrain:2,damage:4}}),{squad:1,enemies:1,fallen:1,terrain:2,damage:4});});

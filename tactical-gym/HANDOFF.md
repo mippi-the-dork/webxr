@@ -968,3 +968,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-103: enemy role presentation
 
 - Hex-102 all four workflows passed. Seven role-specific cosmetic profiles differentiate Titan, Hunter, Sentinel, Skirmisher, Warden, Oracle and Breaker through idle body/equipment motion, walking and attack/cast accent. Preserve neutral animation endpoints, authoritative positions, action durations and forced movement. HUD enemy action summary names actual committed actor and ability. No AI or combat changes. Pure tests added; CI and visual validation pending. Next Hex-104 encounter introductions and outcomes.
+
+## Hex-104: encounter introduction and outcome presentation
+
+- Hex-103 regression/design/encounter audit passed; browser smoke running at initial check. Refine deployment with landing/compression and shared staggered 520 ms endpoint in flat and 3D. Strengthen class-specific victory and defeat poses within existing 660 ms outcome budget. Intro shows actual squad/enemy counts; results separate objective reason from four stat cards and display survivor HP bars. Cancel pending result reveal on title return and guard against title overlay. No combat, progression or save changes. New pure tests; CI and visual review pending. Next Hex-105 HUD information hierarchy.
