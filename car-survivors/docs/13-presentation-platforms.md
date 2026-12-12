@@ -25,3 +25,6 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 13-021 | Deterministic unit tests and browser smoke tests
 
 
+
+## Prototype 13 HUD
+Dedicated stage clock, progress meter, durability and XP, wreck and Scrap counters, weapon and equipment capacity slots, ranks, advanced markers and timed status text. Slot rendering only rebuilds on inventory changes. Upgrade cards use category, name, next rank and actual rank delta, original SVG symbols; distinct banish and token controls. Responsive compact layout and scrollable reward dialogs. Browser/mobile/keyboard accessibility verification pending; icons provisional. No checklist completion claimed.

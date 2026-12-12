@@ -52,3 +52,6 @@ Prototype 10 regression passed (48929818231). Added 80 destructible props, seven
 
 ## Prototype 12
 Prototype 11 regression passed (48930557157). Six stage definitions and six exclusive run rules, stage and mode selection, survival-based access, persistent per-stage records, palette variations, weighted wave composition and pressure modifiers. Stages derive from the original 30-row wave table rather than independently authored tables. Accelerated mode changes stage clock and spawn timer, not fixed-step physics; Endless repeats stage schedules and continues elapsed-time HP scaling; single weapon mode caps weapon slots. All tuning provisional; new regression and browser verification pending. Next: HUD, inventory, miniature art and additional stage content.
+
+## Prototype 13
+Prototype 12 regression passed (48930800425). Replaced long gameplay text with instrument HUD: centered clock, stage/wave, progress, durability and XP meters, counters, weapon and passive slots with rank/advanced markers and hover/focus names, pickup/status feedback. Upgrade cards use original inline SVG icons and distinct category labels; reward panel styling, responsive layout and input gating improved. No tuning changes. Tests authored for HUD data helpers; actual browser layout and accessibility still require verification. Next: vehicle selection UX, miniature geometry and lighting.
