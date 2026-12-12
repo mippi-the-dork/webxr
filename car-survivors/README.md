@@ -76,3 +76,6 @@ Prototype 18 regression passed (48936258937). Viewport-aware spawn and recycling
 
 ## Prototype 20
 Prototype 19 regression passed (48936555235). Authored 30 named waves with five relief windows, variable population floors, mixed/swarm/heavy/pursuit/pincer identities and spawn-side distribution. Relief waves retire excess distant ordinary enemies without rewards and suppress recycling while above target; visible enemies remain. XP milestone surcharges at levels 19 and 39 (+150/+300), +0.5 additive Growth at levels 20 and 40 for new collection only, including global sweep. Luck grants fourth choice at 0.5 × excess Luck, capped at 100%. All values provisional; no distinct convoy AI or stage-specific wave tables yet. New tests pending.
+
+## Prototype 21
+Five-lobed track retained, centerline radius enlarged to 190 and amplitude 24, perpendicular width 36. Bounded player heading rate, acceleration/deceleration, curb braking, Nitro (Shift or hold button), camera angle easing, 72% vehicle scale and 88% projectile radius, dashboard-style segmented meters and odometer counters, unlocked-first roster. Previous prototype 20 tests passed. Formation/separation work deferred to avoid mixing unrelated AI changes with geometry correction. New tests and browser inspection pending; parameters provisional.

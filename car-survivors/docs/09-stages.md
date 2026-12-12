@@ -39,3 +39,6 @@ Six playable stage configurations: Dead End Drive, Scrap City, Terminal Velocity
 
 ## Prototype 18 circuit
 Shared five-lobed centerline radius 100 + 23 sin(5 angle). Radial road width 36. Tangential player input does not follow the centerline; blocked at curbs until corrected. Enemy pursuit uses track-relative coordinates. Both renderers, spawns, props, scenery and ricochet use shared track data. All stages share this provisional shape. Perpendicular width varies; browser tuning pending.
+
+## Prototype 21
+Five lobes, radius 190 + 24 sin(5a), exact normal-offset road edges ±18. Track projection via iterative nearest-centerline approximation. Camera ease; heading-limited driving and Nitro. Longer circuit intentionally reduces curvature. Browser feel verification pending.

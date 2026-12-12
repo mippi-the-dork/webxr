@@ -1,5 +1,5 @@
 import {trackBand} from './track3d.mjs';
-import {trackPoint,radiusAt,slope} from './track.mjs';
+import {trackPoint,radiusAt,slope,normal} from './track.mjs';
 import {xpTier,xpColors,XP_CAP} from './xp.mjs';
 import {makeEnvironment} from './environment3d.mjs';
 import {fittings,mountFor} from './miniature.mjs';

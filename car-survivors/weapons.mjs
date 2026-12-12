@@ -1,3 +1,4 @@
+import {WEAPON_SCALE} from './driving.mjs';
 import {trackOffset,normal,constrain} from './track.mjs';
 import {hitProps} from './pickups.mjs';
 import {activateSpecial,damageEnemy} from './combat-effects.mjs';
@@ -16,7 +17,7 @@ export function tickWeapons(s,grid,nearest,best,dt){
  w.cooldown=v.interval;
  }
 }
-function shot(s,a,v,kind){if(s.shots.length>=1000)return;s.shots.push({x:s.p.x,z:s.p.z,vx:Math.cos(a)*v.speed,vz:Math.sin(a)*v.speed,life:v.life,totalLife:v.life,damage:v.damage,kind,radius:v.radius,pierce:v.pierce,hits:new Set()})}
+function shot(s,a,v,kind){if(s.shots.length>=1000)return;s.shots.push({x:s.p.x,z:s.p.z,vx:Math.cos(a)*v.speed,vz:Math.sin(a)*v.speed,life:v.life,totalLife:v.life,damage:v.damage,kind,radius:v.radius*WEAPON_SCALE,pierce:v.pierce,hits:new Set()})}
 export function tickShots(s,grid,dt,inner,outer){for(const b of s.shots){if(b.kind==='saw'&&b.life<b.totalLife*.5){const dx=s.p.x-b.x,dz=s.p.z-b.z,d=Math.hypot(dx,dz);if(d<1){b.life=0;continue}const speed=Math.hypot(b.vx,b.vz);b.vx=dx/d*speed;b.vz=dz/d*speed;if(!b.returning){b.returning=true;b.hits.clear()}}
  b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;
  if(b.kind==='ricochet'){const r=trackOffset(b.x,b.z);if(r<inner||r>outer){const n=normal(Math.atan2(b.z,b.x),r<inner?inner:outer),nx=n.x,nz=n.z,d=b.vx*nx+b.vz*nz;if((r<inner&&d<0)||(r>outer&&d>0)){b.vx-=2*d*nx;b.vz-=2*d*nz}Object.assign(b,constrain(b.x,b.z,.01))}}

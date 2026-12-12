@@ -37,3 +37,6 @@ Vehicle gallery with procedural portraits using shared chassis dimensions; twelv
 
 ## Prototype 16
 Visual-only stage scenery configuration with varied building heights and colors, facades, rooftop fittings, sidewalk bands, vegetation and furniture. Static instancing; deterministic generation separate from run RNG. 2D uses shared building/tree layouts. Soft procedural contact texture. No collisions added. Browser/device validation pending.
+
+## Prototype 21
+Dashboard-inspired segmented Durability, XP and Nitro gauges, illuminated equipment indicators and six-digit odometer-style counters. Unlocked vehicles sorted first. 72% vehicle scale; base speed unchanged. Actual browser inspection pending.
