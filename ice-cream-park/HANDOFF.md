@@ -44,3 +44,6 @@
 - Startup polish: removed automatic Continue focus, retained native keyboard focus indicators, concealed game canvas and HUD using inline first-paint boot CSS until entry module resolves. Error panel remains visible on startup failure; direct/custom view paths still reveal after initialization. Added delayed-module browser assertions. Direct push; validation pending.
 
 - Title submenu continuity: Choose Order (renamed), Sundae School and Community Parks now open existing dialogs over the live title presentation. Gameplay canvas/HUD stay hidden; modal receives input and title controls are inert while open. Close restores title controls without remounting the demo; selecting an order or practice launches gameplay, with practice return-to-title preserved. Added browser checks for all three. Direct push; validation pending.
+
+## Visual polish pass 01 — lighting and grounding
+- Matched title and gameplay lighting: warmer directional key, cooler rear fill, lower hemisphere intensity to preserve form. Higher resolution, stronger soft contact shadows for carts, cones and scenery; added equivalent shadows and layered soil base to independent title renderer. No GLB source changes or gameplay changes. Avoided dynamic shadow maps to preserve mobile/AR cost. Browser and device visual validation pending.
