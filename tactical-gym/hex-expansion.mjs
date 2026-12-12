@@ -1763,10 +1763,6 @@ export const EXPANSION_LAYOUTS={
       [
         1,
         -1
-      ],
-      [
-        0,
-        -1
       ]
     ],
     "objective": null
