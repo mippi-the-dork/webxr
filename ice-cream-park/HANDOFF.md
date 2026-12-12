@@ -77,3 +77,6 @@
 
 ## Visual polish pass 08A — shadow coverage
 - Validation 118 passed. Added ground-plane soft shadows for gates, logs, birds and preview cones; each object owns one idempotent contact shadow, birds use a separate ground group, and ghosts use lighter opacity. Title gates/logs match. 2D hard ellipses replaced by radial gradient, cart shadow separated from deformation/flash mask, statue ornament no longer adds its own shadow, gates covered. Imported scenery mesh inspection found no separately authored shadow nodes. Terrain obstacle ground markings retained pending exact geometry audit; physical-device visual verification pending.
+
+## Visual polish 08B — legacy obstacle discs and ambient motion
+- Validation 120 passed. Confirmed all three obstacle terrain GLB variants contain exactly 64 triangles with the authored disc color 0x739e45, distinct from foliage. Remove only those flat disc triangles at runtime and remove the procedural fallback disc. Preserve terrain, vegetation and obstacle placement. Ambient fountain/flag phase no longer follows simulation beat; flags use slower asynchronous motion, respecting reduced motion. No new geometry or draw calls for ambient motion. Browser/device visual inspection pending.

@@ -266,7 +266,7 @@ export function parkDetails(tiles,limitedLots=false){const parts=[],grass=new Se
    for(const u of [-.24,.20]){const shade=(t.id+Math.round(u*10))%2?0xcaa16a:0xeac58b;parts.push(b(dx?.035:.20,.009,dz?.035:.20,shade,t.x+dx*.43+dz*u,.066,t.z+dz*.43+dx*u));}
   }
   const sign=t.id%2?1:-1;parts.push(b(.065,.009,.035,0xc9a16d,t.x+sign*.35,.066,t.z+.31),b(.032,.009,.024,0xf1d29c,t.x-sign*.33,.066,t.z-.34));}
- if(t.kind==='obstacle'){parts.push(cy(.40,.40,.008,0x739e45,t.x,.066,t.z,16));}
+ // Obstacle props use soft contact shadows; no legacy opaque ground disc.
  if(['empty','lawn','obstacle'].includes(t.kind)){const a=(t.id*2.39996)% (2*Math.PI),x=t.x+Math.cos(a)*.36,z=t.z+Math.sin(a)*.36,shade=t.kind==='lawn'?0x648f40:0x79ac48;for(let j=0;j<3;j++){const o=(j-1)*.045;parts.push(triangle([[x+o-.057,.065,z-.034],[x+o+.057,.065,z-.034],[x+o,.096,z+.039]],shade));}}
 
 

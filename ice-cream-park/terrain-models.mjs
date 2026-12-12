@@ -1,5 +1,6 @@
 // Runtime assembly of the shared, replaceable kit. No gameplay state comes from GLB.
 import * as T from 'three';
+import {withoutLegacyDisc} from './obstacle-disc.mjs?v=1';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {namedNode} from './asset-models.mjs?v=visual5fix';
 import {tileColor,recolorGateGeometry} from './park-art.mjs?v=20261208-visual1';
@@ -16,12 +17,14 @@ export function assembleTerrain(template,board,{serviceIds=new Set(),limitedLots
  template.updateWorldMatrix(true,true);
  const group=new T.Group(),details=new Map(),batches=new Map(),tiles=board.tiles;
  // One clone per instanced batch. No changes to mesh shape, tile tint or coverage.
- const materialCache=new Map();
+ const materialCache=new Map(),geometryCache=new Map();
+ const geometryFor=(geometry,name)=>{if(!/^Obstacle[012]$/.test(name))return geometry;if(!geometryCache.has(geometry))geometryCache.set(geometry,withoutLegacyDisc(geometry));return geometryCache.get(geometry);};
  const detail=(source,name)=>{let byName=materialCache.get(source);if(!byName){byName=new Map();materialCache.set(source,byName);}if(!byName.has(name))byName.set(name,detailTerrainMaterial(source,name));return byName.get(name);};
  const queue=(name,m,color=null)=>{if(!batches.has(name))batches.set(name,[]);batches.get(name).push({m,color});};
  const add=(parent,name,entries)=>{for(const mesh of meshesFor(template,name)){
   const material=Array.isArray(mesh.material)?mesh.material.map(m=>detail(m,name)):detail(mesh.material,name);
-  const inst=new T.InstancedMesh(mesh.geometry,material,entries.length);
+  const geometry=geometryFor(mesh.geometry,name),inst=new T.InstancedMesh(geometry,material,entries.length);
+  if(geometry!==mesh.geometry)inst.userData.parkOwnedGeometry=true;
   entries.forEach(({m,color},i)=>{inst.setMatrixAt(i,m.clone().multiply(mesh.local));if(color!==null)inst.setColorAt(i,new T.Color(color));});
   inst.instanceMatrix.needsUpdate=true;if(inst.instanceColor)inst.instanceColor.needsUpdate=true;inst.computeBoundingSphere();parent.add(inst);
  }};
