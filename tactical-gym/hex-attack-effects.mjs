@@ -2,7 +2,7 @@
 const families={
  strike:'slash',riposte:'slash',cleave:'sweep',sweep:'sweep',bulwark:'bash',shove:'bash',lunge:'thrust',hook:'hook',
  shoot:'arrow',snipe:'heavyArrow',volley:'volley',scatter:'volley',pinning:'pin',tether:'pin',flare:'flare',pebble:'stone',siphon:'rune',
- breach:'bash',trenchshot:'mud',worldhammer:'sink',starfall:'volley',genesis:'rise',raise:'rise',lower:'sink',excavate:'sink',terraform:'rise',bog:'mud',rune:'heal',intercede:'heal',guard:'shield',brace:'shield',challenge:'rune',rally:'rune',leap:'jump',dash:'jump',exchange:'warp',transpose:'warp',move:'walk',reposition:'walk'
+ breach:'bash',barricade:'rise',causeway:'mud',trenchshot:'mud',worldhammer:'sink',starfall:'volley',genesis:'rise',raise:'rise',lower:'sink',excavate:'sink',terraform:'rise',bog:'mud',rune:'heal',intercede:'heal',guard:'shield',brace:'shield',challenge:'rune',rally:'rune',leap:'jump',dash:'jump',exchange:'warp',transpose:'warp',move:'walk',reposition:'walk'
 };
 const styles={
  slash:[0xffddb0,'blade',5],sweep:[0xffbb82,'blade',8],bash:[0xffaa74,'bash',7],thrust:[0xffe3ad,'blade',5],hook:[0xb8d5ed,'chain',5],
