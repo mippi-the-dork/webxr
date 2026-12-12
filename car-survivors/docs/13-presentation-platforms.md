@@ -49,3 +49,6 @@ Cosmetic chassis lean and pitch, steering and wheel rotation, braking lamps, Nit
 
 ## Prototype 34 combat feedback
 Weapon-specific projectile appearance, muzzle flashes, impact sparks, bilateral cleaver sweeps, Tesla/cryo beams, expanding blast rings, support ability colors, enemy warning rings and temporary wreck marks. Shared cosmetic geometry, fixed-step lifetimes and bounded batches. No new assets or gameplay changes. Visual QA pending.
+
+## Prototype 35 audio
+Procedural Web Audio synthesis, no external sound assets. Engine pitch follows speed and boost; tire/boost noise, weapon attacks, wrecks, enemy warnings and progression cues. Original repeating bass motif. Independent persistent master, engine, effects, music and mute. Gesture-gated AudioContext, bounded voices and event queue. In-game Audio opens while paused; close leaves pause in effect. Browser listening and mix testing pending.

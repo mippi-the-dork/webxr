@@ -118,3 +118,6 @@ Prototype 32 regression passed (48948804020). Fixed-step cosmetic motion state f
 
 ## Prototype 34
 Prototype 33 regression passed (48949934765). Shared deterministic cosmetic combat primitives: muzzle flashes, distinct projectile sizes/colors, impact sparks, bilateral cleaver arcs, Tesla and cryo beams, expanding explosion/pulse rings, repair/jam colors, warning rings and short-lived wreck silhouettes. Both renderers. Cap 256 effects, 128 wreck marks, 362 warnings, 16 segments per effect. No combat stat or RNG changes. Browser verification pending; warnings are simple rings, not polished directional indicators. Audio and browser integration tests next.
+
+## Prototype 35
+Prototype 34 regression failed (48951563384) on arc fixture missing x/z coordinates; corrected fixture. Added original procedural Web Audio engine sound, brake/boost noise, weapon and wreck cues, enemy warnings, progression sounds and simple original bass loop. User gesture unlock; master/engine/effects/music volume and mute persisted independently. Bounded queue 64 and 24 concurrent transient voices, per-kind throttling, distance attenuation, silence engine/music during pause/menu/reward, no gameplay RNG. Browser audio and regression verification pending; provisional synthesis, not final sound design.

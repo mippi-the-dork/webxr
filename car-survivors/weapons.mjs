@@ -1,3 +1,4 @@
+import {sound} from './audio-events.mjs';
 import {emitFX,muzzleFX} from './combat-vfx.mjs';
 import {healFromWeapon} from './telemetry.mjs';
 import {WEAPON_SCALE} from './driving.mjs';
@@ -17,7 +18,7 @@ export function tickWeapons(s,grid,nearest,best,dt){
  else if(kind==='mine'){if(s.mines.length<150)s.mines.push({x:p.x,z:p.z,life:v.life,arm:.4,damage:v.damage,radius:v.radius,source:w.id})}
  else if(kind==='drone'){for(let i=0;i<v.count;i++){const a=s.time*v.speed+i*2*Math.PI/v.count;blast(s,grid,p.x+4*Math.cos(a),p.z+4*Math.sin(a),v.radius,v.damage,kind,w.id)}}
  else if(kind==='tesla'){const pool=[...grid.near(p.x,p.z,30)].filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<=30);if(!pool.length)continue;for(let i=0;i<v.count&&pool.length;i++){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;const e=pool.splice(s.seed%pool.length,1)[0];emitFX(s,'tesla',p.x,p.z,{shape:'beam',angle:Math.atan2(e.z-p.z,e.x-p.x),radius:Math.hypot(e.x-p.x,e.z-p.z),life:.16,width:.16});blast(s,grid,e.x,e.z,v.radius,v.damage,'tesla',w.id)}}
- w.cooldown=v.interval;
+ sound(s,kind);w.cooldown=v.interval;
  }
 }
 function shot(s,a,v,kind,source){if(s.shots.length>=1000)return;s.shots.push({x:s.p.x,z:s.p.z,vx:Math.cos(a)*v.speed,vz:Math.sin(a)*v.speed,life:v.life,totalLife:v.life,damage:v.damage,kind,source,radius:v.radius*WEAPON_SCALE,pierce:v.pierce,hits:new Set()})}
