@@ -30,6 +30,7 @@ function mountFlat(canvas){
 }
 
 import * as T from 'three';
+import {titleCameraPose,titleCameraFrame} from './title-camera.mjs?v=1';
 import {createFountainArt} from './fountain-art.mjs?v=1';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {animateVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
@@ -89,16 +90,16 @@ function mount3D(canvas){
   for(const m of g.machines){if(!m)continue;const slot=stands.get(m.uid);if(!slot)continue;const ready=state(g,m)==='ready',timing=tilePulse(m.type,g.pulse,g.beatTime/BEAT),life=flashes.get(m.uid)||0;styleModel(slot,{blink:life});const pose=standPose({building:!ready,progress:ready?1:Math.max(0,Math.min(1,(g.pulse+g.beatTime/BEAT-m.begin)/(m.finish-m.begin))),charge:ready?timing.progress:0,flash:ready?timing.flash:0,actionLife:ready?life:0,upgrade:m.action==='upgrade',reduced});slot.group.scale.set(pose.x,pose.y,pose.z);}
  }
  // Fit a conservative park volume in camera space, including tall arches and stacked cones.
- const fitCorners=[];for(const x of [b.minX-.75,b.maxX+.75])for(const y of [-.5,3.2])for(const z of [b.minZ-.75,b.maxZ+.75])fitCorners.push(new T.Vector3(x,y,z));
+ const fitCorners=[];for(const x of [b.minX-.75,b.maxX+.75])for(const y of [-.5,4.15])for(const z of [b.minZ-.75,b.maxZ+.75])fitCorners.push(new T.Vector3(x,y,z));
  let previousW=0,previousH=0;
  function draw(){
   const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
-  const aspect=r.width/r.height,angle=.50+(reduced?0:Math.sin(clock*.12)*.055);
-  camera.position.set(cx+Math.sin(angle)*18,17,cz+Math.cos(angle)*18);camera.lookAt(cx,.20,cz);camera.updateMatrixWorld(true);
+  const aspect=r.width/r.height,pose=titleCameraPose(clock,reduced);
+  camera.position.set(cx+Math.sin(pose.angle)*pose.radius,pose.height,cz+Math.cos(pose.angle)*pose.radius);camera.lookAt(cx,.20,cz);camera.updateMatrixWorld(true);
   let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
   for(const corner of fitCorners){const p=corner.clone().applyMatrix4(camera.matrixWorldInverse);minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}
-  const midX=(minX+maxX)/2,midY=(minY+maxY)/2,span=Math.max(maxY-minY,(maxX-minX)/aspect)*1.10;
-  camera.left=midX-span*aspect/2;camera.right=midX+span*aspect/2;camera.top=midY+span/2;camera.bottom=midY-span/2;camera.updateProjectionMatrix();
+  const bounds=titleCameraFrame({minX,maxX,minY,maxY},aspect,pose.margin);
+  Object.assign(camera,bounds);camera.updateProjectionMatrix();
   if(previousW!==r.width||previousH!==r.height){renderer.setSize(r.width,r.height,false);previousW=r.width;previousH=r.height;}
   renderer.render(scene,camera);canvas.dataset.ready='true';canvas.dataset.renderer='3d';
   canvas.dataset.fit=String(fitCorners.every(c=>{const p=c.clone().project(camera);return Math.abs(p.x)<=.94&&Math.abs(p.y)<=.94;}));

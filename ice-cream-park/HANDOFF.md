@@ -101,3 +101,6 @@
 
 ## Visual polish 09B — stable camera during HUD changes
 - Validation 127 passed. Separate HUD framing refresh from full camera fit. Feature expansion/selection, route panel changes, and same-board order transitions preserve 3D orientation, pan, zoom and flat camera transform. Full fit remains for new boards, viewport resize, title transition, tutorial recovery and explicit Fit. Orbit damping factor .085 for shorter settling. No AR tracking or gameplay changes. Validation and device inspection pending.
+
+## Visual polish 09C — title diorama camera
+- Validation 128 passed. Slow bounded orthographic orbit and elevation motion, modest breathing room, stable reduced-motion pose. Conservative title framing now includes full 4.15-unit arch height rather than 3.2. Shared pure framing/pose tests cover narrow and wide layouts. No changes to gameplay or AR cameras. Visual verification pending.
