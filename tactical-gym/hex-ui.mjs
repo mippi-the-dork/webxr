@@ -9,7 +9,7 @@ import {castProfile,castSites,castPose} from './hex-casting.mjs?v=hex-95';
 import {impactSchedule} from './hex-impact-schedule.mjs';
 import {healthDisplay,statusIcon,statusNode} from './hex-unit-status.mjs';
 import {PREVIEW_COLORS} from './hex-tactical-preview.mjs';
-import {battlefieldPalette} from './hex-battlefield-art.mjs';
+import {battlefieldPalette} from './hex-battlefield-art.mjs?v=hex-99';
 import {environmentEffect} from './hex-environment-effects.mjs?v=hex-85';
 import {fxTargets} from './hex-attack-effects.mjs';
 import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=hex-54';
@@ -287,7 +287,7 @@ async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-98');view3d=createView($('view'),pick,hover);}
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-99');view3d=createView($('view'),pick,hover);}
   setView('3d');view3d.resetIdle();render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){

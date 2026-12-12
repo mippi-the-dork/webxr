@@ -782,3 +782,6 @@ body.title-active #title-screen::backdrop{
 .combat-feedback-entry[data-kind=damage]{color:#ffd9c5;}.combat-feedback-entry[data-kind=heal]{color:#a8f0c7;}.combat-feedback-entry[data-kind=terrain]{color:#f4dfb6;}.combat-feedback-entry[data-kind=status]{color:#c6e6f0;}.combat-feedback-more{font-size:.8em;color:#d4e2dd;}
 #combat-feedback[data-consequence=heal]{border-color:#8fe0b7;}#combat-feedback[data-consequence=status]{border-color:#a8d5ef;}
 @media(max-width:650px){#combat-feedback:not([hidden]){gap:2px 6px;max-width:94vw;}.combat-feedback-entry{font-size:.85em;}}
+
+/* Hex-99: subdued studio backdrop, keeping terrain and miniatures as the brightest elements. */
+body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse at 50% 39%,#376667 0%,#244b50 42%,#163a42 72%,#0d2932 100%);}

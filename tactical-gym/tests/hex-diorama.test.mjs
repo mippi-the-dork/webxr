@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {dioramaFootprint,terrainPigment,tintPigment} from '../hex-diorama.mjs';
+test('display pedestal covers board with bounded trim',()=>{const p=dioramaFootprint([[0,0],[3,4],[-3,-4]]);assert.ok(p.radius>5.64&&p.shadowRadius>p.radius);assert.ok(p.depth<.3);assert.ok(dioramaFootprint([]).radius>0);});
+test('pigment is deterministic and subtle',()=>{for(let i=0;i<100;i++){assert.ok(terrainPigment(i)>=.95&&terrainPigment(i)<=1.05);assert.equal(terrainPigment(i),terrainPigment(i));}assert.equal(tintPigment(0xffffff,1.1),0xffffff);assert.equal(tintPigment(0x804020,1),0x804020);});
