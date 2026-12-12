@@ -95,3 +95,6 @@
 
 ## Visual polish 08G — environmental integration audit
 - Validation 125 passed. Separated ambient frame delta from simulation-scaled effect delta, including slow motion, auto and delivery frames. Board/title cleanup deduplicates owned resource disposal per traversal; shared cached model geometry remains protected. No additional assets, gameplay changes or draw calls. Physical-device visual and performance review still outstanding.
+
+## Visual polish 09A — board framing and camera range
+- Validation 126 passed. Retain HUD-safe projected fit and all existing approach/gate/compass bounds. Raise default viewing angle slightly (more on compact landscape) to reduce stand and scenery occlusion. Derive zoom limits from fitted distance and board dimensions; far clip adapts to large custom boards. Fit calculation extracted for deterministic tests. AR placement and manual orbit/pan unchanged. Device visual review pending.

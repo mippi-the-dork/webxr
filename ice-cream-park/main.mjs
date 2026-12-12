@@ -1,4 +1,5 @@
 import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=guided-batch-b1';
+import {cameraFitDistance,cameraDistanceLimits,cameraDirection} from './camera-framing.mjs?v=1';
 import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=20261209-pan1';
 import {boardCompass,compassBounds,compassRotation,COMPASS_SIZE,paintCompassArrow,paintCompassLetter,paintCompass2D} from './compass.mjs?v=20261208-compass1';
 import {campaignBriefing} from './briefing.mjs?v=20261209-practice2';
@@ -141,16 +142,16 @@ function playArea(w,h){const portrait=w<h,compact=!portrait&&h<=500,top=$('top-h
 }
 function fit(){if(session)return;const w=viewportW||innerWidth,h=viewportH||innerHeight;if(w<1||h<1)return;
  const a=viewFrame=playArea(w,h),approaches=board.routes.flatMap((_,i)=>[pathAt(-2,i),{x:deliveryPoint(board,i).toX,z:deliveryPoint(board,i).toZ}]),bounds=compassBounds(compass),minX=Math.min(bounds.minX,board.minX-.57,...approaches.map(q=>q.x-.5)),maxX=Math.max(bounds.maxX,board.maxX+.57,...approaches.map(q=>q.x+.5)),minZ=Math.min(bounds.minZ,board.minZ-.57,...approaches.map(q=>q.z-.5)),maxZ=Math.max(bounds.maxZ,board.maxZ+.57,...approaches.map(q=>q.z+.5));
- const target=new T.Vector3((minX+maxX)/2,.40,(minZ+maxZ)/2),dir=new T.Vector3(a.portrait?.12:a.compact?.08:.42,a.compact?.58:a.portrait?1.32:1.22,1).normalize(),right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right).normalize(),tan=Math.tan(camera.fov*Math.PI/360);
+ const target=new T.Vector3((minX+maxX)/2,.40,(minZ+maxZ)/2),dir=new T.Vector3().copy(cameraDirection(a.portrait,a.compact)).normalize(),right=new T.Vector3(0,1,0).cross(dir).normalize(),up=dir.clone().cross(right).normalize(),tan=Math.tan(camera.fov*Math.PI/360);
  const halfX=tan*a.w/h*.94,halfY=tan*a.h/h*.94,points=[];
  for(const x of [minX,maxX])for(const z of [minZ,maxZ])points.push(new T.Vector3(x,.08,z));
  for(const p of compass)for(const dx of [-COMPASS_SIZE/2,COMPASS_SIZE/2])for(const dz of [-COMPASS_SIZE/2,COMPASS_SIZE/2])points.push(new T.Vector3(p.x+dx,.12+COMPASS_SIZE/2,p.z+dz));
  for(const t of TILES)if(t.kind==='entrance'||t.kind==='exit')for(const x of [-.84,.84])for(const z of [-.84,.84])points.push(new T.Vector3(t.x+x,GATE.top*gateScale(),t.z+z));
  for(const t of TILES)if(t.kind==='empty'||t.kind==='obstacle'||t.kind==='lawn')points.push(new T.Vector3(t.x,1.65,t.z));
- let distance=5;for(const point of points){const p=point.sub(target);distance=Math.max(distance,p.dot(dir)+Math.max(Math.abs(p.dot(right))/halfX,Math.abs(p.dot(up))/halfY));}
+ const distance=cameraFitDistance(points,target,dir,right,up,halfX,halfY),limits=cameraDistanceLimits(distance,board.width,board.height);controls.minDistance=limits.min;controls.maxDistance=limits.max;camera.far=Math.max(250,limits.max*2);
  camera.setViewOffset(w,h,w/2-a.cx,h/2-a.cy,w,h);camera.zoom=1;camera.updateProjectionMatrix();
  // Discard pending orbit inertia before positioning the reset view.
- const damping=controls.enableDamping;controls.enableDamping=false;controls.update();controls.target.copy(target);camera.position.copy(target).addScaledVector(dir,distance*1.025);controls.update();controls.enableDamping=damping;camera.updateMatrixWorld(true);fitPending=false;
+ const damping=controls.enableDamping;controls.enableDamping=false;controls.update();controls.target.copy(target);camera.position.copy(target).addScaledVector(dir,distance);controls.update();controls.enableDamping=damping;camera.updateMatrixWorld(true);fitPending=false;
 }
 
 scene.add(new T.HemisphereLight(0xfff8ed,0x9aa478,1.05));const sun=new T.DirectionalLight(0xffe6c5,2.35);sun.position.set(-6,10,4);scene.add(sun);const rimLight=new T.DirectionalLight(0xc4e8ff,.65);rimLight.position.set(5,6,-7);scene.add(rimLight);
