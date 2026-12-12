@@ -79,3 +79,6 @@ Enemy steering follows short track-relative waypoints with limited heading chang
 
 ## Prototype 24
 Heavy/pincer batches of at least four may allocate up to six existing spawn slots to a shared-anchor convoy/roadblock, at most once per 18 stage seconds. Each position must be on the road and outside padded viewport. Convoys use two lanes and staggered rows; roadblocks spread across lanes. Waypoint anchor moves toward original player angle; expires after 18/24 seconds or recycling. No extra enemy budget or special rewards. Not hard collision barriers. Playtest pending.
+
+## Prototype 25
+Formation planner retries complete footprints farther off-screen; no partial formations. Ironclad enters heavy/pincer waves at minute 4, Redline pursuit/pincer at 7, Pit Crew heavy at 9, Blackout pincer at 14, Powder Keg at 18. Relief waves unchanged. Warden replaces first boss at minute 5, Overlord replaces later boss events. Tuning provisional.

@@ -1,0 +1,11 @@
+export const specialists={
+armored:{name:'Ironclad',hp:18,speed:3.8,contact:20,xp:5,size:1.45,armor:.35,ramResistance:.55,color:0x79866b,family:'tank'},
+charger:{name:'Redline',hp:6,speed:8,contact:16,xp:3,size:.95,color:0xe4673c,family:'racer',ability:'charge'},
+repairer:{name:'Pit Crew',hp:8,speed:5.5,contact:8,xp:5,size:1.1,color:0x68c5a0,family:'van',ability:'repair'},
+jammer:{name:'Blackout',hp:10,speed:5,contact:10,xp:5,size:1.15,color:0xc5a0e0,family:'van',ability:'jam'},
+bomber:{name:'Powder Keg',hp:5,speed:6,contact:12,xp:4,size:1.05,color:0xf2c256,family:'truck',ability:'bomb'},
+warden:{name:'Road Warden',hp:16,levelScale:true,speed:5,contact:26,xp:22,size:1.9,crate:true,color:0x758ba9,family:'tank',armor:.2,ramResistance:.35,ability:'bomb'},
+overlord:{name:'Overlord',hp:22,levelScale:true,speed:5.5,contact:30,xp:30,size:2.2,crate:true,color:0xdf4b78,family:'monster',ability:'charge'}
+};
+export function specialistWeights(w,weights){const m=w.minute,identity=w.identity,out={...weights};if(identity==='relief')return out;if(m>=4&&(identity==='heavy'||identity==='pincer'))out.armored=1+(m>=18?2:0);if(m>=7&&(identity==='pursuit'||identity==='pincer'))out.charger=2;if(m>=9&&identity==='heavy')out.repairer=1;if(m>=14&&identity==='pincer')out.jammer=1;if(m>=18)out.bomber=identity==='swarm'?3:1;return out}
+export function enemyColor(e){return e.frozen>0?0x99eeff:e.warning>0?0xffefd0:specialists[e.kind]?.color||({bike:0xffab57,truck:0x987dbe,interceptor:0x82c8ff,elite:0xe9a1ff,boss:0xff5555})[e.kind]||0xb95f4e}

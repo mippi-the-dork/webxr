@@ -51,3 +51,13 @@ Elite and boss drop salvage crates. Both presently use pursuit steering; distinc
 ## Prototype 08 status effects
 
 Stasis blocks pursuit and contact damage for its duration. Elites receive 65% duration and bosses 35%. Knockback adds exponentially decaying displacement constrained to road bounds. Trucks resist 40%, elites 65%, bosses 90%; ordinary vehicles have no resistance. Values provisional.
+
+## Prototype 25 specialists
+- Ironclad: armor and ram resistance
+- Redline: 0.65s warning, 1.4s charge
+- Pit Crew: heal up to five nearby injured allies every 4s
+- Blackout: 2s Nitro lockout within 10 units, 5s cooldown
+- Powder Keg: 1s warning, radius 5 blast
+- Road Warden: level-scaled armored boss with blast
+- Overlord: level-scaled charging boss
+Prototype values and tells pending playtest. No self-revival or extra spawn budgets.
