@@ -63,3 +63,14 @@ Scattergun + Quick Steering Rack = Buckshot Storm; Road Mines + Ceramic Brakes =
 
 ## Recipe contract (48B)
 Every ingredient has an explicit required rank, currently its normal maximum. A recipe may consume any number of weapons and equipment items. An evolution-capable crate is necessary; one evolution per crate, ordinary crates cannot evolve. Remove all ingredients and their bonuses, exclude consumed IDs for the rest of the run, insert result at rank 1, and free all unused slots. Each evolved weapon has six normal ranks and five optional overclocks. Thunder Grid requires Tesla Strike, Twin Mount, Metering Valve; Black Thunder requires Thunder Grid, Absolute Zero, High-Torque Starter. All implemented recipes are listed in Journal. Verification pending.
+
+## Composite evolution tier (57)
+- Road Hammer: road-drill + shock-ram + nitro-recycler; Distance-powered frontal strikes and Nitro electrical arcs
+- Crosswind: tailgun + crossfire + speed; Rear fire and alternating broadside volleys
+- Kill Switch: wreck-bomb + arc-chain + luck; Marks targets and chains lightning through enemy groups
+- Siege Engine: gun-nest + demolition + nitro-tank; Deployable guns and delayed artillery impacts
+- Event Horizon: singularity + mass-extinction + area; Pulls enemies together and marks them for explosive destruction
+- Redline: asphalt-reaper + nitro-wrath + overcharge + nitro-recycler; Distance, Nitro and speed-powered attacks in one assembly
+- Afterburn: rear-reaper + furnace + black-ice + speed; Rearward volleys with burning and immobilizing trails
+- Final Verdict: siege-engine + event-horizon + guard; Four coordinated attack systems combine territorial control and chain destruction
+All ingredients max normal rank, consumed, one result at rank 1. Component timers independent; damage attribution unified. When multiple recipes qualify, choose one from the evolution crate. Recursive dependency feasibility checks ensure no ingredient needs to be consumed twice. Provisional balance.
