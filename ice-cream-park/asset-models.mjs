@@ -36,6 +36,24 @@ export function applyCartFinish(material,role){
  return material;
 }
 
+
+export function polishCartSignage(root,type){
+ // The authored signage mesh includes both side badges and the rooftop fruit.
+ // Scale only the upper vertices, preserving side badges and the cart footprint.
+ const node=namedNode(root,'Fruit signage and details');
+ if(!node?.isMesh||type==='cherry'||type==='reclaim')return false;
+ const original=node.geometry,position=original?.getAttribute('position');
+ if(!position||position.count===0)return false;
+ const geometry=original.clone(),p=geometry.getAttribute('position');
+ for(let i=0;i<p.count;i++){const y=p.getY(i);if(y<=1.29)continue;
+  const blend=Math.min(1,(y-1.29)/.08);
+  p.setX(i,p.getX(i)*(1+.10*blend));p.setZ(i,p.getZ(i)*(1+.10*blend));
+  p.setY(i,1.29+(y-1.29)*(1+.12*blend));
+ }
+ p.needsUpdate=true;geometry.computeBoundingBox();geometry.computeBoundingSphere();
+ node.geometry=geometry;node.userData.parkOwnedGeometry=true;return true;
+}
+
 export class ModelBank {
  constructor({files=MODEL_FILES,base=new URL('./assets/models/',import.meta.url),loader=new GLTFLoader(),revision=MODEL_REVISION,onError=()=>{}}={}){
   this.mode='imported';this.files=files;this.base=base;this.loader=loader;this.revision=revision;this.onError=onError;this.cache=new Map();this.sharedGeometry=new WeakSet();
@@ -62,6 +80,8 @@ export class ModelBank {
    if(!slot.active)return false;if(!template)return showFallback();
    const copy=template.clone(true);if(validate&&!validate(copy)){this.onError(key,Error('Model does not meet the required node contract'));return showFallback();}
    const materialMap=new Map();
+   // Give the existing fruit ornaments slightly more visual weight, without adding geometry.
+   if(key.startsWith('cart/'))polishCartSignage(copy,key.slice(5));
    if(mutable||ghost||key.startsWith('cart/'))copy.traverse(o=>{if(!o.isMesh)return;const role=key.startsWith('cart/')?cartFinishRole(o.name):null;const clone=m=>{let roles=materialMap.get(m);if(!roles){roles=new Map();materialMap.set(m,roles);}if(roles.has(role))return roles.get(role);
     const c=applyCartFinish(m.clone(),role);c.userData={...c.userData,parkOwnedMaterial:true};const baseline={material:c,color:c.color?.clone(),opacity:c.opacity,transparent:c.transparent,depthWrite:c.depthWrite,emissive:c.emissive?.clone(),emissiveIntensity:c.emissiveIntensity};
     if(ghost){c.transparent=true;c.depthWrite=false;c.opacity=.35;if(c.emissive)c.emissiveIntensity=0;}
@@ -81,6 +101,6 @@ export function styleModel(slot,{blink=0,building=false,progress=1,ghost=false,f
  }
 }
 const WHITE=new T.Color(0xffffff);
-export function releaseModelNode(o){if(o.userData?.modelSlot)o.userData.modelSlot.active=false;if(o.isInstancedMesh)o.dispose();if(o.isMesh){for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.userData?.parkOwnedMaterial)m.dispose();}}
+export function releaseModelNode(o){if(o.userData?.modelSlot)o.userData.modelSlot.active=false;if(o.isInstancedMesh)o.dispose();if(o.isMesh){if(o.userData?.parkOwnedGeometry)o.geometry.dispose();for(const m of Array.isArray(o.material)?o.material:[o.material])if(m?.userData?.parkOwnedMaterial)m.dispose();}}
 export function visibleInTree(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
 export function namedNode(o,name){return o.getObjectByName(name)||o.getObjectByName(name.replaceAll(' ','_'));}
