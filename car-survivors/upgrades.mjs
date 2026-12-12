@@ -3,7 +3,7 @@ import {weapons} from './weapons.mjs';
 import {equipment,refresh} from './stats.mjs';
 export const upgrades=[
 ...weapons.map(w=>({id:w.id,name:w.name,desc:w.desc,max:w.max,weapon:true,apply:s=>{const existing=s.weapons.find(v=>v.id===w.id);if(existing)existing.rank++;else s.weapons.push({id:w.id,rank:1,cooldown:0})}})),
-...equipment.map(e=>({...e,desc:e.stat==='special'?'Multiple stat changes':(e.delta>0?'+':'')+(e.stat==='hp'||['firepower','area','velocity','duration','cooldown','speed','luck','growth','greed','threat','magnet'].includes(e.stat)?(Math.round(e.delta*10000)/100)+'%':e.delta)+' '+e.stat+' per rank',apply:refresh})),
+...equipment.map(e=>({...e,desc:e.stat==='special'?'Multiple stat changes':(e.delta>0?'+':'')+(e.stat==='hp'||['firepower','area','velocity','duration','cooldown','speed','luck','growth','greed','threat','magnet','acceleration','braking','turning','grip','nitroEfficiency','nitroRecharge','boostPower','ramPower','impactResistance'].includes(e.stat)?(Math.round(e.delta*10000)/100)+'%':e.delta)+' '+e.stat+' per rank',apply:refresh})),
 {id:'repair',name:'Repair Kit',desc:'Restore 30 HP',max:Infinity,apply:s=>s.p.hp=Math.min(s.stats.hp,s.p.hp+30)}
 ];
 export function availableUpgrades(s){return upgrades.filter(u=>!s.evolved?.includes(u.id)&&!s.banned?.includes(u.id)&&(s.ranks[u.id]||0)<u.max&&(u.weapon?(s.ranks[u.id]||s.weapons.length<(s.rules?.slots||6)):(u.id==='repair'||s.ranks[u.id]||upgrades.filter(v=>!v.weapon&&v.id!=='repair'&&s.ranks[v.id]).length<6)))}

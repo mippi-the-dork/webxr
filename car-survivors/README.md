@@ -82,3 +82,6 @@ Five-lobed track retained, centerline radius enlarged to 190 and amplitude 24, p
 
 ## Prototype 22
 Prototype 21 regression passed (48939335102). Four physical handling multipliers for all 50 vehicles: acceleration, top speed, braking, turning. Family defaults with 11 individual overrides. Player speed bonuses stack with chassis top-speed multiplier; garage selection preview includes speed upgrade. Enemy heading-limited waypoint steering, bounded acceleration and separation through spatial grid; six-second lane/lead assignments for heavy and pincer batches. Recycling clears velocity/formation. No full rigid-body physics or coordinated roadblocks; tuning and browser playtest pending. New regression pending.
+
+## Prototype 23
+Prototype 22 regression passed (48941375271). Ten driving equipment types and ten finite Garage upgrades. Nitro capacity, efficiency, recharge, boost power, grip, acceleration, braking, turning, ram power and impact resistance. Capacity-aware HUD, Nitro refill drops, equipment icons. Front-facing contact at speed >=6 enables ram damage, 0.65s per-target cooldown, speed loss and knockback; surviving enemies retain normal contact damage, kills use existing reward path. Values provisional; browser and new regression verification pending. Next: individual vehicle Nitro/mass traits, coordinated encounters, pacing benchmarks.
