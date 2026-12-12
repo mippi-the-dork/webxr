@@ -1,5 +1,6 @@
 // Rendering-only, lazy GLB catalog. Gameplay coordinates are not read from models.
 import * as T from 'three';
+import {finishVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
 import {carrierFinishRole,applyCarrierFinish} from './carrier-finish.mjs?v=1';
 export {CARRIER_FINISH,carrierFinishRole,applyCarrierFinish} from './carrier-finish.mjs?v=1';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
@@ -68,6 +69,7 @@ export class ModelBank {
   const entry={status:'loading',promise:null};this.cache.set(key,entry);
   entry.promise=Promise.resolve().then(()=>this.loader.loadAsync(this.url(key))).then(gltf=>{
    const scene=gltf.scene;let meshes=0;
+   const vegetation=key.startsWith('prop/')?key.slice(5):null;if(VEGETATION_FINISH[vegetation])scene?.traverse(o=>{if(o.isMesh)for(const m of Array.isArray(o.material)?o.material:[o.material])finishVegetation(m,vegetation);});
    if(key.startsWith('cone/')||key.startsWith('scoop/'))scene?.traverse(o=>{if(!o.isMesh)return;const role=carrierFinishRole(key,o.name);if(!role)return;for(const m of Array.isArray(o.material)?o.material:[o.material])applyCarrierFinish(m,role);});scene?.traverse(o=>{if(o.isMesh&&o.geometry?.attributes.position){meshes++;this.sharedGeometry.add(o.geometry);}});
    if(!meshes)throw Error('GLB contains no mesh');entry.status='loaded';return scene;
   }).catch(err=>{entry.status='fallback';this.onError(key,err);return null;});return entry.promise;

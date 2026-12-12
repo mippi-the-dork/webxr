@@ -80,3 +80,6 @@
 
 ## Visual polish 08B — legacy obstacle discs and ambient motion
 - Validation 120 passed. Confirmed all three obstacle terrain GLB variants contain exactly 64 triangles with the authored disc color 0x739e45, distinct from foliage. Remove only those flat disc triangles at runtime and remove the procedural fallback disc. Preserve terrain, vegetation and obstacle placement. Ambient fountain/flag phase no longer follows simulation beat; flags use slower asynchronous motion, respecting reduced motion. No new geometry or draw calls for ambient motion. Browser/device visual inspection pending.
+
+## Visual polish 08C — vegetation finish and ambient wind
+- Validation 121 passed. Added shared vegetation finish and bounded asynchronous lean for standalone tree, shrub, flower and tall-grass props in gameplay and title. Existing authored colors/maps retained, matte roughness, no metallic response. Props pivot at their ground origin; shadows and gameplay footprints remain stationary. Reduced motion restores neutral pose. Instanced terrain micro-vegetation and flat artwork remain static. No new meshes, textures or draw calls. Validation and visual inspection pending.
