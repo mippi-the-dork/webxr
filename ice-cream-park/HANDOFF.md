@@ -62,3 +62,5 @@
 
 ## Visual polish pass 05 — stand motion
 - Shared render-only stand pose sampler for gameplay and title: anticipation over final quarter of the four-beat cycle, restrained release on the actual stand beat, process-event recovery, eased construction and in-place upgrade poses. Existing material flashes, timing rings, construction/hold bars, coverage and placement remain unchanged. Fixed plinths and shadows remain stationary. Reduced-motion preference disables pose deformation. Added deterministic pose tests; browser/device visual validation pending.
+
+- Validation correction: runs 112 and 113 failed only because carrier-finish unit tests imported browser-only asset-models (bare `three` import). Syntax and browser startup passed. Extracted the unchanged carrier material logic into a dependency-free module shared by production and tests; no new dependencies or changes to simulation/render behavior. Cache references updated; rerun pending.

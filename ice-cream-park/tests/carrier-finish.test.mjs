@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../vendor/three.module.js';
-import {carrierFinishRole,applyCarrierFinish} from '../asset-models.mjs';
+import {carrierFinishRole,applyCarrierFinish} from '../carrier-finish.mjs';
 test('carrier roles preserve authored distinctions',()=>{
  for(const type of ['standard','express','cluster','preloaded']){
   assert.equal(carrierFinishRole('cone/'+type,'Waffle cone'),'waffle');
