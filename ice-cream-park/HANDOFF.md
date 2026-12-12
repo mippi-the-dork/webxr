@@ -86,3 +86,6 @@
 
 ## Visual polish 08D — fountain water
 - Validation 122 passed. Shared fountain sampler and 3D art in gameplay/title, retaining 12 instanced droplets with curved gravity-inspired paths and two subtle basin ripples. Droplets remain within the lower basin footprint; water material is nonmetallic and smoother than stone. 2D ripple timing now uses ambient clock. Reduced motion hides moving droplets and freezes ripples. Shared geometry is not disposed during board rebuild; title owns and releases its resources. Two additional small ripple draw calls per fountain. Validation and visual inspection pending.
+
+## Visual polish 08E — wood and stone finishes
+- Validation 123 passed. Added per-prop finish for picnic, log, statue, fixture and fountain. Mixed baked vertex-color meshes distinguish cyan fountain water and wood-like picnic regions using bounded roughness response in the existing shader; all albedo, maps and geometry preserved. Respect authored roughness/metal maps. No new textures, meshes or draw calls. Procedural emergency fallbacks and 2D art unchanged. Validation and visual review pending.

@@ -42,8 +42,8 @@ import {ACCESS_KEY,canCreate,readShared,proofLayout,recordTest,loadStaticLayout}
 import {stackTransition,scoopPose,carrierPose} from './cone-motion.mjs?v=2';
 import {standPose} from './stand-motion.mjs?v=1';
 import {animateVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
-import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './asset-models.mjs?v=visual8c';
-import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=visual8c';
+import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './asset-models.mjs?v=visual8e';
+import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=visual8e';
 import {MODIFIER_LESSONS,modifiersFor,lessonsThrough,loadModifiers,markModifiers,orderSpeedMarkup,orderInputMarkup,orderEntryBeatMarkup} from './modifier-guide.mjs?v=20261209-practice2';
 import {segmentDisplay,beatBob,sfxVolume,speedStreakSample,rejectionReason,arrivalMarkers,displayConePosition,interactionCue,cueStyles,cueSample,scoopBurstSample,paintCue,orderSequence} from './presentation.mjs?v=visual7fix';
 import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261209-replace1';
@@ -632,7 +632,7 @@ $('guided-skip').onclick=()=>{if(confirm(guided?.mandatory?'Skip guided lessons 
 
 let titlePresentation=null,titlePresentationEpoch=0;
 function stopTitlePresentation(){titlePresentationEpoch++;titlePresentation?.();titlePresentation=null;}
-function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=visual8d').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
+function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=visual8e').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
 function showTitleScreen(){
  if(game.customLevel||practiceSession||session||game.phase==='run')return;
  titleActive=true;document.body.classList.add('title-active');canvas.inert=true;controls.enabled=false;

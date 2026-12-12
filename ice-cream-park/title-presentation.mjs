@@ -33,7 +33,7 @@ import * as T from 'three';
 import {createFountainArt} from './fountain-art.mjs?v=1';
 import {detailTerrainMaterial} from './terrain-surfaces.mjs?v=1';
 import {animateVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
-import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual8c';
+import {ModelBank,styleModel,releaseModelNode} from './asset-models.mjs?v=visual8e';
 import {stackTransition,scoopPose,carrierPose} from './cone-motion.mjs?v=2';
 import {standPose} from './stand-motion.mjs?v=1';
 import {TYPES,tilePulse,state,BEAT} from './sim.mjs?v=20261209-replace1';
