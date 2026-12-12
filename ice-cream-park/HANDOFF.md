@@ -72,3 +72,5 @@
 
 ## Visual polish pass 07 — interaction VFX readability
 - Validation 116 passed all job steps. Differentiated existing shared interaction glyph motion by outcome: additions lift, removal settles, conflict/block stay near their origin, log and contamination use restrained lift. Glyph shapes, colors, lifetimes and overlap handling retained. Successful scoop ground ring now has eased expansion, quadratic fade and a smaller maximum radius; conflicting process events cannot produce success rings. Reduced-motion preference retains the glyph and fixed-size fade without motion. No additional particles or geometry, no changes to gameplay or delivery feedback. Validation and visual review pending.
+
+- Pass 07 validation correction: retain badge emphasis through the midpoint using a continuous front-loaded pulse rather than ending enlargement at 38% of its lifetime. Existing art readability contract preserved. Run 117 syntax/browser passed; new validation pending.

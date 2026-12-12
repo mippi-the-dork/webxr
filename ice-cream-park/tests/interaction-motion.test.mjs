@@ -10,7 +10,7 @@ test('interaction glyphs remain readable, bounded and never descend into the rec
    assert.ok(q.alpha>=0&&q.alpha<=1,kind);
    const r=cueSample(kind,age,true);assert.equal(r.rise,0);assert.equal(r.size,.44);assert.equal(r.alpha,q.alpha);
   }
-  assert.equal(cueSample(kind,0).alpha,1);assert.equal(cueSample(kind,style.life).alpha,0);
+  assert.ok(cueSample(kind,style.life/2).size>.4,kind);assert.equal(cueSample(kind,0).alpha,1);assert.equal(cueSample(kind,style.life).alpha,0);
  }
  assert.ok(cueSample('add:mango',.2).rise>cueSample('clash',.2).rise);
  assert.equal(interactionCue({kind:'process',type:'mango',changed:true,conflict:true}),null);

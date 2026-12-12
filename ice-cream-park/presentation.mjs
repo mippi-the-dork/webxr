@@ -83,7 +83,7 @@ export function cueSample(kind,age,reduced=false){
  const life=cueStyles[kind].life,u=Math.max(0,Math.min(1,age/life));
  const alpha=Math.min(1,(1-u)*3.5);
  if(reduced)return {alpha,size:.44,rise:0};
- const pop=Math.sin(Math.PI*Math.min(1,u/.38)),ease=1-(1-u)*(1-u);
+ const pop=Math.sin(Math.PI*Math.pow(u,.65)),ease=1-(1-u)*(1-u);
  // Keep every glyph above its recipe. Motion is a secondary, redundant cue.
  if(kind.startsWith('add:'))return {alpha,size:.40+.10*pop,rise:.24*ease};
  if(kind==='removed')return {alpha,size:.44+.04*pop,rise:.10*Math.sin(Math.PI*u)};
