@@ -10,7 +10,7 @@ test('authored themes distinguish representative environments',()=>{
 });
 test('every encounter retains deterministic peripheral prop limits',()=>{
  for(const id of Object.keys(ENCOUNTERS)){
-  const s=encounterState(id),points=s.coordinates.map(c=>hexToWorld(c));
+  const s=encounterState(id),points=s.coordinates.map(c=>hexToWorld(c,.62));
   const radius=dioramaFootprint(points).radius;
   const props=encounterTabletop(points,radius,id);
   assert.deepEqual(props,encounterTabletop(points,radius,id));assert.ok(props.length<=8);
