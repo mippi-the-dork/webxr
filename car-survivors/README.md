@@ -145,3 +145,6 @@ Prototype 41 simulation and browser tests passed (48961889787, 48961889835). Add
 
 ## Prototype 43
 Prototype 42 simulation and browser tests passed (48962855534, 48962855527). Added layered fire, smoke and ballistic debris to rocket/mine/mortar blasts, enemy bombs and wrecks; 384-particle budget, original deterministic cosmetic motion, billboard gradients, projectile tracers in both views. Existing dynamic flash pool now also receives mortar and enemy bomb events. No damage or gameplay changes. New tests and visual review pending.
+
+## Prototype 44
+Prototype 43 simulation, browser and benchmark passed. Screenshot-driven pass: brighter directional/ambient light, less fog, subdued asphalt grain, burning fuel replaces flat orange disks with dark base and animated flame billboards, boarded windows, industrial tanks, roadside fences and rubble, wider desktop menu layouts and dark scrollbars. Both renderers share ruin/flame data. No gameplay changes. Props, title animation and detailed visual QA remain outstanding.
