@@ -1,7 +1,8 @@
 // Tactical preview primitives from the combat engine's actual prediction.
-export function tacticalPreview(s,id,mode,target,p){const actor=s.units.find(u=>u.id===id),travel=['move','reposition','leap','dash'].includes(mode),ranged=['shoot','snipe','pebble','volley','pinning','tether','flare','scatter','siphon'].includes(mode),lines=[],sites=new Map();const site=(pos,kind,label)=>{if(Number.isInteger(pos)&&s.tiles[pos]){const a=sites.get(pos)??{pos,kinds:[],labels:[]};if(!a.kinds.includes(kind))a.kinds.push(kind);if(label&&!a.labels.includes(label))a.labels.push(label);sites.set(pos,a);}};
+const LABEL_PRIORITY={lethal:0,hazard:1,damage:2,revive:3,heal:4,refund:4,guard:4,raise:5,lower:5,surface:5,terrain:5,landing:6,elevation:7,target:8};
+export function tacticalPreview(s,id,mode,target,p){const actor=s.units.find(u=>u.id===id),travel=['move','reposition','leap','dash'].includes(mode),ranged=['shoot','snipe','pebble','volley','pinning','tether','flare','scatter','siphon'].includes(mode),lines=[],sites=new Map(),labelKinds=new Map();const site=(pos,kind,label)=>{if(Number.isInteger(pos)&&s.tiles[pos]){const a=sites.get(pos)??{pos,kinds:[],labels:[]};if(!a.kinds.includes(kind))a.kinds.push(kind);if(label&&!a.labels.includes(label)){a.labels.push(label);labelKinds.set(pos+':'+label,kind);}sites.set(pos,a);}};
  if(p.path.length>1){for(let i=1;i<p.path.length;i++){const from=p.path[i-1],to=p.path[i],delta=s.tiles[to].h-s.tiles[from].h;lines.push({from,to,kind:travel?'move':ranged?'ranged':'attack',delta:travel?delta:0});if(travel&&delta)site(to,'elevation',(delta>0?'+':'')+delta+' level');}}
- for(const m of p.moves){if(m.id!==id||!travel){lines.push({from:m.from,to:m.to,kind:'displace',delta:s.tiles[m.to].h-s.tiles[m.from].h});const drop=s.tiles[m.from].h-s.tiles[m.to].h;site(m.to,'landing',drop>1?'Landing · drop '+drop:'Landing');}}
+ for(const m of p.moves){if(s.units.find(u=>u.id===m.id)?.hp===0)continue;if(m.id!==id||!travel){lines.push({from:m.from,to:m.to,kind:'displace',delta:s.tiles[m.to].h-s.tiles[m.from].h});const drop=s.tiles[m.from].h-s.tiles[m.to].h;site(m.to,'landing',drop>1?'Landing · drop '+drop:'Landing');}}
  const damage=new Map();for(const d of p.details){const unit=s.units.find(u=>u.id===d.id);if(!unit)continue;const pos=p.moves.find(m=>m.id===d.id)?.to??unit.pos,entry=damage.get(pos)??{amount:0,units:new Map()};entry.amount+=d.amount;const previous=entry.units.get(d.id)??{hp:unit.hp,amount:0};previous.amount+=d.amount;entry.units.set(d.id,previous);damage.set(pos,entry);}
  for(const [pos,d] of damage){for(const [id,v] of d.units){const u=s.units.find(x=>x.id===id),friendly=!!actor?.team&&u.team===actor.team;site(pos,'damage',(friendly?'Ally ':'')+'−'+v.amount+' HP');if(v.amount>=v.hp)site(pos,'lethal',friendly?'Ally falls':'Defeat predicted');}}
  for(const t of p.terrain){
@@ -25,7 +26,13 @@ export function tacticalPreview(s,id,mode,target,p){const actor=s.units.find(u=>
  const lanes=new Map();
  for(const l of p.laneChanges??[]){const kind=l.kind==='opened'?'opened':'closed',key=[l.from,l.to,kind,l.team].join(':');if(!lanes.has(key))lanes.set(key,{from:l.from,to:l.to,kind,delta:0,team:l.team});}
  for(const l of lanes.values())lines.push(l);
- site(target,'target',travel?'Destination':'');return {lines:lines.filter(l=>l.from!==l.to),sites:[...sites.values()]};}
+ site(target,'target',travel?'Destination':'');
+ // Keep consequences intact, but show urgent ones first and omit redundant location captions.
+ for(const a of sites.values()){
+  const rank=label=>LABEL_PRIORITY[labelKinds.get(a.pos+':'+label)]??9;
+  a.labels=a.labels.filter(label=>!(label==='Destination'&&a.labels.length>1)&&!(label==='Landing'&&a.kinds.includes('hazard'))).sort((aLabel,bLabel)=>rank(aLabel)-rank(bLabel));
+ }
+ return {lines:lines.filter(l=>l.from!==l.to),sites:[...sites.values()]};}
 export const PREVIEW_COLORS={move:0x6ec5ff,ranged:0xffdf9c,attack:0xffae74,displace:0xff927e,opened:0x8be0b1,closed:0xb9a6d3};
 
 // Shape, weight and pattern distinguish previews without relying on hue alone.
