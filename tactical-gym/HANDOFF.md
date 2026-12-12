@@ -940,3 +940,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-96: audio identity and layering
 
 - Hex-95 all four workflows passed. Add fourteen original synthesized weapon, contact, projectile and surface-footstep voices, with per-voice attack/filter profiles. Sync projectile release to Hex-95 windup, add lightweight anticipation/travel/contact layers, skip extra material contact for hazard impacts, and use actual committed path surface for footsteps. Preserve existing generic impact, tactical accents, independent music/mute/volume, and 16-voice cap; new decorative cues remain low priority. Legacy square cues without family/step surface retain previous sound plan. Pure tests added; CI and direct listening pending. Next Hex-97 terrain transformation spectacle.
+
+## Hex-97: terrain transformation spectacle
+
+- Hex-96 all four workflows passed. Add differentiated material fragment geometry and motion: upward earth, inward sinking debris, outward masonry collapse, converging construction, splashing droplets and low mud. Destruction originates at pre-change elevation and follows the lowering surface. New walls grow from the committed tile at impact; old surface crossfade uses eased reveal. Flat effects share terrain fragment trajectories. Existing terrain height, particle budgets, audio and reduced-motion behavior preserved. Pure tests added; CI/direct visual validation pending. Next Hex-98 cumulative presentation/performance review.
