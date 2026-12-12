@@ -114,3 +114,6 @@ import {composites} from './composite-data.mjs';import {recipePlan} from './reci
 
 import {recipeAffinity} from './recipes.mjs';
 {const q=create();q.weaponUnlocks=undefined;q.weapons=[{id:'gun',rank:8,cooldown:0}];q.ranks={gun:8};assert.ok(recipeAffinity(q,'velocity')>1);assert.equal(recipeAffinity(q,'damage'),0);q.banned=['velocity'];assert.equal(recipeAffinity(q,'velocity'),0);q.banned=[];q.ranks.velocity=5;assert.ok(evolve(q,'bulletstorm'));assert.equal(recipeAffinity(q,'velocity'),0);q.weapons.push({id:'rail-lance',rank:4,cooldown:0});q.ranks['rail-lance']=4;assert.ok(recipeAffinity(q,'velocity')>1);assert.equal(recipeAffinity(q,'gun'),0)}
+
+import {resetWreckoning,KEY as profileKey,loadProfile} from './profile.mjs';
+{const data=new Map([[profileKey,JSON.stringify({...freshProfile(),scrap:500,runs:9})],['wreckoning-tutorial-v1','{"complete":true}'],['wreckoning-audio-v1','{"muted":true}'],['other-game.save','keep']]);const storage={getItem:k=>data.get(k)??null,removeItem:k=>data.delete(k)};assert.ok(resetWreckoning(storage));assert.equal(loadProfile(storage).scrap,0);assert.equal(loadProfile(storage).runs,0);assert.equal(readTutorial(storage).complete,false);assert.equal(loadAudio(storage).muted,false);assert.equal(data.get('other-game.save'),'keep');assert.equal(resetWreckoning({removeItem(){throw Error('blocked')}}),false)}

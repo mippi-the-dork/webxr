@@ -57,3 +57,6 @@ body{background:#19171c;color:#efe3dc}#weather,#night-vignette{position:absolute
 #performance .report-head,#performance .report-footer{position:static;visibility:visible;pointer-events:auto;z-index:auto;background:none;padding:0}#performance .report-footer{display:grid;grid-template-columns:1fr 1fr}.equipment-slot.evolved{border-color:#bba1d2;box-shadow:inset 0 0 8px #b38bd933}.equipment-slot.evolved svg{color:#dbc4f5}
 
 .evolution-choice{display:grid;gap:6px;text-align:left;padding:12px;border:1px solid #a78bb9;background:#352b40;color:#ecd7f5;border-radius:6px;margin:8px 0}.evolution-choice small{font-size:12px;line-height:1.4;color:#d4c3dd;white-space:normal}.evolution-choice:hover{border-color:#e3c2ff;background:#493653}
+
+/* Destructive profile action, separated from tutorial controls. */
+.help-grid .reset-progress{margin-top:12px;border-left-color:#d36a60;background:#39282c;padding:14px}.reset-progress button{margin-top:10px;color:#ffd3cd;background:#45272b;border:1px solid #b95c56;min-height:44px}.reset-progress button:hover{background:#633337}
