@@ -58,3 +58,6 @@ Nonmodal contextual prompts in active gameplay, highlighting Nitro and XP gauges
 
 ## Prototype 39 Nightfall direction
 Soot-black and gunmetal UI, rust/blood accents, bone text, cold XP, amber Nitro. Stormy nighttime environments with muted architecture, wet asphalt, fog, rain and lightning; headlights, warm street lights, weapon/explosion flashes. Prioritize gameplay visibility, bounded light budgets (12 vehicle headlight pairs, 4 street and 4 effect lights), reduced-motion weather suppression. No copied assets. Subsequent passes: ruined architecture, grime, puddles, detailed lights and stage differentiation. Visual QA pending.
+
+## Prototype 40
+Headlights derive from chassis fittings with explicit forward axis, tapered fading footprints in both views. Streetlight pool uses nearest real fixture positions. Chassis armor details and multi-part weapon attachments use existing chassis dimensions; emissive energy cores and revised paint materials. No collision or simulation changes. Manual visual review outstanding.

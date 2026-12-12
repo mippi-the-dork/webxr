@@ -133,3 +133,6 @@ Prototype 37 simulation passed (48955894822); browser suite ran 5/6 passed (4895
 
 ## Prototype 39
 Prototype 38 simulation and browser suites passed (48957493361, 48957493312). Nightfall art direction pass: charcoal/rust/bone UI, stage-specific night palettes, darker architecture and vegetation, wet asphalt material, cool fog, storm flashes, screen rain with reduced-motion handling, vehicle headlight footprints, emissive lamps and capped local weapon/explosion lights. No gameplay changes. Headlight footprints and rain are stylized procedural effects, not volumetric lighting or physical reflections. Next: gated weapon pool and expansion, stricter vehicle achievements and purchase economy. Browser visual/performance review pending.
+
+## Prototype 40
+Prototype 39 simulation and browser tests passed (48960786187, 48960786211). Fixed headlight orientation via shared local +Z forward convention and actual chassis lamp positions, tapered gradient beam meshes and 2D equivalents. Street light positions derived from actual lamp fixtures rather than camera-angle approximations. Added chassis armor/grille/roof/exhaust details, multi-part weapon mounts, emissive cores, revised vehicle paint and lane markings. Cosmetic only; regression/browser and manual visual verification pending. Further grit, lighting, VFX and vehicle refinement planned.
