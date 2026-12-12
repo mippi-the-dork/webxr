@@ -61,3 +61,6 @@ Prototype 13 workflow failed due to duplicate clock identifier in test.mjs; alia
 
 ## Prototype 15
 Prototype 14 regression passed (48933553959). Added beveled body/cabin meshes, cylindrical tires and hubs, paired lights and bumpers, translucent contact planes, paint/glass material differentiation, fill lighting and up to six weapon-dependent roof fittings. Instanced batches retained; no simulation changes. Models remain procedural; shadows are flat translucent planes, not physically rendered shadows. Browser and GPU performance verification pending. Next: environment art, soft shadows and tilt-shift.
+
+## Prototype 16
+Prototype 15 regression passed (48934818955). Stage-specific deterministic scenery: 96 buildings with varied heights, colors, windows, doors and rooftop details; sidewalks, curbs, trees, lamps and benches. Nine static instanced component batches rebuilt only on stage change; 2D shares building and tree placements. Procedural soft radial contact shadow texture replaces flat rectangular shadows. No gameplay or simulation RNG changes. Browser appearance and GPU benchmarks pending. Next: tilt-shift and combat feedback.

@@ -34,3 +34,6 @@ Vehicle gallery with procedural portraits using shared chassis dimensions; twelv
 
 ## Prototype 15
 3D miniature detail pass: beveled paint and glass, round wheels, hubs, lights, bumpers, contact planes and weapon-dependent mounts. Shared chassis dimensions unchanged. Added bounded instanced detail batches. Browser appearance and device performance not yet verified. Final individual models and tilt-shift pending.
+
+## Prototype 16
+Visual-only stage scenery configuration with varied building heights and colors, facades, rooftop fittings, sidewalk bands, vegetation and furniture. Static instancing; deterministic generation separate from run RNG. 2D uses shared building/tree layouts. Soft procedural contact texture. No collisions added. Browser/device validation pending.
