@@ -1,7 +1,7 @@
 // Private decorative canvas, never the campaign renderer.
 import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=4';
 import {boardFor,pathAt,isPath,flavorOf,pathFlash} from './sim.mjs?v=20261209-replace1';
-import {tileArt,cartArt2D,propArt2D,gateArt2D,coneArt,arrowArt} from './park-2d.mjs?v=20261208-previewhop1';
+import {tileArt,cartArt2D,propArt2D,gateArt2D,coneArt,arrowArt} from './park-2d.mjs?v=visual8';
 function mountFlat(canvas){
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Title canvas unavailable');
  let g=createTitlePark(),frame=0,last=0,stopped=false;
@@ -49,7 +49,7 @@ function mount3D(canvas){
  function box(parent,color,x,y,z,sx,sy,sz){return mesh(parent,boxGeo,color,x,y,z,sx,sy,sz);}
  function group(parent,x=0,y=0,z=0){const q=new T.Group();q.position.set(x,y,z);parent.add(q);return q;}
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=128;const shadowCtx=shadowCanvas.getContext('2d'),gradient=shadowCtx.createRadialGradient(64,64,3,64,64,62);gradient.addColorStop(0,'#fff');gradient.addColorStop(.24,'#ffffffed');gradient.addColorStop(.55,'#ffffff78');gradient.addColorStop(1,'#ffffff00');shadowCtx.fillStyle=gradient;shadowCtx.fillRect(0,0,128,128);const shadowTexture=new T.CanvasTexture(shadowCanvas),shadowGeo=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),shadowMat=new T.MeshBasicMaterial({color:0x4d3825,map:shadowTexture,transparent:true,opacity:.48,depthWrite:false});[shadowTexture,shadowGeo,shadowMat].forEach(x=>owned.add(x));
- function contact(parent,w=1,h=1){const o=new T.Mesh(shadowGeo,shadowMat);o.position.y=.028;o.scale.set(w,1,h);parent.add(o);return o;}
+ function contact(parent,w=1,h=1){let o=parent.children.find(n=>n.userData.contactShadow);if(!o){o=new T.Mesh(shadowGeo,shadowMat);o.name='soft-contact-shadow';o.userData.contactShadow=true;o.position.y=.028;o.renderOrder=-1;o.raycast=()=>{};parent.add(o);}o.scale.set(w,1,h);return o;}
  function model(key,parent,fallback,opts){return bank.mount(key,parent,fallback,opts);}
  function disposeNode(o){o.traverse(releaseModelNode);o.removeFromParent();}
  let g=createTitlePark(),frame=0,last=0,stopped=false,clock=0;
@@ -69,8 +69,8 @@ function mount3D(canvas){
   const slot=model('cart/'+m.type,cart,()=>{const q=new T.Group();box(q,0xffecd2,0,.36,0,.62,.55,.62);box(q,TYPES[m.type].color,0,.72,0,.72,.15,.7);return q;},{mutable:true});stands.set(m.uid,slot);
   if(m.level===2){const mark=mesh(stand,discGeo,0xe8b84b,.32,.08,.32,.13,.12,.13);mark.rotation.y=Math.PI/4;}
  }}
- for(const t of b.tiles)if(t.kind==='entrance'||t.kind==='exit'){const route=b.routes[t.route],p=pathAt(t.kind==='entrance'?0:route.length-.01,route),q=group(root,t.x,0,t.z);q.rotation.y=Math.abs(p.dx)>0?Math.PI/2:0;model('gate/'+t.kind+'/1',q,()=>{const a=new T.Group();for(const x of [-.35,.35])box(a,0xffe4b7,x,.65,0,.13,1.3,.18);box(a,t.kind==='entrance'?0x69ac90:0xd95b6c,0,1.3,0,.85,.18,.22);return a;});}
- for(const l of b.logs){const t=b.tiles[l.tile],q=group(root,t.x,.05,t.z);model('prop/fallenLog',q,()=>{const a=new T.Group();box(a,0x936140,0,.13,0,.8,.26,.22);return a;});}
+ for(const t of b.tiles)if(t.kind==='entrance'||t.kind==='exit'){const route=b.routes[t.route],p=pathAt(t.kind==='entrance'?0:route.length-.01,route),q=group(root,t.x,0,t.z);q.rotation.y=Math.abs(p.dx)>0?Math.PI/2:0;contact(q,1.16,.63);model('gate/'+t.kind+'/1',q,()=>{const a=new T.Group();for(const x of [-.35,.35])box(a,0xffe4b7,x,.65,0,.13,1.3,.18);box(a,t.kind==='entrance'?0x69ac90:0xd95b6c,0,1.3,0,.85,.18,.22);return a;});}
+ for(const l of b.logs){const t=b.tiles[l.tile],ground=group(root,t.x,0,t.z),q=group(ground,0,.05,0);contact(ground,1.02,.48);model('prop/fallenLog',q,()=>{const a=new T.Group();box(a,0x936140,0,.13,0,.8,.26,.22);return a;});}
  function sync(){
   for(const {tile,material} of indicators){const flash=pathFlash(tile,g.pulse,g.beatTime,g);material.color.setHex(0xf7dfb2).lerp(new T.Color(0xffffff),flash);material.emissiveIntensity=flash*1.25;}
 
