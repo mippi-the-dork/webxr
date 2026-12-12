@@ -964,3 +964,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-102: turn transitions and combat pacing
 
 - Hex-101 all four workflows passed. Shorten enemy turn lead from 460 to 240 ms, preserve full action duration and emphasis pauses, replace phantom wait animations with 70 ms gaps, and remove redundant phase-only end delay. Add nonblocking enemy/player turn banners and phase audio cues, save on enemy phase entry, reuse committed cues instead of deriving twice, and clear busy state in finally for current epoch. Reduced-motion lead/action gaps 60 ms, waits immediate. No AI policy, combat mechanics or save schema changes. New pure pacing tests; CI and direct playtesting pending. Next Hex-103 enemy personality/behavioral presentation.
+
+## Hex-103: enemy role presentation
+
+- Hex-102 all four workflows passed. Seven role-specific cosmetic profiles differentiate Titan, Hunter, Sentinel, Skirmisher, Warden, Oracle and Breaker through idle body/equipment motion, walking and attack/cast accent. Preserve neutral animation endpoints, authoritative positions, action durations and forced movement. HUD enemy action summary names actual committed actor and ability. No AI or combat changes. Pure tests added; CI and visual validation pending. Next Hex-104 encounter introductions and outcomes.
