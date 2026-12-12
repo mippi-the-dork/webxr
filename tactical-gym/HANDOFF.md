@@ -928,3 +928,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-93: ability VFX signatures
 
 - Distinguish twenty mapped families with geometry and particle motion profiles; melee sweep/strike arcs, thrust spikes, bash shock shapes, directional fans and inward/upward/radial bursts. Flat melee paths share signatures and orient to attacker/target. 3D generic particle budget and specialized site exclusions unchanged; effect durations bounded to remaining animation. No new loops, audio, gameplay or save changes. Pure geometry/motion tests added. Hex-92 regression and diagnostics passed at initial check; browser/audit were still running. Direct visual and new CI validation pending. Next Hex-94 hit reactions.
+
+## Hex-94: character hit reactions
+
+- Hex-92 all four workflows passed; Hex-93 regression/design passed, browser/audit running at initial check. Add class-weighted, damage-relative hit response with quick impact, damped recovery, defensive bracing, directional local-axis tilt, weapon follow-through and explicit neutral endpoints. Forced movement/terrain riders retain authoritative travel; no additional recoil translation while moving. Defeat has eased fall and shrink, flat stationary survivors share reaction profile. No audio/combat/save/AR changes. New pure tests; CI and direct visual verification pending. Next Hex-95 projectile and magical effects.
