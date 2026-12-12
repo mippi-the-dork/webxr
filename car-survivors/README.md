@@ -49,3 +49,6 @@ Prototype 09 regression passed (48928917769). Full 50-record vehicle roster, 30 
 
 ## Prototype 11
 Prototype 10 regression passed (48929818231). Added 80 destructible props, seven pickup types, timed respawn, global XP collection, freeze, shockwave and Scrap Rush. Spatially queried prop damage for projectiles, blasts, sweeps and persistent zones. Both renderers show placeholder objects. Tests authored; browser and balance verification pending. Next: stage rules and modes, then UI and art.
+
+## Prototype 12
+Prototype 11 regression passed (48930557157). Six stage definitions and six exclusive run rules, stage and mode selection, survival-based access, persistent per-stage records, palette variations, weighted wave composition and pressure modifiers. Stages derive from the original 30-row wave table rather than independently authored tables. Accelerated mode changes stage clock and spawn timer, not fixed-step physics; Endless repeats stage schedules and continues elapsed-time HP scaling; single weapon mode caps weapon slots. All tuning provisional; new regression and browser verification pending. Next: HUD, inventory, miniature art and additional stage content.

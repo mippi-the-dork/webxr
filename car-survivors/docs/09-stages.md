@@ -33,3 +33,6 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 09-029 | Additional content stage and chapter inventory
 
 Layouts remain annular, with original scenery. Stage count and names provisional; per-stage exact wave tables are not complete.
+
+## Prototype 12
+Six playable stage configurations: Dead End Drive, Scrap City, Terminal Velocity, Gridlock, Training Circuit and The Final Circuit. Shared geometry, palettes, pressure and enemy weights differ. Training lasts 10 minutes; others 30. Unlock thresholds are best elapsed survival 0/3/5/10/0/30 minutes respectively. Six mutually exclusive modes: Standard, Accelerated Clock (2× stage time and spawn cadence), High-Speed (1.5× movement and +15% Threat), Inverted Difficulty (+80% Threat), Endless (repeat wave schedule with continued HP scaling), Single Weapon (one slot). Mode gates 0/3/5/10/30/5 minutes. Not final stage-specific encounter design; no visual inversion or post-max upgrading yet.

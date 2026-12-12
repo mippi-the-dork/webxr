@@ -31,3 +31,6 @@ Every stage needs one row per wave with start/end, enemy IDs, minimum population
 ## Prototype 07 first circuit
 
 [Director data](../director.mjs) contains thirty individual minute rows (0–29), specifying interval, batch, population cap and relative enemy weights. Ordinary population caps grow 12→350; timed encounters reserve up to 12 additional slots. Previous enemies persist. Elites at 0:45, 2:00, 4:00; first boss at 5:00; additional alternating events from 8:00 every 2:30, last scheduled boss at 29:00. Survive 30 minutes for victory. These are original prototype pacing values, not final balanced equivalents. Separate stage tables, minimum population guarantees, formations and cleanup remain pending.
+
+## Prototype 12
+Stages transform shared wave weights, population caps and spawn interval through configuration. Training compresses wave and encounter times to 10 minutes. Endless resets encounter cursor each cycle; elapsed-time enemy HP scaling continues. Independent per-stage authored wave tables remain outstanding.
