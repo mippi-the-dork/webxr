@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {nextKeyboardTile,keyboardAnchor} from '../hex-accessibility.mjs';
+test('arrow navigation uses visible geometry and does not wrap at the edge',()=>{const p=[[0,0],[10,0],[5,8],[-5,8]];assert.equal(nextKeyboardTile(p,0,'ArrowRight'),1);assert.equal(nextKeyboardTile(p,0,'ArrowDown'),2);assert.equal(nextKeyboardTile(p,1,'ArrowRight'),1);assert.equal(nextKeyboardTile(p,0,'Escape'),0);});
+test('keyboard anchors prefer pending then previous then selected',()=>{assert.equal(keyboardAnchor(5,2,3,1),3);assert.equal(keyboardAnchor(5,2,null,1),1);assert.equal(keyboardAnchor(5,2,null,8),2);assert.equal(keyboardAnchor(0,2,null,1),-1);});

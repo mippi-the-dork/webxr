@@ -1,0 +1,3 @@
+// Screen-space keyboard navigation without changing tactical rules.
+export function nextKeyboardTile(points,index,key){const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[key],origin=points[index];if(!direction||!origin)return index;const [dx,dy]=direction;let best=index,score=Infinity;for(let i=0;i<points.length;i++){if(i===index||!points[i])continue;const x=points[i][0]-origin[0],y=points[i][1]-origin[1],forward=x*dx+y*dy;if(forward<=.01)continue;const lateral=Math.abs(x*dy-y*dx),cost=Math.hypot(x,y)+lateral*1.5;if(cost<score){score=cost;best=i;}}return best;}
+export function keyboardAnchor(count,selected,pending,previous){for(const i of [pending,previous,selected,0])if(Number.isInteger(i)&&i>=0&&i<count)return i;return -1;}
