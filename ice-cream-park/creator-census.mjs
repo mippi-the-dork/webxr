@@ -202,8 +202,8 @@ export function countStaticLayouts(level,index,opts={}){
   const requestStop=()=>{if(finished||stopTimer)return;stopTimer=setTimeout(stop,1000);try{worker.postMessage({kind:'stop'});}catch{stop();}};
   worker.onmessage=({data})=>{
    if(finished)return;
-   if(data.kind==='progress'){latest=data.progress;onProgress(data.n,data.total,data.mode,latest);}
-   else if(data.kind==='done'){cleanup();resolve(data.result);}
+   if(data.kind==='progress'){latest=data.progress;onProgress(data.n,data.total,data.mode,latest);if(cancel())stop();}
+   else if(data.kind==='done'){if(stopTimer||cancel()){stop();return;}cleanup();resolve(data.result);}
    else if(data.kind==='error'){if(stopTimer)stop();else{cleanup();reject(new Error(data.message));}}
   };
   worker.onerror=e=>{if(!finished){if(stopTimer)stop();else{cleanup();reject(new Error(e.message||'Background counter stopped'));}}};
