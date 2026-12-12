@@ -295,6 +295,11 @@ export function actionSpec(s,id,action){
  if(action==='snipe'&&hasSet(s,'marksman'))spec.range++;
  const extra=action==='shove'?'aftershock':action==='shoot'?'ricochet':['raise','lower'].includes(action)?'fault':null;
  if(extra&&hasModifier(s,id,extra))spec.description+=' '+MODIFIERS[extra].description;
+ if(id==='v'&&action==='strike')spec.description+=' +1 damage against an enemy lowered by Geomancer this turn (Fault Strike replaces this bonus).';
+ if(id==='r'&&action==='shoot')spec.description+=' +1 damage against an enemy displaced by Vanguard this turn (Follow Through replaces this bonus).';
+ if(id==='g'&&['lower','excavate'].includes(action))spec.description+=' Enemy targets become vulnerable to Vanguard Strike this turn.';
+ if(id==='v'&&['shove','hook'].includes(action))spec.description+=' Successful enemy displacement improves Ranger Shoot this turn.';
+ if(id==='r'&&action==='shoot'&&mods.includes('sight'))spec.description+=' Gain 1 damage when at least two levels above the target; stronger High Ground bonuses replace this.';
  const conditional=action==='strike'?'pursuit':action==='shoot'?'highground':action==='lower'?'tremor':null;if(conditional&&hasModifier(s,id,conditional))spec.description+=' '+MODIFIERS[conditional].description;
  return spec;
 }
@@ -328,7 +333,9 @@ function attackComponents(s,u,v,action,a){
  const add=(label,n)=>{if(n)parts.push({label,amount:n});};
  const high=tile(s,u.pos).h>tile(s,v.pos).h,dist=distance(s,u.pos,v.pos),rear=v.face===(facing(s,v.pos,u.pos)+3)%6,same=tile(s,u.pos).h===tile(s,v.pos).h,id=u.id;
  if(action==='strike'&&hasModifier(s,id,'faultstrike')&&s.combo?.[v.id]?.lowered)add('Fault Strike',2+(hasSet(s,'coordination')?1:0));
+ else if(action==='strike'&&id==='v'&&u.team==='player'&&s.combo?.[v.id]?.lowered)add('Unsteady footing',1);
  if(action==='shoot'&&hasModifier(s,id,'followthrough')&&s.combo?.[v.id]?.pushed)add('Follow Through',2+(hasSet(s,'coordination')?1:0));
+ else if(action==='shoot'&&id==='r'&&u.team==='player'&&s.combo?.[v.id]?.pushed)add('Exposed by displacement',1);
  if(action==='shoot'&&hasModifier(s,id,'coverfire')&&unit(s,'v')?.hp>0&&distance(s,unit(s,'v').pos,v.pos)===1)add('Cover Fire',2);
  if(action==='shove'&&u.role==='gravelord'&&high)add('Gravel Lord',1);
  if(action==='strike'&&u.role==='ashmarshal'&&alive(s).some(w=>w.id!==u.id&&w.team===u.team&&distance(s,w.pos,u.pos)===1))add('Ash Marshal formation',2);
@@ -417,7 +424,7 @@ export function act(s,id,action,target){
  if(action==='move'||action==='reposition'){s.undo=u.team==='player'?copy({...s,undo:null}):null;}
  else s.undo=null;
  u.ap-=a.cost;s.stats.actions++;event(s,'action',unitName(u)+' uses '+a.name,{id,action,target});
- if(action==='hook'){v.pos=pullTile(s,u,v);s.combo??={};(s.combo[v.id]??={}).pushed=true;event(s,'push',unitName(v)+' pulled',{id:v.id,target:v.pos});}
+ if(action==='hook'){v.pos=pullTile(s,u,v);if(id==='v'&&u.team==='player'){s.combo??={};(s.combo[v.id]??={}).pushed=true;}event(s,'push',unitName(v)+' pulled',{id:v.id,target:v.pos});}
  else if(action==='exchange'||action==='transpose'){const p=u.pos;u.pos=v.pos;v.pos=p;event(s,'move','Positions exchanged',{id:u.id,target:u.pos});}
  else if(action==='brace'){s.braced??={};s.braced[id]=true;event(s,'guard',unitName(u)+' braced',{id});}
  else if(action==='challenge'||action==='tether'){s.slowed??={};s.slowed[v.id]=true;if(action==='tether')damage(s,v,1,u,{direct:true});event(s,'status',unitName(v)+' loses 1 AP next turn',{id:v.id});}

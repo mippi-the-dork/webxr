@@ -2,7 +2,7 @@ import {tacticalPreview} from './hex-tactical-preview.mjs?v=hex-101';
 import {impactEmphasis} from './hex-impact-emphasis.mjs';
 import {actionEffect} from './hex-attack-effects.mjs';
 import {impactProfile} from './hex-feedback-timing.mjs';
-import {copy,beginEnemy,enemyAction,unit,alive,unitName,previewAction,reachable} from './hex-combat.mjs';
+import {copy,beginEnemy,enemyAction,unit,alive,unitName,previewAction,reachable} from './hex-combat.mjs?v=hex-111';
 // Conditional forecast uses the same deterministic enemy phase as committed play.
 export function forecast(s){
  if(s.phase!=='player'||s.outcome)return null;
@@ -42,4 +42,4 @@ export function combatCues(before,after){
 
 // Shared markers for flat and 3D presentation; no combat mutations.
 export function objectiveMarker(s,i){const o=s.objective;if(!o?.zone.includes(i))return null;const t=s.tiles[i];const done=o.kind==='patrol'&&o.visited?.includes(i)||o.kind==='construct'&&t.h>=o.height||o.kind==='demolish'&&t.h<=o.height;return {done:!!done,label:done?'Secured':o.kind==='construct'?'Raise to '+o.height:o.kind==='demolish'?'Lower to '+o.height:o.kind==='patrol'?'Visit site':'Objective'};}
-export function unitMarkers(s,u){const out=[];if(s.objective?.target===u.id)out.push({kind:'priority',label:'Priority target'});if(s.braced?.[u.id])out.push({kind:'guard',label:'Braced'});if(s.guard===u.id)out.push({kind:'guard',label:'Guarded'});if(s.slowed?.[u.id])out.push({kind:'slow',label:'−1 AP next turn'});if(u.team==='enemy'&&s.phase==='player'){const m=s.modifiers??[],c=s.combo?.[u.id]??{};if(c.lowered&&m.some(x=>['faultstrike','earthshot'].includes(x)))out.push({kind:'synergy',label:'Lowered · combo ready'});if(c.shot&&m.some(x=>['markedearth','openingstrike'].includes(x)))out.push({kind:'synergy',label:'Marked · combo ready'});if(c.pushed&&m.some(x=>['followthrough','shatteredearth'].includes(x)))out.push({kind:'synergy',label:'Displaced · combo ready'});}return out;}
+export function unitMarkers(s,u){const out=[];if(s.objective?.target===u.id)out.push({kind:'priority',label:'Priority target'});if(s.braced?.[u.id])out.push({kind:'guard',label:'Braced'});if(s.guard===u.id)out.push({kind:'guard',label:'Guarded'});if(s.slowed?.[u.id])out.push({kind:'slow',label:'−1 AP next turn'});if(u.team==='enemy'&&s.phase==='player'){const m=s.modifiers??[],c=s.combo?.[u.id]??{};if(c.lowered)out.push({kind:'synergy',label:'Lowered · Strike bonus this turn'});if(c.shot&&m.some(x=>['markedearth','openingstrike'].includes(x)))out.push({kind:'synergy',label:'Marked · combo ready'});if(c.pushed)out.push({kind:'synergy',label:'Displaced · Shoot bonus this turn'});}return out;}
