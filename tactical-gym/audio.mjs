@@ -1,3 +1,4 @@
+import {divineSoundPlan} from './hex-divine-fx.mjs?v=hex-126';
 import {musicNotes,MUSIC_STEP_MS,MUSIC_VOICE_CAP} from './hex-music.mjs?v=hex-106';
 import {projectileProfile} from './hex-projectile-motion.mjs?v=hex-95';
 import {combatAudioLayers,materialFootsteps} from './hex-combat-audio.mjs?v=hex-96';
@@ -14,6 +15,16 @@ export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
 export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ divineHammer:{type:'triangle',from:92,to:38,length:.27,gain:.10},
+ divineRumble:{type:'noise',from:410,to:65,length:.28,gain:.09},
+ divineTempo:{type:'sine',from:440,to:880,length:.24,gain:.07},
+ divineBell:{type:'sine',from:880,to:1175,length:.32,gain:.055},
+ divineStar:{type:'triangle',from:1600,to:390,length:.26,gain:.065},
+ divineShimmer:{type:'sine',from:1047,to:1568,length:.3,gain:.045},
+ divineGravity:{type:'sine',from:165,to:48,length:.32,gain:.085},
+ divineVoid:{type:'triangle',from:110,to:55,length:.28,gain:.075},
+ divineGenesis:{type:'triangle',from:130,to:392,length:.32,gain:.07},
+ divineRebirth:{type:'sine',from:262,to:784,length:.38,gain:.07},
  bladeAir:{type:'noise',from:3400,to:950,length:.085,gain:.048,attack:.008,filter:'bandpass'},
  metalContact:{type:'triangle',from:1450,to:470,length:.09,gain:.07,attack:.003},
  shieldWind:{type:'noise',from:620,to:150,length:.10,gain:.05,attack:.018},
@@ -86,7 +97,7 @@ export const SOUNDS={
 export function soundPlan(cues,events,moment=null){
  const out=[],add=(id,at=0)=>out.push({id,at});const timing=impactSchedule(cues),impact=timing.impact/1000;
  if(cues.fx?.sound&&SOUNDS[cues.fx.sound])add(cues.fx.sound,cues.shot?impact*projectileProfile(cues.fx.family).windup:0);else if(cues.action==='shove')add('shove');else if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
- const cast=castProfile(cues.action);if(cast)add(cast.sound,.025);
+ const cast=castProfile(cues.action),divine=divineSoundPlan(cues.action,impact);if(divine.length){for(const layer of divine)add(layer.id,layer.at);}else if(cast)add(cast.sound,.025);
  if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
  if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
