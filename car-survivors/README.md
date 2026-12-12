@@ -151,3 +151,6 @@ Prototype 43 simulation, browser and benchmark passed. Screenshot-driven pass: b
 
 ## Prototype 45
 Prototype 44 simulation and browser suites passed (49002549166, 49002549606). Replaced cube props with banded barrels and reinforced crates, salvage chests, disc mines, Nitro bottles, repair kits and colored pickup assemblies; XP uses emissive faceted shapes. Matching 2D symbols. Independent cosmetic title convoy drives along the selected stage without altering the saved run; reduced-motion freezes the preview. No economy or collision changes. Browser and manual visual verification pending.
+
+## Prototype 46
+Prototype 45 simulation and browser tests passed (49003346165, 49003346113). Added subtle player ground marker in both renderers, localized cool player fill, stronger vehicle contact shadows, three nearest burning fuel lights and weapon attachments that track recent matching muzzle/beam direction without changing attacks. New tests pending; manual visual and performance review outstanding. Weapon/content progression expansion next.
