@@ -14,12 +14,28 @@ const themes={
  fortress:{base:0x454b50,trim:0x92928b,props:['battlement','crate','rubble','battlement']},
  highland:{base:0x354c40,trim:0x85947b,props:['pine','boulder','shrub','pine']}
 };
-const authored={wetland:'ford causeway floodgate sluice ironbridge spillway basin',ruins:'orchard archway highcourt capture crownstones foundation sunkenaltar stoneworks terraces',crystal:'quarry oracle titan glassoracle voidoracle worldbreaker lasttitan shatterfield',fortress:'defend watchtower warden redoubt citadel bastiongate rustwarden siegekeeper riftwarden obsidian ashmarshal',highland:'ridge escort survive pilgrim refuge beacon switchback ravine crownpath crosswind longroad nightwatch'};
+const authored={wetland:'ford causeway floodgate sluice ironbridge spillway basin saltmarsh brokenwell stonecauseway moonbridge lastbridge',ruins:'orchard archway highcourt capture crownstones foundation sunkenaltar stoneworks terraces stonealley hollowcourt blackstairs goldgate runehunt brokenobelisk faultmonument waystones watchstones',crystal:'quarry oracle titan glassoracle voidoracle worldbreaker lasttitan shatterfield gravelord colossus deepvault faultcourt riftfoundation riftbridge farstones riftpatrol amberridge',fortress:'defend watchtower warden redoubt citadel bastiongate rustwarden siegekeeper riftwarden obsidian ashmarshal marshal citadelgate ashqueen ashford emberpass earthenwall watchplatform guardedexit hillfort dualward triad',highland:'ridge escort survive pilgrim refuge beacon switchback ravine crownpath crosswind longroad nightwatch stormcourt tempest thunderhand headhunter oraclehunt extraction spirewalk eastroad dawnwatch westexit raisedroad lostcourier shelterroad longescape lastrefuge farhaven ridgepatrol threepaths outerwatch'};
 export function tabletopTheme(id){
  const key=Object.keys(authored).find(k=>authored[k].split(' ').includes(id))??'highland';
  return {key,...themes[key]};
 }
 export function encounterTabletop(points,radius,id){
  const theme=tabletopTheme(id),seed=[...String(id??'')].reduce((n,c)=>(Math.imul(n,31)+c.charCodeAt(0))>>>0,0);
- return tabletopProps(points,radius).map((p,i)=>({...p,kind:theme.props[(i+seed%theme.props.length)%theme.props.length]}));
+ // Rotate the candidate pattern per encounter, then maximize spacing between
+ // decorations. Keep the same eight-prop cap and playable-tile clearance.
+ const candidates=[];
+ const phase=(seed%24)*Math.PI/12;
+ for(let i=0;i<24;i++){
+  const a=phase+i*Math.PI/12,x=Math.cos(a)*(radius-.25),z=Math.sin(a)*(radius-.25);
+  if(points.every(([px,pz])=>Math.hypot(px-x,pz-z)>.98))candidates.push({x,z,angle:a});
+ }
+ const placed=[];
+ while(candidates.length&&placed.length<8){
+  const clearance=p=>Math.min(...placed.map(q=>Math.hypot(p.x-q.x,p.z-q.z)));
+  if(placed.length)candidates.sort((a,b)=>clearance(b)-clearance(a));
+  const p=candidates.shift();
+  if(placed.length&&clearance(p)<.58)break;
+  placed.push({...p,kind:theme.props[(placed.length+seed%theme.props.length)%theme.props.length]});
+ }
+ return placed;
 }
