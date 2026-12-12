@@ -40,3 +40,6 @@ Visual-only stage scenery configuration with varied building heights and colors,
 
 ## Prototype 21
 Dashboard-inspired segmented Durability, XP and Nitro gauges, illuminated equipment indicators and six-digit odometer-style counters. Unlocked vehicles sorted first. 72% vehicle scale; base speed unchanged. Actual browser inspection pending.
+
+## Prototype 32 instrument cluster
+Three dashboard gauges replace horizontal HP/XP/Nitro bars. Keep numerical current/max values, player level, ability to hold Nitro on touch, clock/wave at top and existing equipment inventory/rank icons. Wreck and Scrap counters use rolling digit reels, no game-state interpolation. New-run reset and reduced-motion behavior. Responsive portrait/landscape CSS; browser visual validation outstanding. No new art dependencies.

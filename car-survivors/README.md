@@ -109,3 +109,6 @@ Prototype 29 benchmark completed (48945415004); mixed results, only two runs rea
 
 ## Prototype 31
 Prototype 30 tests and benchmarks passed (48945743692, 48945743662). Authored minute-specific stage schedules for Scrap City, Terminal Velocity, Gridlock, Final Circuit (30 rows each) and Training (10 rows), preserving Dead End Drive baseline. Stage-specific boss timelines, shared caps and existing encounter behavior. Five deterministic road hazard types: oil/debris slow, debris/heat damage, signal interference suppresses Nitro, boost strips refill Nitro. Heat and interference use 2s warning, 4s active, 2s inactive cycle; visual color and HUD notice in both views. No enemy hazard effects yet. BENCH_STAGES selects stage matrix. New regression/browser tests pending; hazard and population tuning provisional.
+
+## Prototype 32
+Prototype 31 tests and benchmark workflow passed (48946510693, 48946510559). Automotive bottom-center instrument cluster: three SVG arc gauges (HP, XP, Nitro), exact numeric readouts, low durability and jam/boost state styling, six-digit rolling Wreck/Scrap counters, illuminated equipment indicators, compact responsive layout and reduced-motion support. Odometers reset immediately on new run; display caps at 999999 while accessible count remains actual. Presentation-only; no balance changes. Browser visual verification pending.
