@@ -56,3 +56,6 @@
 
 ## Visual polish pass 03 — stand finish and identity
 - Distinct cabinet, awning, signage and crest material finishes. Raised fruit ornament emphasis on six fruit carts only, leaving side badges, cherry and Unscooper crests, simulation footprint and all timing/coverage cues untouched. Existing GLBs remain unchanged; runtime geometry clones are disposed. Previous finish pass CI succeeded; signage and terrain validation pending.
+
+## Visual polish pass 04 — cones and scoop surfaces
+- Audited carrier and scoop GLB mesh roles and authored albedo textures. Added restrained waffle and ice cream bump response using existing texture maps, matte waffle, satin carrier rim, softer ice cream and glossy cherry with matte stem. Cached template materials are prepared once, including ghost clones. No changes to geometry, color, stack height, dirt marks, carrier bands or movement. Automated and visual validation pending.
