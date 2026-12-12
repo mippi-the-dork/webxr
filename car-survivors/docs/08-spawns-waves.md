@@ -82,3 +82,6 @@ Heavy/pincer batches of at least four may allocate up to six existing spawn slot
 
 ## Prototype 25
 Formation planner retries complete footprints farther off-screen; no partial formations. Ironclad enters heavy/pincer waves at minute 4, Redline pursuit/pincer at 7, Pit Crew heavy at 9, Blackout pincer at 14, Powder Keg at 18. Relief waves unchanged. Warden replaces first boss at minute 5, Overlord replaces later boss events. Tuning provisional.
+
+## Prototype 31
+Stage-specific minute tables and boss timelines in stage-encounters.mjs. Spawn, relief retirement and recycling use the same stage wave lookup. Training no longer compresses the 30-minute wave schedule. Existing population caps remain. Baseline Dead End Drive unchanged. No final pacing validation yet.

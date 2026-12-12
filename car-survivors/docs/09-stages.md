@@ -42,3 +42,6 @@ Shared five-lobed centerline radius 100 + 23 sin(5 angle). Radial road width 36.
 
 ## Prototype 21
 Five lobes, radius 190 + 24 sin(5a), exact normal-offset road edges ±18. Track projection via iterative nearest-centerline approximation. Camera ease; heading-limited driving and Nitro. Longer circuit intentionally reduces curvature. Browser feel verification pending.
+
+## Prototype 31 stage identities
+Dead End Drive: unchanged baseline, no hazards. Scrap City: industrial convoys, debris and heat. Terminal Velocity: pursuers, boost strips and interference. Gridlock: swarm/pincer traffic, oil and debris. Training Circuit: ten authored minutes, boost strips and lower population targets. Final Circuit: combined hazards, specialist formations and boss-heavy schedule. Each has a dedicated minute table and boss timeline; geometry remains shared. Hazard effects are player-only, fixed spatial layout, repeatable warning cycle. Numerical tuning and browser verification outstanding.
