@@ -6,7 +6,8 @@
 - [x] Low ground-level moving fog implemented in both views; manual readability verification outstanding.
 - [x] Potholes with short severe slowdown; construction barriers and collapsed road routes with navigable gaps. Manual driving and AI routing verification outstanding.
 - [x] Boss-specific telegraphed ranged attacks and external garage entry spawning; manual visibility and balance checks outstanding.
-- [ ] Weapon attack VFX audit, enemy destruction and explosions, spherical XP pickups.
+- [x] Weapon attack VFX first overhaul: distinct electrical, magnetic, cryogenic, ballistic and pulse effects in both views; manual visual review outstanding.
+- [ ] Enemy destruction and explosions, spherical XP pickups.
 - [ ] Procedural sound synthesis improvements and impact variety.
 - [ ] Victory and defeat presentation, fanfare and transition polish.
 - [ ] Further tooltip coverage, visual verification, performance and balance.
