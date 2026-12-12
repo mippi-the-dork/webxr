@@ -30,3 +30,7 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 ## Prototype 07 salvage crates
 
 Elite and boss wrecks drop a crate plus XP. XP denominations 1, 2, 3, 10, 25. Crates contain one, three or five rewards based on seeded roll and Luck. Owned non-max equipment upgrades are chosen independently; if none, award 25 Scrap scaled by Scrap Gain. Crates dropped at or after five minutes can evolve one eligible weapon first. Collection pauses simulation until acknowledged. Pending XP choices are processed afterward. Wallet persistence, pickup types and exact reward probabilities pending.
+
+## Prototype 11 environmental rewards
+
+80 destructible roadside props, 3 HP each. Contact or eligible attacks destroy them; one seeded pickup per destruction; respawn after 45 seconds when player is over 25 units away. Pickups expire after 90 seconds, cap 128. Repair +30 HP; Scrap +5; Cache +25 (currency scaled by Scrap Gain); Salvage Sweep collects all existing XP; Cold Snap freezes ordinary enemies 6s, elites 3.9s, bosses 2.1s; Shockwave deals 100 ordinary / 30 special damage within 35 units; Scrap Rush grants currency per kill for 10s scaled by Fever. Rare pool probability min(35%,12% × Luck), four equally weighted outcomes; other outcomes repair/scrap/cache via thresholds .45/.85. All provisional. Both renderers show props and colored pickup markers. Final art, audio, individual icons and full reward coverage pending.

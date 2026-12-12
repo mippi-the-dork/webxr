@@ -1,3 +1,4 @@
+import {hitProps} from './pickups.mjs';
 import {activateSpecial,damageEnemy} from './combat-effects.mjs';
 import {allWeapons,weaponStats} from './weapon-data.mjs';
 export {weapons,allWeapons,rankDescription} from './weapon-data.mjs';
@@ -19,7 +20,8 @@ export function tickShots(s,grid,dt,inner,outer){for(const b of s.shots){if(b.ki
  b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;
  if(b.kind==='ricochet'){const r=Math.hypot(b.x,b.z);if(r<inner||r>outer){const nx=b.x/r,nz=b.z/r,d=b.vx*nx+b.vz*nz;if((r<inner&&d<0)||(r>outer&&d>0)){b.vx-=2*d*nx;b.vz-=2*d*nz}const safe=Math.max(inner+.01,Math.min(outer-.01,r));b.x=nx*safe;b.z=nz*safe}}
  const radius=b.kind==='rocket'?1.3:Math.max(.7,b.radius);
+ if(s.propGrid){let struck=false;for(const p of s.propGrid.near(b.x,b.z,radius+1)){if(p.hp<=0||b.hits.has(p)||Math.hypot(p.x-b.x,p.z-b.z)>radius+1)continue;b.hits.add(p);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;struck=true;break}p.hp=Math.max(0,p.hp-b.damage);if(b.pierce<=0){b.life=0;struck=true;break}b.pierce--}if(struck)continue}
  for(const e of grid.near(b.x,b.z,radius)){if(e.hp<=0||b.hits.has(e)||Math.hypot(e.x-b.x,e.z-b.z)>=radius)continue;b.hits.add(e);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;break}damageEnemy(e,b.damage,b.x-b.vx*.01,b.z-b.vz*.01,b.kind==='scatter'?3:1);if(b.pierce<=0){b.life=0;break}b.pierce--}
  }s.shots=s.shots.filter(b=>b.life>0)}
-export function blast(s,grid,x,z,radius,damage,kind){for(const e of grid.near(x,z,radius))if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<=radius)damageEnemy(e,damage,x,z,kind==='rocket'?6:0);if(s.effects.length<200)s.effects.push({x,z,radius,kind,life:.22})}
+export function blast(s,grid,x,z,radius,damage,kind){if(s.propGrid)hitProps(s,x,z,radius,damage);for(const e of grid.near(x,z,radius))if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<=radius)damageEnemy(e,damage,x,z,kind==='rocket'?6:0);if(s.effects.length<200)s.effects.push({x,z,radius,kind,life:.22})}
 export function tickTraps(s,grid,dt){for(const m of s.mines){m.life-=dt;m.arm-=dt;if(m.life<=0||m.arm>0)continue;for(const e of grid.near(m.x,m.z,1.6)){if(e.hp>0&&Math.hypot(e.x-m.x,e.z-m.z)<1.6){blast(s,grid,m.x,m.z,m.radius,m.damage,'rocket');m.life=0;break}}}s.mines=s.mines.filter(m=>m.life>0);for(const e of s.effects)e.life-=dt;s.effects=s.effects.filter(e=>e.life>0)}

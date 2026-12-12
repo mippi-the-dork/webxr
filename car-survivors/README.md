@@ -46,3 +46,6 @@ Prototype 08 tests passed (48910407967). Added title screen, 20 selectable start
 
 ## Prototype 10
 Prototype 09 regression passed (48928917769). Full 50-record vehicle roster, 30 individual unlock conditions, persistent discovery counters, lifetime statistics and last 30 runs in Journal. Provisional unlock thresholds, weapon substitutions and placeholder geometry. New regression tests pending. Next: destructible props, pickups, stage modes and UI polish.
+
+## Prototype 11
+Prototype 10 regression passed (48929818231). Added 80 destructible props, seven pickup types, timed respawn, global XP collection, freeze, shockwave and Scrap Rush. Spatially queried prop damage for projectiles, blasts, sweeps and persistent zones. Both renderers show placeholder objects. Tests authored; browser and balance verification pending. Next: stage rules and modes, then UI and art.
