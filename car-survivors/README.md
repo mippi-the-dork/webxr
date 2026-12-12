@@ -124,3 +124,6 @@ Prototype 34 regression failed (48951563384) on arc fixture missing x/z coordina
 
 ## Prototype 36
 Prototype 35 regression and benchmark passed (48953326152, 48953326165). Added Chromium Playwright browser workflow, desktop startup/3D/2D/keyboard Nitro/pause/resume/restart, audio settings persistence and three viewport layout checks, screenshots and failure traces. Browser CI installs Playwright only for testing; no runtime dependency. Fixed view initialization reentry/fallback, held Nitro reset, paused audio settings input and idle boost intent. New browser workflow pending; no claim of visual/audio listening QA.
+
+## Prototype 37
+Prototype 36 simulation passed (48954435026); browser workflow failed at Playwright dependency installation on Ubuntu 26.04 (48954435037), no browser tests executed. Pinned browser runner to Ubuntu 24.04. New dedicated Home view with selected vehicle portrait, current route, primary start/resume actions, separated configuration navigation, original CSS/SVG branding and How to Play section with Training Circuit shortcut. No forced tutorial or progression changes. Browser tests include home navigation and training entry. Visual review and CI pending.
