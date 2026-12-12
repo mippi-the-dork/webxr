@@ -43,3 +43,6 @@ Dashboard-inspired segmented Durability, XP and Nitro gauges, illuminated equipm
 
 ## Prototype 32 instrument cluster
 Three dashboard gauges replace horizontal HP/XP/Nitro bars. Keep numerical current/max values, player level, ability to hold Nitro on touch, clock/wave at top and existing equipment inventory/rank icons. Wreck and Scrap counters use rolling digit reels, no game-state interpolation. New-run reset and reduced-motion behavior. Responsive portrait/landscape CSS; browser visual validation outstanding. No new art dependencies.
+
+## Prototype 33 vehicle feedback
+Cosmetic chassis lean and pitch, steering and wheel rotation, braking lamps, Nitro exhaust and skid smoke. Fixed timestep, shared cosmetic state across render modes, bounded particle count, no gameplay RNG consumption. 2D renders trails and braking lamps; 3D additionally animates chassis and wheel geometry. No permanent skid marks or audio yet. Visual QA pending.

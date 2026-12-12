@@ -112,3 +112,6 @@ Prototype 30 tests and benchmarks passed (48945743692, 48945743662). Authored mi
 
 ## Prototype 32
 Prototype 31 tests and benchmark workflow passed (48946510693, 48946510559). Automotive bottom-center instrument cluster: three SVG arc gauges (HP, XP, Nitro), exact numeric readouts, low durability and jam/boost state styling, six-digit rolling Wreck/Scrap counters, illuminated equipment indicators, compact responsive layout and reduced-motion support. Odometers reset immediately on new run; display caps at 999999 while accessible count remains actual. Presentation-only; no balance changes. Browser visual verification pending.
+
+## Prototype 33
+Prototype 32 regression passed (48948804020). Fixed-step cosmetic motion state for player and enemies: wheel spin and steering, body pitch/roll under acceleration and turning, brake light response, bounded player Nitro exhaust and skid smoke trails in both views. Uses no gameplay RNG and changes no physics or combat values. Wheel/hub/spoke instance batches; trail cap 96. Browser visual verification pending. Next: weapon-specific VFX, attack tells, audio.
