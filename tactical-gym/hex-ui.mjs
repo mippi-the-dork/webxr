@@ -261,7 +261,7 @@ function buildHistoryMenu(){openDialog('Successful builds',c=>{c.classList.add('
 function gameMenu(){openDialog('Game menu',c=>{menuButton(c,'Return to battle',()=>dialog.close());menuButton(c,'Expedition',expeditionMenu);menuButton(c,'Training grounds',trainingMenu);if(labConfig)menuButton(c,'Edit test build',buildLab);if(lesson||practiceEncounter||inExpedition||labConfig)menuButton(c,'Return to saved encounter',restorePractice);menuButton(c,'Journal',journal);menuButton(c,'Stone Compendium',stoneCompendium);menuButton(c,'Settings',settings);if(!inExpedition||expedition.status==='battle')menuButton(c,'Restart encounter',()=>{dialog.close();$('restart').click();});menuButton(c,'Title screen',()=>{dialog.close();showTitle();});});}
 function showTitle(){if(busy)return;dismissIntro();audio.setAmbience(null);$('title-learn').hidden=trainingDone.length===LESSONS.length||!!expeditionTitlePreview(expedition);refreshTitleChoices();document.body.classList.add('title-active');if(!title.open)title.showModal();}
 let initialViewPending=true,entering=false;
-async function leaveTitle(){if(entering)return;entering=true;const b=$('title-practice'),label=$('title-practice-label');b.disabled=true;const original=label.textContent;try{if(initialViewPending){initialViewPending=false;label.textContent='Loading battlefield…';await enable3D();}title.close();document.body.classList.remove('title-active');render();}finally{b.disabled=false;label.textContent=original;entering=false;}}
+async function leaveTitle(){if(entering)return;entering=true;const b=$('title-practice'),label=$('title-practice-label');b.disabled=true;const original=label.textContent;try{if(initialViewPending){initialViewPending=false;label.textContent='Loading battlefield…';await enable3D();}title.close();document.body.classList.remove('title-active');view3d?.resetIdle();render();}finally{b.disabled=false;label.textContent=original;entering=false;}}
 $('training-toggle').onclick=()=>{guidance=!guidance;renderTrainingGuide();};$('title-learn').onclick=async()=>{await leaveTitle();loadTraining(LESSONS.find(l=>!trainingDone.includes(l.id))??LESSONS[0]);};$('title-practice').onclick=async()=>{await leaveTitle();if(lesson||practiceEncounter||inExpedition||labConfig)restorePractice();};$('title-training').onclick=async()=>{await leaveTitle();trainingMenu();};$('title-expedition').onclick=()=>newExpeditionMenu();$('title-continue').onclick=async()=>{if(!expedition||['victory','defeat'].includes(expedition.status))return;await leaveTitle();if(expedition.status==='battle')activateExpedition();else expeditionMenu();};$('expedition').onclick=expeditionMenu;$('title-journal').onclick=journal;$('title-settings').onclick=settings;$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>{if(inExpedition){expeditionMenu();return;}if(lesson&&s.outcome==='victory'){const next=LESSONS[LESSONS.indexOf(lesson)+1];if(next)loadTraining(next);else trainingMenu();}else $('restart').click();};
 
 title.addEventListener('cancel',e=>{e.preventDefault();leaveTitle();});
@@ -276,14 +276,14 @@ function setView(mode){
  $('view-mode').textContent=is3d?'2D':'3D';
  $('view-mode').setAttribute('aria-pressed',String(is3d));
  $('recenter').disabled=false;
- $('hint').textContent=is3d?'Drag: orbit · Right-drag or two fingers: pan · Scroll/pinch: zoom':'Drag: pan · Scroll/pinch: zoom';
+ $('hint').textContent=is3d?'Drag: rotate/pitch · Scroll/pinch: zoom':'Drag: pan · Scroll/pinch: zoom';
 }
 async function enable3D(){
  const button=$('view-mode');if(button.disabled)return;
  button.disabled=true;button.textContent='Loading 3D…';
  try{
-  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-91');view3d=createView($('view'),pick,hover);}
-  setView('3d');render();
+  if(!view3d){const {createView}=await import('./hex-view.mjs?v=hex-91a');view3d=createView($('view'),pick,hover);}
+  setView('3d');view3d.resetIdle();render();
   if(Number($('view').dataset.renderTriangles??0)<=0)throw new Error('No rendered triangles');
  }catch(e){
   console.error('Tectonic Tactics 3D initialization failed',e);

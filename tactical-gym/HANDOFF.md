@@ -904,3 +904,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-91: battlefield atmosphere
 
 - Hex-90 regression/design/audit/browser all passed. Add deterministic vegetation sway (existing grass decorations only; cap 20 desktop/10 coarse pointer), terrain-composition lighting balance, very small ambient key-light modulation, and proportional water/mud ambience with smoothed filter and gain transitions. Reuse existing 24 Hz loop; no additional particles, lights, audio voices, geometry or animation loops. Existing targeting exclusions, reduced motion and action/preview suspension retained. Add pure bounds and ambience blend tests. CI/direct audiovisual verification pending. Next Hex-92 combat readability and cumulative review. No simulation/save/AR changes.
+
+## Hex-91A: centered 3D camera and idle orbit
+
+- User requested removal of 3D camera panning, retain rotation/pitch/zoom, automatically rotate after five seconds of inactivity. Remove pan state and translation gesture; drag orbits, pinch only zooms, 2D pan untouched. Idle orbit 2 degrees/sec on existing ambient loop, reset on camera gesture/recenter/view entry; suspend during targeting, previews, committed animations, dialogs, outcome, hidden canvas and reduced motion. Camera accent remains temporary. Add pure timing tests and camera diagnostics; direct gesture and idle verification pending. Hex-91 regression/design/audit passed, browser running at check. Next Hex-92 readability.
