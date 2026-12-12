@@ -920,3 +920,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-91D: softer honeycomb and diagonal drift
 
 - User requested lower contrast, dark radial edge fade and slow diagonal honeycomb pan. Mute gap palette and soften hex faces/strokes; overlay fixed radial vignette that is transparent at center and solid dark at outermost corners; pan pattern continuously by two horizontal and one vertical repeat periods over 96 seconds, preserving seamless wrapping on mobile and desktop. Gap gradient still travels back and forth every 24 seconds. Preserve reduced-motion static fallback. Added browser assertions for radial layer and duration. No gameplay or menu changes. Direct visual review pending. Next Hex-92.
+
+## Hex-92: combat consequence readability
+
+- Hex-91D regression/browser passed. Introduce shared committed consequence styles and summaries, separate damage/heal/terrain/status entries, identify defeated units, cap summary at four entries with overflow count, prevent stale feedback callbacks revealing on a different battle. Match ring scale/duration and damage label duration across 2D/3D; highlight exceptional displacement impacts with an existing tactical audio accent. No added particles or simulation changes. Unit tests added; CI and direct playtest pending. Next: combat effect differentiation and hit-reaction polish.

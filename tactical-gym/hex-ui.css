@@ -774,3 +774,11 @@ body.title-active #title-screen::backdrop{
 }
 @media(max-width:650px){body.title-active #title-screen::backdrop{--hex-tile-w:64.952px;--hex-tile-h:112.5px;}}
 @media(prefers-reduced-motion:reduce){body.title-active #title-screen::backdrop{animation:none;background-position:center,0 0,40% 50%;}}
+
+/* Hex-92: readable committed consequence summary; keep existing placement and animation. */
+#combat-feedback:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:3px 9px;max-width:min(92vw,680px);line-height:1.35;}
+.combat-feedback-heading{font-size:.95em;letter-spacing:.035em;color:#ffe0a0;}
+.combat-feedback-entry{font-size:.9em;white-space:normal;overflow-wrap:anywhere;}
+.combat-feedback-entry[data-kind=damage]{color:#ffd9c5;}.combat-feedback-entry[data-kind=heal]{color:#a8f0c7;}.combat-feedback-entry[data-kind=terrain]{color:#f4dfb6;}.combat-feedback-entry[data-kind=status]{color:#c6e6f0;}.combat-feedback-more{font-size:.8em;color:#d4e2dd;}
+#combat-feedback[data-consequence=heal]{border-color:#8fe0b7;}#combat-feedback[data-consequence=status]{border-color:#a8d5ef;}
+@media(max-width:650px){#combat-feedback:not([hidden]){gap:2px 6px;max-width:94vw;}.combat-feedback-entry{font-size:.85em;}}
