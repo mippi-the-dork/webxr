@@ -166,3 +166,6 @@ Recipes support arbitrary numbers of weapon/equipment ingredients at their autho
 
 ## Prototype 49 vehicle acquisition
 Prototype 48B regression, benchmark and browser suites passed (49010942292, 49010942296, 49010942272). All 45 nonstarter vehicles have authored achievement gates and one-time Scrap prices (300–6000). Five starters remain free. Eligibility and ownership separate, owned vehicles first, then purchasable vehicles, then locked. Legacy unlocked/used vehicles grandfathered without charge; no automatic purchase of newly eligible vehicles. Vehicle-specific time/level/win records, route feats, evolution discoveries, cumulative ramming/props and lifetime goals. Historical run time/win facts backfilled conservatively. New tests pending. Dedicated Unlocks view and weapon pool gating next.
+
+## Prototype 50 unlock board
+Prototype 49 simulation and browser suites passed (49011322480, 49011322416). Added dedicated Unlocks navigation, searchable category/status filters, completion counts, exact achievement progress and direct vehicle purchase. Covers 45 vehicle achievements, four stage gates, five rule gates and 15 evolution discoveries. Preserves recent unlock notices on reload. Evolution discovery is binary, not misleading cross-run ingredient progress. Weapon pool gating remains next. New tests pending.

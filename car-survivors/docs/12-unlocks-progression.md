@@ -35,3 +35,6 @@ Stage and mode selection persist in profile v1. Access based on best survival cl
 
 ## Prototype 49 vehicle acquisition contract
 45 authored gates in vehicle-unlocks.mjs; five free starters. Achievement completion permits purchase, never automatically grants ownership. One-time 300–6000 Scrap prices. Legacy saved unlocks and previously used vehicles retained as owned; no retroactive charge. Current roster displays eligible price or exact locked condition and progress. Purchase and select only with sufficient Scrap. Weapon availability gating and separate Unlocks interface remain planned. Balance values provisional.
+
+## Prototype 50 Unlocks screen
+Dedicated searchable achievement board with vehicle, stage, rule and evolution categories, incomplete/ready/completed filters, exact progress, costs, and confirmed vehicle purchases. Counts exclude free starting content. Recent acquisition eligibility persists. Evolution discoveries are binary lifetime accomplishments; recipe rank progress applies only within a run. Browser and regression verification pending.
