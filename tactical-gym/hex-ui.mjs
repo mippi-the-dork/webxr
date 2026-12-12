@@ -25,7 +25,7 @@ import {campScene} from './hex-camp-art.mjs?v=hex-45';
 import {rewardCardData} from './hex-reward-presentation.mjs?v=hex-44';
 import {stoneArtwork} from './hex-stone-art.mjs?v=hex-53';
 import {setProgress,buildDelta,stoneFilter} from './hex-progression.mjs';
-import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs';
+import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs?v=hex-110';
 import {hexToWorld} from './hex.mjs';
 import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs?v=hex-101';
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';

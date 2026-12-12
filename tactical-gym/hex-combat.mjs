@@ -101,7 +101,7 @@ export const ACTIONS={...EXTRA_ACTIONS,
  move:{name:'Move',cost:1,range:3,target:'tile',description:'Walk up to 3 tiles; climb one level or descend. Drops of two or more cause damage and end movement.'},
  strike:{name:'Strike',cost:1,range:1,target:'enemy',damage:3,description:'Deal 3 damage to an adjacent foe within one elevation level.'},
  shove:{name:'Shove',cost:1,range:1,target:'unit',damage:1,description:'Push an adjacent unit one tile; collisions and falls deal damage. Can push allies.'},
- shoot:{name:'Shoot',cost:1,range:4,target:'enemy',damage:3,description:'Deal 3 damage along a clear firing line within 4 tiles.'},
+ shoot:{name:'Shoot',cost:1,range:4,target:'enemy',damage:3,description:'Deal 3 damage along a clear firing line within 4 tiles. Gain 1 damage when at least two levels above the target; stronger High Ground bonuses replace this.'},
  reposition:{name:'Reposition',cost:1,range:4,target:'tile',description:'Traverse up to 4 tiles; climb two levels. Damaging drops end movement.'},
  raise:{name:'Raise',cost:1,range:3,target:'terrain',delta:1,description:'Raise a mutable tile by one level, carrying its occupant.'},
  lower:{name:'Lower',cost:1,range:3,target:'terrain',delta:-1,description:'Lower a mutable tile by one level, carrying its occupant.'},
@@ -347,6 +347,7 @@ function attackComponents(s,u,v,action,a){
   if(hasModifier(s,id,'lowshot')&&tile(s,u.pos).h<tile(s,v.pos).h)add('Low Shot',1);
   if(hasModifier(s,id,'pointblank')&&dist===1)add('Point Blank',2);
   if(high&&(hasModifier(s,id,'highground')||hasModifier(s,id,'deadeye')))add('High ground',2);
+  else if(u.role!=='oracle'&&tile(s,u.pos).h-tile(s,v.pos).h>=2)add('Elevation advantage',1);
   if(hasModifier(s,id,'trapper')&&tile(s,v.pos).surface==='mud')add('Trapper · mud',2);
   if(dist<=2&&hasModifier(s,id,'closeaim'))add('Close Aim',1);
   if(dist>=4&&hasModifier(s,id,'farshot'))add('Far Shot',1);
