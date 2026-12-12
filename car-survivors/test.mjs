@@ -126,3 +126,6 @@ import {extraTones,prioritizeSounds} from './audio-events.mjs';
 
 import {weaponAssembly,ATTACHMENT_PART_CAP} from './weapon-art.mjs';
 {for(const w of allWeapons){const assembly=weaponAssembly(w.id);assert.equal(assembly.length,w.components?.length||1);assert.equal(assembly,weaponAssembly(w.id));assert.ok(assembly.every(m=>m.scale>0&&m.scale<=1&&m.parts.length>=3));assert.ok(assembly.reduce((n,m)=>n+m.parts.length,0)*6<=ATTACHMENT_PART_CAP);if(w.components){assert.deepEqual(assembly.map(m=>m.id),w.components);assert.equal(new Set(assembly.map(m=>m.x+','+m.z)).size,assembly.length)}}assert.equal(weaponAssembly('final-verdict').length,4);assert.ok(weaponAssembly('afterburn').some(m=>m.behavior==='rear'));assert.deepEqual(weaponAssembly('missing'),[])}
+
+import {landmarks} from './landmarks.mjs';
+{for(const stage of stages){const parts=landmarks(stage.id);assert.ok(parts.length>0&&parts.length<=96);assert.equal(parts,landmarks(stage.id));assert.ok(parts.every(p=>p.radius+Math.hypot(p.w,p.d)/2+Math.abs(p.t)<82&&p.w>0&&p.h>0&&p.d>0));assert.ok(parts.filter(p=>p.kind==='tank').length<=32)}assert.notDeepEqual(landmarks('terminal'),landmarks('training'))}
