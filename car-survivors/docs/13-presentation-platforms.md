@@ -55,3 +55,6 @@ Procedural Web Audio synthesis, no external sound assets. Engine pitch follows s
 
 ## Prototype 38 onboarding
 Nonmodal contextual prompts in active gameplay, highlighting Nitro and XP gauges when relevant. Steps advance by actual movement, boost time, collected XP and completing an upgrade choice. Hide during pause/menu/reward/upgrade; remember dismissal/completion separately from profile. How to Play enables prompts again. No forced tutorial or changes to encounter schedules. Browser verification pending.
+
+## Prototype 39 Nightfall direction
+Soot-black and gunmetal UI, rust/blood accents, bone text, cold XP, amber Nitro. Stormy nighttime environments with muted architecture, wet asphalt, fog, rain and lightning; headlights, warm street lights, weapon/explosion flashes. Prioritize gameplay visibility, bounded light budgets (12 vehicle headlight pairs, 4 street and 4 effect lights), reduced-motion weather suppression. No copied assets. Subsequent passes: ruined architecture, grime, puddles, detailed lights and stage differentiation. Visual QA pending.
