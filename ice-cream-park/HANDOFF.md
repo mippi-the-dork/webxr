@@ -98,3 +98,6 @@
 
 ## Visual polish 09A — board framing and camera range
 - Validation 126 passed. Retain HUD-safe projected fit and all existing approach/gate/compass bounds. Raise default viewing angle slightly (more on compact landscape) to reduce stand and scenery occlusion. Derive zoom limits from fitted distance and board dimensions; far clip adapts to large custom boards. Fit calculation extracted for deterministic tests. AR placement and manual orbit/pan unchanged. Device visual review pending.
+
+## Visual polish 09B — stable camera during HUD changes
+- Validation 127 passed. Separate HUD framing refresh from full camera fit. Feature expansion/selection, route panel changes, and same-board order transitions preserve 3D orientation, pan, zoom and flat camera transform. Full fit remains for new boards, viewport resize, title transition, tutorial recovery and explicit Fit. Orbit damping factor .085 for shorter settling. No AR tracking or gameplay changes. Validation and device inspection pending.
