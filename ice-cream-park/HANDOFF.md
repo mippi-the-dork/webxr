@@ -104,3 +104,6 @@
 
 ## Visual polish 09C — title diorama camera
 - Validation 128 passed. Slow bounded orthographic orbit and elevation motion, modest breathing room, stable reduced-motion pose. Conservative title framing now includes full 4.15-unit arch height rather than 3.2. Shared pure framing/pose tests cover narrow and wide layouts. No changes to gameplay or AR cameras. Visual verification pending.
+
+## Visual polish 09D — 2D/3D navigation continuity
+- Validation 129 passed. Capture camera world-space focus and relative fit zoom before in-place renderer switch, then restore the focus in the destination renderer after board reconstruction and fit. Flat camera restore uses viewport-independent world coordinates and existing pan limits. 3D restores focus and relative zoom at default orbit orientation, not the previous rotation. Existing gesture arbitration, explicit Fit and new-board reset unchanged. Validation and visual review pending.

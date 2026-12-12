@@ -39,6 +39,8 @@ const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
 export class FlatCamera {
  constructor(){this.reset();}
  reset(){this.zoom=1;this.panX=this.panY=0;}
+ focus(base){const p=this.layout(base);const q=screenToTile(p,base.frame.cx,base.frame.cy);return {x:q.x,z:q.z,zoom:this.zoom};}
+ restore(base,focus){if(!focus||![focus.x,focus.z,focus.zoom].every(Number.isFinite))return this.layout(base);this.zoom=clamp(focus.zoom,.75,5);const k=base.k*this.zoom;this.panX=-(base.x-base.frame.cx)/base.k-focus.x;this.panY=-(base.y-base.frame.cy)/base.k-focus.z;return this.layout(base);}
  layout(base){
   const k=base.k*this.zoom,frame=base.frame;
   const maxX=(frame.w/2+base.width*k/2-Math.min(48,frame.w/2))/k;

@@ -1,6 +1,6 @@
 import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=guided-batch-b1';
 import {cameraFitDistance,cameraDistanceLimits,cameraDirection} from './camera-framing.mjs?v=1';
-import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=20261209-pan1';
+import {CameraGesture,FlatCamera,screenToTile,wheelZoomFactor} from './camera-gestures.mjs?v=visual9d';
 import {boardCompass,compassBounds,compassRotation,COMPASS_SIZE,paintCompassArrow,paintCompassLetter,paintCompass2D} from './compass.mjs?v=20261208-compass1';
 import {campaignBriefing} from './briefing.mjs?v=20261209-practice2';
 import {resultReportVisibility} from './attempt-report.mjs?v=20261208-report2';
@@ -117,7 +117,7 @@ renderer=null;
 if(!force2D)try{renderer=newRenderer(canvas);}catch{renderer=null;const replacement=newViewCanvas(true);canvas.replaceWith(replacement);canvas=replacement;}
 const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,1,.025,250),controls=new OrbitControls(camera,canvas);
 controls.enableDamping=true;controls.dampingFactor=.085;controls.enablePan=true;controls.minDistance=5;controls.maxDistance=150;controls.maxPolarAngle=Math.PI*.46;controls.minPolarAngle=.16;controls.enabled=!!renderer;
-let viewportW=0,viewportH=0,fitPending=true,viewFrame=null,framePending=false;
+let viewportW=0,viewportH=0,fitPending=true,viewFrame=null,framePending=false,defaultFitDistance=1;
 const flatCamera=new FlatCamera(),flatGesture=new CameraGesture(9);
 // Fit the board between the actual HUD rectangles, not the full-screen camera.
 function playArea(w,h){const portrait=w<h,compact=!portrait&&h<=500,top=$('top-hud').getBoundingClientRect?.(),bottom=$('bottom-hud').querySelector('.controls').getBoundingClientRect?.();
@@ -149,7 +149,7 @@ function fit(){if(session)return;const w=viewportW||innerWidth,h=viewportH||inne
  for(const p of compass)for(const dx of [-COMPASS_SIZE/2,COMPASS_SIZE/2])for(const dz of [-COMPASS_SIZE/2,COMPASS_SIZE/2])points.push(new T.Vector3(p.x+dx,.12+COMPASS_SIZE/2,p.z+dz));
  for(const t of TILES)if(t.kind==='entrance'||t.kind==='exit')for(const x of [-.84,.84])for(const z of [-.84,.84])points.push(new T.Vector3(t.x+x,GATE.top*gateScale(),t.z+z));
  for(const t of TILES)if(t.kind==='empty'||t.kind==='obstacle'||t.kind==='lawn')points.push(new T.Vector3(t.x,1.65,t.z));
- const distance=cameraFitDistance(points,target,dir,right,up,halfX,halfY),limits=cameraDistanceLimits(distance,board.width,board.height);controls.minDistance=limits.min;controls.maxDistance=limits.max;camera.far=Math.max(250,limits.max*2);
+ const distance=cameraFitDistance(points,target,dir,right,up,halfX,halfY),limits=cameraDistanceLimits(distance,board.width,board.height);defaultFitDistance=distance;controls.minDistance=limits.min;controls.maxDistance=limits.max;camera.far=Math.max(250,limits.max*2);
  camera.setViewOffset(w,h,w/2-a.cx,h/2-a.cy,w,h);camera.zoom=1;camera.updateProjectionMatrix();
  // Discard pending orbit inertia before positioning the reset view.
  const damping=controls.enableDamping;controls.enableDamping=false;controls.update();controls.target.copy(target);camera.position.copy(target).addScaledVector(dir,distance);controls.update();controls.enableDamping=damping;camera.updateMatrixWorld(true);fitPending=false;framePending=false;
@@ -926,6 +926,7 @@ function swapViewCanvas(next){controls.disconnect();for(const [type,listener] of
 $('view-mode').onclick=()=>{
  if(!canSwitchView()||!$('dialog').hidden)return;
  const mode=renderer?'2d':'3d',next=newViewCanvas(mode==='2d');let nextRenderer=null;
+ const focus=renderer?{x:controls.target.x,z:controls.target.z,zoom:defaultFitDistance/Math.max(.001,camera.position.distanceTo(controls.target))}:flatCamera.focus(fallbackBase());
  if(mode==='3d')try{nextRenderer=newRenderer(next);}catch{msg('3D is unavailable on this device. Continue in 2D.');return;}
  unlockAudio();persist();stopViewLoop();const oldRenderer=renderer;renderer=nextRenderer;
  cancelUpgrade();cancelPaletteHold();hold=lastTap=null;hoverTile=keyTile=-1;previewConfirmed=-1;mouseBoard=false;resetDwell();placementGhost.visible=false;activePointers.clear();
@@ -933,7 +934,9 @@ $('view-mode').onclick=()=>{
  if(oldRenderer){oldRenderer.dispose();oldRenderer.forceContextLoss();}
  force2D=mode==='2d';try{storage?.setItem(VIEW_KEY,mode);}catch{}
  try{history.replaceState(history.state,'',viewTarget(location.href,mode));}catch{}
- resize();refresh();fit();msg(renderer?'3D view':'2D view');arSupport();startViewLoop();
+ resize();refresh();fit();
+ if(renderer){const offset=camera.position.clone().sub(controls.target),distance=Math.max(controls.minDistance,Math.min(controls.maxDistance,defaultFitDistance/Math.max(.001,focus.zoom)));controls.target.x=focus.x;controls.target.z=focus.z;camera.position.copy(controls.target).add(offset.setLength(distance));controls.update();camera.updateMatrixWorld(true);}else flatCamera.restore(fallbackBase(),focus);
+ msg(renderer?'3D view':'2D view');arSupport();startViewLoop();
 };
 async function arSupport(){const current=renderer,supported=!!current&&await nativeSupported();if(renderer!==current)return;nativeAvailable=supported;if(!current||(!nativeAvailable&&!cameraAvailable()))$('ar').dataset.unsupported='true';else delete $('ar').dataset.unsupported;}
 arSupport();
