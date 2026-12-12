@@ -932,3 +932,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-94: character hit reactions
 
 - Hex-92 all four workflows passed; Hex-93 regression/design passed, browser/audit running at initial check. Add class-weighted, damage-relative hit response with quick impact, damped recovery, defensive bracing, directional local-axis tilt, weapon follow-through and explicit neutral endpoints. Forced movement/terrain riders retain authoritative travel; no additional recoil translation while moving. Defeat has eased fall and shrink, flat stationary survivors share reaction profile. No audio/combat/save/AR changes. New pure tests; CI and direct visual verification pending. Next Hex-95 projectile and magical effects.
+
+## Hex-95: projectile and magical release polish
+
+- Hex-93 and Hex-94 all four workflows passed. Shared projectile profiles add family-specific windup, flight arc, trail length, silhouette, spin and exact impact arrival. Volley visuals restrict destinations to committed primary/hit sites. Flat projectiles use matching release/flight keyframes. Magic cast rings gather inward then release with distinct rise, sink and heal motion, geometric glyph silhouettes and faster orb decay. No new particle sites, loops, combat rules, audio or save changes. Pure tests added; CI/direct visual review pending. Next Hex-96 audio identity and layering.
