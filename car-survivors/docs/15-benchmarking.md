@@ -9,3 +9,6 @@ JSON Lines output includes checkpoint samples at 1, 5, 10, 15, 20, 25 and 30 min
 
 ## Baseline and first tuning pass
 Seed 123, 15 runs, all died before 300s. Survival seconds (collect/circuit/idle): Outlaw 205.12/249.67/126.43; Roadkill 199.23/282.83/52.67; Last Call 193.32/204.45/52.72; Backfire 193.58/193.47/12.97; Hell Rider 197.53/198.58/12.47. Prototype 27 increases pickup accessibility, biases owned weapon upgrades, eases early XP costs, spawn throughput and contact damage. Same policy/seed comparison required. Not human playtest evidence.
+
+## Prototype 28
+Prototype 27 seed 123 collect survival seconds: Outlaw 300, Roadkill 241.13, Last Call 230.12, Backfire 79.13, Hell Rider 205.77. Outlaw circuit also reached 300; all other runs died. New BENCH_BUILDS=focused,balanced separates build-selection policy from driving policy. Effective enemy damage excludes overkill, records source weapon ID even for delayed projectiles/zones and evolved forms, killing blows and active simulation seconds; shield intercepted damage separate. Cryo utility and healing are not yet quantified. Do not compare different policy results as pure balance changes.

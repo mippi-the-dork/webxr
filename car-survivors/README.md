@@ -97,3 +97,6 @@ Prototype 25 regression passed (48943775058). Headless deterministic run benchma
 
 ## Prototype 27
 Prototype 26 tests and benchmark passed (48944375133, 48944375156). Baseline 15/15 deaths before five minutes, seed 123. First tuning pass: pickup attraction radius 5 (was 3), persistent attraction, local merge after 120 drops, cap 400 retained. Early XP increment 7 (was 10); milestone surcharges 100/250. Guarantee eligible owned weapon choice; owned upgrade weight doubled, repair weight tripled below half HP. Early spawn interval up to 50% longer tapering over 180 seconds; contact damage at spawn scales 65–100% over first 300 stage seconds. No late wave population reductions. Same benchmark rerun requested by workflow. New regression and results pending.
+
+## Prototype 28
+Prototype 27 benchmark completed (48944696553): two Outlaw runs reached 300s, other starters died early. Regression failed on stale rank-one expectation after guaranteed owned upgrade; corrected assertion to compare prior rank + 1. Effective damage attribution by weapon ID across projectiles, explosions, traps, zones and direct attacks; excludes overkill and records killing blows, active seconds, DPS and shield intercepted damage. End-of-run report and focused/balanced benchmark policies. No further numerical balance changes. New regression and benchmark pending.

@@ -8,22 +8,22 @@ export function tickWeapons(s,grid,nearest,best,dt){
  const p=s.p;
  for(const w of s.weapons){const def=allWeapons.find(d=>d.id===w.id),v=weaponStats(w.id,w.rank,s.stats),kind=def.behavior;if(kind==='shield')continue;w.cooldown-=dt;if(w.cooldown>0)continue;
  const aim=nearest?Math.atan2(nearest.z-p.z,nearest.x-p.x):Math.PI/2-p.yaw;
- if(activateSpecial(s,grid,w,v,kind,nearest)){}else if(['gun','rocket','saw','ricochet'].includes(kind)){if(!nearest||best>32)continue;for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.12,v,kind)}
- else if(kind==='scatter'){for(let i=0;i<v.count;i++)shot(s,Math.PI/2-p.yaw+(i-(v.count-1)/2)*.22,v,kind)}
- else if(kind==='pulse'){blast(s,grid,p.x,p.z,v.radius,v.damage,kind);if(w.id==='life-circuit')p.hp=Math.min(s.stats.hp,p.hp+1)}
- else if(kind==='mine'){if(s.mines.length<150)s.mines.push({x:p.x,z:p.z,life:v.life,arm:.4,damage:v.damage,radius:v.radius})}
- else if(kind==='drone'){for(let i=0;i<v.count;i++){const a=s.time*v.speed+i*2*Math.PI/v.count;blast(s,grid,p.x+4*Math.cos(a),p.z+4*Math.sin(a),v.radius,v.damage,kind)}}
- else if(kind==='tesla'){const pool=[...grid.near(p.x,p.z,30)].filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<=30);if(!pool.length)continue;for(let i=0;i<v.count&&pool.length;i++){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;const e=pool.splice(s.seed%pool.length,1)[0];blast(s,grid,e.x,e.z,v.radius,v.damage,'tesla')}}
+ if(activateSpecial(s,grid,w,v,kind,nearest)){}else if(['gun','rocket','saw','ricochet'].includes(kind)){if(!nearest||best>32)continue;for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.12,v,kind,w.id)}
+ else if(kind==='scatter'){for(let i=0;i<v.count;i++)shot(s,Math.PI/2-p.yaw+(i-(v.count-1)/2)*.22,v,kind,w.id)}
+ else if(kind==='pulse'){blast(s,grid,p.x,p.z,v.radius,v.damage,kind,w.id);if(w.id==='life-circuit')p.hp=Math.min(s.stats.hp,p.hp+1)}
+ else if(kind==='mine'){if(s.mines.length<150)s.mines.push({x:p.x,z:p.z,life:v.life,arm:.4,damage:v.damage,radius:v.radius,source:w.id})}
+ else if(kind==='drone'){for(let i=0;i<v.count;i++){const a=s.time*v.speed+i*2*Math.PI/v.count;blast(s,grid,p.x+4*Math.cos(a),p.z+4*Math.sin(a),v.radius,v.damage,kind,w.id)}}
+ else if(kind==='tesla'){const pool=[...grid.near(p.x,p.z,30)].filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<=30);if(!pool.length)continue;for(let i=0;i<v.count&&pool.length;i++){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;const e=pool.splice(s.seed%pool.length,1)[0];blast(s,grid,e.x,e.z,v.radius,v.damage,'tesla',w.id)}}
  w.cooldown=v.interval;
  }
 }
-function shot(s,a,v,kind){if(s.shots.length>=1000)return;s.shots.push({x:s.p.x,z:s.p.z,vx:Math.cos(a)*v.speed,vz:Math.sin(a)*v.speed,life:v.life,totalLife:v.life,damage:v.damage,kind,radius:v.radius*WEAPON_SCALE,pierce:v.pierce,hits:new Set()})}
+function shot(s,a,v,kind,source){if(s.shots.length>=1000)return;s.shots.push({x:s.p.x,z:s.p.z,vx:Math.cos(a)*v.speed,vz:Math.sin(a)*v.speed,life:v.life,totalLife:v.life,damage:v.damage,kind,source,radius:v.radius*WEAPON_SCALE,pierce:v.pierce,hits:new Set()})}
 export function tickShots(s,grid,dt,inner,outer){for(const b of s.shots){if(b.kind==='saw'&&b.life<b.totalLife*.5){const dx=s.p.x-b.x,dz=s.p.z-b.z,d=Math.hypot(dx,dz);if(d<1){b.life=0;continue}const speed=Math.hypot(b.vx,b.vz);b.vx=dx/d*speed;b.vz=dz/d*speed;if(!b.returning){b.returning=true;b.hits.clear()}}
  b.x+=b.vx*dt;b.z+=b.vz*dt;b.life-=dt;
  if(b.kind==='ricochet'){const r=trackOffset(b.x,b.z);if(r<inner||r>outer){const n=normal(Math.atan2(b.z,b.x),r<inner?inner:outer),nx=n.x,nz=n.z,d=b.vx*nx+b.vz*nz;if((r<inner&&d<0)||(r>outer&&d>0)){b.vx-=2*d*nx;b.vz-=2*d*nz}Object.assign(b,constrain(b.x,b.z,.01))}}
  const radius=b.kind==='rocket'?1.3:Math.max(.7,b.radius);
- if(s.propGrid){let struck=false;for(const p of s.propGrid.near(b.x,b.z,radius+1)){if(p.hp<=0||b.hits.has(p)||Math.hypot(p.x-b.x,p.z-b.z)>radius+1)continue;b.hits.add(p);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;struck=true;break}p.hp=Math.max(0,p.hp-b.damage);if(b.pierce<=0){b.life=0;struck=true;break}b.pierce--}if(struck)continue}
- for(const e of grid.near(b.x,b.z,radius)){if(e.hp<=0||b.hits.has(e)||Math.hypot(e.x-b.x,e.z-b.z)>=radius)continue;b.hits.add(e);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket');b.life=0;break}damageEnemy(e,b.damage,b.x-b.vx*.01,b.z-b.vz*.01,b.kind==='scatter'?3:1);if(b.pierce<=0){b.life=0;break}b.pierce--}
+ if(s.propGrid){let struck=false;for(const p of s.propGrid.near(b.x,b.z,radius+1)){if(p.hp<=0||b.hits.has(p)||Math.hypot(p.x-b.x,p.z-b.z)>radius+1)continue;b.hits.add(p);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket',b.source);b.life=0;struck=true;break}p.hp=Math.max(0,p.hp-b.damage);if(b.pierce<=0){b.life=0;struck=true;break}b.pierce--}if(struck)continue}
+ for(const e of grid.near(b.x,b.z,radius)){if(e.hp<=0||b.hits.has(e)||Math.hypot(e.x-b.x,e.z-b.z)>=radius)continue;b.hits.add(e);if(b.kind==='rocket'){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket',b.source);b.life=0;break}damageEnemy(e,b.damage,b.x-b.vx*.01,b.z-b.vz*.01,b.kind==='scatter'?3:1,s,b.source);if(b.pierce<=0){b.life=0;break}b.pierce--}
  }s.shots=s.shots.filter(b=>b.life>0)}
-export function blast(s,grid,x,z,radius,damage,kind){if(s.propGrid)hitProps(s,x,z,radius,damage);for(const e of grid.near(x,z,radius))if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<=radius)damageEnemy(e,damage,x,z,kind==='rocket'?6:0);if(s.effects.length<200)s.effects.push({x,z,radius,kind,life:.22})}
-export function tickTraps(s,grid,dt){for(const m of s.mines){m.life-=dt;m.arm-=dt;if(m.life<=0||m.arm>0)continue;for(const e of grid.near(m.x,m.z,1.6)){if(e.hp>0&&Math.hypot(e.x-m.x,e.z-m.z)<1.6){blast(s,grid,m.x,m.z,m.radius,m.damage,'rocket');m.life=0;break}}}s.mines=s.mines.filter(m=>m.life>0);for(const e of s.effects)e.life-=dt;s.effects=s.effects.filter(e=>e.life>0)}
+export function blast(s,grid,x,z,radius,damage,kind,source){if(s.propGrid)hitProps(s,x,z,radius,damage);for(const e of grid.near(x,z,radius))if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<=radius)damageEnemy(e,damage,x,z,kind==='rocket'?6:0,s,source);if(s.effects.length<200)s.effects.push({x,z,radius,kind,life:.22})}
+export function tickTraps(s,grid,dt){for(const m of s.mines){m.life-=dt;m.arm-=dt;if(m.life<=0||m.arm>0)continue;for(const e of grid.near(m.x,m.z,1.6)){if(e.hp>0&&Math.hypot(e.x-m.x,e.z-m.z)<1.6){blast(s,grid,m.x,m.z,m.radius,m.damage,'rocket',m.source);m.life=0;break}}}s.mines=s.mines.filter(m=>m.life>0);for(const e of s.effects)e.life-=dt;s.effects=s.effects.filter(e=>e.life>0)}
