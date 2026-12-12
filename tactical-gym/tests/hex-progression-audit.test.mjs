@@ -51,3 +51,24 @@ test('Hex-118 structural progression audit across lengths and build policies',()
   }
  }
 });
+
+test('new long expeditions stage advanced mission pools without rewriting old routes',()=>{
+ const advanced=new Set(['demolish','construct','rescue','patrol']);
+ let legacyAdvanced=0, laterAdvanced=0;
+ for(let seed=1;seed<=32;seed++){
+  const r=newExpedition(seed,null,36);r.status='route';
+  for(const id of routeOptions(r))assert.ok(!advanced.has(routePreview(r,id).battle.objective?.kind));
+  const old=structuredClone(r);delete old.progressionRules;
+  for(const id of routeOptions(old))if(advanced.has(routePreview(old,id).battle.objective?.kind))legacyAdvanced++;
+  r.stage=4;
+  for(const id of routeOptions(r))assert.ok(!['construct','demolish'].includes(routePreview(r,id).battle.objective?.kind));
+  r.stage=8;
+  for(const id of routeOptions(r))if(advanced.has(routePreview(r,id).battle.objective?.kind))laterAdvanced++;
+  for(const length of [12,24]){
+   const short=newExpedition(seed,null,length);short.status='route';
+   const legacy=structuredClone(short);delete legacy.progressionRules;
+   assert.deepEqual(routeOptions(short),routeOptions(legacy));
+  }
+ }
+ assert.ok(legacyAdvanced>0);assert.ok(laterAdvanced>0);
+});
