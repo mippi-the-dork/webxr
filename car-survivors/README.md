@@ -175,3 +175,6 @@ Prototype 50 simulation and browser suites passed (49013256780, 49013256747). Fi
 
 ## Prototype 52 weapon expansion
 Prototype 51 simulation, benchmark and browser passed. Eight new weapon behaviors (forward rail, rear gun, boost arc, pulling harpoon, oil trail, alternating broadside, homing explosive seeker, repulsion pulse) plus eight evolutions and achievement gates. Total 22 base / 23 evolved. Oil briefly interrupts enemy movement rather than implementing a new speed modifier; new visuals reuse shared primitives. New tests pending; numerical balance and dedicated models outstanding.
+
+## Prototype 53
+Eight new weapon families and evolutions: road drill/distance, capacitor/speed charge, sentry, retaliation, chaining arcs, explosive death marks, vortex attraction and radial volleys. Nine equipment options specialize triggers and interactions. 30 base / 31 evolved / 40 equipment. Previous browser suite passed; previous simulation and benchmark were queued at start. New tests pending. Sentries use provisional mine-like meshes, marks use transient VFX. Balance not finalized.

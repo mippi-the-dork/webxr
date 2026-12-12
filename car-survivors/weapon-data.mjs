@@ -21,7 +21,15 @@ const specs=[
 ["oil-slick","Oil Slick","Slows pursuing enemies in a persistent trail","oil",{"damage":1,"interval":1.3,"count":1,"speed":0,"life":5,"radius":3,"pierce":0},[{"life":1},{"radius":0.5},{"damage":1},{"interval":-0.2},{"count":1},{"radius":0.75},{"life":2}],["firepower","cooldown","amount","duration","area"]],
 ["crossfire","Crossfire","Alternating broadside projectile volleys","broadside",{"damage":3,"interval":1.2,"count":3,"speed":30,"life":1,"radius":0.7,"pierce":1},[{"count":1},{"damage":1},{"interval":-0.15},{"pierce":1},{"count":1},{"damage":2},{"interval":-0.2}],["firepower","cooldown","amount","velocity","duration"]],
 ["seeker","Seeker Missiles","Homing missiles track moving targets","seeker",{"damage":4,"interval":1.65,"count":2,"speed":21,"life":2.8,"radius":2.5,"pierce":0},[{"damage":1},{"count":1},{"life":0.5},{"interval":-0.2},{"radius":0.5},{"damage":2},{"count":1}],["firepower","cooldown","amount","velocity","duration","area"]],
-["repulsor","Repulsor","Wide knockback pulse creates escape space","repulsor",{"damage":2,"interval":2.2,"count":1,"speed":0,"life":0,"radius":7,"pierce":0},[{"radius":1},{"damage":1},{"interval":-0.25},{"radius":1},{"damage":2},{"interval":-0.25},{"radius":2}],["firepower","cooldown","area"]]
+["repulsor","Repulsor","Wide knockback pulse creates escape space","repulsor",{"damage":2,"interval":2.2,"count":1,"speed":0,"life":0,"radius":7,"pierce":0},[{"radius":1},{"damage":1},{"interval":-0.25},{"radius":1},{"damage":2},{"interval":-0.25},{"radius":2}],["firepower","cooldown","area"]],
+["road-drill","Road Drill","Distance-traveled attacks cut a path ahead","distance",{"damage":5,"interval":7,"count":1,"speed":0,"life":0,"radius":5,"pierce":0},[{"damage":2},{"radius":1},{"interval":-0.5},{"damage":2},{"radius":1},{"interval":-0.5},{"damage":3}],["firepower","area"]],
+["capacitor","Capacitor","Accumulates charge while driving fast and discharges in a burst","charge",{"damage":12,"interval":3,"count":1,"speed":0,"life":0,"radius":7,"pierce":0},[{"damage":3},{"radius":1},{"interval":-0.25},{"damage":4},{"radius":1},{"interval":-0.25},{"damage":5}],["firepower","area","cooldown"]],
+["sentry","Sentry Turret","Deploys autonomous stationary guns","sentry",{"damage":3,"interval":3,"count":1,"speed":0,"life":8,"radius":13,"pierce":0},[{"damage":1},{"life":2},{"interval":-0.4},{"radius":2},{"damage":2},{"count":1},{"interval":-0.4}],["firepower","area","cooldown","duration","amount"]],
+["revenge","Retaliator","Discharges accumulated damage received","revenge",{"damage":6,"interval":0.8,"count":1,"speed":0,"life":0,"radius":7,"pierce":0},[{"damage":2},{"radius":1},{"interval":-0.1},{"damage":3},{"radius":1},{"interval":-0.1},{"damage":4}],["firepower","area","cooldown"]],
+["arc-chain","Arc Chain","Electricity jumps between neighboring enemies","chain",{"damage":4,"interval":1.5,"count":4,"speed":0,"life":0,"radius":8,"pierce":0},[{"damage":1},{"count":1},{"radius":1},{"interval":-0.2},{"damage":2},{"count":2},{"interval":-0.2}],["firepower","area","cooldown","amount"]],
+["wreck-bomb","Wreck Bomb","Marks a vehicle to explode when destroyed","mark",{"damage":8,"interval":1.8,"count":1,"speed":0,"life":8,"radius":5,"pierce":0},[{"damage":2},{"radius":1},{"count":1},{"interval":-0.2},{"damage":3},{"life":3},{"count":1}],["firepower","area","cooldown","duration","amount"]],
+["magnetic-cutter","Magnetic Cutter","Pulls nearby enemies toward a point ahead, then cuts them","vortex",{"damage":4,"interval":1.7,"count":1,"speed":0,"life":0,"radius":6,"pierce":0},[{"damage":2},{"radius":1},{"interval":-0.2},{"damage":2},{"radius":1},{"interval":-0.2},{"damage":3}],["firepower","area","cooldown"]],
+["flare-barrage","Flare Barrage","Timed radial projectile waves from your vehicle","radial",{"damage":2,"interval":1.2,"count":8,"speed":26,"life":1.2,"radius":0.8,"pierce":1},[{"count":2},{"damage":1},{"interval":-0.15},{"pierce":1},{"count":2},{"damage":2},{"interval":-0.15}],["firepower","cooldown","amount","velocity","duration"]]
 ];
 export const weapons=specs.map(([id,name,desc,behavior,base,ranks,flags])=>({id,name,desc,behavior,base,ranks,flags,max:ranks.length+1}));
 const advanced=[
@@ -46,7 +54,15 @@ const advanced=[
 ["black-ice","Black Ice","oil-slick",{"damage":5,"interval":0.7,"count":3,"life":9,"radius":5}],
 ["iron-curtain","Iron Curtain","crossfire",{"damage":10,"interval":0.6,"count":7,"pierce":4}],
 ["hellhound","Hellhound Swarm","seeker",{"damage":12,"interval":0.75,"count":5,"radius":5,"life":4}],
-["shock-front","Shock Front","repulsor",{"damage":9,"interval":1.1,"radius":13}]
+["shock-front","Shock Front","repulsor",{"damage":9,"interval":1.1,"radius":13}],
+["asphalt-reaper","Asphalt Reaper","road-drill",{"damage":18,"interval":4,"radius":8}],
+["overcharge","Overcharge","capacitor",{"damage":36,"interval":1.8,"radius":12}],
+["gun-nest","Gun Nest","sentry",{"damage":9,"interval":1.8,"count":2,"life":12,"radius":18}],
+["payback","Payback","revenge",{"damage":22,"interval":0.4,"radius":12}],
+["chain-storm","Chain Storm","arc-chain",{"damage":12,"interval":0.8,"count":10,"radius":12}],
+["mass-extinction","Mass Extinction","wreck-bomb",{"damage":28,"interval":0.9,"count":3,"life":12,"radius":8}],
+["singularity","Singularity","magnetic-cutter",{"damage":15,"interval":0.9,"radius":11}],
+["sunburst","Sunburst","flare-barrage",{"damage":7,"interval":0.65,"count":16,"pierce":4}]
 ];
 export const advancedWeapons=advanced.map(([id,name,parent,overrides])=>{const p=weapons.find(w=>w.id===parent);return {...p,id,name,desc:'Advanced weapon',base:{...p.base,...overrides},ranks:Array.from({length:5},(_,i)=>({...((overrides.damage??p.base.damage)>0?{damage:Math.max(1,Math.round((overrides.damage??p.base.damage)*.12))}:{}),interval:-(overrides.interval??p.base.interval)*.05,...((overrides.radius??p.base.radius)>0?{radius:(overrides.radius??p.base.radius)*.04}:{}),...(p.behavior==='cryo'?{life:.35}:{}),...(p.behavior==='shield'&&i===2?{count:1}:{})})),max:6,advanced:true}});
 export const allWeapons=[...weapons,...advancedWeapons];

@@ -3,7 +3,7 @@ import {sound} from './audio-events.mjs';
 // Cosmetic primitives only; no simulation RNG, damage, or collision effects.
 export const COMBAT_FX_CAP=256,WARNING_CAP=362,MARK_CAP=128;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const palette={rail:0xe9efff,rear:0xffae60,'boost-arc':0x65bcff,harpoon:0xc9b4a4,oil:0x746989,broadside:0xffca8c,seeker:0xef673f,repulsor:0x82c4ee,gun:0xffe3a0,scatter:0xffbf65,rocket:0xff843e,saw:0xe2e5d9,ricochet:0xb8efc7,pulse:0x65d5ff,drone:0x7eead3,tesla:0xb7b0ff,cleaver:0xf4e6bc,cryo:0x9deeff,repair:0x82e2a0,jam:0xc5a0ef,wreck:0xffa05a};
+const palette={distance:0xd9b08b,charge:0x8fcaff,sentry:0xe9b17a,revenge:0xff7468,chain:0xc7a5ff,mark:0xff5447,vortex:0x99d9c8,radial:0xffbd70,rail:0xe9efff,rear:0xffae60,'boost-arc':0x65bcff,harpoon:0xc9b4a4,oil:0x746989,broadside:0xffca8c,seeker:0xef673f,repulsor:0x82c4ee,gun:0xffe3a0,scatter:0xffbf65,rocket:0xff843e,saw:0xe2e5d9,ricochet:0xb8efc7,pulse:0x65d5ff,drone:0x7eead3,tesla:0xb7b0ff,cleaver:0xf4e6bc,cryo:0x9deeff,repair:0x82e2a0,jam:0xc5a0ef,wreck:0xffa05a};
 export function fxColor(kind){return palette[kind]||0xffe1ab}
 function shapeIsExplosion(kind,options){return options.shape==='burst'&&(kind==='rocket'||kind==='wreck')}
 export function emitFX(s,kind,x,z,options={}){if(shapeIsExplosion(kind,options))burstParticles(s,x,z,options.radius,kind);const list=s.combatFX??=[];if(list.length>=COMBAT_FX_CAP)return false;const total=options.life??.16;list.push({kind,x,z,total,life:total,angle:options.angle??0,radius:options.radius??1,shape:options.shape??'spark',width:options.width??.15});return true}

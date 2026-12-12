@@ -1,3 +1,4 @@
+import {specialTrigger,activateNew} from './new-combat.mjs';
 import {sound} from './audio-events.mjs';
 import {emitFX,muzzleFX} from './combat-vfx.mjs';
 import {healFromWeapon} from './telemetry.mjs';
@@ -10,10 +11,10 @@ export {weapons,allWeapons,rankDescription} from './weapon-data.mjs';
 export function tickWeapons(s,grid,nearest,best,dt){
  const p=s.p;
  if(nearest?.hp<=0){nearest=null;best=Infinity}for(const e of grid.near(p.x,p.z,32)){const d=Math.hypot(e.x-p.x,e.z-p.z);if(e.hp>0&&d<best){nearest=e;best=d}}
- for(const w of s.weapons){const def=allWeapons.find(d=>d.id===w.id),v=weaponStats(w.id,w.rank,s.stats),kind=def.behavior;if(kind==='shield')continue;w.cooldown-=dt;if(w.cooldown>0)continue;
+ for(const w of s.weapons){const def=allWeapons.find(d=>d.id===w.id),v=weaponStats(w.id,w.rank,s.stats),kind=def.behavior;if(kind==='shield')continue;const trigger=specialTrigger(s,w,v,kind,dt);if(trigger===false)continue;if(trigger===null){w.cooldown-=dt;if(w.cooldown>0)continue;}
  const aim=nearest?Math.atan2(nearest.z-p.z,nearest.x-p.x):Math.PI/2-p.yaw;
- if(kind==='boost-arc'&&!s.boosting)continue;if(activateSpecial(s,grid,w,v,kind,nearest)){}else if(['gun','rocket','saw','ricochet'].includes(kind)){if(!nearest||best>32)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.12,v,kind,w.id)}
- else if(['rear','broadside'].includes(kind)){const forward=Math.PI/2-p.yaw,center=kind==='rear'?forward+Math.PI:forward+((w.side=(w.side||1)*-1)*Math.PI/2);muzzleFX(s,kind,center);for(let i=0;i<v.count;i++)shot(s,center+(i-(v.count-1)/2)*.16,v,kind,w.id)}else if(kind==='seeker'){if(!nearest||best>32)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.2,v,kind,w.id)}else if(kind==='scatter'){if(!nearest||best>22)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.22,v,kind,w.id)}
+ if(kind==='boost-arc'&&!s.boosting)continue;if(activateNew(s,grid,w,v,kind)){}else if(activateSpecial(s,grid,w,v,kind,nearest)){}else if(['gun','rocket','saw','ricochet'].includes(kind)){if(!nearest||best>32)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.12,v,kind,w.id)}
+ else if(kind==='radial'){const a=(w.phase=(w.phase||0)+.37);for(let i=0;i<v.count;i++)shot(s,a+i*Math.PI*2/v.count,{...v,pierce:v.pierce+(s.stats.radialPierce||0)},kind,w.id);emitFX(s,kind,p.x,p.z,{shape:'burst',radius:3,life:.2})}else if(['rear','broadside'].includes(kind)){const forward=Math.PI/2-p.yaw,center=kind==='rear'?forward+Math.PI:forward+((w.side=(w.side||1)*-1)*Math.PI/2);muzzleFX(s,kind,center);for(let i=0;i<v.count;i++)shot(s,center+(i-(v.count-1)/2)*.16,v,kind,w.id)}else if(kind==='seeker'){if(!nearest||best>32)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.2,v,kind,w.id)}else if(kind==='scatter'){if(!nearest||best>22)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.22,v,kind,w.id)}
  else if(kind==='pulse'){blast(s,grid,p.x,p.z,v.radius,v.damage,kind,w.id);if(w.id==='life-circuit')healFromWeapon(s,w.id,1)}
  else if(kind==='mine'){if(s.mines.length<150)s.mines.push({x:p.x,z:p.z,life:v.life,arm:.4,damage:v.damage,radius:v.radius,source:w.id})}
  else if(kind==='drone'){for(let i=0;i<v.count;i++){const a=s.time*v.speed+i*2*Math.PI/v.count;blast(s,grid,p.x+4*Math.cos(a),p.z+4*Math.sin(a),v.radius,v.damage,kind,w.id)}}
