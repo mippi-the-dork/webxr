@@ -148,3 +148,6 @@ import {garageAngle,advanceEntry,garageEntry} from './enemy-entry.mjs';
 
 import {vehicleDebris,xpOrbLook} from './pyro.mjs';
 {const q=create(),seed=q.seed,e={x:0,z:0,yaw:0,size:1,velocity:12};vehicleDebris(q,e);assert.equal(q.pyro.filter(p=>p.part==='wheel').length,4);assert.equal(q.pyro.filter(p=>p.part==='panel').length,2);assert.ok(q.pyro.every(p=>p.vz>0));assert.equal(q.seed,seed);for(let j=0;j<100;j++)vehicleDebris(q,e);assert.ok(q.pyro.length<=PYRO_CAP);tickPyro(q,3);assert.equal(q.pyro.length,0);assert.ok(xpOrbLook(2,0,0,0).radius>xpOrbLook(0,0,0,0).radius);assert.notEqual(xpOrbLook(0,0,0,0).y,xpOrbLook(0,1,0,0).y)}
+
+import {noiseProfiles,soundPan,engineProfile} from './audio-synthesis.mjs';
+{assert.ok(Object.keys(noiseProfiles).length>=20);assert.ok(Object.values(noiseProfiles).every(p=>p.every(v=>Number.isFinite(v)&&v>0)));assert.ok(engineProfile(.5,10).pitch>engineProfile(2.5,10).pitch);assert.ok(engineProfile(1,20).pitch>engineProfile(1,0).pitch);assert.ok(engineProfile(1,10,true).pitch>engineProfile(1,10).pitch);assert.equal(soundPan({x:100,z:0},{x:0,z:0,yaw:0}),.9);assert.equal(soundPan({x:-100,z:0},{x:0,z:0,yaw:0}),-.9)}
