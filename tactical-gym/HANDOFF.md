@@ -924,3 +924,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-92: combat consequence readability
 
 - Hex-91D regression/browser passed. Introduce shared committed consequence styles and summaries, separate damage/heal/terrain/status entries, identify defeated units, cap summary at four entries with overflow count, prevent stale feedback callbacks revealing on a different battle. Match ring scale/duration and damage label duration across 2D/3D; highlight exceptional displacement impacts with an existing tactical audio accent. No added particles or simulation changes. Unit tests added; CI and direct playtest pending. Next: combat effect differentiation and hit-reaction polish.
+
+## Hex-93: ability VFX signatures
+
+- Distinguish twenty mapped families with geometry and particle motion profiles; melee sweep/strike arcs, thrust spikes, bash shock shapes, directional fans and inward/upward/radial bursts. Flat melee paths share signatures and orient to attacker/target. 3D generic particle budget and specialized site exclusions unchanged; effect durations bounded to remaining animation. No new loops, audio, gameplay or save changes. Pure geometry/motion tests added. Hex-92 regression and diagnostics passed at initial check; browser/audit were still running. Direct visual and new CI validation pending. Next Hex-94 hit reactions.
