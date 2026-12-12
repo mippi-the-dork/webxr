@@ -960,3 +960,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-101: tactical prediction visual language
 
 - Hex-100 all four workflows passed. Add actual damage aggregation per unit, lethal predictions, melee direction previews, differentiated line weights/dashes and site geometry/priority, multiline flat labels and bounded 3D labels. Remove duplicate predicted HP labels when tactical overlay exists. Shared style helpers and regression test. Preserve hover/click interaction, prediction authority and combat rules. 3D dashed lines use bounded segments (up to five per line), so cost needs measurement. CI/direct visual review pending. Next Hex-102 turn transitions and pacing.
+
+## Hex-102: turn transitions and combat pacing
+
+- Hex-101 all four workflows passed. Shorten enemy turn lead from 460 to 240 ms, preserve full action duration and emphasis pauses, replace phantom wait animations with 70 ms gaps, and remove redundant phase-only end delay. Add nonblocking enemy/player turn banners and phase audio cues, save on enemy phase entry, reuse committed cues instead of deriving twice, and clear busy state in finally for current epoch. Reduced-motion lead/action gaps 60 ms, waits immediate. No AI policy, combat mechanics or save schema changes. New pure pacing tests; CI and direct playtesting pending. Next Hex-103 enemy personality/behavioral presentation.
