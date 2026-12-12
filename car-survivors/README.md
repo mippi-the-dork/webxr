@@ -148,3 +148,6 @@ Prototype 42 simulation and browser tests passed (48962855534, 48962855527). Add
 
 ## Prototype 44
 Prototype 43 simulation, browser and benchmark passed. Screenshot-driven pass: brighter directional/ambient light, less fog, subdued asphalt grain, burning fuel replaces flat orange disks with dark base and animated flame billboards, boarded windows, industrial tanks, roadside fences and rubble, wider desktop menu layouts and dark scrollbars. Both renderers share ruin/flame data. No gameplay changes. Props, title animation and detailed visual QA remain outstanding.
+
+## Prototype 45
+Prototype 44 simulation and browser suites passed (49002549166, 49002549606). Replaced cube props with banded barrels and reinforced crates, salvage chests, disc mines, Nitro bottles, repair kits and colored pickup assemblies; XP uses emissive faceted shapes. Matching 2D symbols. Independent cosmetic title convoy drives along the selected stage without altering the saved run; reduced-motion freezes the preview. No economy or collision changes. Browser and manual visual verification pending.
