@@ -1,0 +1,12 @@
+// Cosmetic chassis kits. Dimensions are relative to the unmodified driving chassis.
+export const KIT_CAP=12;
+const kits={muscle:'street',racer:'pursuit',buggy:'pursuit',bike:'bike',van:'utility',bus:'heavy',truck:'heavy',tank:'siege',monster:'monster',limo:'street',utility:'utility',hover:'hover'};
+export function bodyKit(c){const kit=kits[c.family]||'street',w=c.width,l=c.length,y=c.bodyY,h=c.height,top=y+h/2,parts=[];const add=(role,x,y,z,w,h,l)=>parts.push({role,x,y,z,w,h,l});
+if(kit==='bike'){add('engine',0,y,0,w*.83,h*.65,l*.26);add('steel',0,top+.1,-l*.22,w*.65,.1,l*.28);for(const side of [-1,1]){add('pipe',side*w*.66,y-.1,-l*.18,.12,.12,l*.48);add('steel',side*w*.6,top+.24,l*.22,.16,.08,.25)}}
+else if(kit==='hover'){for(const side of [-1,1]){add('steel',side*w*.49,y,0,w*.17,h*.8,l*.86);add('vent',side*w*.48,top,-l*.22,w*.13,.07,l*.36);add('core',side*w*.51,y-.18,0,.12,.1,l*.55)}}
+else if(kit==='heavy'||kit==='siege'||kit==='monster'){add('ram',0,y-.05,l*.55,w*1.02,h*.75,.24);add('steel',0,y,-l*.55,w*.95,h*.46,.18);for(const side of [-1,1]){add('steel',side*w*.51,y,0,.14,h*.8,l*.65);add('steel',side*w*.33,top+.045,l*.28,w*.23,.09,l*.35);add('pipe',side*w*.44,top+.24,-l*.25,.12,.5,.13);if(kit==='monster')add('steel',side*c.axleX,c.wheelY+.44,0,c.wheelWidth*1.2,.12,l*.75);else add('vent',side*w*.32,top+.07,-l*.27,w*.25,.09,l*.29)}}
+else{add('engine',0,top+.09,l*.29,w*.42,.22,l*.28);add('ram',0,y-.06,l*.54,w*.9,.14,.22);for(const side of [-1,1]){add('pipe',side*w*.5,y-.1,-l*.17,.11,.11,l*.54);add('steel',side*w*.37,top+.035,l*.31,w*.16,.07,l*.25);if(kit==='pursuit')add('steel',side*w*.42,top+.11,-l*.41,.1,.25,.13)}if(kit==='pursuit')add('steel',0,top+.25,-l*.45,w*.95,.08,l*.13);if(kit==='utility')add('steel',0,c.cabinY+c.cabinHeight*.5+.12,c.cabinZ,c.cabinWidth*.9,.15,c.cabinLength*.7)}
+return parts}
+export const kitColors={steel:0x777078,engine:0x39363c,ram:0x666168,pipe:0x8c7970,vent:0x221f26,core:0xb85b42};
+export function damageLook(hp,max){const fraction=Math.max(0,Math.min(1,Number.isFinite(hp)&&max>0?hp/max:1));return {fraction,wear:1-fraction,smoke:fraction<=.45,critical:fraction<=.2,stage:fraction<=.2?3:fraction<=.45?2:fraction<=.75?1:0}}
+export function damagePanels(c,stage){const p=[];for(let i=0;i<stage;i++){const side=i%2===0?-1:1,z=c.length*(.28-i*.24);p.push({x:side*c.width*.29,y:c.bodyY+c.height/2+.012,z,w:c.width*.21,h:.026,l:c.length*.12})}return p}

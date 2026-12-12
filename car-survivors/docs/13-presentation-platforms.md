@@ -64,3 +64,6 @@ Headlights derive from chassis fittings with explicit forward axis, tapered fadi
 
 ## Prototype 41 surface detail
 World-space asphalt UVs, procedural grain and roughness maps, deterministic road-surface patches and player rear-wheel skid segments. Surface marks remain within road boundaries, expire after 24 seconds, bounded to 480 segments. Both rendering modes; cosmetic only. Puddles are stylized wet patches rather than physically reflected scenes. Visual QA pending.
+
+## Prototype 42 vehicle identity
+Family-specific armor and mechanical kits, health-driven damage panels and paint wear, 3D engine smoke at low HP. Shared portrait and gameplay chassis geometry. Hover chassis no longer display wheels. Cosmetic only; no structural collision changes. Browser visual QA pending.

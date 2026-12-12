@@ -139,3 +139,6 @@ Prototype 39 simulation and browser tests passed (48960786187, 48960786211). Fix
 
 ## Prototype 41
 Prototype 40 simulation and browser tests passed (48961427438, 48961427283). Added world-space track UVs, deterministic tiled asphalt color/roughness textures, stage-seeded road puddles, oil stains, grime and crack-like marks, and persistent player tire marks emitted from rear wheel contacts under braking or sharp steering. Shared 2D/3D surface layouts; 480-mark cap, 24-second lifetime, no gameplay effects. Puddles use stylized material highlights, not scene reflections. Browser/manual visual review pending.
+
+## Prototype 42
+Prototype 41 simulation and browser tests passed (48961889787, 48961889835). Added seven distinct procedural chassis kit styles across the twelve families (reinforced rams, exposed engines, pursuit spoilers, heavy armor, exhaust pipes, hover rails). Shared kits in portraits and both views. Health-driven paint darkening, damaged panels and 3D smoke below 45% durability, critical appearance below 20%. Removed hover wheels. Corrected 2D chassis heading to align local forward with the screen projection. Bounded instanced geometry, no collision or balance changes. Manual visual QA pending.
