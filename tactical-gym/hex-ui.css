@@ -753,8 +753,24 @@ body.title-active #title-screen .title-copy{justify-content:center;}
 @media(max-width:650px){body.title-active #title-screen .title-art{height:auto;min-height:0;}body.title-active #title-screen .title-logo-image{width:auto;max-width:100%;height:clamp(145px,34dvh,290px);max-height:none;}}
 @media(max-height:500px) and (orientation:landscape){body.title-active #title-screen .title-art{height:auto;min-height:0;}body.title-active #title-screen .title-logo-image{width:100%;height:auto;max-height:90dvh;}}
 
-/* Hex-91C: static hex faces over a slowly travelling gradient in the inter-cell gaps. */
-body.title-active #title-screen::backdrop{background-color:#12373d;background-image:url('./title-honeycomb.svg'),linear-gradient(115deg,#26575b 0%,#438e89 18%,#a88960 32%,#326e72 48%,#526482 66%,#438e89 82%,#26575b 100%);background-size:86.60254px 150px,300% 300%;background-position:0 0,0% 50%;background-repeat:repeat,no-repeat;animation:title-gap-flow 24s ease-in-out infinite alternate;}
-@keyframes title-gap-flow{from{background-position:0 0,0% 50%;}to{background-position:0 0,100% 50%;}}
-@media(max-width:650px){body.title-active #title-screen::backdrop{background-size:64.952px 112.5px,300% 300%;}}
-@media(prefers-reduced-motion:reduce){body.title-active #title-screen::backdrop{animation:none;background-position:0 0,40% 50%;}}
+/* Hex-91D: softened honeycomb, centered radial reveal and seamless diagonal drift. */
+body.title-active #title-screen::backdrop{
+ --hex-tile-w:86.60254px;--hex-tile-h:150px;
+ background-color:#102f35;
+ background-image:radial-gradient(ellipse farthest-corner at center,#102f3500 0%,#102f3510 28%,#102f3566 57%,#102f35d9 82%,#102f35 100%),url('./title-honeycomb.svg?v=hex-91d'),linear-gradient(115deg,#2b5055 0%,#3c6666 18%,#6c6251 32%,#34575d 48%,#485568 66%,#3c6666 82%,#2b5055 100%);
+ background-size:100% 100%,var(--hex-tile-w) var(--hex-tile-h),300% 300%;
+ background-position:center,0 0,0% 50%;
+ background-repeat:no-repeat,repeat,no-repeat;
+ animation:title-gap-flow 96s linear infinite;
+}
+/* The cell layer advances exactly two periods horizontally and one vertically, so
+   the seam is invisible. Gradient independently returns to its starting position. */
+@keyframes title-gap-flow{
+ 0%{background-position:center,0 0,0% 50%;}
+ 25%{background-position:center,calc(var(--hex-tile-w)*.5) calc(var(--hex-tile-h)*.25),100% 50%;}
+ 50%{background-position:center,var(--hex-tile-w) calc(var(--hex-tile-h)*.5),0% 50%;}
+ 75%{background-position:center,calc(var(--hex-tile-w)*1.5) calc(var(--hex-tile-h)*.75),100% 50%;}
+ 100%{background-position:center,calc(var(--hex-tile-w)*2) var(--hex-tile-h),0% 50%;}
+}
+@media(max-width:650px){body.title-active #title-screen::backdrop{--hex-tile-w:64.952px;--hex-tile-h:112.5px;}}
+@media(prefers-reduced-motion:reduce){body.title-active #title-screen::backdrop{animation:none;background-position:center,0 0,40% 50%;}}

@@ -916,3 +916,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-91C: animated title backdrop
 
 - Remove title footer tagline as requested. Add repeatable SVG hex faces with narrow transparent gaps over a slowly animated teal/gold/slate gradient on the title dialog backdrop. Static honeycomb, moving gradient only; 24-second alternate cycle, smaller mobile pattern, reduced-motion static state, no gameplay rendering loop or pointer interaction. Keep supplied logo and menu intact. Hex-91B regression/browser passed. Add browser checks for absent footer, backdrop asset, animation and reduced motion. CI/direct visual review pending. Next Hex-92.
+
+## Hex-91D: softer honeycomb and diagonal drift
+
+- User requested lower contrast, dark radial edge fade and slow diagonal honeycomb pan. Mute gap palette and soften hex faces/strokes; overlay fixed radial vignette that is transparent at center and solid dark at outermost corners; pan pattern continuously by two horizontal and one vertical repeat periods over 96 seconds, preserving seamless wrapping on mobile and desktop. Gap gradient still travels back and forth every 24 seconds. Preserve reduced-motion static fallback. Added browser assertions for radial layer and duration. No gameplay or menu changes. Direct visual review pending. Next Hex-92.
