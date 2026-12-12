@@ -820,3 +820,6 @@ body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse a
 
 /* God-tier collectibles: celestial gold and violet, distinct from legendary amber. */
 #dialog #dialog-content [data-rarity=god]{border:2px solid #8654b5;background:linear-gradient(145deg,#fff3d0,#e8d7ff);color:#31214e;box-shadow:inset 0 0 0 2px #d5b5ef,0 0 12px #ad7ce455;}#dialog #dialog-content .reward-collectible[data-rarity=god]{--rarity:#8654b5;}#dialog #dialog-content [data-rarity=god] .reward-rarity{color:#563082;font-weight:800;}#dialog [data-rarity=god] .stone-art{filter:drop-shadow(0 0 4px #b88df5);}
+
+/* Route intelligence uses actual conditioned encounter state. */
+#dialog .route-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:6px 0;}#dialog .route-facts>span{display:grid;gap:2px;padding:5px;border:1px solid #9bbab0;border-radius:5px;text-align:center;background:#e2eee5;color:#244e50;}#dialog .route-facts strong{font-size:16px;}#dialog .route-facts small{font-size:10px;margin:0;line-height:1.2;}#dialog .route-reward{color:#694b21;font-weight:700;}#dialog .route-terrain{line-height:1.4;}
