@@ -1,5 +1,5 @@
 import {enemyIdlePose,enemyActionAccent,enemyWalkAccent} from './hex-enemy-personality.mjs?v=hex-103';
-import {dioramaFootprint} from './hex-diorama.mjs?v=hex-99';
+import {dioramaFootprint,tabletopProps} from './hex-diorama.mjs?v=hex-116';
 import {terrainFragmentProfile,terrainFragmentPose,terrainEffectOrigin,surfaceReveal} from './hex-terrain-motion.mjs?v=hex-97';
 import {projectileProfile,projectilePose,projectileDestinations} from './hex-projectile-motion.mjs?v=hex-95';
 import {abilitySignature,signatureParticle} from './hex-ability-signature.mjs?v=hex-93';
@@ -10,7 +10,7 @@ import {encounterPose,DEPLOY_DURATION,RESULT_DURATION} from './hex-encounter-mot
 import {particleBudget,genericParticleCount,previewFrameDue} from './hex-presentation-budget.mjs?v=hex-87';
 import {cameraAccent,cameraAccentPose} from './hex-camera-accent.mjs?v=hex-86';
 import {waterRipple,ambientAllowed,vegetationPose,atmosphereProfile,lightBreeze} from './hex-ambient.mjs?v=hex-91';
-import {castProfile,castPose,castSites} from './hex-casting.mjs?v=hex-95';
+import {castProfile,castPose,castSites} from './hex-casting.mjs?v=hex-116';
 import {movementStyle,locomotionPose} from './hex-locomotion.mjs';
 import {impactSchedule,healthFeedbackFrames} from './hex-impact-schedule.mjs';
 import {healthDisplay,statusNode} from './hex-unit-status.mjs';
@@ -22,14 +22,14 @@ import {presentationElapsed,impactScale} from './hex-impact-emphasis.mjs';
 import {environmentEffect,environmentPose,terrainMotionProgress} from './hex-environment-effects.mjs?v=hex-85';
 import {weaponPose,weaponSlot} from './hex-weapon-motion.mjs';
 import {hitReaction,hitDirection} from './hex-reaction-motion.mjs?v=hex-94';
-import {fxTargets} from './hex-attack-effects.mjs';
+import {fxTargets} from './hex-attack-effects.mjs?v=hex-116';
 import {placeLabels,shouldRenderPulse} from './hex-label-layout.mjs?v=hex-98';
 import {movementProgress,lungeProgress} from './hex-feedback-timing.mjs';
 import * as T from 'three';
 import {hexToWorld} from './hex.mjs';
 import {createArt} from './art.mjs?v=hex-100';
-import {objectiveMarker,unitMarkers} from './hex-presentation.mjs';
-import {CLASSES,unitName} from './hex-combat.mjs';
+import {objectiveMarker,unitMarkers} from './hex-presentation.mjs?v=hex-116';
+import {CLASSES,unitName} from './hex-combat.mjs?v=hex-116';
 export function createView(canvas,pick,hover=()=>{}){
  const coarse=matchMedia('(pointer:coarse)').matches,budget=particleBudget(coarse);
  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,matchMedia('(pointer:coarse)').matches?1.5:2));
@@ -56,7 +56,7 @@ export function createView(canvas,pick,hover=()=>{}){
  const ringGeometry=(inner,outer)=>new T.RingGeometry(inner,outer,6,1,Math.PI/6);
  const shadowCanvas=document.createElement('canvas');shadowCanvas.width=shadowCanvas.height=64;const shadowContext=shadowCanvas.getContext('2d'),gradient=shadowContext.createRadialGradient(32,32,6,32,32,32);gradient.addColorStop(0,'rgba(20,37,31,.9)');gradient.addColorStop(.55,'rgba(20,37,31,.55)');gradient.addColorStop(1,'rgba(20,37,31,0)');shadowContext.fillStyle=gradient;shadowContext.fillRect(0,0,64,64);const shadowTexture=new T.CanvasTexture(shadowCanvas),shadowMaterials=new Map();function shadowMaterial(kind){if(!shadowMaterials.has(kind))shadowMaterials.set(kind,new T.MeshBasicMaterial({map:shadowTexture,transparent:true,opacity:contactShadow(kind).opacity,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));return shadowMaterials.get(kind);}function addContactShadow(x,y,z,kind){const spec=contactShadow(kind),m=mesh(new T.PlaneGeometry(spec.radius*2,spec.radius*2),0x143c39,x,y+.014,z);m.rotation.x=-Math.PI/2;m.material=shadowMaterial(kind);m.userData.decorative=true;return m;}
  const actionColor=targetingInk;const targetMaterials=new Map();function targetMaterial(color){if(!targetMaterials.has(color))targetMaterials.set(color,new T.MeshBasicMaterial({color}));return targetMaterials.get(color);}
- function draw(s,valid,pending,selected,overlay=null,threat=null,targetKind='tile',cues=null,before=null,deploy=false,outcomePose=null){clear();const atmosphere=atmosphereProfile(s.tiles);light.intensity=LIGHT_RIG.keyIntensity*atmosphere.key;fillLight.intensity=LIGHT_RIG.fillIntensity*atmosphere.fill;hemisphere.intensity=LIGHT_RIG.ambient*atmosphere.ambient;const moving=[],terrainMotion=[],effects=[],surfaceMotion=[];const construction=[];span=Math.max(3,...s.coordinates.map((_,i)=>Math.hypot(...pos(s,i))))+.6;const display=dioramaFootprint(s.coordinates.map((_,i)=>pos(s,i)));const ar=document.body.classList.contains('ar-active');if(!ar){const plinth=mesh(new T.CylinderGeometry(display.radius,display.radius*.985,display.depth,48),0x314d49,0,-display.depth/2-.055,0);plinth.userData.decorative=true;const trim=mesh(new T.CylinderGeometry(display.radius*1.005,display.radius*1.005,display.trim,48),0x718177,0,-.035,0);trim.userData.decorative=true;const shadow=mesh(new T.PlaneGeometry(display.shadowRadius*2,display.shadowRadius*2),0x143c39,0,-display.depth-.065,0);shadow.rotation.x=-Math.PI/2;shadow.material=shadowMaterial('board');shadow.userData.decorative=true;}const colors=[0xc38d74,0x8bb9aa,0x66a997,0xa5c9ad,0xfff1e6];
+ function draw(s,valid,pending,selected,overlay=null,threat=null,targetKind='tile',cues=null,before=null,deploy=false,outcomePose=null){clear();const atmosphere=atmosphereProfile(s.tiles);light.intensity=LIGHT_RIG.keyIntensity*atmosphere.key;fillLight.intensity=LIGHT_RIG.fillIntensity*atmosphere.fill;hemisphere.intensity=LIGHT_RIG.ambient*atmosphere.ambient;const moving=[],terrainMotion=[],effects=[],surfaceMotion=[];const construction=[];span=Math.max(3,...s.coordinates.map((_,i)=>Math.hypot(...pos(s,i))))+.6;const display=dioramaFootprint(s.coordinates.map((_,i)=>pos(s,i)));const ar=document.body.classList.contains('ar-active');if(!ar){const plinth=mesh(new T.CylinderGeometry(display.radius,display.radius*.985,display.depth,48),0x314d49,0,-display.depth/2-.055,0);plinth.userData.decorative=true;const trim=mesh(new T.CylinderGeometry(display.radius*1.005,display.radius*1.005,display.trim,48),0x718177,0,-.035,0);trim.userData.decorative=true;const shadow=mesh(new T.PlaneGeometry(display.shadowRadius*2,display.shadowRadius*2),0x143c39,0,-display.depth-.065,0);shadow.rotation.x=-Math.PI/2;shadow.material=shadowMaterial('board');shadow.userData.decorative=true;span=Math.max(span,display.radius);for(const p of tabletopProps(s.coordinates.map((_,i)=>pos(s,i)),display.radius)){const add=(g,c,x,y,z)=>{const n=mesh(g,c,x,y,z);n.userData.decorative=true;return n;};if(p.kind==='obelisk'){add(new T.CylinderGeometry(.13,.19,.08,6),0x8b9689,p.x,.03,p.z);add(new T.CylinderGeometry(.065,.11,.38,4),0x718981,p.x,.24,p.z);}else if(p.kind==='crystal'){const n=add(new T.OctahedronGeometry(.17),0x8b73b3,p.x,.15,p.z);n.scale.y=1.4;n.rotation.z=.24;}else{const n=add(new T.BoxGeometry(.28,.12,.16),0x9d9c88,p.x,.06,p.z);n.rotation.y=p.angle;add(new T.BoxGeometry(.12,.23,.12),0x78887c,p.x+.12,.115,p.z);}}}const colors=[0xc38d74,0x8bb9aa,0x66a997,0xa5c9ad,0xfff1e6];
  for(let i=0;i<s.tiles.length;i++){const t=s.tiles[i],[x,z]=pos(s,i),y=top(s,i);tileCenters.set(i,new T.Vector3(x,y+.035,z));
  const style=battlefieldPalette(t,i),color=style.cap;
  const side=mesh(new T.CylinderGeometry(.59,.59,y,6),style.side,x,y/2,z);markTile(side,i);const detail=terrainDetails(t,i),strata=[];for(const layer of cliffStrata(t)){const band=mesh(new T.CylinderGeometry(.592,.592,.023,6),layer.color,x,y*layer.fraction,z);band.userData.decorative=true;strata.push({node:band,fraction:layer.fraction});}

@@ -10,7 +10,7 @@ test('every catalog stone has stable distinct valid artwork',()=>{
   assert.match(svg,/^<svg .*viewBox="0 0 54 59"/);assert.match(svg,/<\/svg>$/);
   assert.ok(!svg.includes('undefined'),id);assert.ok(!seen.has(svg),'Duplicate art: '+id);seen.add(svg);
   assert.equal(d.curse,Boolean(m.curse));assert.equal(d.job,Boolean(m.job));assert.equal(d.ability,Boolean(m.ability));
-  assert.equal(d.rank,({common:1,uncommon:2,rare:3,epic:4,legendary:5})[m.rarity??'common']??1);
+  assert.equal(d.rank,({common:1,uncommon:2,rare:3,epic:4,legendary:5,god:6})[m.rarity??'common']??1);
  }
 });
 test('representative mechanical families are readable and independent of rarity',()=>{
