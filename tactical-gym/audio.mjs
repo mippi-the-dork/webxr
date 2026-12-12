@@ -1,16 +1,32 @@
+import {projectileProfile} from './hex-projectile-motion.mjs?v=hex-95';
+import {combatAudioLayers,materialFootsteps} from './hex-combat-audio.mjs?v=hex-96';
 import {tacticalAccent} from './hex-combat-readability.mjs?v=hex-92';
 import {terrainSoundKinds} from './hex-environment-effects.mjs?v=hex-85';
 import {equipmentAccent,ambienceProfile} from './hex-soundscape.mjs?v=hex-91';
 import {castProfile} from './hex-casting.mjs';
 import {footstepSchedule} from './hex-locomotion.mjs';
 import {impactSchedule} from './hex-impact-schedule.mjs';
-import {soundVariation,mixGain,soundBus,prioritizeSounds} from './hex-audio-mix.mjs?v=hex-87';
+import {soundVariation,mixGain,soundBus,prioritizeSounds} from './hex-audio-mix.mjs?v=hex-96';
 // Original synthesized effects; no external audio assets or third-party services.
 export const SOUND_VOLUME_KEY='webxr-tactical-sound-volume-v1';
 export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
 export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ bladeAir:{type:'noise',from:3400,to:950,length:.085,gain:.048,attack:.008,filter:'bandpass'},
+ metalContact:{type:'triangle',from:1450,to:470,length:.09,gain:.07,attack:.003},
+ shieldWind:{type:'noise',from:620,to:150,length:.10,gain:.05,attack:.018},
+ shieldContact:{type:'triangle',from:125,to:48,length:.18,gain:.095,attack:.004},
+ chainContact:{type:'triangle',from:1900,to:650,length:.13,gain:.054,attack:.003},
+ projectileAir:{type:'noise',from:2600,to:1000,length:.09,gain:.036,attack:.008,filter:'bandpass'},
+ arrowContact:{type:'noise',from:1900,to:380,length:.075,gain:.065,attack:.003},
+ heavyContact:{type:'triangle',from:240,to:78,length:.14,gain:.095,attack:.003},
+ stoneContact:{type:'noise',from:950,to:110,length:.14,gain:.08,attack:.004},
+ magicContact:{type:'sine',from:920,to:380,length:.18,gain:.055,attack:.009},
+ grassStep:{type:'noise',from:1200,to:370,length:.075,gain:.043,attack:.006},
+ waterStep:{type:'noise',from:2200,to:650,length:.12,gain:.048,attack:.009},
+ mudStep:{type:'noise',from:310,to:95,length:.11,gain:.05,attack:.015},
+ stoneStep:{type:'triangle',from:390,to:105,length:.065,gain:.045,attack:.003},
  deploySettle:{type:'triangle',from:140,to:75,length:.16,gain:.055},
  victoryResolve:{type:'sine',from:660,to:880,length:.28,gain:.065},
  defeatResolve:{type:'triangle',from:165,to:82,length:.3,gain:.055},
@@ -68,14 +84,14 @@ export const SOUNDS={
 };
 export function soundPlan(cues,events,moment=null){
  const out=[],add=(id,at=0)=>out.push({id,at});const timing=impactSchedule(cues),impact=timing.impact/1000;
- if(cues.fx?.sound&&SOUNDS[cues.fx.sound])add(cues.fx.sound);else if(cues.action==='shove')add('shove');else if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
+ if(cues.fx?.sound&&SOUNDS[cues.fx.sound])add(cues.fx.sound,cues.shot?impact*projectileProfile(cues.fx.family).windup:0);else if(cues.action==='shove')add('shove');else if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
  const cast=castProfile(cues.action);if(cast)add(cast.sound,.025);
  if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
  if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
- if(cues.fx?.family==='heavyArrow')add('bowTension',.02);if(cues.fx?.family==='sweep')add('blade',.075);if(cues.fx?.family==='volley')add('bow',.045);if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if((moment?.tier===2&&moment.kind!=='defense')||tacticalAccent(cues))add('tactical',impact+.08);else if(moment?.tier===3||cues.emphasis?.tier===3)add('systemic',impact+.10);
+ if(cues.fx){for(const layer of combatAudioLayers(cues,impact))add(layer.id,layer.at);}if(cues.hits?.length>=2)add('multiImpact',impact+.045);if(cues.events?.some(e=>e.type==='aftershock'))add('debris',impact+.10);if(cues.fx?.family==='shield')add('armor',impact);if(cues.terrain?.length>1)add('earthRumble',impact);if((moment?.tier===2&&moment.kind!=='defense')||tacticalAccent(cues))add('tactical',impact+.08);else if(moment?.tier===3||cues.emphasis?.tier===3)add('systemic',impact+.10);
  for(const id of terrainSoundKinds(cues))add(id,impact+.025);
- const steps=footstepSchedule(cues.moves??[],cues.action,cues.impact?.duration??420),equipment=equipmentAccent(cues.actorKind,cues.action);for(const at of steps)add('footstep',at/1000);if(equipment&&cues.moves?.some(m=>!m.pushed))add(equipment,steps.length?steps[0]/1000:(cues.impact?.impact??150)/1000);
+ const steps=footstepSchedule(cues.moves??[],cues.action,cues.impact?.duration??420),equipment=equipmentAccent(cues.actorKind,cues.action);for(const step of materialFootsteps(cues,steps))add(step.id,step.at);if(equipment&&cues.moves?.some(m=>!m.pushed))add(equipment,steps.length?steps[0]/1000:(cues.impact?.impact??150)/1000);
  if(cues.outcome==='victory'){add('victory',Math.max(.42,timing.duration/1000));if(cues.impact)add('victoryResolve',timing.duration/1000+.24);}else if(cues.outcome==='defeat'){add('defeat',Math.max(.42,timing.duration/1000));if(cues.impact)add('defeatResolve',timing.duration/1000+.24);}else if(events.some(e=>e.type==='phase'))add('phase',.05);
  return out;
 }
@@ -93,9 +109,9 @@ export function createAudio({contextFactory=()=>new (globalThis.AudioContext||gl
  }
  function play(plan){if(muted||context?.state!=='running')return;const start=context.currentTime+.015;plan=prioritizeSounds(plan.filter(e=>SOUNDS[e.id]),16-active.size);
   for(const {id,at} of plan){const spec=SOUNDS[id];if(!spec||active.size>=16)continue;
-   const t=start+Math.max(0,at),g=context.createGain(),bus=soundBus(id),variation=bus==='ui'?{pitch:1,gain:1}:soundVariation(id,++serial),near=plan.filter(e=>Math.abs(e.at-at)<.10).length,level=spec.gain*variation.gain*mixGain(near);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+spec.length);g.connect(master);
+   const t=start+Math.max(0,at),g=context.createGain(),bus=soundBus(id),variation=bus==='ui'?{pitch:1,gain:1}:soundVariation(id,++serial),near=plan.filter(e=>Math.abs(e.at-at)<.10).length,level=spec.gain*variation.gain*mixGain(near);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+(spec.attack??.012));g.gain.exponentialRampToValueAtTime(.0001,t+spec.length);g.connect(master);
    let src,filter=null;
-   if(spec.type==='noise'){src=context.createBufferSource();src.buffer=noise;filter=context.createBiquadFilter();filter.type='lowpass';filter.frequency.setValueAtTime(spec.from*variation.pitch,t);filter.frequency.exponentialRampToValueAtTime(spec.to*variation.pitch,t+spec.length);src.connect(filter);filter.connect(g);}
+   if(spec.type==='noise'){src=context.createBufferSource();src.buffer=noise;filter=context.createBiquadFilter();filter.type=spec.filter??'lowpass';filter.frequency.setValueAtTime(spec.from*variation.pitch,t);filter.frequency.exponentialRampToValueAtTime(spec.to*variation.pitch,t+spec.length);src.connect(filter);filter.connect(g);}
    else{src=context.createOscillator();src.type=spec.type;src.frequency.setValueAtTime(spec.from*variation.pitch,t);src.frequency.exponentialRampToValueAtTime(spec.to*variation.pitch,t+spec.length);src.connect(g);}
    active.add(src);src.onended=()=>{active.delete(src);src.disconnect();filter?.disconnect();g.disconnect();};src.start(t);src.stop(t+spec.length);
   }

@@ -22,7 +22,7 @@ import {stoneArtwork} from './hex-stone-art.mjs?v=hex-53';
 import {setProgress,buildDelta,stoneFilter} from './hex-progression.mjs';
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs';
 import {hexToWorld} from './hex.mjs';
-import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs?v=hex-85';
+import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './hex-presentation.mjs?v=hex-96';
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-42';
@@ -34,7 +34,7 @@ import {BUILD_PRESETS,presetBuild,buildComparison} from './hex-build-diversity.m
 import {buildState,validateBuild,changeBuild,buildSummary} from './hex-build-lab.mjs?v=hex-42';
 import {LESSONS,lessonState} from './hex-training.mjs?v=hex-54';
 import {tokenArt} from './art.mjs';
-import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-92';
+import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-96';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
 const preference=(key,fallback)=>{try{return (localStorage.getItem(key)??fallback)==='on';}catch{return fallback==='on';}};
 function volumePreference(key){try{const v=localStorage.getItem(key);return v===null?1:clampVolume(Number(v));}catch{return 1;}}

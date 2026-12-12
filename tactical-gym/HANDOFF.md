@@ -936,3 +936,7 @@ Reward pool workflow 48393286651 passed: 3840 synthetic trajectories, 46080 rewa
 ## Hex-95: projectile and magical release polish
 
 - Hex-93 and Hex-94 all four workflows passed. Shared projectile profiles add family-specific windup, flight arc, trail length, silhouette, spin and exact impact arrival. Volley visuals restrict destinations to committed primary/hit sites. Flat projectiles use matching release/flight keyframes. Magic cast rings gather inward then release with distinct rise, sink and heal motion, geometric glyph silhouettes and faster orb decay. No new particle sites, loops, combat rules, audio or save changes. Pure tests added; CI/direct visual review pending. Next Hex-96 audio identity and layering.
+
+## Hex-96: audio identity and layering
+
+- Hex-95 all four workflows passed. Add fourteen original synthesized weapon, contact, projectile and surface-footstep voices, with per-voice attack/filter profiles. Sync projectile release to Hex-95 windup, add lightweight anticipation/travel/contact layers, skip extra material contact for hazard impacts, and use actual committed path surface for footsteps. Preserve existing generic impact, tactical accents, independent music/mute/volume, and 16-voice cap; new decorative cues remain low priority. Legacy square cues without family/step surface retain previous sound plan. Pure tests added; CI and direct listening pending. Next Hex-97 terrain transformation spectacle.
