@@ -32,3 +32,6 @@ Persistent vehicle unlocks, lifetime kills and earned Scrap, weapon and advanced
 
 ## Prototype 12
 Stage and mode selection persist in profile v1. Access based on best survival clock, per-stage best and wins recorded at settlement, history retains stage and mode. Existing profiles default to introductory stage and Standard; unlocked stages derive from existing best time. Accelerated time counts toward unlocks provisionally.
+
+## Prototype 49 vehicle acquisition contract
+45 authored gates in vehicle-unlocks.mjs; five free starters. Achievement completion permits purchase, never automatically grants ownership. One-time 300–6000 Scrap prices. Legacy saved unlocks and previously used vehicles retained as owned; no retroactive charge. Current roster displays eligible price or exact locked condition and progress. Purchase and select only with sufficient Scrap. Weapon availability gating and separate Unlocks interface remain planned. Balance values provisional.
