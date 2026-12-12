@@ -1,0 +1,7 @@
+import {emitFX,wreckFX,tickCombatFX} from './combat-vfx.mjs';
+export const OUTCOME_DURATION=3.4;
+export function outcomeData(s){return {victory:!!s.victory,title:s.victory?'CIRCUIT SURVIVED':'WRECKED',subtitle:s.victory?'You made it through the night.':'Your engine has gone silent.',duration:OUTCOME_DURATION}}
+export function beginOutcome(s,now){const data=outcomeData(s);if(!data.victory)wreckFX(s,{...s.p,crate:true});return {...data,start:now,last:now,burst:0}}
+export function advanceOutcome(s,o,now){const elapsed=Math.max(0,(now-o.start)/1000),dt=Math.min(.1,Math.max(0,(now-o.last)/1000));o.last=now;tickCombatFX(s,dt);if(o.victory&&elapsed<2.5&&o.burst<6&&elapsed>=o.burst*.36){const a=o.burst*2.399963;emitFX(s,'victory',s.p.x+Math.cos(a)*5,s.p.z+Math.sin(a)*5,{shape:'burst',radius:2.5,life:.75,width:.22});o.burst++}return elapsed>=o.duration}
+export function renderOutcome(panel,data,s){panel.dataset.result=data.victory?'victory':'defeat';panel.querySelector('h2').textContent=data.title;panel.querySelector('.outcome-subtitle').textContent=data.subtitle;panel.querySelector('.outcome-stats').textContent='LEVEL '+s.level+'  ·  '+s.kills.toLocaleString()+' WRECKS';panel.hidden=false;panel.querySelector('button').focus({preventScroll:true})}
+export const outcomeNotes={victory:[{at:0,hz:220},{at:.18,hz:329.63},{at:.36,hz:440},{at:.64,hz:554.37},{at:.94,hz:659.25},{at:1.3,hz:440},{at:1.3,hz:554.37},{at:1.3,hz:659.25}],defeat:[{at:0,hz:146.83},{at:.36,hz:110},{at:.78,hz:82.41},{at:1.2,hz:55}]};

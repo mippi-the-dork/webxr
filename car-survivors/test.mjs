@@ -151,3 +151,6 @@ import {vehicleDebris,xpOrbLook} from './pyro.mjs';
 
 import {noiseProfiles,soundPan,engineProfile} from './audio-synthesis.mjs';
 {assert.ok(Object.keys(noiseProfiles).length>=20);assert.ok(Object.values(noiseProfiles).every(p=>p.every(v=>Number.isFinite(v)&&v>0)));assert.ok(engineProfile(.5,10).pitch>engineProfile(2.5,10).pitch);assert.ok(engineProfile(1,20).pitch>engineProfile(1,0).pitch);assert.ok(engineProfile(1,10,true).pitch>engineProfile(1,10).pitch);assert.equal(soundPan({x:100,z:0},{x:0,z:0,yaw:0}),.9);assert.equal(soundPan({x:-100,z:0},{x:0,z:0,yaw:0}),-.9)}
+
+import {outcomeData,beginOutcome,advanceOutcome,outcomeNotes} from './outcome.mjs';
+{const q=create(),seed=q.seed;q.victory=true;const o=beginOutcome(q,0);assert.equal(o.title,'CIRCUIT SURVIVED');assert.equal(advanceOutcome(q,o,100),false);assert.ok(q.combatFX.length>0);assert.equal(advanceOutcome(q,o,3500),true);assert.equal(q.seed,seed);assert.equal(q.kills,0);const dead=create();dead.p.hp=0;const loss=beginOutcome(dead,0);assert.equal(loss.title,'WRECKED');assert.ok(dead.pyro.length>0);assert.ok(outcomeNotes.victory.length>outcomeNotes.defeat.length)}

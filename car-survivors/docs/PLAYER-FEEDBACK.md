@@ -9,5 +9,5 @@
 - [x] Weapon attack VFX first overhaul: distinct electrical, magnetic, cryogenic, ballistic and pulse effects in both views; manual visual review outstanding.
 - [x] Enemy destruction first pass: detached wheels and panels, momentum, longer scorch marks, spherical XP pickups in both views; manual visual and performance checks outstanding.
 - [x] Procedural sound synthesis: filtered noise layers, event pitch variation, stereo positioning and mass-dependent engine harmonics; manual listening review outstanding.
-- [ ] Victory and defeat presentation, fanfare and transition polish.
+- [x] Victory and defeat presentation: distinct cinematic overlays, camera easing, celebration/destruction effects, original fanfare and report skip; manual review outstanding.
 - [ ] Further tooltip coverage, visual verification, performance and balance.
