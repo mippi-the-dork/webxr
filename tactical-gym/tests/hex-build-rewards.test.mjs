@@ -227,3 +227,25 @@ test('camp build affinity prioritizes affordable set progress and preserves old 
  assert.deepEqual(campOptions(legacy),campOptions(legacy));
  const poor={...legacy,campBuildAffinity:1,salvage:2};for(const o of campOptions(poor).filter(o=>o.id.startsWith('buy-')))assert.ok(campPreview(poor,o.id).salvage>=0);
 });
+
+test('camp exchanges prioritize completing a set without consuming its existing pieces',()=>{
+ const r=newExpedition(3,null,24);r.stage=6;r.status='route';r.salvage=10;r.modifiers=['faultstrike','followthrough','ability-anchor'];
+ const options=campOptions(r).filter(o=>o.id.startsWith('swap-'));
+ assert.ok(options.length>0&&options.length<=3);
+ assert.equal(options[0].id,'swap-ability-anchor~markedearth');
+ assert.ok(activeStoneSets(campPreview(r,options[0].id).modifiers).includes('coordination'));
+ assert.deepEqual(campOptions(r),campOptions(r));
+});
+test('camp forge prefers spare ingredients to active set components',()=>{
+ const r=newExpedition(4,null,24);r.stage=6;r.status='route';r.salvage=10;r.modifiers=['faultstrike','followthrough','markedearth','ability-hook','ability-brace'];
+ const options=campOptions(r).filter(o=>o.id.startsWith('forge-'));
+ assert.ok(options.length>0&&options.length<=3);
+ for(const o of options){
+  const preview=campPreview(r,o.id);assert.ok(preview);assert.equal(preview.modifiers.length,r.modifiers.length-1);
+  assert.ok(activeStoneSets(preview.modifiers).includes('coordination'));
+  assert.ok(preview.modifiers.every(id=>!MODIFIERS[id].requires||preview.modifiers.includes(MODIFIERS[id].requires)));
+ }
+ const legacy={...r};delete legacy.campTradeAffinity;
+ assert.ok(campOptions(legacy).filter(o=>o.id.startsWith('forge-')).some(o=>!activeStoneSets(campPreview(legacy,o.id).modifiers).includes('coordination')));
+ assert.ok(chooseCamp(r,options[0].id));assert.equal(campOptions(r).length,0);
+});
