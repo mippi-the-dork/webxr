@@ -28,5 +28,5 @@ export function createStageMusic(ctx,bus,{makeMedia=()=>new Audio()}={}){
   return state==='playing'&&!media.paused;
  }
  function reset(){clear();stage=null;run=null}
- return {update,reset,get state(){return state},get stage(){return stage}};
+ return {update,reset,get state(){return state},get fallback(){return state==='unavailable'},get stage(){return stage}};
 }
