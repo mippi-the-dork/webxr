@@ -99,9 +99,9 @@ test('matched expedition route variety and condition exposure across lengths',()
 import {alive,unit,unitActions,targets,act,checkpoint,beginEnemy,enemyAction,distance,facing,orient,actionSpec} from '../hex-combat.mjs';
 const bossStudyIds=['miresovereign','drownedcolossus','fallenarchitect','oathkeeper','rustwarden','titan'];
 function bossStudy(id,health,policy,mods=[]){
- const s=encounterState(id,health,mods),counts={},hazards={},blocked={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+ const s=encounterState(id,health,mods),counts={},hazards={},blocked={},procs={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
  const heroes=state=>alive(state).filter(u=>u.team==='player'),enemies=state=>alive(state).filter(u=>u.team==='enemy'),sum=xs=>xs.reduce((n,u)=>n+u.hp,0);
- function record(events){for(const e of events){if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[])if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;}}
+ function record(events){for(const e of events){if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
  function evaluate(next,actor,action,target){
   const old=unit(s,actor),u=unit(next,actor),foes=enemies(next),before=enemies(s);
   const dealt=sum(before)-sum(foes),lost=sum(heroes(s))-sum(heroes(next)),kills=before.length-foes.length;
@@ -141,7 +141,7 @@ function bossStudy(id,health,policy,mods=[]){
   else {if(policy==='counterplay')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
   steps++;
  }
- return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,waits,trace};
+ return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace};
 }
 test('boss combat diagnostic compares pressure and counterplay with bounded deterministic policies',()=>{
  for(const id of bossStudyIds)for(const health of [{v:12,r:8,g:9},{v:9,r:6,g:7},{v:6,r:4,g:5}])for(const policy of ['pressure','counterplay']){
@@ -150,9 +150,9 @@ test('boss combat diagnostic compares pressure and counterplay with bounded dete
 });
 
 test('boss study compares representative three-stone builds with baseline attrition',()=>{
- const builds={reach:['edge','sight','reach'],terrain:['faultstrike','highground','tremor'],coordination:['faultstrike','followthrough','earthshot']};
+ const builds={reach:['edge','sight','reach'],terrain:['faultstrike','highground','tremor'],coordination:['faultstrike','followthrough','markedearth']};
  for(const [build,mods] of Object.entries(builds)){
-  for(const id of mods){assert.ok(MODIFIERS[id],id);assert.ok(!MODIFIERS[id].requires,'Missing prerequisite for '+id);}
+  for(const id of mods){assert.ok(MODIFIERS[id],id);assert.ok(!MODIFIERS[id].requires,'Missing prerequisite for '+id);}assert.equal(new Set(mods.map(id=>MODIFIERS[id].unit)).size,3,'Expected one stone per hero');
   for(const id of bossStudyIds)for(const health of [{v:12,r:8,g:9},{v:9,r:6,g:7},{v:6,r:4,g:5}]){
    const row=bossStudy(id,health,'counterplay',mods);
    assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);
@@ -164,4 +164,23 @@ test('Stone Titan modern layout retains depression with a legal first climbing s
  const s=encounterState('titan'),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
  assert.equal(s.tiles[at(0,0)].h,-2);assert.equal(s.tiles[at(1,0)].h,-1);
  const old=encounterState('titan',null,[],2);assert.equal(old.tiles[at(1,0)].h,0);
+});
+
+import {combatCues,bossProtection} from '../hex-presentation.mjs';
+test('Oathkeeper protection and persistent Brace report actual absorbed damage',()=>{
+ const s=encounterState('oathkeeper'),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ for(const tile of s.tiles){tile.h=0;tile.wall=false;tile.immutable=false;tile.surface='grass';}
+ for(const [id,q,r] of [['v',-1,0],['r',-2,1],['g',-1,1],['b',0,0],['me',1,0],['b2',2,-1]])unit(s,id).pos=at(q,r);
+ const boss=unit(s,'b');boss.face=(facing(s,boss.pos,unit(s,'v').pos)+3)%6;
+ assert.deepEqual(bossProtection(s,boss).supporters,['me']);
+ assert.ok(beginEnemy(s));assert.ok(act(s,'b','brace',boss.pos).ok);
+ for(const u of alive(s).filter(u=>u.team==='enemy'))u.ap=0;
+ enemyAction(s);assert.equal(s.phase,'player');assert.ok(s.braced.b);
+ const before=checkpoint(s);assert.ok(act(s,'v','strike',boss.pos).ok);
+ const cues=combatCues(before,s);assert.equal(unit(s,'b').hp,unit(before,'b').hp);
+ assert.equal(cues.blocked.reduce((n,b)=>n+b.amount,0),3);
+ assert.ok(!s.braced.b);
+ unit(s,'me').pos=at(4,-1);assert.equal(bossProtection(s,boss),null);
+ const next=checkpoint(s);assert.ok(act(s,'v','strike',boss.pos).ok);
+ assert.equal(unit(next,'b').hp-boss.hp,3);assert.equal(combatCues(next,s).blocked.length,0);
 });
