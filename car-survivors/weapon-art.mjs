@@ -26,3 +26,33 @@ export function weaponMounts(weapons,c){
  else out.push({...m,x,y,z,scale:k,yawOffset:m.behavior==='rear'?Math.PI:0,fixed:region!=='roof'});
  }return out;
 }
+
+const clamp01=x=>Math.max(0,Math.min(1,x));
+export function mechanicalPose(m,s){
+ const kind=m.behavior;if(!['cleaver','distance','saw','harpoon'].includes(kind))return m;
+ const fx=(s.combatFX||[]).findLast(e=>e.kind===kind&&(kind==='cleaver'?e.shape==='arc':kind==='distance'?e.shape==='burst':kind==='saw'?e.shape==='line':e.shape==='beam'));
+ const t=fx?clamp01(1-fx.life/fx.total):1,engage=fx?Math.sin(Math.PI*t):0;
+ if(kind==='cleaver'){
+  const side=m.side||1,angle=side*(fx?-.7+1.4*t:0),reach=.22+engage*.95;
+  const parts=[{x:0,y:0,z:0,w:.30,h:.24,l:.58,role:'mount'},
+   {x:side*reach*.5,y:.02,z:0,w:reach+.15,h:.12,l:.20,role:'barrel'},
+   {x:side*reach,y:0,z:0,w:.32,h:.12,l:.86,role:'blade',yaw:angle},
+   {x:side*(reach+.12),y:0,z:.12,w:.16,h:.08,l:.56,role:'blade',yaw:angle}];
+  if(m.parts.some(p=>p.role==='evolution'))parts.push({x:0,y:.16,z:0,w:.25,h:.06,l:.32,role:'evolution'});
+  return {...m,parts};
+ }
+ if(kind==='distance'){
+  const parts=m.parts.map(p=>p.role==='blade'?{...p,z:p.z+engage*.62,w:p.w*(1+.12*engage),yaw:Math.sin(s.time*32)*.18*engage}:p);
+  return {...m,parts};
+ }
+ if(kind==='saw'){
+  const launched=(s.shots||[]).some(b=>b.kind==='saw'&&b.source===m.owner&&b.life>0);
+  return {...m,parts:m.parts.map(p=>p.role==='blade'?{...p,z:p.z-engage*.24,y:p.y*(launched?.65:1),h:p.h*(launched?.35:1)}:p)};
+ }
+ return {...m,parts:m.parts.map(p=>p.role==='barrel'?{...p,z:p.z-engage*.22}:p)};
+}
+// A visible toothed disc follows the actual projectile, including its returning leg.
+export function sawVisual(b,time){
+ const angle=time*22+(b.returning?-1:1)*b.life*3,r=.38;
+ return {angle,r,teeth:Array.from({length:8},(_,i)=>{const a=angle+i*Math.PI/4;return {x:b.x+Math.cos(a)*r,z:b.z+Math.sin(a)*r,yaw:Math.PI/2-a}})};
+}

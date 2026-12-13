@@ -102,3 +102,6 @@ Base R1: 2 contact DPS, 1 burn DPS, 2s burn duration, 5s trail lifetime, .28 ini
 
 ## W1: Physical installation (implemented)
 Shared chassis-relative weapon mounts replace universal roof slots in both renderers. Road Drill and Shock Ram use the front; Side Cleavers and Crossfire split into flank installations; Tailgun and dispensers use rear body positions; other equipment remains on compact roof slots. Composite components are installed by their mechanical role. Fuel emission follows chassis rear axle positions. These are visual placement changes, not attack-origin or collision changes. Dedicated articulated arms, animated muzzle alignment and evolved geometry remain later passes. Regression test import for trackCoords corrected.
+
+## W2: Mechanical operation (implemented)
+Shared visual poses animate side cleaver extension and blade sweep, drill extension and vibration, saw launcher recoil and deployed blade state, and harpoon winch recoil. Returning saw projectiles have rotating teeth in both renderers; harpoon beams become retracting cable/hook segments. Attack origins, targeting, collision, damage and cooldowns remain unchanged. These are reactive cosmetic animations, not wind-up telegraphs or persistent target-attached cables. Full physical range alignment remains W11. Verify in-game before declaring presentation polished.
