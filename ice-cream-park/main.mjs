@@ -106,6 +106,9 @@ window.addEventListener('pagehide',()=>playtestLog.flush());document.addEventLis
 const featureHighlights=new Set();
 const traceMarked=id=>traceHighlights.has(id)||featureHighlights.has(id);
 const persist=()=>{if(practiceSession||testOriginal||debugSession)return;if(game.customLevel){if(!customTestID)parkSaveAvailable=saveParkRun(storage,game,customResults);}else{checkpoint(progressData,game);saveProgress(storage,progressData);}};
+// Mobile browsers may suspend without a normal navigation; retain the latest eligible layout.
+window.addEventListener('pagehide',()=>persist());
+document.addEventListener('visibilitychange',()=>{if(document.hidden)persist();});
 function restartCustomPark(){if(customTestID){location.reload();return;}if(discardParkRun(storage,game.customLevel))location.reload();else msg('Could not clear the saved park. Check browser storage and try again.');}
 function remember(){if(['plan','failed'].includes(game.phase)&&!testOriginal){undoLayouts.push(layoutSnapshot(game));if(undoLayouts.length>40)undoLayouts.shift();redoLayouts=[];}}
 function clearHistory(){undoLayouts=[];redoLayouts=[];}
