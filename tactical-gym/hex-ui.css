@@ -847,3 +847,16 @@ body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse a
 /* Expanded sandbox AP capacities retain a single row without starving identity. */
 #hud #selected-info:has(.selected-pip:nth-child(7)){grid-template-columns:auto minmax(0,1fr);}
 #hud #selected-info:has(.selected-pip:nth-child(7)) .selected-ap-block{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+
+/* Hex-138D: readiness is separate from selection, health and remaining AP. */
+#hud #squad button[data-readiness=blocked]:not(.active){background:#e6dcc7;border-inline-start-color:#a4773c;}
+#hud #squad button[data-readiness=blocked] .squad-portrait{filter:saturate(.75);}
+#hud #squad button[data-readiness=blocked] .ap{outline:1px dashed #90652f;outline-offset:2px;border-radius:2px;}
+#hud #squad button[data-readiness=spent]:not(.active){border-inline-start-color:#83968b;}
+#hud #squad button[data-readiness=fallen]:not(.active){border-inline-start-color:#9a7771;}
+#hud #actions button[data-unavailable=true] .ability-unavailable{color:#fff7e9;background:#52645e;border-radius:3px;min-width:12px;line-height:12px;text-align:center;font-size:10px;padding:0 1px;}
+#hud #ability-detail[data-unavailable=true] .ability-stat[data-kind=targets]{background:#6e4038;color:#fff0dc;border-color:#b87e65;}
+.hex-world-tactical[data-kind=support]{border-color:#8be0b1;color:#d5f8e2;}
+.hex-world-tactical[data-kind=revive]{border-color:#ffdf9c;color:#fff0c8;}
+.hex-tactical-label[data-kind=support]{fill:#d5f8e2;}
+.hex-tactical-label[data-kind=revive]{fill:#fff0c8;}
