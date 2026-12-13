@@ -116,3 +116,6 @@
 
 ## Visual polish 10A — 2D interaction communication
 - Validation 132 passed. Gameplay 2D now tracks actual stack transitions and shares scoop/carrier pose with 3D, avoids recurring flavor-beat bounce and whole-stack pop. Ghosts and deliveries retain stable scoops. 2D stand contact shadows respect construction and preview alpha. Title flat animation and raised paver shadow elevation remain next. No gameplay changes. Validation pending.
+
+## Visual polish 10B — contact shadow surface height
+- Validation 133 failed two stale direct beatBob source assertions; updated to shared carrierPose while preserving numerical trajectory and stationary shadow tests. Browser startup passed. Cone and bird contact shadows now resolve actual visible loaded paver footprint and account for root scale, retaining ground height elsewhere. No changes to cone motion, path, picking or gameplay. Paver edge transitions are discrete; visual device inspection pending.

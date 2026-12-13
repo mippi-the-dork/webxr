@@ -45,7 +45,7 @@ test('beat hop has a planted trigger moment and ballistic flight, with distance 
  const main=read('main.mjs');assert.match(main,/carrierPose\(game.beatTime\/BEAT,\{ghost:c.ghost,delivery:c.delivery,reduced\}\)/);
  assert.match(main,/v.body.position.y=pose.lift/);
  for(let i=0;i<=100;i++){const f=i/100;assert.equal(carrierPose(f).lift,beatBob(f));assert.equal(carrierPose(f,{ghost:true}).lift,beatBob(f));}
- assert.match(main,/2.13\+beatBob\(game.beatTime\/BEAT,.20\)/);assert.match(main,/lift:beatBob\(f\)/);
+ assert.match(main,/2.13\+beatBob\(game.beatTime\/BEAT,.20\)/);assert.match(main,/pose=carrierPose\(f,\{ghost:c.ghost,reduced\}\)/);assert.match(main,/lift:pose.lift/);
  // 2D artwork translates the cone after painting its ground shadow.
  const calls=[];const ctx=new Proxy({globalAlpha:1},{get(o,k){if(k in o)return o[k];return (...args)=>calls.push([k,...args]);}});
  coneArt(ctx,0,0,['mango'],{lift:.20});assert.ok(calls.some(c=>c[0]==='translate'&&c[1]===0&&c[2]===-.20));
@@ -61,7 +61,7 @@ test('cheat presets leave the normal gameplay and progression HUD visually unmar
 
 test('staged cones share the live hop without moving their ground shadow or rebuilding sprites',()=>{
  const main=read('main.mjs');
- assert.match(main,/ghostCone2D\(ctx,x,y,c.stack,opts,rank\?\.32:\.62,rank\?\.84:1,beatBob\(f\)\)/);
+ assert.match(main,/ghostCone2D\(ctx,x,y,c.stack,opts,rank\?\.32:\.62,rank\?\.84:1,pose.lift\)/);
  const calls=[],ctx=new Proxy({globalAlpha:1},{get(o,k){if(k in o)return o[k];return (...args)=>calls.push([k,...args]);}});
  const oldDocument=globalThis.document;let canvases=0;
  globalThis.document={createElement(){canvases++;return {getContext:()=>ctx};}};
