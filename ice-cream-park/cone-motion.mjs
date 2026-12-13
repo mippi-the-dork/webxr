@@ -28,3 +28,11 @@ export function carrierPose(fraction,{ghost=false,delivery=false,reduced=false}=
  const compression=land*(ghost?.018:.035);
  return {lift:beatBob(t),x:1+compression,y:1-compression,z:1+compression};
 }
+
+// Renderer-independent lifetime tracking for flat carriers. Initial stacks never pop.
+export class StackMotionTracker {
+ constructor(){this.entries=new Map();}
+ clear(){this.entries.clear();}
+ retain(ids){const live=new Set(ids);for(const id of this.entries.keys())if(!live.has(id))this.entries.delete(id);}
+ observe(id,stack,clock){let e=this.entries.get(id);const signature=stack.join(',');if(!e||e.signature!==signature||clock<e.changedAt){e={signature,stack:stack.slice(),transition:stackTransition(e&&clock>=e.changedAt?e.stack:null,stack),changedAt:clock};this.entries.set(id,e);}return e;}
+}

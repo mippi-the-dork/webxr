@@ -113,3 +113,6 @@
 
 ## Visual polish 09F — AR footprint and placement feedback
 - Validation 131 passed. Native and browser AR now show a rectangular terrain footprint at the existing physical park scale with a center marker. Shared pure scale function preserves existing image/surface scale exactly. Placement readiness message reflects actual reticle validity; clear stale reticle during re-placement. Tracking, anchor transforms, gameplay and AR provider code unchanged. Footprint excludes approach/delivery extensions and compass. Physical-device verification pending.
+
+## Visual polish 10A — 2D interaction communication
+- Validation 132 passed. Gameplay 2D now tracks actual stack transitions and shares scoop/carrier pose with 3D, avoids recurring flavor-beat bounce and whole-stack pop. Ghosts and deliveries retain stable scoops. 2D stand contact shadows respect construction and preview alpha. Title flat animation and raised paver shadow elevation remain next. No gameplay changes. Validation pending.
