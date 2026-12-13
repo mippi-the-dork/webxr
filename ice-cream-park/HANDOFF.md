@@ -125,3 +125,6 @@
 
 ## Visual polish 10D — persistent beat identity
 - Validation 135 passed. Segment display exposes current triggered beat independently of flash decay and progress wrap. Existing palette beat label gains persistent contrast and outline; segment track accessible name updates only on beat changes. No extra HUD height, simulation/audio changes, or additional flashing. Beat zero is neutral. Validation pending.
+
+## Visual polish 10E — hypothetical versus actual coverage
+- Validation 136 passed. Preview path bands now use fixed-width non-activating outlines; actual ready stands retain charge growth and activation flash. Invalid move preview no longer hides source stand coverage. Shared potential-conflict set computed once per coverage pass, not per tile in each renderer; includes building stands as prospective conflicts. Actual conflict events unchanged. No gameplay changes. Validation pending.
