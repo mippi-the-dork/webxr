@@ -33,7 +33,7 @@ import {forecast,actionOverlay,combatCues,unitMarkers,objectiveMarker} from './h
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-114';
-import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp} from './hex-expedition.mjs?v=hex-117';
+import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp,encounterEntry as routeEntryForCheat} from './hex-expedition.mjs?v=hex-117';
 import {MODIFIERS,STONE_SETS,activeStoneSets} from './hex-combat.mjs?v=hex-130';
 import {CONDITIONS} from './hex-conditions.mjs';
 import {PROFILE_KEY,newProfile,validProfile,recordExpedition,accomplishments,mastery,collectionProgress} from './hex-profile.mjs?v=hex-42';
@@ -205,6 +205,51 @@ function appendSetChanges(b,before,after){for(const set of setProgress(before,af
 function unlockedMusic(){const ids=new Set(['title','victory','defeat']);for(const id of Object.keys(profile.encounters??{})){if(profile.encounters[id].wins>0)ids.add(soundtrackId(id));}return ids;}
 function musicLibrary(){if(!profile.completed)return;openDialog('Tectonic Prelude · Music player',c=>{const unlocked=unlockedMusic();rewardText(c,'p','',''+unlocked.size+' / '+soundtrack.length+' tracks unlocked. Clear expedition encounters to discover more music.');const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Select an unlocked track.';c.append(status);for(const [id,name] of soundtrack){const b=menuButton(c,(unlocked.has(id)?'▶ ':'🔒 ')+name,()=>{if(!music.enabled){music.setEnabled(true);try{localStorage.setItem(MUSIC_KEY,'on');}catch{}audioButtons();}music.listen(id);status.textContent='Selected: '+name;},!unlocked.has(id));b.dataset.track=id;}menuButton(c,'Pause playback',()=>{music.pause();status.textContent='Paused';});menuButton(c,'Back to title',()=>dialog.close());});}
 $('dialog').addEventListener('close',()=>{if(music.manual)music.restore();});
+
+ // Hidden local QA tools. No cheat flag or alternate progression ledger.
+ function cheatMenu(){
+  if(!title.open||busy)return;
+  openDialog('Cheat Menu',panel=>{
+   panel.classList.add('game-screen');
+   rewardText(panel,'p','','Changes are saved as normal progression. Your current expedition is preserved unless an option explicitly changes it.');
+   const status=rewardText(panel,'p','','Ready');status.setAttribute('role','status');
+   function update(label,fn){try{fn();refreshTitleChoices();$('title-learn').hidden=trainingDone.length===LESSONS.length||!!expeditionTitlePreview(expedition);status.textContent=label;}catch(e){status.textContent='Unable to apply: '+e.message;}}
+   function saveProfile(next){if(!validProfile(next))throw Error('Invalid profile');localStorage.setItem(PROFILE_KEY,JSON.stringify(next));profile=next;}
+   function fullHealth(){return {v:CLASSES.vanguard.hp,r:CLASSES.ranger.hp,g:CLASSES.geomancer.hp};}
+   function completeRun(length){const run=newExpedition(Date.now()>>>0,null,length);for(let i=0;i<length;i++){run.battle.outcome='victory';if(!settleBattle(run)||!chooseReward(run,'skip'))throw Error('Cannot settle battle');if(run.status==='victory')break;if(campOptions(run).length&&!chooseCamp(run,'leave'))throw Error('Cannot leave camp');const route=routeOptions(run);if(!route.length||!enterNode(run,route[0]))throw Error('Cannot enter route');}if(run.status!=='victory'||!validExpedition(run))throw Error('Invalid completed expedition');const next=structuredClone(profile);recordExpedition(next,run);saveProfile(next);}
+   function clearEncounter(id){const next=structuredClone(profile);recordExpedition(next,{runId:'run-'+(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random()),history:[{node:id,outcome:'victory',hp:fullHealth(),round:1}],modifiers:[],status:'battle'});saveProfile(next);}
+   function unlockAllMusic(){const next=structuredClone(profile);if(!next.completed){completeRun(12);Object.assign(next,structuredClone(profile));}for(const id of Object.keys(ENCOUNTERS)){if(next.encounters[id]?.wins)continue;recordExpedition(next,{runId:'run-'+(globalThis.crypto?.randomUUID?.()??Date.now()+'-'+Math.random()),history:[{node:id,outcome:'victory',hp:fullHealth(),round:1}],modifiers:[],status:'battle'});}saveProfile(next);}
+   function replaceExpedition(next){if(!validExpedition(next))throw Error('Invalid expedition');localStorage.setItem(EXPEDITION_KEY,JSON.stringify(expeditionCheckpoint(next)));expedition=next;if(inExpedition)s=next.battle;persistExpedition();}
+   rewardText(panel,'h3','','Profile & unlocks');
+   menuButton(panel,'Complete all training lessons',()=>update('Training complete',()=>{const next=LESSONS.map(l=>l.id);localStorage.setItem(TRAINING_KEY,JSON.stringify(next));trainingDone=next;}));
+   for(const length of [12,24,36])menuButton(panel,'Record completed '+length+'-battle expedition',()=>update('Expedition completion recorded',()=>completeRun(length)));
+   menuButton(panel,'Discover all Stones & sets',()=>update('Stone collection complete',()=>{const next=structuredClone(profile);next.discovered=Object.keys(MODIFIERS);next.sets=Object.keys(STONE_SETS);saveProfile(next);}));
+   menuButton(panel,'Unlock all currently earnable music & encounter mastery',()=>update('Encounter mastery recorded; unavailable biome boss tracks remain locked',unlockAllMusic));
+   const pick=document.createElement('select');pick.setAttribute('aria-label','Encounter to master');for(const [id,e] of Object.entries(ENCOUNTERS)){const o=document.createElement('option');o.value=id;o.textContent=e.name;pick.append(o);}panel.append(pick);
+   menuButton(panel,'Record flawless encounter victory',()=>update('Encounter mastery recorded',()=>clearEncounter(pick.value)));
+   rewardText(panel,'h3','','Current expedition');
+   if(expedition&&expedition.status==='battle'){
+    menuButton(panel,'Restore entire squad & restart current battle',()=>update('Squad restored',()=>{const next=structuredClone(expedition);next.hp=fullHealth();next.battle=routeEntryForCheat(next);replaceExpedition(next);}));
+    menuButton(panel,'Add 100 salvage',()=>update('Salvage added',()=>{const next=structuredClone(expedition);next.salvage=(next.salvage??0)+100;replaceExpedition(next);}));
+    const stone=document.createElement('select');stone.setAttribute('aria-label','Stone to grant');for(const [id,m] of Object.entries(MODIFIERS)){const o=document.createElement('option');o.value=id;o.textContent=(m.name??id)+' · '+(m.rarity??'common');stone.append(o);}panel.append(stone);
+    menuButton(panel,'Grant selected Stone & restart battle',()=>update('Stone granted',()=>{const next=structuredClone(expedition);const build=changeBuild({encounter:next.node,modifiers:next.modifiers,capacity:{}},stone.value,true);next.modifiers=build.modifiers;next.battle=routeEntryForCheat(next);replaceExpedition(next);}));
+    menuButton(panel,'Win current battle (normal reward screen)',()=>{update('Battle won',()=>{const next=structuredClone(expedition);next.battle.outcome='victory';if(!settleBattle(next))throw Error('Cannot settle');replaceExpedition(next);});cheatMenu();});
+   }else rewardText(panel,'p','','Continue to an active battle to use squad and battle shortcuts.');
+   menuButton(panel,'Back to title',()=>dialog.close());
+  });
+ }
+ function installCheatHold(){
+  const button=$('title-settings');let timer=null,start=null,consumed=false,releaseTimer=null;
+  const cancel=()=>{clearTimeout(timer);timer=null;start=null;};
+  button.addEventListener('pointerdown',e=>{if(e.button!==0||!e.isPrimary)return;cancel();clearTimeout(releaseTimer);consumed=false;start={x:e.clientX,y:e.clientY,id:e.pointerId};timer=setTimeout(()=>{timer=null;if(!start||!title.open||document.hidden)return;consumed=true;cheatMenu();},10000);});
+  window.addEventListener('pointermove',e=>{if(start&&e.pointerId===start.id&&Math.hypot(e.clientX-start.x,e.clientY-start.y)>12)cancel();});
+  window.addEventListener('pointerup',()=>{cancel();if(consumed){clearTimeout(releaseTimer);releaseTimer=setTimeout(()=>{consumed=false;},500);}},true);
+  window.addEventListener('pointercancel',cancel,true);window.addEventListener('blur',cancel);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
+  button.addEventListener('contextmenu',e=>{if(start||consumed)e.preventDefault();});
+  button.addEventListener('click',e=>{if(consumed){e.preventDefault();e.stopImmediatePropagation();consumed=false;}},true);
+ }
+
 function refreshTitleChoices(){let player=$('title-music-player');if(!player){player=document.createElement('button');player.id='title-music-player';$('title-screen').querySelector('.title-secondary').append(player);player.onclick=musicLibrary;}player.disabled=!profile.completed;player.textContent=profile.completed?'Music player':'Music player · Locked';player.title=profile.completed?'Listen to unlocked soundtrack tracks':'Win your first expedition to unlock the music player.';
  const data=expeditionTitlePreview(expedition),b=$('title-continue'),detail=$('title-continue-detail'),squad=$('title-save-squad');b.hidden=!data;$('title-screen').dataset.saved=String(!!data);detail.replaceChildren();squad.replaceChildren();if(!data)return;
  rewardText(detail,'span','title-save-phase',data.phase);rewardText(detail,'span','title-save-stage','Act '+data.act+' / '+data.acts+' · Battle '+data.battle+' / '+data.length);rewardText(detail,'span','title-save-encounter',data.encounter);
@@ -324,7 +369,7 @@ function gameMenu(){openDialog('Game menu',c=>{menuButton(c,'Return to battle',(
 function showTitle(){if(busy)return;clearTurnBanner();clearTimeout(resultTimer);resultState=null;$('result').hidden=true;feedbackSerial++;$('combat-feedback').hidden=true;view3d?.releaseBattle();dismissIntro();audio.setAmbience(null);music.setScene('title');$('title-learn').hidden=trainingDone.length===LESSONS.length||!!expeditionTitlePreview(expedition);refreshTitleChoices();document.body.classList.add('title-active');if(!title.open)title.showModal();}
 let initialViewPending=true,entering=false;
 async function leaveTitle(){if(entering)return;entering=true;const b=$('title-practice'),label=$('title-practice-label');b.disabled=true;const original=label.textContent;try{if(initialViewPending){initialViewPending=false;label.textContent='Loading battlefield…';await enable3D();}title.close();document.body.classList.remove('title-active');view3d?.resetIdle();render();}finally{b.disabled=false;label.textContent=original;entering=false;}}
-$('training-toggle').onclick=()=>{guidance=!guidance;renderTrainingGuide();};$('title-learn').onclick=async()=>{await leaveTitle();loadTraining(LESSONS.find(l=>!trainingDone.includes(l.id))??LESSONS[0]);};$('title-practice').onclick=async()=>{await leaveTitle();if(lesson||practiceEncounter||inExpedition||labConfig)restorePractice();};$('title-training').onclick=async()=>{await leaveTitle();trainingMenu();};$('title-expedition').onclick=()=>newExpeditionMenu();$('title-continue').onclick=async()=>{if(!expedition||['victory','defeat'].includes(expedition.status))return;await leaveTitle();if(expedition.status==='battle')activateExpedition();else expeditionMenu();};$('expedition').onclick=expeditionMenu;$('title-journal').onclick=journal;$('title-settings').onclick=settings;$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>{if(inExpedition){expeditionMenu();return;}if(lesson&&s.outcome==='victory'){const next=LESSONS[LESSONS.indexOf(lesson)+1];if(next)loadTraining(next);else trainingMenu();}else $('restart').click();};
+$('training-toggle').onclick=()=>{guidance=!guidance;renderTrainingGuide();};$('title-learn').onclick=async()=>{await leaveTitle();loadTraining(LESSONS.find(l=>!trainingDone.includes(l.id))??LESSONS[0]);};$('title-practice').onclick=async()=>{await leaveTitle();if(lesson||practiceEncounter||inExpedition||labConfig)restorePractice();};$('title-training').onclick=async()=>{await leaveTitle();trainingMenu();};$('title-expedition').onclick=()=>newExpeditionMenu();$('title-continue').onclick=async()=>{if(!expedition||['victory','defeat'].includes(expedition.status))return;await leaveTitle();if(expedition.status==='battle')activateExpedition();else expeditionMenu();};$('expedition').onclick=expeditionMenu;$('title-journal').onclick=journal;$('title-settings').onclick=settings;installCheatHold();$('game-menu').onclick=gameMenu;$('help').onclick=help;$('close').onclick=()=>dialog.close();$('retry').onclick=()=>{if(inExpedition){expeditionMenu();return;}if(lesson&&s.outcome==='victory'){const next=LESSONS[LESSONS.indexOf(lesson)+1];if(next)loadTraining(next);else trainingMenu();}else $('restart').click();};
 
 title.addEventListener('cancel',e=>{e.preventDefault();leaveTitle();});
 function setView(mode){
