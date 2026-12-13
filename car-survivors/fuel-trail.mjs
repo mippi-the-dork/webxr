@@ -1,13 +1,14 @@
 // Paired tire tracks emitted by distance. Overlapping patches cannot multiply contact DPS for the same weapon.
 import {constrain} from './track.mjs';
+import {chassis} from './chassis.mjs';
 export const FUEL_CAP=480;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 export function layFuelTrail(s,w,v){
  const p=s.p,now={x:p.x,z:p.z,yaw:p.yaw||0},prev=w.fuelPose;w.fuelPose=now;if(!prev)return false;
  const dx=now.x-prev.x,dz=now.z-prev.z,d=Math.hypot(dx,dz);if(d<.00001)return false;if(d>8){w.fuelCarry=0;return false}
  const spacing=clamp(.6*v.interval/1.4,.28,.7),carry=Math.min(spacing,w.fuelCarry||0);let emitted=false;
- s.fuelTrails??=[];for(let at=spacing-carry;at<=d+1e-8;at+=spacing){const t=at/d,a=prev.yaw+Math.atan2(Math.sin(now.yaw-prev.yaw),Math.cos(now.yaw-prev.yaw))*t,co=Math.cos(a),si=Math.sin(a),size=p.size||.72;
- for(const side of [-1,1]){const x=prev.x+dx*t+side*co*.55*size-si*.65*size,z=prev.z+dz*t-side*si*.55*size-co*.65*size,q=constrain(x,z,.3);if(s.fuelTrails.length>=FUEL_CAP)s.fuelTrails.shift();s.fuelTrails.push({...q,source:w.id,life:v.life,total:v.life,radius:Math.max(.28,v.radius),damage:v.damage,burnDamage:v.burnDamage,burnDuration:v.burnDuration});emitted=true}}
+ s.fuelTrails??=[];for(let at=spacing-carry;at<=d+1e-8;at+=spacing){const t=at/d,a=prev.yaw+Math.atan2(Math.sin(now.yaw-prev.yaw),Math.cos(now.yaw-prev.yaw))*t,co=Math.cos(a),si=Math.sin(a),size=p.size||.72,c=chassis(p.chassisId),axle=c.family==='bike'?.12:c.axleX||c.width*.42,rear=c.axleZ;
+ for(const side of [-1,1]){const x=prev.x+dx*t+side*co*axle*size-si*rear*size,z=prev.z+dz*t-side*si*axle*size-co*rear*size,q=constrain(x,z,.3);if(s.fuelTrails.length>=FUEL_CAP)s.fuelTrails.shift();s.fuelTrails.push({...q,source:w.id,life:v.life,total:v.life,radius:Math.max(.28,v.radius),damage:v.damage,burnDamage:v.burnDamage,burnDuration:v.burnDuration});emitted=true}}
  w.fuelCarry=(carry+d)%spacing;return emitted;
 }
 export function resetFuelEmitters(s){for(const w of s.weapons){w.fuelPose=null;w.fuelCarry=0;for(const c of Object.values(w.componentState||{})){c.fuelPose=null;c.fuelCarry=0}}}

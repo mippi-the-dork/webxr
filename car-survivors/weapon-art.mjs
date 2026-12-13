@@ -10,3 +10,19 @@ export function markVisual(e,time){if(!e.wreckMark||e.hp<=0)return null;return {
 const assemblyCache=new Map();
 export function weaponAssembly(id){if(assemblyCache.has(id))return assemblyCache.get(id);const def=allWeapons.find(w=>w.id===id);if(!def)return [];const components=def.components||[id],n=components.length;const modules=components.map((component,i)=>{const d=allWeapons.find(w=>w.id===component),behavior=d.behavior;const scale=n===1?1:n===2?.62:n===3?.49:.43;const x=n===1?0:n===2?(i-.5)*.65:(i%2-.5)*.60;const z=n<=2?0:(Math.floor(i/2)-.5)*.75;return Object.freeze({id:component,behavior,x,z,scale,parts:weaponArt(behavior,def.advanced||d.advanced)})});const result=Object.freeze(modules);assemblyCache.set(id,result);return result}
 export const ATTACHMENT_PART_CAP=192;
+
+// Shared chassis-relative physical installation, independent of attack simulation.
+const regionFor={distance:'front','boost-arc':'front',cleaver:'flanks',broadside:'flanks',rear:'rear',fuel:'rear',oil:'rear',mine:'rear'};
+export function weaponMounts(weapons,c){
+ const groups=new Map();for(const w of weapons.slice(0,6))for(const m of weaponAssembly(w.id)){const region=regionFor[m.behavior]||'roof';if(!groups.has(region))groups.set(region,[]);groups.get(region).push({...m,owner:w.id,region})}
+ const out=[];for(const [region,group] of groups)for(const [i,m] of group.entries()){
+ const n=group.length,lane=(i+.5)/n-.5,bodyTop=c.bodyY+c.height/2,roof=c.cabinY+c.cabinHeight/2;
+ let x=0,y=roof+.12,z=c.cabinZ,k=m.scale;
+ if(region==='roof'){const cols=Math.min(3,n),rows=Math.ceil(n/cols);x=((i%cols+.5)/cols-.5)*c.cabinWidth*.84;z+=((Math.floor(i/cols)+.5)/rows-.5)*c.cabinLength*.9;k*=Math.min(1,c.cabinWidth/(cols*.78),c.cabinLength/(rows*.86))}
+ else if(region==='front'){x=lane*c.width*.9;y=c.bodyY;z=c.length/2+.20;k*=Math.min(1,c.width/(n*.95))}
+ else if(region==='rear'){x=lane*c.width*.85;y=bodyTop+.08;z=-c.length/2+.18;k*=Math.min(1,c.width/(n*.8))}
+ else {y=c.bodyY;z=lane*c.length*.7;k*=Math.min(1,c.length/(n*.75))}
+ if(region==='flanks'){for(const side of [-1,1]){const parts=m.parts.filter(p=>p.x*side>0).map(p=>({...p,x:p.x-side*.65}));out.push({...m,x:side*(c.width/2+.17),y,z,scale:k,parts:parts.length?parts:m.parts,yawOffset:0,fixed:true,side})}}
+ else out.push({...m,x,y,z,scale:k,yawOffset:m.behavior==='rear'?Math.PI:0,fixed:region!=='roof'});
+ }return out;
+}
