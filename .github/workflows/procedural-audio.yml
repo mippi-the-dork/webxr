@@ -26,3 +26,5 @@ jobs:
       - run: node car-survivors/audio/weapon-audio.test.mjs
 
       - run: node car-survivors/audio/destruction.test.mjs
+
+      - run: node car-survivors/audio/enemy-audio.test.mjs
