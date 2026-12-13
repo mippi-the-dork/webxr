@@ -98,8 +98,8 @@ test('matched expedition route variety and condition exposure across lengths',()
 // The policies intentionally differ in target priority and environmental awareness.
 import {alive,unit,unitActions,targets,act,checkpoint,beginEnemy,enemyAction,distance,facing,orient,actionSpec} from '../hex-combat.mjs';
 const bossStudyIds=['miresovereign','drownedcolossus','fallenarchitect','oathkeeper','rustwarden','titan'];
-function bossStudy(id,health,policy){
- const s=encounterState(id,health),counts={},hazards={},blocked={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+function bossStudy(id,health,policy,mods=[]){
+ const s=encounterState(id,health,mods),counts={},hazards={},blocked={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
  const heroes=state=>alive(state).filter(u=>u.team==='player'),enemies=state=>alive(state).filter(u=>u.team==='enemy'),sum=xs=>xs.reduce((n,u)=>n+u.hp,0);
  function record(events){for(const e of events){if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[])if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;}}
  function evaluate(next,actor,action,target){
@@ -141,10 +141,27 @@ function bossStudy(id,health,policy){
   else {if(policy==='counterplay')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
   steps++;
  }
- return {id,health,policy,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,waits,trace};
+ return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,waits,trace};
 }
 test('boss combat diagnostic compares pressure and counterplay with bounded deterministic policies',()=>{
  for(const id of bossStudyIds)for(const health of [{v:12,r:8,g:9},{v:9,r:6,g:7},{v:6,r:4,g:5}])for(const policy of ['pressure','counterplay']){
   const row=bossStudy(id,health,policy);assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);console.log('HEX_BOSS_STUDY '+JSON.stringify(row));
  }
+});
+
+test('boss study compares representative three-stone builds with baseline attrition',()=>{
+ const builds={reach:['edge','sight','reach'],terrain:['faultstrike','highground','tremor'],coordination:['faultstrike','followthrough','earthshot']};
+ for(const [build,mods] of Object.entries(builds)){
+  for(const id of mods){assert.ok(MODIFIERS[id],id);assert.ok(!MODIFIERS[id].requires,'Missing prerequisite for '+id);}
+  for(const id of bossStudyIds)for(const health of [{v:12,r:8,g:9},{v:9,r:6,g:7},{v:6,r:4,g:5}]){
+   const row=bossStudy(id,health,'counterplay',mods);
+   assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);
+   console.log('HEX_BOSS_BUILD '+JSON.stringify({build,...row}));
+  }
+ }
+});
+test('Stone Titan modern layout retains depression with a legal first climbing step',()=>{
+ const s=encounterState('titan'),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ assert.equal(s.tiles[at(0,0)].h,-2);assert.equal(s.tiles[at(1,0)].h,-1);
+ const old=encounterState('titan',null,[],2);assert.equal(old.tiles[at(1,0)].h,0);
 });
