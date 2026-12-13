@@ -2,7 +2,7 @@
 import {buildAwareOffers,setAffinity} from './hex-build-rewards.mjs';
 import {CONDITIONS,applyCondition} from './hex-conditions.mjs';
 import {encounterState,ENCOUNTERS} from './hex-encounters.mjs';
-import {CLASSES,MODIFIERS,AP_STONES,GOD_STONES,CAMPAIGN_STONES,validState,unit,checkpoint} from './hex-combat.mjs';
+import {CLASSES,MODIFIERS,AP_STONES,GOD_STONES,CAMPAIGN_STONES,STONE_SETS,validState,unit,checkpoint} from './hex-combat.mjs';
 import {rewardOptions as catalogRewards,chooseReward as catalogChoose,recoveryPreview} from './hex-classic-rewards.mjs';
 export const EXPEDITION_KEY='tectonic-tactics.hex.expedition.v1';
 const ids=['v','r','g'],kinds={v:'vanguard',r:'ranger',g:'geomancer'};
@@ -10,7 +10,7 @@ const hpFull=()=>Object.fromEntries(ids.map(id=>[id,CLASSES[kinds[id]].hp]));
 function battle(id,hp,mods,layoutVersion=3){const s=encounterState(id,hp,mods,layoutVersion);s.expedition=true;return s;}
 export const JOBS=Object.keys(MODIFIERS).filter(id=>MODIFIERS[id].job);
 export function expeditionLength(r){return r.length??4;}
-export function newExpedition(seed=1,startingJob=null,length=36){if(![12,24,36].includes(length))throw Error('Invalid expedition length');if(startingJob!==null&&!JOBS.includes(startingJob))throw Error('Invalid starting job');const hp=hpFull(),modifiers=startingJob?[startingJob]:[];return {version:1,runId:globalThis.crypto?.randomUUID?.()??String(Date.now())+'-'+String(seed),catalog:14,hexRecovery:true,apRewards:true,conditions:true,conditionCatalog:2,camps:true,events:true,tradeEvents:true,objectiveEligibility:1,buildRewards:1,shortRewardCatalog:2,godRewards:1,godCatalog:2,progressionRules:1,replayRules:1,routeVariety:1,classicVariety:1,routeFreshness:1,campBuildAffinity:1,biomeBosses:1,layoutVersion:3,salvage:0,length,startingJob,seed:seed>>>0,stage:0,node:'ridge',status:'battle',hp,modifiers,history:[],rewards:[],battle:battle('ridge',hp,modifiers)};}
+export function newExpedition(seed=1,startingJob=null,length=36){if(![12,24,36].includes(length))throw Error('Invalid expedition length');if(startingJob!==null&&!JOBS.includes(startingJob))throw Error('Invalid starting job');const hp=hpFull(),modifiers=startingJob?[startingJob]:[];return {version:1,runId:globalThis.crypto?.randomUUID?.()??String(Date.now())+'-'+String(seed),catalog:14,hexRecovery:true,apRewards:true,conditions:true,conditionCatalog:2,camps:true,events:true,tradeEvents:true,objectiveEligibility:1,buildRewards:1,shortRewardCatalog:2,godRewards:1,godCatalog:2,progressionRules:1,replayRules:1,routeVariety:1,classicVariety:1,routeFreshness:1,campBuildAffinity:1,campTradeAffinity:1,biomeBosses:1,layoutVersion:3,salvage:0,length,startingJob,seed:seed>>>0,stage:0,node:'ridge',status:'battle',hp,modifiers,history:[],rewards:[],battle:battle('ridge',hp,modifiers)};}
 const seeded=(a,seed)=>{let x=seed>>>0;const out=[...a];for(let i=out.length-1;i>0;i--){x=(Math.imul(x,1664525)+1013904223)>>>0;const j=x%(i+1);[out[i],out[j]]=[out[j],out[i]];}return out;};
 function extendedRewards(r){if(r.status!=='reward')return [];const boss=r.stage%4===3,elite=r.battle?.condition==='elite',act=Math.floor(r.stage/4),eligible=Object.keys(MODIFIERS).filter(id=>{const m=MODIFIERS[id];return m.rarity!=='god'&&r.hp[m.unit]>0&&!r.modifiers.includes(id)&&(!m.requires||r.modifiers.includes(m.requires))&&(!m.job||boss&&!r.modifiers.some(x=>MODIFIERS[x]?.job&&MODIFIERS[x].unit===m.unit))&&!AP_STONES[id]&&((m.rarity??'common')!=='legendary'||(boss||elite)&&act>=1)&&((m.rarity??'common')!=='epic'||act>=1);});const pool=seeded(eligible,r.seed+r.stage*7919),offers=['recover'];for(const hero of ids){const picks=pool.filter(id=>MODIFIERS[id].unit===hero);if(picks.length)offers.push(picks[0]);}if(boss||elite){const advanced=pool.find(id=>!offers.includes(id)&&!MODIFIERS[id].curse&&['epic','legendary'].includes(MODIFIERS[id].rarity));if(advanced)offers.push(advanced);else if(elite){const fallback=pool.find(id=>!offers.includes(id));if(fallback)offers.push(fallback);}}if(r.apRewards&&r.stage===7&&!r.modifiers.some(id=>AP_STONES[id])){const hero=ids.filter(id=>r.hp[id]>0);if(hero.length){const id=hero[r.seed%hero.length];offers.push('tempo-'+id,'reserve-'+id);}}return [...offers,'skip'];}
 function originalRewardOptions(r){if(expeditionLength(r)>=24||(expeditionLength(r)===12&&r.shortRewardCatalog===2))return extendedRewards(r);const offers=catalogRewards(r).filter(id=>id==='recover'||id==='skip'||Object.hasOwn(MODIFIERS,id));if(!r.apRewards||r.stage!==7||r.status!=='reward')return offers;const eligible=Object.keys(AP_STONES).filter(id=>r.hp[AP_STONES[id].unit]>0&&!r.modifiers.some(m=>AP_STONES[m]?.unit===AP_STONES[id].unit));const hero=ids.filter(id=>eligible.includes('tempo-'+id));if(!hero.length)return offers;const id=hero[(r.seed>>>0)%hero.length];return [...offers.filter(x=>x!=='skip'),'tempo-'+id,'reserve-'+id,'skip'];}
@@ -79,13 +79,48 @@ function campStock(r,stock,limit){
  if(score>0&&!offers.some(id=>setAffinity(id,r.modifiers)>=score))offers[offers.length-1]=best;
  return offers;
 }
+// Evaluate the entire trade, including sacrificed stones, rather than rarity alone.
+function tradeSetDelta(owned,lost,gained){
+ const after=new Set([...owned.filter(id=>!lost.includes(id)),gained]);
+ let completed=0,broken=0,progress=0;
+ for(const set of Object.values(STONE_SETS)){
+  const before=set.requires.filter(id=>owned.includes(id)).length,next=set.requires.filter(id=>after.has(id)).length;
+  if(before===set.requires.length&&next<before)broken++;
+  if(next===set.requires.length&&before<next)completed++;
+  progress+=next-before;
+ }
+ return completed*100-broken*150+progress*10;
+}
+function rankedTrades(r,candidates){
+ const ranked=candidates.map(c=>({...c,score:tradeSetDelta(r.modifiers,c.lost,c.gained)})).sort((a,b)=>b.score-a.score);
+ const chosen=[],outputs=new Set();
+ for(const c of ranked){if(outputs.has(c.gained))continue;chosen.push(c.offer);outputs.add(c.gained);if(chosen.length===3)return chosen;}
+ for(const c of ranked){if(!chosen.some(o=>o.id===c.offer.id))chosen.push(c.offer);if(chosen.length===3)break;}
+ return chosen;
+}
 function tradeOptions(r){
  if(!r.tradeEvents||r.stage<4)return [];
  const owned=r.modifiers,stock=seeded(Object.keys(MODIFIERS).filter(id=>{const m=MODIFIERS[id];return m.rarity!=='god'&&!owned.includes(id)&&r.hp[m.unit]>0&&!m.job&&!m.curse&&!AP_STONES[id]&&(!m.requires||owned.includes(m.requires));}),r.seed+r.stage*1297);
  const leaves=owned.filter(id=>tradable(r,id));const offers=[],event=(r.seed+r.stage)%4;
  if(event===0){for(const id of campStock(r,stock.filter(id=>tier(id)<=3&&(r.campBuildAffinity!==1||r.salvage>=tier(id)+2)),3)){const cost=tier(id)+2;if(r.salvage>=cost)offers.push({id:'buy-'+id,name:'Merchant: '+MODIFIERS[id].name,description:MODIFIERS[id].description+' Costs '+cost+' salvage.'});}}
- if(event===1){for(const old of leaves){const id=stock.find(id=>MODIFIERS[id].unit===MODIFIERS[old].unit&&tier(id)<=tier(old)&&MODIFIERS[id].requires!==old);if(id)offers.push({id:'swap-'+old+'~'+id,name:'Exchange '+MODIFIERS[old].name+' for '+MODIFIERS[id].name,description:MODIFIERS[id].description});if(offers.length>=3)break;}}
- if(event===2){for(const id of stock.filter(id=>tier(id)===3)){const pair=leaves.filter(m=>MODIFIERS[m].unit===MODIFIERS[id].unit&&tier(m)<=2&&m!==MODIFIERS[id].requires).slice(0,2);if(pair.length===2)offers.push({id:'forge-'+pair.join('~')+'~'+id,name:'Forge '+MODIFIERS[id].name,description:'Consume '+pair.map(m=>MODIFIERS[m].name).join(' and ')+'. '+MODIFIERS[id].description});if(offers.length>=3)break;}}
+ if(event===1&&r.campTradeAffinity===1){
+  const candidates=[];
+  for(const old of leaves)for(const id of stock.filter(id=>MODIFIERS[id].unit===MODIFIERS[old].unit&&tier(id)<=tier(old)&&MODIFIERS[id].requires!==old)){
+   candidates.push({lost:[old],gained:id,offer:{id:'swap-'+old+'~'+id,name:'Exchange '+MODIFIERS[old].name+' for '+MODIFIERS[id].name,description:MODIFIERS[id].description}});
+  }
+  offers.push(...rankedTrades(r,candidates));
+ }else if(event===1){for(const old of leaves){const id=stock.find(id=>MODIFIERS[id].unit===MODIFIERS[old].unit&&tier(id)<=tier(old)&&MODIFIERS[id].requires!==old);if(id)offers.push({id:'swap-'+old+'~'+id,name:'Exchange '+MODIFIERS[old].name+' for '+MODIFIERS[id].name,description:MODIFIERS[id].description});if(offers.length>=3)break;}}
+ if(event===2&&r.campTradeAffinity===1){
+  const candidates=[];
+  for(const id of stock.filter(id=>tier(id)===3)){
+   const eligible=leaves.filter(m=>MODIFIERS[m].unit===MODIFIERS[id].unit&&tier(m)<=2&&m!==MODIFIERS[id].requires);
+   for(let i=0;i<eligible.length;i++)for(let j=i+1;j<eligible.length;j++){
+    const pair=[eligible[i],eligible[j]];
+    candidates.push({lost:pair,gained:id,offer:{id:'forge-'+pair.join('~')+'~'+id,name:'Forge '+MODIFIERS[id].name,description:'Consume '+pair.map(m=>MODIFIERS[m].name).join(' and ')+'. '+MODIFIERS[id].description}});
+   }
+  }
+  offers.push(...rankedTrades(r,candidates));
+ }else if(event===2){for(const id of stock.filter(id=>tier(id)===3)){const pair=leaves.filter(m=>MODIFIERS[m].unit===MODIFIERS[id].unit&&tier(m)<=2&&m!==MODIFIERS[id].requires).slice(0,2);if(pair.length===2)offers.push({id:'forge-'+pair.join('~')+'~'+id,name:'Forge '+MODIFIERS[id].name,description:'Consume '+pair.map(m=>MODIFIERS[m].name).join(' and ')+'. '+MODIFIERS[id].description});if(offers.length>=3)break;}}
  if(event===3){offers.push({id:'vault-salvage',name:'Treasure Vault: salvage',description:'Collect 3 salvage.'});const id=campStock(r,stock.filter(id=>tier(id)<=2),1)[0];if(id)offers.push({id:'vault-'+id,name:'Treasure Vault: '+MODIFIERS[id].name,description:MODIFIERS[id].description});}
  return offers;
 }
