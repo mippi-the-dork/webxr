@@ -101,22 +101,23 @@ const bossStudyIds=['miresovereign','drownedcolossus','fallenarchitect','oathkee
 function bossStudy(id,health,policy,mods=[]){
  const s=encounterState(id,health,mods),counts={},hazards={},blocked={},procs={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
  const heroes=state=>alive(state).filter(u=>u.team==='player'),enemies=state=>alive(state).filter(u=>u.team==='enemy'),sum=xs=>xs.reduce((n,u)=>n+u.hp,0);
- function record(events){for(const e of events){if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
+ function record(events){for(const e of events){if(policy==='specialized'&&e.type==='action'&&unit(s,e.id)?.team==='player'){const key='player:'+e.action;counts[key]=(counts[key]??0)+1;}if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
  function evaluate(next,actor,action,target){
   const old=unit(s,actor),u=unit(next,actor),foes=enemies(next),before=enemies(s);
   const dealt=sum(before)-sum(foes),lost=sum(heroes(s))-sum(heroes(next)),kills=before.length-foes.length;
   let value=dealt*4+kills*12-lost*8-actionSpec(s,actor,action).cost*.15;
   if(next.outcome==='victory')return 10000;if(next.outcome==='defeat')return -10000;
+  const specialized=policy==='specialized';
   const dist=(state,v)=>Math.min(8,...enemies(state).map(w=>distance(state,v.pos,w.pos)));
-  if(['move','reposition'].includes(action)){
+  if(['move','reposition'].includes(action)||(specialized&&['leap','lunge','dash'].includes(action)&&old.pos!==u.pos)){
    value+=(dist(s,old)-dist(next,u))*1.15;
-   if(policy==='counterplay'){
+   if(policy==='counterplay'||policy==='specialized'){
     value+=(next.tiles[u.pos].h-s.tiles[old.pos].h)*.65;
     if(next.tiles[u.pos].surface==='mud')value-=.8;
     for(const w of foes.filter(w=>w.role==='drownedcolossus'))if(distance(next,w.pos,u.pos)===1)value-=1;
    }
   }
-  if(policy==='counterplay'){
+  if(policy==='counterplay'||policy==='specialized'){
    const mender=before.find(w=>w.kind==='medic');
    if(mender&&before.some(w=>w.role==='oathkeeper'))value+=(mender.hp-unit(next,mender.id).hp)*2;
    const boss=before.find(w=>w.role==='miresovereign'||w.role==='fallenarchitect');
@@ -129,7 +130,8 @@ function bossStudy(id,health,policy,mods=[]){
   if(s.phase==='enemy'){s.events=[];const result=enemyAction(s);record(s.events);if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(waits[w.role??w.kind]??0)+1;if(id==='titan')trace.push({round:s.round,id:w.id,pos:s.coordinates[w.pos],height:s.tiles[w.pos].h,heroes:heroes(s).map(v=>({id:v.id,pos:s.coordinates[v.pos],height:s.tiles[v.pos].h,hp:v.hp}))});}steps++;continue;}
   let best=null;
   for(const u of heroes(s))for(const a of unitActions(s,u.id)){
-   if(!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
+   if(policy!=='specialized'&&!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
+   if(policy==='specialized'&&!['move','reposition','strike','shoot','shove','raise','lower','lunge','riposte','volley','leap','pinning','rune','pebble','excavate','cleave','snipe','dash','bulwark','fieldaid','siphon','pulse'].includes(a))continue;
    for(const target of targets(s,u.id,a)){
     const next=checkpoint(s);next.events=[];if(!act(next,u.id,a,target).ok)continue;
     const score=evaluate(next,u.id,a,target);
@@ -138,7 +140,7 @@ function bossStudy(id,health,policy,mods=[]){
   }
   s.events=[];
   if(best&&best.score>.05){assert.ok(act(s,best.id,best.a,best.target).ok);record(s.events);}
-  else {if(policy==='counterplay')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
+  else {if(policy==='counterplay'||policy==='specialized')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
   steps++;
  }
  return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace};
@@ -385,6 +387,22 @@ test('curse combat diagnostic compares matched builds before and after acquisiti
    const acquired=bossStudy(encounter,paid,'counterplay',[...prerequisites,id]);
    for(const row of [normal,cursed,acquired]){assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);}
    console.log('HEX_CURSE_STUDY '+JSON.stringify({id,hero:m.unit,prerequisites,encounter,normal:summarize(normal),cursed:summarize(cursed),acquired:summarize(acquired)}));
+  }
+ }
+});
+
+
+// Compare the three Job-dependent curses against their own prerequisite-only controls.
+// The original policy remains intact for historical comparisons.
+test('specialized curse policy exercises Job-specific damage and recovery',()=>{
+ for(const id of ['mudbound','heavycrystal','slowmend']){
+  const m=MODIFIERS[id];assert.ok(m?.curse&&m.requires);
+  for(const encounter of ['titan','miresovereign'])for(const policy of ['counterplay','specialized']){
+   const health={v:9,r:6,g:7};
+   const baseline=bossStudy(encounter,health,policy,[m.requires]);
+   const cursed=bossStudy(encounter,health,policy,[m.requires,id]);
+   for(const row of [baseline,cursed])assert.ok(row.steps<=160);
+   console.log('HEX_CURSE_SPECIALIZED '+JSON.stringify({id,encounter,policy,baseline,cursed}));
   }
  }
 });
