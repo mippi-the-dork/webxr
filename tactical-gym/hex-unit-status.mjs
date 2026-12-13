@@ -1,5 +1,8 @@
 // Shared status icon vocabulary; labels remain available for inspection and accessibility.
 const ICONS={
+ mirearmor:{color:'#b3d492',path:'M12 3 20 6v7c0 4-5 7-8 8-3-1-8-4-8-8V6Z M7 11q2-2 5 0t5 0M7 15q2-2 5 0t5 0'},
+ elevationarmor:{color:'#e3bc75',path:'M12 3 20 6v7c0 4-5 7-8 8-3-1-8-4-8-8V6Z M7 14h10M9 11h6M11 8h2'},
+ oatharmor:{color:'#f1d18a',path:'M12 3 20 6v7c0 4-5 7-8 8-3-1-8-4-8-8V6Z M12 8v9M8 12h8'},
  priority:{color:'#ffad9b',path:'M12 3v18M3 12h18M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10'},
  guarded:{color:'#a8d5ef',path:'M12 3 20 6v7c0 4-5 7-8 8-3-1-8-4-8-8V6Z M8 12l3 3 5-6'},
  braced:{color:'#a8d5ef',path:'M12 3 20 6v7c0 4-5 7-8 8-3-1-8-4-8-8V6Z M8 10h8M8 14h8'},
