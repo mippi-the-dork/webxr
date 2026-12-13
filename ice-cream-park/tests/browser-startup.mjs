@@ -60,8 +60,23 @@ try{
    await page.locator('#guided-next').click();
    await page.locator('#palette [data-type="mango"]').click();
    await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Build here');
+   // Complete the first guided lesson through the public UI, not a simulation shortcut.
+   await page.locator('#view').press('Enter');
+   await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Watch the four beats');
+   await page.locator('#guided-next').click();
+   await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='This is the stand’s reach');
+   await page.locator('#guided-next').click();
+   await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Start the order');
+   await page.locator('#start').click();
+   await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='One scoop!'&&!document.querySelector('#guided-next').disabled,{},{timeout:45000});
+   await page.locator('#guided-next').click();
+   await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Great work!',{},{timeout:60000});
+   assert.equal(await page.locator('#good').textContent(),'2','both practice cones accepted');
+   assert.equal(await page.locator('#bad').textContent(),'0','no rejected cones');
+   await page.locator('#start').click();
+   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('scoop-loop-guided-v1')||'{}').done?.includes('timing'));
    assert.deepEqual(errors,[]);
-   console.log('PASS '+name);
+   console.log('PASS '+name+' (startup and first guided order)');
   }catch(e){
    await page.screenshot({path:'startup-'+name.replaceAll(' ','-')+'.png'}).catch(()=>{});
    console.error('Browser errors:',errors);
