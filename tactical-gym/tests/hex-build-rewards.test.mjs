@@ -253,7 +253,7 @@ test('camp forge prefers spare ingredients to active set components',()=>{
  
 // Matched synthetic victories isolate camp opportunity costs from combat skill.
 // Apply identical authored attrition per stage; never infer human win rates from these paths.
-function studyCampEconomy(seed,length,policy,attrition,independent,medical){
+function studyCampEconomy(seed,length,policy,attrition,independent,medical,valuation='flat'){
  const r=newExpedition(seed,null,length);if(!independent)delete r.independentMerchant;if(!medical)delete r.medicalSupplies;
  const counts={},opportunities={},metrics={earned:0,spent:0,vaultIncome:0,merchantVisits:0,affordableVisits:0,merchantChoices:0,healingAvailable:0,healingForgone:0,hpRestored:0,hpSacrificed:0,setsCompleted:0,setsBroken:0,peakSalvage:0};
  const sumHP=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
@@ -282,7 +282,8 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical){
     const next=e.next,added=next.modifiers.filter(id=>!r.modifiers.includes(id)),lost=r.modifiers.filter(id=>!next.modifiers.includes(id)),sets=new Set(activeStoneSets(next.modifiers));
     const completed=[...sets].filter(id=>!beforeSets.has(id)).length,broken=[...beforeSets].filter(id=>!sets.has(id)).length;
     const gain=sumHP(next.hp)-hp,price=balance-next.salvage;
-    const build=completed*24-broken*35+added.reduce((n,id)=>n+2+setAffinity(id,r.modifiers)*.08,0)-lost.length*2;
+    const weight=id=>({common:1,uncommon:2,rare:3,epic:5,legendary:8,god:12})[MODIFIERS[id].rarity??'common']??1;
+    const build=completed*24-broken*35+(valuation==='rarity'?added.reduce((n,id)=>n+weight(id)+setAffinity(id,r.modifiers.filter(m=>!lost.includes(m)))*.08,0)-lost.reduce((n,id)=>n+weight(id),0):added.reduce((n,id)=>n+2+setAffinity(id,r.modifiers)*.08,0)-lost.length*2);
     if(policy==='hoard')return price>0?-1000:gain*2+build+(-price)*3;
     if(policy==='recovery')return gain*5+build-price*.5;
     return gain*.8+build-price*.65;
@@ -301,7 +302,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical){
   const routes=routeOptions(r);assert.ok(routes.length);assert.ok(enterNode(r,routes[(seed+stage)%routes.length]));
  }
  assert.equal(r.salvage,metrics.earned+metrics.vaultIncome-metrics.spent);
- return {seed,length,policy,attrition,counts,opportunities,...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp)};
+ return {seed,length,policy,attrition,valuation,counts,opportunities,...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp)};
 }
 test('camp economy compares matched spending and recovery policies',()=>{
  for(const [independent,medical] of [[false,false],[true,false],[true,true]])for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['hoard','recovery','build']){
@@ -330,4 +331,13 @@ test('paid medical supplies share purchase allowance and leave normal camp activ
  assert.ok(chooseCamp(r,'medic-v'));assert.ok(!campOptions(r).some(o=>o.id.startsWith('buy-')||o.id.startsWith('medic-')));
  const saved=JSON.parse(JSON.stringify(r));assert.ok(chooseCamp(saved,'rest-v'));assert.equal(saved.hp.v,12);assert.equal(saved.salvage,7);assert.equal(campOptions(saved).length,0);
  const buyer=structuredClone(legacy);buyer.medicalSupplies=1;const buy=campOptions(buyer).find(o=>o.id.startsWith('buy-'));assert.ok(buy);assert.ok(chooseCamp(buyer,buy.id));assert.ok(!campOptions(buyer).some(o=>o.id.startsWith('medic-')));
+});
+
+test('forge opportunity sensitivity compares flat and rarity-weighted valuation',()=>{
+ for(const length of [24,36])for(const attrition of ['light','heavy'])for(const valuation of ['flat','rarity']){
+  const rows=[1,2,3,4,17,43,211,999].map(seed=>studyCampEconomy(seed,length,'build',attrition,true,true,valuation));
+  const sum=key=>rows.reduce((n,r)=>n+r[key],0);
+  const counts={},opportunities={};for(const row of rows){for(const [k,v] of Object.entries(row.counts))counts[k]=(counts[k]??0)+v;for(const [k,v] of Object.entries(row.opportunities))opportunities[k]=(opportunities[k]??0)+v;}
+  console.log('HEX_FORGE_SENSITIVITY '+JSON.stringify({length,attrition,valuation,n:rows.length,counts,opportunities,stones:sum('stones'),activeSets:sum('activeSets'),spent:sum('spent'),remaining:sum('remaining'),hpRestored:sum('hpRestored'),finalHP:sum('finalHP'),setsBroken:sum('setsBroken')}));
+ }
 });
