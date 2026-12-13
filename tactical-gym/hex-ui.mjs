@@ -363,7 +363,7 @@ function campIllustration(id){const t=document.createElement('template');t.inner
 function campStone(id,role){const m=MODIFIERS[id],item=document.createElement('span');item.className='camp-stone';item.dataset.role=role;item.append(stoneIcon(id,m));rewardText(item,'span','',m.name);return item;}
 function showCampReceipt(c){if(!campReceipt)return;const data=campReceipt;campReceipt=null;const banner=document.createElement('div');banner.className='reward-acquired camp-receipt';banner.setAttribute('role','status');banner.append(data.gained.length?stoneIcon(data.gained[0],MODIFIERS[data.gained[0]]):menuArt(data.health.length?'heal':'continue'));rewardText(banner,'strong','',data.name==='Continue journey'?'Journey continues':data.name+' complete');c.append(banner);}
 function renderCamp(c){
- c.classList.add('camp-screen');const header=document.createElement('header');header.className='camp-heading';rewardText(header,'h3','','Field Camp');rewardText(header,'p','',expedition.independentMerchant===1?'Choose one camp activity. When available, purchase one Stone before choosing your activity.':'Choose one activity before continuing.');if(expedition.independentMerchant===1&&expedition.merchantHistory?.some(x=>x.stage===expedition.stage))rewardText(header,'p','','Merchant purchase complete. Your camp activity is still available.');c.append(header);
+ c.classList.add('camp-screen');const header=document.createElement('header');header.className='camp-heading';rewardText(header,'h3','','Field Camp');rewardText(header,'p','',expedition.independentMerchant===1?'Choose one camp activity. When available, make one paid purchase before choosing your activity.':'Choose one activity before continuing.');if(expedition.independentMerchant===1&&expedition.merchantHistory?.some(x=>x.stage===expedition.stage))rewardText(header,'p','','Paid purchase complete. Your camp activity is still available.');c.append(header);
  const locations=document.createElement('div');locations.className='camp-locations';c.append(locations);
  let chosen=false;
  function commit(id){if(chosen)return;const data=campCardData(expedition,id);if(!data)return;chosen=true;if(!chooseCamp(expedition,id)){chosen=false;return;}persistExpedition();campReceipt=data;expeditionMenu();}
@@ -379,7 +379,7 @@ function renderCamp(c){
    rewardText(b,'span','camp-effect',data.description);
    for(const change of data.changes){const line=document.createElement('div');line.className='reward-change';rewardText(line,'span','',change.hero+' · '+change.label);rewardText(line,'span','reward-before',String(change.before));rewardText(line,'span','reward-arrow','→');rewardText(line,'strong','reward-after',String(change.after));b.append(line);}
    for(const set of data.sets)rewardText(b,'small','camp-set',set.name+' · '+set.before+'/'+set.total+' → '+set.after+'/'+set.total+(set.after===set.total?' · Activates: '+set.description:set.before===set.total?' · Bonus lost':''));
-   rewardText(b,'span','camp-action',({rest:'Treat wounds',rescue:'Rescue hero',study:'Study stone',train:'Begin training',shrine:'Accept curse',purify:'Remove curse',buy:'Purchase stone',swap:'Exchange stones',forge:'Forge stone',vault:'Claim treasure'})[data.kind]??'Choose activity');
+   rewardText(b,'span','camp-action',({rest:'Treat wounds',rescue:'Rescue hero',study:'Study stone',train:'Begin training',shrine:'Accept curse',purify:'Remove curse',buy:'Purchase stone',medic:'Purchase treatment',swap:'Exchange stones',forge:'Forge stone',vault:'Claim treasure'})[data.kind]??'Choose activity');
   }
  }
 }
