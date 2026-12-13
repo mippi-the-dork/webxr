@@ -8,7 +8,7 @@ test('mandatory tutorials follow campaign order and skip previously passed intro
  const p=initial();assert.equal(pendingLesson(p,0),'timing');p.done.push('timing');
  assert.equal(pendingLesson(p,0),'coverage');p.done.push('coverage');assert.equal(pendingLesson(p,0),null);
  assert.equal(pendingLesson(p,1),'stack');p.done.push('stack');assert.equal(pendingLesson(p,2),null);
- assert.equal(pendingLesson(p,3),'speed');p.done.push('speed');assert.equal(pendingLesson(p,5),'cherry');p.done.push('cherry');assert.equal(pendingLesson(p,6),'cherry-empty');p.done.push('cherry-empty');assert.equal(pendingLesson(p,9),'fast');p.done.push('fast');assert.equal(pendingLesson(p,10),'clash');p.done.push('clash');assert.equal(pendingLesson(p,20),'unscoop');p.done.push('unscoop');assert.equal(pendingLesson(p,24),null);assert.equal(pendingLesson(p,25),'fixed');p.done.push('fixed');assert.equal(pendingLesson(p,29),null);assert.equal(pendingLesson(p,30),'patterns');p.done.push('patterns');assert.equal(pendingLesson(p,35),'hazard');
+ assert.equal(pendingLesson(p,3),'speed');p.done.push('speed');assert.equal(pendingLesson(p,5),'cherry');p.done.push('cherry');assert.equal(pendingLesson(p,6),'cherry-empty');p.done.push('cherry-empty');assert.equal(pendingLesson(p,9),'fast');p.done.push('fast');assert.equal(pendingLesson(p,10),'clash');p.done.push('clash');assert.equal(pendingLesson(p,20),'unscoop');p.done.push('unscoop');assert.equal(pendingLesson(p,24),null);assert.equal(pendingLesson(p,25),'fixed');p.done.push('fixed');assert.equal(pendingLesson(p,29),null);assert.equal(pendingLesson(p,30),'patterns');p.done.push('patterns');assert.equal(pendingLesson(p,35),'hazard');p.done.push('hazard');assert.equal(pendingLesson(p,40),'bird');p.done.push('bird');assert.equal(pendingLesson(p,41),'entry-beat');p.done.push('entry-beat');assert.equal(pendingLesson(p,43),'bird-empty');p.done.push('bird-empty');assert.equal(pendingLesson(p,45),'lanes');p.done.push('lanes');assert.equal(pendingLesson(p,49),null);
  assert.equal(pendingLesson(initial(),5,{0:{perfect:true},1:{perfect:true},3:{perfect:true},5:{perfect:true}}),null);
  assert.equal(pendingLesson({done:[],skipped:true},0),null);
 });
@@ -19,7 +19,7 @@ test('tutorial progress survives a storage round trip and malformed records reco
  assert.deepEqual(loadTutorial(storage),{done:['timing'],skipped:true});
  assert.equal(saveTutorial(null,initial()),false);
 });
-test('all twelve guided lessons use valid targets and reach a successful real simulation outcome',()=>{
+test('all sixteen guided lessons use valid targets and reach a successful real simulation outcome',()=>{
  for(const id of Object.keys(GUIDED_LESSONS)){
   const g=createPracticeGame(id),b=boardFor(g),t=makeTutorial(id);let selected=null,inspect=-1;
   const at=(x,z)=>tileAt(x,z,b).id;
@@ -39,6 +39,7 @@ test('all twelve guided lessons use valid targets and reach a successful real si
    if(spec.action==='hold'){inspect=at(spec.target.x,spec.target.z);assert.ok(g.machines[inspect]);}
    if(spec.action==='pattern'){assert.ok(upgrade(g,inspect,'north'));assert.equal(g.machines[inspect].pattern,'north');}
    if(spec.target.coverage){const slot=at(...spec.target.coverage);assert.ok(g.machines[slot]);}
+   if(spec.action==='route'){assert.equal(g.routeChoice,0);assert.equal(spec.target.selector,'#route-b');g.routeChoice=1;}
    if(spec.action==='start')assert.ok(start(g));
    if(spec.action==='observe'){
     assert.equal(recordTutorialEvent(t,{kind:'process',type:spec.type||'mango',changed:false}),false);
@@ -56,11 +57,11 @@ test('all twelve guided lessons use valid targets and reach a successful real si
 });
 
 test('guided lesson definitions have complete instruction text and supported actions',()=>{
- assert.equal(Object.keys(GUIDED_LESSONS).length,12);
+ assert.equal(Object.keys(GUIDED_LESSONS).length,16);
  for(const [id,steps] of Object.entries(GUIDED_LESSONS))for(const [i,s] of steps.entries()){
   assert.ok(typeof s.title==='string'&&s.title.trim(),id+': '+i+' title');
   assert.ok(typeof s.body==='string'&&s.body.trim(),id+': '+i+' body');
-  assert.ok(['continue','palette','tile','start','observe','finish','hold','pattern'].includes(s.action),id+': '+i+' action');
+  assert.ok(['continue','palette','tile','start','observe','finish','hold','pattern','route'].includes(s.action),id+': '+i+' action');
   assert.ok(s.target,id+': '+i+' target');
  }
 });
