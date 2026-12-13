@@ -22,6 +22,15 @@ export function actionOverlay(s,id,mode,target){
 }
 
 // Derive feedback from committed state changes, never from guessed damage.
+// Boss-specific committed effects retain the shared action family and sound envelope.
+// Only successful, actually changed sites receive effects through fxTargets.
+const bossEffects={
+ miresovereign:{bog:[0x8b9d59,8],strike:[0xaac87b,6]},
+ drownedcolossus:{shove:[0x9edbd1,10]},
+ fallenarchitect:{raise:[0xe3bc75,9],lower:[0xbba178,9]},
+ oathkeeper:{brace:[0xf1d18a,8]}
+};
+function committedEffect(action,role){const base=actionEffect(action),accent=bossEffects[role]?.[action];return accent?{...base,color:accent[0],particles:accent[1]}:base;}
 export function combatCues(before,after){
  let overlap=Math.min(before.events.length,after.events.length);while(overlap&&JSON.stringify(before.events.slice(-overlap))!==JSON.stringify(after.events.slice(0,overlap)))overlap--;const events=after.events.slice(overlap);
  // Event arrays are capped; locate the last action explicitly when one was committed.
@@ -37,7 +46,7 @@ export function combatCues(before,after){
  const shot=actor&&['shoot','snipe','pebble','volley','pinning','tether','scatter','siphon','flare'].includes(action.action)?{from:actor.pos,to:action.target}:null;
  const strike=actor&&['strike','cleave','bulwark','shove','lunge','riposte','sweep','hook'].includes(action.action)?{from:actor.pos,to:action.target}:null;
  const heals=before.units.flatMap(u=>{const v=unit(after,u.id);return v.hp>u.hp?[{id:u.id,pos:v.pos,amount:v.hp-u.hp}]:[];});const status=fresh.filter(e=>e.type==='status'||e.type==='guard').map(e=>({id:e.id,message:e.message}));
- const defeated=hits.filter(h=>h.fallen).map(h=>({id:h.id,from:unit(before,h.id).pos,to:h.pos,drop:fresh.some(e=>e.type==='fall'&&e.id===h.id)}));const cues={actor:actor?.id??null,actorKind:actor?.kind??null,defeated,moves,terrain,stepSurfaces:(moves.find(m=>!m.pushed)?.path??[]).slice(1).map(i=>after.tiles[i]?.surface),waterSites:[...new Set(moves.flatMap(m=>m.path.slice(1)).filter(i=>after.tiles[i]?.surface==='water'))],hits,heals,status,action:action?.action??null,target:action?.target??null,shot,strike,guard:fresh.find(e=>e.type==='guard')?.target??null,outcome:before.outcome===after.outcome?null:after.outcome,events:fresh};return {...cues,impact:impactProfile(cues),fx:actionEffect(cues.action),emphasis:impactEmphasis(cues)};
+ const defeated=hits.filter(h=>h.fallen).map(h=>({id:h.id,from:unit(before,h.id).pos,to:h.pos,drop:fresh.some(e=>e.type==='fall'&&e.id===h.id)}));const cues={actor:actor?.id??null,actorKind:actor?.kind??null,defeated,moves,terrain,stepSurfaces:(moves.find(m=>!m.pushed)?.path??[]).slice(1).map(i=>after.tiles[i]?.surface),waterSites:[...new Set(moves.flatMap(m=>m.path.slice(1)).filter(i=>after.tiles[i]?.surface==='water'))],hits,heals,status,action:action?.action??null,target:action?.target??null,shot,strike,guard:fresh.find(e=>e.type==='guard')?.target??null,outcome:before.outcome===after.outcome?null:after.outcome,events:fresh};return {...cues,impact:impactProfile(cues),fx:committedEffect(cues.action,actor?.role),emphasis:impactEmphasis(cues)};
 }
 
 // Shared markers for flat and 3D presentation; no combat mutations.
