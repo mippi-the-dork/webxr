@@ -341,3 +341,14 @@ test('forge opportunity sensitivity compares flat and rarity-weighted valuation'
   console.log('HEX_FORGE_SENSITIVITY '+JSON.stringify({length,attrition,valuation,n:rows.length,counts,opportunities,stones:sum('stones'),activeSets:sum('activeSets'),spent:sum('spent'),remaining:sum('remaining'),hpRestored:sum('hpRestored'),finalHP:sum('finalHP'),setsBroken:sum('setsBroken')}));
  }
 });
+
+test('training offers one eligible specialization per hero and preserves the activity cost',()=>{
+ const r=newExpedition(1,null,24);r.stage=6;r.status='route';r.modifiers=['guardian','sniper','earthshaper'];r.hp={v:12,r:8,g:9};
+ const offers=campOptions(r).filter(o=>o.id.startsWith('train-'));
+ assert.equal(offers.length,3);
+ assert.equal(new Set(offers.map(o=>MODIFIERS[o.id.slice(6)].unit)).size,3);
+ for(const o of offers){const id=o.id.slice(6),m=MODIFIERS[id],next=campPreview(r,o.id);assert.ok(r.modifiers.includes(m.requires));assert.equal(m.rarity,'epic');assert.equal(next.hp[m.unit],r.hp[m.unit]-3);assert.ok(next.modifiers.includes(id));assert.equal(next.salvage,r.salvage);}
+ const legacy=structuredClone(r);delete legacy.trainingChoice;assert.equal(campOptions(legacy).filter(o=>o.id.startsWith('train-')).length,1);
+ const injured=structuredClone(r);injured.hp.v=3;assert.ok(!campOptions(injured).filter(o=>o.id.startsWith('train-')).some(o=>MODIFIERS[o.id.slice(6)].unit==='v'));
+ assert.deepEqual(campOptions(r),campOptions(r));assert.ok(chooseCamp(r,offers[0].id));assert.equal(campOptions(r).length,0);
+});
