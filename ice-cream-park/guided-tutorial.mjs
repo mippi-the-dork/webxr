@@ -96,11 +96,37 @@ export const GUIDED_LESSONS={
   start,
   {target:{eventTile:true},title:'Hazard first, scoop second',body:'The log removed Apple and Mango replaced it on this beat. Look at the new stack.',action:'observe',event:'process',type:'mango'},
   finish
+ ],
+ bird:[
+  ui('#order-panel','A spoiled scoop is not a good scoop','These cones arrive with Mango. A bird can spoil the top scoop, and covering it does not repair it.'),
+  tile(-3,1,'Select the Unscooper','This stand removes the scoop too early. Wait until after the bird has spoiled it.','tile',{inspect:true}),
+  tile(0,1,'Move the Unscooper here','Remove the spoiled scoop on Beat 4, before the fixed Mango stand replaces it.','tile',{type:'reclaim',empty:[-3,1]}),
+  start,
+  {target:{eventTile:true},title:'Remove the spoiled scoop',body:'The Unscooper removes the top layer, including a spoiled scoop. A later stand can add a fresh one.',action:'observe',event:'process',type:'reclaim'},
+  finish
+ ],
+ 'entry-beat':[
+  ui('#order-panel','Check the entry beat','These cones enter on Beat 3 instead of Beat 1. The stand still activates on Beat 1.'),
+  tile(-3,1,'Select Mango','The path colors are a Beat 1 entry reference, not a guarantee of where every cone will be.','tile',{inspect:true}),
+  tile(-1,1,'Move Mango here','Catch the cone two beats after it enters, when Mango activates.','tile',{type:'mango',empty:[-3,1]}),
+  start,finish
+ ],
+ 'bird-empty':[
+  ui('#order-panel','Empty cones are safe','A bird cannot spoil an empty cone. Delay the scoop until the cone reaches the drop tile.'),
+  tile(-3,1,'Select Mango','This stand adds Mango too early, leaving a scoop for the bird to spoil.','tile',{inspect:true}),
+  tile(1,1,'Move Mango here','The bird acts first. Mango then adds a fresh scoop on the same beat.','tile',{type:'mango',empty:[-3,1]}),
+  start,finish
+ ],
+ lanes:[
+  ui('#order-panel','One order, two paths','This order lets you choose which path the cones enter. The fixed Mango stand reaches only Path B.'),
+  {target:{coverage:[-3,-3]},title:'Check the fixed stand’s reach',body:'Its coverage reaches the blue path. Choose that path before starting production.',action:'continue'},
+  ui('#route-b','Choose Path B','Watch the waiting cones move to the blue entrance.','route'),
+  start,finish
  ]
 };
 export function loadTutorial(storage){try{const x=JSON.parse(storage?.getItem(TUTORIAL_KEY));return {done:Array.isArray(x?.done)?x.done.filter(id=>Object.hasOwn(GUIDED_LESSONS,id)):[],skipped:x?.skipped===true};}catch{return {done:[],skipped:false};}}
 export function saveTutorial(storage,state){try{storage?.setItem(TUTORIAL_KEY,JSON.stringify(state));return !!storage;}catch{return false;}}
-export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['cherry-empty',6],['fast',9],['clash',10],['unscoop',20],['fixed',25],['patterns',30],['hazard',35]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
+export function pendingLesson(state,wave,records={}){if(state.skipped)return null;for(const [id,at] of [['timing',0],['coverage',0],['stack',1],['speed',3],['cherry',5],['cherry-empty',6],['fast',9],['clash',10],['unscoop',20],['fixed',25],['patterns',30],['hazard',35],['bird',40],['entry-beat',41],['bird-empty',43],['lanes',45]]){if(wave>=at&&!records[at]&&!state.done.includes(id))return id;}return null;}
 export function makeTutorial(id){if(!Object.hasOwn(GUIDED_LESSONS,id))return null;return {id,index:0,observed:false,eventTile:null};}
 export const tutorialStep=t=>t?GUIDED_LESSONS[t.id]?.[t.index]??null:null;
 export function advanceTutorial(t,action){if(tutorialStep(t)?.action!==action)return false;t.index++;return true;}
