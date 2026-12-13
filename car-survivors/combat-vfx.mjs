@@ -1,7 +1,8 @@
 import {burstParticles,tickPyro,vehicleDebris} from './pyro.mjs';
 import {sound} from './audio-events.mjs';
 // Cosmetic primitives only; no simulation RNG, damage, or collision effects.
-export const COMBAT_FX_CAP=256,WARNING_CAP=386,MARK_CAP=128;
+export const COMBAT_FX_CAP=256,WARNING_CAP=386,MARK_CAP=128,VOLLEY_LINE_CAP=72;
+export const VOLLEY_OFFSETS=[-.19,0,.19],VOLLEY_SPEED=23,VOLLEY_LIFE=2.2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const palette={mine:0xd7a36a,mortar:0xffad62,fuel:0xff813a,shield:0x88dbff,distance:0xd9b08b,charge:0x8fcaff,sentry:0xe9b17a,revenge:0xff7468,chain:0xc7a5ff,mark:0xff5447,vortex:0x99d9c8,radial:0xffbd70,rail:0xe9efff,rear:0xffae60,'boost-arc':0x65bcff,harpoon:0xc9b4a4,oil:0x746989,broadside:0xffca8c,seeker:0xef673f,repulsor:0x82c4ee,gun:0xffe3a0,scatter:0xffbf65,rocket:0xff843e,saw:0xe2e5d9,ricochet:0xb8efc7,pulse:0x65d5ff,drone:0x7eead3,tesla:0xb7b0ff,cleaver:0xf4e6bc,cryo:0x9deeff,repair:0x82e2a0,jam:0xc5a0ef,wreck:0xffa05a};
 export function fxColor(kind){return palette[kind]||0xffe1ab}
@@ -17,10 +18,14 @@ if(e.shape==='beam'&&['tesla','chain','boost-arc'].includes(e.kind)){const n=8,p
 if(e.shape==='beam'&&e.kind==='cryo'){segment(a,0,a,r,.25,0xc9f6ff);for(let j=0;j<6;j++){const b=a+(j%2?1:-1)*.23,dist=r*(.2+j*.12);segment(a,dist*.7,b,dist,.10,c,(1-t)*.8)}return out}
 if(e.shape==='line'||e.shape==='beam'){segment(a,0,a,r,e.width||.15,e.kind==='rail'?0xf1f3ff:c);if(e.shape==='line'&&['gun','scatter','rocket','rear','broadside','seeker'].includes(e.kind)){for(const side of [-1,1])segment(a,0,a+side*(e.kind==='scatter'?.32:.19),r*.65,.12,0xffb45d,(1-t)*.85)}return out}
 if(e.shape==='arc'){const half=e.half??.7;for(const side of [-1,1]){const center=a+side*Math.PI/2;for(let i=0;i<8;i++){const b=center-half+2*half*i/8,d=center-half+2*half*(i+1)/8;add(e.x+Math.cos(b)*r,e.z+Math.sin(b)*r,e.x+Math.cos(d)*r,e.z+Math.sin(d)*r,.22)}}return out}
+if(e.shape==='burst'&&['rocket','wreck'].includes(e.kind)){const radius=r*(.24+.76*t);for(let j=0;j<12;j++){const b=a+j*Math.PI/6;segment(b,radius,b+Math.PI/6,radius,.16,0xffa05a,(1-t)*.85)}for(let j=0;j<4;j++){const b=a+j*Math.PI/2+t*.3;segment(b,radius*.25,b,radius*1.15,.25,0xffe1ab,1-t)}return out}
 if(e.shape==='burst'&&e.kind==='vortex'){for(let arm=0;arm<3;arm++)for(let j=0;j<5;j++){const k=j/5,k2=(j+1)/5,b=a+arm*Math.PI*2/3+k*2.3-t*2.5,d=a+arm*Math.PI*2/3+k2*2.3-t*2.5;segment(b,r*(.18+.82*k)*(1-.35*t),d,r*(.18+.82*k2)*(1-.35*t),.18,c)}return out}
 if(e.shape==='burst'&&['repulsor','charge','revenge','pulse','drone','tesla'].includes(e.kind)){const radius=r*(.35+.65*t);for(let j=0;j<12;j++){const b=a+j*Math.PI/6;segment(b,radius,b+Math.PI/6,radius,.16,c)}for(let j=0;j<4;j++){const b=a+j*Math.PI/2;segment(b,radius*.5,b,radius,.13,0xc9efff,(1-t)*.7)}return out}
 if(e.shape==='burst'&&e.kind==='mark'){for(let j=0;j<4;j++){const b=a+j*Math.PI/2;segment(b-.18,r,b+.18,r,.18,c);segment(b,r*.72,b,r,.12,0xffc1a0)}return out}
 if(e.shape==='burst'&&e.kind==='distance'){for(let j=0;j<8;j++){const b=a+j*Math.PI/4;segment(b,r*.25,b+.25,r*(.55+.45*t),.24,0xffcc8b)}return out}
 const n=e.shape==='burst'?8:4;for(let i=0;i<n;i++){const b=a+i*Math.PI*2/n,inner=r*t*.65,outer=r*(.3+.7*t);add(e.x+Math.cos(b)*inner,e.z+Math.sin(b)*inner,e.x+Math.cos(b)*outer,e.z+Math.sin(b)*outer,e.width||.13)}return out}
-export function warningShapes(s){const result=[];for(const e of s.enemies){if(e.hp<=0||e.frozen>0||!e.warning)continue;const bomb=e.kind==='bomber'||e.kind==='warden',total=bomb?1:.65;result.push({x:e.x,z:e.z,radius:bomb?5:Math.max(2,(e.size||1)*2.5),angle:Math.PI/2-e.yaw,kind:bomb?'bomb':'charge',progress:clamp(1-e.warning/total,0,1)})}for(const q of s.bossWarnings||[])if(q.owner.hp>0)result.push({x:q.x,z:q.z,radius:q.radius,kind:'bomb',progress:clamp(1-q.life/q.total,0,1)});return result}
+export function warningShapes(s){const result=[];for(const e of s.enemies){if(e.hp<=0||e.frozen>0||!e.warning)continue;const bomb=e.kind==='bomber'||e.kind==='warden',total=bomb?1:.65;result.push({x:e.x,z:e.z,radius:bomb?5:Math.max(2,(e.size||1)*2.5),angle:Math.PI/2-e.yaw,kind:bomb?'bomb':'charge',progress:clamp(1-e.warning/total,0,1)})}for(const q of s.bossWarnings||[])if(q.owner.hp>0&&q.kind!=='volley')result.push({x:q.x,z:q.z,radius:q.radius,kind:'bomb',progress:clamp(1-q.life/q.total,0,1)});return result}
 export function projectileLook(kind){return ({gun:[.12,.12,.65],scatter:[.11,.11,.38],rocket:[.34,.34,.9],saw:[.75,.12,.75],ricochet:[.25,.25,.48],rear:[.14,.14,.65],broadside:[.19,.18,.65],seeker:[.28,.28,1.05],radial:[.28,.18,.48]})[kind]||[.18,.18,.5]}
+
+// Warning rays share the exact origin, direction and travel budget of the fired volley.
+export function volleyWarnings(s){const out=[];for(const q of s.bossWarnings||[]){if(q.kind!=='volley'||q.owner.hp<=0)continue;for(const offset of VOLLEY_OFFSETS){if(out.length>=VOLLEY_LINE_CAP)return out;const a=q.angle+offset,len=VOLLEY_SPEED*VOLLEY_LIFE;out.push({x1:q.owner.x,z1:q.owner.z,x2:q.owner.x+Math.cos(a)*len,z2:q.owner.z+Math.sin(a)*len,progress:clamp(1-q.life/q.total,0,1),width:2.2})}}return out}

@@ -174,3 +174,6 @@ import {frameSampler,diagnosticText} from './diagnostics.mjs';
 
 import {decayLayout,DECAY_CAP,lampFlicker} from './decay.mjs';
 {for(const st of stages){const p=decayLayout(st.id);assert.ok(p.length>0&&p.length<=DECAY_CAP);assert.equal(p,decayLayout(st.id));assert.ok(p.every(q=>q.radius<82||q.radius>118));assert.ok(p.every(q=>[q.x,q.z,q.w,q.h,q.d].every(Number.isFinite)))}assert.equal(lampFlicker(0,0),1);assert.ok(lampFlicker(2,5.258)<1)}
+
+import {volleyWarnings,VOLLEY_OFFSETS,VOLLEY_SPEED,VOLLEY_LIFE,VOLLEY_LINE_CAP} from './combat-vfx.mjs';
+{const q=create(),e={kind:'overlord',hp:100,x:q.p.x+10,z:q.p.z,bossCooldown:0};tickBossAttack(q,e,.1);assert.equal(warningShapes(q).length,0);assert.equal(volleyWarnings(q).length,3);e.z+=2;const lines=volleyWarnings(q);assert.ok(lines.every(l=>l.x1===e.x&&l.z1===e.z&&Math.abs(Math.hypot(l.x2-l.x1,l.z2-l.z1)-VOLLEY_SPEED*VOLLEY_LIFE)<1e-8));const shotAngle=q.bossWarnings[0].angle;tickBossProjectiles(q,.85);assert.ok(q.bossShots.every(shot=>VOLLEY_OFFSETS.some(o=>Math.abs(Math.cos(shotAngle+o)*VOLLEY_SPEED-shot.vx)<1e-8)));assert.equal(volleyWarnings(q).length,0);const blast=effectSegments({kind:'wreck',shape:'burst',x:0,z:0,radius:4,life:.1,total:.5});assert.equal(blast.length,16);assert.ok(blast.every(l=>Number.isFinite(l.x1)))}
