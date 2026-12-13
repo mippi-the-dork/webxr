@@ -8,13 +8,13 @@ export const CAMP_LOCATIONS={
  training:{name:'Training ground',subtitle:'Hone your specialization',art:'training'},
  shrine:{name:'Cursed shrine',subtitle:'Power at a price',art:'shrine'},
  spring:{name:'Purifying spring',subtitle:'Lift a curse',art:'spring'},
- merchant:{name:'Traveling merchant',subtitle:'Spend salvage on stones',art:'merchant'},
+ merchant:{name:'Traveling merchant',subtitle:'Spend Salvage on Stones or medical supplies',art:'merchant'},
  exchange:{name:'Trading post',subtitle:'Exchange an equipped stone',art:'exchange'},
  forge:{name:'Stone forge',subtitle:'Combine stones into an upgrade',art:'forge'},
  vault:{name:'Treasure vault',subtitle:'Choose a cache',art:'vault'},
  departure:{name:'Depart camp',subtitle:'Continue without an activity',art:'departure'}
 };
-const LOCATION={rest:'hearth',rescue:'hearth',study:'archive',train:'training',shrine:'shrine',purify:'spring',buy:'merchant',swap:'exchange',forge:'forge',vault:'vault',leave:'departure'};
+const LOCATION={rest:'hearth',rescue:'hearth',study:'archive',train:'training',shrine:'shrine',purify:'spring',buy:'merchant',medic:'merchant',swap:'exchange',forge:'forge',vault:'vault',leave:'departure'};
 const HERO={v:'vanguard',r:'ranger',g:'geomancer'};
 export function campCardData(run,id){
  const option=campOptions(run).find(x=>x.id===id);if(!option)return null;
