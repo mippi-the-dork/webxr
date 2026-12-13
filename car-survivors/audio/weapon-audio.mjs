@@ -1,8 +1,11 @@
+import {destructionTier} from '../audio-events.mjs';
 import {allWeapons} from '../weapon-data.mjs';
 import {evolutionLayerByBehavior} from './event-registry.mjs';
 const defs=new Map(allWeapons.map(w=>[w.id,w]));
 const tuning={gun:[.82,1.06,.09],rear:[.74,.87,.11],broadside:[.88,.77,.13],ricochet:[.90,1.18,.14],scatter:[1.05,.9,.13],rocket:[1,.94,.18],seeker:[.85,1.17,.16],drone:[.42,1.25,.15],saw:[.85,.99,.14],cleaver:[.90,.76,.16],harpoon:[.95,.84,.18],pulse:[.85,.94,.14],repulsor:[1,.75,.20],charge:[1,.8,.22],revenge:[.95,.85,.18],tesla:[.9,1,.14],chain:[.76,1.24,.16],mark:[.5,1.24,.2],radial:[.7,1.1,.13]};
 export function weaponCue(kind,meta){
+ if(kind==='wreck'||kind==='explosion'){const tier=destructionTier(kind,meta);return {key:'combat.'+kind+(tier===1?'.small':tier===3?'.large':''),gain:tier===1?.8:tier===3?1.1:1,rate:tier===1?1.12:tier===3?.88:1,interval:tier===3?.25:.15}}
+ if(kind==='ram'||kind==='ram-blocked'){const severity=Math.max(0,Math.min(1,meta?.severity??.7));return {key:meta?.road?'combat.collision.road':kind,gain:.55+severity*.5,rate:1.15-severity*.25,interval:.18}}
  if(kind==='projectile-impact')return {key:'combat.projectile.'+(meta?.impact==='heavy'?'heavy':'light'),gain:1,rate:1,interval:.13,optional:true};
  const def=defs.get(meta?.weapon),t=tuning[kind]||[.85,1,.13],advanced=!!def?.advanced;
  if(!def)return {key:kind,gain:1,rate:1};
