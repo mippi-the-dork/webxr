@@ -190,3 +190,6 @@ Responsive four-tab victory/defeat report: overview driving and combat totals, s
 
 ## Prototype 57 composite evolutions
 Eight recipes spanning direct multi-weapon combinations, evolved-weapon combinations and a third-stage combination. Each occupies one weapon slot and runs independently timed component attacks under one damage attribution ID; normal ranks and overclocks improve all components. Recursive graph feasibility tests reject reused consumed ingredients. Evolution-capable crates offer a choice when multiple recipes qualify, one evolution per crate. Benchmark auto-selects a valid option. Total 30 base / 39 evolved / 40 equipment. Shared attachment silhouette uses first component for now; balance and manual verification pending.
+
+## Pass 98: current quality priorities
+See [Gameplay and presentation audit](./docs/15-quality-audit.md) for the current implementation baseline, prioritized work and unresolved scope decisions. Older prototype entries above are historical. Pass 98 removes unused per-enemy calculations and distinguishes solid-road avoidance in the benchmark policy; no damage, steering or economy tuning changes.

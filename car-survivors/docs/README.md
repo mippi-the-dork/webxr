@@ -24,3 +24,6 @@
 - Keep original visual identity, names, art, narrative and ring-specific mechanics.
 - Preserve 20 starting / 50 total vehicles and finite Garage progression.
 - Track base scope and additional content separately. Full item-level expansion, exact numbers, rank curves and per-minute waves are still outstanding.
+
+## Current quality priorities
+[Pass 98 gameplay and presentation audit](./15-quality-audit.md) records the current source baseline, prioritized passes and manual acceptance requirements. Historical checklist rows remain unverified unless their acceptance criteria are met.
