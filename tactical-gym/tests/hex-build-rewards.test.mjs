@@ -42,3 +42,53 @@ test('matched set pursuit measures accessibility across expedition lengths',()=>
   console.log('HEX134_TOTAL '+JSON.stringify({length,aware,n:group.length,completed:wins.length,usable:wins.filter(r=>r.completion<length).length,remaining:wins.reduce((n,r)=>n+length-r.completion,0)}));
  }
 });
+
+
+// Hex-139B: matched seeded routes, no combat skill or reward-selection confound.
+import {routePreview,objectiveEligible} from '../hex-expedition.mjs';
+import {encounterState} from '../hex-encounters.mjs';
+const routeKindCache=new Map();
+function routeKind(id){if(!routeKindCache.has(id))routeKindCache.set(id,encounterState(id).objective?.kind??'elimination');return routeKindCache.get(id);}
+function studyRouteVariety(seed,length,variety,policy){
+ const r=newExpedition(seed,null,length);if(!variety)delete r.routeVariety;
+ const visited=new Set([r.node]),offered=new Set(),missions=[],missionKinds={},conditions={},bosses=new Set();
+ let repeats=0,adjacentMissionRepeats=0,recentMissionRepeats=0,missionOffers=0,missionKindTotal=0,choiceStages=0,choiceTotal=0,narrowChoices=0;
+ for(let i=0;i<length;i++){
+  r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
+  if(i===length-1){assert.equal(r.status,'victory');break;}
+  if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));
+  const next=i+1,offers=routeOptions(r);
+  assert.ok(offers.length,'Empty route: '+seed+'/'+length+'/'+next);
+  assert.deepEqual(routeOptions(r),offers);assert.equal(new Set(offers).size,offers.length);
+  for(const id of offers){offered.add(id);assert.ok(objectiveEligible(id,r.hp));}
+  if(next%4!==3){choiceStages++;choiceTotal+=offers.length;if(offers.length<3)narrowChoices++;}
+  const id=offers[policy==='first'?0:(seed+next)%offers.length],preview=routePreview(r,id);
+  assert.ok(preview);assert.equal(preview.stage,next);
+  if(next%4===1){
+   const kind=routeKind(id);missionOffers++;missionKindTotal+=new Set(offers.map(routeKind)).size;
+   if(missions.at(-1)===kind)adjacentMissionRepeats++;
+   if(missions.slice(-2).includes(kind))recentMissionRepeats++;
+   missions.push(kind);missionKinds[kind]=(missionKinds[kind]??0)+1;
+  }
+  if(next%4===3)bosses.add(id);
+  if(visited.has(id))repeats++;visited.add(id);
+  const condition=preview.condition??'none';conditions[condition]=(conditions[condition]??0)+1;
+  assert.ok(enterNode(r,id));assert.equal(r.battle.encounter,id);assert.equal(r.condition??null,preview.condition??null);
+ }
+ assert.equal(r.history.length,length);
+ return {seed,length,variety,policy,repeats,adjacentMissionRepeats,recentMissionRepeats,missionOffers,missionKindTotal,choiceStages,choiceTotal,narrowChoices,missionKinds,conditions,offered:[...offered],visited:[...visited],bosses:[...bosses]};
+}
+test('matched expedition route variety and condition exposure across lengths',()=>{
+ const rows=[];
+ for(const length of [12,24,36])for(const seed of [1,7,17,29,43,61,83,107,149,211,307,509])for(const variety of [false,true])for(const policy of ['first','rotate'])rows.push(studyRouteVariety(seed,length,variety,policy));
+ assert.equal(rows.length,144);
+ const sum=(group,key)=>group.reduce((n,r)=>n+r[key],0);
+ const histogram=(group,key)=>{const out={};for(const r of group)for(const [k,v] of Object.entries(r[key]))out[k]=(out[k]??0)+v;return out;};
+ const coverage=(group,key)=>new Set(group.flatMap(r=>r[key])).size;
+ for(const length of [12,24,36])for(const policy of ['first','rotate'])for(const variety of [false,true]){
+  const g=rows.filter(r=>r.length===length&&r.policy===policy&&r.variety===variety);
+  console.log('HEX139_VARIETY '+JSON.stringify({length,policy,variety,n:g.length,repeats:sum(g,'repeats'),adjacentMissionRepeats:sum(g,'adjacentMissionRepeats'),recentMissionRepeats:sum(g,'recentMissionRepeats'),missionOffers:sum(g,'missionOffers'),missionKindTotal:sum(g,'missionKindTotal'),choiceStages:sum(g,'choiceStages'),choiceTotal:sum(g,'choiceTotal'),narrowChoices:sum(g,'narrowChoices'),offeredCoverage:coverage(g,'offered'),playedCoverage:coverage(g,'visited'),bossCoverage:coverage(g,'bosses'),missionKinds:histogram(g,'missionKinds'),conditions:histogram(g,'conditions')}));
+ }
+ // Classic expeditions are an unchanged control, excluding the version flag itself.
+ for(const a of rows.filter(r=>r.length===12&&!r.variety)){const b=rows.find(r=>r.length===12&&r.variety&&r.seed===a.seed&&r.policy===a.policy);assert.deepEqual({...a,variety:true},b);}
+});
