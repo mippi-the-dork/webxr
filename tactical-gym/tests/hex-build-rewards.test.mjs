@@ -198,3 +198,17 @@ test('fresh route fallback preserves all available unplayed options before repea
  }
  }
 });
+
+import {routeRewardIntel} from '../hex-expedition.mjs';
+test('route reward intelligence distinguishes eligibility and act recovery without exposing specific offers',()=>{
+ const r=newExpedition(17,null,24);
+ assert.deepEqual(routeRewardIntel(r,2,null),{kind:'Standard',notes:[]});
+ assert.equal(routeRewardIntel(r,5,'mire').kind,'Modified');
+ assert.ok(routeRewardIntel(r,5,'mire').notes.includes('Epic Stones eligible'));
+ const elite=routeRewardIntel(r,6,'elite');assert.equal(elite.kind,'Elite');assert.ok(elite.notes.includes('Epic / Legendary Stone opportunity'));assert.ok(!elite.notes.includes('Job Stone opportunity'));
+ const boss=routeRewardIntel(r,7,null);assert.equal(boss.kind,'Boss');assert.ok(boss.notes.includes('Job Stone opportunity'));assert.ok(boss.notes.includes('AP Stone opportunity'));assert.ok(boss.notes.some(n=>n.startsWith('Act clear:')));
+ assert.ok(!routeRewardIntel(r,3,null).notes.some(n=>n.includes('Legendary')));
+ assert.ok(!routeRewardIntel(r,23,null).notes.some(n=>n.startsWith('Act clear:')));
+ r.modifiers.push('tempo-v');assert.ok(!routeRewardIntel(r,7,null).notes.includes('AP Stone opportunity'));
+ const classic=newExpedition(17,null,12);assert.ok(!routeRewardIntel(classic,7,null).notes.some(n=>n.startsWith('Act clear:')));
+});
