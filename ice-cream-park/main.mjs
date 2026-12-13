@@ -430,43 +430,21 @@ function playSoundVoice(master,at,duration,volume,wave,start,end,attack=.012,pri
  o.connect(g).connect(master);o.start(at);o.stop(at+duration+.015);trackAudioVoice(o,g,master,priority);
 }
 // Scenery audio runs on real time, independent of the production rate.
-let ambience=null,ambienceBoard=null,ambienceBirdTime=0,ambienceClock=0,ambienceNoise=null,ambienceNoiseContext=null,ambienceMixTime=0;
+// Keep park ambience intermittent. Continuous filtered noise sounded like static.
+let ambienceBoard=null,ambienceBirdTime=0,ambienceTrees=0;
 function stopAmbience(){
- if(!ambience)return;
- const a=ambience;ambience=null;
- const now=a.source.context.currentTime;
- a.gain.gain.setTargetAtTime(0,now,.035);
- a.source.onended=()=>{for(const node of [a.source,a.wind,a.water,a.windGain,a.waterGain,a.gain])node.disconnect();};
- try{a.source.stop(now+.18);}catch{for(const node of [a.source,a.wind,a.water,a.windGain,a.waterGain,a.gain])node.disconnect();}
-}
-function createAmbience(){
- const ctx=audioCtx;
- if(ambienceNoiseContext!==ctx||!ambienceNoise){const frames=ctx.sampleRate*4,buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
- // Periodic low-level noise; smooth the wrap rather than introducing a click.
- let low=0;for(let i=0;i<frames;i++){low=.86*low+.14*(Math.random()*2-1);data[i]=low;}
- const seam=Math.min(256,frames>>1);for(let i=0;i<seam;i++){const f=i/seam;data[i]*=f;data[frames-1-i]*=f;}
- ambienceNoise=buffer;ambienceNoiseContext=ctx;}
- const source=ctx.createBufferSource(),wind=ctx.createBiquadFilter(),water=ctx.createBiquadFilter(),windGain=ctx.createGain(),waterGain=ctx.createGain(),gain=ctx.createGain();
- source.buffer=ambienceNoise;source.loop=true;wind.type='lowpass';wind.frequency.value=460;water.type='bandpass';water.frequency.value=1250;water.Q.value=.55;
- windGain.gain.value=0;waterGain.gain.value=0;gain.gain.value=0;
- source.connect(wind).connect(windGain).connect(gain);source.connect(water).connect(waterGain).connect(gain);gain.connect(audioMaster);
- source.start();gain.gain.setTargetAtTime(1,ctx.currentTime,.12);
- return {source,wind,water,windGain,waterGain,gain,trees:0,fountains:0};
+ ambienceBoard=null;ambienceBirdTime=0;ambienceTrees=0;
 }
 function syncAmbience(dt){
  if(!audioCtx||audioCtx.state!=='running'||muted||paused||titleActive||document.hidden||!arReady()||!$('dialog').hidden||testOriginal){stopAmbience();return;}
- if(ambience&&ambience.source.context!==audioCtx)stopAmbience();
- if(!ambience){ambience=createAmbience();ambienceBoard=null;ambienceMixTime=0;}
  if(ambienceBoard!==board){
-  ambienceBoard=board;ambience.trees=0;ambience.fountains=0;
-  for(const t of TILES)if(t.kind==='obstacle'){const type=propFor(board,t);if(type==='fountain')ambience.fountains++;if(VEGETATION_FINISH[type])ambience.trees++;}
+  ambienceBoard=board;ambienceTrees=0;
+  for(const t of TILES)if(t.kind==='obstacle'&&VEGETATION_FINISH[propFor(board,t)])ambienceTrees++;
   ambienceBirdTime=6+Math.random()*8;
  }
- ambienceClock+=dt;ambienceBirdTime-=dt;
- const now=audioCtx.currentTime,windLevel=.018+Math.min(6,ambience.trees)*.004;
- // Bounded gain; additional props change character, not the overall loudness.
- if(now>=ambienceMixTime){ambienceMixTime=now+.15;ambience.windGain.gain.setTargetAtTime(windLevel*(.8+.2*Math.sin(ambienceClock*.6)),now,.35);ambience.waterGain.gain.setTargetAtTime(Math.min(2,ambience.fountains)*.055,now,.35);}
- if(ambienceBirdTime<=0){ambienceBirdTime=14+Math.random()*15;if(ambience.trees){sound('parkBird');sound('parkBird',.17);}}
+ if(!ambienceTrees)return;
+ ambienceBirdTime-=dt;
+ if(ambienceBirdTime<=0){ambienceBirdTime=14+Math.random()*15;sound('parkBird');sound('parkBird',.17);}
 }
 function sound(type,delay=0,tempo=1){
  const metro=audioChannel(type)==='metronome',master=metro?metronomeMaster:audioMaster;
