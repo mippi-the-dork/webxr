@@ -40,3 +40,5 @@ jobs:
       - run: node car-survivors/audio/announcer.test.mjs
 
       - run: node car-survivors/audio/settings.test.mjs
+
+      - run: node car-survivors/audio/stress.test.mjs

@@ -8,10 +8,10 @@ export function engineMix(s){
  return {family:engineFamily(s.vehicle||s.p.chassisId),rev,rate:.88+rev*.28,weights:[[modes[i],1-t],[modes[i+1],t]].filter(([,w])=>w>.015),nitro:s.boosting?.11:0,tires:clamp(speed/20)*.065,rattle:clamp((.35-s.p.hp/Math.max(1,s.stats?.hp||100))/.35)*.07,brake:clamp(s.p.visual?.brake||0),turn:Math.abs(s.p.visual?.turn||0)};
 }
 export function createVehicleAudio(ctx,bus,asset){
- const loops=new Map(),shots=new Set();let family=null,previous=null,brakeAt=-Infinity,skidAt=-Infinity;
- function retire(id){const v=loops.get(id);if(!v)return;loops.delete(id);const now=ctx.currentTime;v.g.gain.setTargetAtTime(0,now,.025);try{v.src.stop(now+.15)}catch{}}
+ const loops=new Map(),shots=new Set(),retiring=new Set();let family=null,previous=null,brakeAt=-Infinity,skidAt=-Infinity;
+ function retire(id){const v=loops.get(id);if(!v)return;loops.delete(id);retiring.add(v.src);if(retiring.size>5){const old=retiring.values().next().value;retiring.delete(old);try{old.stop()}catch{}}const now=ctx.currentTime;v.g.gain.setTargetAtTime(0,now,.025);try{v.src.stop(now+.15)}catch{}}
  function loop(id,volume,rate=1){
-  let v=loops.get(id);if(!v){const b=asset(id,75);if(!b)return false;const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.loop=true;src.playbackRate.value=rate;g.gain.value=0;src.connect(g);g.connect(bus);v={src,g};src.onended=()=>{src.disconnect();g.disconnect();if(loops.get(id)===v)loops.delete(id)};src.start();loops.set(id,v)}
+  let v=loops.get(id);if(!v){const b=asset(id,75);if(!b)return false;const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;src.loop=true;src.playbackRate.value=rate;g.gain.value=0;src.connect(g);g.connect(bus);v={src,g};src.onended=()=>{retiring.delete(src);src.disconnect();g.disconnect();if(loops.get(id)===v)loops.delete(id)};src.start();loops.set(id,v)}
   v.g.gain.setTargetAtTime(volume,ctx.currentTime,.045);v.src.playbackRate.setTargetAtTime(rate,ctx.currentTime,.06);return true
  }
  function shot(id,volume=.17){const b=asset(id,90);if(!b)return false;if(shots.size>=2){const old=shots.values().next().value;shots.delete(old);try{old.stop()}catch{}}const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=b;g.gain.value=volume;src.connect(g);g.connect(bus);shots.add(src);src.onended=()=>{shots.delete(src);src.disconnect();g.disconnect()};src.start();return true}
@@ -35,5 +35,5 @@ export function createVehicleAudio(ctx,bus,asset){
   for(const id of [...loops.keys()])if(!wanted.has(id))retire(id);
   return {sampled:clamp(sampled),noise,transition,boost};
  }
- return {update,reset,stats:()=>({loops:loops.size,shots:shots.size,family})};
+ return {update,reset,stats:()=>({loops:loops.size,retiring:retiring.size,shots:shots.size,family})};
 }
