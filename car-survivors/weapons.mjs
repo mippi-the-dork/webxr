@@ -1,5 +1,5 @@
 import {layFuelTrail} from './fuel-trail.mjs';
-import {droneOrbitRadius} from './balance.mjs';
+import {orbitPoint} from './deployable-art.mjs';
 import {specialTrigger,activateNew} from './new-combat.mjs';
 import {sound} from './audio-events.mjs';
 import {emitFX,muzzleFX} from './combat-vfx.mjs';
@@ -19,7 +19,7 @@ export function tickWeapons(s,grid,nearest,best,dt){
  else if(kind==='radial'){const a=(w.phase=(w.phase||0)+.37);for(let i=0;i<v.count;i++)shot(s,a+i*Math.PI*2/v.count,{...v,pierce:v.pierce+(s.stats.radialPierce||0)},kind,w.id);emitFX(s,kind,p.x,p.z,{shape:'burst',radius:3,life:.2})}else if(['rear','broadside'].includes(kind)){const forward=Math.PI/2-p.yaw,center=kind==='rear'?forward+Math.PI:forward+((w.side=(w.side||1)*-1)*Math.PI/2);muzzleFX(s,kind,center);for(let i=0;i<v.count;i++)shot(s,center+(i-(v.count-1)/2)*.16,v,kind,w.id)}else if(kind==='seeker'){if(!nearest||best>32)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.2,v,kind,w.id)}else if(kind==='scatter'){if(!nearest||best>22)continue;muzzleFX(s,kind,aim);for(let i=0;i<v.count;i++)shot(s,aim+(i-(v.count-1)/2)*.22,v,kind,w.id)}
  else if(kind==='pulse'){blast(s,grid,p.x,p.z,v.radius,v.damage,kind,w.id);if(w.id==='life-circuit')healFromWeapon(s,w.id,1)}
  else if(kind==='mine'){if(s.mines.length<150)s.mines.push({x:p.x,z:p.z,life:v.life,arm:.4,damage:v.damage,radius:v.radius,source:w.id})}
- else if(kind==='drone'){for(let i=0;i<v.count;i++){const a=s.time*v.speed+i*2*Math.PI/v.count,r=droneOrbitRadius(v);blast(s,grid,p.x+r*Math.cos(a),p.z+r*Math.sin(a),v.radius,v.damage,kind,w.id)}}
+ else if(kind==='drone'){for(let i=0;i<v.count;i++){const q=orbitPoint(p,v,s.time,i);blast(s,grid,q.x,q.z,v.radius,v.damage,kind,w.id)}}
  else if(kind==='tesla'){const pool=[...grid.near(p.x,p.z,30)].filter(e=>e.hp>0&&Math.hypot(e.x-p.x,e.z-p.z)<=30);if(!pool.length)continue;for(let i=0;i<v.count&&pool.length;i++){s.seed=(Math.imul(s.seed,1664525)+1013904223)>>>0;const e=pool.splice(s.seed%pool.length,1)[0];emitFX(s,'tesla',p.x,p.z,{shape:'beam',angle:Math.atan2(e.z-p.z,e.x-p.x),radius:Math.hypot(e.x-p.x,e.z-p.z),life:.16,width:.16});blast(s,grid,e.x,e.z,v.radius,v.damage,'tesla',w.id)}}
  sound(s,kind,p.x,p.z,{weapon:equipped.id,advanced:!!def.advanced,composite:!!def.components,count:v.count});w.cooldown=v.interval;
  }}

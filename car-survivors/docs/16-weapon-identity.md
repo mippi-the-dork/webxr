@@ -105,3 +105,6 @@ Shared chassis-relative weapon mounts replace universal roof slots in both rende
 
 ## W2: Mechanical operation (implemented)
 Shared visual poses animate side cleaver extension and blade sweep, drill extension and vibration, saw launcher recoil and deployed blade state, and harpoon winch recoil. Returning saw projectiles have rotating teeth in both renderers; harpoon beams become retracting cable/hook segments. Attack origins, targeting, collision, damage and cooldowns remain unchanged. These are reactive cosmetic animations, not wind-up telegraphs or persistent target-attached cables. Full physical range alignment remains W11. Verify in-game before declaring presentation polished.
+
+## W3: Persistent deployables (implemented)
+Drone models persist at shared combat orbit coordinates, with floating chassis, bilateral rotor housings, underlights and pulse feedback. Sentries unfold stabilizer feet and raise their turret, track existing aim, and recoil after firing. Mines show amber during the existing arming delay and pulse red when armed. Both renderers use shared visual parts (2D mine retains its existing circle). No activation timing, damage or targeting changes. Drone visual cap 64; existing loot instance caps retained. Visual quality and extreme loadouts require manual review.
