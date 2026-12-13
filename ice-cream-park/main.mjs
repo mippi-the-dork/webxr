@@ -333,6 +333,7 @@ if(!Array.isArray(soundtrackPlaylist)||soundtrackPlaylist.length!==7||new Set(so
  soundtrackPlaylist=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){const j=Math.floor(Math.random()*(i+1));[soundtrackPlaylist[i],soundtrackPlaylist[j]]=[soundtrackPlaylist[j],soundtrackPlaylist[i]];}try{storage?.setItem(soundtrackKey,JSON.stringify(soundtrackPlaylist));}catch{}
 }
 let soundtrackBuffer=null,soundtrackSource=null,soundtrackGain=null,soundtrackContext=null,soundtrackRequest=null,soundtrackTrack=0,soundtrackEpoch=0,soundtrackRate=1,soundtrackBaseRate=1,soundtrackStart=0,soundtrackOffset=0,soundtrackCustom=null,soundtrackCustomTrack=0,soundtrackGame=null;
+let soundtrackBufferSpeed=1,soundtrackVariantRequest=null,soundtrackVariantEpoch=0,soundtrackVariantWanted=1;
 function selectedSoundtrack(){
  if(practiceSession||testOriginal)return 0;
  if(game.customLevel){if(soundtrackCustom!==game.customLevel){soundtrackCustom=game.customLevel;soundtrackCustomTrack=1+Math.floor(Math.random()*7);}return soundtrackCustomTrack;}
@@ -350,15 +351,37 @@ function stopSoundtrack(fade=.045){
  try{source.stop(now+fade);}catch{source.disconnect();gain.disconnect();}
 }
 function loadSoundtrack(track){
+ soundtrackVariantRequest?.abort();soundtrackVariantRequest=null;soundtrackVariantEpoch++;soundtrackVariantWanted=1;soundtrackBufferSpeed=1;soundtrackNormalBuffer=null;
  stopSoundtrack();soundtrackRequest?.abort();soundtrackRequest=null;soundtrackTrack=track;soundtrackBuffer=null;const epoch=++soundtrackEpoch,ctx=audioCtx;soundtrackContext=ctx;if(!track||!ctx)return;const request=new AbortController();soundtrackRequest=request;
  const name='./assets/music/Scoop_Loop_Arrangement_'+String(track).padStart(2,'0');
- (async()=>{for(const ext of ['ogg','mp3']){try{const response=await fetch(name+'.'+ext,{signal:request.signal});if(!response.ok)throw Error('HTTP '+response.status);const buffer=await ctx.decodeAudioData(await response.arrayBuffer());if(Math.abs(buffer.duration-soundtrackLength)>.001)throw Error('Unexpected loop duration '+buffer.duration);if(epoch===soundtrackEpoch&&ctx===audioCtx)soundtrackBuffer=buffer;return;}catch(error){if(epoch!==soundtrackEpoch||request.signal.aborted)return;console.warn('Soundtrack '+ext+' unavailable',error);}}})();
+ (async()=>{for(const ext of ['ogg','mp3']){try{const response=await fetch(name+'.'+ext,{signal:request.signal});if(!response.ok)throw Error('HTTP '+response.status);const buffer=await ctx.decodeAudioData(await response.arrayBuffer());if(Math.abs(buffer.duration-soundtrackLength)>.001)throw Error('Unexpected loop duration '+buffer.duration);if(epoch===soundtrackEpoch&&ctx===audioCtx){soundtrackNormalBuffer=buffer;if(soundtrackBufferSpeed===1)soundtrackBuffer=buffer;}return;}catch(error){if(epoch!==soundtrackEpoch||request.signal.aborted)return;console.warn('Soundtrack '+ext+' unavailable',error);}}})();
+}
+// Accelerated masters preserve the original key. The normal master remains
+// usable during a variant download or if a browser cannot decode that variant.
+let soundtrackNormalBuffer=null;
+function requestSoundtrackVariant(speed){
+ if(speed===soundtrackVariantWanted)return;
+ soundtrackVariantWanted=speed;soundtrackVariantRequest?.abort();
+ if(soundtrackBufferSpeed!==1&&soundtrackNormalBuffer){stopSoundtrack();soundtrackBuffer=soundtrackNormalBuffer;soundtrackBufferSpeed=1;}
+ const epoch=++soundtrackVariantEpoch,track=soundtrackTrack,ctx=audioCtx;
+ if(speed===1){if(soundtrackNormalBuffer){stopSoundtrack();soundtrackBuffer=soundtrackNormalBuffer;soundtrackBufferSpeed=1;}return;}
+ const request=new AbortController();soundtrackVariantRequest=request;
+ const name='./assets/music/Scoop_Loop_Arrangement_'+String(track).padStart(2,'0')+'_'+speed+'x';
+ (async()=>{for(const ext of ['ogg','mp3']){try{
+ const response=await fetch(name+'.'+ext,{signal:request.signal});if(!response.ok)throw Error('HTTP '+response.status);
+ const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
+ if(Math.abs(buffer.duration-soundtrackLength/speed)>.001)throw Error('Unexpected accelerated loop length');
+ if(epoch===soundtrackVariantEpoch&&track===soundtrackTrack&&ctx===audioCtx&&!request.signal.aborted){
+ stopSoundtrack();soundtrackBuffer=buffer;soundtrackBufferSpeed=speed;
+ }return;
+ }catch(error){if(request.signal.aborted||epoch!==soundtrackVariantEpoch)return;console.warn('Accelerated soundtrack unavailable',ext,error);}}})();
 }
 function syncSoundtrack(running){
  if(!audioCtx||!musicMaster)return;
  const track=selectedSoundtrack();if(track!==soundtrackTrack||soundtrackContext!==audioCtx)loadSoundtrack(track);
  if(!running||paused||musicMuted||!soundtrackBuffer||audioCtx.state!=='running'||game.pulse<1){stopSoundtrack();return;}
  const rate=activeRate(),offset=((game.pulse-1+game.beatTime/BEAT)%soundtrackLength+soundtrackLength)%soundtrackLength,now=audioCtx.currentTime;
+ requestSoundtrackVariant(rate===2||rate===4?rate:1);
  const predicted=(soundtrackOffset+(now-soundtrackStart)*soundtrackRate)%soundtrackLength;
  const error=((offset-predicted+soundtrackLength*1.5)%soundtrackLength)-soundtrackLength/2;
  // Small errors are corrected by a bounded playback-rate adjustment, not
@@ -367,15 +390,15 @@ function syncSoundtrack(running){
   const correction=Math.abs(error)<.018?0:Math.max(-.025,Math.min(.025,error*.35));
   const nextRate=rate*(1+correction);
   if(soundtrackBaseRate!==rate||Math.abs(nextRate-soundtrackRate)>.003){
-   soundtrackSource.playbackRate.setValueAtTime(nextRate,now);
+   soundtrackSource.playbackRate.setValueAtTime(nextRate/soundtrackBufferSpeed,now);
    soundtrackOffset=predicted;soundtrackStart=now;soundtrackRate=nextRate;soundtrackBaseRate=rate;
   }
   return;
  }
  stopSoundtrack();const source=audioCtx.createBufferSource(),gain=audioCtx.createGain();
- source.buffer=soundtrackBuffer;source.loop=true;source.loopStart=0;source.loopEnd=soundtrackLength;source.playbackRate.value=rate;
+ source.buffer=soundtrackBuffer;source.loop=true;source.loopStart=0;source.loopEnd=soundtrackLength/soundtrackBufferSpeed;source.playbackRate.value=rate/soundtrackBufferSpeed;
  gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+.045);
- source.connect(gain).connect(musicMaster);source.start(now,offset);
+ source.connect(gain).connect(musicMaster);source.start(now,offset/soundtrackBufferSpeed);
  soundtrackSource=source;soundtrackGain=gain;soundtrackStart=now;soundtrackOffset=offset;soundtrackRate=soundtrackBaseRate=rate;soundtrackGame=game;
 }
 function musicBeat(p){if(soundtrackBuffer&&soundtrackTrack===selectedSoundtrack())return;if(!musicMaster||musicMuted||paused||audioCtx.state!=='running')return;const i=(p-1)%melody.length,n=audioCtx.currentTime,d=BEAT/activeRate();musicTone(melody[i],n,d*.73,.40,'sine');if(i%4===0)musicTone(bass[Math.floor(i/4)],n,d*1.5,.27,'triangle');if(i%4===2)musicTone(melody[i]-12,n,d*.55,.16,'sine');}
