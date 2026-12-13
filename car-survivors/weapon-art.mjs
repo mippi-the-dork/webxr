@@ -1,3 +1,4 @@
+import {chassis} from './chassis.mjs';
 import {allWeapons,weaponStats,componentStats} from './weapon-data.mjs';
 // Shared authored silhouettes; local +Z is forward. Bounded immutable geometry per family.
 export const weaponDesigns={"rail":[0.46,0.32,1.65,"rail"],"rear":[0.55,0.27,1.1,"twin"],"boost-arc":[0.95,0.28,0.75,"fork"],"harpoon":[0.55,0.32,1.1,"winch"],"oil":[0.75,0.4,0.7,"tank"],"broadside":[1.2,0.27,0.65,"side"],"seeker":[0.95,0.38,1.05,"rack"],"repulsor":[0.75,0.42,0.75,"dish"],"distance":[0.65,0.38,1.35,"drill"],"charge":[0.75,0.55,0.75,"battery"],"sentry":[0.85,0.36,0.85,"rack"],"revenge":[0.8,0.42,0.7,"battery"],"chain":[0.75,0.5,0.7,"fork"],"mark":[0.6,0.38,0.95,"dish"],"vortex":[0.85,0.45,0.85,"ring"],"radial":[0.85,0.3,0.85,"ring"],"gun":[0.35,0.23,1.25,"single"],"rocket":[0.65,0.34,1.1,"twin"],"scatter":[0.75,0.22,0.95,"twin"],"mine":[0.75,0.26,0.85,"rack"],"drone":[0.85,0.24,0.8,"rack"],"saw":[0.65,0.19,0.85,"saw"],"ricochet":[0.43,0.25,1.25,"single"],"tesla":[0.62,0.45,0.7,"fork"],"cleaver":[1.65,0.12,0.5,"blade"],"mortar":[0.52,0.48,0.95,"single"],"fuel":[0.65,0.38,0.8,"tank"],"cryo":[0.6,0.35,0.95,"rail"],"shield":[0.65,0.25,0.65,"dish"],"pulse":[0.68,0.35,0.68,"ring"]};
@@ -81,3 +82,22 @@ export function sawVisual(b,time){
  }
  return {...pose,parts:base};
  }
+
+const ballisticKinds=new Set(['gun','scatter','rocket','ricochet','rear','broadside','seeker','mortar','rail']);
+export function ballisticPose(m,s){
+ const pose=energizedPose(m,s);if(!ballisticKinds.has(m.behavior))return pose;
+ const fx=(s.combatFX||[]).findLast(e=>e.kind===m.behavior&&e.muzzle&&(!e.owner||e.owner===m.owner));
+ if(!fx)return pose;
+ const yaw=fx.angle,heading=Math.PI/2-s.p.yaw;
+ if(m.behavior==='broadside'&&Math.sign(Math.sin(heading-yaw))!==m.side)return pose;
+ const recoil=(1-clamp01(1-fx.life/fx.total))*.20;
+ return {...pose,parts:pose.parts.map(p=>p.role==='barrel'||p.role==='muzzle'?{...p,z:p.z-recoil,color:p.role==='muzzle'?0xffca83:p.color}:p)};
+}
+export function muzzleOrigin(s,kind,a,owner){
+ const p=s.p,heading=p.yaw||0,c=chassis(p.chassisId),mounts=weaponMounts(s.weapons||[],c).filter(m=>m.behavior===kind&&(!owner||m.owner===owner));
+ const side=Math.sign(Math.sin(Math.PI/2-heading-a)),m=mounts.find(m=>kind!=='broadside'||m.side===side)||mounts[0];
+ if(!m)return {x:p.x,z:p.z,y:.6};
+ const scale=p.size||1,k=m.scale,co=Math.cos(heading),si=Math.sin(heading),yaw=Math.PI/2-a;
+ const tips=m.parts.filter(q=>q.role==='muzzle'||q.role==='barrel'),reach=Math.max(.15,...tips.map(q=>q.z+q.l/2))*k;
+ return {x:p.x+(m.x*co+m.z*si+Math.sin(yaw)*reach)*scale,z:p.z+(-m.x*si+m.z*co+Math.cos(yaw)*reach)*scale,y:(m.y+.12*k)*scale};
+}

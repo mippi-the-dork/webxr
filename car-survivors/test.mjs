@@ -224,3 +224,8 @@ import {applyOil,tickOil,oilHandling,statusVisuals} from './status-effects.mjs';
 import {trailLights} from './fuel-trail.mjs';
 {const e={hp:10,frozen:0};applyOil(e,'oil-slick');assert.equal(e.frozen,0);assert.equal(oilHandling(e).speed,.65);assert.ok(oilHandling(e).turn<1);applyOil(e,'black-ice');assert.equal(oilHandling(e).speed,.4);tickOil(e,1.3);assert.equal(oilHandling(e).speed,1);const q=create();q.enemies=[{...q.p,hp:10,frozen:2}];assert.equal(statusVisuals(q)[0].kind,'frost');q.fuelTrails=[{...q.p,life:2,total:5,radius:1.5}];assert.equal(trailLights(q).length,1);const cone=effectSegments({kind:'cryo',shape:'beam',angle:0,radius:14,x:0,z:0,life:.1,total:.22});assert.ok(cone.some(p=>Math.abs(p.z2-14*Math.sin(Math.acos(.94)))<1e-6));}
 console.log('Oil traction, frost coverage and trail lighting tests passed');
+
+import {muzzleOrigin,ballisticPose} from './weapon-art.mjs';
+import {mortarPose} from './pyro.mjs';
+{const q=create();q.weapons=[{id:'gun',rank:1,cooldown:0}];const a=muzzleOrigin(q,'gun',0,'gun');assert.ok(Number.isFinite(a.y)&&Math.hypot(a.x-q.p.x,a.z-q.p.z)>0);const m=weaponMounts(q.weapons,chassis(q.p.chassisId))[0];q.combatFX=[{kind:'gun',muzzle:true,owner:'gun',angle:0,life:.08,total:.09}];assert.ok(ballisticPose(m,q).parts.some(p=>p.color===0xffca83));const z={startX:0,startZ:0,x:10,z:0,life:.5,total:1};assert.equal(mortarPose(z).x,5);assert.ok(mortarPose(z).y>8);}
+console.log('Mounted muzzle, recoil and artillery trajectory tests passed');
