@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {segmentDisplay} from '../presentation.mjs';
+test('current beat persists after flash and across segment wrap',()=>{assert.equal(segmentDisplay(0,0).beat,0);for(let pulse=1;pulse<=12;pulse++){for(const f of [0,.25,.5,.99]){const q=segmentDisplay(pulse,f);assert.equal(q.beat,(pulse-1)%4+1);if(f>.24)assert.ok(q.flashes.every(x=>x===0));}}assert.equal(segmentDisplay(4,0).fill,1);assert.equal(segmentDisplay(4,.5).beat,4);assert.equal(segmentDisplay(5,0).beat,1);});

@@ -1095,3 +1095,7 @@ body.title-active #title-screen[inert]{pointer-events:none}
  .title-showcase{height:100%;max-height:calc(100dvh - 2 * clamp(16px,3vh,36px));min-height:0}
  .title-card{align-self:center}
 }
+
+/* The existing pair labels double as a persistent, non-flashing beat indicator. */
+.machine-pair.current-beat .pair-beat{color:#fff9e9;background:#72513f;border-radius:3px;box-shadow:0 0 0 1px #72513f;font-weight:700}
+.machine-pair.current-beat .pair-pulse{outline:1px solid #72513f;outline-offset:1px}

@@ -122,3 +122,6 @@
 
 ## Visual polish 10C — stand recognition
 - Validation 134 passed. Share established procedural 3D awning weights with 2D art, including title and creator art when modules reload. Blackberry fruit icon now uses five drupelets instead of blueberry's three. Preserve existing palette and imported models; authored GLB stripe parity not independently verified. No gameplay changes. Validation pending.
+
+## Visual polish 10D — persistent beat identity
+- Validation 135 passed. Segment display exposes current triggered beat independently of flash decay and progress wrap. Existing palette beat label gains persistent contrast and outline; segment track accessible name updates only on beat changes. No extra HUD height, simulation/audio changes, or additional flashing. Beat zero is neutral. Validation pending.
