@@ -50,7 +50,7 @@ import {encounterState} from '../hex-encounters.mjs';
 const routeKindCache=new Map();
 function routeKind(id){if(!routeKindCache.has(id))routeKindCache.set(id,encounterState(id).objective?.kind??'elimination');return routeKindCache.get(id);}
 function studyRouteVariety(seed,length,variety,policy){
- const r=newExpedition(seed,null,length);if(!variety){delete r.routeVariety;delete r.classicVariety;}
+ const r=newExpedition(seed,null,length);if(!variety){delete r.routeVariety;delete r.classicVariety;delete r.routeFreshness;}
  const visited=new Set([r.node]),offered=new Set(),missions=[],missionKinds={},conditions={},bosses=new Set();
  let repeats=0,adjacentMissionRepeats=0,recentMissionRepeats=0,missionOffers=0,missionKindTotal=0,choiceStages=0,choiceTotal=0,narrowChoices=0;
  for(let i=0;i<length;i++){
@@ -183,4 +183,18 @@ test('Oathkeeper protection and persistent Brace report actual absorbed damage',
  unit(s,'me').pos=at(4,-1);assert.equal(bossProtection(s,boss),null);
  const next=checkpoint(s);assert.ok(act(s,'v','strike',boss.pos).ok);
  assert.equal(unit(next,'b').hp-boss.hp,3);assert.equal(combatCues(next,s).blocked.length,0);
+});
+
+test('fresh route fallback preserves all available unplayed options before repeats',()=>{
+ for(const length of [24,36])for(const seed of [1,17,43,211]){
+ const r=newExpedition(seed,null,length);
+ for(let i=0;i<length-1;i++){
+ r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
+ if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));
+ const options=routeOptions(r),played=new Set(r.history.map(h=>h.node));
+ assert.equal(new Set(options).size,options.length);
+ if((i+1)%4!==3){assert.equal(options.length,3);let repeated=false;for(const id of options){if(played.has(id))repeated=true;else assert.ok(!repeated,'Unplayed route should precede repeated fallback');}}
+ assert.ok(enterNode(r,options[(seed+i)%options.length]));
+ }
+ }
 });
