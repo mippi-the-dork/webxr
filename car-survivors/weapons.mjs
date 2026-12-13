@@ -1,3 +1,4 @@
+import {MINE_TRIGGER} from './damage-footprint.mjs';
 import {layFuelTrail} from './fuel-trail.mjs';
 import {orbitPoint} from './deployable-art.mjs';
 import {specialTrigger,activateNew} from './new-combat.mjs';
@@ -33,4 +34,4 @@ export function tickShots(s,grid,dt,inner,outer){for(const b of s.shots){if(b.ki
  for(const e of grid.near(b.x,b.z,radius)){if(e.hp<=0||b.hits.has(e)||Math.hypot(e.x-b.x,e.z-b.z)>=radius)continue;b.hits.add(e);if((b.kind==='rocket'||b.kind==='seeker')){blast(s,grid,b.x,b.z,b.radius,b.damage,'rocket',b.source);b.life=0;break}damageEnemy(e,b.damage,b.x-b.vx*.01,b.z-b.vz*.01,b.kind==='scatter'?3:1,s,b.source);emitFX(s,b.kind,b.x,b.z,{radius:.75,life:.13});sound(s,'projectile-impact',b.x,b.z,{impact:b.kind==='saw'?'heavy':'light'});if(b.pierce<=0){b.life=0;break}b.pierce--}
  }s.shots=s.shots.filter(b=>b.life>0)}
 export function blast(s,grid,x,z,radius,damage,kind,source){if(s.propGrid)hitProps(s,x,z,radius,damage);for(const e of grid.near(x,z,radius))if(e.hp>0&&Math.hypot(e.x-x,e.z-z)<=radius)damageEnemy(e,damage,x,z,kind==='rocket'?6:0,s,source);if(s.effects.length<200)s.effects.push({x,z,radius,kind,life:.22,total:.22});if(kind==='rocket'){sound(s,'explosion',x,z,{radius});emitFX(s,'rocket',x,z,{shape:'burst',radius,life:.3})}else if(['pulse','drone'].includes(kind))emitFX(s,kind,x,z,{shape:'burst',radius,life:.22})}
-export function tickTraps(s,grid,dt){for(const m of s.mines){m.life-=dt;m.arm-=dt;if(m.life<=0||m.arm>0)continue;for(const e of grid.near(m.x,m.z,1.6)){if(e.hp>0&&Math.hypot(e.x-m.x,e.z-m.z)<1.6){blast(s,grid,m.x,m.z,m.radius,m.damage,'rocket',m.source);m.life=0;break}}}s.mines=s.mines.filter(m=>m.life>0);for(const e of s.effects)e.life-=dt;s.effects=s.effects.filter(e=>e.life>0)}
+export function tickTraps(s,grid,dt){for(const m of s.mines){m.life-=dt;m.arm-=dt;if(m.life<=0||m.arm>0)continue;for(const e of grid.near(m.x,m.z,MINE_TRIGGER)){if(e.hp>0&&Math.hypot(e.x-m.x,e.z-m.z)<MINE_TRIGGER){blast(s,grid,m.x,m.z,m.radius,m.damage,'rocket',m.source);m.life=0;break}}}s.mines=s.mines.filter(m=>m.life>0);for(const e of s.effects)e.life-=dt;s.effects=s.effects.filter(e=>e.life>0)}
