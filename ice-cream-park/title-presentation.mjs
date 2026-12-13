@@ -1,7 +1,7 @@
 // Private decorative canvas, never the campaign renderer.
 import {createTitlePark,advanceTitlePark} from './title-park.mjs?v=4';
 import {boardFor,pathAt,isPath,flavorOf,pathFlash} from './sim.mjs?v=20261209-replace1';
-import {tileArt,cartArt2D,propArt2D,gateArt2D,coneArt,arrowArt} from './park-2d.mjs?v=visual10a';
+import {tileArt,cartArt2D,propArt2D,gateArt2D,coneArt,arrowArt} from './park-2d.mjs?v=visual10c';
 function mountFlat(canvas){
  const ctx=canvas.getContext('2d');if(!ctx)throw Error('Title canvas unavailable');
  let g=createTitlePark(),frame=0,last=0,stopped=false;

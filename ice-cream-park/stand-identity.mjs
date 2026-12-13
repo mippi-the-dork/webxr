@@ -1,0 +1,2 @@
+export const awningPatterns={mango:[2,1,2,1,2],blackberry:[1,1,1,1,1,1,1,1,1],apple:[1,2,1,2,1],strawberry:[1,1,2,1,2,1,1],blueberry:[1,2,2,2,1],tangerine:[3,1,1,1,3],cherry:[1,1,3,1,1],reclaim:[2,2,1,2,2]};
+export function awningStrips(type,width=.8){const weights=awningPatterns[type]||awningPatterns.mango,total=weights.reduce((a,b)=>a+b,0);let x=-width/2;return weights.map((weight,i)=>{const w=width*weight/total,p={x,w,colored:i%2===0};x+=w;return p;});}

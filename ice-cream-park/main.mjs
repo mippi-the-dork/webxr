@@ -38,7 +38,7 @@ import {featuredParks} from './park-collection.mjs?v=20261208-25';
 import {parkThumbnail} from './park-card.mjs?v=20261208-visual1';
 import {visitPark,finishPark,passportEntry,loadPassport,creditText,parkURL,remixURL,parseParkLink,canonicalFragment,shareResultText,saveParkRun,resumeParkRun,discardParkRun,parkRunStatus} from './community.mjs?v=20261209-replay1';
 import {Feedback2D,cartMotion,feedbackSample} from './feedback-2d.mjs?v=20261208-25';
-import {tileArt,cartArt2D,propArt2D,gateArt2D,logArt2D,birdArt2D,coneArt,arrowArt,animatedCart2D,ghostCone2D,flyingBird2D,scoopEffect2D,splat2D,birdDropArt2D} from './park-2d.mjs?v=visual10a';
+import {tileArt,cartArt2D,propArt2D,gateArt2D,logArt2D,birdArt2D,coneArt,arrowArt,animatedCart2D,ghostCone2D,flyingBird2D,scoopEffect2D,splat2D,birdDropArt2D} from './park-2d.mjs?v=visual10c';
 import {encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
 import {ACCESS_KEY,canCreate,readShared,proofLayout,recordTest,loadStaticLayout} from './creative-core.mjs?v=20261208-39';
 import {stackTransition,scoopPose,carrierPose,StackMotionTracker} from './cone-motion.mjs?v=3';
@@ -51,7 +51,7 @@ import {segmentDisplay,beatBob,sfxVolume,speedStreakSample,rejectionReason,arriv
 import {CONTROL_GUIDES,loadControlGuide,markControlGuide} from './controls-guide.mjs?v=20261209-replace1';
 import {loadProgress,saveProgress,checkpoint,resume,record,bonusUnlocked,canSelectOrder} from './progression.mjs?v=20261209-replay1';
 import {DEBUG_PROGRESS_PRESETS,isDebugProgressPreset,presetDetails,saveProgressPreset,debugProgressSummary} from './debug-progress.mjs?v=20261208-persist1';
-import {GATE,parkTileColors,artGeometry,cartArt,awningPatterns,gatewayArt,recolorGateGeometry,gateStyle,sharedArtGeometry,propFor,flavorIcon,parkDetails,cartDecorations,roundedTileGeometry,servicePaverGeometry,boardSkirt,boardGround,tileColor,coneGeometry,coneBandGeometry,paintWaffle} from './park-art.mjs?v=visual8b';
+import {GATE,parkTileColors,artGeometry,cartArt,awningPatterns,gatewayArt,recolorGateGeometry,gateStyle,sharedArtGeometry,propFor,flavorIcon,parkDetails,cartDecorations,roundedTileGeometry,servicePaverGeometry,boardSkirt,boardGround,tileColor,coneGeometry,coneBandGeometry,paintWaffle} from './park-art.mjs?v=visual10c';
 import {LEVEL_LESSONS,LEVEL_DEFS} from './campaign.mjs?v=20261208-teach2';
 import * as T from 'three';
 import {localContactY,GROUND_SHADOW_Y} from './contact-surfaces.mjs?v=1';
@@ -623,7 +623,7 @@ $('guided-skip').onclick=()=>{if(confirm(guided?.mandatory?'Skip guided lessons 
 
 let titlePresentation=null,titlePresentationEpoch=0;
 function stopTitlePresentation(){titlePresentationEpoch++;titlePresentation?.();titlePresentation=null;}
-function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=visual10a').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
+function startTitlePresentation(){stopTitlePresentation();const epoch=titlePresentationEpoch;import('./title-presentation.mjs?v=visual10c').then(mod=>{if(titleActive&&epoch===titlePresentationEpoch)titlePresentation=mod.mountTitlePresentation($('title-park'));}).catch(error=>{console.warn('Title presentation unavailable',error);});}
 function showTitleScreen(){
  if(game.customLevel||practiceSession||session||game.phase==='run')return;
  titleActive=true;document.body.classList.add('title-active');canvas.inert=true;controls.enabled=false;

@@ -119,3 +119,6 @@
 
 ## Visual polish 10B — contact shadow surface height
 - Validation 133 failed two stale direct beatBob source assertions; updated to shared carrierPose while preserving numerical trajectory and stationary shadow tests. Browser startup passed. Cone and bird contact shadows now resolve actual visible loaded paver footprint and account for root scale, retaining ground height elsewhere. No changes to cone motion, path, picking or gameplay. Paver edge transitions are discrete; visual device inspection pending.
+
+## Visual polish 10C — stand recognition
+- Validation 134 passed. Share established procedural 3D awning weights with 2D art, including title and creator art when modules reload. Blackberry fruit icon now uses five drupelets instead of blueberry's three. Preserve existing palette and imported models; authored GLB stripe parity not independently verified. No gameplay changes. Validation pending.

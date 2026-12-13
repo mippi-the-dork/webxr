@@ -1,3 +1,4 @@
+import {awningPatterns} from './stand-identity.mjs?v=1';
 // Procedural park art. All static decoration is baked into shared colored meshes.
 import * as T from 'three';
 import {gateColor,PATH_BEAT_COLORS} from './path-visuals.mjs?v=20261208-visual1';
@@ -73,7 +74,7 @@ function bake(parts,colored=true){
 }
 // Baked toy cart, with candy-colored curved awning and rounded cabinet.
 // Distinct roof patterns share the exact same footprint and material split.
-export const awningPatterns={mango:[2,1,2,1,2],blackberry:[1,1,1,1,1,1,1,1,1],apple:[1,2,1,2,1],strawberry:[1,1,2,1,2,1,1],blueberry:[1,2,2,2,1],tangerine:[3,1,1,1,3],cherry:[1,1,3,1,1],reclaim:[2,2,1,2,2]};
+export {awningPatterns};
 function cartMeshes(type){
 const cartParts=[
  rb(.75,.45,.55,cream,0,.41,0,.055),rb(.78,.07,.59,wood,0,.65,0,.025),rb(.72,.07,.52,darkWood,0,.19,0,.024),
