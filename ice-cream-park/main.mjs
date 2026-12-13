@@ -310,13 +310,17 @@ function makeHazardFX(tile,kind,removed){if(!renderer)return;const t=TILES[tile]
 // Original, quiet procedural one-shot sounds. The browser unlocks audio on a user gesture.
 const AUDIO_MIX={sfx:.16,metro:.22,music:.055,recorded:.72};
 let musicDuck=null,duckUntil=0;
+const activeAudioVoices=new Set(),MAX_SFX_VOICES=24,MAX_METRO_VOICES=4,MAX_MUSIC_VOICES=8;
+function clearAudioVoices(){for(const v of activeAudioVoices){try{v.o.stop();}catch{}v.o.disconnect();v.g.disconnect();}activeAudioVoices.clear();}
+function reserveAudioVoice(master,priority){const cap=master===metronomeMaster?MAX_METRO_VOICES:master===musicMaster?MAX_MUSIC_VOICES:MAX_SFX_VOICES;let count=0,victim=null;for(const v of activeAudioVoices)if(v.master===master){count++;if(v.priority<=priority&&(!victim||v.priority<victim.priority))victim=v;}if(count<cap)return true;if(!victim)return false;try{victim.o.stop();}catch{}victim.o.disconnect();victim.g.disconnect();activeAudioVoices.delete(victim);return true;}
+function trackAudioVoice(o,g,master,priority){const v={o,g,master,priority};activeAudioVoices.add(v);o.onended=()=>{activeAudioVoices.delete(v);o.disconnect();g.disconnect();};}
 let audioCtx=null,audioMaster=null,musicMaster=null,metronomeMaster=null,metronomeMuted=!!viewHandoff?.metronomeMuted,muted=!!viewHandoff?.muted,musicMuted=!!viewHandoff?.musicMuted;
-function unlockAudio(){if(paused)return;if(!audioCtx||audioCtx.state==='closed'){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{audioCtx=new C();audioMaster=audioCtx.createGain();audioMaster.gain.value=muted?0:.16;audioMaster.connect(audioCtx.destination);metronomeMaster=audioCtx.createGain();metronomeMaster.gain.value=metronomeMuted?0:AUDIO_MIX.metro;metronomeMaster.connect(audioCtx.destination);musicMaster=audioCtx.createGain();musicMaster.gain.value=musicMuted?0:AUDIO_MIX.music;musicDuck=audioCtx.createGain();musicDuck.gain.value=1;duckUntil=0;musicMaster.connect(musicDuck).connect(audioCtx.destination);}catch{audioCtx=audioMaster=metronomeMaster=musicMaster=null;return;}}if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});}
+function unlockAudio(){if(paused)return;if(!audioCtx||audioCtx.state==='closed'){clearAudioVoices();lastInteractionAt=-Infinity;const C=window.AudioContext||window.webkitAudioContext;if(!C)return;try{audioCtx=new C();audioMaster=audioCtx.createGain();audioMaster.gain.value=muted?0:.16;audioMaster.connect(audioCtx.destination);metronomeMaster=audioCtx.createGain();metronomeMaster.gain.value=metronomeMuted?0:AUDIO_MIX.metro;metronomeMaster.connect(audioCtx.destination);musicMaster=audioCtx.createGain();musicMaster.gain.value=musicMuted?0:AUDIO_MIX.music;musicDuck=audioCtx.createGain();musicDuck.gain.value=1;duckUntil=0;musicMaster.connect(musicDuck).connect(audioCtx.destination);}catch{audioCtx=audioMaster=metronomeMaster=musicMaster=null;return;}}if(audioCtx.state!=='running')audioCtx.resume().catch(()=>{});}
 // Recover interrupted audio on normal interactions (including touch release).
 // Support handoffs saved by older builds that reloaded the document.
-if(viewHandoff)unlockAudio();
+if(viewHandoff)queueMicrotask(unlockAudio);
 for(const event of ['pointerdown','pointerup','click','keydown'])window.addEventListener(event,unlockAudio,{capture:true,passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopSoundtrack();}else if(audioCtx)unlockAudio();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopAmbience();stopSoundtrack();clearAudioVoices();}else if(audioCtx)unlockAudio();});
 const speakerIcon=muted=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/>'+ (muted?'<path d="m16 9 6 6m0-6-6 6"/>':'<path d="M15 9a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/>')+'</svg>';
 function updateAudioButton(){const b=$('audio');b.innerHTML=speakerIcon(muted);b.title=muted?'Unmute sound effects':'Mute sound effects';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',String(muted));}
 $('audio').onclick=()=>{if(paused)return;unlockAudio();muted=!muted;if(muted)stopAmbience();if(audioMaster)audioMaster.gain.setTargetAtTime(muted?0:.16,audioCtx.currentTime,.025);updateAudioButton();};updateAudioButton();
@@ -327,7 +331,7 @@ $('music').onclick=()=>{if(paused)return;unlockAudio();musicMuted=!musicMuted;if
 // Original 8-bar melody over D-major / B-minor / G-major / A-major. Each note locks to the simulation beat.
 const melody=[62,66,69,66,64,66,71,69,62,66,69,74,73,69,66,64,59,62,66,69,67,71,74,71,69,66,64,67,69,64,66,62];
 const bass=[50,50,52,57,47,43,45,50];
-function musicTone(note,at,dur,vol,wave){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.value=440*Math.pow(2,(note-69)/12);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.018);g.gain.exponentialRampToValueAtTime(.0001,at+Math.max(.04,dur));o.connect(g).connect(musicMaster);o.start(at);o.stop(at+dur+.02);o.onended=()=>{o.disconnect();g.disconnect();};}
+function musicTone(note,at,dur,vol,wave){if(!reserveAudioVoice(musicMaster,1))return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;o.frequency.value=440*Math.pow(2,(note-69)/12);g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.018);g.gain.exponentialRampToValueAtTime(.0001,at+Math.max(.04,dur));o.connect(g).connect(musicMaster);o.start(at);o.stop(at+dur+.02);trackAudioVoice(o,g,musicMaster,1);}
 // Persist a shuffled seven-track cycle; each campaign level retains its arrangement.
 const soundtrackLength=128,soundtrackKey='scoop-loop-soundtrack-v1';
 let soundtrackPlaylist;try{soundtrackPlaylist=JSON.parse(storage?.getItem(soundtrackKey)||'null');}catch{}
@@ -381,7 +385,7 @@ function requestSoundtrackVariant(speed){
 function syncSoundtrack(running){
  if(!audioCtx||!musicMaster)return;
  const track=selectedSoundtrack();if(track!==soundtrackTrack||soundtrackContext!==audioCtx)loadSoundtrack(track);
- if(!running||paused||musicMuted||!soundtrackBuffer||audioCtx.state!=='running'||game.pulse<1){stopSoundtrack();return;}
+ if(!running||document.hidden||paused||musicMuted||!soundtrackBuffer||audioCtx.state!=='running'||game.pulse<1){stopSoundtrack();return;}
  const rate=activeRate(),offset=((game.pulse-1+game.beatTime/BEAT)%soundtrackLength+soundtrackLength)%soundtrackLength,now=audioCtx.currentTime;
  requestSoundtrackVariant(rate===2||rate===4?rate:1);
  const predicted=(soundtrackOffset+(now-soundtrackStart)*soundtrackRate)%soundtrackLength;
@@ -403,7 +407,7 @@ function syncSoundtrack(running){
  source.connect(gain).connect(musicMaster);source.start(now,offset/soundtrackBufferSpeed);
  soundtrackSource=source;soundtrackGain=gain;soundtrackStart=now;soundtrackOffset=offset;soundtrackRate=soundtrackBaseRate=rate;soundtrackGame=game;
 }
-function musicBeat(p){if(soundtrackBuffer&&soundtrackTrack===selectedSoundtrack())return;if(!musicMaster||musicMuted||paused||audioCtx.state!=='running')return;const i=(p-1)%melody.length,n=audioCtx.currentTime,d=BEAT/activeRate();musicTone(melody[i],n,d*.73,.40,'sine');if(i%4===0)musicTone(bass[Math.floor(i/4)],n,d*1.5,.27,'triangle');if(i%4===2)musicTone(melody[i]-12,n,d*.55,.16,'sine');}
+function musicBeat(p){if(soundtrackBuffer&&soundtrackTrack===selectedSoundtrack())return;if(!musicMaster||musicMuted||paused||document.hidden||audioCtx.state!=='running')return;const i=(p-1)%melody.length,n=audioCtx.currentTime,d=BEAT/activeRate();musicTone(melody[i],n,d*.73,.40,'sine');if(i%4===0)musicTone(bass[Math.floor(i/4)],n,d*1.5,.27,'triangle');if(i%4===2)musicTone(melody[i]-12,n,d*.55,.16,'sine');}
 const soundProfiles={levelPass:{wave:'sine',start:1046.50,end:1046.50,len:.62,volume:.20},parkBird:{wave:'sine',start:1900,end:2500,len:.085,volume:.019},mango:{wave:'triangle',start:293.66,end:293.66,len:.15,volume:.17,attack:.008,accent:[587.33,.045,.23]},blackberry:{wave:'triangle',start:185,end:185,len:.21,volume:.17,attack:.018,accent:[369.99,.095,.32]},apple:{wave:'sine',start:369.99,end:440,len:.13,volume:.17,attack:.006,accent:[880,.035,.18]},strawberry:{wave:'triangle',start:739.99,end:440,len:.19,volume:.14,attack:.014,accent:[1174.66,.075,.24]},blueberry:{wave:'sine',start:440,end:293.66,len:.19,volume:.17,attack:.022,accent:[587.33,.095,.18]},tangerine:{wave:'triangle',start:587.33,end:880,len:.11,volume:.14,attack:.005,accent:[1760,.038,.20]},cherry:{wave:'sine',start:1174.66,end:1174.66,len:.095,volume:.15,attack:.004,accent:[2349.32,.035,.15]},reclaim:{wave:'triangle',start:293.66,end:73.42,len:.21,volume:.18,attack:.009,accent:[146.83,.10,.27]},conflict:{wave:'triangle',start:185,end:155.56,len:.19,volume:.19,accent:[233.08,.14,.40]},birdSpoil:{wave:'sine',start:980,end:190,len:.22,volume:.19,accent:[146.83,.15,.28]},logLoss:{wave:'triangle',start:146.83,end:65.41,len:.17,volume:.18,accent:[73.42,.075,.35]},tick:{wave:'triangle',start:1100,end:700,len:.035,volume:.032},tickEnd:{wave:'triangle',start:720,end:390,len:.065,volume:.05},orderPass1:{wave:'sine',start:523.25,end:523.25,len:.19,volume:.24},orderPass2:{wave:'sine',start:659.25,end:659.25,len:.19,volume:.24},orderPass3:{wave:'sine',start:783.99,end:783.99,len:.45,volume:.25},orderFail1:{wave:'triangle',start:330,end:330,len:.19,volume:.20},orderFail2:{wave:'triangle',start:247,end:247,len:.22,volume:.20},orderFail3:{wave:'sine',start:165,end:130,len:.40,volume:.23},enter:{wave:'sine',start:290,end:490,len:.12,volume:.16},success:{wave:'sine',start:520,end:960,len:.20,volume:.19},failure:{wave:'triangle',start:230,end:95,len:.22,volume:.15}};
 // Critical feedback briefly makes room in the music, without changing its clock.
 function duckMusic(type,t,duration){
@@ -418,14 +422,15 @@ function duckMusic(type,t,duration){
 }
 // Short pitched transients give each machine a distinct timbre and register.
 // Keep all layers on the same onset so the production beat remains legible.
-function playSoundVoice(master,at,duration,volume,wave,start,end,attack=.012){
+function playSoundVoice(master,at,duration,volume,wave,start,end,attack=.012,priority=1){
+ if(!reserveAudioVoice(master,priority))return;
  const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=wave;
  o.frequency.setValueAtTime(start,at);o.frequency.exponentialRampToValueAtTime(end,at+duration);
  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(.00011,volume),at+Math.min(attack,duration*.35));g.gain.exponentialRampToValueAtTime(.0001,at+duration);
- o.connect(g).connect(master);o.start(at);o.stop(at+duration+.015);o.onended=()=>{o.disconnect();g.disconnect();};
+ o.connect(g).connect(master);o.start(at);o.stop(at+duration+.015);trackAudioVoice(o,g,master,priority);
 }
 // Scenery audio runs on real time, independent of the production rate.
-let ambience=null,ambienceBoard=null,ambienceBirdTime=0,ambienceClock=0;
+let ambience=null,ambienceBoard=null,ambienceBirdTime=0,ambienceClock=0,ambienceNoise=null,ambienceNoiseContext=null,ambienceMixTime=0;
 function stopAmbience(){
  if(!ambience)return;
  const a=ambience;ambience=null;
@@ -435,12 +440,14 @@ function stopAmbience(){
  try{a.source.stop(now+.18);}catch{for(const node of [a.source,a.wind,a.water,a.windGain,a.waterGain,a.gain])node.disconnect();}
 }
 function createAmbience(){
- const ctx=audioCtx,frames=ctx.sampleRate*4,buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
+ const ctx=audioCtx;
+ if(ambienceNoiseContext!==ctx||!ambienceNoise){const frames=ctx.sampleRate*4,buffer=ctx.createBuffer(1,frames,ctx.sampleRate),data=buffer.getChannelData(0);
  // Periodic low-level noise; smooth the wrap rather than introducing a click.
  let low=0;for(let i=0;i<frames;i++){low=.86*low+.14*(Math.random()*2-1);data[i]=low;}
  const seam=Math.min(256,frames>>1);for(let i=0;i<seam;i++){const f=i/seam;data[i]*=f;data[frames-1-i]*=f;}
+ ambienceNoise=buffer;ambienceNoiseContext=ctx;}
  const source=ctx.createBufferSource(),wind=ctx.createBiquadFilter(),water=ctx.createBiquadFilter(),windGain=ctx.createGain(),waterGain=ctx.createGain(),gain=ctx.createGain();
- source.buffer=buffer;source.loop=true;wind.type='lowpass';wind.frequency.value=460;water.type='bandpass';water.frequency.value=1250;water.Q.value=.55;
+ source.buffer=ambienceNoise;source.loop=true;wind.type='lowpass';wind.frequency.value=460;water.type='bandpass';water.frequency.value=1250;water.Q.value=.55;
  windGain.gain.value=0;waterGain.gain.value=0;gain.gain.value=0;
  source.connect(wind).connect(windGain).connect(gain);source.connect(water).connect(waterGain).connect(gain);gain.connect(audioMaster);
  source.start();gain.gain.setTargetAtTime(1,ctx.currentTime,.12);
@@ -449,7 +456,7 @@ function createAmbience(){
 function syncAmbience(dt){
  if(!audioCtx||audioCtx.state!=='running'||muted||paused||titleActive||document.hidden||!arReady()||!$('dialog').hidden||testOriginal){stopAmbience();return;}
  if(ambience&&ambience.source.context!==audioCtx)stopAmbience();
- if(!ambience){ambience=createAmbience();ambienceBoard=null;}
+ if(!ambience){ambience=createAmbience();ambienceBoard=null;ambienceMixTime=0;}
  if(ambienceBoard!==board){
   ambienceBoard=board;ambience.trees=0;ambience.fountains=0;
   for(const t of TILES)if(t.kind==='obstacle'){const type=propFor(board,t);if(type==='fountain')ambience.fountains++;if(VEGETATION_FINISH[type])ambience.trees++;}
@@ -458,18 +465,18 @@ function syncAmbience(dt){
  ambienceClock+=dt;ambienceBirdTime-=dt;
  const now=audioCtx.currentTime,windLevel=.018+Math.min(6,ambience.trees)*.004;
  // Bounded gain; additional props change character, not the overall loudness.
- ambience.windGain.gain.setTargetAtTime(windLevel*(.8+.2*Math.sin(ambienceClock*.6)),now,.35);
- ambience.waterGain.gain.setTargetAtTime(Math.min(2,ambience.fountains)*.055,now,.35);
+ if(now>=ambienceMixTime){ambienceMixTime=now+.15;ambience.windGain.gain.setTargetAtTime(windLevel*(.8+.2*Math.sin(ambienceClock*.6)),now,.35);ambience.waterGain.gain.setTargetAtTime(Math.min(2,ambience.fountains)*.055,now,.35);}
  if(ambienceBirdTime<=0){ambienceBirdTime=14+Math.random()*15;if(ambience.trees){sound('parkBird');sound('parkBird',.17);}}
 }
 function sound(type,delay=0,tempo=1){
  const metro=audioChannel(type)==='metronome',master=metro?metronomeMaster:audioMaster;
- if(paused||(metro?metronomeMuted:muted)||!audioCtx||audioCtx.state!=='running'||!master)return;
+ if(paused||document.hidden||(metro?metronomeMuted:muted)||!audioCtx||audioCtx.state!=='running'||!master)return;
  const p=soundProfiles[type];if(!p)return;
  const volume=sfxVolume(type,p.volume,musicMuted),duration=Math.max(.025,p.len/tempo),t=audioCtx.currentTime+delay;
  duckMusic(type,t,duration);
- playSoundVoice(master,t,duration,volume,p.wave,p.start,p.end,p.attack);
- if(p.accent){const [hz,len,level]=p.accent;playSoundVoice(master,t,Math.max(.018,len/tempo),volume*level,'sine',hz,hz,.004);}
+ const priority=metro||/^(conflict|birdSpoil|logLoss|failure|orderFail[123]|orderPass[123]|levelPass|success)$/.test(type)?3:type==='parkBird'?0:2;
+ playSoundVoice(master,t,duration,volume,p.wave,p.start,p.end,p.attack,priority);
+ if(p.accent){const [hz,len,level]=p.accent;playSoundVoice(master,t,Math.max(.018,len/tempo),volume*level,'sine',hz,hz,.004,0);}
 }
 // Interaction cues are quieter and shorter than production feedback.
 // Play only after a confirmed action, never on hover or refresh.
@@ -486,7 +493,7 @@ const interactionSounds={
 };
 let lastInteractionAt=-Infinity;
 function interactionSound(type){
- if(paused||muted||!audioMaster||audioCtx?.state!=='running')return;
+ if(paused||document.hidden||muted||!audioMaster||audioCtx?.state!=='running')return;
  const p=interactionSounds[type];if(!p)return;
  const now=audioCtx.currentTime;if(now-lastInteractionAt<.035&&type!=='invalid')return;lastInteractionAt=now;
  const [start,end,duration,volume]=p;
@@ -918,7 +925,7 @@ function reset(){if(debugSession){debugReplaceGame(fresh());showGuide(true);retu
 $('replay-order').onclick=()=>{if(paused||!arReady()||!$('dialog').hidden||pendingOrderFeedback||testOriginal||!replayOrderAttempt(game))return;clearHistory();closeTrace();cancelUpgrade();clearOrderFeedback();clearFX();clearCarrierViews();inspect=keyTile=hoverTile=-1;selected=null;hold=lastTap=null;previewConfirmed=-1;hintStep=testIndex=0;acc=0;lastPhase='';persist();refresh();msg('Replay this order. Your stands and money are kept. Adjust the layout, then start again.');};
 $('start').onclick=()=>{if(paused||!arReady()||!$('dialog').hidden||pendingOrderFeedback)return;if(practiceSession&&game.phase==='won'){if(guided){if(tutorialStep(guided)?.action!=='finish')return;completeGuided();}else exitPractice();return;}if(creatorOrder!==null&&['complete','won'].includes(game.phase)){returnToEditor();return;}if(game.phase==='won'){drawLevels();return;}if(game.phase==='complete'){clearHistory();closeTrace();testIndex=0;hintStep=0;cancelUpgrade();clearOrderFeedback();clearFX();const before=levelIndex(game);next(game);clearCarrierViews();inspect=-1;selected=null;keyTile=-1;hoverTile=-1;hold=null;lastTap=null;if(levelIndex(game)!==before){rebuildBoard();msg('New level. Build your layout for the first order.');showGuide(true);}else{framePending=true;msg('Review the new order. Reconfigure your stands.');showModifierIntro();}}else if(start(game)){if(guided&&tutorialStep(guided)?.action==='start')advanceTutorial(guided,'start');logPlaytest('attempts');clearFX();previewConfirmed=-1;hoverTile=-1;closeTrace();persist();cancelUpgrade();clearOrderFeedback();inspect=-1;paused=false;acc=0;msg('Production starts on the next eligible beat.');}persist();refresh();};
 $('stop').onclick=()=>{if(paused)return;if(testOriginal){finishTest();return;}if(!stop(game))return;logPlaytest('stopped');cancelUpgrade();clearFX();hold=null;lastTap=null;paused=false;acc=0;syncCarriers();msg('Order stopped. Your layout and money are kept. Start again when ready.');persist();refresh();};
-function setPaused(value){flatGesture.reset();previewConfirmed=-1;cancelHelpHold(true);cancelPaletteHold();paused=value;if(paused){stopSoundtrack();stopAmbience();}else unlockAudio();hold=null;lastTap=null;hoverTile=-1;cancelUpgrade();canvas.inert=paused;controls.enabled=!!renderer&&!session&&!paused;$('pause-shield').hidden=!paused;$('pause-notice').hidden=!paused;if(paused)overlay.classList.add('game-paused');else overlay.classList.remove('game-paused');if(audioMaster)audioMaster.gain.setTargetAtTime(paused||muted?0:.16,audioCtx.currentTime,.025);if(metronomeMaster)metronomeMaster.gain.setTargetAtTime(paused||metronomeMuted?0:AUDIO_MIX.metro,audioCtx.currentTime,.025);if(musicMaster)musicMaster.gain.setTargetAtTime(paused||musicMuted?0:.055,audioCtx.currentTime,.025);refresh();$('pause').focus?.();}
+function setPaused(value){flatGesture.reset();previewConfirmed=-1;cancelHelpHold(true);cancelPaletteHold();paused=value;if(paused){stopSoundtrack();stopAmbience();clearAudioVoices();}else unlockAudio();hold=null;lastTap=null;hoverTile=-1;cancelUpgrade();canvas.inert=paused;controls.enabled=!!renderer&&!session&&!paused;$('pause-shield').hidden=!paused;$('pause-notice').hidden=!paused;if(paused)overlay.classList.add('game-paused');else overlay.classList.remove('game-paused');if(audioMaster)audioMaster.gain.setTargetAtTime(paused||muted?0:.16,audioCtx.currentTime,.025);if(metronomeMaster)metronomeMaster.gain.setTargetAtTime(paused||metronomeMuted?0:AUDIO_MIX.metro,audioCtx.currentTime,.025);if(musicMaster)musicMaster.gain.setTargetAtTime(paused||musicMuted?0:.055,audioCtx.currentTime,.025);refresh();$('pause').focus?.();}
 $('auto').onclick=()=>{if(paused)return;autoFinish=!autoFinish;if(!practiceSession)try{storage?.setItem('ice-cream-park-auto',autoFinish?'on':'off');}catch{}refresh();};$('speed').onclick=()=>{if(paused)return;mult=mult===1?2:mult===2?4:1;refresh();};$('pause').onclick=()=>{if(game.phase==='run'&&$('dialog').hidden)setPaused(!paused);};$('reset').onclick=()=>{if(paused)return;if(practiceSession){if(confirm('Restart this practice park? Your original park is unchanged.'))resetPractice();return;}if(game.customLevel){if(confirm('Restart this custom park? Your unfinished run will be cleared.'))restartCustomPark();return;}if(confirm('Restart from Level 1, Order 1 and clear all stands?'))reset();};const helpButton=$('help');let debugOpen=false,helpHold=null,suppressHelpClick=false;
 function cancelHelpHold(suppress=false){if(!helpHold)return;clearTimeout(helpHold.timer);helpHold=null;if(suppress)suppressHelpClick=true;}
 function debugStatus(){const status=$('debug-status');if(!status)return;const d=debugProgressSummary(progressData);status.textContent='Phase: '+game.phase+' · Segment: '+(Math.floor(game.pulse/4)+1)+' · Pulse: '+(game.pulse?beatNumber(game.pulse):0)+' · Active cones: '+game.carriers.length+' · Art: '+models.stats().mode+' ('+models.stats().loaded+' loaded, '+models.stats().fallback+' fallback)';$('debug-progress-mode').textContent=debugSession?'Isolated playtest (saved progression unchanged)':'Saved progression';$('debug-progress-summary').textContent='Campaign '+d.campaign.passed+'/50 passed · '+d.campaign.mastery+'/50 mastery · '+d.goldParks+'/10 Gold parks · '+d.campaign.gold+'/50 Gold orders. Bonus '+d.bonus.passed+'/30 passed · '+d.bonus.mastery+'/30 mastery · '+d.bonus.gold+'/30 Gold.';$('debug-restore').disabled=!debugSession;}
@@ -1177,7 +1184,7 @@ function drawFallback(covers,preview){const reduced=matchMedia('(prefers-reduced
  ctx.restore();}
 function tick(t,frame){const ms=last?t-last:0,dt=Math.min(.25,ms/1000||0);last=t;updatePerf(dt,ms);samplePlaytest(dt);if(!session){const w=canvas.clientWidth||innerWidth,h=canvas.clientHeight||innerHeight;if(w!==viewportW||h!==viewportH)resize();if(fitPending)fit();else if(framePending)updateViewFrame();}if(browserAR)updateBrowserAR();if(paused){stopSoundtrack();stopAmbience();resetDwell();if(renderer)renderer.render(scene,browserAR?.camera||camera);return;}if(feedbackLife>0){feedbackLife-=dt;if(feedbackLife<=0)$('feedback').hidden=true;}if(orderToastLife>0){orderToastLife-=dt;if(orderToastLife<=0){$('order-toast').hidden=true;$('confetti').replaceChildren();}}updateHold();let arFrame=null;if(session&&frame&&!browserAR){arFrame=readNativeFrame(frame,renderer.xr.getReferenceSpace(),placed?null:hitSource);const vp=arFrame.pose;aimValid=!!vp;if(vp){const p=vp.transform.position,q=vp.transform.orientation;aimOrigin.set(p.x,p.y,p.z);aimDirection.set(0,0,-1).applyQuaternion(new T.Quaternion(q.x,q.y,q.z,q.w)).normalize();}}if(session&&placed&&aimValid){hoverTile=xrHit();if(hold?.source==='xr'&&hold.id!==hoverTile)hold.cancelled=true;const valid=hoverTile>=0&&(!selected||placementPreview(game,hoverTile,selected,selectedPattern)?.valid);$('aim-crosshair').classList.toggle('on-tile',valid);$('aim-crosshair').classList.toggle('invalid-tile',hoverTile>=0&&!valid);}updateDwell(t);
  if(session&&frame&&hitSource&&!placed){reticleVisible=!!arFrame?.placementMatrix;reticle.visible=reticleVisible;if(reticleVisible)updatePlacementPreview(arFrame.placementMatrix);const status=scanMessage();if($('mode').textContent!==status)$('mode').textContent=status;}
- const soundtrackRunning=!titleActive&&!paused&&!arLeaving&&arReady()&&$('dialog').hidden&&!guidedFrozen()&&(!testOriginal||!testManual||game.phase!=='run');
+ const soundtrackRunning=!document.hidden&&!titleActive&&!paused&&!arLeaving&&arReady()&&$('dialog').hidden&&!guidedFrozen()&&(!testOriginal||!testManual||game.phase!=='run');
  if(soundtrackRunning){
   const rate=activeRate();if(game.phase==='run')deliveryAuto=autoActive();
   acc+=dt*rate;while(acc>=1/60){syncDeliveries(1/60,rate);step(game,1/60);game.events.forEach(effect);acc-=1/60;if(guidedFrozen()){acc=0;break;}}
