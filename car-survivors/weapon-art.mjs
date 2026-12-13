@@ -1,3 +1,4 @@
+import {evolutionParts,evolutionDesigns} from './evolution-art.mjs';
 import {chassis} from './chassis.mjs';
 import {allWeapons,weaponStats,componentStats} from './weapon-data.mjs';
 // Shared authored silhouettes; local +Z is forward. Bounded immutable geometry per family.
@@ -9,7 +10,7 @@ export function markVisual(e,time){if(!e.wreckMark||e.hp<=0)return null;return {
 
 // Composite assemblies share a mounting plate but each attack retains its own silhouette and aim.
 const assemblyCache=new Map();
-export function weaponAssembly(id){if(assemblyCache.has(id))return assemblyCache.get(id);const def=allWeapons.find(w=>w.id===id);if(!def)return [];const components=def.components||[id],n=components.length;const modules=components.map((component,i)=>{const d=allWeapons.find(w=>w.id===component),behavior=d.behavior;const scale=n===1?1:n===2?.62:n===3?.49:.43;const x=n===1?0:n===2?(i-.5)*.65:(i%2-.5)*.60;const z=n<=2?0:(Math.floor(i/2)-.5)*.75;return Object.freeze({id:component,behavior,x,z,scale,parts:weaponArt(behavior,def.advanced||d.advanced)})});const result=Object.freeze(modules);assemblyCache.set(id,result);return result}
+export function weaponAssembly(id){if(assemblyCache.has(id))return assemblyCache.get(id);const def=allWeapons.find(w=>w.id===id);if(!def)return [];const components=def.components||[id],n=components.length;const modules=components.map((component,i)=>{const d=allWeapons.find(w=>w.id===component),behavior=d.behavior;const scale=n===1?1:n===2?.62:n===3?.49:.43;const x=n===1?0:n===2?(i-.5)*.65:(i%2-.5)*.60;const z=n<=2?0:(Math.floor(i/2)-.5)*.75;return Object.freeze({id:component,behavior,x,z,scale,parts:evolutionParts(component,weaponDesigns[behavior])||weaponArt(behavior,def.advanced||d.advanced)})});const result=Object.freeze(modules);assemblyCache.set(id,result);return result}
 export const ATTACHMENT_PART_CAP=192;
 
 // Shared chassis-relative physical installation, independent of attack simulation.
@@ -39,7 +40,7 @@ export function mechanicalPose(m,s){
    {x:side*reach*.5,y:.02,z:0,w:reach+.15,h:.12,l:.20,role:'barrel'},
    {x:side*reach,y:0,z:0,w:.32,h:.12,l:.86,role:'blade',yaw:angle},
    {x:side*(reach+.12),y:0,z:.12,w:.16,h:.08,l:.56,role:'blade',yaw:angle}];
-  if(m.parts.some(p=>p.role==='evolution'))parts.push({x:0,y:.16,z:0,w:.25,h:.06,l:.32,role:'evolution'});
+  if(m.id==='bloodsteel'){for(const p of parts)if(p.role==='blade'){p.l*=1.35;p.w*=1.2;p.color=0xe79c90}parts.push({x:0,y:.16,z:0,w:.25,h:.06,l:.32,role:'core',color:0x86edb1});}
   return {...m,parts};
  }
  if(kind==='distance'){

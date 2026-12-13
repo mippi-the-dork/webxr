@@ -120,3 +120,40 @@ Muzzle effects use chassis-relative weapon mounts and recorded firing direction,
 
 ## W7: Defensive state feedback
 Reactive Shield and Aegis Array now expose actual charges and recharge progress through segmented ground bands in both renderers, plus a HUD count and remaining recharge seconds. The 3D protective sphere responds to absorption and depletion. Shield hit, last-charge loss and restoration emit distinct low-key fallback audio cues. Engine offline state is explicitly labeled. No changes to charge counts, recharge timing, damage absorption, invulnerability or evolution rules. Existing shield initialization after engine restart is preserved. Visual/audio tuning remains subject to manual playtest.
+
+## W8: Individual evolution identity
+Each of the 31 single evolutions has an authored functional geometry configuration and a specific mechanical description. Both renderers consume the same parts through weaponAssembly, including constituent parts of composite weapons. Bloodsteel has larger animated cutting heads. Geometry is cosmetic and does not imply an exact projectile count. Existing gameplay stats, recipes, audio and effects unchanged. Existing part budgets retained; visual differentiation at gameplay zoom remains to be reviewed.
+
+| Evolution | Installation concept |
+|---|---|
+| buckshot-storm | Multi-chamber scatter battery |
+| minefield | Armored mine magazine |
+| absolute-zero | Insulated refrigeration rails |
+| aegis | Layered field emitters |
+| bulletstorm | Linked-feed triple cannon |
+| inferno | Heavy rocket rack |
+| life-circuit | Recovery circuit and return conduits |
+| fortress | Multi-drone docking rack |
+| fortune | Stacked disc retrieval system |
+| reactor | Reinforced ricochet accelerator |
+| thunder | Distributed arc electrodes |
+| bloodsteel | Reinforced dual cutting heads |
+| demolition | Multiple artillery tubes |
+| furnace | Insulated high-temperature fuel chambers |
+| black-thunder | Overloaded arc reactor |
+| dead-rail | Extended acceleration rails |
+| rear-reaper | Heavy rear gun battery |
+| nitro-wrath | Reinforced bumper electrodes |
+| chain-gang | Multiple cable drums |
+| black-ice | Reinforced lubricant reservoirs |
+| iron-curtain | Armored broadside batteries |
+| hellhound | Guided missile rack |
+| shock-front | Wide field pressure emitters |
+| asphalt-reaper | Heavy cutting head and drive housing |
+| overcharge | High-capacity capacitor bank |
+| gun-nest | Multi-emplacement deployment rack |
+| payback | Impact recovery accumulator |
+| chain-storm | Multi-node arc router |
+| mass-extinction | Demolition tag magazine |
+| singularity | Nested magnetic compression rails |
+| sunburst | Radial flare battery |

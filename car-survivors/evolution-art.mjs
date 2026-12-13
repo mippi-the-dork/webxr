@@ -1,0 +1,236 @@
+// Authored evolution silhouettes; geometry is cosmetic, not barrel count or collision.
+export const evolutionDesigns=Object.freeze({
+ "buckshot-storm": {
+  "label": "Multi-chamber scatter battery",
+  "desc": "Wide penetrating pellet volleys at a faster cadence",
+  "kit": "bank",
+  "n": 3,
+  "color": 15053947
+ },
+ "minefield": {
+  "label": "Armored mine magazine",
+  "desc": "Larger, stronger mines with longer persistence and faster deployment",
+  "kit": "magazine",
+  "n": 3,
+  "color": 15902814
+ },
+ "absolute-zero": {
+  "label": "Insulated refrigeration rails",
+  "desc": "Wider, longer-lasting stasis with faster rotation",
+  "kit": "rails",
+  "n": 2,
+  "color": 10611711
+ },
+ "aegis": {
+  "label": "Layered field emitters",
+  "desc": "More defensive charges and shorter regeneration",
+  "kit": "cells",
+  "n": 4,
+  "color": 8513791
+ },
+ "bulletstorm": {
+  "label": "Linked-feed triple cannon",
+  "desc": "Rapid multi-shot penetrating fire",
+  "kit": "bank",
+  "n": 3,
+  "color": 16767898
+ },
+ "inferno": {
+  "label": "Heavy rocket rack",
+  "desc": "Multiple rockets with larger explosions",
+  "kit": "bank",
+  "n": 3,
+  "color": 16747589
+ },
+ "life-circuit": {
+  "label": "Recovery circuit and return conduits",
+  "desc": "Larger damaging pulses also repair the vehicle",
+  "kit": "cells",
+  "n": 3,
+  "color": 8842673
+ },
+ "fortress": {
+  "label": "Multi-drone docking rack",
+  "desc": "More orbiting damage emitters with wider pulses",
+  "kit": "magazine",
+  "n": 4,
+  "color": 8317651
+ },
+ "fortune": {
+  "label": "Stacked disc retrieval system",
+  "desc": "More returning blades and penetration",
+  "kit": "discs",
+  "n": 3,
+  "color": 14993548
+ },
+ "reactor": {
+  "label": "Reinforced ricochet accelerator",
+  "desc": "Longer-lived penetrating ricochet rounds",
+  "kit": "rails",
+  "n": 3,
+  "color": 12120007
+ },
+ "thunder": {
+  "label": "Distributed arc electrodes",
+  "desc": "Multiple wider area strikes",
+  "kit": "fork",
+  "n": 4,
+  "color": 12038399
+ },
+ "bloodsteel": {
+  "label": "Reinforced dual cutting heads",
+  "desc": "Wider stronger side sweeps repair the vehicle on hits",
+  "kit": "blade",
+  "n": 2,
+  "color": 15178896
+ },
+ "demolition": {
+  "label": "Multiple artillery tubes",
+  "desc": "More shells and larger impact areas",
+  "kit": "bank",
+  "n": 4,
+  "color": 16756066
+ },
+ "furnace": {
+  "label": "Insulated high-temperature fuel chambers",
+  "desc": "Hotter, wider wheel trails with persistent burning",
+  "kit": "cells",
+  "n": 3,
+  "color": 16744762
+ },
+ "black-thunder": {
+  "label": "Overloaded arc reactor",
+  "desc": "Dense high-damage area lightning strikes",
+  "kit": "fork",
+  "n": 5,
+  "color": 13611263
+ },
+ "dead-rail": {
+  "label": "Extended acceleration rails",
+  "desc": "Longer, stronger forward piercing beam",
+  "kit": "rails",
+  "n": 2,
+  "color": 15331327
+ },
+ "rear-reaper": {
+  "label": "Heavy rear gun battery",
+  "desc": "Dense penetrating rear volleys",
+  "kit": "bank",
+  "n": 3,
+  "color": 16756320
+ },
+ "nitro-wrath": {
+  "label": "Reinforced bumper electrodes",
+  "desc": "Larger, stronger Nitro-powered frontal strikes",
+  "kit": "fork",
+  "n": 3,
+  "color": 6667519
+ },
+ "chain-gang": {
+  "label": "Multiple cable drums",
+  "desc": "Multiple longer-range enemy pulls",
+  "kit": "drums",
+  "n": 3,
+  "color": 13218980
+ },
+ "black-ice": {
+  "label": "Reinforced lubricant reservoirs",
+  "desc": "More persistent damaging slicks with stronger traction loss",
+  "kit": "cells",
+  "n": 2,
+  "color": 9929660
+ },
+ "iron-curtain": {
+  "label": "Armored broadside batteries",
+  "desc": "Dense penetrating lateral volleys",
+  "kit": "side",
+  "n": 3,
+  "color": 16763532
+ },
+ "hellhound": {
+  "label": "Guided missile rack",
+  "desc": "More longer-lived homing missiles with wider blasts",
+  "kit": "bank",
+  "n": 4,
+  "color": 15689535
+ },
+ "shock-front": {
+  "label": "Wide field pressure emitters",
+  "desc": "Larger, stronger and more frequent knockback pulses",
+  "kit": "cells",
+  "n": 3,
+  "color": 8570094
+ },
+ "asphalt-reaper": {
+  "label": "Heavy cutting head and drive housing",
+  "desc": "More frequent distance-driven frontal strikes",
+  "kit": "blade",
+  "n": 3,
+  "color": 14266507
+ },
+ "overcharge": {
+  "label": "High-capacity capacitor bank",
+  "desc": "Faster speed-powered wide electrical discharge",
+  "kit": "cells",
+  "n": 4,
+  "color": 9423615
+ },
+ "gun-nest": {
+  "label": "Multi-emplacement deployment rack",
+  "desc": "More persistent, stronger autonomous sentries",
+  "kit": "magazine",
+  "n": 3,
+  "color": 15315322
+ },
+ "payback": {
+  "label": "Impact recovery accumulator",
+  "desc": "Stronger damage-charged retaliation",
+  "kit": "cells",
+  "n": 3,
+  "color": 16741480
+ },
+ "chain-storm": {
+  "label": "Multi-node arc router",
+  "desc": "More lightning jumps across longer distances",
+  "kit": "fork",
+  "n": 5,
+  "color": 13084159
+ },
+ "mass-extinction": {
+  "label": "Demolition tag magazine",
+  "desc": "More persistent high-damage explosive tags",
+  "kit": "magazine",
+  "n": 3,
+  "color": 16733255
+ },
+ "singularity": {
+  "label": "Nested magnetic compression rails",
+  "desc": "Larger, stronger magnetic pull strikes",
+  "kit": "rails",
+  "n": 3,
+  "color": 10082760
+ },
+ "sunburst": {
+  "label": "Radial flare battery",
+  "desc": "Denser penetrating radial projectile waves",
+  "kit": "radial",
+  "n": 6,
+  "color": 16760176
+ }
+});
+const cache=new Map();
+export function evolutionParts(id,dimensions){
+ const d=evolutionDesigns[id];if(!d)return null;if(cache.has(id))return cache.get(id);
+ const [w,h,l]=dimensions,p=[],add=(x,y,z,w,h,l,role,color)=>p.push(Object.freeze({x,y,z,w,h,l,role,...(color===undefined?{}:{color})}));
+ add(0,0,0,w*.94,h*.70,l*.70,'mount');
+ const n=d.n,at=i=>(i-(n-1)/2)*w*.83/Math.max(1,n-1);
+ if(d.kit==='bank'){for(let i=0;i<n;i++)add(at(i),h*.32,l*.28,w*.85/n,h*.48,l*.94,'barrel');add(0,h*.34,l*.78,w*.92,h*.30,.10,'muzzle');add(0,h*.65,-l*.24,w*.85,h*.35,l*.38,'core',d.color)}
+ else if(d.kit==='magazine'){for(let i=0;i<n;i++)add(at(i),h*.36,0,w*.85/n,h*.72,l*.84,'barrel');add(0,h*.75,0,w*.9,.09,l*.38,'core',d.color)}
+ else if(d.kit==='cells'){for(let i=0;i<n;i++)add(at(i),h*.35,0,w*.85/n,h*.78,l*.8,'barrel');add(0,h*.8,0,w*.85,.08,l*.52,'core',d.color);add(0,h*.15,-l*.49,w*.85,h*.35,.15,'muzzle')}
+ else if(d.kit==='rails'||d.kit==='fork'){for(let i=0;i<n;i++)add(at(i),h*.3,l*.28,w*.65/n,h*.48,l*(d.kit==='rails'?1.22:.86),'barrel');add(0,h*.65,l*.28,w*.85,h*.2,l*.45,'core',d.color)}
+ else if(d.kit==='blade'){for(const side of [-1,1]){add(side*w*.35,h*.12,l*.18,w*.46,h*.25,l*1.05,'blade');add(side*w*.5,h*.2,0,w*.15,h*.4,l*.55,'barrel')}add(0,h*.5,0,w*.55,h*.35,l*.36,'core',d.color)}
+ else if(d.kit==='side'){for(const side of [-1,1])for(let i=0;i<n;i++)add(side*w*(.26+i*.10),h*.18,(i-1)*l*.27,w*.18,h*.36,l*.33,'barrel')}
+ else if(d.kit==='discs'||d.kit==='drums'){for(let i=0;i<n;i++)add(at(i),h*.35,l*.2,w*.8/n,h*.45,l*.92,d.kit==='discs'?'blade':'barrel');add(0,h*.75,-l*.15,w*.72,h*.20,l*.36,'core',d.color)}
+ else {for(let i=0;i<n;i++){const a=i*Math.PI*2/n;add(Math.sin(a)*w*.39,h*.25,Math.cos(a)*l*.39,w*.20,h*.35,l*.22,'barrel')}add(0,h*.65,0,w*.45,h*.25,l*.45,'core',d.color)}
+ const result=Object.freeze(p);cache.set(id,result);return result;
+}
