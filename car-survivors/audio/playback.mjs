@@ -23,7 +23,8 @@ export function createPlayback(ctx,buses,{renderer=createRenderService({maxBytes
   const v={source,gain,pan,priority:e.priority,start:now};active.add(v);source.onended=()=>release(v);try{source.start()}catch{release(v);return 'fallback'}last.set(key,now);cursor.set(key,i+1);played++;return 'played'
  }
  function preload(kinds){for(const kind of kinds){const e=eventPreset(kind);if(e?.preset){const a=byId.get(e.preset)?.[0];if(a)warm(a.relPath,e.priority)}}}
+ function asset(id,priority=60){const a=byId.get(id)?.[0];if(!a)return null;const buffer=getBuffer(a.relPath);if(!buffer)warm(a.relPath,priority);return buffer}
  function stopAll(){for(const v of [...active])stop(v);last.clear()}
  function close(){closed=true;stopAll();buffers.clear();bytes=0;renderer.close()}
- return {play,preload,stopAll,close,stats:()=>({active:active.size,bytes,played,misses,dropped,stolen,failures,renderer:renderer.stats()})}
+ return {play,preload,asset,stopAll,close,stats:()=>({active:active.size,bytes,played,misses,dropped,stolen,failures,renderer:renderer.stats()})}
 }

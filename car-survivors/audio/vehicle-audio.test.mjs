@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import {engineFamily,engineMix,createVehicleAudio} from './vehicle-audio.mjs';
+import {listPresets} from '../../shared/procedural-audio/index.mjs';
+const ids=new Set(listPresets().map(a=>a.assetId));
+for(const id of ['outlaw','brain-freeze','detention','backfire','hell-rider','alien-hover-vehicle','experimental-prototype'])assert.ok(ids.has('eng_'+engineFamily(id)+'_idle_loop'));
+assert.equal(engineFamily('hell-rider'),'bike');assert.equal(engineFamily('detention'),'diesel');assert.equal(engineFamily('backfire'),'sport');
+const s={vehicle:'outlaw',engine:'running',p:{velocity:14,hp:100},stats:{hp:100},boosting:false};assert.ok(Math.abs(engineMix(s).weights.reduce((n,[,w])=>n+w,0)-1)<.001);
+const param=()=>({value:0,setTargetAtTime(v){this.value=v}}),sources=[];
+const ctx={currentTime:1,createGain:()=>({gain:param(),connect(){},disconnect(){}}),createBufferSource(){const src={playbackRate:param(),connect(){},disconnect(){},start(){},stop(){this.stopped=true;this.onended?.()}};sources.push(src);return src}};
+let ready=false;const v=createVehicleAudio(ctx,{},id=>ready&&ids.has(id)?{}:null);
+assert.equal(v.update(s,true).sampled,0);ready=true;assert.ok(v.update(s,true).sampled>.98);assert.equal(v.stats().loops,3);
+s.boosting=true;assert.ok(v.update(s,true).boost);s.engine='off';assert.equal(v.update(s,true).sampled,0);s.engine='cranking';assert.equal(v.update(s,true).sampled,1);s.engine='running';assert.ok(v.update(s,true).transition);
+v.update(s,false);assert.equal(v.stats().loops,0);assert.equal(v.stats().shots,0);v.reset();
+console.log('Vehicle families, fallback, engine blend, transitions, Nitro and cleanup passed');
