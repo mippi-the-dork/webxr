@@ -50,7 +50,20 @@ export function routeOptions(r){if(r.status!=='route'||r.stage+1>=expeditionLeng
 export function settleBattle(r){if(r.status!=='battle'||!r.battle.outcome)return false;r.hp=Object.fromEntries(ids.map(id=>[id,unit(r.battle,id).hp]));r.history.push({node:r.node,outcome:r.battle.outcome,hp:{...r.hp},round:r.battle.round,condition:r.battle.condition??null});r.status=r.battle.outcome==='victory'?'reward':'defeat';if(r.tradeEvents&&r.status==='reward')r.salvage=(r.salvage??0)+(r.stage%4===3?3:1)+(r.battle.condition==='elite'?1:0);return true;}
 export function chooseReward(r,id){if(!rewardOptions(r).includes(id))return false;if(expeditionLength(r)>=24||r.buildRewards===1||(expeditionLength(r)===12&&r.shortRewardCatalog===2)){r.hp=recovery(r,id==='recover'?'recover':'skip');if(id!=='recover'&&id!=='skip')r.modifiers.push(id);r.rewards.push(id);r.status=r.stage===expeditionLength(r)-1?'victory':'route';return true;}if(Object.hasOwn(AP_STONES,id)){if(!catalogChoose(r,'skip'))return false;r.rewards[r.rewards.length-1]=id;r.modifiers.push(id);}else if(!catalogChoose(r,id))return false;if(r.stage===expeditionLength(r)-1)r.status='victory';return true;}
 export function routeCondition(r,id){if(!r.conditions||expeditionLength(r)<24||r.stage+1<4||(r.stage+1)%4===3)return null;const options=routeOptions(r);if(!options.includes(id))return null;const index=options.indexOf(id),next=r.stage+1;if(index===2&&next%4===2)return 'elite';if(index!==1)return null;const pool=r.conditionCatalog===2?Object.keys(CONDITIONS).filter(id=>id!=='elite'):['anchored','mire','fortified','haste'];return pool[(r.seed+next)%pool.length];}
-export function routePreview(r,id){if(!routeOptions(r).includes(id))return null;const stage=r.stage+1,condition=routeCondition(r,id),battle=applyCondition(battleForRoute(r,id),condition,r.seed+stage*104729);return {battle,condition,stage,salvage:r.tradeEvents?(stage%4===3?3:1)+(condition==='elite'?1:0):0,advancedReward:condition==='elite'||stage%4===3,boss:stage%4===3};}
+// Describe reward eligibility, not a promised drop or a revealed seeded offer.
+export function routeRewardIntel(r,stage,condition){
+ const boss=stage%4===3,elite=condition==='elite',advanced=stage>=4,extended=expeditionLength(r)>=24||(expeditionLength(r)===12&&r.shortRewardCatalog===2),final=stage===expeditionLength(r)-1;
+ const notes=[];
+ if(extended){
+  if(boss)notes.push('Job Stone opportunity');
+  if(boss||elite)notes.push(advanced?'Epic / Legendary Stone opportunity':elite?'Additional Stone offer':'Boss rewards');
+  else if(advanced)notes.push('Epic Stones eligible');
+  if(stage===7&&r.apRewards&&!r.modifiers.some(id=>AP_STONES[id]))notes.push('AP Stone opportunity');
+ }else if(boss||elite)notes.push('Advanced reward opportunity');
+ if(boss&&r.hexRecovery&&expeditionLength(r)>=24&&!final)notes.push('Act clear: heal survivors and revive fallen heroes');
+ return {kind:boss?'Boss':elite?'Elite':condition?'Modified':'Standard',notes};
+}
+export function routePreview(r,id){if(!routeOptions(r).includes(id))return null;const stage=r.stage+1,condition=routeCondition(r,id),battle=applyCondition(battleForRoute(r,id),condition,r.seed+stage*104729);return {battle,condition,stage,salvage:r.tradeEvents?(stage%4===3?3:1)+(condition==='elite'?1:0):0,advancedReward:condition==='elite'||stage%4===3,boss:stage%4===3,rewardIntel:routeRewardIntel(r,stage,condition)};}
 function battleForRoute(r,id){return battle(id,r.hp,r.modifiers,r.layoutVersion??1);}
 export function encounterEntry(r){const s=battle(r.node,r.hp,r.modifiers,r.layoutVersion??1);return applyCondition(s,r.condition??null,r.seed+r.stage*104729);}
 export function enterNode(r,id){if(campOptions(r).length||!routeOptions(r).includes(id))return false;r.condition=routeCondition(r,id);r.stage++;r.node=id;r.battle=encounterEntry(r);r.status='battle';return true;}
