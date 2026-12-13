@@ -8,7 +8,8 @@ export const CLASS_ART={
  marksman:{color:0xc77959,accent:0xffc9a9,letter:'M',icon:'crossbow',shape:'crossbow'}
 };
 export const CARDINALS=[{label:'N',x:0,z:-3.73,face:0,arrow:'↑'},{label:'E',x:3.73,z:0,face:1,arrow:'→'},{label:'S',x:0,z:3.73,face:2,arrow:'↓'},{label:'W',x:-3.73,z:0,face:3,arrow:'←'}];
-export const tokenArt=u=>({...CLASS_ART[({shaper:'geomancer',medic:'geomancer',assassin:'ranger',pikeman:'vanguard',saboteur:'ranger',bombardier:'marksman',geomguard:'bulwark'})[u.kind]??u.kind],...({shaper:{color:0x8062a0,accent:0xc6a6ff,letter:'E'},medic:{color:0x487e71,accent:0xd0f5d5,letter:'M'},assassin:{color:0x424c65,accent:0xcaa1e7,letter:'A'},pikeman:{color:0x986a4d,accent:0xffd6a0,letter:'P'},saboteur:{color:0x6d8050,accent:0xd9e5a1,letter:'S'},bombardier:{color:0x9d5b47,accent:0xffbd84,letter:'B'},geomguard:{color:0x69737b,accent:0xb8d5dc,letter:'G'}}[u.kind]??{}),...(u.role==='warden'?{color:0x4c596b,accent:0xffcf72,letter:'W'}:u.role==='oracle'?{color:0x6c4caa,accent:0x8fe9f5,letter:'O'}:u.role==='titan'?{color:0x675a49,accent:0xed8358,letter:'T'}:u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{})});
+const BOSS_ART={miresovereign:{color:0x52684a,accent:0xb3d492,letter:'M'},drownedcolossus:{color:0x3d686d,accent:0x94d9d2,letter:'D'},fallenarchitect:{color:0x83725c,accent:0xe3bc75,letter:'F'},oathkeeper:{color:0x514f69,accent:0xf1d18a,letter:'O'}};
+export const tokenArt=u=>({...CLASS_ART[({shaper:'geomancer',medic:'geomancer',assassin:'ranger',pikeman:'vanguard',saboteur:'ranger',bombardier:'marksman',geomguard:'bulwark'})[u.kind]??u.kind],...({shaper:{color:0x8062a0,accent:0xc6a6ff,letter:'E'},medic:{color:0x487e71,accent:0xd0f5d5,letter:'M'},assassin:{color:0x424c65,accent:0xcaa1e7,letter:'A'},pikeman:{color:0x986a4d,accent:0xffd6a0,letter:'P'},saboteur:{color:0x6d8050,accent:0xd9e5a1,letter:'S'},bombardier:{color:0x9d5b47,accent:0xffbd84,letter:'B'},geomguard:{color:0x69737b,accent:0xb8d5dc,letter:'G'}}[u.kind]??{}),...(u.role==='warden'?{color:0x4c596b,accent:0xffcf72,letter:'W'}:u.role==='oracle'?{color:0x6c4caa,accent:0x8fe9f5,letter:'O'}:u.role==='titan'?{color:0x675a49,accent:0xed8358,letter:'T'}:u.role==='breaker'?{color:0x8d4232,accent:0xe4a45c,letter:'B'}:u.role==='hunter'?{color:0x9a713e,accent:0xffd696,letter:'H'}:u.role==='sentinel'?{letter:'S'}:u.role==='skirmisher'?{letter:'K'}:{}),...(BOSS_ART[u.role]??{})});
 export function terrainArt(h,surface,parity){
  const ground=[[[0x73a99b,0x7eafa0],0x54837d],[[0xa8c6aa,0xb4cdb5],0x7eaa9a],[[0xe5ddc9,0xf0e7d6],0xb6b7a1]][h];
  if(surface==='mud')return {cap:parity%2?0xc79075:0xb77e65,side:0x966d5a,accent:0xffc5a7};
@@ -136,6 +137,27 @@ export function createArt(T,mesh){
    if(u.kind==='vanguard')shield.rotation.x=Math.PI/2;
    if(u.role==='warden'){for(const x of [-.12,0,.12])put(turn,cone,accent,x,.84,0,.055,.17,.055);put(turn,box,accent,-.15,.35,-.34,.30,.38,.035);}
    if(u.role==='titan'){for(const x of [-.21,.21])put(turn,box,armor,x,.54,0,.21,.19,.28);put(turn,box,metal,.24,.71,-.08,.32,.23,.22);}
+   // Four boss silhouettes fit the existing miniature footprint and label height.
+   if(u.role==='miresovereign'){
+    for(const [x,z,tilt] of [[-.15,0,-.24],[0,.02,0],[.15,0,.24]]){const reed=put(turn,cone,accent,x,.86,z,.037,.24,.037);reed.rotation.z=tilt;}
+    for(const x of [-.20,.20]){put(turn,pauldron,armor,x,.53,.02,.16,.12,.17);put(turn,ball,0x78945b,x,.62,.04,.065,.055,.075);}
+    put(turn,box,0x324c3f,-.15,.35,-.315,.29,.40,.026);for(const x of [-.23,-.15,-.07])put(turn,crystal,accent,x,.36,-.34,.025,.14,.018);
+   }
+   if(u.role==='drownedcolossus'){
+    for(const x of [-.23,.23]){put(turn,box,armor,x,.53,0,.19,.20,.25);put(turn,box,0x819e9a,x,.65,0,.15,.045,.23);}
+    put(turn,box,0x32565a,.24,.65,-.08,.29,.17,.20);for(const x of [.13,.24,.35])put(turn,box,accent,x,.65,-.193,.035,.10,.025);
+    put(turn,box,armor,-.15,.34,-.32,.32,.43,.035);put(turn,box,accent,-.15,.35,-.35,.26,.06,.022);
+   }
+   if(u.role==='fallenarchitect'){
+    put(turn,box,armor,0,.83,0,.28,.09,.21);put(turn,box,accent,0,.91,0,.16,.065,.16);
+    for(const x of [-.21,.21]){put(turn,box,armor,x,.54,0,.15,.16,.23);put(turn,box,accent,x,.635,0,.13,.035,.18);}
+    put(turn,box,0x564c42,-.15,.34,-.32,.30,.44,.033);for(const y of [.21,.34,.47])put(turn,box,accent,-.15,y,-.35,.23,.035,.025);
+   }
+   if(u.role==='oathkeeper'){
+    for(const x of [-.12,.12])put(turn,cone,accent,x,.85,0,.052,.19,.052);
+    put(turn,box,armor,-.15,.34,-.32,.32,.46,.038);put(turn,box,accent,-.15,.34,-.35,.052,.35,.024);put(turn,box,accent,-.15,.39,-.35,.24,.052,.024);
+    for(const x of [-.20,.20])put(turn,pauldron,accent,x,.55,0,.13,.08,.15);
+   }
    if(u.role==='sentinel')put(turn,box,accent,0,.83,0,.075,.12,.29);
    if(u.role==='breaker'){for(const x of [-.19,.19])put(turn,cone,metal,x,.58,0,.09,.19,.09);put(turn,box,accent,-.15,.35,-.33,.24,.16,.035);put(turn,box,metal,.24,.66,-.08,.22,.13,.14);}
    put(turn,box,accent,-.15,.35,-.292,.07,.23,.03);
