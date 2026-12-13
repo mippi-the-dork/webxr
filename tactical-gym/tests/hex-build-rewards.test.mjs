@@ -92,3 +92,59 @@ test('matched expedition route variety and condition exposure across lengths',()
  // Classic expeditions are an unchanged control, excluding the version flag itself.
  for(const a of rows.filter(r=>r.length===12&&!r.variety)){const b=rows.find(r=>r.length===12&&r.variety&&r.seed===a.seed&&r.policy===a.policy);assert.deepEqual({...a,variety:true},b);}
 });
+
+ 
+// Boss encounter diagnostic: bounded deterministic combat, not forced victories.
+// The policies intentionally differ in target priority and environmental awareness.
+import {alive,unit,unitActions,targets,act,checkpoint,beginEnemy,enemyAction,distance,facing,orient,actionSpec} from '../hex-combat.mjs';
+const bossStudyIds=['miresovereign','drownedcolossus','fallenarchitect','oathkeeper','rustwarden','titan'];
+function bossStudy(id,health,policy){
+ const s=encounterState(id,health),counts={},hazards={},blocked={},initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+ const heroes=state=>alive(state).filter(u=>u.team==='player'),enemies=state=>alive(state).filter(u=>u.team==='enemy'),sum=xs=>xs.reduce((n,u)=>n+u.hp,0);
+ function record(events){for(const e of events){if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[])if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;}}
+ function evaluate(next,actor,action,target){
+  const old=unit(s,actor),u=unit(next,actor),foes=enemies(next),before=enemies(s);
+  const dealt=sum(before)-sum(foes),lost=sum(heroes(s))-sum(heroes(next)),kills=before.length-foes.length;
+  let value=dealt*4+kills*12-lost*8-actionSpec(s,actor,action).cost*.15;
+  if(next.outcome==='victory')return 10000;if(next.outcome==='defeat')return -10000;
+  const dist=(state,v)=>Math.min(8,...enemies(state).map(w=>distance(state,v.pos,w.pos)));
+  if(['move','reposition'].includes(action)){
+   value+=(dist(s,old)-dist(next,u))*1.15;
+   if(policy==='counterplay'){
+    value+=(next.tiles[u.pos].h-s.tiles[old.pos].h)*.65;
+    if(next.tiles[u.pos].surface==='mud')value-=.8;
+    for(const w of foes.filter(w=>w.role==='drownedcolossus'))if(distance(next,w.pos,u.pos)===1)value-=1;
+   }
+  }
+  if(policy==='counterplay'){
+   const mender=before.find(w=>w.kind==='medic');
+   if(mender&&before.some(w=>w.role==='oathkeeper'))value+=(mender.hp-unit(next,mender.id).hp)*2;
+   const boss=before.find(w=>w.role==='miresovereign'||w.role==='fallenarchitect');
+   if(boss){const v=unit(next,boss.id);if(v.hp>0){if(boss.role==='miresovereign'&&s.tiles[boss.pos].surface==='mud'&&next.tiles[v.pos].surface!=='mud')value+=3;if(boss.role==='fallenarchitect')value+=(s.tiles[boss.pos].h-next.tiles[v.pos].h)*1.6;}}
+  }
+  return value;
+ }
+ let steps=0;
+ while(!s.outcome&&s.round<=12&&steps<160){
+  if(s.phase==='enemy'){s.events=[];enemyAction(s);record(s.events);steps++;continue;}
+  let best=null;
+  for(const u of heroes(s))for(const a of unitActions(s,u.id)){
+   if(!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
+   for(const target of targets(s,u.id,a)){
+    const next=checkpoint(s);next.events=[];if(!act(next,u.id,a,target).ok)continue;
+    const score=evaluate(next,u.id,a,target);
+    if(!best||score>best.score)best={id:u.id,a,target,score};
+   }
+  }
+  s.events=[];
+  if(best&&best.score>.05){assert.ok(act(s,best.id,best.a,best.target).ok);record(s.events);}
+  else {if(policy==='counterplay')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
+  steps++;
+ }
+ return {id,health,policy,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked};
+}
+test('boss combat diagnostic compares pressure and counterplay with bounded deterministic policies',()=>{
+ for(const id of bossStudyIds)for(const health of [{v:12,r:8,g:9},{v:9,r:6,g:7},{v:6,r:4,g:5}])for(const policy of ['pressure','counterplay']){
+  const row=bossStudy(id,health,policy);assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);console.log('HEX_BOSS_STUDY '+JSON.stringify(row));
+ }
+});
