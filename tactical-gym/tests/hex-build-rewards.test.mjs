@@ -365,3 +365,26 @@ test('shrine offers distinct eligible heroes and purification removes the select
  r.modifiers.push('edge');const purify=campPreview(r,'purify-'+id);assert.ok(purify);assert.ok(!purify.modifiers.includes(id));assert.ok(purify.modifiers.includes('edge'));assert.deepEqual(purify.hp,r.hp);
  assert.ok(chooseCamp(r,'purify-'+id));assert.equal(campOptions(r).length,0);
 });
+
+
+// Matched curse studies preserve legal prerequisites and isolate shrine health cost.
+test('curse combat diagnostic compares matched builds before and after acquisition',()=>{
+ const curses=Object.entries(MODIFIERS).filter(([,m])=>m.curse);
+ assert.ok(curses.length>0);
+ const baseline=new Map();
+ for(const [id,m] of curses){
+  const prerequisites=[];let requirement=m.requires;
+  while(requirement){assert.ok(MODIFIERS[requirement]);assert.ok(!prerequisites.includes(requirement));prerequisites.unshift(requirement);requirement=MODIFIERS[requirement].requires;}
+  for(const encounter of ['titan','miresovereign']){
+   const health={v:12,r:8,g:9},paid={...health,[m.unit]:health[m.unit]-4};
+   const key=JSON.stringify([encounter,prerequisites]);
+   if(!baseline.has(key))baseline.set(key,bossStudy(encounter,health,'counterplay',prerequisites));
+   const summarize=row=>({outcome:row.outcome,round:row.round,steps:row.steps,initial:row.initial,remaining:row.remaining,survivors:row.survivors,enemyRemaining:row.enemyRemaining});
+   const normal=baseline.get(key);
+   const cursed=bossStudy(encounter,health,'counterplay',[...prerequisites,id]);
+   const acquired=bossStudy(encounter,paid,'counterplay',[...prerequisites,id]);
+   for(const row of [normal,cursed,acquired]){assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);}
+   console.log('HEX_CURSE_STUDY '+JSON.stringify({id,hero:m.unit,prerequisites,encounter,normal:summarize(normal),cursed:summarize(cursed),acquired:summarize(acquired)}));
+  }
+ }
+});
