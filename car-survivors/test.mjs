@@ -171,3 +171,6 @@ import {frameSampler,diagnosticText} from './diagnostics.mjs';
 {const f=frameSampler(3);assert.equal(f.summary(),null);for(const frame of [10,20,30,40])f.push({frame,simulation:2,render:3,interface:1,steps:1});const a=f.summary();assert.equal(a.samples,3);assert.equal(a.frame,30);assert.equal(a.p95,40);assert.equal(a.simulation,2);assert.ok(diagnosticText(a,create(),'2d',null).includes('CPU timings only'));f.reset();assert.equal(f.summary(),null);assert.deepEqual(nearestVisual([{x:1,z:1}],{x:0,z:0},0),[])}
 
 {const q=benchmarkRun({driver:'avoid',seconds:8,seed:123});assert.ok(q.final.distance>0);for(const key of ['bossWarnings','bossArtillery','bossHits','bossDamage','potholeHits','roadCollisions'])assert.ok(Number.isFinite(q.final[key])&&q.final[key]>=0);assert.equal(q.final.rawDropped,q.final.rawCollected+q.final.groundXP)}
+
+import {decayLayout,DECAY_CAP,lampFlicker} from './decay.mjs';
+{for(const st of stages){const p=decayLayout(st.id);assert.ok(p.length>0&&p.length<=DECAY_CAP);assert.equal(p,decayLayout(st.id));assert.ok(p.every(q=>q.radius<82||q.radius>118));assert.ok(p.every(q=>[q.x,q.z,q.w,q.h,q.d].every(Number.isFinite)))}assert.equal(lampFlicker(0,0),1);assert.ok(lampFlicker(2,5.258)<1)}
