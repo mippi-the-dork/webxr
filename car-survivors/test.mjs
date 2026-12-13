@@ -180,3 +180,8 @@ import {volleyWarnings,VOLLEY_OFFSETS,VOLLEY_SPEED,VOLLEY_LIFE,VOLLEY_LINE_CAP} 
 
 import {musicIntensity,musicStep,musicDuck} from './music.mjs';
 {const q=create(),seed=q.seed,low=musicIntensity(q);q.time=q.rules.duration*.9;q.enemies=[{kind:'overlord',hp:10,x:q.p.x+2,z:q.p.z}];q.p.hp=10;assert.ok(musicIntensity(q)>low);assert.ok(musicIntensity(q)<=1);assert.equal(q.seed,seed);for(const stage of stages){for(let beat=0;beat<32;beat++){const score=musicStep(stage.id,beat,1);assert.ok(score.interval>0&&score.notes.length<=4);assert.ok(score.notes.every(n=>n.hz>0&&n.amp>0&&n.duration>0));assert.deepEqual(score,musicStep(stage.id,beat,1))}assert.ok(musicStep(stage.id,3,1).notes.length>musicStep(stage.id,3,0).notes.length)}assert.equal(musicDuck([{kind:'warning'}],false),.54);assert.equal(musicDuck([],false),1)}
+
+// Default music level applies only when no valid saved setting is supplied.
+assert.equal(sanitizeAudio({}).music,.4);
+assert.equal(sanitizeAudio({music:.25}).music,.25);
+assert.equal(sanitizeAudio({music:0}).music,0);

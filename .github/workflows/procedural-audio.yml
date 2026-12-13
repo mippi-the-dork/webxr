@@ -18,3 +18,5 @@ jobs:
       - run: node shared/procedural-audio/test.mjs
       - run: node car-survivors/audio/test.mjs
       - run: node shared/procedural-audio/render-service.test.mjs
+
+      - run: node car-survivors/audio/playback.test.mjs

@@ -15,6 +15,20 @@ export const MUSIC_VOLUME_KEY='webxr-tactical-music-volume-v1';
 export function clampVolume(value){return Number.isFinite(value)?Math.max(0,Math.min(1,value)):1;}
 export const SOUND_KEY='webxr-tactical-sound-v1';
 export const SOUNDS={
+ mireGather:{type:'noise',from:180,to:380,length:.18,gain:.055,attack:.045,filter:'bandpass'},
+ mireBurst:{type:'noise',from:530,to:95,length:.23,gain:.085,attack:.012},
+ mireDrip:{type:'sine',from:320,to:115,length:.11,gain:.032,attack:.008},
+ colossusWind:{type:'noise',from:420,to:100,length:.18,gain:.065,attack:.03},
+ colossusBlow:{type:'triangle',from:112,to:38,length:.24,gain:.12,attack:.004},
+ colossusDebris:{type:'noise',from:850,to:85,length:.23,gain:.075,attack:.004},
+ architectGather:{type:'triangle',from:130,to:220,length:.24,gain:.055,attack:.035},
+ architectLift:{type:'triangle',from:90,to:195,length:.26,gain:.075,attack:.012},
+ architectSink:{type:'triangle',from:160,to:48,length:.26,gain:.075,attack:.008},
+ architectStone:{type:'noise',from:1400,to:160,length:.19,gain:.075,attack:.004},
+ oathBrace:{type:'triangle',from:380,to:570,length:.18,gain:.055,attack:.012},
+ oathSeal:{type:'sine',from:660,to:880,length:.23,gain:.05,attack:.009},
+ oathBlock:{type:'triangle',from:780,to:240,length:.13,gain:.095,attack:.004},
+ oathRing:{type:'sine',from:1040,to:720,length:.21,gain:.045,attack:.004},
  divineHammer:{type:'triangle',from:92,to:38,length:.27,gain:.10},
  divineRumble:{type:'noise',from:410,to:65,length:.28,gain:.09},
  divineTempo:{type:'sine',from:440,to:880,length:.24,gain:.07},
@@ -94,10 +108,21 @@ export const SOUNDS={
  reassembly:{type:'sine',from:330,to:660,length:.38,gain:.08},
  defeat:{type:'triangle',from:330,to:98,length:.32,gain:.10}
 };
+// Boss layers replace overlapping generic launch/charge sounds, not consequential fall or death feedback.
+export function bossSoundLayers(cues,impact){
+ const role=cues.actorRole,action=cues.action,land=Math.max(0,impact);
+ const at=(id,t)=>({id,at:Math.max(0,t)});
+ if(role==='miresovereign'&&action==='bog')return [at('mireGather',.015),at('mireBurst',land),at('mireDrip',land+.09)];
+ if(role==='miresovereign'&&action==='strike')return [at('mireBurst',land)];
+ if(role==='drownedcolossus'&&action==='shove')return [at('colossusWind',.02),at('colossusBlow',land),...(['fall','collision','edge'].includes(cues.impact?.kind)?[at('colossusDebris',land+.055)]:[])];
+ if(role==='fallenarchitect'&&['raise','lower'].includes(action))return [at('architectGather',.02),at(action==='raise'?'architectLift':'architectSink',land),at('architectStone',land+.07)];
+ if(role==='oathkeeper'&&action==='brace')return [at('oathBrace',.025),at('oathSeal',land)];
+ return [];
+}
 export function soundPlan(cues,events,moment=null){
  const out=[],add=(id,at=0)=>out.push({id,at});const timing=impactSchedule(cues),impact=timing.impact/1000;
- if(cues.fx?.sound&&SOUNDS[cues.fx.sound])add(cues.fx.sound,cues.shot?impact*projectileProfile(cues.fx.family).windup:0);else if(cues.action==='shove')add('shove');else if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
- const cast=castProfile(cues.action),divine=divineSoundPlan(cues.action,impact);if(divine.length){for(const layer of divine)add(layer.id,layer.at);}else if(cast)add(cast.sound,.025);
+ const boss=bossSoundLayers(cues,impact),replaceLaunch=boss.length>0&&!(cues.actorRole==='miresovereign'&&cues.action==='strike');if(replaceLaunch){for(const layer of boss)add(layer.id,layer.at);}else if(cues.fx?.sound&&SOUNDS[cues.fx.sound])add(cues.fx.sound,cues.shot?impact*projectileProfile(cues.fx.family).windup:0);else if(cues.action==='shove')add('shove');else if(cues.shot)add('shot');else if(cues.strike)add('strike');else if(cues.moves.some(m=>m.pushed))add('strike');else if(cues.terrain.length)add('terrain');else if(cues.moves.length)add('move');else if(cues.guard!==null)add('guard');
+ if(!replaceLaunch)for(const layer of boss)add(layer.id,layer.at);if(cues.blocked?.some(b=>b.amount>0)){add('oathBlock',impact);add('oathRing',impact+.035);}const cast=castProfile(cues.action,cues.actorRole),divine=divineSoundPlan(cues.action,impact);if(divine.length){for(const layer of divine)add(layer.id,layer.at);}else if(cast&&!replaceLaunch)add(cast.sound,.025);
  if(events.some(e=>e.type==='guard'&&e.message.includes('blocks')))add('guard',.1);
  if(cues.heals?.length)add('heal',impact);if(cues.status?.some(e=>e.message.includes('loses 1 AP')))add('disruption',impact);
  if(cues.hits.length)add(events.some(e=>e.type==='fall')?'fall':events.some(e=>['collision','edge'].includes(e.type))?'collision':'impact',cues.impact?cues.impact.impact/1000:cues.shot ? .23 : cues.moves.some(m=>m.pushed) ? .26 : .12);if(cues.impact&&cues.moves.length&&!cues.hits.length)add('landing',cues.impact.impact/1000);if(cues.impact&&['fall','collision','edge','terrain'].includes(cues.impact.kind))add('debris',cues.impact.impact/1000+.06);if(cues.impact?.fallen)add('fallen',cues.impact.impact/1000+.12);
