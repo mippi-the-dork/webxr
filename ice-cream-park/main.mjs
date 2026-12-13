@@ -332,27 +332,51 @@ let soundtrackPlaylist;try{soundtrackPlaylist=JSON.parse(storage?.getItem(soundt
 if(!Array.isArray(soundtrackPlaylist)||soundtrackPlaylist.length!==7||new Set(soundtrackPlaylist).size!==7||!soundtrackPlaylist.every(n=>Number.isInteger(n)&&n>=1&&n<=7)){
  soundtrackPlaylist=[1,2,3,4,5,6,7];for(let i=6;i>0;i--){const j=Math.floor(Math.random()*(i+1));[soundtrackPlaylist[i],soundtrackPlaylist[j]]=[soundtrackPlaylist[j],soundtrackPlaylist[i]];}try{storage?.setItem(soundtrackKey,JSON.stringify(soundtrackPlaylist));}catch{}
 }
-let soundtrackBuffer=null,soundtrackSource=null,soundtrackTrack=0,soundtrackEpoch=0,soundtrackRate=1,soundtrackStart=0,soundtrackOffset=0,soundtrackCustom=null,soundtrackCustomTrack=0,soundtrackGame=null;
+let soundtrackBuffer=null,soundtrackSource=null,soundtrackGain=null,soundtrackContext=null,soundtrackRequest=null,soundtrackTrack=0,soundtrackEpoch=0,soundtrackRate=1,soundtrackBaseRate=1,soundtrackStart=0,soundtrackOffset=0,soundtrackCustom=null,soundtrackCustomTrack=0,soundtrackGame=null;
 function selectedSoundtrack(){
  if(practiceSession||testOriginal)return 0;
  if(game.customLevel){if(soundtrackCustom!==game.customLevel){soundtrackCustom=game.customLevel;soundtrackCustomTrack=1+Math.floor(Math.random()*7);}return soundtrackCustomTrack;}
  return soundtrackPlaylist[levelIndex(game)%7];
 }
-function stopSoundtrack(){if(soundtrackSource){try{soundtrackSource.stop();}catch{}soundtrackSource.disconnect();soundtrackSource=null;}}
+// Fade retired sources instead of disconnecting them mid-waveform. Audio time
+// drives cleanup even when simulation is paused.
+function stopSoundtrack(fade=.045){
+ const source=soundtrackSource,gain=soundtrackGain;if(!source)return;
+ soundtrackSource=soundtrackGain=null;
+ const ctx=source.context,now=ctx.currentTime;
+ if(!gain||ctx.state!=='running'){try{source.stop();}catch{}source.disconnect();gain?.disconnect();return;}
+ gain.gain.cancelScheduledValues(now);gain.gain.setTargetAtTime(0,now,fade/5);
+ source.onended=()=>{source.disconnect();gain.disconnect();};
+ try{source.stop(now+fade);}catch{source.disconnect();gain.disconnect();}
+}
 function loadSoundtrack(track){
- stopSoundtrack();soundtrackTrack=track;soundtrackBuffer=null;const epoch=++soundtrackEpoch,ctx=audioCtx;if(!track||!ctx)return;
+ stopSoundtrack();soundtrackRequest?.abort();soundtrackRequest=null;soundtrackTrack=track;soundtrackBuffer=null;const epoch=++soundtrackEpoch,ctx=audioCtx;soundtrackContext=ctx;if(!track||!ctx)return;const request=new AbortController();soundtrackRequest=request;
  const name='./assets/music/Scoop_Loop_Arrangement_'+String(track).padStart(2,'0');
- (async()=>{for(const ext of ['ogg','mp3']){try{const response=await fetch(name+'.'+ext);if(!response.ok)throw Error('HTTP '+response.status);const buffer=await ctx.decodeAudioData(await response.arrayBuffer());if(Math.abs(buffer.duration-soundtrackLength)>.001)throw Error('Unexpected loop duration '+buffer.duration);if(epoch===soundtrackEpoch&&ctx===audioCtx)soundtrackBuffer=buffer;return;}catch(error){if(epoch!==soundtrackEpoch)return;console.warn('Soundtrack '+ext+' unavailable',error);}}})();
+ (async()=>{for(const ext of ['ogg','mp3']){try{const response=await fetch(name+'.'+ext,{signal:request.signal});if(!response.ok)throw Error('HTTP '+response.status);const buffer=await ctx.decodeAudioData(await response.arrayBuffer());if(Math.abs(buffer.duration-soundtrackLength)>.001)throw Error('Unexpected loop duration '+buffer.duration);if(epoch===soundtrackEpoch&&ctx===audioCtx)soundtrackBuffer=buffer;return;}catch(error){if(epoch!==soundtrackEpoch||request.signal.aborted)return;console.warn('Soundtrack '+ext+' unavailable',error);}}})();
 }
 function syncSoundtrack(running){
  if(!audioCtx||!musicMaster)return;
- const track=selectedSoundtrack();if(track!==soundtrackTrack)loadSoundtrack(track);
+ const track=selectedSoundtrack();if(track!==soundtrackTrack||soundtrackContext!==audioCtx)loadSoundtrack(track);
  if(!running||paused||musicMuted||!soundtrackBuffer||audioCtx.state!=='running'||game.pulse<1){stopSoundtrack();return;}
  const rate=activeRate(),offset=((game.pulse-1+game.beatTime/BEAT)%soundtrackLength+soundtrackLength)%soundtrackLength,now=audioCtx.currentTime;
  const predicted=(soundtrackOffset+(now-soundtrackStart)*soundtrackRate)%soundtrackLength;
- const drift=Math.abs(((predicted-offset+soundtrackLength*1.5)%soundtrackLength)-soundtrackLength/2);
- if(soundtrackSource&&soundtrackGame===game&&soundtrackRate===rate&&drift<.09)return;
- stopSoundtrack();const source=audioCtx.createBufferSource();source.buffer=soundtrackBuffer;source.loop=true;source.loopStart=0;source.loopEnd=soundtrackLength;source.playbackRate.value=rate;source.connect(musicMaster);source.start(now,offset);soundtrackSource=source;soundtrackStart=now;soundtrackOffset=offset;soundtrackRate=rate;soundtrackGame=game;
+ const error=((offset-predicted+soundtrackLength*1.5)%soundtrackLength)-soundtrackLength/2;
+ // Small errors are corrected by a bounded playback-rate adjustment, not
+ // repeated seeks. Large clock discontinuities need a short crossfade.
+ if(soundtrackSource&&soundtrackGame===game&&Math.abs(error)<.18){
+  const correction=Math.abs(error)<.018?0:Math.max(-.025,Math.min(.025,error*.35));
+  const nextRate=rate*(1+correction);
+  if(soundtrackBaseRate!==rate||Math.abs(nextRate-soundtrackRate)>.003){
+   soundtrackSource.playbackRate.setValueAtTime(nextRate,now);
+   soundtrackOffset=predicted;soundtrackStart=now;soundtrackRate=nextRate;soundtrackBaseRate=rate;
+  }
+  return;
+ }
+ stopSoundtrack();const source=audioCtx.createBufferSource(),gain=audioCtx.createGain();
+ source.buffer=soundtrackBuffer;source.loop=true;source.loopStart=0;source.loopEnd=soundtrackLength;source.playbackRate.value=rate;
+ gain.gain.setValueAtTime(0,now);gain.gain.linearRampToValueAtTime(1,now+.045);
+ source.connect(gain).connect(musicMaster);source.start(now,offset);
+ soundtrackSource=source;soundtrackGain=gain;soundtrackStart=now;soundtrackOffset=offset;soundtrackRate=soundtrackBaseRate=rate;soundtrackGame=game;
 }
 function musicBeat(p){if(soundtrackBuffer&&soundtrackTrack===selectedSoundtrack())return;if(!musicMaster||musicMuted||paused||audioCtx.state!=='running')return;const i=(p-1)%melody.length,n=audioCtx.currentTime,d=BEAT/activeRate();musicTone(melody[i],n,d*.73,.40,'sine');if(i%4===0)musicTone(bass[Math.floor(i/4)],n,d*1.5,.27,'triangle');if(i%4===2)musicTone(melody[i]-12,n,d*.55,.16,'sine');}
 const soundProfiles={levelPass:{wave:'sine',start:1046.50,end:1046.50,len:.62,volume:.20},parkBird:{wave:'sine',start:1900,end:2500,len:.085,volume:.019},mango:{wave:'triangle',start:293.66,end:146.83,len:.095,volume:.18},apple:{wave:'sine',start:369.99,end:440,len:.14,volume:.15},strawberry:{wave:'triangle',start:440,end:739.99,len:.10,volume:.12},blackberry:{wave:'triangle',start:369.99,end:184.99,len:.11,volume:.14},blueberry:{wave:'sine',start:440,end:587.33,len:.13,volume:.15},tangerine:{wave:'triangle',start:587.33,end:880,len:.09,volume:.13},cherry:{wave:'sine',start:739.99,end:1174.66,len:.085,volume:.13},reclaim:{wave:'sine',start:240,end:75,len:.16,volume:.19},conflict:{wave:'triangle',start:145,end:80,len:.12,volume:.16},tick:{wave:'triangle',start:1100,end:700,len:.035,volume:.032},tickEnd:{wave:'triangle',start:720,end:390,len:.065,volume:.05},orderPass1:{wave:'sine',start:523.25,end:523.25,len:.19,volume:.24},orderPass2:{wave:'sine',start:659.25,end:659.25,len:.19,volume:.24},orderPass3:{wave:'sine',start:783.99,end:783.99,len:.45,volume:.25},orderFail1:{wave:'triangle',start:330,end:330,len:.19,volume:.20},orderFail2:{wave:'triangle',start:247,end:247,len:.22,volume:.20},orderFail3:{wave:'sine',start:165,end:130,len:.40,volume:.23},enter:{wave:'sine',start:290,end:490,len:.12,volume:.16},success:{wave:'sine',start:520,end:960,len:.20,volume:.19},failure:{wave:'triangle',start:230,end:95,len:.22,volume:.15}};
