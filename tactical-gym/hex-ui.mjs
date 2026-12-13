@@ -64,10 +64,12 @@ const soundtrackBosses=new Set('warden rustwarden oracle glassoracle titan grave
 const soundtrackId=id=>tabletopTheme(id).key+(soundtrackBosses.has(id)?'-boss':'');
 function createSoundtrack(fallback){
  const player=new Audio();player.loop=true;player.preload='none';
- let enabled=fallback.enabled,volume=fallback.volume,current=null,scene='title',manual=null,failed=new Set();
- const start=()=>{if(!enabled||document.hidden)return;const id=manual??scene,track=soundtrack.find(t=>t[0]===id);if(!track||failed.has(id)){if(manual)return;fallback.setEnabled(true);void fallback.unlock();return;}fallback.setEnabled(false);if(current!==id){current=id;player.src='./music/'+track[2]+'.mp3';}player.volume=volume*.40;void player.play().catch(()=>{});};
- player.addEventListener('error',()=>{if(current)failed.add(current);if(!manual&&enabled){fallback.setEnabled(true);void fallback.unlock();}});
- return {get enabled(){return enabled;},get volume(){return volume;},get playing(){return !player.paused;},get manual(){return manual;},unlock:async()=>{start();return enabled;},setScene(id,base=id){scene=id;fallback.setScene(base);if(!manual&&current!==id){player.pause();start();}},setEnabled(on){enabled=!!on;if(!enabled){player.pause();fallback.setEnabled(false);}else start();},setVolume(v){volume=clampVolume(v);player.volume=volume*.40;fallback.setVolume(volume);},suspend(){player.pause();fallback.suspend();},listen(id){manual=id;start();},pause(){player.pause();},restore(){manual=null;player.pause();start();}};
+ let enabled=fallback.enabled,volume=fallback.volume,current=null,scene='title',manual=null,manualPaused=false,failed=new Set();
+ const listeners=new Set();const notify=()=>{for(const fn of listeners)fn();};
+ const start=()=>{if(!enabled||document.hidden||(manual&&manualPaused))return;const id=manual??scene,track=soundtrack.find(t=>t[0]===id);if(!track||failed.has(id)){if(manual)return;fallback.setEnabled(true);void fallback.unlock();return;}fallback.setEnabled(false);if(current!==id){current=id;player.src='./music/'+track[2]+'.mp3';}player.volume=volume*.40;if(player.paused)void player.play().catch(()=>{notify();});};
+ player.addEventListener('error',()=>{if(current)failed.add(current);if(!manual&&enabled){fallback.setEnabled(true);void fallback.unlock();}notify();});
+ for(const event of ['timeupdate','durationchange','playing','pause','waiting','ended','loadedmetadata','loadstart'])player.addEventListener(event,notify);
+ return {get enabled(){return enabled;},get volume(){return volume;},get playing(){return !player.paused;},get manual(){return manual;},get pausedByUser(){return manualPaused;},get position(){return player.currentTime||0;},get duration(){return Number.isFinite(player.duration)?player.duration:0;},get failed(){return failed.has(manual??scene);},subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);},unlock:async()=>{start();return enabled;},setScene(id,base=id){scene=id;fallback.setScene(base);if(!manual&&current!==id){player.pause();start();}},setEnabled(on){enabled=!!on;if(!enabled){player.pause();fallback.setEnabled(false);}else start();notify();},setVolume(v){volume=clampVolume(v);player.volume=volume*.40;fallback.setVolume(volume);},suspend(){player.pause();fallback.suspend();},listen(id){manual=id;manualPaused=false;player.loop=true;if(failed.has(id)){failed.delete(id);current=null;}start();notify();},pause(){if(manual)manualPaused=true;player.pause();notify();},resume(){manualPaused=false;start();notify();},seek(v){if(Number.isFinite(player.duration)&&player.duration>0)player.currentTime=Math.max(0,Math.min(player.duration,v));},restore(){manual=null;manualPaused=false;player.loop=true;player.pause();start();notify();}};
 }
 const audio=createAudio({enabled:preference(SOUND_KEY,'on'),volume:volumePreference(SOUND_VOLUME_KEY)}),music=createSoundtrack(createMusic({enabled:preference(MUSIC_KEY,'on'),volume:volumePreference(MUSIC_VOLUME_KEY,.4)}));
 
@@ -203,8 +205,37 @@ function stoneTile(id,m){const b=document.createElement('button');b.type='button
 function progressionCard(c,title,description,fn){const b=menuButton(c,'',fn);b.classList.add('progression-card');const strong=document.createElement('strong');strong.textContent=title;const detail=document.createElement('span');detail.className='progression-description';detail.textContent=description;const emblem=document.createElement('div');emblem.className='progression-emblem';emblem.append(menuArt('stone'));b.append(emblem,strong,detail);return b;}
 function appendSetChanges(b,before,after){for(const set of setProgress(before,after)){const line=document.createElement('small');line.className='set-change';line.textContent=set.name+' · '+set.before+'/'+set.total+' → '+set.after+'/'+set.total+(set.after===set.total?' · Activates: '+set.description:set.before===set.total?' · Set bonus lost':'');b.append(line);}}
 function unlockedMusic(){const ids=new Set(['title','victory','defeat']);for(const id of Object.keys(profile.encounters??{})){if(profile.encounters[id].wins>0)ids.add(soundtrackId(id));}return ids;}
-function musicLibrary(){if(!profile.completed)return;openDialog('Tectonic Prelude · Music player',c=>{const unlocked=unlockedMusic();rewardText(c,'p','',''+unlocked.size+' / '+soundtrack.length+' tracks unlocked. Clear expedition encounters to discover more music.');const status=document.createElement('p');status.setAttribute('role','status');status.textContent='Select an unlocked track.';c.append(status);for(const [id,name] of soundtrack){const b=menuButton(c,(unlocked.has(id)?'▶ ':'🔒 ')+name,()=>{if(!music.enabled){music.setEnabled(true);try{localStorage.setItem(MUSIC_KEY,'on');}catch{}audioButtons();}music.listen(id);status.textContent='Selected: '+name;},!unlocked.has(id));b.dataset.track=id;}menuButton(c,'Pause playback',()=>{music.pause();status.textContent='Paused';});menuButton(c,'Back to title',()=>dialog.close());});}
-$('dialog').addEventListener('close',()=>{if(music.manual)music.restore();});
+let releaseMusicLibrary=null;
+function musicLibrary(){
+ if(!profile.completed)return;
+ releaseMusicLibrary?.();
+ openDialog('Tectonic Prelude · Music player',c=>{
+  c.classList.add('game-screen');
+  const unlocked=unlockedMusic(),available=soundtrack.filter(t=>unlocked.has(t[0]));
+  rewardText(c,'p','',''+available.length+' / '+soundtrack.length+' tracks unlocked. Clear expedition encounters to discover more music.');
+  const header=document.createElement('section');header.className='audio-setting';header.style.cssText='display:grid;gap:8px;padding:14px;text-align:center;';c.append(header);
+  const artwork=document.createElement('img');artwork.src='./tectonic-tactics-logo.png';artwork.alt='';artwork.style.cssText='width:112px;height:112px;object-fit:contain;justify-self:center;border-radius:8px;';header.append(artwork);
+  const now=rewardText(header,'h3','','Select a track');const status=rewardText(header,'small','','');status.setAttribute('role','status');
+  const seek=document.createElement('input');seek.type='range';seek.min='0';seek.max='1';seek.step='0.1';seek.value='0';seek.disabled=true;seek.style.width='100%';seek.setAttribute('aria-label','Track playback position');header.append(seek);
+  const time=rewardText(header,'small','','0:00 / 0:00');const fmt=n=>Math.floor(n/60)+':'+String(Math.floor(n%60)).padStart(2,'0');
+  const controls=document.createElement('div');controls.style.cssText='display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;';header.append(controls);
+  const choose=id=>{if(!unlocked.has(id))return;if(!music.enabled){music.setEnabled(true);try{localStorage.setItem(MUSIC_KEY,'on');}catch{}audioButtons();}music.listen(id);};
+  const step=delta=>{const index=available.findIndex(t=>t[0]===music.manual);choose(available[index<0?(delta<0?available.length-1:0):(index+delta+available.length)%available.length][0]);};
+  menuButton(controls,'‹ Previous',()=>step(-1));
+  const play=menuButton(controls,'Play',()=>{if(!music.manual)choose(available[0][0]);else if(music.playing)music.pause();else if(music.failed)choose(music.manual);else music.resume();});
+  menuButton(controls,'Next ›',()=>step(1));
+  seek.oninput=()=>music.seek(Number(seek.value));
+  const rows=[];const list=document.createElement('div');list.style.cssText='display:grid;gap:6px;';c.append(list);
+  for(const [i,[id,name]] of soundtrack.entries()){
+   const b=menuButton(list,'',()=>choose(id),!unlocked.has(id));b.dataset.track=id;b.style.cssText='display:flex;align-items:center;gap:9px;min-height:42px;text-align:left;white-space:normal;';
+   b.append(menuArt('music'));rewardText(b,'span','',String(i+1).padStart(2,'0')+'. '+name);if(!unlocked.has(id)){const lock=rewardText(b,'small','','Locked');lock.style.marginLeft='auto';}rows.push(b);
+  }
+  const refresh=()=>{const track=soundtrack.find(t=>t[0]===music.manual);now.textContent=track?.[1]??'Select a track';const message=!track?'Choose an unlocked track below.':music.failed?'Track unavailable. Select Play to retry.':music.pausedByUser?'Paused':music.playing?'Playing':'Loading or paused';if(status.textContent!==message)status.textContent=message;play.textContent=music.playing&&track?'Pause':'Play';seek.disabled=!track||!music.duration;seek.max=String(music.duration||1);seek.value=String(music.position);time.textContent=fmt(music.position)+' / '+fmt(music.duration);for(const b of rows)b.setAttribute('aria-pressed',String(b.dataset.track===music.manual));};
+  releaseMusicLibrary=music.subscribe(refresh);refresh();
+  menuButton(c,'Back to title',()=>dialog.close());
+ });
+}
+$('dialog').addEventListener('close',()=>{releaseMusicLibrary?.();releaseMusicLibrary=null;if(music.manual)music.restore();});
 
  // Hidden local QA tools. No cheat flag or alternate progression ledger.
  function cheatMenu(){
