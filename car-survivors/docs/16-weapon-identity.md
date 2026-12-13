@@ -117,3 +117,6 @@ Fire lights now follow nearby growing wheel trails; burning enemy flames are pri
 
 ## W6: Ballistic and explosive presentation
 Muzzle effects use chassis-relative weapon mounts and recorded firing direction, with matching elevation in 3D. Barrel/muzzle recoil follows activation, shotgun uses a wider five-ray flash, missiles have differentiated exhaust lengths/colors, ricochet boundary reflections emit a spark and impact cue. Mortar launch flash and shared ballistic shell pose add an arrival-direction guide in 2D. Projectile simulation origins, trajectories, damage and cooldowns unchanged; the muzzle-to-projectile initial offset remains a visual approximation. Existing particle/instance budgets retained. Actual visual QA required.
+
+## W7: Defensive state feedback
+Reactive Shield and Aegis Array now expose actual charges and recharge progress through segmented ground bands in both renderers, plus a HUD count and remaining recharge seconds. The 3D protective sphere responds to absorption and depletion. Shield hit, last-charge loss and restoration emit distinct low-key fallback audio cues. Engine offline state is explicitly labeled. No changes to charge counts, recharge timing, damage absorption, invulnerability or evolution rules. Existing shield initialization after engine restart is preserved. Visual/audio tuning remains subject to manual playtest.
