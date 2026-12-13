@@ -14,18 +14,18 @@ export function createPlayback(ctx,buses,{renderer=createRenderService({maxBytes
  function play(kind,atten=1,panValue=0,options={}){
   if(closed||ctx.state!=='running')return 'fallback';
   const key=semanticEvent(kind),e=eventPreset(key);if(!e?.preset||e.bus!=='effects')return 'fallback';
-  const choices=byId.get(e.preset)||[];if(!choices.length)return 'fallback';
+  const bus=options.bus==='interface'&&buses.interface?buses.interface:buses.effects;const choices=byId.get(e.preset)||[];if(!choices.length)return 'fallback';
   const now=ctx.currentTime,interval=options.interval??(e.priority<=30?.075:.055);if(now-(last.get(key)??-Infinity)<interval){dropped++;return 'suppressed'}
   const i=cursor.get(key)||0;const preset=choices[i%choices.length];let buffer=getBuffer(preset.relPath);
   if(!buffer){warm(preset.relPath,e.priority);buffer=choices.map(a=>getBuffer(a.relPath)).find(Boolean);if(!buffer){misses++;return 'fallback'}}
   if(active.size>=maxVoices){const weakest=[...active].sort((a,b)=>a.priority-b.priority||a.start-b.start)[0];if(weakest.priority>=e.priority){dropped++;return 'suppressed'}stop(weakest);stolen++}
-  const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();source.buffer=buffer;if(source.playbackRate)source.playbackRate.value=Math.max(.65,Math.min(1.5,options.rate||1));gain.gain.value=Math.max(0,Math.min(1.25,atten))*e.gain*.55;source.connect(gain);if(pan){pan.pan.value=Math.max(-1,Math.min(1,panValue));gain.connect(pan);pan.connect(buses.effects)}else gain.connect(buses.effects);
-  const v={source,gain,pan,priority:e.priority,start:now};active.add(v);source.onended=()=>release(v);try{source.start()}catch{release(v);return 'fallback'}last.set(key,now);cursor.set(key,i+1);played++;return 'played'
+  const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();source.buffer=buffer;if(source.playbackRate)source.playbackRate.value=Math.max(.65,Math.min(1.5,options.rate||1));gain.gain.value=Math.max(0,Math.min(1.25,atten))*e.gain*.55;source.connect(gain);if(pan){pan.pan.value=Math.max(-1,Math.min(1,panValue));gain.connect(pan);pan.connect(bus)}else gain.connect(bus);
+  const v={source,gain,pan,priority:e.priority,start:now,interface:options.bus==='interface'};active.add(v);source.onended=()=>release(v);try{source.start()}catch{release(v);return 'fallback'}last.set(key,now);cursor.set(key,i+1);played++;return 'played'
  }
  function preload(kinds){for(const kind of kinds){const e=eventPreset(kind);if(e?.preset){const a=byId.get(e.preset)?.[0];if(a)warm(a.relPath,e.priority)}}}
  function asset(id,priority=60){const a=byId.get(id)?.[0];if(!a)return null;const buffer=getBuffer(a.relPath);if(!buffer)warm(a.relPath,priority);return buffer}
  function overlay(id,atten,panValue,key,interval=.5){const now=ctx.currentTime;if(now-(last.get(key)??-Infinity)<interval||active.size>=maxVoices-2)return false;const buffer=asset(id,22);if(!buffer)return false;const source=ctx.createBufferSource(),gain=ctx.createGain(),pan=ctx.createStereoPanner?.();source.buffer=buffer;gain.gain.value=Math.min(.14,Math.max(0,atten));source.connect(gain);if(pan){pan.pan.value=Math.max(-1,Math.min(1,panValue));gain.connect(pan);pan.connect(buses.effects)}else gain.connect(buses.effects);const v={source,gain,pan,priority:18,start:now};active.add(v);source.onended=()=>release(v);try{source.start()}catch{release(v);return false}last.set(key,now);return true}
- function stopAll(){for(const v of [...active])stop(v);last.clear()}
+ function stopAll(keepInterface=false){for(const v of [...active])if(!keepInterface||!v.interface)stop(v);if(!keepInterface)last.clear()}
  function close(){closed=true;stopAll();buffers.clear();bytes=0;renderer.close()}
  return {play,preload,asset,overlay,stopAll,close,stats:()=>({active:active.size,bytes,played,misses,dropped,stolen,failures,renderer:renderer.stats()})}
 }
