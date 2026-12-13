@@ -249,3 +249,64 @@ test('camp forge prefers spare ingredients to active set components',()=>{
  assert.ok(campOptions(legacy).filter(o=>o.id.startsWith('forge-')).some(o=>!activeStoneSets(campPreview(legacy,o.id).modifiers).includes('coordination')));
  assert.ok(chooseCamp(r,options[0].id));assert.equal(campOptions(r).length,0);
 });
+
+ 
+// Matched synthetic victories isolate camp opportunity costs from combat skill.
+// Apply identical authored attrition per stage; never infer human win rates from these paths.
+function studyCampEconomy(seed,length,policy,attrition){
+ const r=newExpedition(seed,null,length);
+ const counts={},opportunities={},metrics={earned:0,spent:0,vaultIncome:0,merchantVisits:0,affordableVisits:0,merchantChoices:0,healingAvailable:0,healingForgone:0,hpRestored:0,hpSacrificed:0,setsCompleted:0,setsBroken:0,peakSalvage:0};
+ const sumHP=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
+ const maxHP={v:12,r:8,g:9};
+ for(let stage=0;stage<length;stage++){
+  for(const u of alive(r.battle).filter(u=>u.team==='player')){
+   const damage=attrition==='light'?2+(stage+seed)%3:4+(stage+seed+u.id.charCodeAt(0))%4;
+   u.hp=Math.max(1,u.hp-damage);
+  }
+  const balance=r.salvage;r.battle.outcome='victory';assert.ok(settleBattle(r));
+  metrics.earned+=r.salvage-balance;
+  const offers=rewardOptions(r),reward=offers.filter(id=>MODIFIERS[id]&&!MODIFIERS[id].curse).sort((a,b)=>setAffinity(b,r.modifiers)-setAffinity(a,r.modifiers))[0]??'skip';
+  assert.ok(chooseReward(r,reward));metrics.peakSalvage=Math.max(metrics.peakSalvage,r.salvage);
+  if(stage===length-1){assert.equal(r.status,'victory');break;}
+  const options=campOptions(r);
+  if(options.length){
+   const beforeSets=new Set(activeStoneSets(r.modifiers)),hp=sumHP(r.hp),balance=r.salvage;
+   const entries=options.map(o=>({id:o.id,kind:o.id.split('-')[0],next:campPreview(r,o.id)}));
+   assert.ok(entries.every(e=>e.next&&e.next.salvage>=0));
+   for(const kind of new Set(entries.map(e=>e.kind)))opportunities[kind]=(opportunities[kind]??0)+1;
+   const healing=entries.filter(e=>e.kind==='rest'||e.kind==='rescue');
+   const merchant=entries.filter(e=>e.kind==='buy');
+   if(stage>=4&&(seed+stage)%4===0){metrics.merchantVisits++;if(merchant.length)metrics.affordableVisits++;metrics.merchantChoices+=merchant.length;}
+   if(healing.length)metrics.healingAvailable++;
+   const value=e=>{
+    const next=e.next,added=next.modifiers.filter(id=>!r.modifiers.includes(id)),lost=r.modifiers.filter(id=>!next.modifiers.includes(id)),sets=new Set(activeStoneSets(next.modifiers));
+    const completed=[...sets].filter(id=>!beforeSets.has(id)).length,broken=[...beforeSets].filter(id=>!sets.has(id)).length;
+    const gain=sumHP(next.hp)-hp,price=balance-next.salvage;
+    const build=completed*24-broken*35+added.reduce((n,id)=>n+2+setAffinity(id,r.modifiers)*.08,0)-lost.length*2;
+    if(policy==='hoard')return price>0?-1000:gain*2+build+(-price)*3;
+    if(policy==='recovery')return gain*5+build-price*.5;
+    return gain*.8+build-price*.65;
+   };
+   entries.sort((a,b)=>value(b)-value(a));
+   const chosen=entries[0];assert.ok(chooseCamp(r,chosen.id));assert.equal(campOptions(r).length,0);
+   counts[chosen.kind]=(counts[chosen.kind]??0)+1;
+   if(healing.length&&!healing.some(e=>e.id===chosen.id))metrics.healingForgone++;
+   const delta=sumHP(r.hp)-hp;metrics.hpRestored+=Math.max(0,delta);metrics.hpSacrificed+=Math.max(0,-delta);
+   metrics.spent+=Math.max(0,balance-r.salvage);metrics.vaultIncome+=Math.max(0,r.salvage-balance);
+   const afterSets=activeStoneSets(r.modifiers);metrics.setsCompleted+=afterSets.filter(id=>!beforeSets.has(id)).length;metrics.setsBroken+=[...beforeSets].filter(id=>!afterSets.includes(id)).length;
+   metrics.peakSalvage=Math.max(metrics.peakSalvage,r.salvage);
+   assert.ok(r.modifiers.every(id=>!MODIFIERS[id].requires||r.modifiers.includes(MODIFIERS[id].requires)));
+  }
+  const routes=routeOptions(r);assert.ok(routes.length);assert.ok(enterNode(r,routes[(seed+stage)%routes.length]));
+ }
+ assert.equal(r.salvage,metrics.earned+metrics.vaultIncome-metrics.spent);
+ return {seed,length,policy,attrition,counts,opportunities,...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp)};
+}
+test('camp economy compares matched spending and recovery policies',()=>{
+ for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['hoard','recovery','build']){
+  const rows=[1,2,3,4,17,43,211,999].map(seed=>studyCampEconomy(seed,length,policy,attrition));
+  const totals=Object.fromEntries(Object.keys(rows[0]).filter(k=>typeof rows[0][k]==='number'&&!['seed','length'].includes(k)).map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
+  const counts={},opportunities={};for(const row of rows){for(const [k,v] of Object.entries(row.counts))counts[k]=(counts[k]??0)+v;for(const [k,v] of Object.entries(row.opportunities))opportunities[k]=(opportunities[k]??0)+v;}
+  console.log('HEX_CAMP_ECONOMY '+JSON.stringify({length,attrition,policy,n:rows.length,...totals,counts,opportunities}));
+ }
+});
