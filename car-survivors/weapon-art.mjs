@@ -1,4 +1,4 @@
-import {allWeapons} from './weapon-data.mjs';
+import {allWeapons,weaponStats,componentStats} from './weapon-data.mjs';
 // Shared authored silhouettes; local +Z is forward. Bounded immutable geometry per family.
 export const weaponDesigns={"rail":[0.46,0.32,1.65,"rail"],"rear":[0.55,0.27,1.1,"twin"],"boost-arc":[0.95,0.28,0.75,"fork"],"harpoon":[0.55,0.32,1.1,"winch"],"oil":[0.75,0.4,0.7,"tank"],"broadside":[1.2,0.27,0.65,"side"],"seeker":[0.95,0.38,1.05,"rack"],"repulsor":[0.75,0.42,0.75,"dish"],"distance":[0.65,0.38,1.35,"drill"],"charge":[0.75,0.55,0.75,"battery"],"sentry":[0.85,0.36,0.85,"rack"],"revenge":[0.8,0.42,0.7,"battery"],"chain":[0.75,0.5,0.7,"fork"],"mark":[0.6,0.38,0.95,"dish"],"vortex":[0.85,0.45,0.85,"ring"],"radial":[0.85,0.3,0.85,"ring"],"gun":[0.35,0.23,1.25,"single"],"rocket":[0.65,0.34,1.1,"twin"],"scatter":[0.75,0.22,0.95,"twin"],"mine":[0.75,0.26,0.85,"rack"],"drone":[0.85,0.24,0.8,"rack"],"saw":[0.65,0.19,0.85,"saw"],"ricochet":[0.43,0.25,1.25,"single"],"tesla":[0.62,0.45,0.7,"fork"],"cleaver":[1.65,0.12,0.5,"blade"],"mortar":[0.52,0.48,0.95,"single"],"fuel":[0.65,0.38,0.8,"tank"],"cryo":[0.6,0.35,0.95,"rail"],"shield":[0.65,0.25,0.65,"dish"],"pulse":[0.68,0.35,0.68,"ring"]};
 const cache=new Map();
@@ -56,3 +56,28 @@ export function sawVisual(b,time){
  const angle=time*22+(b.returning?-1:1)*b.life*3,r=.38;
  return {angle,r,teeth:Array.from({length:8},(_,i)=>{const a=angle+i*Math.PI/4;return {x:b.x+Math.cos(a)*r,z:b.z+Math.sin(a)*r,yaw:Math.PI/2-a}})};
 }
+
+ // Read-only presentation of actual activation state. Composite components retain independent charge.
+ export function chargeReadout(m,s){
+ const w=(s.weapons||[]).find(w=>w.id===m.owner);if(!w)return null;
+ const part=componentStats(w.id,w.rank,s.stats).find(p=>p.id===m.id);
+ const v=part?.stats||weaponStats(w.id,w.rank,s.stats),state=part?w.componentState?.[m.id]:w;
+ const kind=m.behavior;
+ if(kind==='charge'||kind==='distance')return {fraction:clamp01((state?.charge||0)/v.interval),enabled:s.engine!=='off'&&s.engine!=='cranking',color:kind==='charge'?0x84cfff:0xe6b482};
+ if(kind==='revenge')return {fraction:clamp01(((s.metrics?.damageTaken||0)-(state?.lastDamage??s.metrics?.damageTaken??0))*(s.stats.revengeGain||1)/4),enabled:!(state?.cooldown>0),color:0xff8067};
+ if(kind==='boost-arc')return {fraction:s.boosting?1:0,enabled:!!s.boosting,color:0x67baff};
+ return null;
+ }
+ export function energizedPose(m,s){
+ const pose=mechanicalPose(m,s),readout=chargeReadout(m,s);
+ if(!readout)return pose;
+ const active=(s.combatFX||[]).some(e=>e.kind===m.behavior&&(e.shape==='burst'||e.shape==='beam'));
+ const level=active?1:readout.fraction;
+ // Three charge segments replace the original core; cap added parts.
+ const base=pose.parts.filter(p=>p.role!=='core'),core=pose.parts.find(p=>p.role==='core');
+ if(!core)return pose;
+ for(let i=0;i<3;i++){const filled=level>=((i+1)/3)-.001;const color=filled?(readout.enabled||active?readout.color:0xb18c57):0x353e48;
+ base.push({...core,x:core.x+(i-1)*core.w/3,w:core.w*.28,color,role:'core'});
+ }
+ return {...pose,parts:base};
+ }
