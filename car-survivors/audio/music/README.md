@@ -1,1 +1,1 @@
-Place the six supplied stage tracks here using the filenames training.mp3, dead-end.mp3, scrap-city.mp3, terminal.mp3, gridlock.mp3, final.mp3. Keep the original recordings. Until the files are added, playback uses the existing fallback score.
+Stage soundtracks use the original uploaded MP3 filenames. See ../stage-music.mjs for stage mapping and loudness targets. Keep the original recordings; no transcoding is required.

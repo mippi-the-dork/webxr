@@ -1,11 +1,11 @@
 // Stream one full song per stage. No full-track PCM decoding or unrelated song downloads.
 export const stageTracks=Object.freeze({
- training:{title:'Ignition Protocol',file:'training.mp3',lufs:-15.5,duration:208.2},
- 'dead-end':{title:'No Road Home',file:'dead-end.mp3',lufs:-16.2,duration:211.56},
- 'scrap-city':{title:'Teeth of the Machine',file:'scrap-city.mp3',lufs:-15,duration:202.824},
- terminal:{title:'Beyond the Redline',file:'terminal.mp3',lufs:-15.1,duration:222.432},
- gridlock:{title:'No Escape',file:'gridlock.mp3',lufs:-15.7,duration:201.6},
- final:{title:'Engines of Extinction',file:'final.mp3',lufs:-14.9,duration:253.2}
+ training:{title:'Ignition Protocol',file:'Ignition Protocol.mp3',lufs:-15.5,duration:208.2},
+ 'dead-end':{title:'No Road Home',file:'No Road Home.mp3',lufs:-16.2,duration:211.56},
+ 'scrap-city':{title:'Teeth of the Machine',file:'Teeth of the Machine.mp3',lufs:-15,duration:202.824},
+ terminal:{title:'Beyond the Redline',file:'Beyond the Redline.mp3',lufs:-15.1,duration:222.432},
+ gridlock:{title:'No Escape',file:'No Escape.mp3',lufs:-15.7,duration:201.6},
+ final:{title:'Engines of Extinction',file:'Engines of Extinction.mp3',lufs:-14.9,duration:253.2}
 });
 export const trackGain=track=>10**((-16-track.lufs)/20);
 export function createStageMusic(ctx,bus,{makeMedia=()=>new Audio()}={}){
