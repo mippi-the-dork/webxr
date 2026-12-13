@@ -61,14 +61,14 @@ function init(){
 
  function save(){const outcome=refreshDraftProof(draft),saved=storeLibrary(storage,library);if(!saved)say('Storage unavailable. Copy a draft link before leaving.');else if(outcome.valid&&outcome.previous&&outcome.kept<outcome.previous&&outcome.kept<park().orders.length)say(outcome.kept+' successful layouts retained; re-test the remaining orders.');return saved;}
  function syncDraftURL(){const u=new URL(location.href);u.hash='';u.searchParams.delete('remix');u.searchParams.delete('order');u.searchParams.set('draft',draft.id);history.replaceState(null,'',u.href);}
- function capture(){return {park:structuredClone(park()),proof:structuredClone(draft.proof),proofCode:draft.proofCode};}
- function restore(s){draft.park=s.park;draft.proof=s.proof;draft.proofCode=s.proofCode;}
+ function capture(){return {park:structuredClone(park()),proof:structuredClone(draft.proof),proofCode:draft.proofCode,analysisCode:draft.analysisCode,analysisResults:structuredClone(draft.analysisResults),reportCode:draft.reportCode,reports:structuredClone(draft.reports)};}
+ function restore(s){draft.park=s.park;draft.proof=s.proof;draft.proofCode=s.proofCode;draft.analysisCode=s.analysisCode;draft.analysisResults=s.analysisResults;draft.reportCode=s.reportCode;draft.reports=s.reports;}
  function resetSearch(msg='Park edited. Check again if needed.'){solverRun++;if(analysisActive)analysisActive.stop=true;analysisActive=null;suggestions=[];shownSolution=null;shownProof=null;$('share-output').value='';$('solver-result').textContent=msg;$('hide-solution').hidden=true;$('solve').disabled=false;$('cancel-solve').hidden=true;}
  function restoreSavedAnalysis(){try{suggestions=restoreAnalysis(draft,encodeLevel(normalized()));if(suggestions.some(r=>r))$('solver-result').textContent='Saved analysis results · Analyze again if needed.';}catch{suggestions=[];}}
  function selectDraft(d){if(!d)return;resetSearch('Analyze an order or the whole park.');draft=d;restoreSavedAnalysis();undo=[];redo=[];lane=0;orderIndex=0;activeSlot=0;editOnly=false;birdIndex=0;lastTile=null;if(save())syncDraftURL();render();}
  function snapshot(){resetSearch();undo.push(capture());if(undo.length>50)undo.shift();redo=[];}
- function change(fn){snapshot();try{fn(park());save();render();}catch(e){restore(undo.pop());say(explainError(e.message));render();}}
- function swap(a,b){if(!a.length)return;resetSearch();b.push(capture());restore(a.pop());orderIndex=0;activeSlot=0;editOnly=false;birdIndex=0;save();render();}
+ function change(fn){snapshot();try{fn(park());save();render();}catch(e){restore(undo.pop());restoreSavedAnalysis();say(explainError(e.message));render();}}
+ function swap(a,b){if(!a.length)return;resetSearch();b.push(capture());restore(a.pop());orderIndex=Math.min(orderIndex,park().orders.length-1);activeSlot=0;editOnly=false;birdIndex=0;save();restoreSavedAnalysis();render();}
  function routes(p=park()){return [p.path||[],p.extraPaths?.[0]||[]].map(expandPath);}
  function setRoute(r,idx,p=park()){if(idx===0)p.path=compactPath(r);else if(r.length)p.extraPaths=[compactPath(r)];else delete p.extraPaths;}
  const inBounds=([x,z],p=park())=>x>=-Math.floor(p.width/2)&&x<-Math.floor(p.width/2)+p.width&&z>=-Math.floor(p.height/2)&&z<-Math.floor(p.height/2)+p.height;
