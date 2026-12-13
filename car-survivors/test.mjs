@@ -166,3 +166,6 @@ import {evolutionPreview} from './item-help.mjs';
 
 import {nearestVisual,activeAttribute,inventorySignature} from './render-performance.mjs';
 {const items=Array.from({length:400},(_,i)=>({x:(i*17)%101,z:(i*31)%79,hp:i%7})),p={x:23,z:18};assert.deepEqual(nearestVisual(items,p,12,e=>e.hp>0),items.filter(e=>e.hp>0).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z)).slice(0,12));const attr={clearUpdateRanges(){this.range=null},addUpdateRange(a,b){this.range=[a,b]}};activeAttribute(attr,5,16);assert.deepEqual(attr.range,[0,80]);assert.equal(attr.needsUpdate,true);const q=create(),key=inventorySignature(q);q.ranks.damage=1;assert.notEqual(inventorySignature(q),key);const o=makeRoadObstacles('final')[0];assert.equal(roadParts(o),roadParts(o))}
+
+import {frameSampler,diagnosticText} from './diagnostics.mjs';
+{const f=frameSampler(3);assert.equal(f.summary(),null);for(const frame of [10,20,30,40])f.push({frame,simulation:2,render:3,interface:1,steps:1});const a=f.summary();assert.equal(a.samples,3);assert.equal(a.frame,30);assert.equal(a.p95,40);assert.equal(a.simulation,2);assert.ok(diagnosticText(a,create(),'2d',null).includes('CPU timings only'));f.reset();assert.equal(f.summary(),null);assert.deepEqual(nearestVisual([{x:1,z:1}],{x:0,z:0},0),[])}

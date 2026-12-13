@@ -75,3 +75,5 @@ body{background:#19171c;color:#efe3dc}#weather,#night-vignette{position:absolute
 
 /* Evolution partner callouts on level-up cards. */
 .upgrade-evolution{display:grid;gap:3px;margin-top:6px;padding:7px 9px;border-left:2px solid #b29ad8;background:#2c233b;border-radius:3px;color:#e8d8ff;text-align:left;white-space:normal}.upgrade-evolution strong{font-size:11px!important;line-height:1.35;color:#e2c9ff!important}.upgrade-evolution small{font-size:11px!important;line-height:1.35;text-transform:none!important;color:#c8b9d7!important}.upgrade-evolution .complete{color:#b6d7c4!important}.upgrade-evolution.ready{border-color:#e6c27a;background:#393021}.upgrade-evolution.ready strong{color:#f2d492!important}
+
+#diagnostics{position:fixed;top:76px;left:10px;z-index:8;margin:0;padding:10px 12px;max-width:calc(100vw - 20px);background:#15131de8;border:1px solid #716b80;border-radius:5px;color:#e0ddeb;font:11px/1.5 monospace;pointer-events:none;white-space:pre-wrap}#diagnostics[hidden]{display:none}#diagnostics-toggle[aria-pressed=true]{border-color:#b6d7c4;color:#b6d7c4}@media(max-width:650px){#diagnostics{top:110px;font-size:10px}}
