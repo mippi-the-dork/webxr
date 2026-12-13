@@ -264,6 +264,35 @@ function synthesizeAsset(asset) {
   const R = asset.channels === 2 ? new Float32Array(frames) : null;
   const r = asset.recipe;
 
+  // Weapon-specific short, noise-led transients. Asset durations and catalog IDs are preserved.
+  const id=asset.assetId;
+  const custom=['wpn_saw_blade_launch','wpn_harpoon_fire','wpn_laser_pulse','wpn_orbital_beacon','wpn_emp_pulse','wpn_railgun','wpn_mortar_fire','wpn_flamethrower_ignite','wpn_cryo_jet_burst','wpn_scattergun','wpn_autocannon','wpn_seeker_swarm'].includes(id);
+  if(custom){
+    let low=0,mid=0,phase=0;
+    for(let i=0;i<frames;i++){
+      const t=i/SAMPLE_RATE,w=rng()*2-1;low+=.045*(w-low);mid+=.20*(w-mid);
+      const air=mid-low,thump=low*3,click=(w-mid)*Math.exp(-t*100);
+      const env=Math.min(1,t/.004)*Math.exp(-t*16),f=90+120*Math.exp(-t*28);phase+=2*Math.PI*f*pVar/SAMPLE_RATE;
+      const body=Math.sin(phase)*Math.exp(-t*24);
+      let s=0;
+      if(id==='wpn_saw_blade_launch')s=(air*2.1+thump*.65)*Math.min(1,t/.015)*Math.exp(-t*13)+body*.22+click*.25;
+      else if(id==='wpn_harpoon_fire')s=thump*env*1.5+click*.3+air*1.3*Math.exp(-Math.abs(t-.085)*48)+body*.24;
+      else if(id==='wpn_laser_pulse')s=air*1.7*env+body*.25;
+      else if(id==='wpn_orbital_beacon')s=click*.55+thump*env+air*.4*Math.exp(-Math.abs(t-.055)*65);
+      else if(id==='wpn_emp_pulse')s=thump*Math.min(1,t/.016)*Math.exp(-t*10)*2+body*.65;
+      else if(id==='wpn_railgun')s=click*.7+thump*env*2+air*Math.exp(-t*18);
+      else if(id==='wpn_mortar_fire')s=body*1.2+thump*Math.exp(-t*9)*2+air*Math.exp(-t*22);
+      else if(id==='wpn_flamethrower_ignite')s=(thump*1.5+air*.8)*Math.min(1,t/.025)*Math.exp(-t*8);
+      else if(id==='wpn_cryo_jet_burst')s=air*2.2*Math.min(1,t/.01)*Math.exp(-t*12)+thump*.3*env;
+      else if(id==='wpn_scattergun')s=body*.8+thump*Math.exp(-t*15)*2+click*.7;
+      else if(id==='wpn_autocannon')s=body*.8+air*env*1.8+click*.3;
+      else s=(thump+air)*Math.min(1,t/.012)*Math.exp(-t*11)+body*.3;
+      L[i]=softClip(s,1.35);if(R)R[i]=L[i];
+    }
+    const channels=R?[L,R]:[L];
+    return {channels,peakDbfs:finalizeMaster(channels,asset.targetPeak,{maxCeilHz:2200})};
+  }
+
   // ---------------------------------------------------------------------
   // A. STAGE MUSIC STEMS & FULL MIX (6 STAGES x 5 STEMS = 30 STEREO)
   // ---------------------------------------------------------------------
