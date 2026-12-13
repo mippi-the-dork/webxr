@@ -1,0 +1,3127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WRECKONING — Master Audio Production Studio (All 708 Assets // Batches 01–05)</title>
+  <style>
+    :root {
+      --bg-void: #080a0d;
+      --bg-panel: #101419;
+      --bg-card: #161c23;
+      --bg-inset: #050709;
+      --border-steel: #232b36;
+      --border-hi: #3a4554;
+      --text-main: #e5e7eb;
+      --text-muted: #9ca3af;
+      --text-dim: #6b7280;
+      --amber: #f59e0b;
+      --cyan: #22d3ee;
+      --red: #ef4444;
+      --emerald: #10b981;
+      --purple: #a78bfa;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-void);
+      color: var(--text-main);
+      font-family: var(--sans);
+      line-height: 1.4;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .hazard-bar {
+      height: 5px;
+      width: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #0a0d11,
+        #0a0d11 10px,
+        rgba(245, 158, 11, 0.42) 10px,
+        rgba(245, 158, 11, 0.42) 20px
+      );
+      border-bottom: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    /* Sticky Top Studio Header */
+    header.topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(8, 10, 13, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-steel);
+    }
+
+    .topbar-inner {
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar-row1 {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1f2630, #0c0f14);
+      border: 1px solid rgba(245, 158, 11, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .tag-emerald {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.52);
+      color: #6ee7b7;
+    }
+
+    .tag-amber {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      color: #fbbf24;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .export-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Live Oscilloscope & Headroom Monitor Bar */
+    .monitor-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-steel);
+      border-radius: 8px;
+      padding: 6px 12px;
+    }
+
+    .scope-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 260px;
+    }
+
+    #visualizerCanvas {
+      width: 260px;
+      max-width: 100%;
+      height: 34px;
+      display: block;
+      border-radius: 4px;
+      background: #030507;
+      border: 1px solid #18202a;
+    }
+
+    .active-readout {
+      font-family: var(--mono);
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .active-readout .top { color: var(--cyan); font-weight: 700; }
+    .active-readout .bot { color: var(--text-muted); font-size: 10px; }
+
+    .monitor-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .vol-control {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      padding: 6px 10px;
+      border: 1px solid var(--border-hi);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--amber);
+      color: #ffffff;
+      background: #202833;
+    }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .btn-amber {
+      background: rgba(245, 158, 11, 0.15);
+      border-color: rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+    .btn-amber:hover:not(:disabled), .btn-amber.active {
+      background: var(--amber);
+      color: #080a0d;
+      border-color: #fef3c7;
+    }
+
+    .btn-cyan {
+      background: rgba(34, 211, 238, 0.14);
+      border-color: rgba(34, 211, 238, 0.5);
+      color: #67e8f9;
+    }
+    .btn-cyan:hover:not(:disabled), .btn-cyan.active {
+      background: var(--cyan);
+      color: #051318;
+      border-color: #cffafe;
+    }
+
+    .btn-red {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.52);
+      color: #fca5a5;
+    }
+    .btn-red:hover:not(:disabled), .btn-red.active {
+      background: var(--red);
+      color: #ffffff;
+      border-color: #fecaca;
+    }
+
+    .btn-emerald {
+      background: rgba(16, 185, 129, 0.16);
+      border-color: rgba(16, 185, 129, 0.52);
+      color: #6ee7b7;
+    }
+    .btn-emerald:hover:not(:disabled), .btn-emerald.active {
+      background: var(--emerald);
+      color: #04110c;
+      border-color: #a7f3d0;
+    }
+
+    .btn-purple {
+      background: rgba(167, 139, 250, 0.15);
+      border-color: rgba(167, 139, 250, 0.5);
+      color: #ddd6fe;
+    }
+    .btn-purple:hover:not(:disabled), .btn-purple.active {
+      background: var(--purple);
+      color: #0d081c;
+      border-color: #ede9fe;
+    }
+
+    .btn-xs { padding: 4px 8px; font-size: 10px; border-radius: 4px; }
+
+    /* Progress Drawer */
+    .progress-drawer {
+      display: none;
+      background: var(--bg-inset);
+      border-top: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 8px 16px;
+    }
+    .progress-drawer.visible { display: block; }
+    .progress-inner {
+      max-width: 1760px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .progress-track {
+      width: 360px;
+      max-width: 100%;
+      height: 8px;
+      background: #141820;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-hi);
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #f59e0b, #22d3ee);
+      transition: width 0.05s linear;
+    }
+
+    /* Navigation Tabs */
+    .nav-bar {
+      max-width: 1760px;
+      margin: 12px auto 0;
+      padding: 0 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-tab {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 9px 14px;
+      border-radius: 8px 8px 0 0;
+      border: 1px solid var(--border-steel);
+      border-bottom: none;
+      background: var(--bg-panel);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .nav-tab:hover { color: #ffffff; border-color: var(--border-hi); }
+    .nav-tab.active {
+      background: var(--bg-card);
+      color: var(--amber);
+      border-color: var(--amber);
+      box-shadow: 0 -2px 12px rgba(245, 158, 11, 0.16);
+    }
+
+    /* Main Content Container */
+    .workspace {
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
+
+    .module-panel {
+      display: none;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-steel);
+      border-radius: 0 10px 10px 10px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+    .module-panel.active { display: block; }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-steel);
+    }
+
+    .section-title {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 800;
+      color: #ffffff;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .section-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Filters & Table */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .pill-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border-steel);
+      background: var(--bg-inset);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .pill:hover { border-color: var(--amber); color: #ffffff; }
+    .pill.active { background: var(--amber); color: #080a0d; border-color: #fef3c7; }
+    .pill.cat-active { background: var(--cyan); color: #051318; border-color: #cffafe; }
+
+    .search-input {
+      width: 340px;
+      max-width: 100%;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hi);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 11px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--amber); }
+
+    .table-wrap {
+      width: 100%;
+      max-height: 640px;
+      overflow: auto;
+      border: 1px solid var(--border-steel);
+      border-radius: 8px;
+      background: var(--bg-inset);
+    }
+
+    table.roster {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    table.roster thead {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: #161c23;
+      border-bottom: 1px solid var(--border-hi);
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    table.roster th, table.roster td {
+      padding: 7px 9px;
+      border-bottom: 1px solid rgba(35, 43, 54, 0.72);
+      vertical-align: middle;
+    }
+
+    table.roster tbody tr:hover { background: rgba(245, 158, 11, 0.05); }
+    table.roster tbody tr.playing { background: rgba(245, 158, 11, 0.15); }
+
+    .mono { font-family: var(--mono); }
+
+    .badge {
+      font-family: var(--mono);
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      display: inline-block;
+      white-space: nowrap;
+    }
+    .b-batch { background: rgba(167, 139, 250, 0.15); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.4); }
+    .b-stereo { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .b-mono { background: rgba(34, 211, 238, 0.14); color: #67e8f9; border: 1px solid rgba(34, 211, 238, 0.35); }
+    .b-loop { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .b-oneshot { background: rgba(156, 163, 175, 0.12); color: #d1d5db; border: 1px solid rgba(156, 163, 175, 0.3); }
+
+    .pagination-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Sandbox Layouts */
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    @media (max-width: 1080px) {
+      .grid-2, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-steel);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .card-box h3 {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    select.studio-select {
+      background: var(--bg-inset);
+      border: 1px solid var(--border-hi);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      outline: none;
+      width: 100%;
+    }
+    select.studio-select:focus { border-color: var(--amber); }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 6px;
+      border-radius: 3px;
+      background: #0a0d11;
+      border: 1px solid var(--border-hi);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--amber);
+      border: 1px solid #fef3c7;
+      margin-top: -5px;
+    }
+
+    /* Voice Terminal */
+    .comms-screen {
+      background: #030507;
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-family: var(--mono);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tx-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #164e63;
+      border: 1px solid #22d3ee;
+      display: inline-block;
+    }
+    .tx-dot.live { background: #22d3ee; box-shadow: 0 0 12px #22d3ee; }
+
+    .pad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      z-index: 80;
+      background: #161c23;
+      border: 1px solid var(--amber);
+      color: #ffffff;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.85);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="hazard-bar"></div>
+
+  <!-- =========================================================================
+       STICKY DARK INDUSTRIAL STUDIO TOPBAR
+       ========================================================================= -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-row1">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">
+              <span>WRECKONING // MASTER AUDIO PRODUCTION STUDIO</span>
+              <span class="tag-emerald">708 / 708 MASTER LIBRARY</span>
+              <span class="tag-amber">BATCHES 01–05 UNIFIED</span>
+            </div>
+            <p class="brand-sub">48 kHz · 24-Bit Signed Integer PCM WAVs · Lazy On-Demand DSP Synthesis · Zero External Dependencies</p>
+          </div>
+        </div>
+
+        <div class="export-strip">
+          <button type="button" class="btn btn-xs btn-amber" data-batch-zip="B01">↓ Batch 01 [51]</button>
+          <button type="button" class="btn btn-xs btn-amber" data-batch-zip="B02">↓ Batch 02 [350]</button>
+          <button type="button" class="btn btn-xs btn-amber" data-batch-zip="B03">↓ Batch 03 [134]</button>
+          <button type="button" class="btn btn-xs btn-amber" data-batch-zip="B04">↓ Batch 04 [122]</button>
+          <button type="button" class="btn btn-xs btn-amber" data-batch-zip="B05">↓ Batch 05 [51]</button>
+          <button id="exportManifestZipBtn" type="button" class="btn btn-xs btn-emerald">↓ Master Manifests &amp; Provenance (.ZIP)</button>
+        </div>
+      </div>
+
+      <!-- Live Real-Time Oscilloscope & Headroom Monitor Bar -->
+      <div class="monitor-bar">
+        <div class="scope-wrap">
+          <canvas id="visualizerCanvas"></canvas>
+          <div class="active-readout">
+            <span id="monitorTop" class="top">READY // 708 MASTER ASSETS REGISTERED (LAZY RAM MODE)</span>
+            <span id="monitorBot" class="bot">48,000 Hz · 24-Bit Signed PCM · Peak Headroom Target: -3.0 to -1.8 dBFS</span>
+          </div>
+        </div>
+
+        <div class="monitor-controls">
+          <div class="vol-control">
+            <label for="masterGainSlider">MASTER GAIN <span id="masterGainLabel">85%</span></label>
+            <input id="masterGainSlider" type="range" min="0" max="100" value="85" style="width: 90px;" />
+          </div>
+          <button id="stopAllAudioBtn" type="button" class="btn btn-xs btn-red">■ STOP AUDIO</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="batchProgressDrawer" class="progress-drawer">
+      <div class="progress-inner">
+        <span id="batchProgressLabel" style="color: #fbbf24; font-weight: 700;">Rendering 48 kHz / 24-bit WAV assets...</span>
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div class="progress-track"><div id="batchProgressFill" class="progress-fill"></div></div>
+          <span id="batchProgressPct" style="color: #22d3ee; font-weight: 700; min-width: 38px; text-align: right;">0%</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       5-MODULE WORKSTATION NAVIGATION TABS
+       ========================================================================= -->
+  <nav class="nav-bar" id="navTabs">
+    <button type="button" class="nav-tab active" data-tab="tabRoster">1. Master Roster &amp; Exporters (708 Files)</button>
+    <button type="button" class="nav-tab" data-tab="tabMusic">2. 6-Stage Adaptive 4-Stem Music Mixer</button>
+    <button type="button" class="nav-tab" data-tab="tabEngines">3. Multi-Engine RPM &amp; Vehicle Telemetry</button>
+    <button type="button" class="nav-tab" data-tab="tabWeapons">4. Weapons, Evolutions &amp; Boss Telegraphs</button>
+    <button type="button" class="nav-tab" data-tab="tabVoice">5. Onboard Computer Voice &amp; Event Soundboard</button>
+  </nav>
+
+  <!-- =========================================================================
+       WORKSTATION MODULES
+       ========================================================================= -->
+  <main class="workspace">
+
+    <!-- MODULE 1: MASTER ROSTER & EXPORTERS (ALL 708 FILES) -->
+    <section id="tabRoster" class="module-panel active">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Complete 708-Asset Master Roster (Batches 01–05)</h2>
+          <p class="section-sub">Filter by Batch, Domain Category, Channel layout, or search by path/ID/transcript. Click ▶ PLAY to synthesize &amp; audition on demand.</p>
+        </div>
+        <span id="rosterCountBadge" class="tag-emerald">SHOWING 708 OF 708</span>
+      </div>
+
+      <!-- Batch & Channel Filters -->
+      <div class="filter-row">
+        <div class="pill-strip" id="batchPills"></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px; align-items: center;">
+          <div class="pill-strip" id="channelPills"></div>
+          <input id="rosterSearch" class="search-input" type="text" placeholder="Search 708 assets by filename, path, ID, or transcript..." />
+        </div>
+      </div>
+
+      <!-- Domain Category Filters -->
+      <div class="filter-row">
+        <div class="pill-strip" id="domainPills"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="roster">
+          <thead>
+            <tr>
+              <th style="width: 50px;">#</th>
+              <th style="width: 72px;">Batch</th>
+              <th style="width: 96px;">Audition</th>
+              <th>Filename &amp; DSP Design / Transcript</th>
+              <th>Relative Path</th>
+              <th>Domain</th>
+              <th>Format</th>
+              <th>Dur</th>
+              <th>Loop</th>
+              <th>Peak</th>
+              <th style="width: 82px;">Export</th>
+            </tr>
+          </thead>
+          <tbody id="rosterBody"></tbody>
+        </table>
+      </div>
+
+      <div class="pagination-bar">
+        <span id="pageInfoText">Page 1 of 8 (100 rows per page)</span>
+        <div style="display: flex; gap: 6px;">
+          <button id="prevPageBtn" type="button" class="btn btn-xs">◀ PREV 100</button>
+          <button id="nextPageBtn" type="button" class="btn btn-xs">NEXT 100 ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 2: 6-STAGE ADAPTIVE 4-STEM MUSIC MIXER -->
+    <section id="tabMusic" class="module-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">6-Stage Phase-Locked Adaptive 4-Stem Music Mixer</h2>
+          <p class="section-sub">Audition all 6 stages in real-time sample-accurate stem sync, test -3s seamless loop wrap seams, or layer Boss &amp; 60s Final-Minute overlays.</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <button id="musicPlayBtn" type="button" class="btn btn-xs btn-emerald">▶ PLAY STEMS IN SYNC</button>
+          <button id="musicWrapTestBtn" type="button" class="btn btn-xs btn-amber">⟳ TEST LOOP WRAP (-3s)</button>
+          <button id="musicStopBtn" type="button" class="btn btn-xs btn-red">■ STOP MIXER</button>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 12px;">
+        <div class="card-box">
+          <h3>Active Stage Selection (6 Stages · 30 Stereo Masters)</h3>
+          <select id="musicStageSelect" class="studio-select">
+            <option value="dead_end_drive">Stage 01 — Dead End Drive (118 BPM · Drop-D Baritone &amp; Anvil · 16.27s Loop)</option>
+            <option value="training">Stage 02 — Training Grounds (112 BPM · Industrial Telemetry Pulse · 17.14s Loop)</option>
+            <option value="scrap_city">Stage 03 — Scrap City (124 BPM · Hydraulic Salvage Groove · 15.48s Loop)</option>
+            <option value="terminal">Stage 04 — Industrial Terminal (130 BPM · Heavy Refinery Turbine · 14.77s Loop)</option>
+            <option value="gridlock">Stage 05 — Gridlock Highway (136 BPM · High-Speed Convoy Drive · 14.12s Loop)</option>
+            <option value="final">Stage 06 — Final Core (144 BPM · Reactor Meltdown Surge · 13.33s Loop)</option>
+          </select>
+        </div>
+
+        <div class="card-box">
+          <h3>Dynamic Overlays &amp; Loop Scrub Timeline (<span id="musicClockText" style="color: var(--cyan);">00.00s</span>)</h3>
+          <input id="musicScrubSlider" type="range" min="0" max="1000" value="0" style="margin-bottom: 8px;" />
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <button id="toggleBossOverlayBtn" type="button" class="btn btn-xs btn-purple">+ BOSS OVERLAY (48s ATonal)</button>
+            <button id="toggleFinalMinOverlayBtn" type="button" class="btn btn-xs btn-red">+ FINAL MINUTE (60s 110→168 BPM)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-4" id="stemFaderGrid"></div>
+    </section>
+
+    <!-- MODULE 3: MULTI-ENGINE RPM & VEHICLE TELEMETRY SANDBOX -->
+    <section id="tabEngines" class="module-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Multi-Engine Continuous RPM Crossfader &amp; Vehicle Telemetry</h2>
+          <p class="section-sub">6 Engine Families × 4 Integer-Cycle RPM Loops (48 Mono Engine Assets) + Ignition/Stall/Shutdown &amp; Telemetry Layers (30 Mono Assets)</p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+          <button id="engineStartBtn" type="button" class="btn btn-xs btn-emerald">▶ IGNITION + RUN</button>
+          <button id="engineStallBtn" type="button" class="btn btn-xs btn-amber">⚡ STALL</button>
+          <button id="engineShutdownBtn" type="button" class="btn btn-xs btn-red">■ SHUTDOWN</button>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-box">
+          <h3>Engine Family &amp; Continuous RPM Throttle</h3>
+          <select id="engineFamilySelect" class="studio-select" style="margin-bottom: 10px;">
+            <option value="muscle">Muscle V8 (Supercharged American Iron · 28→112 Hz)</option>
+            <option value="light">Light Interceptor (High-Rev Twin-Cam Inline-4 · 36→156 Hz)</option>
+            <option value="diesel">Heavy Diesel Rig (Turbo-Compound Straight-6 · 22→84 Hz)</option>
+            <option value="sport">Twin-Turbo Sport V6 (Exotic Flat-Plane Scream · 40→172 Hz)</option>
+            <option value="bike">Outlaw Wasteland Bike (Raw Parallel-Twin · 34→148 Hz)</option>
+            <option value="experimental">Experimental Plasma Turbine (Magnetic Whine &amp; Sub-Pulse · 48→220 Hz)</option>
+          </select>
+
+          <div style="display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; margin-bottom: 4px;">
+            <span>THROTTLE / RPM CROSSFADE</span>
+            <span id="rpmReadout" style="color: var(--amber); font-weight: 800;">950 RPM (IDLE)</span>
+          </div>
+          <input id="rpmThrottleSlider" type="range" min="0" max="100" value="12" style="margin-bottom: 10px;" />
+
+          <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+            <button id="toggleNitroLoopBtn" type="button" class="btn btn-xs btn-cyan">🔥 NITRO LOOP</button>
+            <button id="toggleAsphaltLoopBtn" type="button" class="btn btn-xs">🛣 ASPHALT TIRES</button>
+            <button id="toggleGravelLoopBtn" type="button" class="btn btn-xs">🪨 GRAVEL TIRES</button>
+            <button id="toggleRattleLoopBtn" type="button" class="btn btn-xs btn-red">⚠ LOW DURABILITY / RATTLE</button>
+          </div>
+        </div>
+
+        <div class="card-box">
+          <h3>Vehicle Telemetry &amp; Chassis One-Shots</h3>
+          <div class="pad-grid" id="telemetryPadGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 4: WEAPONS, EVOLUTION STACKING & BOSS TELEGRAPHS -->
+    <section id="tabWeapons" class="module-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">Weapons, Spectral-Carved Evolution Layering &amp; Boss Telegraphs</h2>
+          <p class="section-sub">Test additive spectral clarity (Batch 05 Evolution Layers carved at 450–1,600 Hz stacked over parent weapons) + Boss Warning → Execute sequences</p>
+        </div>
+        <span id="weaponStatusTag" class="tag-amber">ARSENAL READY</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-box">
+          <h3>Weapon + Evolution Enhancement Layer Stacker</h3>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+            <div>
+              <label class="mono" style="font-size: 10px; color: var(--text-muted);">BASE WEAPON (450–1,600 Hz CORE)</label>
+              <select id="stackWeaponSelect" class="studio-select"></select>
+            </div>
+            <div>
+              <label class="mono" style="font-size: 10px; color: var(--text-muted);">BATCH 05 EVO LAYER (CARVED MID)</label>
+              <select id="stackEvoSelect" class="studio-select"></select>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px;">
+            <button id="fireBaseBtn" type="button" class="btn btn-xs">1. FIRE BASE WEAPON</button>
+            <button id="fireEvoBtn" type="button" class="btn btn-xs btn-cyan">2. EVO LAYER ONLY</button>
+            <button id="fireStackedBtn" type="button" class="btn btn-xs btn-amber">3. LAYERED STACK (BASE + EVO)</button>
+          </div>
+
+          <h3>8 Composite Evolution Signature One-Shots (Batch 05)</h3>
+          <div class="pad-grid" id="evoSigPadGrid"></div>
+        </div>
+
+        <div class="card-box">
+          <h3>Enemy &amp; Boss Warning → Execute Sequences (Batch 02)</h3>
+          <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;">
+            <button type="button" class="btn btn-xs btn-amber" data-seq="charger">⚡ CHARGER: Telegraph → Heavy Ram Execute</button>
+            <button type="button" class="btn btn-xs btn-red" data-seq="bomber">💣 BOMBER: Fuse Loop (1.2s) → Detonation</button>
+            <button type="button" class="btn btn-xs btn-purple" data-seq="warden">🎯 WARDEN: Artillery Warn → Artillery Fire</button>
+            <button type="button" class="btn btn-xs btn-purple" data-seq="overlord">🚀 OVERLORD: Volley Warn → Volley Fire</button>
+            <button type="button" class="btn btn-xs btn-red" data-seq="boss_kill">💀 BOSS ENRAGE → SHIELD BREAK → DEATH</button>
+          </div>
+
+          <h3>Direct Enemy &amp; Boss Audio Triggers</h3>
+          <div class="pad-grid" id="enemyPadGrid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE 5: ONBOARD COMPUTER VOICE & EVENT SOUNDBOARD -->
+    <section id="tabVoice" class="module-panel">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">CHASSIS_OS v4.09 Onboard Computer Voice &amp; Event Soundboard</h2>
+          <p class="section-sub">14 Pure-JS 3-Formant Klatt Radio Voice Lines (Batch 05) + Gameplay Event Stingers, Crates, Player Status &amp; Industrial UI</p>
+        </div>
+        <span class="tag-amber">260–3,500 Hz COMMS BANDPASS</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card-box">
+          <h3>Onboard Tactical Voice Terminal (14 Mono Lines)</h3>
+          <div class="comms-screen">
+            <div style="display: flex; align-items: center; gap: 8px; font-size: 10px; color: #67e8f9; font-weight: 800;">
+              <span id="voiceTxDot" class="tx-dot"></span>
+              <span id="voiceTxLabel">RX STANDBY</span>
+            </div>
+            <div id="voiceTranscriptOut" style="font-size: 12px; font-weight: 800; color: #cffafe;">"SELECT TRANSMISSION"</div>
+          </div>
+          <div class="pad-grid" id="voiceTerminalGrid"></div>
+        </div>
+
+        <div class="card-box">
+          <h3>Event Stingers, Crates, Player Status &amp; Industrial UI</h3>
+          <div class="pad-grid" id="soundboardPadGrid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="toastBox" class="toast"></div>
+
+  <script>
+    /**
+     * WRECKONING — Unified Master Audio Production Studio (All 708 Assets // Batches 01–05)
+     * 100% Self-Contained, Zero-CDN Web Audio Workstation & 48 kHz / 24-Bit Signed PCM WAV + Chunked ZIP Generator
+     */
+    (() => {
+      const SAMPLE_RATE = 48000;
+      const BIT_DEPTH = 24;
+
+      // =========================================================================
+      // 1. MASTER 708-ASSET CATALOG REGISTRY (EXACT COUNTS: 51 + 350 + 134 + 122 + 51 = 708)
+      // =========================================================================
+      const MASTER_CATALOG = [];
+      let globalIdx = 1;
+
+      function reg(def) {
+        const samples = def.samples || Math.round(def.duration * SAMPLE_RATE);
+        const duration = Number((samples / SAMPLE_RATE).toFixed(4));
+        MASTER_CATALOG.push({
+          index: globalIdx++,
+          variation: '-',
+          varIndex: 1,
+          varTotal: 1,
+          channels: 1,
+          loop: false,
+          sampleRate: SAMPLE_RATE,
+          bitDepth: BIT_DEPTH,
+          targetPeak: -2.2,
+          transcript: '',
+          ...def,
+          samples,
+          duration
+        });
+      }
+
+      function regMulti({ batch, domain, dir, stem, count, minDur, maxDur, channels = 1, loop = false, recipe, targetPeak = -2.2, desc }) {
+        for (let v = 1; v <= count; v++) {
+          const varStr = String(v).padStart(2, '0');
+          const fileName = `${stem}_${varStr}.wav`;
+          const dur = count > 1
+            ? minDur + ((v - 1) / (count - 1)) * (maxDur - minDur)
+            : minDur;
+          reg({
+            batch,
+            domain,
+            assetId: stem,
+            variation: varStr,
+            varIndex: v,
+            varTotal: count,
+            fileName,
+            relPath: `${dir}/${fileName}`,
+            channels,
+            duration: dur,
+            loop,
+            recipe,
+            targetPeak,
+            desc: `${desc} (Var ${varStr}/${String(count).padStart(2, '0')})`
+          });
+        }
+      }
+
+      // -------------------------------------------------------------------------
+      // BATCH 01: CORE VERTICAL SLICE & DEAD END (EXACT 51 ASSETS)
+      // -------------------------------------------------------------------------
+      // 1. Main Menu (1 Stereo)
+      reg({
+        batch: 'B01', domain: 'Music', assetId: 'mus_main_menu', fileName: 'mus_main_menu.wav',
+        relPath: 'audio/music/menus/mus_main_menu.wav', channels: 2, duration: 24.0, loop: true,
+        recipe: 'mus_menu', targetPeak: -2.4, desc: 'Main Menu industrial wasteland drone & low Drop-D pulse loop'
+      });
+
+      // 2. Dead End Drive 5 Stems (5 Stereo) - 118 BPM, 8 bars = 16.2712s (781018 samples)
+      const DEAD_END_SAMPLES = Math.round((32 * 60 / 118) * SAMPLE_RATE);
+      ['foundation', 'tension', 'combat', 'critical', 'full_mix'].forEach(stem => {
+        reg({
+          batch: 'B01', domain: 'Music', assetId: `mus_dead_end_${stem}`,
+          fileName: `mus_dead_end_${stem}.wav`, relPath: `audio/music/stages/dead_end_drive/mus_dead_end_${stem}.wav`,
+          channels: 2, samples: DEAD_END_SAMPLES, loop: true, recipe: 'mus_stage',
+          stageKey: 'dead_end_drive', stemKey: stem, targetPeak: -2.2,
+          desc: `Dead End Drive (118 BPM) ${stem} stem — baritone chugs, hydraulic pulse & damped anvil slams (-9 dB @ 3.2 kHz)`
+        });
+      });
+
+      // 3. Results Music (2 Stereo)
+      reg({
+        batch: 'B01', domain: 'Music', assetId: 'mus_victory', fileName: 'mus_victory.wav',
+        relPath: 'audio/music/results/mus_victory.wav', channels: 2, duration: 6.5, loop: false,
+        recipe: 'mus_victory', targetPeak: -2.0, desc: 'Circuit victory triumphant D-power brass/synth fanfare'
+      });
+      reg({
+        batch: 'B01', domain: 'Music', assetId: 'mus_defeat', fileName: 'mus_defeat.wav',
+        relPath: 'audio/music/results/mus_defeat.wav', channels: 2, duration: 6.0, loop: false,
+        recipe: 'mus_defeat', targetPeak: -2.2, desc: 'Vehicle destroyed / defeat power-down minor cadence'
+      });
+
+      // 4. Muscle Engines (8 Mono)
+      function registerEngineFamily(batch, fam, label, baseHz) {
+        const specs = [
+          { suf: 'idle_loop', dur: 2.0, loop: true, mult: 1.0, desc: `${label} idle loop (${baseHz} Hz integer-cycle)` },
+          { suf: 'low_loop', dur: 1.5, loop: true, mult: 1.8, desc: `${label} low RPM cruise loop` },
+          { suf: 'mid_loop', dur: 1.2, loop: true, mult: 2.8, desc: `${label} mid RPM load loop` },
+          { suf: 'high_loop', dur: 1.0, loop: true, mult: 4.0, desc: `${label} high RPM redline loop` },
+          { suf: 'crank_loop', dur: 1.0, loop: true, mult: 0.45, desc: `${label} starter motor cranking loop` },
+          { suf: 'start', dur: 1.15, loop: false, mult: 1.2, desc: `${label} ignition catch & rev settle` },
+          { suf: 'shutdown', dur: 1.1, loop: false, mult: 0.9, desc: `${label} ignition cut & mechanical spin-down` },
+          { suf: 'stall', dur: 0.95, loop: false, mult: 0.7, desc: `${label} engine sputter & stall` }
+        ];
+        specs.forEach(sp => {
+          reg({
+            batch, domain: 'Engines & Vehicles', assetId: `eng_${fam}_${sp.suf}`,
+            fileName: `eng_${fam}_${sp.suf}.wav`, relPath: `audio/vehicles/engines/${fam}/eng_${fam}_${sp.suf}.wav`,
+            channels: 1, duration: sp.dur, loop: sp.loop, recipe: 'engine',
+            engFamily: fam, engMode: sp.suf, engBaseHz: baseHz * sp.mult, targetPeak: -2.4, desc: sp.desc
+          });
+        });
+      }
+      registerEngineFamily('B01', 'muscle', 'Muscle V8', 28);
+
+      // 5. Weather B01 (1 Stereo + 5 Mono = 6)
+      reg({
+        batch: 'B01', domain: 'Weather & World', assetId: 'weather_rain_medium_loop',
+        fileName: 'weather_rain_medium_loop.wav', relPath: 'audio/weather/weather_rain_medium_loop.wav',
+        channels: 2, duration: 8.0, loop: true, recipe: 'weather_loop', targetPeak: -2.8,
+        desc: 'Medium wasteland rain on steel chassis roof (Stereo seamless loop)'
+      });
+      regMulti({ batch: 'B01', domain: 'Weather & World', dir: 'audio/weather', stem: 'weather_thunder_distant', count: 5, minDur: 3.2, maxDur: 4.8, recipe: 'thunder', desc: 'Distant rolling thunder rumble' });
+
+      // 6. Core Combat B01 (6 + 4 + 6 + 4 = 20 Mono)
+      regMulti({ batch: 'B01', domain: 'Weapons & Evolutions', dir: 'audio/combat/weapons', stem: 'wpn_machine_gun', count: 6, minDur: 0.14, maxDur: 0.19, recipe: 'wpn_ballistic', desc: 'Heavy autocannon / machine gun fire burst' });
+      regMulti({ batch: 'B01', domain: 'Weapons & Evolutions', dir: 'audio/combat/weapons', stem: 'wpn_rocket_launch', count: 4, minDur: 0.42, maxDur: 0.56, recipe: 'wpn_rocket', desc: 'Shoulder/turret rocket ignition & thruster whoosh' });
+      regMulti({ batch: 'B01', domain: 'Impacts & Destruction', dir: 'audio/combat/explosions', stem: 'exp_medium', count: 6, minDur: 0.65, maxDur: 0.92, recipe: 'explosion', desc: 'Medium explosive blast & shrapnel pressure wave' });
+      regMulti({ batch: 'B01', domain: 'Impacts & Destruction', dir: 'audio/combat/destruction', stem: 'dest_vehicle_medium', count: 4, minDur: 0.85, maxDur: 1.15, recipe: 'destruction', desc: 'Medium enemy vehicle chassis collapse & secondary blast' });
+
+      // 7. Pickups & UI B01 (5 + 1 + 3 = 9 Mono)
+      regMulti({ batch: 'B01', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_xp_small', count: 5, minDur: 0.14, maxDur: 0.20, recipe: 'pickup_xp', desc: 'Small scrap/XP magnetic collection chime' });
+      reg({
+        batch: 'B01', domain: 'Progression & Player', assetId: 'pickup_level_up',
+        fileName: 'pickup_level_up.wav', relPath: 'audio/rewards/pickups/pickup_level_up.wav',
+        channels: 1, duration: 0.95, loop: false, recipe: 'level_up', targetPeak: -1.9,
+        desc: 'Level-up industrial harmonic surge & upgrade alert'
+      });
+      regMulti({ batch: 'B01', domain: 'UI & Events', dir: 'audio/ui', stem: 'ui_confirm', count: 3, minDur: 0.12, maxDur: 0.16, recipe: 'ui_tone', desc: 'Tactile industrial switch confirmation click' });
+      // Verify B01 = 1 + 5 + 2 + 8 + 6 + 20 + 9 = 51!
+
+      // -------------------------------------------------------------------------
+      // BATCH 02: FULL ARSENAL & ENEMY ROSTER (EXACT 350 ASSETS)
+      // -------------------------------------------------------------------------
+      // 1. Remaining 5 Engine Families x 8 = 40 Mono
+      registerEngineFamily('B02', 'light', 'Light Interceptor I4', 36);
+      registerEngineFamily('B02', 'diesel', 'Heavy Diesel Rig', 22);
+      registerEngineFamily('B02', 'sport', 'Twin-Turbo Sport V6', 40);
+      registerEngineFamily('B02', 'bike', 'Outlaw Wasteland Bike', 34);
+      registerEngineFamily('B02', 'experimental', 'Experimental Plasma Turbine', 48);
+
+      // 2. Vehicle Telemetry (Exact 30 Mono)
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_nitro_ignite', count: 3, minDur: 0.38, maxDur: 0.48, recipe: 'nitro', desc: 'Nitrous afterburner ignition blast' });
+      reg({ batch: 'B02', domain: 'Engines & Vehicles', assetId: 'veh_nitro_loop', fileName: 'veh_nitro_loop.wav', relPath: 'audio/vehicles/telemetry/veh_nitro_loop.wav', channels: 1, duration: 2.0, loop: true, recipe: 'nitro_loop', desc: 'Continuous nitrous booster roar loop' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_nitro_end', count: 2, minDur: 0.32, maxDur: 0.40, recipe: 'pneumatic', desc: 'Nitrous pressure dump & flameout' });
+      reg({ batch: 'B02', domain: 'Engines & Vehicles', assetId: 'veh_tires_asphalt_loop', fileName: 'veh_tires_asphalt_loop.wav', relPath: 'audio/vehicles/telemetry/veh_tires_asphalt_loop.wav', channels: 1, duration: 2.5, loop: true, recipe: 'tire_loop', desc: 'Heavy tread rolling on cracked asphalt loop' });
+      reg({ batch: 'B02', domain: 'Engines & Vehicles', assetId: 'veh_tires_gravel_loop', fileName: 'veh_tires_gravel_loop.wav', relPath: 'audio/vehicles/telemetry/veh_tires_gravel_loop.wav', channels: 1, duration: 2.5, loop: true, recipe: 'gravel_loop', desc: 'Tires churning loose wasteland gravel loop' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_tires_skid', count: 4, minDur: 0.55, maxDur: 0.85, recipe: 'skid', desc: 'High-friction tire drift & rubber screech' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_brake_squeal', count: 3, minDur: 0.40, maxDur: 0.65, recipe: 'skid', desc: 'Heavy metallic caliper brake squeal' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_gear_shift_up', count: 3, minDur: 0.16, maxDur: 0.22, recipe: 'mech_clank', desc: 'Sequential gearbox upshift clunk' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_gear_shift_down', count: 2, minDur: 0.18, maxDur: 0.24, recipe: 'mech_clank', desc: 'Sequential gearbox downshift rev-blip' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_turbo_blowoff', count: 3, minDur: 0.28, maxDur: 0.38, recipe: 'pneumatic', desc: 'Turbocharger wastegate flutter & blowoff' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_suspension_impact', count: 3, minDur: 0.25, maxDur: 0.36, recipe: 'impact_heavy', desc: 'Heavy coilover landing & chassis bottom-out' });
+      regMulti({ batch: 'B02', domain: 'Engines & Vehicles', dir: 'audio/vehicles/telemetry', stem: 'veh_pothole_hit', count: 2, minDur: 0.18, maxDur: 0.24, recipe: 'impact_med', desc: 'Wheel rim strike on broken roadbed' });
+      reg({ batch: 'B02', domain: 'Engines & Vehicles', assetId: 'veh_low_durability_loop', fileName: 'veh_low_durability_loop.wav', relPath: 'audio/vehicles/telemetry/veh_low_durability_loop.wav', channels: 1, duration: 2.0, loop: true, recipe: 'rattle_loop', desc: 'Damaged engine misfire & loose armor panel loop' });
+      reg({ batch: 'B02', domain: 'Engines & Vehicles', assetId: 'veh_body_rattle_loop', fileName: 'veh_body_rattle_loop.wav', relPath: 'audio/vehicles/telemetry/veh_body_rattle_loop.wav', channels: 1, duration: 2.0, loop: true, recipe: 'rattle_loop', desc: 'High-speed welded chassis vibration & rattle loop' });
+
+      // 3. Impacts, Ramming, Destruction & Debris (Exact 66 Mono)
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/impacts', stem: 'imp_metal_light', count: 8, minDur: 0.14, maxDur: 0.22, recipe: 'impact_light', desc: 'Light ballistic/shrapnel armor ricochet & ping' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/impacts', stem: 'imp_metal_medium', count: 8, minDur: 0.20, maxDur: 0.32, recipe: 'impact_med', desc: 'Medium steel hull dent & structural thud' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/impacts', stem: 'imp_metal_heavy', count: 8, minDur: 0.32, maxDur: 0.48, recipe: 'impact_heavy', desc: 'Heavy armor-piercing kinetic slam' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/impacts', stem: 'imp_ram_hit', count: 6, minDur: 0.35, maxDur: 0.55, recipe: 'impact_heavy', desc: 'Vehicular bullbar ramming crunch & chassis transfer' });
+      reg({ batch: 'B02', domain: 'Impacts & Destruction', assetId: 'imp_scrape_metal_loop', fileName: 'imp_scrape_metal_loop.wav', relPath: 'audio/combat/impacts/imp_scrape_metal_loop.wav', channels: 1, duration: 2.0, loop: true, recipe: 'scrape_loop', desc: 'Continuous grinding steel-on-steel sideswipe loop' });
+      reg({ batch: 'B02', domain: 'Impacts & Destruction', assetId: 'imp_scrape_concrete_loop', fileName: 'imp_scrape_concrete_loop.wav', relPath: 'audio/combat/impacts/imp_scrape_concrete_loop.wav', channels: 1, duration: 2.0, loop: true, recipe: 'scrape_loop', desc: 'Chassis grinding along concrete Jersey barrier loop' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/explosions', stem: 'exp_small', count: 6, minDur: 0.38, maxDur: 0.55, recipe: 'explosion', desc: 'Small grenade/warhead detonation' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/explosions', stem: 'exp_large', count: 5, minDur: 1.05, maxDur: 1.45, recipe: 'explosion_large', desc: 'Massive fuel-tank / boss ordnance detonation' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/destruction', stem: 'dest_vehicle_small', count: 5, minDur: 0.55, maxDur: 0.78, recipe: 'destruction', desc: 'Scout buggy / bike frame breakup' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/destruction', stem: 'dest_vehicle_large', count: 4, minDur: 1.25, maxDur: 1.65, recipe: 'destruction_large', desc: 'Heavy bruiser/rig catastrophic structural collapse' });
+      reg({ batch: 'B02', domain: 'Impacts & Destruction', assetId: 'dest_fire_wreck_loop', fileName: 'dest_fire_wreck_loop.wav', relPath: 'audio/combat/destruction/dest_fire_wreck_loop.wav', channels: 1, duration: 3.0, loop: true, recipe: 'fire_loop', desc: 'Burning vehicle hull crackle & oil fire loop' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/destruction', stem: 'deb_glass_shatter', count: 4, minDur: 0.32, maxDur: 0.48, recipe: 'glass', desc: 'Tempered windshield & headlamp shatter' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/destruction', stem: 'deb_metal_clatter', count: 4, minDur: 0.45, maxDur: 0.70, recipe: 'debris', desc: 'Scrap armor plates & hubcaps bouncing on road' });
+      regMulti({ batch: 'B02', domain: 'Impacts & Destruction', dir: 'audio/combat/destruction', stem: 'deb_spark_burst', count: 3, minDur: 0.25, maxDur: 0.38, recipe: 'electric', desc: 'Severed high-voltage wiring spark shower' });
+      // Check impacts/destruction count: 8+8+8+6+1+1+6+5+5+4+1+4+4+3 = 66!
+
+      // 4. Weapons & Projectiles B02 (Exact 193 Mono)
+      const WPN_B02_SPECS = [
+        { stem: 'wpn_scattergun', count: 6, minDur: 0.26, maxDur: 0.36, recipe: 'wpn_ballistic', desc: 'Heavy vehicular scattergun buckshot blast' },
+        { stem: 'wpn_autocannon', count: 6, minDur: 0.20, maxDur: 0.28, recipe: 'wpn_ballistic', desc: '30mm rotary autocannon thump' },
+        { stem: 'wpn_railgun', count: 5, minDur: 0.45, maxDur: 0.62, recipe: 'wpn_railgun', desc: 'Hypervelocity electromagnetic railgun crack' },
+        { stem: 'wpn_saw_blade_launch', count: 5, minDur: 0.30, maxDur: 0.42, recipe: 'wpn_saw', desc: 'Pneumatic spinning carbide sawblade launch' },
+        { stem: 'wpn_flamethrower_ignite', count: 3, minDur: 0.28, maxDur: 0.36, recipe: 'wpn_fire', desc: 'Napalm flamethrower pilot ignition' },
+        { stem: 'wpn_cryo_jet_burst', count: 4, minDur: 0.32, maxDur: 0.44, recipe: 'wpn_cryo', desc: 'Pressurized liquid-nitrogen cryo blast' },
+        { stem: 'wpn_tesla_arc', count: 6, minDur: 0.24, maxDur: 0.36, recipe: 'electric', desc: 'High-voltage Tesla coil lightning discharge' },
+        { stem: 'wpn_mortar_fire', count: 5, minDur: 0.42, maxDur: 0.56, recipe: 'wpn_mortar', desc: 'Roof-mounted heavy siege mortar thump' },
+        { stem: 'wpn_mine_drop', count: 4, minDur: 0.22, maxDur: 0.30, recipe: 'mech_clank', desc: 'Rear-chute proximity mine deployment' },
+        { stem: 'wpn_harpoon_fire', count: 4, minDur: 0.34, maxDur: 0.46, recipe: 'wpn_saw', desc: 'Winch-tethered steel harpoon launch' },
+        { stem: 'wpn_laser_pulse', count: 5, minDur: 0.22, maxDur: 0.32, recipe: 'wpn_laser', desc: 'Focused industrial cutting laser pulse' },
+        { stem: 'wpn_acid_spray', count: 4, minDur: 0.30, maxDur: 0.42, recipe: 'wpn_acid', desc: 'Corrosive chemical tank pressure spray' },
+        { stem: 'wpn_emp_pulse', count: 4, minDur: 0.55, maxDur: 0.72, recipe: 'wpn_emp', desc: 'Electromagnetic pulse shockwave burst' },
+        { stem: 'wpn_seeker_swarm', count: 5, minDur: 0.36, maxDur: 0.48, recipe: 'wpn_rocket', desc: 'Micro-missile pod salvo launch' },
+        { stem: 'wpn_plasma_cutter', count: 5, minDur: 0.28, maxDur: 0.38, recipe: 'wpn_laser', desc: 'Magnetic plasma arc discharge' },
+        { stem: 'wpn_shrapnel_cannon', count: 5, minDur: 0.28, maxDur: 0.38, recipe: 'wpn_ballistic', desc: 'Flak canister shrapnel burst' },
+        { stem: 'wpn_gravity_well', count: 4, minDur: 0.65, maxDur: 0.85, recipe: 'wpn_emp', desc: 'Singularity projector inward implosion pulse' },
+        { stem: 'wpn_orbital_beacon', count: 3, minDur: 0.60, maxDur: 0.78, recipe: 'wpn_laser', desc: 'Satellite target designator uplink pulse' },
+        { stem: 'wpn_overheat_warn', count: 4, minDur: 0.24, maxDur: 0.32, recipe: 'pneumatic', desc: 'Weapon barrel thermal vent hiss & alarm' },
+        { stem: 'wpn_reload_clack', count: 6, minDur: 0.22, maxDur: 0.32, recipe: 'mech_clank', desc: 'Heavy ammo belt / breech reload clack' },
+        { stem: 'wpn_spinup', count: 4, minDur: 0.48, maxDur: 0.65, recipe: 'wpn_spinup', desc: 'Rotary barrel / capacitor charge spin-up' }
+      ];
+      WPN_B02_SPECS.forEach(s => {
+        regMulti({ batch: 'B02', domain: 'Weapons & Evolutions', dir: 'audio/combat/weapons', ...s });
+      });
+      // Continuous weapon loops (6 Mono)
+      [
+        { stem: 'wpn_flamethrower_loop', dur: 2.0, recipe: 'fire_loop', desc: 'Continuous flamethrower roar loop' },
+        { stem: 'wpn_cryo_jet_loop', dur: 2.0, recipe: 'wpn_cryo', desc: 'Continuous liquid nitrogen stream loop' },
+        { stem: 'wpn_laser_beam_loop', dur: 1.8, recipe: 'wpn_laser', desc: 'Continuous high-energy laser beam loop' },
+        { stem: 'wpn_saw_blade_loop', dur: 1.5, recipe: 'wpn_saw', desc: 'Spinning sawblade air-slice loop' },
+        { stem: 'wpn_tesla_hum_loop', dur: 1.8, recipe: 'electric', desc: 'Charged Tesla capacitor hum loop' },
+        { stem: 'wpn_gravity_well_loop', dur: 2.2, recipe: 'wpn_emp', desc: 'Active gravity vortex oscillation loop' }
+      ].forEach(l => {
+        reg({
+          batch: 'B02', domain: 'Weapons & Evolutions', assetId: l.stem, fileName: `${l.stem}.wav`,
+          relPath: `audio/combat/weapons/${l.stem}.wav`, channels: 1, duration: l.dur, loop: true,
+          recipe: l.recipe, desc: l.desc
+        });
+      });
+
+      // Projectiles (90 Mono: 97 + 6 + 90 = 193!)
+      const PROJ_SPECS = [
+        { stem: 'proj_bullet_flyby', count: 12, minDur: 0.14, maxDur: 0.22, recipe: 'flyby', desc: 'Supersonic bullet Doppler crack & air snap' },
+        { stem: 'proj_rocket_flyby', count: 10, minDur: 0.35, maxDur: 0.52, recipe: 'flyby', desc: 'Incoming/passing rocket thruster Doppler roar' },
+        { stem: 'proj_saw_flyby', count: 8, minDur: 0.28, maxDur: 0.42, recipe: 'wpn_saw', desc: 'Ricocheting sawblade metallic Doppler whiz' },
+        { stem: 'proj_plasma_flyby', count: 10, minDur: 0.22, maxDur: 0.34, recipe: 'wpn_laser', desc: 'Superheated plasma bolt Doppler zip' },
+        { stem: 'proj_ricochet_metal', count: 12, minDur: 0.18, maxDur: 0.28, recipe: 'ricochet', desc: 'High-velocity steel ricochet zing' },
+        { stem: 'proj_ricochet_concrete', count: 10, minDur: 0.16, maxDur: 0.25, recipe: 'ricochet', desc: 'Asphalt/concrete spark ricochet' },
+        { stem: 'proj_mortar_whistle', count: 8, minDur: 0.55, maxDur: 0.78, recipe: 'flyby', desc: 'Descending artillery shell aerodynamic whistle' },
+        { stem: 'proj_mine_arm_beep', count: 6, minDur: 0.18, maxDur: 0.24, recipe: 'ui_tone', desc: 'Proximity mine armed sensor chirp' },
+        { stem: 'proj_harpoon_retract', count: 6, minDur: 0.38, maxDur: 0.52, recipe: 'mech_clank', desc: 'High-tension steel winch cable retraction' },
+        { stem: 'proj_shrapnel_burst', count: 8, minDur: 0.22, maxDur: 0.34, recipe: 'debris', desc: 'Secondary cluster shrapnel scatter' }
+      ];
+      PROJ_SPECS.forEach(s => {
+        regMulti({ batch: 'B02', domain: 'Weapons & Evolutions', dir: 'audio/combat/projectiles', ...s });
+      });
+
+      // 5. Enemies & Bosses B02 (Exact 21 Mono)
+      const ENEMY_B02 = [
+        { stem: 'enemy_engine_scout_loop', dur: 1.5, loop: true, recipe: 'engine', engFamily: 'bike', engMode: 'mid_loop', engBaseHz: 92, desc: 'Enemy Wasteland Scout buggy engine loop' },
+        { stem: 'enemy_engine_bruiser_loop', dur: 1.8, loop: true, recipe: 'engine', engFamily: 'diesel', engMode: 'low_loop', engBaseHz: 42, desc: 'Enemy Armored Bruiser heavy diesel engine loop' },
+        { stem: 'enemy_engine_boss_loop', dur: 2.0, loop: true, recipe: 'engine', engFamily: 'experimental', engMode: 'high_loop', engBaseHz: 32, desc: 'Colossal Boss Dreadnought multi-turbine engine loop' },
+        { stem: 'enemy_horn_hostile_01', dur: 0.65, loop: false, recipe: 'horn', desc: 'Hostile raider air-horn blast (Var 01)' },
+        { stem: 'enemy_horn_hostile_02', dur: 0.78, loop: false, recipe: 'horn', desc: 'Hostile war-rig dual-tone horn blast (Var 02)' },
+        { stem: 'enemy_charge_telegraph_01', dur: 0.58, loop: false, recipe: 'telegraph', desc: 'Charger enemy supercharger whine telegraph (Var 01)' },
+        { stem: 'enemy_charge_telegraph_02', dur: 0.64, loop: false, recipe: 'telegraph', desc: 'Charger enemy hydraulic ram lock telegraph (Var 02)' },
+        { stem: 'enemy_charge_execute_01', dur: 0.48, loop: false, recipe: 'impact_heavy', desc: 'Charger enemy ramming surge execute (Var 01)' },
+        { stem: 'enemy_charge_execute_02', dur: 0.54, loop: false, recipe: 'impact_heavy', desc: 'Charger enemy heavy bullbar slam execute (Var 02)' },
+        { stem: 'enemy_bomber_fuse_loop', dur: 1.2, loop: true, recipe: 'fuse_loop', desc: 'Suicide Bomber volatile fuel-core accelerando fuse loop' },
+        { stem: 'enemy_bomber_detonate', dur: 0.95, loop: false, recipe: 'explosion_large', desc: 'Suicide Bomber catastrophic payload detonation' },
+        { stem: 'enemy_warden_artillery_warn', dur: 0.68, loop: false, recipe: 'telegraph', desc: 'Warden Boss target-lock laser & breech alarm' },
+        { stem: 'enemy_warden_artillery_fire', dur: 0.62, loop: false, recipe: 'wpn_mortar', desc: 'Warden Boss twin siege cannon fire' },
+        { stem: 'enemy_overlord_volley_warn', dur: 0.72, loop: false, recipe: 'telegraph', desc: 'Overlord Boss missile bay doors & lock tone' },
+        { stem: 'enemy_overlord_volley_fire', dur: 0.75, loop: false, recipe: 'wpn_rocket', desc: 'Overlord Boss 12-pod rocket salvo discharge' },
+        { stem: 'enemy_boss_phase_shift', dur: 1.15, loop: false, recipe: 'boss_shift', desc: 'Boss armor jettison & Phase 2 overdrive shift' },
+        { stem: 'enemy_boss_shield_break', dur: 0.85, loop: false, recipe: 'wpn_emp', desc: 'Boss reactive electromagnetic shield shatter' },
+        { stem: 'enemy_boss_enrage', dur: 1.10, loop: false, recipe: 'horn', desc: 'Boss critical thermal enrage siren & roar' },
+        { stem: 'enemy_boss_death', dur: 1.85, loop: false, recipe: 'destruction_large', desc: 'Boss multi-stage reactor meltdown & collapse' },
+        { stem: 'enemy_garage_ambush_alarm', dur: 0.90, loop: false, recipe: 'alarm', desc: 'Ambush shutter drop & perimeter klaxon' },
+        { stem: 'enemy_spawn_portal', dur: 0.65, loop: false, recipe: 'wpn_emp', desc: 'Wasteland reinforcement drop-gate breach' }
+      ];
+      ENEMY_B02.forEach(e => {
+        reg({
+          batch: 'B02', domain: 'Enemies & Bosses', assetId: e.stem, fileName: `${e.stem}.wav`,
+          relPath: `audio/enemies/${e.stem}.wav`, channels: 1, duration: e.dur, loop: e.loop,
+          recipe: e.recipe, engFamily: e.engFamily, engMode: e.engMode, engBaseHz: e.engBaseHz, desc: e.desc
+        });
+      });
+      // Verify B02 = 40 + 30 + 66 + 193 + 21 = 350!
+
+      // -------------------------------------------------------------------------
+      // BATCH 03: PROGRESSION, REWARDS, STATUS, UI & EVENTS (EXACT 134 ASSETS)
+      // -------------------------------------------------------------------------
+      // 1. Pickups B03 (Exact 35 Mono)
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_xp_medium', count: 4, minDur: 0.18, maxDur: 0.24, recipe: 'pickup_xp', desc: 'Medium XP/scrap core pickup harmonic' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_xp_large', count: 4, minDur: 0.24, maxDur: 0.32, recipe: 'pickup_xp', desc: 'High-value XP core pickup fifth-chord' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_xp_rare', count: 3, minDur: 0.34, maxDur: 0.44, recipe: 'level_up', desc: 'Rare high-density isotope XP core pickup' });
+      reg({ batch: 'B03', domain: 'Progression & Player', assetId: 'pickup_xp_mass_collect', fileName: 'pickup_xp_mass_collect.wav', relPath: 'audio/rewards/pickups/pickup_xp_mass_collect.wav', channels: 1, duration: 0.65, loop: false, recipe: 'level_up', desc: 'Vacuum magnet mass-XP cascade sweep' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_repair', count: 3, minDur: 0.28, maxDur: 0.36, recipe: 'mech_clank', desc: 'Field welding & chassis repair pickup' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_nitro', count: 3, minDur: 0.26, maxDur: 0.34, recipe: 'pneumatic', desc: 'Pressurized nitrous canister refill' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_scrap', count: 5, minDur: 0.15, maxDur: 0.21, recipe: 'debris', desc: 'Salvaged currency scrap bolt clink' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_magnet', count: 3, minDur: 0.38, maxDur: 0.48, recipe: 'wpn_emp', desc: 'Electromagnetic field pull pickup' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_shield', count: 3, minDur: 0.34, maxDur: 0.44, recipe: 'evo_layer_defensive', desc: 'Reactive barrier capacitor pickup' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_scrap_rush', count: 3, minDur: 0.40, maxDur: 0.50, recipe: 'level_up', desc: 'Scrap Rush multiplier frenzy pickup' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/rewards/pickups', stem: 'pickup_generic_rare', count: 3, minDur: 0.36, maxDur: 0.46, recipe: 'level_up', desc: 'Special tactical supply drop pickup' });
+      // 4+4+3+1+3+3+5+3+3+3+3 = 35!
+
+      // 2. Crates, Progression & Unlocks B03 (Exact 19 Mono)
+      [
+        { dir: 'audio/rewards/crates', stem: 'crate_open_common', dur: 0.48, recipe: 'mech_clank', desc: 'Standard supply crate latch & lid open' },
+        { dir: 'audio/rewards/crates', stem: 'crate_open_rare', dur: 0.68, recipe: 'level_up', desc: 'Reinforced rare crate hydraulic unseal & chime' },
+        { dir: 'audio/rewards/crates', stem: 'crate_open_legendary', dur: 0.95, recipe: 'boss_shift', desc: 'Legendary armory vault pneumatic release & fanfare' },
+        { dir: 'audio/rewards/crates', stem: 'crate_milestone_chest', dur: 0.85, recipe: 'level_up', desc: 'Boss milestone chest heavy lock release' },
+        { dir: 'audio/rewards/progression', stem: 'prog_equipment_acquire', dur: 0.42, recipe: 'mech_clank', desc: 'Passive chassis module installed' },
+        { dir: 'audio/rewards/progression', stem: 'prog_weapon_acquire', dur: 0.52, recipe: 'mech_clank', desc: 'New turret hardpoint mounted & armed' },
+        { dir: 'audio/rewards/progression', stem: 'prog_overclock', dur: 0.62, recipe: 'wpn_spinup', desc: 'Weapon overclock limit-break surge' },
+        { dir: 'audio/rewards/progression', stem: 'prog_evolution_ready', dur: 0.58, recipe: 'level_up', desc: 'Weapon evolution threshold reached alert' },
+        { dir: 'audio/rewards/progression', stem: 'prog_evolution_trigger', dur: 0.78, recipe: 'boss_shift', desc: 'Weapon evolution forge transformation' },
+        { dir: 'audio/rewards/progression', stem: 'prog_evolution_composite', dur: 0.92, recipe: 'boss_shift', desc: 'Dual-system composite evolution fusion' },
+        { dir: 'audio/rewards/progression', stem: 'prog_mastery_tier', dur: 0.72, recipe: 'level_up', desc: 'Weapon/chassis mastery rank promotion' },
+        { dir: 'audio/rewards/progression', stem: 'prog_blueprint_decode', dur: 0.64, recipe: 'ui_tone', desc: 'Encrypted schematic blueprint decoded' },
+        { dir: 'audio/rewards/unlocks', stem: 'unlock_vehicle', dur: 0.95, recipe: 'boss_shift', desc: 'New wasteland chassis unlocked in garage' },
+        { dir: 'audio/rewards/unlocks', stem: 'unlock_weapon', dur: 0.75, recipe: 'level_up', desc: 'New experimental weapon unlocked' },
+        { dir: 'audio/rewards/unlocks', stem: 'unlock_stage', dur: 0.88, recipe: 'level_up', desc: 'New highway sector unlocked' },
+        { dir: 'audio/rewards/unlocks', stem: 'unlock_achievement', dur: 0.68, recipe: 'level_up', desc: 'Combat achievement unlocked stinger' },
+        { dir: 'audio/rewards/unlocks', stem: 'unlock_personal_record', dur: 0.74, recipe: 'level_up', desc: 'New survival time/kill record fanfare' },
+        { dir: 'audio/rewards/unlocks', stem: 'unlock_challenge_complete', dur: 0.72, recipe: 'level_up', desc: 'Daily/sector contract completed' },
+        { dir: 'audio/rewards/unlocks', stem: 'unlock_garage_purchase', dur: 0.46, recipe: 'mech_clank', desc: 'Garage scrap requisition purchase' }
+      ].forEach(c => {
+        reg({
+          batch: 'B03', domain: 'Progression & Player', assetId: c.stem, fileName: `${c.stem}.wav`,
+          relPath: `${c.dir}/${c.stem}.wav`, channels: 1, duration: c.dur, loop: false,
+          recipe: c.recipe, desc: c.desc
+        });
+      });
+
+      // 3. Player Status B03 (Exact 24 Mono)
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/player', stem: 'player_damage_light', count: 4, minDur: 0.16, maxDur: 0.22, recipe: 'impact_light', desc: 'Player hull grazed by light fire' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/player', stem: 'player_damage_heavy', count: 4, minDur: 0.28, maxDur: 0.38, recipe: 'impact_heavy', desc: 'Player hull heavy structural impact' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/player', stem: 'player_armor_absorb', count: 3, minDur: 0.18, maxDur: 0.24, recipe: 'evo_layer_defensive', desc: 'Plated armor / shield deflection' });
+      reg({ batch: 'B03', domain: 'Progression & Player', assetId: 'player_critical_enter', fileName: 'player_critical_enter.wav', relPath: 'audio/player/player_critical_enter.wav', channels: 1, duration: 0.55, loop: false, recipe: 'alarm', desc: 'Hull integrity below 20% critical alarm trigger' });
+      reg({ batch: 'B03', domain: 'Progression & Player', assetId: 'player_critical_loop', fileName: 'player_critical_loop.wav', relPath: 'audio/player/player_critical_loop.wav', channels: 1, duration: 1.5, loop: true, recipe: 'alarm_loop', desc: 'Low-hull cockpit heartbeat & warning pulse loop' });
+      reg({ batch: 'B03', domain: 'Progression & Player', assetId: 'player_critical_exit', fileName: 'player_critical_exit.wav', relPath: 'audio/player/player_critical_exit.wav', channels: 1, duration: 0.42, loop: false, recipe: 'ui_tone', desc: 'Hull stabilized above critical threshold' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/player', stem: 'player_repair', count: 3, minDur: 0.26, maxDur: 0.34, recipe: 'mech_clank', desc: 'Active nano-weld hull restoration pulse' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/player', stem: 'player_revive', count: 2, minDur: 0.85, maxDur: 1.05, recipe: 'boss_shift', desc: 'Emergency defibrillator / backup core revive' });
+      reg({ batch: 'B03', domain: 'Progression & Player', assetId: 'player_engine_shutdown_warning', fileName: 'player_engine_shutdown_warning.wav', relPath: 'audio/player/player_engine_shutdown_warning.wav', channels: 1, duration: 0.52, loop: false, recipe: 'alarm', desc: 'Thermal/EMP engine stall warning buzzer' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/player', stem: 'player_engine_off', count: 2, minDur: 0.55, maxDur: 0.68, recipe: 'pneumatic', desc: 'Forced engine power-loss sputter' });
+      regMulti({ batch: 'B03', domain: 'Progression & Player', dir: 'audio/player', stem: 'player_engine_restart_success', count: 2, minDur: 0.48, maxDur: 0.58, recipe: 'mech_clank', desc: 'Auxiliary starter motor engine reignition' });
+      // 4+4+3+1+1+1+3+2+1+2+2 = 24!
+
+      // 4. Industrial UI B03 (Exact 46 Mono)
+      const UI_B03 = [
+        ['ui_hover', 4, 0.05, 0.07, 'Industrial switch hover micro-tick'],
+        ['ui_press', 4, 0.08, 0.11, 'Heavy mechanical button depression'],
+        ['ui_cancel', 3, 0.12, 0.16, 'Cancel / abort downward relay click'],
+        ['ui_invalid', 3, 0.16, 0.22, 'Locked / insufficient scrap buzzer'],
+        ['ui_back', 2, 0.11, 0.14, 'Menu back navigation'],
+        ['ui_tab_change', 3, 0.10, 0.14, 'HUD telemetry tab switch'],
+        ['ui_panel_open', 2, 0.22, 0.28, 'Armored HUD drawer slide open'],
+        ['ui_panel_close', 2, 0.20, 0.25, 'Armored HUD drawer latch shut'],
+        ['ui_toggle_on', 2, 0.11, 0.14, 'Breaker switch toggled ON'],
+        ['ui_toggle_off', 2, 0.11, 0.14, 'Breaker switch toggled OFF'],
+        ['ui_pause', 1, 0.24, 0.24, 'Tactical pause engage'],
+        ['ui_resume', 1, 0.24, 0.24, 'Tactical pause resume'],
+        ['ui_upgrade_appear', 2, 0.34, 0.42, 'Level-up upgrade cards dealt'],
+        ['ui_upgrade_select', 2, 0.32, 0.40, 'Upgrade card locked in'],
+        ['ui_reroll', 2, 0.28, 0.35, 'Upgrade slot mechanical reroll'],
+        ['ui_skip', 1, 0.18, 0.18, 'Upgrade skip for scrap'],
+        ['ui_banish', 1, 0.26, 0.26, 'Upgrade permanent banish stamp'],
+        ['ui_evolution_select', 1, 0.55, 0.55, 'Evolution blueprint confirmed'],
+        ['ui_vehicle_select', 1, 0.28, 0.28, 'Garage chassis bay selected'],
+        ['ui_vehicle_locked', 1, 0.22, 0.22, 'Chassis bay locked clank'],
+        ['ui_garage_equip', 1, 0.24, 0.24, 'Hardpoint weapon mounted'],
+        ['ui_garage_unequip', 1, 0.20, 0.20, 'Hardpoint weapon dismounted'],
+        ['ui_garage_paint', 1, 0.34, 0.34, 'Industrial spray-paint hiss'],
+        ['ui_garage_tune', 1, 0.26, 0.26, 'Torque wrench tuning click'],
+        ['ui_counter_tick', 1, 0.04, 0.04, 'Score/scrap tally digit tick'],
+        ['ui_results_rank_up', 1, 0.62, 0.62, 'Post-run rank promotion stamp']
+      ];
+      UI_B03.forEach(([stem, cnt, d1, d2, desc]) => {
+        regMulti({ batch: 'B03', domain: 'UI & Events', dir: 'audio/ui', stem, count: cnt, minDur: d1, maxDur: d2, recipe: 'ui_tone', desc });
+      });
+      // Sum check: 4+4+3+3+2+3+2+2+2+2+1+1+2+2+2+1+1+1+1+1+1+1+1+1+1+1 = 46!
+
+      // 5. Gameplay Event Stingers B03 (Exact 10 Mono)
+      [
+        ['event_circuit_start', 0.85, 'boss_shift', 'Green-flag circuit start ignition horn & surge'],
+        ['event_wave_start', 0.55, 'horn', 'New enemy wave incoming tactical alert'],
+        ['event_elite_arrival', 0.72, 'telegraph', 'Armored Elite hunter signature alert'],
+        ['event_boss_arrival', 1.15, 'horn', 'Sector Boss Dreadnought arrival klaxon'],
+        ['event_boss_defeated', 1.10, 'level_up', 'Sector Boss neutralized triumph stinger'],
+        ['event_milestone_5min', 0.65, 'level_up', '5-minute survival escalation chime'],
+        ['event_milestone_final_minute', 0.85, 'alarm', 'Final 60-second redline warning stinger'],
+        ['event_endless_cycle', 0.80, 'boss_shift', 'Endless overdrive loop tier escalation'],
+        ['event_scrap_rush_start', 0.68, 'level_up', 'Scrap Rush bonus window active'],
+        ['event_scrap_rush_end', 0.52, 'pneumatic', 'Scrap Rush bonus window expired']
+      ].forEach(([stem, dur, recipe, desc]) => {
+        reg({
+          batch: 'B03', domain: 'UI & Events', assetId: stem, fileName: `${stem}.wav`,
+          relPath: `audio/events/${stem}.wav`, channels: 1, duration: dur, loop: false,
+          recipe, desc
+        });
+      });
+      // Verify B03 = 35 + 19 + 24 + 46 + 10 = 134!
+
+      // -------------------------------------------------------------------------
+      // BATCH 04: WORLD & SOUNDTRACK (EXACT 122 ASSETS)
+      // -------------------------------------------------------------------------
+      // 1. Remaining 5 Stage Stem Sets x 5 = 25 Stereo
+      const STAGE_B04 = [
+        { key: 'training', name: 'Training Grounds', bpm: 112 },
+        { key: 'scrap_city', name: 'Scrap City', bpm: 124 },
+        { key: 'terminal', name: 'Industrial Terminal', bpm: 130 },
+        { key: 'gridlock', name: 'Gridlock Highway', bpm: 136 },
+        { key: 'final', name: 'Final Core', bpm: 144 }
+      ];
+      STAGE_B04.forEach(st => {
+        const stageSamples = Math.round((32 * 60 / st.bpm) * SAMPLE_RATE);
+        ['foundation', 'tension', 'combat', 'critical', 'full_mix'].forEach(stem => {
+          reg({
+            batch: 'B04', domain: 'Music', assetId: `mus_${st.key}_${stem}`,
+            fileName: `mus_${st.key}_${stem}.wav`, relPath: `audio/music/stages/${st.key}/mus_${st.key}_${stem}.wav`,
+            channels: 2, samples: stageSamples, loop: true, recipe: 'mus_stage',
+            stageKey: st.key, stemKey: stem, targetPeak: -2.2,
+            desc: `${st.name} (${st.bpm} BPM) ${stem} phase-locked stereo loop`
+          });
+        });
+      });
+
+      // 2. Boss Overlay, Results & Garage Music (Exact 4 Stereo)
+      reg({
+        batch: 'B04', domain: 'Music', assetId: 'mus_boss_overlay', fileName: 'mus_boss_overlay.wav',
+        relPath: 'audio/music/overlays/mus_boss_overlay.wav', channels: 2, duration: 48.0, loop: true,
+        recipe: 'mus_boss_overlay', targetPeak: -2.0,
+        desc: 'Rhythm-independent 48.0s stereo industrial horror boss overlay (layers over any stage BPM)'
+      });
+      reg({
+        batch: 'B04', domain: 'Music', assetId: 'mus_results_victory', fileName: 'mus_results_victory.wav',
+        relPath: 'audio/music/results/mus_results_victory.wav', channels: 2, duration: 16.0, loop: true,
+        recipe: 'mus_victory', targetPeak: -2.3, desc: 'Post-run victory summary screen ambient loop'
+      });
+      reg({
+        batch: 'B04', domain: 'Music', assetId: 'mus_results_defeat', fileName: 'mus_results_defeat.wav',
+        relPath: 'audio/music/results/mus_results_defeat.wav', channels: 2, duration: 16.0, loop: true,
+        recipe: 'mus_defeat', targetPeak: -2.4, desc: 'Post-run defeat summary screen ash & drone loop'
+      });
+      reg({
+        batch: 'B04', domain: 'Music', assetId: 'mus_garage', fileName: 'mus_garage.wav',
+        relPath: 'audio/music/menus/mus_garage.wav', channels: 2, duration: 24.0, loop: true,
+        recipe: 'mus_menu', targetPeak: -2.4, desc: 'Armored Garage & Loadout bay industrial groove loop'
+      });
+
+      // 3. Weather & Stage Ambience B04 (10 Stereo Loops + 14 Mono One-Shots = 24)
+      [
+        ['weather_rain_light_loop', 'Light drizzle on sheet metal (Stereo loop)'],
+        ['weather_rain_heavy_loop', 'Torrential acid storm downpour (Stereo loop)'],
+        ['weather_wind_wasteland_loop', 'Howling desert highway crosswind (Stereo loop)'],
+        ['weather_sandstorm_loop', 'Abrasive grit & sandstorm howl (Stereo loop)'],
+        ['amb_training_loop', 'Proving grounds distant generators & wind (Stereo loop)'],
+        ['amb_scrap_city_loop', 'Scrapyard cranes, clanks & wind (Stereo loop)'],
+        ['amb_terminal_loop', 'Refinery steam vents & heavy turbines (Stereo loop)'],
+        ['amb_gridlock_loop', 'Abandoned overpass wind & distant sirens (Stereo loop)'],
+        ['amb_final_core_loop', 'Subterranean reactor hum & plasma containment (Stereo loop)'],
+        ['amb_garage_bay_loop', 'Garage fluorescent hum & distant welding (Stereo loop)']
+      ].forEach(([stem, desc]) => {
+        reg({
+          batch: 'B04', domain: 'Weather & World', assetId: stem, fileName: `${stem}.wav`,
+          relPath: `audio/weather/${stem}.wav`, channels: 2, duration: 8.0, loop: true,
+          recipe: 'weather_loop', targetPeak: -2.8, desc
+        });
+      });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/weather', stem: 'weather_thunder_close', count: 4, minDur: 2.2, maxDur: 3.4, recipe: 'thunder', desc: 'Close-range lightning crack & thunderclap' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/weather', stem: 'amb_water_drip', count: 5, minDur: 0.14, maxDur: 0.22, recipe: 'drip', desc: 'Overpass pipe water droplet echo' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/weather', stem: 'amb_puddle_splash', count: 5, minDur: 0.28, maxDur: 0.42, recipe: 'splash', desc: 'Tire splash through flooded road puddle' });
+
+      // 4. World Infrastructure B04 (Exact 30 Mono)
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/infrastructure', stem: 'infra_streetlight_flicker', count: 4, minDur: 0.24, maxDur: 0.38, recipe: 'electric', desc: 'Failing highway sodium lamp ballast buzz' });
+      reg({ batch: 'B04', domain: 'Weather & World', assetId: 'infra_transformer_hum_loop', fileName: 'infra_transformer_hum_loop.wav', relPath: 'audio/world/infrastructure/infra_transformer_hum_loop.wav', channels: 1, duration: 2.0, loop: true, recipe: 'electric', desc: 'High-voltage substation transformer 120 Hz hum loop' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/infrastructure', stem: 'infra_electrical_spark', count: 5, minDur: 0.22, maxDur: 0.36, recipe: 'electric', desc: 'Downed powerline arc snap' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/infrastructure', stem: 'infra_metal_creak', count: 5, minDur: 0.55, maxDur: 0.85, recipe: 'scrape_loop', desc: 'Rusted overpass girder wind stress groan' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/infrastructure', stem: 'infra_chain_rattle', count: 4, minDur: 0.40, maxDur: 0.62, recipe: 'debris', desc: 'Hanging crane chains clanking in wind' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/infrastructure', stem: 'infra_distant_collapse', count: 3, minDur: 1.10, maxDur: 1.45, recipe: 'destruction_large', desc: 'Distant industrial smokestack/bridge collapse' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/infrastructure', stem: 'infra_distant_explosion', count: 4, minDur: 0.95, maxDur: 1.35, recipe: 'thunder', desc: 'Distant horizon artillery/fuel detonation' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/infrastructure', stem: 'infra_warning_siren_distant', count: 3, minDur: 1.40, maxDur: 1.80, recipe: 'horn', desc: 'Distant refinery civil defense air-raid siren' });
+      reg({ batch: 'B04', domain: 'Weather & World', assetId: 'infra_fire_ambient_loop', fileName: 'infra_fire_ambient_loop.wav', relPath: 'audio/world/infrastructure/infra_fire_ambient_loop.wav', channels: 1, duration: 3.0, loop: true, recipe: 'fire_loop', desc: 'Burning oil drum / refinery flare stack loop' });
+      // 4+1+5+5+4+3+4+3+1 = 30!
+
+      // 5. World Hazards & Props B04 (Exact 39 Mono)
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/hazards', stem: 'haz_boost_strip', count: 3, minDur: 0.45, maxDur: 0.60, recipe: 'wpn_spinup', desc: 'Magnetic highway accelerator pad boost surge' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/hazards', stem: 'haz_jam_field', count: 3, minDur: 0.50, maxDur: 0.68, recipe: 'wpn_emp', desc: 'EMP static interference zone entry' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/hazards', stem: 'haz_hot_zone', count: 3, minDur: 0.48, maxDur: 0.64, recipe: 'fire_loop', desc: 'Molten slag / thermal hazard zone sizzle' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/hazards', stem: 'haz_oil_slip', count: 3, minDur: 0.35, maxDur: 0.48, recipe: 'splash', desc: 'Hydroplaning through slick crude oil spill' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/props', stem: 'prop_barrel_break', count: 5, minDur: 0.24, maxDur: 0.34, recipe: 'impact_med', desc: 'Empty steel drum crushed under wheels' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/props', stem: 'prop_crate_break', count: 5, minDur: 0.26, maxDur: 0.38, recipe: 'debris', desc: 'Wooden/composite supply crate splintering' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/props', stem: 'prop_barrel_explode', count: 5, minDur: 0.68, maxDur: 0.92, recipe: 'explosion', desc: 'Red fuel barrel chain-reaction explosion' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/props', stem: 'prop_scrap_scatter', count: 4, minDur: 0.32, maxDur: 0.46, recipe: 'debris', desc: 'Scrap pile scattered across highway' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/props', stem: 'prop_fence_smash', count: 4, minDur: 0.28, maxDur: 0.40, recipe: 'debris', desc: 'Chain-link perimeter fence torn down' });
+      regMulti({ batch: 'B04', domain: 'Weather & World', dir: 'audio/world/props', stem: 'prop_cone_hit', count: 4, minDur: 0.14, maxDur: 0.20, recipe: 'impact_light', desc: 'Plastic traffic pylon / barricade knocked away' });
+      // 3+3+3+3+5+5+5+4+4+4 = 39!
+      // Verify B04 = 25 + 4 + 24 + 30 + 39 = 122!
+
+      // -------------------------------------------------------------------------
+      // BATCH 05: ADVANCED POLISH & FINAL MASTER (EXACT 51 ASSETS)
+      // -------------------------------------------------------------------------
+      // 1. 28 Evolved Weapon Enhancement Layers (Mono, spectrally carved 450-1600 Hz)
+      [
+        ['evo_layer_ballistic', 4, 0.16, 0.24, 'Low-mid chest thump (95-260 Hz) + mechanical recoil air, carved 450-1,600 Hz'],
+        ['evo_layer_explosive', 4, 0.28, 0.42, 'Deep sub pressure (40-140 Hz) + combustion bloom, carved 450-1,600 Hz'],
+        ['evo_layer_electrical', 4, 0.20, 0.34, 'High-voltage arc crackle (>1.8 kHz) + 120 Hz hum, carved 450-1,600 Hz'],
+        ['evo_layer_kinetic', 4, 0.22, 0.36, 'Concentrated anvil sub-impact + steel harmonic ring, carved 450-1,600 Hz'],
+        ['evo_layer_cryogenic', 3, 0.24, 0.38, 'Crystalline ice fracture + frost hiss (>1.9 kHz), carved 450-1,600 Hz'],
+        ['evo_layer_magnetic', 3, 0.26, 0.40, 'Inward reverse-envelope sweep + compression clank, carved 450-1,600 Hz'],
+        ['evo_layer_incendiary', 3, 0.28, 0.44, 'Oxygen-starved combustion flare + low pressure, carved 450-1,600 Hz'],
+        ['evo_layer_defensive', 3, 0.24, 0.38, 'Fifth-stacked barrier reinforcement, carved 450-1,600 Hz']
+      ].forEach(([stem, cnt, d1, d2, desc]) => {
+        regMulti({ batch: 'B05', domain: 'Weapons & Evolutions', dir: 'audio/combat/evolutions', stem, count: cnt, minDur: d1, maxDur: d2, recipe: stem, targetPeak: -2.0, desc });
+      });
+
+      // 2. 8 Composite Evolution Signatures (Mono)
+      [
+        ['evo_road_hammer_signature', 0.78, 'Huge drill strike & brutal electromagnetic mechanical impact'],
+        ['evo_crosswind_signature', 0.68, 'Synchronized heavy broadside/rear firearm aggression'],
+        ['evo_kill_switch_signature', 0.74, 'Sinister targeting pulse & unstable high-voltage arc'],
+        ['evo_siege_engine_signature', 0.86, 'Automated artillery activation & heavy breech lock'],
+        ['evo_event_horizon_signature', 0.92, 'Inward gravitational distortion & violent release'],
+        ['evo_redline_signature', 0.82, 'Extreme turbine acceleration & electrical instability'],
+        ['evo_afterburn_signature', 0.84, 'Devastating burning exhaust & raw fuel ignition'],
+        ['evo_final_verdict_signature', 0.95, 'Monumental artillery pressure & D1/D2/Ab2 resonance']
+      ].forEach(([stem, dur, desc]) => {
+        reg({
+          batch: 'B05', domain: 'Weapons & Evolutions', assetId: stem, fileName: `${stem}.wav`,
+          relPath: `audio/combat/evolutions/${stem}.wav`, channels: 1, duration: dur, loop: false,
+          recipe: stem, targetPeak: -1.8, desc
+        });
+      });
+
+      // 3. 1 Final-Minute Overlay Music (Stereo, exact 60.0s = 2,880,000 samples)
+      reg({
+        batch: 'B05', domain: 'Music', assetId: 'mus_final_minute_overlay',
+        fileName: 'mus_final_minute_overlay.wav', relPath: 'audio/music/overlays/mus_final_minute_overlay.wav',
+        channels: 2, samples: 2880000, duration: 60.0, loop: false, recipe: 'mus_final_minute_overlay',
+        targetPeak: -1.8, desc: '60.0s (2,880,000 samples) Stereo final-minute overlay: accelerating 110→168 BPM pulses & D-root dissonance'
+      });
+
+      // 4. 14 Onboard Computer Voice Lines (Mono, 3-Formant Klatt Phoneme Synthesis)
+      const VOICE_SPECS = [
+        ['vo_engine_warning', 'ENGINE WARNING', 'Engine failure imminent.'],
+        ['vo_engine_off', 'ENGINE OFFLINE', 'Engine offline.'],
+        ['vo_engine_restored', 'ENGINE RESTORED', 'Engine operational.'],
+        ['vo_nitro_jammed', 'NITRO JAMMED', 'Nitro system compromised.'],
+        ['vo_nitro_restored', 'NITRO RESTORED', 'Nitro system restored.'],
+        ['vo_durability_critical', 'HULL CRITICAL', 'Critical structural damage.'],
+        ['vo_elite_detected', 'ELITE DETECTED', 'Hostile signature detected.'],
+        ['vo_boss_detected', 'BOSS DETECTED', 'Extreme threat detected.'],
+        ['vo_artillery_warning', 'ARTILLERY WARN', 'Incoming artillery.'],
+        ['vo_evolution_available', 'EVO AVAILABLE', 'Weapon evolution available.'],
+        ['vo_evolution_complete', 'EVO COMPLETE', 'Weapon evolution complete.'],
+        ['vo_final_minute', 'FINAL MINUTE', 'Sixty seconds remaining.'],
+        ['vo_victory', 'VICTORY', 'Circuit complete.'],
+        ['vo_defeat', 'DEFEAT', 'Terminal system failure.']
+      ];
+      VOICE_SPECS.forEach(([stem, label, text]) => {
+        const estDur = Number((0.46 + text.split(/\s+/).length * 0.44).toFixed(3));
+        reg({
+          batch: 'B05', domain: 'Onboard Voice', assetId: stem, shortLabel: label,
+          fileName: `${stem}.wav`, relPath: `audio/voice/${stem}.wav`, channels: 1, duration: estDur,
+          loop: false, recipe: 'klatt_voice', transcript: text, targetPeak: -2.0,
+          desc: `CHASSIS_OS v4.09 voice ("${text}"): 3-formant Klatt phoneme engine + 260–3,500 Hz comms bandpass`
+        });
+      });
+      // GRAND TOTAL CHECK: 51 + 350 + 134 + 122 + 51 = 708!
+
+      // =========================================================================
+      // 2. DETERMINISTIC PRNG, BIQUAD EQ & EAR-SAFE MASTERING
+      // =========================================================================
+      const renderCache = new Map();
+
+      function hashStr(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return h >>> 0;
+      }
+
+      function makeRng(seed) {
+        let s = (typeof seed === 'string' ? hashStr(seed) : (seed >>> 0)) || 123456789;
+        return () => {
+          s = (Math.imul(1664525, s) + 1013904223) >>> 0;
+          return s / 4294967296;
+        };
+      }
+
+      function softClip(x, drive = 1.45) {
+        return Math.tanh(x * drive) / Math.tanh(drive);
+      }
+
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      function applyBiquad(buf, type, freq, Q, gainDb = 0) {
+        const w0 = (2 * Math.PI * freq) / SAMPLE_RATE;
+        const cosW0 = Math.cos(w0);
+        const sinW0 = Math.sin(w0);
+        const alpha = sinW0 / (2 * Q);
+        const A = Math.pow(10, gainDb / 40);
+
+        let b0, b1, b2, a0, a1, a2;
+        if (type === 'peaking') {
+          b0 = 1 + alpha * A; b1 = -2 * cosW0; b2 = 1 - alpha * A;
+          a0 = 1 + alpha / A; a1 = -2 * cosW0; a2 = 1 - alpha / A;
+        } else if (type === 'bandpass') {
+          b0 = alpha; b1 = 0; b2 = -alpha;
+          a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
+        } else if (type === 'highpass') {
+          b0 = (1 + cosW0) / 2; b1 = -(1 + cosW0); b2 = (1 + cosW0) / 2;
+          a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
+        } else {
+          b0 = (1 - cosW0) / 2; b1 = 1 - cosW0; b2 = (1 - cosW0) / 2;
+          a0 = 1 + alpha; a1 = -2 * cosW0; a2 = 1 - alpha;
+        }
+
+        const nb0 = b0 / a0, nb1 = b1 / a0, nb2 = b2 / a0;
+        const na1 = a1 / a0, na2 = a2 / a0;
+        let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
+        for (let i = 0; i < buf.length; i++) {
+          const x0 = buf[i];
+          const y0 = nb0 * x0 + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2;
+          x2 = x1; x1 = x0;
+          y2 = y1; y1 = y0;
+          buf[i] = y0;
+        }
+      }
+
+      /**
+       * Ear-Safe Mastering & Loop Boundary Conditioning:
+       * - Enforces -9 dB peaking cut at 3,200 Hz + 2,400..4,200 Hz LPF ceiling (no shrill fatigue)
+       * - Optional -14.5 dB spectral carve at 880 Hz for Batch 05 Evolution Layers
+       * - Exact -3.0 to -1.8 dBFS normalization
+       */
+      function finalizeMaster(channelsArr, targetDbfs = -2.2, { isLoop = false, carveMid = false, maxCeilHz = 3800, abruptEnd = false } = {}) {
+        const xfadeS = Math.min(Math.floor(0.012 * SAMPLE_RATE), Math.floor(channelsArr[0].length * 0.1));
+        const fadeInS = Math.floor(0.002 * SAMPLE_RATE);
+        const fadeOutS = Math.floor(0.004 * SAMPLE_RATE);
+
+        let peak = 0;
+        for (const ch of channelsArr) {
+          if (carveMid) applyBiquad(ch, 'peaking', 880, 0.95, -14.5);
+          applyBiquad(ch, 'peaking', 3200, 1.35, -9.0);
+          applyBiquad(ch, 'lowpass', maxCeilHz, 0.7071, 0);
+
+          if (isLoop && xfadeS > 16) {
+            // Equal-power tail wrap for clickless looping
+            for (let i = 0; i < xfadeS; i++) {
+              const t = i / xfadeS;
+              const gIn = Math.sin(t * Math.PI * 0.5);
+              const gOut = Math.cos(t * Math.PI * 0.5);
+              const tailIdx = ch.length - xfadeS + i;
+              const blended = ch[i] * gIn + ch[tailIdx] * gOut;
+              ch[i] = blended;
+            }
+          } else {
+            for (let i = 0; i < Math.min(ch.length, fadeInS); i++) ch[i] *= i / fadeInS;
+            if (!abruptEnd) {
+              for (let i = 0; i < Math.min(ch.length, fadeOutS); i++) {
+                ch[ch.length - fadeOutS + i] *= 1 - (i / fadeOutS);
+              }
+            }
+            if (ch.length > 0) ch[ch.length - 1] = 0;
+          }
+
+          for (let i = 0; i < ch.length; i++) {
+            const a = Math.abs(ch[i]);
+            if (a > peak) peak = a;
+          }
+        }
+
+        if (peak < 1e-7) return -120.0;
+        const clampedTarget = Math.max(-3.0, Math.min(-1.8, targetDbfs));
+        const targetLin = Math.pow(10, clampedTarget / 20);
+        const scale = targetLin / peak;
+        for (const ch of channelsArr) {
+          for (let i = 0; i < ch.length; i++) ch[i] *= scale;
+        }
+        return 20 * Math.log10(targetLin);
+      }
+
+      // =========================================================================
+      // 3. KLATT-STYLE 3-FORMANT (F1/F2/F3) PHONEME VOICE ENGINE (BATCH 05)
+      // =========================================================================
+      const PHONEMES = {
+        AA: { f1: 730, f2: 1090, f3: 2440, v: 1, dur: 0.085, amp: 1.0 },
+        AE: { f1: 660, f2: 1720, f3: 2410, v: 1, dur: 0.085, amp: 1.0 },
+        AH: { f1: 520, f2: 1190, f3: 2390, v: 1, dur: 0.065, amp: 0.9 },
+        AO: { f1: 570, f2: 840,  f3: 2410, v: 1, dur: 0.085, amp: 1.0 },
+        AY: { f1: 710, f2: 1580, f3: 2450, v: 1, dur: 0.105, amp: 1.0 },
+        EH: { f1: 530, f2: 1840, f3: 2480, v: 1, dur: 0.075, amp: 0.95 },
+        ER: { f1: 490, f2: 1350, f3: 1690, v: 1, dur: 0.080, amp: 0.92 },
+        EY: { f1: 460, f2: 2050, f3: 2550, v: 1, dur: 0.095, amp: 1.0 },
+        IH: { f1: 390, f2: 1990, f3: 2550, v: 1, dur: 0.068, amp: 0.92 },
+        IY: { f1: 270, f2: 2290, f3: 3010, v: 1, dur: 0.085, amp: 0.98 },
+        OW: { f1: 450, f2: 820,  f3: 2380, v: 1, dur: 0.095, amp: 1.0 },
+        UW: { f1: 300, f2: 870,  f3: 2240, v: 1, dur: 0.085, amp: 0.95 },
+        L:  { f1: 360, f2: 1050, f3: 2400, v: 1, dur: 0.055, amp: 0.72 },
+        R:  { f1: 420, f2: 1300, f3: 1680, v: 1, dur: 0.055, amp: 0.75 },
+        M:  { f1: 280, f2: 900,  f3: 2200, v: 1, dur: 0.060, amp: 0.65 },
+        N:  { f1: 280, f2: 1450, f3: 2400, v: 1, dur: 0.058, amp: 0.68 },
+        NG: { f1: 280, f2: 1900, f3: 2500, v: 1, dur: 0.062, amp: 0.68 },
+        W:  { f1: 310, f2: 680,  f3: 2200, v: 1, dur: 0.055, amp: 0.72 },
+        Y:  { f1: 290, f2: 2150, f3: 2900, v: 1, dur: 0.055, amp: 0.75 },
+        S:  { f1: 320, f2: 1800, f3: 3200, f: 1, dur: 0.072, amp: 0.58 },
+        SH: { f1: 320, f2: 1700, f3: 2450, f: 1, dur: 0.078, amp: 0.62 },
+        F:  { f1: 340, f2: 1400, f3: 2600, f: 1, dur: 0.065, amp: 0.45 },
+        TH: { f1: 340, f2: 1500, f3: 2700, f: 1, dur: 0.062, amp: 0.42 },
+        V:  { f1: 340, f2: 1350, f3: 2450, v: 1, f: 1, dur: 0.058, amp: 0.65 },
+        Z:  { f1: 320, f2: 1750, f3: 3000, v: 1, f: 1, dur: 0.068, amp: 0.68 },
+        JH: { f1: 320, f2: 1850, f3: 2550, v: 1, p: 1, dur: 0.068, amp: 0.72 },
+        CH: { f1: 320, f2: 1850, f3: 2550, p: 1, f: 1, dur: 0.068, amp: 0.65 },
+        HH: { f1: 480, f2: 1400, f3: 2400, f: 1, dur: 0.052, amp: 0.38 },
+        P:  { f1: 300, f2: 1100, f3: 2200, p: 1, dur: 0.052, amp: 0.52 },
+        B:  { f1: 300, f2: 1100, f3: 2200, v: 1, p: 1, dur: 0.052, amp: 0.65 },
+        T:  { f1: 320, f2: 1650, f3: 2750, p: 1, dur: 0.054, amp: 0.60 },
+        D:  { f1: 320, f2: 1650, f3: 2750, v: 1, p: 1, dur: 0.054, amp: 0.68 },
+        K:  { f1: 320, f2: 1450, f3: 2350, p: 1, dur: 0.056, amp: 0.58 },
+        G:  { f1: 320, f2: 1450, f3: 2350, v: 1, p: 1, dur: 0.056, amp: 0.68 },
+        _:  { f1: 400, f2: 1400, f3: 2400, dur: 0.075, amp: 0.0 }
+      };
+
+      const VOICE_SCRIPTS = {
+        vo_engine_warning:       ['EH', 'N', 'JH', 'IH', 'N', '_', 'F', 'EY', 'L', 'Y', 'ER', '_', 'IH', 'M', 'IH', 'N', 'AH', 'N', 'T'],
+        vo_engine_off:           ['EH', 'N', 'JH', 'IH', 'N', '_', 'AO', 'F', 'L', 'AY', 'N'],
+        vo_engine_restored:      ['EH', 'N', 'JH', 'IH', 'N', '_', 'AA', 'P', 'ER', 'EY', 'SH', 'AH', 'N', 'AH', 'L'],
+        vo_nitro_jammed:         ['N', 'AY', 'T', 'R', 'OW', '_', 'S', 'IH', 'S', 'T', 'AH', 'M', '_', 'K', 'AA', 'M', 'P', 'R', 'AH', 'M', 'AY', 'Z', 'D'],
+        vo_nitro_restored:       ['N', 'AY', 'T', 'R', 'OW', '_', 'S', 'IH', 'S', 'T', 'AH', 'M', '_', 'R', 'IH', 'S', 'T', 'AO', 'R', 'D'],
+        vo_durability_critical:  ['K', 'R', 'IH', 'T', 'IH', 'K', 'AH', 'L', '_', 'S', 'T', 'R', 'AH', 'K', 'CH', 'ER', 'AH', 'L', '_', 'D', 'AE', 'M', 'IH', 'JH'],
+        vo_elite_detected:       ['HH', 'AA', 'S', 'T', 'AY', 'L', '_', 'S', 'IH', 'G', 'N', 'AH', 'CH', 'ER', '_', 'D', 'IH', 'T', 'EH', 'K', 'T', 'IH', 'D'],
+        vo_boss_detected:        ['EH', 'K', 'S', 'T', 'R', 'IY', 'M', '_', 'TH', 'R', 'EH', 'T', '_', 'D', 'IH', 'T', 'EH', 'K', 'T', 'IH', 'D'],
+        vo_artillery_warning:    ['IH', 'N', 'K', 'AH', 'M', 'IH', 'NG', '_', 'AA', 'R', 'T', 'IH', 'L', 'ER', 'IY'],
+        vo_evolution_available:  ['W', 'EH', 'P', 'AH', 'N', '_', 'EH', 'V', 'AH', 'L', 'UW', 'SH', 'AH', 'N', '_', 'AH', 'V', 'EY', 'L', 'AH', 'B', 'AH', 'L'],
+        vo_evolution_complete:   ['W', 'EH', 'P', 'AH', 'N', '_', 'EH', 'V', 'AH', 'L', 'UW', 'SH', 'AH', 'N', '_', 'K', 'AH', 'M', 'P', 'L', 'IY', 'T'],
+        vo_final_minute:         ['S', 'IH', 'K', 'S', 'T', 'IY', '_', 'S', 'EH', 'K', 'AH', 'N', 'D', 'Z', '_', 'R', 'IH', 'M', 'EY', 'N', 'IH', 'NG'],
+        vo_victory:              ['S', 'ER', 'K', 'IH', 'T', '_', 'K', 'AH', 'M', 'P', 'L', 'IY', 'T'],
+        vo_defeat:               ['T', 'ER', 'M', 'IH', 'N', 'AH', 'L', '_', 'S', 'IH', 'S', 'T', 'AH', 'M', '_', 'F', 'EY', 'L', 'Y', 'ER']
+      };
+
+      function synthesizeKlattVoice(asset) {
+        const script = VOICE_SCRIPTS[asset.assetId] || ['S', 'IH', 'S', 'T', 'AH', 'M'];
+        const rng = makeRng(`${asset.assetId}_klatt`);
+        const preS = Math.floor(0.08 * SAMPLE_RATE);
+        const postS = Math.floor(0.09 * SAMPLE_RATE);
+
+        let speechS = 0;
+        const segs = script.map(sym => {
+          const ph = PHONEMES[sym] || PHONEMES._;
+          const len = Math.max(64, Math.round(ph.dur * SAMPLE_RATE));
+          const s = { ph, start: speechS, len };
+          speechS += len;
+          return s;
+        });
+
+        const total = preS + speechS + postS;
+        asset.samples = total;
+        asset.duration = Number((total / SAMPLE_RATE).toFixed(4));
+        const out = new Float32Array(total);
+
+        for (let i = 0; i < preS; i++) {
+          const t = i / SAMPLE_RATE;
+          out[i] = (rng() * 2 - 1) * Math.exp(-t * 95) * 0.55 + Math.sin(2 * Math.PI * 1240 * t) * Math.exp(-t * 48) * 0.35;
+        }
+
+        let gPhase = 0, y1_1 = 0, y2_1 = 0, y1_2 = 0, y2_2 = 0, y1_3 = 0, y2_3 = 0, lp = 0;
+        const stepRes = (x, f, bw, y1, y2) => {
+          const r = Math.exp((-Math.PI * bw) / SAMPLE_RATE);
+          const cosT = Math.cos((2 * Math.PI * f) / SAMPLE_RATE);
+          const y0 = (1 - r * r) * Math.sin((2 * Math.PI * f) / SAMPLE_RATE) * x + 2 * r * cosT * y1 - r * r * y2;
+          return [y0, y1];
+        };
+
+        for (let sIdx = 0; sIdx < segs.length; sIdx++) {
+          const seg = segs[sIdx];
+          const nxt = segs[Math.min(segs.length - 1, sIdx + 1)].ph;
+          const ph = seg.ph;
+          for (let n = 0; n < seg.len; n++) {
+            const pos = seg.start + n;
+            const prog = pos / Math.max(1, speechS);
+            const loc = n / seg.len;
+            const f0 = 112.0 - 15.0 * prog;
+            gPhase = (gPhase + f0 / SAMPLE_RATE) % 1.0;
+
+            const glot = gPhase < 0.42
+              ? Math.sin((gPhase / 0.42) * Math.PI)
+              : -0.25 * Math.sin(((gPhase - 0.42) / 0.58) * Math.PI);
+
+            const w = rng() * 2 - 1;
+            lp = lp * 0.55 + w * 0.45;
+            const blend = Math.max(0, (loc - 0.65) / 0.35);
+            const f1 = ph.f1 + (nxt.f1 - ph.f1) * blend;
+            const f2 = ph.f2 + (nxt.f2 - ph.f2) * blend;
+            const f3 = ph.f3 + (nxt.f3 - ph.f3) * blend;
+
+            let env = ph.amp;
+            if (ph.p) env = loc < 0.45 ? 0.04 : ph.amp * Math.exp(-(loc - 0.45) * 4.5);
+            else env = ph.amp * Math.min(1, loc / 0.14) * Math.min(1, (1 - loc) / 0.14);
+
+            let exc = (ph.v ? glot * 1.15 : 0) + (ph.f ? (w - lp) * 0.85 : 0) + (ph.p && loc >= 0.45 && loc < 0.68 ? w * 1.35 : 0);
+            let r1, r2, r3;
+            [r1, y2_1] = stepRes(exc, f1, 75, y1_1, y2_1); y1_1 = r1;
+            [r2, y2_2] = stepRes(exc, f2, 110, y1_2, y2_2); y1_2 = r2;
+            [r3, y2_3] = stepRes(exc, f3, 150, y1_3, y2_3); y1_3 = r3;
+
+            out[preS + pos] = softClip(((r1 + r2 * 0.72 + r3 * 0.42) * env + w * 0.018) * 1.65, 1.85);
+          }
+        }
+
+        const tail = preS + speechS;
+        for (let i = 0; i < postS; i++) {
+          const t = i / SAMPLE_RATE;
+          out[tail + i] = t > 0.025 ? ((rng() * 2 - 1) * Math.exp(-(t - 0.025) * 90) * 0.6 + Math.sin(2 * Math.PI * 860 * t) * Math.exp(-(t - 0.025) * 65) * 0.25) : 0;
+        }
+
+        applyBiquad(out, 'highpass', 260, 0.85, 0);
+        applyBiquad(out, 'peaking', 1750, 1.1, 4.5);
+        const peakDbfs = finalizeMaster([out], asset.targetPeak, { maxCeilHz: 3500 });
+        return { channels: [out], peakDbfs };
+      }
+
+      // =========================================================================
+      // 4. UNIVERSAL PROCEDURAL DSP ENGINE (ALL 708 ASSETS)
+      // =========================================================================
+      function synthesizeAsset(asset) {
+        if (asset.recipe === 'klatt_voice') return synthesizeKlattVoice(asset);
+
+        const frames = asset.samples;
+        const dur = frames / SAMPLE_RATE;
+        const rng = makeRng(`${asset.fileName}_${asset.varIndex}`);
+        const pVar = 0.94 + rng() * 0.12;
+        const L = new Float32Array(frames);
+        const R = asset.channels === 2 ? new Float32Array(frames) : null;
+        const r = asset.recipe;
+
+        // ---------------------------------------------------------------------
+        // A. STAGE MUSIC STEMS & FULL MIX (6 STAGES x 5 STEMS = 30 STEREO)
+        // ---------------------------------------------------------------------
+        if (r === 'mus_stage') {
+          const stageNotes = {
+            dead_end_drive: [26, 26, 29, 26, 31, 29, 26, 24], // Drop D
+            training:       [28, 28, 31, 28, 33, 31, 28, 26], // E
+            scrap_city:     [25, 25, 28, 25, 31, 28, 25, 24], // C#
+            terminal:       [24, 24, 27, 24, 30, 27, 24, 23], // C
+            gridlock:       [27, 27, 30, 27, 33, 30, 27, 26], // D#
+            final:          [23, 23, 26, 23, 29, 26, 23, 22]  // B0
+          };
+          const seq = stageNotes[asset.stageKey] || stageNotes.dead_end_drive;
+          const stem = asset.stemKey;
+          const hasFound = stem === 'foundation' || stem === 'full_mix';
+          const hasTens  = stem === 'tension'    || stem === 'full_mix';
+          const hasComb  = stem === 'combat'     || stem === 'full_mix';
+          const hasCrit  = stem === 'critical'   || stem === 'full_mix';
+
+          let lp = 0;
+          for (let i = 0; i < frames; i++) {
+            const t = i / SAMPLE_RATE;
+            const norm = t / dur; // 0..1 across 8 bars (32 beats)
+            const beatPos = (norm * 32) % 1.0;
+            const sixteenthPos = (norm * 128) % 1.0;
+            const barStep = Math.floor(norm * 8) % seq.length;
+            const fRoot = midiToFreq(seq[barStep]);
+            const w = rng() * 2 - 1;
+            lp = lp * 0.85 + w * 0.15;
+
+            let sL = 0, sR = 0;
+
+            if (hasFound) {
+              // Sub-bass drone + hydraulic kick on every beat
+              const sub = Math.sin(2 * Math.PI * fRoot * t) * 0.55;
+              const kick = Math.sin(2 * Math.PI * (96 * Math.exp(-beatPos * 14) + fRoot) * (beatPos * 0.5)) * Math.exp(-beatPos * 6.5) * 0.72;
+              sL += sub + kick;
+              sR += sub + kick;
+            }
+            if (hasTens) {
+              // Syncopated 16th-note industrial arpeggio & wide stereo analog pad
+              const fTens = fRoot * 2.0 * (Math.floor(norm * 64) % 2 === 0 ? 1.0 : 1.5);
+              const arp = (((fTens * t) % 1.0) * 2 - 1) * Math.exp(-sixteenthPos * 5.0) * 0.34;
+              sL += arp * 1.15;
+              sR += arp * 0.85;
+            }
+            if (hasComb) {
+              // Ear-safe baritone guitar chugs + damped anvil slams on beats 2 & 4
+              const chug = softClip((((fRoot * 2 * t) % 1.0) * 2 - 1) + (((fRoot * 3 * t) % 1.0) * 2 - 1) * 0.6, 2.2) * Math.exp(-sixteenthPos * 4.2) * 0.42;
+              const beatIdx = Math.floor(norm * 32) % 4;
+              const anvil = (beatIdx === 1 || beatIdx === 3)
+                ? (Math.sin(2 * Math.PI * 310 * (beatPos * 0.5) + 1.5 * Math.sin(2 * Math.PI * 520 * (beatPos * 0.5))) + (w - lp) * 0.6) * Math.exp(-beatPos * 11) * 0.55
+                : 0;
+              sL += chug * 0.9 + anvil * 1.1;
+              sR += chug * 1.1 + anvil * 0.9;
+            }
+            if (hasCrit) {
+              // High-urgency tritone alarm pulse & turbine scream
+              const fTritone = fRoot * 4 * 1.4142;
+              const pulse = Math.sin(2 * Math.PI * fTritone * t) * (0.5 + 0.5 * Math.sin(2 * Math.PI * (8 / dur) * t)) * 0.28;
+              sL += pulse * 1.2;
+              sR += pulse * 0.8;
+            }
+
+            L[i] = softClip(sL, 1.55);
+            R[i] = softClip(sR, 1.55);
+          }
+
+          const peakDbfs = finalizeMaster([L, R], asset.targetPeak, { isLoop: true, maxCeilHz: 2400 });
+          return { channels: [L, R], peakDbfs };
+        }
+
+        // ---------------------------------------------------------------------
+        // B. FINAL-MINUTE 60.0s STEREO OVERLAY (BATCH 05)
+        // ---------------------------------------------------------------------
+        if (r === 'mus_final_minute_overlay') {
+          const fRoot = midiToFreq(38);    // D2
+          const fSub = midiToFreq(26);     // D1
+          const fTritone = midiToFreq(44); // Ab2
+          let lpNoise = 0, pulsePhase = 0;
+
+          for (let i = 0; i < frames; i++) {
+            const t = i / SAMPLE_RATE;
+            const norm = t / dur;
+            const bpm = 110.0 + 58.0 * Math.pow(norm, 1.15);
+            const bps = bpm / 60.0;
+            pulsePhase += bps / SAMPLE_RATE;
+
+            const beatPos = pulsePhase % 1.0;
+            const offPos = (pulsePhase + 0.5) % 1.0;
+            const p2 = Math.max(0, Math.min(1, (t - 15.0) / 15.0));
+            const p3 = Math.max(0, Math.min(1, (t - 30.0) / 15.0));
+            const p4 = Math.max(0, Math.min(1, (t - 45.0) / 15.0));
+
+            const kick = Math.sin(2 * Math.PI * (105 * Math.exp(-beatPos * 16) + fSub) * (beatPos / bps)) * Math.exp(-beatPos * 6.5) * (0.55 + 0.25 * p4);
+            const w = rng() * 2 - 1;
+            lpNoise = lpNoise * 0.78 + w * 0.22;
+            const hyd = (0.15 + 0.65 * p2) * (Math.sin(2 * Math.PI * (240 + 180 * p4) * (offPos / bps)) * Math.exp(-offPos * 14) * 0.42 + (w - lpNoise) * Math.exp(-offPos * 18) * 0.38);
+            const drone = (((fRoot * t) % 1.0) * 2 - 1) * (0.28 + 0.22 * norm) + ((((fTritone + 2.5 * p4) * t) % 1.0) * 2 - 1) * (0.38 * p3);
+            const siren = p4 > 0 ? Math.sin(2 * Math.PI * (440 + 220 * p4 + 45 * Math.sin(2 * Math.PI * 6 * t)) * t) * (0.28 * p4) : 0;
+            const pan = Math.sin(2 * Math.PI * 2.5 * t) * 0.65 * p4;
+
+            L[i] = softClip((kick + drone + hyd * 1.15 + siren * (1 - pan)) * 1.35, 1.75);
+            R[i] = softClip((kick + drone + hyd * 0.85 + siren * (1 + pan)) * 1.35, 1.75);
+          }
+          const peakDbfs = finalizeMaster([L, R], asset.targetPeak, { abruptEnd: true, maxCeilHz: 4000 });
+          return { channels: [L, R], peakDbfs };
+        }
+
+        // ---------------------------------------------------------------------
+        // C. BOSS OVERLAY, MENUS & RESULTS MUSIC (STEREO)
+        // ---------------------------------------------------------------------
+        if (r === 'mus_boss_overlay' || r === 'mus_menu' || r === 'mus_victory' || r === 'mus_defeat') {
+          let lp = 0;
+          for (let i = 0; i < frames; i++) {
+            const t = i / SAMPLE_RATE;
+            const norm = t / dur;
+            const w = rng() * 2 - 1;
+            lp = lp * 0.90 + w * 0.10;
+
+            if (r === 'mus_boss_overlay') {
+              // Atonal rhythm-independent industrial horror loop
+              const swell = 0.55 + 0.45 * Math.sin(2 * Math.PI * (3 / dur) * t);
+              const d1 = Math.sin(2 * Math.PI * 36.71 * t + 1.8 * Math.sin(2 * Math.PI * 51.91 * t)) * swell * 0.65;
+              const scrape = Math.sin(2 * Math.PI * (195 + 32 * Math.sin(2 * Math.PI * (2 / dur) * t)) * t) * (1 - swell) * 0.35;
+              L[i] = softClip(d1 + scrape * 1.2 + lp * 0.4, 1.6);
+              R[i] = softClip(d1 + scrape * 0.8 + lp * 0.4, 1.6);
+            } else if (r === 'mus_menu') {
+              const pulse = Math.sin(2 * Math.PI * 36.71 * t) * 0.55 + Math.sin(2 * Math.PI * 73.42 * t) * (0.3 + 0.2 * Math.sin(2 * Math.PI * (8 / dur) * t));
+              L[i] = softClip(pulse + lp * 0.6, 1.5);
+              R[i] = softClip(pulse + lp * 0.5, 1.5);
+            } else if (r === 'mus_victory') {
+              const env = Math.min(1, t / 0.15) * (asset.loop ? 1 : Math.exp(-t * 0.35));
+              const chord = Math.sin(2 * Math.PI * 73.42 * t) * 0.5 + Math.sin(2 * Math.PI * 110.0 * t) * 0.45 + Math.sin(2 * Math.PI * 146.83 * t) * 0.4 + Math.sin(2 * Math.PI * 185.0 * t) * 0.3;
+              L[i] = softClip(chord * env, 1.5);
+              R[i] = softClip(chord * env * 0.95, 1.5);
+            } else {
+              const fFall = 73.42 * Math.pow(0.72, norm);
+              const env = Math.min(1, t / 0.1) * (asset.loop ? 1 : Math.exp(-t * 0.4));
+              const drone = Math.sin(2 * Math.PI * fFall * t) * 0.6 + lp * 0.8;
+              L[i] = softClip(drone * env, 1.5);
+              R[i] = softClip(drone * env, 1.5);
+            }
+          }
+          const peakDbfs = finalizeMaster([L, R], asset.targetPeak, { isLoop: asset.loop, maxCeilHz: 2600 });
+          return { channels: [L, R], peakDbfs };
+        }
+
+        // ---------------------------------------------------------------------
+        // D. 48 MULTI-FAMILY INTEGER-CYCLE ENGINE ASSETS (BATCHES 01 & 02)
+        // ---------------------------------------------------------------------
+        if (r === 'engine') {
+          // Snap fundamental to exact integer cycles over loop duration for zero-click looping
+          const cycles = Math.max(1, Math.round((asset.engBaseHz || 30) * dur));
+          const f0 = cycles / dur;
+          const fam = asset.engFamily || 'muscle';
+          const mode = asset.engMode || 'idle_loop';
+          let lp = 0;
+
+          for (let i = 0; i < frames; i++) {
+            const t = i / SAMPLE_RATE;
+            const norm = t / dur;
+            const w = rng() * 2 - 1;
+            lp = lp * 0.82 + w * 0.18;
+
+            let fInst = f0;
+            let env = 1.0;
+            if (mode === 'start') {
+              fInst = t < 0.25 ? f0 * 0.45 : f0 * (1.45 - 0.45 * Math.min(1, (t - 0.25) / 0.9));
+              env = Math.min(1, t / 0.05);
+            } else if (mode === 'shutdown') {
+              fInst = f0 * Math.max(0.08, 1.0 - norm * 0.92);
+              env = Math.max(0, 1.0 - Math.pow(norm, 1.5));
+            } else if (mode === 'stall') {
+              const sputter = 0.5 + 0.5 * Math.sin(2 * Math.PI * 9 * t);
+              fInst = f0 * (1.0 - norm * 0.75) * (0.7 + 0.3 * sputter);
+              env = sputter * (1.0 - norm * 0.85);
+            } else if (mode === 'crank_loop') {
+              env = 0.45 + 0.55 * Math.max(0, Math.sin(2 * Math.PI * (4 / dur) * t));
+            }
+
+            const phase = 2 * Math.PI * fInst * t;
+            let sig = 0;
+            if (fam === 'muscle') {
+              // V8 uneven firing pulse + deep exhaust burble
+              sig = Math.sin(phase) * 0.65 + Math.sin(2 * phase) * 0.45 + Math.sin(4 * phase) * 0.25 + lp * 0.35;
+            } else if (fam === 'diesel') {
+              // Heavy low-end knock + turbo whistle
+              sig = Math.sin(phase) * 0.75 + Math.sin(3 * phase) * 0.35 + Math.sin(18 * phase) * 0.14 + lp * 0.4;
+            } else if (fam === 'sport' || fam === 'light') {
+              // Crisp 4/6-cylinder harmonic raspy scream
+              sig = Math.sin(phase) * 0.5 + Math.sin(2 * phase) * 0.55 + Math.sin(3 * phase) * 0.4 + Math.sin(5 * phase) * 0.2;
+            } else if (fam === 'bike') {
+              // Raw twin-cylinder bark
+              sig = softClip(Math.sin(phase) * 0.8 + Math.sin(1.5 * phase) * 0.5, 2.2) + lp * 0.3;
+            } else {
+              // Experimental plasma turbine harmonic whine + sub pulse
+              sig = Math.sin(phase) * 0.55 + Math.sin(8 * phase) * 0.32 + Math.sin(12 * phase + Math.sin(2 * phase)) * 0.25;
+            }
+            L[i] = softClip(sig * env * 1.35, 1.75);
+          }
+
+          const peakDbfs = finalizeMaster([L], asset.targetPeak, { isLoop: asset.loop, maxCeilHz: 3200 });
+          return { channels: [L], peakDbfs };
+        }
+
+        // ---------------------------------------------------------------------
+        // E. EVOLVED LAYERS & COMPOSITE SIGNATURES (BATCH 05)
+        // ---------------------------------------------------------------------
+        if (r.startsWith('evo_')) {
+          let lp = 0;
+          const isLayer = r.startsWith('evo_layer_');
+          for (let i = 0; i < frames; i++) {
+            const t = i / SAMPLE_RATE;
+            const norm = t / dur;
+            const w = rng() * 2 - 1;
+            lp = lp * 0.84 + w * 0.16;
+
+            if (r === 'evo_layer_ballistic') {
+              L[i] = softClip(Math.sin(2 * Math.PI * (145 * pVar * Math.exp(-t * 16) + 52) * t) * Math.exp(-t * 14) + (w - lp) * Math.exp(-t * 28) * 0.85, 1.75);
+            } else if (r === 'evo_layer_explosive') {
+              L[i] = softClip(Math.sin(2 * Math.PI * (96 * pVar * Math.exp(-t * 9) + 34) * t) * Math.exp(-t * 7.2) * 1.1 + lp * 2.6 * Math.exp(-t * 6.5), 1.85);
+            } else if (r === 'evo_layer_electrical') {
+              L[i] = softClip(Math.sin(2 * Math.PI * 120 * t) * Math.exp(-t * 9) * 0.65 + (Math.abs(w) > 0.62 ? (w - lp) * 2.1 : 0) * Math.exp(-t * 8), 1.8);
+            } else if (r === 'evo_layer_kinetic') {
+              L[i] = softClip(Math.sin(2 * Math.PI * (165 * pVar * Math.exp(-t * 18) + 58) * t) * Math.exp(-t * 11) + Math.sin(2 * Math.PI * 2180 * pVar * t) * Math.exp(-t * 13) * 0.6, 1.75);
+            } else if (r === 'evo_layer_cryogenic') {
+              L[i] = softClip(Math.sin(2 * Math.PI * 2650 * pVar * t + 2 * Math.sin(2 * Math.PI * 3950 * t)) * Math.exp(-t * 15) * 0.6 + (w - lp) * 1.6 * Math.exp(-t * 7.5), 1.7);
+            } else if (r === 'evo_layer_magnetic') {
+              const rev = norm < 0.75 ? Math.pow(norm / 0.75, 2.2) : Math.exp(-(norm - 0.75) * 18);
+              L[i] = softClip(Math.sin(2 * Math.PI * (95 + 240 * norm * norm) * pVar * t) * rev * 0.9, 1.75);
+            } else if (r === 'evo_layer_incendiary') {
+              L[i] = softClip(lp * 2.8 * Math.exp(-t * 4.5) + Math.sin(2 * Math.PI * 76 * pVar * t) * Math.exp(-t * 6.5) * 0.75, 1.8);
+            } else if (r === 'evo_layer_defensive') {
+              const env = Math.min(1, t / 0.025) * Math.exp(-t * 6.5);
+              L[i] = softClip((Math.sin(2 * Math.PI * 110 * pVar * t) * 0.65 + Math.sin(2 * Math.PI * 165 * pVar * t) * 0.5) * env * 1.4, 1.7);
+            } else {
+              // 8 Composite Evolution Signatures
+              const impact = Math.sin(2 * Math.PI * (125 * Math.exp(-t * 14) + 36.71) * t) * Math.exp(-t * 5.2) * 1.05;
+              const mech = Math.sin(2 * Math.PI * 310 * t + 2.2 * Math.sin(2 * Math.PI * 495 * t)) * Math.exp(-t * 8.5) * 0.65;
+              const f3 = r === 'evo_final_verdict_signature' ? midiToFreq(44) : midiToFreq(45);
+              const cEnv = Math.min(1, Math.max(0, (t - 0.08) / 0.06)) * Math.exp(-Math.max(0, t - 0.08) * 2.8);
+              const chord = (Math.sin(2 * Math.PI * 36.71 * t) * 0.55 + Math.sin(2 * Math.PI * 73.42 * t) * 0.45 + Math.sin(2 * Math.PI * f3 * t) * 0.4) * cEnv;
+              L[i] = softClip((impact + mech + chord + lp * Math.exp(-t * 6) * 0.7) * 1.35, 1.85);
+            }
+          }
+          const peakDbfs = finalizeMaster([L], asset.targetPeak, { carveMid: isLayer, maxCeilHz: 4200 });
+          return { channels: [L], peakDbfs };
+        }
+
+        // ---------------------------------------------------------------------
+        // F. ALL REMAINING COMBAT, TELEMETRY, UI, WEATHER & WORLD RECIPES
+        // ---------------------------------------------------------------------
+        let lp = 0;
+        for (let i = 0; i < frames; i++) {
+          const t = i / SAMPLE_RATE;
+          const norm = t / dur;
+          const w = rng() * 2 - 1;
+          lp = lp * 0.86 + w * 0.14;
+          let s = 0;
+
+          if (r === 'weather_loop') {
+            const mod = 0.7 + 0.3 * Math.sin(2 * Math.PI * (2 / dur) * t);
+            L[i] = lp * 1.8 * mod + (w - lp) * 0.35;
+            if (R) R[i] = lp * 1.8 * (1.4 - mod) + (rng() * 2 - 1 - lp) * 0.35;
+            continue;
+          } else if (r === 'thunder') {
+            const env = Math.min(1, t / 0.06) * Math.exp(-t * 0.85);
+            s = (lp * 3.2 + Math.sin(2 * Math.PI * (42 + 18 * Math.sin(2 * Math.PI * 3 * t)) * t) * 0.6) * env;
+          } else if (r === 'wpn_ballistic') {
+            s = Math.sin(2 * Math.PI * (220 * pVar * Math.exp(-t * 24) + 58) * t) * Math.exp(-t * 18) + (w - lp) * Math.exp(-t * 22) * 1.1;
+          } else if (r === 'wpn_rocket' || r === 'nitro') {
+            s = lp * 2.5 * Math.min(1, t / 0.04) * Math.exp(-t * 3.5) + Math.sin(2 * Math.PI * 110 * pVar * t) * Math.exp(-t * 5) * 0.5;
+          } else if (r === 'nitro_loop' || r === 'fire_loop') {
+            s = lp * 2.4 + (w - lp) * (Math.abs(w) > 0.75 ? 0.9 : 0.15);
+          } else if (r === 'tire_loop' || r === 'gravel_loop') {
+            s = lp * 1.9 + (r === 'gravel_loop' && Math.abs(w) > 0.72 ? (w - lp) * 1.2 : 0);
+          } else if (r === 'skid') {
+            const env = Math.sin(Math.PI * Math.min(1, norm));
+            s = (Math.sin(2 * Math.PI * (1480 * pVar + 180 * Math.sin(2 * Math.PI * 14 * t)) * t) * 0.65 + (w - lp) * 0.5) * env;
+          } else if (r === 'pneumatic') {
+            s = (w - lp) * 1.8 * Math.exp(-t * 9) + Math.sin(2 * Math.PI * (920 * pVar) * t) * Math.exp(-t * 14) * 0.35;
+          } else if (r === 'mech_clank') {
+            s = Math.sin(2 * Math.PI * 420 * pVar * t + 1.8 * Math.sin(2 * Math.PI * 690 * t)) * Math.exp(-t * 18) + (w - lp) * Math.exp(-t * 24) * 0.6;
+          } else if (r === 'rattle_loop' || r === 'scrape_loop') {
+            const mod = Math.sin(2 * Math.PI * (16 / dur) * t);
+            s = Math.sin(2 * Math.PI * (340 + 140 * mod) * t) * 0.45 + (w - lp) * (0.4 + 0.4 * mod);
+          } else if (r === 'impact_light' || r === 'ricochet') {
+            const f = r === 'ricochet' ? (1900 - 1100 * norm) * pVar : 980 * pVar;
+            s = Math.sin(2 * Math.PI * f * t) * Math.exp(-t * 22) * 0.75 + (w - lp) * Math.exp(-t * 28) * 0.6;
+          } else if (r === 'impact_med' || r === 'impact_heavy') {
+            const subF = r === 'impact_heavy' ? 110 : 165;
+            s = Math.sin(2 * Math.PI * (subF * pVar * Math.exp(-t * 14) + 38) * t) * Math.exp(-t * 9) * 1.1 + lp * 2.0 * Math.exp(-t * 12);
+          } else if (r === 'explosion' || r === 'explosion_large' || r === 'destruction' || r === 'destruction_large') {
+            const decay = r.includes('large') ? 2.4 : 4.2;
+            s = Math.sin(2 * Math.PI * (88 * pVar * Math.exp(-t * 8) + 30) * t) * Math.exp(-t * decay) * 1.15 + lp * 2.9 * Math.exp(-t * (decay * 0.9));
+          } else if (r === 'glass' || r === 'debris' || r === 'drip' || r === 'splash') {
+            s = (w - lp) * 1.8 * Math.exp(-t * 12) + Math.sin(2 * Math.PI * (1850 * pVar * (1 - norm * 0.4)) * t) * Math.exp(-t * 15) * 0.5;
+          } else if (r === 'electric') {
+            s = Math.sin(2 * Math.PI * 120 * t) * 0.4 + (Math.abs(w) > 0.65 ? (w - lp) * 2.2 : 0) * (asset.loop ? 1 : Math.exp(-t * 8));
+          } else if (r === 'wpn_railgun' || r === 'wpn_laser' || r === 'wpn_emp') {
+            const fSweep = (1600 * Math.exp(-t * 8) + 95) * pVar;
+            s = Math.sin(2 * Math.PI * fSweep * t) * (asset.loop ? 0.65 : Math.exp(-t * 6)) + (w - lp) * 0.4 * (asset.loop ? 0.5 : Math.exp(-t * 10));
+          } else if (r === 'wpn_saw' || r === 'wpn_spinup') {
+            const fSaw = r === 'wpn_spinup' ? (240 + 960 * norm) * pVar : 880 * pVar;
+            s = (((fSaw * t) % 1.0) * 2 - 1) * (asset.loop ? 0.65 : Math.sin(Math.PI * Math.min(1, norm)));
+          } else if (r === 'wpn_cryo' || r === 'wpn_acid' || r === 'wpn_fire') {
+            s = (w - lp) * 1.9 * (asset.loop ? 0.8 : Math.exp(-t * 5.5)) + lp * 1.4 * (asset.loop ? 0.7 : Math.exp(-t * 4.5));
+          } else if (r === 'wpn_mortar' || r === 'flyby') {
+            const doppler = Math.exp(-Math.pow((norm - 0.5) * 4, 2));
+            s = lp * 2.2 * doppler + Math.sin(2 * Math.PI * (520 * (1.3 - 0.6 * norm)) * t) * doppler * 0.65;
+          } else if (r === 'horn' || r === 'telegraph' || r === 'alarm' || r === 'alarm_loop' || r === 'fuse_loop' || r === 'boss_shift') {
+            const mod = r === 'fuse_loop' ? (280 + 750 * norm) : (r === 'alarm' || r === 'alarm_loop' ? (660 + 220 * Math.sign(Math.sin(2 * Math.PI * 6 * t))) : 220 * pVar);
+            const env = asset.loop ? 0.75 : Math.min(1, t / 0.03) * Math.exp(-t * 1.8);
+            s = (Math.sin(2 * Math.PI * mod * t) * 0.6 + Math.sin(2 * Math.PI * (mod * 1.498) * t) * 0.45) * env;
+          } else if (r === 'pickup_xp' || r === 'level_up') {
+            const f1 = (r === 'level_up' ? 440 : 660) * pVar;
+            const f2 = norm > 0.45 ? f1 * 1.5 : f1;
+            const env = Math.min(1, t / 0.015) * Math.exp(-t * (r === 'level_up' ? 2.6 : 11));
+            s = (Math.sin(2 * Math.PI * f2 * t) * 0.7 + Math.sin(2 * Math.PI * (f2 * 2) * t) * 0.25) * env;
+          } else {
+            // ui_tone
+            const fUi = 840 * pVar;
+            s = Math.sin(2 * Math.PI * fUi * t) * Math.exp(-t * 28) * 0.7 + (w - lp) * Math.exp(-t * 45) * 0.4;
+          }
+
+          L[i] = softClip(s * 1.35, 1.75);
+        }
+
+        const outChannels = R ? [L, R] : [L];
+        const peakDbfs = finalizeMaster(outChannels, asset.targetPeak, { isLoop: asset.loop, maxCeilHz: 3800 });
+        return { channels: outChannels, peakDbfs };
+      }
+
+      function getOrRenderAsset(asset) {
+        if (renderCache.has(asset.fileName)) {
+          return renderCache.get(asset.fileName);
+        }
+        const res = synthesizeAsset(asset);
+        renderCache.set(asset.fileName, res);
+        return res;
+      }
+
+      // =========================================================================
+      // 5. 24-BIT SIGNED INTEGER PCM WAV ENCODER & CHUNKED STORE ZIP BUILDER
+      // =========================================================================
+      function encodeWav24(channelsArr, sampleRate = 48000) {
+        const numCh = channelsArr.length;
+        const len = channelsArr[0].length;
+        const blockAlign = numCh * 3;
+        const dataSize = len * blockAlign;
+        const buf = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buf);
+        const bytes = new Uint8Array(buf);
+
+        const putStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+        putStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        putStr(8, 'WAVE');
+        putStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numCh, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 24, true);
+        putStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        let off = 44;
+        if (numCh === 1) {
+          const c0 = channelsArr[0];
+          for (let i = 0; i < len; i++) {
+            const s = Math.max(-1.0, Math.min(1.0, c0[i]));
+            const v = s < 0 ? Math.round(s * 8388608) : Math.round(s * 8388607);
+            bytes[off] = v & 0xFF;
+            bytes[off + 1] = (v >> 8) & 0xFF;
+            bytes[off + 2] = (v >> 16) & 0xFF;
+            off += 3;
+          }
+        } else {
+          const c0 = channelsArr[0], c1 = channelsArr[1];
+          for (let i = 0; i < len; i++) {
+            const sL = Math.max(-1.0, Math.min(1.0, c0[i]));
+            const vL = sL < 0 ? Math.round(sL * 8388608) : Math.round(sL * 8388607);
+            bytes[off] = vL & 0xFF; bytes[off + 1] = (vL >> 8) & 0xFF; bytes[off + 2] = (vL >> 16) & 0xFF;
+            const sR = Math.max(-1.0, Math.min(1.0, c1[i]));
+            const vR = sR < 0 ? Math.round(sR * 8388608) : Math.round(sR * 8388607);
+            bytes[off + 3] = vR & 0xFF; bytes[off + 4] = (vR >> 8) & 0xFF; bytes[off + 5] = (vR >> 16) & 0xFF;
+            off += 6;
+          }
+        }
+        return bytes;
+      }
+
+      const CRC32_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(data) {
+        let crc = 0xFFFFFFFF;
+        for (let i = 0; i < data.length; i++) crc = CRC32_TABLE[(crc ^ data[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+
+      class ChunkedZipBuilder {
+        constructor() {
+          this.enc = new TextEncoder();
+          this.parts = [];
+          this.central = [];
+          this.offset = 0;
+          this.dosTime = (12 << 11);
+          this.dosDate = ((2026 - 1980) << 9) | (12 << 5) | 13;
+        }
+
+        addFile(relPath, uint8Data) {
+          const nameBytes = this.enc.encode(relPath);
+          const sum = crc32(uint8Data);
+          const sz = uint8Data.length;
+
+          const lh = new ArrayBuffer(30 + nameBytes.length);
+          const lv = new DataView(lh);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(10, this.dosTime, true);
+          lv.setUint16(12, this.dosDate, true);
+          lv.setUint32(14, sum, true);
+          lv.setUint32(18, sz, true);
+          lv.setUint32(22, sz, true);
+          lv.setUint16(26, nameBytes.length, true);
+          new Uint8Array(lh, 30).set(nameBytes);
+
+          this.parts.push(new Uint8Array(lh), uint8Data);
+
+          const ch = new ArrayBuffer(46 + nameBytes.length);
+          const cv = new DataView(ch);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint16(12, this.dosTime, true);
+          cv.setUint16(14, this.dosDate, true);
+          cv.setUint32(16, sum, true);
+          cv.setUint32(20, sz, true);
+          cv.setUint32(24, sz, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, this.offset, true);
+          new Uint8Array(ch, 46).set(nameBytes);
+
+          this.central.push(new Uint8Array(ch));
+          this.offset += lh.byteLength + sz;
+        }
+
+        finalizeBlob() {
+          const cOff = this.offset;
+          let cSize = 0;
+          for (const rec of this.central) {
+            this.parts.push(rec);
+            cSize += rec.length;
+          }
+          const eocd = new ArrayBuffer(22);
+          const ev = new DataView(eocd);
+          ev.setUint32(0, 0x06054b50, true);
+          ev.setUint16(8, this.central.length, true);
+          ev.setUint16(10, this.central.length, true);
+          ev.setUint32(12, cSize, true);
+          ev.setUint32(16, cOff, true);
+          this.parts.push(new Uint8Array(eocd));
+          return new Blob(this.parts, { type: 'application/zip' });
+        }
+      }
+
+      // =========================================================================
+      // 6. FULL 708-ROW MANIFEST & PROVENANCE GENERATORS
+      // =========================================================================
+      function buildMasterManifestCsv(subset = MASTER_CATALOG) {
+        const header = 'index,batch,domain,relative_path,asset_id,variation,duration_sec,sample_count,channels,sample_rate_hz,bit_depth,loop_flag,peak_dbfs,transcript,notes';
+        const rows = subset.map(a => {
+          const cached = renderCache.get(a.fileName);
+          const pk = cached ? cached.peakDbfs.toFixed(2) : a.targetPeak.toFixed(2);
+          return [
+            a.index, a.batch, `"${a.domain}"`, `"${a.relPath}"`, a.assetId, a.variation,
+            a.duration.toFixed(4), a.samples, a.channels, SAMPLE_RATE, BIT_DEPTH,
+            a.loop ? 'true' : 'false', pk,
+            `"${(a.transcript || '').replace(/"/g, '""')}"`,
+            `"${a.desc.replace(/"/g, '""')}"`
+          ].join(',');
+        });
+        return [header, ...rows].join('\n');
+      }
+
+      function buildMasterManifestMd(subset = MASTER_CATALOG, title = 'Complete 708-Asset Master Library (Batches 01–05)') {
+        const lines = [
+          `# WRECKONING — ${title}`,
+          '',
+          '- **Technical Standard:** 48,000 Hz, 24-bit Signed Integer PCM WAV (`AudioFormat=1`, `BitsPerSample=24`)',
+          `- **Total Files:** ${subset.length} WAV Masters (Batch 01: 51 · Batch 02: 350 · Batch 03: 134 · Batch 04: 122 · Batch 05: 51)`,
+          '- **Provenance:** 100% original procedural DSP synthesis; zero third-party samples or external dependencies.',
+          '',
+          '| # | Batch | Relative Path | Asset ID | Duration (s) | Channels | Loop | Peak dBFS | Design Notes / Transcript |',
+          '|---:|---|---|---|---:|---|---|---|---|'
+        ];
+        for (const a of subset) {
+          const cached = renderCache.get(a.fileName);
+          const pk = cached ? `${cached.peakDbfs.toFixed(2)} dBFS` : `${a.targetPeak.toFixed(2)} dBFS`;
+          lines.push(`| ${a.index} | ${a.batch} | \`${a.relPath}\` | \`${a.assetId}\` | ${a.duration.toFixed(4)} | ${a.channels === 2 ? 'Stereo' : 'Mono'} | ${a.loop ? 'Yes' : 'No'} | ${pk} | ${a.desc} |`);
+        }
+        return lines.join('\n');
+      }
+
+      function buildProvenanceTxt() {
+        return [
+          'WRECKONING — COMPLETE 708-ASSET MASTER AUDIO LIBRARY (BATCHES 01–05)',
+          '=====================================================================',
+          'Total Assets: 708 WAV Masters (48,000 Hz, 24-bit Signed Integer PCM)',
+          '  - Batch 01 (Core Vertical Slice & Dead End):     51 files',
+          '  - Batch 02 (Full Arsenal & Enemy Roster):       350 files',
+          '  - Batch 03 (Progression, Status, UI & Events):  134 files',
+          '  - Batch 04 (World & Soundtrack):                122 files',
+          '  - Batch 05 (Advanced Polish & Final Master):     51 files',
+          'Provenance: 100% original deterministic DSP synthesis generated in-browser.',
+          'Zero third-party samples, recordings, or external libraries were used.'
+        ].join('\n');
+      }
+
+      // =========================================================================
+      // 7. WEB AUDIO ENGINE & INTERACTIVE SANDBOX CONTROLLERS
+      // =========================================================================
+      let audioCtx = null;
+      let masterGain = null;
+      let masterAnalyser = null;
+      let timeData = null;
+      let freqData = null;
+
+      let activeRowSrc = null;
+      let activeRowFile = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new Ctx({ sampleRate: SAMPLE_RATE });
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.85;
+          masterAnalyser = audioCtx.createAnalyser();
+          masterAnalyser.fftSize = 512;
+          timeData = new Float32Array(masterAnalyser.fftSize);
+          freqData = new Uint8Array(masterAnalyser.frequencyBinCount);
+          masterGain.connect(masterAnalyser);
+          masterAnalyser.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      }
+
+      function channelsToAudioBuffer(ctx, chArr) {
+        const buf = ctx.createBuffer(chArr.length, chArr[0].length, SAMPLE_RATE);
+        for (let c = 0; c < chArr.length; c++) buf.getChannelData(c).set(chArr[c]);
+        return buf;
+      }
+
+      function setMonitorStatus(asset, peakDbfs) {
+        document.getElementById('monitorTop').textContent =
+          `PLAYING // [${asset.batch}] ${asset.relPath} (${asset.channels === 2 ? 'STEREO' : 'MONO'} · ${asset.duration.toFixed(2)}s)`;
+        document.getElementById('monitorBot').textContent =
+          `48,000 Hz · 24-Bit PCM · Peak: ${peakDbfs.toFixed(2)} dBFS · ${asset.loop ? 'SEAMLESS LOOP' : 'ONE-SHOT'}`;
+      }
+
+      function playOneShot(asset) {
+        const ctx = ensureAudio();
+        const { channels, peakDbfs } = getOrRenderAsset(asset);
+        setMonitorStatus(asset, peakDbfs);
+        const src = ctx.createBufferSource();
+        src.buffer = channelsToAudioBuffer(ctx, channels);
+        src.connect(masterGain);
+        src.start(0);
+        return src;
+      }
+
+      function toggleRosterRowPlay(asset) {
+        const ctx = ensureAudio();
+        if (activeRowSrc && activeRowFile === asset.fileName) {
+          try { activeRowSrc.stop(); } catch (_) {}
+          activeRowSrc = null;
+          activeRowFile = null;
+          renderRosterTable();
+          return;
+        }
+        if (activeRowSrc) {
+          try { activeRowSrc.stop(); } catch (_) {}
+          activeRowSrc = null;
+        }
+        const { channels, peakDbfs } = getOrRenderAsset(asset);
+        setMonitorStatus(asset, peakDbfs);
+
+        const src = ctx.createBufferSource();
+        src.buffer = channelsToAudioBuffer(ctx, channels);
+        src.loop = asset.loop;
+        src.connect(masterGain);
+        src.start(0);
+
+        activeRowSrc = src;
+        activeRowFile = asset.fileName;
+        renderRosterTable();
+
+        src.onended = () => {
+          if (activeRowFile === asset.fileName) {
+            activeRowSrc = null;
+            activeRowFile = null;
+            renderRosterTable();
+          }
+        };
+      }
+
+      // --- Module 2: 6-Stage Adaptive 4-Stem Music Mixer ---
+      const STAGE_PREFIX = {
+        dead_end_drive: 'mus_dead_end_',
+        training: 'mus_training_',
+        scrap_city: 'mus_scrap_city_',
+        terminal: 'mus_terminal_',
+        gridlock: 'mus_gridlock_',
+        final: 'mus_final_'
+      };
+      const STEMS = ['foundation', 'tension', 'combat', 'critical'];
+      const stemState = {
+        foundation: { gain: 0.9, mute: false, solo: false, node: null, src: null },
+        tension:    { gain: 0.85, mute: false, solo: false, node: null, src: null },
+        combat:     { gain: 0.9, mute: false, solo: false, node: null, src: null },
+        critical:   { gain: 0.0, mute: false, solo: false, node: null, src: null }
+      };
+      let musicPlaying = false;
+      let musicStartCtx = 0;
+      let musicLoopDur = 16.27;
+      let bossOverlaySrc = null;
+      let finalMinSrc = null;
+
+      function updateStemGains() {
+        const anySolo = STEMS.some(s => stemState[s].solo);
+        STEMS.forEach(s => {
+          const st = stemState[s];
+          if (st.node && audioCtx) {
+            const audible = anySolo ? st.solo : !st.mute;
+            st.node.gain.setTargetAtTime(audible ? st.gain : 0, audioCtx.currentTime, 0.03);
+          }
+        });
+      }
+
+      function stopMusicMixer() {
+        STEMS.forEach(s => {
+          if (stemState[s].src) {
+            try { stemState[s].src.stop(); } catch (_) {}
+            stemState[s].src = null;
+          }
+        });
+        if (bossOverlaySrc) { try { bossOverlaySrc.stop(); } catch (_) {} bossOverlaySrc = null; }
+        if (finalMinSrc) { try { finalMinSrc.stop(); } catch (_) {} finalMinSrc = null; }
+        document.getElementById('toggleBossOverlayBtn').classList.remove('active');
+        document.getElementById('toggleFinalMinOverlayBtn').classList.remove('active');
+        musicPlaying = false;
+      }
+
+      function startMusicMixer(offsetSec = 0) {
+        stopMusicMixer();
+        const ctx = ensureAudio();
+        const stageKey = document.getElementById('musicStageSelect').value;
+        const prefix = STAGE_PREFIX[stageKey];
+
+        const now = ctx.currentTime + 0.02;
+        STEMS.forEach(stem => {
+          const asset = MASTER_CATALOG.find(a => a.fileName === `${prefix}${stem}.wav`);
+          if (!asset) return;
+          musicLoopDur = asset.duration;
+          const { channels } = getOrRenderAsset(asset);
+          const gNode = ctx.createGain();
+          stemState[stem].node = gNode;
+          gNode.connect(masterGain);
+
+          const src = ctx.createBufferSource();
+          src.buffer = channelsToAudioBuffer(ctx, channels);
+          src.loop = true;
+          src.connect(gNode);
+          src.start(now, offsetSec % asset.duration);
+          stemState[stem].src = src;
+        });
+
+        updateStemGains();
+        musicStartCtx = now - offsetSec;
+        musicPlaying = true;
+        document.getElementById('monitorTop').textContent = `MIXER SYNC // ${stageKey.toUpperCase()} (4 STEMS PHASE-LOCKED)`;
+      }
+
+      // --- Module 3: Multi-Engine RPM Crossfader & Telemetry ---
+      const ENG_BANDS = ['idle_loop', 'low_loop', 'mid_loop', 'high_loop'];
+      const engNodes = {};
+      let engRunning = false;
+      const auxLoops = {};
+
+      function stopEngineRig() {
+        ENG_BANDS.forEach(b => {
+          if (engNodes[b]?.src) { try { engNodes[b].src.stop(); } catch (_) {} }
+          delete engNodes[b];
+        });
+        Object.keys(auxLoops).forEach(k => {
+          try { auxLoops[k].stop(); } catch (_) {}
+          delete auxLoops[k];
+        });
+        document.querySelectorAll('#tabEngines button.active').forEach(b => b.classList.remove('active'));
+        engRunning = false;
+      }
+
+      function updateRpmCrossfade() {
+        const val = parseInt(document.getElementById('rpmThrottleSlider').value, 10) / 100;
+        const rpm = Math.round(850 + val * 6950);
+        const zone = val < 0.25 ? 'IDLE' : val < 0.55 ? 'LOW CRUISE' : val < 0.82 ? 'MID LOAD' : 'HIGH REDLINE';
+        document.getElementById('rpmReadout').textContent = `${rpm} RPM (${zone})`;
+
+        const pos = val * 3; // 0..3 across 4 bands
+        ENG_BANDS.forEach((band, idx) => {
+          const dist = Math.abs(pos - idx);
+          const w = dist >= 1 ? 0 : Math.cos(dist * Math.PI * 0.5);
+          if (engNodes[band]?.gain && audioCtx) {
+            engNodes[band].gain.gain.setTargetAtTime(w * 0.85, audioCtx.currentTime, 0.04);
+          }
+        });
+      }
+
+      function startEngineRig() {
+        stopEngineRig();
+        const ctx = ensureAudio();
+        const fam = document.getElementById('engineFamilySelect').value;
+        const startAsset = MASTER_CATALOG.find(a => a.fileName === `eng_${fam}_start.wav`);
+        if (startAsset) playOneShot(startAsset);
+
+        const now = ctx.currentTime + 0.02;
+        ENG_BANDS.forEach(band => {
+          const asset = MASTER_CATALOG.find(a => a.fileName === `eng_${fam}_${band}.wav`);
+          if (!asset) return;
+          const { channels } = getOrRenderAsset(asset);
+          const g = ctx.createGain();
+          g.gain.value = 0;
+          g.connect(masterGain);
+
+          const src = ctx.createBufferSource();
+          src.buffer = channelsToAudioBuffer(ctx, channels);
+          src.loop = true;
+          src.connect(g);
+          src.start(now);
+          engNodes[band] = { src, gain: g };
+        });
+        engRunning = true;
+        updateRpmCrossfade();
+      }
+
+      function toggleAuxLoop(key, fileName, btnEl) {
+        const ctx = ensureAudio();
+        if (auxLoops[key]) {
+          try { auxLoops[key].stop(); } catch (_) {}
+          delete auxLoops[key];
+          btnEl.classList.remove('active');
+          return;
+        }
+        const asset = MASTER_CATALOG.find(a => a.fileName === fileName);
+        if (!asset) return;
+        const { channels, peakDbfs } = getOrRenderAsset(asset);
+        setMonitorStatus(asset, peakDbfs);
+        const src = ctx.createBufferSource();
+        src.buffer = channelsToAudioBuffer(ctx, channels);
+        src.loop = true;
+        src.connect(masterGain);
+        src.start(0);
+        auxLoops[key] = src;
+        btnEl.classList.add('active');
+      }
+
+      function stopAllAudio() {
+        if (activeRowSrc) { try { activeRowSrc.stop(); } catch (_) {} activeRowSrc = null; activeRowFile = null; }
+        stopMusicMixer();
+        stopEngineRig();
+        document.getElementById('voiceTxDot').classList.remove('live');
+        document.getElementById('voiceTxLabel').textContent = 'RX STANDBY';
+        renderRosterTable();
+      }
+
+      // =========================================================================
+      // 8. POPULATE ALL 5 MODULES & PAGINATED 708-ROW ROSTER TABLE
+      // =========================================================================
+      const BATCH_LIST = ['ALL', 'B01', 'B02', 'B03', 'B04', 'B05'];
+      const DOMAIN_LIST = [
+        'ALL', 'Music', 'Engines & Vehicles', 'Weapons & Evolutions',
+        'Impacts & Destruction', 'Enemies & Bosses', 'Progression & Player',
+        'UI & Events', 'Weather & World', 'Onboard Voice'
+      ];
+      const CHANNEL_LIST = ['ALL', 'MONO', 'STEREO'];
+
+      let filterBatch = 'ALL';
+      let filterDomain = 'ALL';
+      let filterChannel = 'ALL';
+      let filterSearch = '';
+      let currentPage = 1;
+      const PAGE_SIZE = 100;
+
+      function getFilteredAssets() {
+        const q = filterSearch.trim().toLowerCase();
+        return MASTER_CATALOG.filter(a => {
+          if (filterBatch !== 'ALL' && a.batch !== filterBatch) return false;
+          if (filterDomain !== 'ALL' && a.domain !== filterDomain) return false;
+          if (filterChannel === 'MONO' && a.channels !== 1) return false;
+          if (filterChannel === 'STEREO' && a.channels !== 2) return false;
+          if (q) {
+            const hay = `${a.fileName} ${a.relPath} ${a.assetId} ${a.domain} ${a.transcript} ${a.desc}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderFilterBars() {
+        const bBar = document.getElementById('batchPills');
+        bBar.innerHTML = '';
+        BATCH_LIST.forEach(b => {
+          const cnt = b === 'ALL' ? MASTER_CATALOG.length : MASTER_CATALOG.filter(a => a.batch === b).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pill ${filterBatch === b ? 'active' : ''}`;
+          btn.textContent = `${b} (${cnt})`;
+          btn.addEventListener('click', () => { filterBatch = b; currentPage = 1; renderFilterBars(); renderRosterTable(); });
+          bBar.appendChild(btn);
+        });
+
+        const cBar = document.getElementById('channelPills');
+        cBar.innerHTML = '';
+        CHANNEL_LIST.forEach(c => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pill ${filterChannel === c ? 'cat-active' : ''}`;
+          btn.textContent = c;
+          btn.addEventListener('click', () => { filterChannel = c; currentPage = 1; renderFilterBars(); renderRosterTable(); });
+          cBar.appendChild(btn);
+        });
+
+        const dBar = document.getElementById('domainPills');
+        dBar.innerHTML = '';
+        DOMAIN_LIST.forEach(d => {
+          const cnt = d === 'ALL' ? MASTER_CATALOG.length : MASTER_CATALOG.filter(a => a.domain === d).length;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `pill ${filterDomain === d ? 'cat-active' : ''}`;
+          btn.textContent = `${d} (${cnt})`;
+          btn.addEventListener('click', () => { filterDomain = d; currentPage = 1; renderFilterBars(); renderRosterTable(); });
+          dBar.appendChild(btn);
+        });
+      }
+
+      function renderRosterTable() {
+        const list = getFilteredAssets();
+        const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const slice = list.slice(start, start + PAGE_SIZE);
+
+        document.getElementById('rosterCountBadge').textContent = `SHOWING ${list.length} OF ${MASTER_CATALOG.length}`;
+        document.getElementById('pageInfoText').textContent = `Page ${currentPage} of ${totalPages} (Rows ${list.length ? start + 1 : 0}–${start + slice.length} of ${list.length})`;
+        document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+        document.getElementById('nextPageBtn').disabled = currentPage >= totalPages;
+
+        const tbody = document.getElementById('rosterBody');
+        const frag = document.createDocumentFragment();
+
+        slice.forEach(asset => {
+          const isPlaying = activeRowFile === asset.fileName;
+          const cached = renderCache.get(asset.fileName);
+          const pk = cached ? `${cached.peakDbfs.toFixed(2)} dB` : `${asset.targetPeak.toFixed(1)} dB`;
+
+          const tr = document.createElement('tr');
+          if (isPlaying) tr.className = 'playing';
+
+          tr.innerHTML = `
+            <td class="mono" style="color: var(--text-dim);">${String(asset.index).padStart(3, '0')}</td>
+            <td><span class="badge b-batch">${asset.batch}</span></td>
+            <td><button type="button" class="btn btn-xs play-btn ${isPlaying ? 'btn-amber active' : ''}">${isPlaying ? '■ STOP' : '▶ PLAY'}</button></td>
+            <td>
+              <div class="mono" style="font-weight: 700; color: #fff;">${asset.fileName}</div>
+              <div style="font-size: 11px; color: var(--text-muted); margin-top: 1px;">${asset.desc}</div>
+            </td>
+            <td class="mono" style="font-size: 10px; color: var(--text-muted);">${asset.relPath}</td>
+            <td style="font-size: 11px; color: #d1d5db;">${asset.domain}</td>
+            <td><span class="badge ${asset.channels === 2 ? 'b-stereo' : 'b-mono'}">${asset.channels === 2 ? 'STEREO' : 'MONO'}</span></td>
+            <td class="mono">${asset.duration.toFixed(2)}s</td>
+            <td><span class="badge ${asset.loop ? 'b-loop' : 'b-oneshot'}">${asset.loop ? 'LOOP' : '1-SHOT'}</span></td>
+            <td class="mono" style="color: ${cached ? '#22d3ee' : '#9ca3af'};">${pk}</td>
+            <td><button type="button" class="btn btn-xs btn-emerald dl-btn">⬇ .WAV</button></td>
+          `;
+
+          tr.querySelector('.play-btn').addEventListener('click', () => toggleRosterRowPlay(asset));
+          tr.querySelector('.dl-btn').addEventListener('click', () => {
+            const { channels } = getOrRenderAsset(asset);
+            const wav = encodeWav24(channels, SAMPLE_RATE);
+            downloadBlob(new Blob([wav], { type: 'audio/wav' }), asset.fileName);
+            renderRosterTable();
+            showToast(`Exported ${asset.fileName} (48 kHz · 24-bit ${asset.channels === 2 ? 'Stereo' : 'Mono'} PCM)`);
+          });
+
+          frag.appendChild(tr);
+        });
+
+        tbody.innerHTML = '';
+        tbody.appendChild(frag);
+      }
+
+      function populateInteractiveSandboxes() {
+        // Module 2: Stem Fader Cards
+        const stemGrid = document.getElementById('stemFaderGrid');
+        STEMS.forEach(stem => {
+          const st = stemState[stem];
+          const card = document.createElement('div');
+          card.className = 'card-box';
+          card.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+              <h3 style="margin: 0; color: var(--amber);">${stem.toUpperCase()} STEM</h3>
+              <div style="display: flex; gap: 4px;">
+                <button type="button" class="btn btn-xs mute-btn">M</button>
+                <button type="button" class="btn btn-xs solo-btn">S</button>
+              </div>
+            </div>
+            <input type="range" class="stem-vol" min="0" max="100" value="${Math.round(st.gain * 100)}" />
+            <div class="mono" style="font-size: 10px; color: var(--text-muted); margin-top: 4px; text-align: right;">
+              GAIN: <span class="vol-lbl">${Math.round(st.gain * 100)}%</span>
+            </div>
+          `;
+          const mBtn = card.querySelector('.mute-btn');
+          const sBtn = card.querySelector('.solo-btn');
+          const sl = card.querySelector('.stem-vol');
+          const lbl = card.querySelector('.vol-lbl');
+
+          mBtn.addEventListener('click', () => { st.mute = !st.mute; mBtn.classList.toggle('btn-red', st.mute); mBtn.classList.toggle('active', st.mute); updateStemGains(); });
+          sBtn.addEventListener('click', () => { st.solo = !st.solo; sBtn.classList.toggle('btn-cyan', st.solo); sBtn.classList.toggle('active', st.solo); updateStemGains(); });
+          sl.addEventListener('input', () => { st.gain = parseInt(sl.value, 10) / 100; lbl.textContent = `${sl.value}%`; updateStemGains(); });
+          stemGrid.appendChild(card);
+        });
+
+        // Module 3: Vehicle Telemetry Pads
+        const telemGrid = document.getElementById('telemetryPadGrid');
+        [
+          'veh_nitro_ignite_01.wav', 'veh_tires_skid_01.wav', 'veh_brake_squeal_01.wav',
+          'veh_gear_shift_up_01.wav', 'veh_gear_shift_down_01.wav', 'veh_turbo_blowoff_01.wav',
+          'veh_suspension_impact_01.wav', 'veh_pothole_hit_01.wav'
+        ].forEach(fn => {
+          const asset = MASTER_CATALOG.find(a => a.fileName === fn);
+          if (!asset) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-xs';
+          btn.textContent = asset.assetId.replace('veh_', '').toUpperCase();
+          btn.addEventListener('click', () => playOneShot(asset));
+          telemGrid.appendChild(btn);
+        });
+
+        // Module 4: Base Weapons + Evolution Layers + 8 Signatures + Enemies
+        const wpnSel = document.getElementById('stackWeaponSelect');
+        [
+          'wpn_machine_gun_01.wav', 'wpn_scattergun_01.wav', 'wpn_autocannon_01.wav',
+          'wpn_railgun_01.wav', 'wpn_saw_blade_launch_01.wav', 'wpn_cryo_jet_burst_01.wav',
+          'wpn_tesla_arc_01.wav', 'wpn_mortar_fire_01.wav', 'wpn_plasma_cutter_01.wav'
+        ].forEach(fn => {
+          const a = MASTER_CATALOG.find(x => x.fileName === fn);
+          if (!a) return;
+          const opt = document.createElement('option');
+          opt.value = a.fileName;
+          opt.textContent = `${a.fileName} (${a.duration.toFixed(2)}s)`;
+          wpnSel.appendChild(opt);
+        });
+
+        const evoSel = document.getElementById('stackEvoSelect');
+        MASTER_CATALOG.filter(a => a.assetId.startsWith('evo_layer_')).forEach(a => {
+          const opt = document.createElement('option');
+          opt.value = a.fileName;
+          opt.textContent = `${a.fileName} (${a.duration.toFixed(2)}s)`;
+          evoSel.appendChild(opt);
+        });
+
+        const sigGrid = document.getElementById('evoSigPadGrid');
+        MASTER_CATALOG.filter(a => a.assetId.endsWith('_signature')).forEach(a => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-xs btn-amber';
+          btn.textContent = a.assetId.replace('evo_', '').replace('_signature', '').replace('_', ' ').toUpperCase();
+          btn.addEventListener('click', () => {
+            document.getElementById('weaponStatusTag').textContent = a.fileName;
+            playOneShot(a);
+          });
+          sigGrid.appendChild(btn);
+        });
+
+        const enemyGrid = document.getElementById('enemyPadGrid');
+        MASTER_CATALOG.filter(a => a.domain === 'Enemies & Bosses' && !a.loop).forEach(a => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-xs btn-purple';
+          btn.textContent = a.assetId.replace('enemy_', '').toUpperCase();
+          btn.addEventListener('click', () => playOneShot(a));
+          enemyGrid.appendChild(btn);
+        });
+
+        // Module 5: 14 Voice Terminal Buttons & Soundboard
+        const voiceGrid = document.getElementById('voiceTerminalGrid');
+        let txTimer = null;
+        MASTER_CATALOG.filter(a => a.domain === 'Onboard Voice').forEach(a => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-xs btn-cyan';
+          btn.textContent = `🎙 ${a.shortLabel}`;
+          btn.addEventListener('click', () => {
+            playOneShot(a);
+            document.getElementById('voiceTxDot').classList.add('live');
+            document.getElementById('voiceTxLabel').textContent = 'TX ACTIVE';
+            document.getElementById('voiceTranscriptOut').textContent = `"${a.transcript.toUpperCase()}"`;
+            clearTimeout(txTimer);
+            txTimer = setTimeout(() => {
+              document.getElementById('voiceTxDot').classList.remove('live');
+              document.getElementById('voiceTxLabel').textContent = 'RX STANDBY';
+            }, Math.round(a.duration * 1000) + 120);
+          });
+          voiceGrid.appendChild(btn);
+        });
+
+        const sbGrid = document.getElementById('soundboardPadGrid');
+        [
+          'event_circuit_start.wav', 'event_elite_arrival.wav', 'event_boss_arrival.wav',
+          'event_boss_defeated.wav', 'event_scrap_rush_start.wav', 'crate_open_legendary.wav',
+          'prog_evolution_composite.wav', 'pickup_level_up.wav', 'player_critical_enter.wav',
+          'player_revive_01.wav', 'ui_confirm_01.wav', 'ui_invalid_01.wav'
+        ].forEach(fn => {
+          const a = MASTER_CATALOG.find(x => x.fileName === fn);
+          if (!a) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-xs btn-emerald';
+          btn.textContent = a.assetId.toUpperCase();
+          btn.addEventListener('click', () => playOneShot(a));
+          sbGrid.appendChild(btn);
+        });
+      }
+
+      // =========================================================================
+      // 9. MEMORY-SAFE CHUNKED ZIP EXPORTER & REAL-TIME OSCILLOSCOPE
+      // =========================================================================
+      function downloadBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => {
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+        }, 500);
+      }
+
+      let zipBusy = false;
+      async function exportBatchZip(batchCode) {
+        if (zipBusy) return;
+        zipBusy = true;
+
+        const subset = MASTER_CATALOG.filter(a => a.batch === batchCode);
+        const drawer = document.getElementById('batchProgressDrawer');
+        const lbl = document.getElementById('batchProgressLabel');
+        const fill = document.getElementById('batchProgressFill');
+        const pctEl = document.getElementById('batchProgressPct');
+        drawer.classList.add('visible');
+
+        const zip = new ChunkedZipBuilder();
+        const total = subset.length;
+
+        for (let i = 0; i < total; i++) {
+          const asset = subset[i];
+          const pct = Math.round(((i + 1) / total) * 100);
+          lbl.textContent = `[${batchCode}] Rendering ${i + 1}/${total}: ${asset.relPath} (48 kHz · 24-bit PCM)...`;
+          fill.style.width = `${pct}%`;
+          pctEl.textContent = `${pct}%`;
+
+          // Yield to browser event loop every file so UI stays 100% responsive
+          await new Promise(r => setTimeout(r, 0));
+
+          const { channels } = getOrRenderAsset(asset);
+          const wavBytes = encodeWav24(channels, SAMPLE_RATE);
+          zip.addFile(asset.relPath, wavBytes);
+
+          // Memory-safe cleanup: release long stereo music PCM buffers right after encoding into ZIP
+          if (asset.duration > 4.0) {
+            renderCache.delete(asset.fileName);
+          }
+        }
+
+        const enc = new TextEncoder();
+        zip.addFile(`MANIFEST_${batchCode}.md`, enc.encode(buildMasterManifestMd(subset, `${batchCode} Master Audio Manifest`)));
+        zip.addFile(`MANIFEST_${batchCode}.csv`, enc.encode(buildMasterManifestCsv(subset)));
+        zip.addFile('PROVENANCE.txt', enc.encode(buildProvenanceTxt()));
+
+        lbl.textContent = `Finalizing chunked ZIP archive for ${batchCode}...`;
+        await new Promise(r => setTimeout(r, 10));
+
+        const zipName = `wreckoning_${batchCode.toLowerCase()}_master_${total}_wavs.zip`;
+        downloadBlob(zip.finalizeBlob(), zipName);
+        renderRosterTable();
+        showToast(`Downloaded ${zipName} (${total} 24-bit WAVs + Manifests)`);
+
+        setTimeout(() => {
+          drawer.classList.remove('visible');
+          fill.style.width = '0%';
+          zipBusy = false;
+        }, 900);
+      }
+
+      function exportMasterManifestsZip() {
+        const zip = new ChunkedZipBuilder();
+        const enc = new TextEncoder();
+        zip.addFile('MASTER_MANIFEST.csv', enc.encode(buildMasterManifestCsv(MASTER_CATALOG)));
+        zip.addFile('MASTER_MANIFEST.md', enc.encode(buildMasterManifestMd(MASTER_CATALOG)));
+        zip.addFile('PROVENANCE.txt', enc.encode(buildProvenanceTxt()));
+        downloadBlob(zip.finalizeBlob(), 'wreckoning_master_manifests_708_assets.zip');
+        showToast('Downloaded wreckoning_master_manifests_708_assets.zip (708-row CSV + MD + Provenance)');
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        box.textContent = msg;
+        box.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => box.classList.remove('show'), 3600);
+      }
+
+      function startVisualizer() {
+        const canvas = document.getElementById('visualizerCanvas');
+        const ctx = canvas.getContext('2d');
+
+        function frame() {
+          const dpr = window.devicePixelRatio || 1;
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(120, Math.floor(rect.width * dpr));
+          const h = Math.max(28, Math.floor(rect.height * dpr));
+          if (canvas.width !== w || canvas.height !== h) {
+            canvas.width = w;
+            canvas.height = h;
+          }
+
+          ctx.clearRect(0, 0, w, h);
+          const midY = h / 2;
+
+          if (masterAnalyser && timeData && freqData) {
+            masterAnalyser.getByteFrequencyData(freqData);
+            const bars = 36;
+            const bw = w / bars;
+            for (let b = 0; b < bars; b++) {
+              const mag = freqData[b * 2] / 255;
+              const bh = mag * h * 0.85;
+              ctx.fillStyle = 'rgba(34, 211, 238, 0.26)';
+              ctx.fillRect(b * bw, h - bh, bw - 1, bh);
+            }
+
+            masterAnalyser.getFloatTimeDomainData(timeData);
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 1.5 * dpr;
+            ctx.beginPath();
+            const slice = w / timeData.length;
+            let x = 0;
+            for (let i = 0; i < timeData.length; i++) {
+              const y = midY - timeData[i] * (midY * 0.9);
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+              x += slice;
+            }
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = 'rgba(245, 158, 11, 0.3)';
+            ctx.beginPath();
+            ctx.moveTo(0, midY);
+            ctx.lineTo(w, midY);
+            ctx.stroke();
+          }
+
+          if (musicPlaying && audioCtx && musicLoopDur > 0) {
+            const pos = (audioCtx.currentTime - musicStartCtx) % musicLoopDur;
+            document.getElementById('musicClockText').textContent = `${pos.toFixed(2)}s / ${musicLoopDur.toFixed(2)}s`;
+            document.getElementById('musicScrubSlider').value = Math.round((pos / musicLoopDur) * 1000);
+          }
+
+          requestAnimationFrame(frame);
+        }
+        requestAnimationFrame(frame);
+      }
+
+      // =========================================================================
+      // 10. EVENT WIRING & BOOTSTRAP
+      // =========================================================================
+      function wireEvents() {
+        // Tab Switching
+        document.getElementById('navTabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('.nav-tab');
+          if (!btn) return;
+          document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+          document.querySelectorAll('.module-panel').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab).classList.add('active');
+        });
+
+        // Master Gain & Global Stop
+        document.getElementById('masterGainSlider').addEventListener('input', (e) => {
+          const v = parseInt(e.target.value, 10);
+          document.getElementById('masterGainLabel').textContent = `${v}%`;
+          if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(v / 100, audioCtx.currentTime, 0.02);
+        });
+        document.getElementById('stopAllAudioBtn').addEventListener('click', stopAllAudio);
+
+        // Batch ZIP Exporters & Master Manifests ZIP
+        document.querySelectorAll('button[data-batch-zip]').forEach(btn => {
+          btn.addEventListener('click', () => exportBatchZip(btn.dataset.batchZip));
+        });
+        document.getElementById('exportManifestZipBtn').addEventListener('click', exportMasterManifestsZip);
+
+        // Module 1 Search & Pagination
+        document.getElementById('rosterSearch').addEventListener('input', (e) => {
+          filterSearch = e.target.value;
+          currentPage = 1;
+          renderRosterTable();
+        });
+        document.getElementById('prevPageBtn').addEventListener('click', () => { if (currentPage > 1) { currentPage--; renderRosterTable(); } });
+        document.getElementById('nextPageBtn').addEventListener('click', () => { currentPage++; renderRosterTable(); });
+
+        // Module 2 Music Mixer Controls
+        document.getElementById('musicPlayBtn').addEventListener('click', () => startMusicMixer(0));
+        document.getElementById('musicWrapTestBtn').addEventListener('click', () => startMusicMixer(Math.max(0, musicLoopDur - 3.0)));
+        document.getElementById('musicStopBtn').addEventListener('click', stopMusicMixer);
+        document.getElementById('musicStageSelect').addEventListener('change', () => { if (musicPlaying) startMusicMixer(0); });
+        document.getElementById('musicScrubSlider').addEventListener('input', (e) => {
+          const pos = (parseInt(e.target.value, 10) / 1000) * musicLoopDur;
+          document.getElementById('musicClockText').textContent = `${pos.toFixed(2)}s / ${musicLoopDur.toFixed(2)}s`;
+          if (musicPlaying) startMusicMixer(pos);
+        });
+
+        document.getElementById('toggleBossOverlayBtn').addEventListener('click', (e) => {
+          const ctx = ensureAudio();
+          if (bossOverlaySrc) {
+            try { bossOverlaySrc.stop(); } catch (_) {}
+            bossOverlaySrc = null;
+            e.target.classList.remove('active');
+            return;
+          }
+          const asset = MASTER_CATALOG.find(a => a.fileName === 'mus_boss_overlay.wav');
+          const { channels } = getOrRenderAsset(asset);
+          const src = ctx.createBufferSource();
+          src.buffer = channelsToAudioBuffer(ctx, channels);
+          src.loop = true;
+          src.connect(masterGain);
+          src.start(0);
+          bossOverlaySrc = src;
+          e.target.classList.add('active');
+        });
+
+        document.getElementById('toggleFinalMinOverlayBtn').addEventListener('click', (e) => {
+          const ctx = ensureAudio();
+          if (finalMinSrc) {
+            try { finalMinSrc.stop(); } catch (_) {}
+            finalMinSrc = null;
+            e.target.classList.remove('active');
+            return;
+          }
+          const asset = MASTER_CATALOG.find(a => a.fileName === 'mus_final_minute_overlay.wav');
+          const { channels } = getOrRenderAsset(asset);
+          const src = ctx.createBufferSource();
+          src.buffer = channelsToAudioBuffer(ctx, channels);
+          src.loop = false;
+          src.connect(masterGain);
+          src.start(0);
+          finalMinSrc = src;
+          e.target.classList.add('active');
+          src.onended = () => { if (finalMinSrc === src) { finalMinSrc = null; e.target.classList.remove('active'); } };
+        });
+
+        // Module 3 Multi-Engine Controls
+        document.getElementById('engineStartBtn').addEventListener('click', startEngineRig);
+        document.getElementById('engineStallBtn').addEventListener('click', () => {
+          const fam = document.getElementById('engineFamilySelect').value;
+          stopEngineRig();
+          const a = MASTER_CATALOG.find(x => x.fileName === `eng_${fam}_stall.wav`);
+          if (a) playOneShot(a);
+        });
+        document.getElementById('engineShutdownBtn').addEventListener('click', () => {
+          const fam = document.getElementById('engineFamilySelect').value;
+          stopEngineRig();
+          const a = MASTER_CATALOG.find(x => x.fileName === `eng_${fam}_shutdown.wav`);
+          if (a) playOneShot(a);
+        });
+        document.getElementById('engineFamilySelect').addEventListener('change', () => { if (engRunning) startEngineRig(); });
+        document.getElementById('rpmThrottleSlider').addEventListener('input', updateRpmCrossfade);
+
+        document.getElementById('toggleNitroLoopBtn').addEventListener('click', (e) => toggleAuxLoop('nitro', 'veh_nitro_loop.wav', e.target));
+        document.getElementById('toggleAsphaltLoopBtn').addEventListener('click', (e) => toggleAuxLoop('asphalt', 'veh_tires_asphalt_loop.wav', e.target));
+        document.getElementById('toggleGravelLoopBtn').addEventListener('click', (e) => toggleAuxLoop('gravel', 'veh_tires_gravel_loop.wav', e.target));
+        document.getElementById('toggleRattleLoopBtn').addEventListener('click', (e) => toggleAuxLoop('rattle', 'veh_low_durability_loop.wav', e.target));
+
+        // Module 4 Weapon + Evo Layer Stacking & Enemy Sequences
+        document.getElementById('fireBaseBtn').addEventListener('click', () => {
+          const a = MASTER_CATALOG.find(x => x.fileName === document.getElementById('stackWeaponSelect').value);
+          if (a) { document.getElementById('weaponStatusTag').textContent = a.fileName; playOneShot(a); }
+        });
+        document.getElementById('fireEvoBtn').addEventListener('click', () => {
+          const a = MASTER_CATALOG.find(x => x.fileName === document.getElementById('stackEvoSelect').value);
+          if (a) { document.getElementById('weaponStatusTag').textContent = a.fileName; playOneShot(a); }
+        });
+        document.getElementById('fireStackedBtn').addEventListener('click', () => {
+          const ctx = ensureAudio();
+          const wAsset = MASTER_CATALOG.find(x => x.fileName === document.getElementById('stackWeaponSelect').value);
+          const eAsset = MASTER_CATALOG.find(x => x.fileName === document.getElementById('stackEvoSelect').value);
+          if (!wAsset || !eAsset) return;
+          document.getElementById('weaponStatusTag').textContent = `STACK: ${wAsset.fileName} + ${eAsset.fileName}`;
+          const now = ctx.currentTime + 0.01;
+
+          const s1 = ctx.createBufferSource();
+          s1.buffer = channelsToAudioBuffer(ctx, getOrRenderAsset(wAsset).channels);
+          s1.connect(masterGain);
+          s1.start(now);
+
+          const s2 = ctx.createBufferSource();
+          s2.buffer = channelsToAudioBuffer(ctx, getOrRenderAsset(eAsset).channels);
+          s2.connect(masterGain);
+          s2.start(now);
+        });
+
+        document.querySelectorAll('button[data-seq]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const ctx = ensureAudio();
+            const seq = btn.dataset.seq;
+            const sched = (fn, delaySec) => {
+              const a = MASTER_CATALOG.find(x => x.fileName === fn);
+              if (!a) return;
+              const src = ctx.createBufferSource();
+              src.buffer = channelsToAudioBuffer(ctx, getOrRenderAsset(a).channels);
+              src.connect(masterGain);
+              src.start(ctx.currentTime + delaySec);
+            };
+            if (seq === 'charger') {
+              sched('enemy_charge_telegraph_01.wav', 0);
+              sched('enemy_charge_execute_01.wav', 0.56);
+            } else if (seq === 'bomber') {
+              sched('enemy_bomber_fuse_loop.wav', 0);
+              sched('enemy_bomber_detonate.wav', 1.15);
+            } else if (seq === 'warden') {
+              sched('enemy_warden_artillery_warn.wav', 0);
+              sched('enemy_warden_artillery_fire.wav', 0.65);
+            } else if (seq === 'overlord') {
+              sched('enemy_overlord_volley_warn.wav', 0);
+              sched('enemy_overlord_volley_fire.wav', 0.70);
+            } else if (seq === 'boss_kill') {
+              sched('enemy_boss_enrage.wav', 0);
+              sched('enemy_boss_shield_break.wav', 0.95);
+              sched('enemy_boss_death.wav', 1.65);
+            }
+          });
+        });
+      }
+
+      window.addEventListener('DOMContentLoaded', () => {
+        renderFilterBars();
+        renderRosterTable();
+        populateInteractiveSandboxes();
+        wireEvents();
+        startVisualizer();
+      });
+    })();
+  </script>
+</body>
+</html>
