@@ -1,9 +1,9 @@
 // Authored expansion layouts.
 export const EXPANSION_LAYOUTS={
-"miresovereign":{"name":"Mire Sovereign","brief":"A mud-armored guardian holds a narrow approach with ranged support.","radius":3,"enemies":[["b",0,-1,8,"rustwarden"],["m",2,-1,5,"hunter"],["b2",1,1,5,"sentinel"]],"h":[[0,-1,1],[1,1,1],[0,0,-1],[1,0,-1]],"walls":[[0,-2]],"mud":[[0,0],[1,0],[0,1],[1,-1]],"objective":null},
-"drownedcolossus":{"name":"Drowned Colossus","brief":"A displacement specialist guards a broken causeway above the mire.","radius":4,"enemies":[["b",0,-1,9,"gravelord"],["m",2,-1,6,"hunter"],["as",1,1,6,null]],"h":[[0,-1,1],[0,0,-2],[1,0,-1],[1,1,1],[2,-1,1]],"walls":[[0,-2]],"mud":[[0,0],[1,0],[0,1],[1,-1]],"objective":null},
-"fallenarchitect":{"name":"Fallen Architect","brief":"An elevated guardian and Earthbinder defend fractured ancient foundations.","radius":3,"enemies":[["b",0,-1,8,"riftwarden"],["sh",2,-1,5,null],["m",1,1,5,"hunter"]],"h":[[0,-1,1],[2,-1,2],[1,1,1],[0,0,-1]],"walls":[[1,0],[0,-2]],"mud":[],"objective":null},
-"oathkeeper":{"name":"Oathkeeper","brief":"A guardian draws protection from a Mender behind ancient walls.","radius":4,"enemies":[["b",0,-1,9,"siegekeeper"],["me",1,-2,6,null],["b2",1,1,7,"breaker"]],"h":[[0,-1,1],[1,-2,1],[1,1,1],[0,0,-1]],"walls":[[1,-1],[0,-2]],"mud":[],"objective":null},
+"miresovereign":{"name":"Mire Sovereign","brief":"A mud-armored guardian holds a narrow approach with ranged support.","radius":3,"enemies":[["b",0,-1,8,"miresovereign"],["m",2,-1,5,"hunter"],["b2",1,1,5,"sentinel"]],"h":[[0,-1,1],[1,1,1],[0,0,-1],[1,0,-1]],"walls":[[0,-2]],"mud":[[0,0],[1,0],[0,1],[1,-1]],"objective":null},
+"drownedcolossus":{"name":"Drowned Colossus","brief":"A displacement specialist guards a broken causeway above the mire.","radius":4,"enemies":[["b",0,-1,9,"drownedcolossus"],["m",2,-1,6,"hunter"],["as",1,1,6,null]],"h":[[0,-1,1],[0,0,-2],[1,0,-1],[1,1,1],[2,-1,1]],"walls":[[0,-2]],"mud":[[0,0],[1,0],[0,1],[1,-1]],"objective":null},
+"fallenarchitect":{"name":"Fallen Architect","brief":"An elevated guardian and Earthbinder defend fractured ancient foundations.","radius":3,"enemies":[["b",0,-1,8,"fallenarchitect"],["sh",2,-1,5,null],["m",1,1,5,"hunter"]],"h":[[0,-1,1],[2,-1,2],[1,1,1],[0,0,-1]],"walls":[[1,0],[0,-2]],"mud":[],"objective":null},
+"oathkeeper":{"name":"Oathkeeper","brief":"A guardian draws protection from a Mender behind ancient walls.","radius":4,"enemies":[["b",0,-1,9,"oathkeeper"],["me",1,-2,6,null],["b2",1,1,7,"breaker"]],"h":[[0,-1,1],[1,-2,1],[1,1,1],[0,0,-1]],"walls":[[1,-1],[0,-2]],"mud":[],"objective":null},
 
   "floodgate": {
     "name": "Floodgate",
