@@ -60,7 +60,7 @@ const soundtrack=[
 ['victory','Beyond the Battlefield','12-beyond-the-battlefield'],
 ['defeat','Not Yet Forgotten','13-not-yet-forgotten']
 ];
-const soundtrackBosses=new Set('warden rustwarden oracle glassoracle titan gravelord marshal siegekeeper tempest thunderhand colossus riftwarden obsidian ashmarshal ashqueen voidoracle worldbreaker lasttitan'.split(' '));
+const soundtrackBosses=new Set('miresovereign drownedcolossus fallenarchitect oathkeeper warden rustwarden oracle glassoracle titan gravelord marshal siegekeeper tempest thunderhand colossus riftwarden obsidian ashmarshal ashqueen voidoracle worldbreaker lasttitan'.split(' '));
 const soundtrackId=id=>tabletopTheme(id).key+(soundtrackBosses.has(id)?'-boss':'');
 function createSoundtrack(fallback){
  const player=new Audio();player.loop=true;player.preload='none';
