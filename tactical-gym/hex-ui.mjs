@@ -57,7 +57,9 @@ const audio=createAudio({enabled:preference(SOUND_KEY,'on'),volume:volumePrefere
  function uiMenuButton(target){return target?.closest?.('#title-screen button,#dialog button')??null;}
  document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;const b=e.target?.closest?.('#actions button[data-action]')??uiMenuButton(e.target);if(!b||b.contains(e.relatedTarget))return;playUI('hover');});
  document.addEventListener('pointerdown',e=>{const b=e.target?.closest?.('#actions button,#end')??uiMenuButton(e.target);if(b?.disabled&&e.button===0)playUI('error');},true);
- document.addEventListener('click',e=>{const b=uiMenuButton(e.target);if(!b||!e.isTrusted||b.disabled)return;const label=(b.getAttribute('aria-label')??b.textContent).trim();playUI(b.getAttribute('aria-disabled')==='true'?'error':b.id==='close'||/^(back\b|cancel\b|close\b|return\b)/i.test(label)?'cancel':'confirm');},true);
+ document.addEventListener('click',e=>{const b=uiMenuButton(e.target);if(!b||!e.isTrusted||b.disabled)return;const label=(b.getAttribute('aria-label')??b.textContent).trim();// The longer chime marks a committed transition into play, not menu navigation.
+ const launch=b.id==='title-practice'||b.id==='title-learn'||(b.id==='title-continue'&&expedition?.status==='battle')||b.matches('.training-start,.training-lesson,.encounter-catalog-card,[data-route]')||(b.classList.contains('setup-launch')&&!expeditionTitlePreview(expedition))||label==='Replace expedition'||label==='Resume expedition'||label==='Return to saved encounter'||(/^Begin (new|extended|classic) expedition/.test(label)&&!b.classList.contains('setup-launch'))||(label==='Launch test battle'&&validateBuild(labDraft));
+ playUI(b.getAttribute('aria-disabled')==='true'?'error':launch?'end':b.id==='close'||/^(back\b|cancel\b|close\b|return\b)/i.test(label)?'cancel':'confirm');},true);
  $('dialog').addEventListener('cancel',()=>playUI('cancel'));
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopUISamples();});
 
