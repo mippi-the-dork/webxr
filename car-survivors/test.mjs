@@ -188,3 +188,15 @@ assert.equal(sanitizeAudio({music:0}).music,0);
 
 import {rainCount} from './night.mjs';
 assert.ok(rainCount('dead-end',1920,1080)>1000);assert.ok(rainCount('training',1920,1080)<rainCount('final',1920,1080));{const p=trackPoint(0),a=groundMist('dead-end',0,p.x,p.z),b=groundMist('dead-end',5,p.x,p.z);assert.ok(a.some(q=>q.alpha>.1));assert.notDeepEqual(a,b);assert.ok(a.some(q=>q.alpha===0));}
+
+// Road avoidance must retain its chosen lane even when pursuit changes sides.
+{for(const st of stages)for(const o of makeRoadObstacles(st.id).filter(o=>o.kind!=='pothole'))for(const dir of [-1,1]){
+ const lane=o.lane<100?112:88,e={...trackPoint(o.a-dir*.045,o.lane),kind:'car',hp:10,speed:5,yaw:0},target={a:o.a+dir*.15,r:o.lane};
+ const first=avoidRoadObstacle(e,target,[o]);assert.equal(first.r,lane);assert.equal(e.roadBypass.dir,dir);
+ Object.assign(e,trackPoint(o.a-dir*.02,lane));const reverse={a:o.a-dir*.15,r:o.lane};assert.equal(avoidRoadObstacle(e,reverse,[o]).r,lane);assert.equal(e.roadBypass.dir,dir);
+ Object.assign(e,trackPoint(o.a+dir*.09,lane));assert.deepEqual(avoidRoadObstacle(e,target,[o]),target);assert.equal(e.roadBypass,null);
+ const car={...trackPoint(o.a-dir*.065,o.lane),kind:'car',hp:10,speed:6,yaw:0,velocity:0},s={roadObstacles:[o]};let passed=false,collisions=0;
+ for(let i=0;i<1200;i++){const previous={x:car.x,z:car.z};steerEnemy(car,avoidRoadObstacle(car,target,[o]),1/60);if(roadBlocked(car,[o]))collisions++;resolveRoadMotion(s,car,previous,1/60);assert.ok(inside(car.x,car.z,.7));const a=Math.atan2(Math.sin(trackCoords(car.x,car.z).a-o.a),Math.cos(trackCoords(car.x,car.z).a-o.a));if(a*dir>.065){passed=true;break}}
+ assert.ok(passed,st.id+' '+o.kind+' '+dir+' failed to pass');assert.ok(collisions<30,st.id+' excessive obstacle contact');
+}}
+console.log('Committed road bypass, direction persistence and clearance tests passed');
