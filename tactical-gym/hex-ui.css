@@ -860,3 +860,32 @@ body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse a
 .hex-world-tactical[data-kind=revive]{border-color:#ffdf9c;color:#fff0c8;}
 .hex-tactical-label[data-kind=support]{fill:#d5f8e2;}
 .hex-tactical-label[data-kind=revive]{fill:#fff0c8;}
+
+/* Hex-138F: reward cards respond to the actual available dialog width. */
+#dialog .reward-deck{grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:10px;min-width:0;}
+#dialog .reward-deck>*{min-width:0;}
+#dialog .reward-card-top{flex-wrap:wrap;align-items:baseline;row-gap:2px;}
+#dialog .reward-set{min-width:0;gap:5px;line-height:1.3;overflow-wrap:break-word;}
+#dialog .reward-set>small{font-size:11px;line-height:1.4;margin:0;white-space:normal;}
+#dialog .reward-set-pips{flex-wrap:wrap;min-width:0;}
+#dialog .reward-set-pips span{flex:0 0 13px;box-sizing:border-box;}
+#dialog .reward-change{grid-template-columns:minmax(0,1fr) auto auto auto;gap:4px;}
+#dialog .reward-change>span:first-child{min-width:0;overflow-wrap:break-word;}
+#dialog .reward-change .reward-before,#dialog .reward-change .reward-after{white-space:nowrap;font-variant-numeric:tabular-nums;}
+@media(max-width:520px){
+ #dialog .reward-deck{grid-template-columns:minmax(0,1fr);gap:9px;}
+ #dialog #dialog-content .reward-collectible{display:grid;grid-template-columns:70px minmax(0,1fr);gap:6px 10px;padding:10px;align-content:start;}
+ #dialog .reward-collectible>*{grid-column:1/-1;min-width:0;}
+ #dialog .reward-collectible>.reward-art-stage{grid-column:1;grid-row:2/4;min-height:72px;align-self:stretch;}
+ #dialog .reward-collectible>.reward-name{grid-column:2;grid-row:2;align-self:end;}
+ #dialog .reward-collectible>.reward-owner{grid-column:2;grid-row:3;align-self:start;}
+ #dialog .reward-collectible>.reward-effect{font-size:12px;line-height:1.4;}
+ #dialog .reward-collectible>.reward-claim{min-height:32px;display:grid;place-items:center;margin-top:2px;}
+ #dialog .reward-alternatives{grid-template-columns:minmax(0,1fr);}
+}
+@media(max-height:500px) and (orientation:landscape){
+ #dialog .reward-art-stage{min-height:70px;}
+ #dialog .reward-art-stage .stone-art{width:58px;height:64px;}
+ #dialog #dialog-content .reward-collectible{gap:6px;padding:9px;}
+}
+@media(pointer:coarse){#dialog #dialog-content .reward-collectible:hover{transform:none;}}
