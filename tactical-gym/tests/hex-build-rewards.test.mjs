@@ -352,3 +352,16 @@ test('training offers one eligible specialization per hero and preserves the act
  const injured=structuredClone(r);injured.hp.v=3;assert.ok(!campOptions(injured).filter(o=>o.id.startsWith('train-')).some(o=>MODIFIERS[o.id.slice(6)].unit==='v'));
  assert.deepEqual(campOptions(r),campOptions(r));assert.ok(chooseCamp(r,offers[0].id));assert.equal(campOptions(r).length,0);
 });
+
+test('shrine offers distinct eligible heroes and purification removes the selected curse',()=>{
+ const r=newExpedition(2,null,24);r.stage=6;r.status='route';r.hp={v:12,r:8,g:9};
+ const offers=campOptions(r).filter(o=>o.id.startsWith('shrine-'));assert.equal(offers.length,3);
+ assert.equal(new Set(offers.map(o=>MODIFIERS[o.id.slice(7)].unit)).size,3);
+ for(const o of offers){const id=o.id.slice(7),m=MODIFIERS[id],next=campPreview(r,o.id);assert.ok(m.curse);assert.ok(!m.requires||r.modifiers.includes(m.requires));assert.equal(next.hp[m.unit],r.hp[m.unit]-4);assert.ok(next.modifiers.includes(id));}
+ const legacy=structuredClone(r);delete legacy.shrineChoice;assert.equal(campOptions(legacy).filter(o=>o.id.startsWith('shrine-')).length,1);
+ const injured=structuredClone(r);injured.hp.v=4;assert.ok(!campOptions(injured).filter(o=>o.id.startsWith('shrine-')).some(o=>MODIFIERS[o.id.slice(7)].unit==='v'));
+ const id=offers[0].id.slice(7);assert.ok(chooseCamp(r,offers[0].id));assert.equal(campOptions(r).length,0);
+ r.stage=7;assert.equal(campOptions(r).length,0);r.stage=10;r.seed=2;
+ r.modifiers.push('edge');const purify=campPreview(r,'purify-'+id);assert.ok(purify);assert.ok(!purify.modifiers.includes(id));assert.ok(purify.modifiers.includes('edge'));assert.deepEqual(purify.hp,r.hp);
+ assert.ok(chooseCamp(r,'purify-'+id));assert.equal(campOptions(r).length,0);
+});
