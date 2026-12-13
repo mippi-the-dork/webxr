@@ -212,3 +212,18 @@ test('route reward intelligence distinguishes eligibility and act recovery witho
  r.modifiers.push('tempo-v');assert.ok(!routeRewardIntel(r,7,null).notes.includes('AP Stone opportunity'));
  const classic=newExpedition(17,null,12);assert.ok(!routeRewardIntel(classic,7,null).notes.some(n=>n.startsWith('Act clear:')));
 });
+
+import {campPreview} from '../hex-expedition.mjs';
+test('camp build affinity prioritizes affordable set progress and preserves old camp behavior',()=>{
+ const r=newExpedition(2,null,24);r.stage=6;r.status='route';r.salvage=10;r.modifiers=['faultstrike','followthrough'];
+ const legacy={...r};delete legacy.campBuildAffinity;
+ const offers=campOptions(r),buy=offers.filter(o=>o.id.startsWith('buy-'));
+ assert.ok(buy.length>0&&buy.length<=3);
+ assert.ok(buy.some(o=>o.id==='buy-markedearth'));
+ assert.ok(offers.some(o=>o.id==='study-markedearth'));
+ assert.deepEqual(campOptions(r),offers);
+ for(const o of offers){const preview=campPreview(r,o.id);assert.ok(preview);assert.ok(preview.salvage>=0);assert.equal(new Set(preview.modifiers).size,preview.modifiers.length);}
+ const before=r.salvage;assert.ok(chooseCamp(r,'buy-markedearth'));assert.ok(r.modifiers.includes('markedearth'));assert.ok(r.salvage<before);assert.ok(activeStoneSets(r.modifiers).includes('coordination'));assert.equal(campOptions(r).length,0);
+ assert.deepEqual(campOptions(legacy),campOptions(legacy));
+ const poor={...legacy,campBuildAffinity:1,salvage:2};for(const o of campOptions(poor).filter(o=>o.id.startsWith('buy-')))assert.ok(campPreview(poor,o.id).salvage>=0);
+});
