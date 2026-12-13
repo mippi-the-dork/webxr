@@ -185,3 +185,6 @@ import {musicIntensity,musicStep,musicDuck} from './music.mjs';
 assert.equal(sanitizeAudio({}).music,.4);
 assert.equal(sanitizeAudio({music:.25}).music,.25);
 assert.equal(sanitizeAudio({music:0}).music,0);
+
+import {rainCount} from './night.mjs';
+assert.ok(rainCount('dead-end',1920,1080)>1000);assert.ok(rainCount('training',1920,1080)<rainCount('final',1920,1080));{const p=trackPoint(0),a=groundMist('dead-end',0,p.x,p.z),b=groundMist('dead-end',5,p.x,p.z);assert.ok(a.some(q=>q.alpha>.1));assert.notDeepEqual(a,b);assert.ok(a.some(q=>q.alpha===0));}
