@@ -15,14 +15,17 @@ on:
 jobs:
   baseline:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node car-survivors/benchmark.mjs | tee benchmark.jsonl
+      - run: set -o pipefail; node car-survivors/benchmark.mjs | tee benchmark.jsonl
+      - run: set -o pipefail; BENCH_SECONDS=1800 BENCH_VEHICLES=outlaw BENCH_DRIVERS=avoid,collect,park-after-five BENCH_BUILDS=evolution BENCH_STAGES=dead-end,scrap-city,terminal,gridlock,final,training node car-survivors/benchmark.mjs | tee extended.jsonl
       - uses: actions/upload-artifact@v4
         with:
           name: wreckoning-baseline
-          path: benchmark.jsonl
+          path: |
+            benchmark.jsonl
+            extended.jsonl

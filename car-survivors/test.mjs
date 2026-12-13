@@ -169,3 +169,5 @@ import {nearestVisual,activeAttribute,inventorySignature} from './render-perform
 
 import {frameSampler,diagnosticText} from './diagnostics.mjs';
 {const f=frameSampler(3);assert.equal(f.summary(),null);for(const frame of [10,20,30,40])f.push({frame,simulation:2,render:3,interface:1,steps:1});const a=f.summary();assert.equal(a.samples,3);assert.equal(a.frame,30);assert.equal(a.p95,40);assert.equal(a.simulation,2);assert.ok(diagnosticText(a,create(),'2d',null).includes('CPU timings only'));f.reset();assert.equal(f.summary(),null);assert.deepEqual(nearestVisual([{x:1,z:1}],{x:0,z:0},0),[])}
+
+{const q=benchmarkRun({driver:'avoid',seconds:8,seed:123});assert.ok(q.final.distance>0);for(const key of ['bossWarnings','bossArtillery','bossHits','bossDamage','potholeHits','roadCollisions'])assert.ok(Number.isFinite(q.final[key])&&q.final[key]>=0);assert.equal(q.final.rawDropped,q.final.rawCollected+q.final.groundXP)}
