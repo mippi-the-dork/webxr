@@ -253,8 +253,8 @@ test('camp forge prefers spare ingredients to active set components',()=>{
  
 // Matched synthetic victories isolate camp opportunity costs from combat skill.
 // Apply identical authored attrition per stage; never infer human win rates from these paths.
-function studyCampEconomy(seed,length,policy,attrition,independent){
- const r=newExpedition(seed,null,length);if(!independent)delete r.independentMerchant;
+function studyCampEconomy(seed,length,policy,attrition,independent,medical){
+ const r=newExpedition(seed,null,length);if(!independent)delete r.independentMerchant;if(!medical)delete r.medicalSupplies;
  const counts={},opportunities={},metrics={earned:0,spent:0,vaultIncome:0,merchantVisits:0,affordableVisits:0,merchantChoices:0,healingAvailable:0,healingForgone:0,hpRestored:0,hpSacrificed:0,setsCompleted:0,setsBroken:0,peakSalvage:0};
  const sumHP=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
  const maxHP={v:12,r:8,g:9};
@@ -275,7 +275,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent){
    assert.ok(entries.every(e=>e.next&&e.next.salvage>=0));
    for(const kind of new Set(entries.map(e=>e.kind)))opportunities[kind]=(opportunities[kind]??0)+1;
    const healing=entries.filter(e=>e.kind==='rest'||e.kind==='rescue');
-   const merchant=entries.filter(e=>e.kind==='buy');
+   const merchant=entries.filter(e=>e.kind==='buy'||e.kind==='medic');
    if(stage>=4&&(seed+stage)%4===0){metrics.merchantVisits++;if(merchant.length)metrics.affordableVisits++;metrics.merchantChoices+=merchant.length;}
    if(healing.length)metrics.healingAvailable++;
    const value=e=>{
@@ -287,7 +287,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent){
     if(policy==='recovery')return gain*5+build-price*.5;
     return gain*.8+build-price*.65;
    };
-   if(independent){const purchase=merchant.filter(e=>value(e)>0).sort((a,b)=>value(b)-value(a))[0];if(purchase){assert.ok(chooseCamp(r,purchase.id));metrics.spent+=balance-r.salvage;counts.buy=(counts.buy??0)+1;const after=activeStoneSets(r.modifiers);metrics.setsCompleted+=after.filter(id=>!beforeSets.has(id)).length;beforeSets=new Set(after);balance=r.salvage;entries=campOptions(r).map(o=>({id:o.id,kind:o.id.split('-')[0],next:campPreview(r,o.id)}));assert.ok(!entries.some(e=>e.kind==='buy'));}else entries=entries.filter(e=>e.kind!=='buy');}
+   if(independent){const purchase=merchant.filter(e=>value(e)>0).sort((a,b)=>value(b)-value(a))[0];if(purchase){assert.ok(chooseCamp(r,purchase.id));metrics.spent+=balance-r.salvage;counts[purchase.kind]=(counts[purchase.kind]??0)+1;metrics.hpRestored+=Math.max(0,sumHP(r.hp)-hp);hp=sumHP(r.hp);const after=activeStoneSets(r.modifiers);metrics.setsCompleted+=after.filter(id=>!beforeSets.has(id)).length;beforeSets=new Set(after);balance=r.salvage;entries=campOptions(r).map(o=>({id:o.id,kind:o.id.split('-')[0],next:campPreview(r,o.id)}));assert.ok(!entries.some(e=>e.kind==='buy'||e.kind==='medic'));}else entries=entries.filter(e=>e.kind!=='buy'&&e.kind!=='medic');}
    entries.sort((a,b)=>value(b)-value(a));
    const chosen=entries[0];assert.ok(chooseCamp(r,chosen.id));assert.equal(campOptions(r).length,0);
    counts[chosen.kind]=(counts[chosen.kind]??0)+1;
@@ -304,11 +304,11 @@ function studyCampEconomy(seed,length,policy,attrition,independent){
  return {seed,length,policy,attrition,counts,opportunities,...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp)};
 }
 test('camp economy compares matched spending and recovery policies',()=>{
- for(const independent of [false,true])for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['hoard','recovery','build']){
-  const rows=[1,2,3,4,17,43,211,999].map(seed=>studyCampEconomy(seed,length,policy,attrition,independent));
+ for(const [independent,medical] of [[false,false],[true,false],[true,true]])for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['hoard','recovery','build']){
+  const rows=[1,2,3,4,17,43,211,999].map(seed=>studyCampEconomy(seed,length,policy,attrition,independent,medical));
   const totals=Object.fromEntries(Object.keys(rows[0]).filter(k=>typeof rows[0][k]==='number'&&!['seed','length'].includes(k)).map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
   const counts={},opportunities={};for(const row of rows){for(const [k,v] of Object.entries(row.counts))counts[k]=(counts[k]??0)+v;for(const [k,v] of Object.entries(row.opportunities))opportunities[k]=(opportunities[k]??0)+v;}
-  console.log('HEX_CAMP_ECONOMY '+JSON.stringify({independent,length,attrition,policy,n:rows.length,...totals,counts,opportunities}));
+  console.log('HEX_CAMP_ECONOMY '+JSON.stringify({independent,medical,length,attrition,policy,n:rows.length,...totals,counts,opportunities}));
  }
 });
 
@@ -320,3 +320,14 @@ test('camp economy compares matched spending and recovery policies',()=>{
  const saved=JSON.parse(JSON.stringify(r));assert.ok(chooseCamp(saved,'rest-v'));assert.equal(saved.hp.v,12);assert.equal(campOptions(saved).length,0);
  assert.ok(chooseCamp(legacy,id));assert.equal(campOptions(legacy).length,0);
  });
+
+test('paid medical supplies share purchase allowance and leave normal camp activity available',()=>{
+ const r=newExpedition(2,null,24);r.stage=6;r.status='route';r.salvage=10;r.hp={v:6,r:0,g:8};
+ assert.ok(campOptions(r).some(o=>o.id==='medic-v'));assert.ok(!campOptions(r).some(o=>o.id==='medic-r'||o.id==='medic-g'));
+ const legacy=structuredClone(r);delete legacy.medicalSupplies;assert.ok(!campOptions(legacy).some(o=>o.id.startsWith('medic-')));
+ const poor={...r,salvage:2};assert.ok(!campOptions(poor).some(o=>o.id.startsWith('medic-')));
+ const preview=campPreview(r,'medic-v');assert.equal(preview.hp.v,8);assert.equal(preview.salvage,7);assert.deepEqual(preview.modifiers,r.modifiers);
+ assert.ok(chooseCamp(r,'medic-v'));assert.ok(!campOptions(r).some(o=>o.id.startsWith('buy-')||o.id.startsWith('medic-')));
+ const saved=JSON.parse(JSON.stringify(r));assert.ok(chooseCamp(saved,'rest-v'));assert.equal(saved.hp.v,12);assert.equal(saved.salvage,7);assert.equal(campOptions(saved).length,0);
+ const buyer=structuredClone(legacy);buyer.medicalSupplies=1;const buy=campOptions(buyer).find(o=>o.id.startsWith('buy-'));assert.ok(buy);assert.ok(chooseCamp(buyer,buy.id));assert.ok(!campOptions(buyer).some(o=>o.id.startsWith('medic-')));
+});
