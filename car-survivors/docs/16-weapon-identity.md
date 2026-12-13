@@ -157,3 +157,6 @@ Each of the 31 single evolutions has an authored functional geometry configurati
 | mass-extinction | Demolition tag magazine |
 | singularity | Nested magnetic compression rails |
 | sunburst | Radial flare battery |
+
+## W9: Composite installation integration
+All eight composites retain independent attack modules with chassis-fixed shared mounting plates and colored power/feed buses across each occupied mounting region. This connects modules visually without rotating the support when weapons aim. The integration geometry is deliberately compact and procedural; it does not add attacks, equipment slots or alter recipes. Afterburn description corrected to reflect traction reduction rather than immobilization. Existing per-mesh limits remain, with crowded composite loadouts subject to visual budget review. W8 passed gameplay, browser and pacing tests; its Pages run was cancelled.

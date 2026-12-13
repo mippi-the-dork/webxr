@@ -1,3 +1,4 @@
+import {compositeSupports} from './composite-art.mjs';
 import {evolutionParts,evolutionDesigns} from './evolution-art.mjs';
 import {chassis} from './chassis.mjs';
 import {allWeapons,weaponStats,componentStats} from './weapon-data.mjs';
@@ -26,7 +27,7 @@ export function weaponMounts(weapons,c){
  else {y=c.bodyY;z=lane*c.length*.7;k*=Math.min(1,c.length/(n*.75))}
  if(region==='flanks'){for(const side of [-1,1]){const parts=m.parts.filter(p=>p.x*side>0).map(p=>({...p,x:p.x-side*.65}));out.push({...m,x:side*(c.width/2+.17),y,z,scale:k,parts:parts.length?parts:m.parts,yawOffset:0,fixed:true,side})}}
  else out.push({...m,x,y,z,scale:k,yawOffset:m.behavior==='rear'?Math.PI:0,fixed:region!=='roof'});
- }return out;
+ }return [...out,...compositeSupports(out,c)];
 }
 
 const clamp01=x=>Math.max(0,Math.min(1,x));

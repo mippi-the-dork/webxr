@@ -106,7 +106,7 @@ export const composites=[
       "furnace",
       "black-ice"
     ],
-    "desc": "Rearward volleys with burning and immobilizing trails",
+    "desc": "Rearward volleys with burning trails and traction-reducing lubricant",
     "tier": 2
   },
   {
