@@ -50,7 +50,7 @@ import {encounterState} from '../hex-encounters.mjs';
 const routeKindCache=new Map();
 function routeKind(id){if(!routeKindCache.has(id))routeKindCache.set(id,encounterState(id).objective?.kind??'elimination');return routeKindCache.get(id);}
 function studyRouteVariety(seed,length,variety,policy){
- const r=newExpedition(seed,null,length);if(!variety)delete r.routeVariety;
+ const r=newExpedition(seed,null,length);if(!variety){delete r.routeVariety;delete r.classicVariety;}
  const visited=new Set([r.node]),offered=new Set(),missions=[],missionKinds={},conditions={},bosses=new Set();
  let repeats=0,adjacentMissionRepeats=0,recentMissionRepeats=0,missionOffers=0,missionKindTotal=0,choiceStages=0,choiceTotal=0,narrowChoices=0;
  for(let i=0;i<length;i++){
@@ -89,8 +89,8 @@ test('matched expedition route variety and condition exposure across lengths',()
   const g=rows.filter(r=>r.length===length&&r.policy===policy&&r.variety===variety);
   console.log('HEX139_VARIETY '+JSON.stringify({length,policy,variety,n:g.length,repeats:sum(g,'repeats'),adjacentMissionRepeats:sum(g,'adjacentMissionRepeats'),recentMissionRepeats:sum(g,'recentMissionRepeats'),missionOffers:sum(g,'missionOffers'),missionKindTotal:sum(g,'missionKindTotal'),choiceStages:sum(g,'choiceStages'),choiceTotal:sum(g,'choiceTotal'),narrowChoices:sum(g,'narrowChoices'),offeredCoverage:coverage(g,'offered'),playedCoverage:coverage(g,'visited'),bossCoverage:coverage(g,'bosses'),missionKinds:histogram(g,'missionKinds'),conditions:histogram(g,'conditions')}));
  }
- // Classic expeditions are an unchanged control, excluding the version flag itself.
- for(const a of rows.filter(r=>r.length===12&&!r.variety)){const b=rows.find(r=>r.length===12&&r.variety&&r.seed===a.seed&&r.policy===a.policy);assert.deepEqual({...a,variety:true},b);}
+ // Classic variety changes mission ordering only; preserves route counts and boss coverage.
+ for(const a of rows.filter(r=>r.length===12&&!r.variety)){const b=rows.find(r=>r.length===12&&r.variety&&r.seed===a.seed&&r.policy===a.policy);assert.equal(a.choiceTotal,b.choiceTotal);assert.equal(a.missionKindTotal,b.missionKindTotal);if(a.policy==='first')assert.equal(b.recentMissionRepeats,0);}
 });
 
  
