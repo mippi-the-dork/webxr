@@ -27,3 +27,6 @@
 
 ## Current quality priorities
 [Pass 98 gameplay and presentation audit](./15-quality-audit.md) records the current source baseline, prioritized passes and manual acceptance requirements. Historical checklist rows remain unverified unless their acceptance criteria are met.
+
+## Weapon identity audit
+[Weapon-by-weapon identity and alignment](./16-weapon-identity.md) covers all 69 weapons, including proposed lore, current representations and prioritized mismatches.

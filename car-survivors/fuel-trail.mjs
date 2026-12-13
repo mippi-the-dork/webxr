@@ -1,0 +1,22 @@
+// Paired tire tracks emitted by distance. Overlapping patches cannot multiply contact DPS for the same weapon.
+import {constrain} from './track.mjs';
+export const FUEL_CAP=480;
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export function layFuelTrail(s,w,v){
+ const p=s.p,now={x:p.x,z:p.z,yaw:p.yaw||0},prev=w.fuelPose;w.fuelPose=now;if(!prev)return false;
+ const dx=now.x-prev.x,dz=now.z-prev.z,d=Math.hypot(dx,dz);if(d<.00001)return false;if(d>8){w.fuelCarry=0;return false}
+ const spacing=clamp(.6*v.interval/1.4,.28,.7),carry=Math.min(spacing,w.fuelCarry||0);let emitted=false;
+ s.fuelTrails??=[];for(let at=spacing-carry;at<=d+1e-8;at+=spacing){const t=at/d,a=prev.yaw+Math.atan2(Math.sin(now.yaw-prev.yaw),Math.cos(now.yaw-prev.yaw))*t,co=Math.cos(a),si=Math.sin(a),size=p.size||.72;
+ for(const side of [-1,1]){const x=prev.x+dx*t+side*co*.55*size-si*.65*size,z=prev.z+dz*t-side*si*.55*size-co*.65*size,q=constrain(x,z,.3);if(s.fuelTrails.length>=FUEL_CAP)s.fuelTrails.shift();s.fuelTrails.push({...q,source:w.id,life:v.life,total:v.life,radius:Math.max(.28,v.radius),damage:v.damage,burnDamage:v.burnDamage,burnDuration:v.burnDuration});emitted=true}}
+ w.fuelCarry=(carry+d)%spacing;return emitted;
+}
+export function resetFuelEmitters(s){for(const w of s.weapons){w.fuelPose=null;w.fuelCarry=0;for(const c of Object.values(w.componentState||{})){c.fuelPose=null;c.fuelCarry=0}}}
+export function trailRadius(q){return .28+(q.radius-.28)*clamp(1-q.life/q.total,0,1)}
+export function tickFuelTrails(s,grid,dt,damage){
+ const trails=s.fuelTrails||[],touch=new Map();if(!trails.length&&!s.enemies?.some(e=>e.burning))return;
+ for(const q of trails){q.life-=dt;if(q.life<=0)continue;const r=trailRadius(q);for(const e of grid.near(q.x,q.z,r+1.2)){if(e.hp<=0||Math.hypot(e.x-q.x,e.z-q.z)>r+(e.size||.72)*.45)continue;let bySource=touch.get(e);if(!bySource)touch.set(e,bySource=new Map());const old=bySource.get(q.source);if(!old||old.damage<q.damage)bySource.set(q.source,q)}}
+ for(const e of s.enemies||[]){if(e.hp<=0)continue;let b=e.burning;if(b){const elapsed=Math.min(dt,b.life);damage(e,b.dps*elapsed,e.x,e.z,0,s,b.source);b.life-=dt;if(b.life<=0)delete e.burning}
+ for(const q of touch.get(e)?.values()||[]){damage(e,q.damage*dt,e.x,e.z,0,s,q.source);b=e.burning;if(!b||q.burnDamage>=b.dps)e.burning={source:q.source,dps:q.burnDamage,life:Math.max(b?.life||0,q.burnDuration)}}
+ }s.fuelTrails=trails.filter(q=>q.life>0);
+}
+export function fuelVisuals(s){const out=[];for(const q of s.fuelTrails||[]){if(Math.hypot(q.x-s.p.x,q.z-s.p.z)>65)continue;const r=trailRadius(q),age=1-q.life/q.total,t=.5+.5*Math.sin(s.time*17+q.x*3+q.z*4);out.push({x:q.x,z:q.z,y:.12+r*.3,size:r*(.85+.2*t),alpha:Math.min(1,q.life/.35)*(.75+.25*t),color:age>.7?0xff6427:0xffb052})}for(const e of s.enemies||[])if(e.burning&&e.hp>0)out.push({x:e.x,z:e.z,y:.6,size:(e.size||.72)*.9,alpha:.85,color:0xff782d});return out}
