@@ -36,3 +36,5 @@ jobs:
       - run: node car-survivors/audio/weather-audio.test.mjs
 
       - run: node car-survivors/audio/interface-audio.test.mjs
+
+      - run: node car-survivors/audio/announcer.test.mjs

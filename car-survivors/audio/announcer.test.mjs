@@ -1,0 +1,5 @@
+import assert from 'node:assert/strict';
+import {snapshot,announcementCandidates,createAnnouncer} from './announcer.mjs';
+import {sanitizeAudio} from '../audio-events.mjs';
+const s={p:{hp:100,x:0,z:0},stats:{hp:100},enemies:[],engine:'running',rules:{duration:600},time:0};const before=snapshot(s);s.p.hp=20;assert.equal(announcementCandidates(before,snapshot(s),[])[0],'critical');s.p.hp=0;assert.deepEqual(announcementCandidates(before,snapshot(s),[]),['defeat']);assert.equal(sanitizeAudio({music:.4}).announcements,false);assert.equal(sanitizeAudio({announcements:true,voice:.2}).voice,.2);
+const ctx={currentTime:0,createGain:()=>({gain:{value:0},connect(){},disconnect(){}}),createBufferSource:()=>({connect(){},disconnect(){},start(){},stop(){this.onended?.()}})};const a=createAnnouncer(ctx,{},()=>({}));s.p.hp=100;a.update(s,[],true);s.p.hp=20;assert.equal(a.update(s,[],true),true);assert.equal(a.update(s,[],false),false);a.reset();assert.equal(a.active,false);console.log('Announcement state transitions, opt-in, priority and cleanup passed');
