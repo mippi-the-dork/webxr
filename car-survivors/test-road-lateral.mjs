@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import {lateralPreference,spreadRoadRoute} from './road-lateral.mjs';
+import {createRouteFollower,steerRoadEnemy} from './road-follow.mjs';
+import {vehicleClearance} from './vehicle-drive.mjs';
 import {createDestinationField} from './road-routing.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
@@ -21,3 +23,13 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  assert.ok(offsetRoutes>0,id);results.push({id,offsetRoutes});
 }
 console.log('Lateral route distribution fixtures passed '+JSON.stringify(results));
+
+ // Validate actual movement, not just the route geometry, on an open straight road.
+ const straightRuntime={...straight,boundaryIndex:null};
+ const group=Array.from({length:12},(_,i)=>({x:0,z:0,kind:'car',size:.72,speed:5,hp:10,velocity:0,yaw:Math.PI/2,trafficId:i}));
+ const followers=group.map(e=>createRouteFollower(spreadRoadRoute(straightRuntime,base,lateralPreference(e.trafficId),vehicleClearance(e),{start:e})));
+ for(let step=0;step<360;step++)for(let i=0;i<group.length;i++){steerRoadEnemy(group[i],followers[i],straightRuntime,1/60,{decisionInterval:.1});assert.ok(straightRuntime.contains(group[i],vehicleClearance(group[i])))}
+ const zs=group.map(e=>e.z),width=Math.max(...zs)-Math.min(...zs);
+ assert.ok(width>12,'Physical pursuit must occupy substantial road width: '+width);
+ assert.ok(group.every(e=>e.x>10),'Every enemy must advance toward the destination');
+ console.log('Physical lateral distribution passed '+JSON.stringify({enemies:group.length,width:+width.toFixed(2),left:zs.filter(z=>z<-2).length,right:zs.filter(z=>z>2).length}));
