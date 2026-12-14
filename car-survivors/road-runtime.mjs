@@ -20,8 +20,11 @@ function build(id){
  const data=freeze({id,map,...refined,mesh,bounds,dressing});
  const {surface,boundary}=data;
  const boundaryIndex=createBoundaryIndex(boundary),surfaceIndex=createSurfaceIndex(surface);
+ const boundaryDistance=(p,margin)=>boundaryIndex.query(p.x-margin,p.z-margin,p.x+margin,p.z+margin).some(s=>{const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((p.x-s.a.x)*dx+(p.z-s.a.z)*dz)/l)):0;return Math.hypot(p.x-s.a.x-t*dx,p.z-s.a.z-t*dz)<margin});
  return Object.freeze({...data,boundaryIndex,
-  contains(p,margin=0){if(!Number.isFinite(margin)||margin<0)throw Error('Invalid clearance');if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.x<bounds.x0||p.x>bounds.x1||p.z<bounds.z0||p.z>bounds.z1)return false;return surfaceIndex.contains(p)&&(margin===0||!boundaryIndex.query(p.x-margin,p.z-margin,p.x+margin,p.z+margin).some(s=>{const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((p.x-s.a.x)*dx+(p.z-s.a.z)*dz)/l)):0;return Math.hypot(p.x-s.a.x-t*dx,p.z-s.a.z-t*dz)<margin}))},
+  contains(p,margin=0){if(!Number.isFinite(margin)||margin<0)throw Error('Invalid clearance');if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.x<bounds.x0||p.x>bounds.x1||p.z<bounds.z0||p.z>bounds.z1)return false;return surfaceIndex.contains(p)&&(margin===0||!boundaryDistance(p,margin))},
+  // A valid start with clearance greater than the displacement certifies the whole sweep.
+  clearInteriorMotion(start,end,margin){const distance=Math.hypot(end.x-start.x,end.z-start.z);return Number.isFinite(distance)&&Number.isFinite(margin)&&margin>0&&surfaceIndex.contains(start)&&!boundaryDistance(start,margin+distance+1e-6)},
   nearestBoundary(p){return nearestRoadBoundary(boundary,p)},
   nearestCenterline(p){return nearestRoad(map.graph,p)},
   route(start,goal){return shortestRoadRoute(map.graph,start,goal)},
