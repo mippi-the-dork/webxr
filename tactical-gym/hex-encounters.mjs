@@ -29,7 +29,7 @@ for(const [id,l] of Object.entries({...EXPANSION_LAYOUTS,...REVISED_LAYOUTS,...V
 const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark',sh:'shaper',me:'medic',as:'assassin',pk:'pikeman',sb:'saboteur',bo:'bombardier',sg:'geomguard'};
 // Version 4 increases objective resistance without changing existing expedition layouts.
 const OBJECTIVE_LAYOUTS={
- escort:{name:'Courier Crossing',brief:'Guide the Geomancer around the raised central ridge while the squad contests the crossing.',radius:4,enemies:[['b',1,-1,5],['m',2,0,4]],h:[[0,-1,2],[0,0,2],[1,0,1],[2,-1,1]],walls:[[0,-2],[0,2]],mud:[[0,1],[1,1],[2,1],[3,0]],objective:['escort',[[4,-2]],4,null]},
+ escort:{name:'Courier Crossing',brief:'Guide the Geomancer around the raised central ridge while the squad contests the crossing.',radius:4,enemies:[['b',1,-1,5],['m',2,0,4]],h:[[0,-1,2],[0,0,2],[1,0,1],[2,-1,1]],walls:[[0,-2],[0,2]],mud:[...Array.from({length:9},(_,i)=>[0,i-4]),...Array.from({length:8},(_,i)=>[1,i-4]),[2,1],[3,0]],objective:['escort',[[4,-2]],4,null]},
  stoneworks:{...EXPANSION_LAYOUTS.stoneworks,brief:'Lower both reinforced foundations while the squad protects the Geomancer.',h:[[0,-1,2],[1,0,2],[1,1,1]]},
  hillfort:{...EXPANSION_LAYOUTS.hillfort,brief:'Raise both earthworks from ground level while the squad holds off the approaching defenders.',h:[[1,-1,0],[1,0,0],[1,1,1]]}
 };
