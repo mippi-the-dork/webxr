@@ -1,0 +1,36 @@
+# Tactical Combat Review — Implementation Backlog
+
+C01–C12 establish a deterministic diagnostic baseline, not a claim that all combat is balanced. Keep the existing tests and compare matched scenarios when changing gameplay. Avoid broad stat inflation or changes to enjoyed encounters without evidence.
+
+## Verified findings
+- C01: across 266 sampled states, Shove opened 0 allied attack targets and removed 49; Raise opened 67 and removed 309; Lower opened 28 and removed 218. This excludes improvements to existing damage, defensive value and multi-turn setup.
+- C02: Guardian and Sentinel both unlock Guard; Scout and Pathfinder both extend Reposition, Pathfinder also unlocks Leap. Conditional effects were not exhaustively measured.
+- C03: Lunge and Strike shared 15 identical recorded outcomes, Lunge had 35 unique targets, Strike none. Scout Reposition and Move shared 2,123 identical recorded outcomes; Reposition had 1,924 unique targets, Move none. Reposition and Leap each had unique targets. Volley lost all ten sampled equal-AP damage comparisons; deliberate clustered targets still needed. Riposte needs healthier targets.
+- C04: 1,585 terrain actions sampled; allied immediate damage improved 13 times, worsened 41; mobility improved 28, worsened 142; attack access improved 9, worsened 62; enemy damage potential decreased 51, increased 81. Not a measure of best intentional terrain choices.
+- C05/C08: Fallen Architect's legal damaging Lower fallback eliminated 14/34 sampled waits, retaining 15 Raise decisions. Dedicated regression passed. Earthbinder waits increased after the fix, without legal safe movement or damaging attacks in those states.
+- C06: Sentinel/Shade produced +12 total interaction damage across eight configurations; four other pairs showed zero damage/healing interaction. One enemy phase only.
+- C07: objective-aware policy won 10/10; damage-first 6/10. Escort, construction and demolition could be completed on round 1 without HP loss. Capture, patrol, construction and demolition punished ignoring objectives even after killing every foe.
+- C09: one seed, synthetic economy, two early boss layouts. Specialist/collector produced identical outcomes. All three milestone-12 builds lost to Titan, baseline won. Milestone-36 risk build won both bosses round 1 at 29 HP. Actual late bosses and more seeds needed before balance changes.
+- C10: 12/12 wins, damage began round 1, cleanup 0–1 rounds. Terrain build averaged 2 rounds and 22.25 HP versus base 2.75 and 18.5 HP. No broad pacing change justified.
+- C11: contextual damage components, invalid target reasons, lane changes and selected impact events added to shared ability panel. Browser layout/keyboard/mobile validation outstanding; verify cache version and event handling. Do not add a permanent panel.
+
+## Implementation sequence
+| ID | Priority | Task | Acceptance |
+| --- | --- | --- | --- |
+| I01 | High | Ability redundancy: Ranger Move/Reposition and Vanguard Strike/Lunge | Audit Stone hooks, action costs, routes, targeting, tutorial and legacy compatibility. Consolidate redundant choices only where mechanically equivalent for the current build; preserve unique effects. Regression tests for base and modified builds. |
+| I02 | High | HUD feedback hardening | Verify both views and keyboard targeting, invalid-to-valid transitions, clearing on cancel/commit, damage components, layout and cache invalidation. Avoid permanent layout expansion. |
+| I03 | High | Objective layout resistance | Review Escort, Stoneworks and Hillfort first-round completions. Preserve objective-first victories and alternate routes; avoid forcing elimination. Verify manual solvability and matched policy results. |
+| I04 | High | Late-game boss relevance | Compare earned inventories from multiple seeds against actual late bosses, including full legal action policy and AP refunds. Isolate source of round-one wins before tuning. |
+| I05 | Medium | Conditional ability differentiation | Deliberate clustered Volley and high-HP Riposte fixtures; compare costs, positioning and utility. Tune only if meaningful niches fail. |
+| I06 | Medium | Job overlap | Compare Guard variants and Scout/Pathfinder including conditional effects. Preserve meaningful build identity and prerequisite paths. |
+| I07 | Medium | Terrain and squad cooperation | Test deliberate multi-turn terrain setups and existing target damage changes. Prioritize communication and authored opportunity before damage buffs. |
+| I08 | Medium | Enemy cooperation and navigation | Investigate safe lateral routes, Sentinel holding behavior, supporting Earthbinder interactions and defensive synergy. Preserve intended role behavior. |
+| I09 | Medium | Regression and player-facing verification | Full simulation and interface workflows, actual browser testing both views, save compatibility, objective completion and build-specific action preview parity. |
+
+## Guardrails
+- Existing player saves must remain usable; gate mechanical changes by rules version if needed.
+- A weaker immediate damage choice is not automatically bad AI or bad design.
+- Do not equate heuristic simulation results with player behavior.
+- No blanket nerfs to earned builds, enemy HP inflation, board-size reductions or extra HUD panels without evidence.
+- Tests passing in logs before workflow cancellation are distinct from a successful workflow conclusion.
+- Existing diagnostics reside primarily in tests/hex-build-rewards.test.mjs; log tags HEX_HERO_IDENTITY, HEX_JOB_IDENTITY, HEX_ABILITY_REDUNDANCY, HEX_TERRAIN_OPPORTUNITY, HEX_ENEMY_BEHAVIOR, HEX_ENEMY_SYNERGY, HEX_OBJECTIVE_QUALITY, HEX_LATE_POWER, HEX_COMBAT_PACING.
