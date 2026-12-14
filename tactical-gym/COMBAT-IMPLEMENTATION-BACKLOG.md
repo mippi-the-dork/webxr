@@ -70,3 +70,17 @@ Last fully confirmed regression: 511/511 at Q01 commit 6811e33 (includes Volley 
 6. Run browser smoke tests against the latest gameplay commits; manual browser visual review remains outstanding.
 
 Do not treat synthetic paths or greedy policies as human playtest evidence. No new mechanics or catalogue expansion needed before closing these gaps.
+
+
+## S01–S02: verified results and action priorities
+Run 49415030343 succeeded: functional job 152100203597 (518 passed, 355.043 s), design job 152100204143 (153 passed, 312.719 s). Counts overlap; do not sum as unique tests. Node explicit skip filter replaces negative name matching in 522d746 to avoid matching parent file names and running descendants inadvertently. New split pending validation.
+
+- Terrain: 104 encounters, 287 samples, 17,902 legal actions. Damage gains in 100, new attacks 50, safe routes 37, closed enemy lanes 65; shoves displace in 67, fall in 12, collide in 38. Only siegekeeper no sampled terrain benefit. Retain terrain mechanics.
+- Objectives: 43/50 objective-policy victories vs 16/50 damage-policy victories including ridge control. Objective failures longroad, citadelgate, oraclehunt, triad, farhaven, threepaths, riftpatrol. First-round objective victories pilgrim, extraction, lastbridge, lostcourier, farstones and ten terrain missions (all except stoneworks/hillfort). Prioritize premature no-response victories, preserve earned specialized shortcuts. Investigate farhaven/threepaths/riftpatrol after elimination to distinguish route/policy stall from geometry. Do not infer impossible from greedy loss.
+- Bosses: worldbreaker shove observed both configurations; thunderhand volley five times base; fallenarchitect lower both; oathkeeper brace both; miresovereign bog base. Gravelord no attacks, five waits both; lasttitan no attacks both; riftwarden 12 waits base. Investigate reachability and movement, not damage inflation. Stage snapshots are not earned inventories.
+- Routes: average composition repeat first vs variety 12:5.25/2, 24:8.5/2.8125, 36:7.375/1.625. Grand variety policy elite average .0625 vs seeded 2.375; first option always zero by slot rules. Need matched variety+elite policy before changing route system.
+- Rewards: specialist Job acquired 5/8,7/8,8/8 at 12/24/36; branch 3/8,5/8,8/8; set 8/8 each. Short Job first battle [4,4,12,4,null,null,12,null], mean exposure 3. Recommend first-boss eligible Job offer when no Job owned (not forced acquisition), preserve offer count and eligibility. Verify effect against other policies and starting Job selections.
+- Conditions: 208 samples excluded vigor 208 (full health), dry 126, fortified 30, clear 8. Retain effective filtering; measure actual route cost.
+- Composition: 61 signatures vs 59, 12 triple conventional combat vs 17. Retain pending matched difficulty checks.
+
+S03 priority: versioned layout corrections for terrain workload and extraction/escort, controlled legal first-round completion checks, stage-build retests. S04 investigate boss traversal/AI. S05 compare route variety with elite incentives. S06 investigate early Job opportunity and recovery. S07 full integrated functional, diagnostic and browser checks. No blanket stat scaling.
