@@ -36,7 +36,7 @@ import {parkComplexity,orderComplexity} from './park-design.mjs?v=20261208-learn
 import {difficultyBadge,difficultyMarkup} from './difficulty.mjs?v=20261208-25';
 import {featuredParks} from './park-collection.mjs?v=20261208-25';
 import {parkThumbnail} from './park-card.mjs?v=20261208-visual1';
-import {visitPark,finishPark,passportEntry,loadPassport,creditText,parkURL,remixURL,parseParkLink,canonicalFragment,shareResultText,saveParkRun,resumeParkRun,discardParkRun,parkRunStatus} from './community.mjs?v=20261209-replay1';
+import {visitPark,finishPark,passportEntry,loadPassport,creditText,parkURL,remixURL,parseParkLink,canonicalFragment,shareResultText,saveParkRun,resumeParkRun,discardParkRun,parkRunStatus} from './community.mjs?v=passport-repair-20261214';
 import {Feedback2D,cartMotion,feedbackSample} from './feedback-2d.mjs?v=20261208-25';
 import {tileArt,cartArt2D,propArt2D,gateArt2D,logArt2D,birdArt2D,coneArt,arrowArt,animatedCart2D,ghostCone2D,flyingBird2D,scoopEffect2D,splat2D,birdDropArt2D} from './park-2d.mjs?v=visual10c';
 import {encodeLevel,decodeLevel} from './level-codec.mjs?v=20261208-25';
@@ -368,6 +368,8 @@ function loadSoundtrack(track){
 // Accelerated masters preserve the original key. The normal master remains
 // usable during a variant download or if a browser cannot decode that variant.
 let soundtrackNormalBuffer=null;
+// Optional variants are currently absent. Enable only after publishing and validating the recordings.
+const acceleratedSoundtrackTracks=new Set();
 function requestSoundtrackVariant(speed){
  if(speed===soundtrackVariantWanted)return;
  soundtrackVariantWanted=speed;soundtrackVariantRequest?.abort();
@@ -390,7 +392,7 @@ function syncSoundtrack(running){
  const track=selectedSoundtrack();if(track!==soundtrackTrack||soundtrackContext!==audioCtx)loadSoundtrack(track);
  if(!running||document.hidden||paused||musicMuted||!soundtrackBuffer||audioCtx.state!=='running'||game.pulse<1){stopSoundtrack();return;}
  const rate=activeRate(),offset=((game.pulse-1+game.beatTime/BEAT)%soundtrackLength+soundtrackLength)%soundtrackLength,now=audioCtx.currentTime;
- requestSoundtrackVariant(rate===2||rate===4?rate:1);
+ requestSoundtrackVariant(acceleratedSoundtrackTracks.has(track)&&(rate===2||rate===4)?rate:1);
  const predicted=(soundtrackOffset+(now-soundtrackStart)*soundtrackRate)%soundtrackLength;
  const error=((offset-predicted+soundtrackLength*1.5)%soundtrackLength)-soundtrackLength/2;
  // Small errors are corrected by a bounded playback-rate adjustment, not
