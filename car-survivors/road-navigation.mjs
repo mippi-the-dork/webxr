@@ -1,4 +1,5 @@
 // R5.6: bounded, deterministic planning scheduler. Simulation time is supplied by caller.
+import {createRoadTraffic} from './road-traffic.mjs';
 import {createDestinationField} from './road-routing.mjs';
 import {createRouteFollower,steerRoadEnemy} from './road-follow.mjs';
 import {pursuitObjective,interceptionObjective} from './road-objectives.mjs';
@@ -6,9 +7,11 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 import {handling,approach} from './handling.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false}={}){
  if(!Number.isInteger(budget)||budget<1||!Number.isInteger(fieldLimit)||fieldLimit<1||![commitTime,goalShift,refreshTime,stallTime,fieldShift,fieldAge,retryTime].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid navigation scheduler settings');
  const graph=road.map.graph,records=new Map(),fields=new Map();
+ const traffic=trafficEnabled?createRoadTraffic(road):null;
+ let trafficStats={overlaps:0,corrected:0,blocked:0};
  let serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
  function field(goal,now){
   // Unweighted common goals only; each field is a bounded reusable snapshot.
@@ -59,15 +62,18 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   queue.sort((a,b)=>a.r.requestedAt-b.r.requestedAt);
   const n=Math.min(budget,queue.length);stats.peakPlans=Math.max(stats.peakPlans,n);stats.deferred+=queue.length-n;
   for(let i=0;i<n;i++){const {e,r}=queue[i];plan(e,r,player,now,role(e))}
+  if(traffic)traffic.prepare(active);
+  const scales=traffic?new Map(active.map(e=>[e,traffic.speedScale(e)])):null;
   for(const e of active){
    const r=records.get(e);if(e.frozen>0)continue;
    const before={x:e.x,z:e.z};
-   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt);r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
+   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{speedScale:scales?.get(e)??1});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
     r.stall=!q.arrived&&dist(before,e)<.01&&dt>0?r.stall+dt:0;
    }else{const h=e.handling||handling(null,e.kind);e.velocity=approach(e.velocity||0,0,30*h.braking,dt)}
    r.last={x:e.x,z:e.z};
   }
-  return {planned:n,queued:queue.length-n,active:active.length};
+  if(traffic)trafficStats=traffic.separate(active,dt);
+  return {planned:n,queued:queue.length-n,active:active.length,traffic:{...trafficStats}};
  }
- return {update,recordFor:e=>records.get(e),invalidate(e){const r=records.get(e);if(r){r.blocked=true;r.retryAt=-Infinity}},reset(){records.clear();fields.clear();lastTime=-Infinity;stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0}},stats:()=>({...stats,records:records.size,fields:fields.size})};
+ return {update,recordFor:e=>records.get(e),invalidate(e){const r=records.get(e);if(r){r.blocked=true;r.retryAt=-Infinity}},reset(){records.clear();fields.clear();traffic?.prepare([]);trafficStats={overlaps:0,corrected:0,blocked:0};lastTime=-Infinity;stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0}},stats:()=>({...stats,records:records.size,fields:fields.size})};
 }
