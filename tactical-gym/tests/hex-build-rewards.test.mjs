@@ -737,3 +737,55 @@ test('ability redundancy audit compares legal actions at equal AP budgets',()=>{
   }
  }
 });
+
+
+// C04: sample terrain investments with actual legal follow-up attacks and movement.
+// Bound the sample to nearby occupied tiles and their immediate neighbors.
+test('terrain manipulation changes allied damage, mobility and enemy exposure',()=>{
+ const hp=(s,team)=>s.units.filter(u=>u.team===team).reduce((n,u)=>n+u.hp,0);
+ function evaluate(state,team){
+  const other=team==='player'?'enemy':'player',result={damage:0,attacks:0,movement:0};
+  const actors=alive(state).filter(u=>u.team===team&&(team!=='player'||u.id!=='g'));
+  for(const u of actors){
+   const moves=new Set();let best=0;
+   for(const a of unitActions(state,u.id)){
+    if(['move','reposition','leap'].includes(a)){for(const p of targets(state,u.id,a))moves.add(p);continue;}
+    if(!['strike','shoot','shove','lunge','pebble','pinning','volley'].includes(a))continue;
+    for(const p of targets(state,u.id,a)){
+     const foe=alive(state).find(v=>v.team===other&&v.pos===p);if(!foe)continue;
+     const next=checkpoint(state);if(!act(next,u.id,a,p).ok)continue;
+     result.attacks++;best=Math.max(best,hp(state,other)-hp(next,other));
+    }
+   }
+   result.movement+=moves.size;result.damage+=best;
+  }
+  return result;
+ }
+ for(const encounter of ['ridge','titan','miresovereign','fallenarchitect']){
+  const initial=encounterState(encounter,{v:12,r:8,g:9},[]),states=[initial];
+  // Deterministically sample near, middle and far destinations for each hero.
+  for(const hero of ['v','r','g']){
+   const ps=targets(initial,hero,hero==='r'?'reposition':'move').sort((a,b)=>distance(initial,unit(initial,hero).pos,a)-distance(initial,unit(initial,hero).pos,b)||a-b);
+   for(const p of new Set([ps[0],ps[Math.floor(ps.length/2)],ps.at(-1)].filter(x=>x!==undefined))){
+    const next=checkpoint(initial);if(act(next,hero,hero==='r'?'reposition':'move',p).ok&&!next.outcome)states.push(next);
+   }
+  }
+  const results={};
+  for(const state of states){
+   const allied=evaluate(state,'player'),enemy=checkpoint(state);assert.ok(beginEnemy(enemy));const threat=evaluate(enemy,'enemy');
+   for(const action of ['raise','lower']){
+    const row=results[action]??={tested:0,damageImproved:0,damageReduced:0,mobilityImproved:0,mobilityReduced:0,threatReduced:0,threatIncreased:0,attackAccessImproved:0,attackAccessReduced:0,examples:{}};
+    for(const p of targets(state,'g',action)){
+     if(!alive(state).some(u=>distance(state,u.pos,p)<=1))continue;
+     const next=checkpoint(state);if(!act(next,'g',action,p).ok||next.outcome)continue;
+     const a=evaluate(next,'player'),e=checkpoint(next);assert.ok(beginEnemy(e));const t=evaluate(e,'enemy');
+     row.tested++;
+     const checks={damageImproved:a.damage>allied.damage,damageReduced:a.damage<allied.damage,mobilityImproved:a.movement>allied.movement,mobilityReduced:a.movement<allied.movement,threatReduced:t.damage<threat.damage,threatIncreased:t.damage>threat.damage,attackAccessImproved:a.attacks>allied.attacks,attackAccessReduced:a.attacks<allied.attacks};
+     for(const [k,v] of Object.entries(checks))if(v){row[k]++;row.examples[k]??={target:state.coordinates[p],alliedBefore:allied,alliedAfter:a,enemyBefore:threat,enemyAfter:t};}
+    }
+   }
+  }
+  assert.ok(Object.values(results).some(r=>r.tested>0));
+  console.log('HEX_TERRAIN_OPPORTUNITY '+JSON.stringify({encounter,states:states.length,results}));
+ }
+});
