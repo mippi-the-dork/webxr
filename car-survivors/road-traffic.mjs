@@ -3,7 +3,7 @@ import {SpatialGrid} from './spatial.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 const movable=e=>e.hp>0&&!e.entry&&!(e.frozen>0);
-export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5}={}){
+export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true}={}){
  if(![spacing,correctionSpeed,lookAhead].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid traffic settings');
  const grid=new SpatialGrid(5),radii=new Map(),indices=new Map();
  const clearanceCache=new Map();
@@ -26,7 +26,32 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
    scale=Math.min(scale,t);if(scale<=.2)return .2;
   }return scale;
  }
+ // Process each unordered overlap once, accumulating both mass-weighted corrections.
+ function separatePairs(enemies,dt){
+  const live=prepare(enemies),xs=new Float64Array(live.length),zs=new Float64Array(live.length);let overlaps=0,blocked=0,corrected=0;
+  for(let i=0;i<live.length;i++){
+   const e=live[i],r=radii.get(e),moveE=movable(e);
+   for(const other of grid.near(e.x,e.z,spacing*(r+maxRadius))){
+    const j=indices.get(other);if(j<=i)continue;
+    const moveOther=movable(other);if(!moveE&&!moveOther)continue;
+    let dx=e.x-other.x,dz=e.z-other.z;const d2=dx*dx+dz*dz,min=spacing*(r+radii.get(other));
+    if(d2>=min*min)continue;
+    let d=Math.sqrt(d2);const depth=Math.min(1,Math.max(0,min-d));overlaps++;
+    if(d<1e-8){dx=-1;dz=0;d=1}
+    const x=dx/d*depth,z=dz/d*depth,ma=e.mass||1,mb=other.mass||1;
+    if(moveE){const f=Math.min(2,mb/ma);xs[i]+=x*f;zs[i]+=z*f}
+    if(moveOther){const f=Math.min(2,ma/mb);xs[j]-=x*f;zs[j]-=z*f}
+   }
+  }
+  for(let i=0;i<live.length;i++){
+   const x=xs[i],z=zs[i];if(!x&&!z)continue;const e=live[i],n=Math.max(1,Math.hypot(x,z));
+   const end={x:e.x+x/n*correctionSpeed*dt,z:e.z+z/n*correctionSpeed*dt};
+   const q=resolveSweptRoadDisplacement(road,e,end,{margin:radii.get(e)});blocked+=Number(q.blocked);corrected++;e.x=q.point.x;e.z=q.point.z;
+  }
+  return {overlaps,corrected,blocked};
+ }
  function separate(enemies,dt){
+  if(pairwise)return separatePairs(enemies,dt);
   const live=prepare(enemies),corrections=[];let overlaps=0,blocked=0;
   for(const e of live){if(!movable(e))continue;const r=radii.get(e);let x=0,z=0;
    for(const other of grid.near(e.x,e.z,spacing*(r+maxRadius))){
