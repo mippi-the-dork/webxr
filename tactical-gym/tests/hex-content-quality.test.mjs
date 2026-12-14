@@ -143,3 +143,45 @@ test('Q06 expedition route exposure and repetition across lengths and choice pol
  }
  for(const r of rows)console.log('HEX_ROUTE_SEQUENCE '+JSON.stringify(r));
 });
+
+
+// Q07: no-op conditions are excluded from new contextual route selection.
+import {CONDITIONS,applyCondition,conditionChanges,contextualConditions} from '../hex-conditions.mjs';
+test('Q07 environmental conditions are deterministic, effective and context-aware',()=>{
+ const pool=Object.keys(CONDITIONS).filter(id=>id!=='elite');
+ const rows=[];
+ for(const id of Object.keys(ENCOUNTERS)){
+  const s=encounterState(id),before=JSON.stringify(s);
+  for(const seed of [17,43]){
+   const {active,preferred}=contextualConditions(s,pool,seed);
+   assert.ok(active.length,id);
+   assert.ok(preferred.every(k=>active.includes(k)));
+   for(const k of pool){
+    const n=applyCondition(s,k,seed);
+    assert.equal(active.includes(k),conditionChanges(s,n),id+':'+k);
+    assert.deepEqual(n,applyCondition(s,k,seed));
+   }
+   assert.equal(JSON.stringify(s),before,'Authored state mutated');
+   rows.push({id,seed,active,preferred,excluded:pool.filter(k=>!active.includes(k))});
+  }
+ }
+ console.log('HEX_CONDITION_CATALOG '+JSON.stringify({encounters:Object.keys(ENCOUNTERS).length,samples:rows.length,excluded:tally(rows.flatMap(r=>r.excluded.map(k=>({k}))),r=>r.k),preferred:tally(rows.flatMap(r=>r.preferred.map(k=>({k}))),r=>r.k)}));
+ const dry=encounterState('ridge');for(const t of dry.tiles)t.surface='grass';
+ assert.ok(!contextualConditions(dry,pool,17).active.includes('dry'));
+ const wet=encounterState('escort');assert.ok(contextualConditions(wet,pool,17).preferred.includes('dry'));
+});
+
+test('Q07 new expeditions preview and commit the same effective condition',()=>{
+ for(const seed of [1,17,43]){
+  const r=newExpedition(seed,null,24);assert.equal(r.contextualConditions,1);
+  for(let i=0;i<8;i++){
+   r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
+   if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));
+   const options=routeOptions(r),id=options[1]??options[0],preview=routePreview(r,id);
+   assert.ok(preview);
+   if(preview.condition)assert.ok(conditionChanges(encounterState(id,r.hp,r.modifiers,r.layoutVersion),preview.battle),id);
+   assert.ok(enterNode(r,id));
+   assert.deepEqual(r.battle,preview.battle);
+  }
+ }
+});
