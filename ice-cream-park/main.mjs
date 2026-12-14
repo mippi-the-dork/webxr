@@ -1,3 +1,4 @@
+import {usableSoundtrackDuration} from './soundtrack-duration.mjs?v=1';
 import {GUIDED_LESSONS,loadTutorial,saveTutorial,pendingLesson,makeTutorial,tutorialStep,advanceTutorial,recordTutorialEvent} from './guided-tutorial.mjs?v=guided-batch-b2';
 import {mobilePlayArea} from './mobile-framing.mjs?v=1';
 import {cameraFitDistance,cameraDistanceLimits,cameraDirection} from './camera-framing.mjs?v=1';
@@ -363,7 +364,7 @@ function loadSoundtrack(track){
  soundtrackVariantRequest?.abort();soundtrackVariantRequest=null;soundtrackVariantEpoch++;soundtrackVariantWanted=1;soundtrackBufferSpeed=1;soundtrackNormalBuffer=null;
  stopSoundtrack();soundtrackRequest?.abort();soundtrackRequest=null;soundtrackTrack=track;soundtrackBuffer=null;const epoch=++soundtrackEpoch,ctx=audioCtx;soundtrackContext=ctx;if(!track||!ctx)return;const request=new AbortController();soundtrackRequest=request;
  const name='./assets/music/Scoop_Loop_Arrangement_'+String(track).padStart(2,'0');
- (async()=>{for(const ext of ['ogg','mp3']){try{const response=await fetch(name+'.'+ext,{signal:request.signal});if(!response.ok)throw Error('HTTP '+response.status);const buffer=await ctx.decodeAudioData(await response.arrayBuffer());if(Math.abs(buffer.duration-soundtrackLength)>.001)throw Error('Unexpected loop duration '+buffer.duration);if(epoch===soundtrackEpoch&&ctx===audioCtx){soundtrackNormalBuffer=buffer;if(soundtrackBufferSpeed===1)soundtrackBuffer=buffer;}return;}catch(error){if(epoch!==soundtrackEpoch||request.signal.aborted)return;console.warn('Soundtrack '+ext+' unavailable',error);}}})();
+ (async()=>{for(const ext of ['ogg','mp3']){try{const response=await fetch(name+'.'+ext,{signal:request.signal});if(!response.ok)throw Error('HTTP '+response.status);const buffer=await ctx.decodeAudioData(await response.arrayBuffer());if(!usableSoundtrackDuration(buffer.duration,soundtrackLength))throw Error('Unexpected loop duration '+buffer.duration);if(epoch===soundtrackEpoch&&ctx===audioCtx){soundtrackNormalBuffer=buffer;if(soundtrackBufferSpeed===1)soundtrackBuffer=buffer;}return;}catch(error){if(epoch!==soundtrackEpoch||request.signal.aborted)return;console.warn('Soundtrack '+ext+' unavailable',error);}}})();
 }
 // Accelerated masters preserve the original key. The normal master remains
 // usable during a variant download or if a browser cannot decode that variant.
@@ -381,7 +382,7 @@ function requestSoundtrackVariant(speed){
  (async()=>{for(const ext of ['ogg','mp3']){try{
  const response=await fetch(name+'.'+ext,{signal:request.signal});if(!response.ok)throw Error('HTTP '+response.status);
  const buffer=await ctx.decodeAudioData(await response.arrayBuffer());
- if(Math.abs(buffer.duration-soundtrackLength/speed)>.001)throw Error('Unexpected accelerated loop length');
+ if(!usableSoundtrackDuration(buffer.duration,soundtrackLength/speed))throw Error('Unexpected accelerated loop length');
  if(epoch===soundtrackVariantEpoch&&track===soundtrackTrack&&ctx===audioCtx&&!request.signal.aborted){
  stopSoundtrack();soundtrackBuffer=buffer;soundtrackBufferSpeed=speed;
  }return;
