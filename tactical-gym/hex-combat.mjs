@@ -620,6 +620,10 @@ export function enemyAction(s){
   const target=foes.filter(v=>!reason(s,u.id,'lower',v.pos)&&tile(s,v.pos).h>=tile(s,u.pos).h).sort((a,b)=>a.hp-b.hp||tile(s,b.pos).h-tile(s,a.pos).h||distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos)||a.id.localeCompare(b.id))[0];
   if(target){act(s,u.id,'lower',target.pos);return {id:u.id,action:'lower'};}
   if(u.ap>=2&&tile(s,u.pos).h<2&&foes.some(v=>distance(s,u.pos,v.pos)<=2)&&!reason(s,u.id,'raise',u.pos)){act(s,u.id,'raise',u.pos);return {id:u.id,action:'raise'};}
+  // Preserve the preferred elevation-control and armor decisions. If neither
+  // applies, use a legal damaging Lower rather than discarding the remaining AP.
+  const fallback=foes.filter(v=>!reason(s,u.id,'lower',v.pos)).sort((a,b)=>a.hp-b.hp||distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos)||a.id.localeCompare(b.id))[0];
+  if(fallback){act(s,u.id,'lower',fallback.pos);return {id:u.id,action:'lower'};}
  }
  if(u.role==='oathkeeper'&&u.ap>=2&&foes.filter(v=>distance(s,u.pos,v.pos)<=2).length>=2&&!reason(s,u.id,'brace',u.pos)){act(s,u.id,'brace',u.pos);return {id:u.id,action:'brace'};}
  const pressure=objectiveMove(s,u);if(pressure?.urgent){act(s,u.id,'move',pressure.target);return {id:u.id,action:'move'};}
