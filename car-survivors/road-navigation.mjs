@@ -21,7 +21,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
  let trafficStats={overlaps:0,corrected:0,blocked:0};
  let nextEnemyId=0,serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
  function field(goal,now,variant=0){
-  // Unweighted common goals only; each field is a bounded reusable snapshot.
+  // Each variant is a bounded reusable snapshot for a common goal.
   for(const [key,q] of fields)if(q.variant===variant&&now-q.time<=fieldAge&&dist(q.goal,goal)<=fieldShift){fields.delete(key);fields.set(key,q);stats.fieldHits++;return q.field}
   const f=createDestinationField(graph,goal,{edgeWeight:e=>variant===0?1:1+.35*((Math.imul(e.id+1,2654435761)>>>0)%7)/6});if(!f)return null;
   fields.set(++serial,{goal:{...goal},time:now,variant,field:f});stats.fieldBuilds++;
@@ -51,7 +51,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
    // Share one modestly biased field among a minority of pursuers; reject long detours.
    if(alternateApproaches&&trafficEnabled&&route&&r.lateral>.45&&route.length>24){
     const alt=field(objective.goal,now,1)?.routeFrom(e);
-    if(alt&&alt.length<=route.length*1.2&&alt.legs.map(l=>l.edge).join(',')!==route.legs.map(l=>l.edge).join(','))route=alt;
+    if(alt&&alt.length<=route.length*1.2&&(alt.legs.length!==route.legs.length||alt.legs.some((l,i)=>l.edge!==route.legs[i].edge||Math.sign(l.to-l.from)!==Math.sign(route.legs[i].to-route.legs[i].from))))route=alt;
    }
   }
   if(route&&!objective.direct&&road.contains(objective.goal,margin)){
