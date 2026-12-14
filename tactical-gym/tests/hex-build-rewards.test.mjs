@@ -98,7 +98,7 @@ test('matched expedition route variety and condition exposure across lengths',()
 // The policies intentionally differ in target priority and environmental awareness.
 import {alive,unit,unitActions,targets,act,checkpoint,beginEnemy,enemyAction,distance,facing,orient,actionSpec} from '../hex-combat.mjs';
 const bossStudyIds=['miresovereign','drownedcolossus','fallenarchitect','oathkeeper','rustwarden','titan'];
-function bossStudy(id,health,policy,mods=[]){
+function bossStudy(id,health,policy,mods=[],trackPacing=false){
  const s=encounterState(id,health,mods),counts={},hazards={},blocked={},procs={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
  const heroes=state=>alive(state).filter(u=>u.team==='player'),enemies=state=>alive(state).filter(u=>u.team==='enemy'),sum=xs=>xs.reduce((n,u)=>n+u.hp,0);
  function record(events){for(const e of events){if(policy==='specialized'&&e.type==='action'&&unit(s,e.id)?.team==='player'){const key='player:'+e.action;counts[key]=(counts[key]??0)+1;}if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
@@ -125,9 +125,22 @@ function bossStudy(id,health,policy,mods=[]){
   }
   return value;
  }
+ const pacing={rounds:[],firstDamage:null,lastEnemy:null};
+ function roundRecord(){
+  let row=pacing.rounds.at(-1);
+  if(!row||row.round!==s.round){
+   row={round:s.round,playerAP:sumAP(heroes(s)),playerActions:0,playerSpent:0,unusedAP:0,unusedByHero:{},actionsByHero:{},movement:0,terrain:0,damage:0,healing:0,enemyActions:0,enemyWaits:0,enemyDamage:0,enemiesAtStart:enemies(s).length};
+   pacing.rounds.push(row);
+  }
+  return row;
+ }
+ function sumAP(units){return units.reduce((n,u)=>n+u.ap,0);}
  let steps=0;
  while(!s.outcome&&s.round<=12&&steps<160){
-  if(s.phase==='enemy'){s.events=[];const result=enemyAction(s);record(s.events);if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(waits[w.role??w.kind]??0)+1;if(id==='titan')trace.push({round:s.round,id:w.id,pos:s.coordinates[w.pos],height:s.tiles[w.pos].h,heroes:heroes(s).map(v=>({id:v.id,pos:s.coordinates[v.pos],height:s.tiles[v.pos].h,hp:v.hp}))});}steps++;continue;}
+  const pace=trackPacing?roundRecord():null;
+  if(s.phase==='enemy'){const beforeHP=sum(heroes(s));s.events=[];const result=enemyAction(s);record(s.events);
+   if(pace&&result){if(result.action==='wait')pace.enemyWaits++;else pace.enemyActions++;pace.enemyDamage+=Math.max(0,beforeHP-sum(heroes(s)));}
+if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(waits[w.role??w.kind]??0)+1;if(id==='titan')trace.push({round:s.round,id:w.id,pos:s.coordinates[w.pos],height:s.tiles[w.pos].h,heroes:heroes(s).map(v=>({id:v.id,pos:s.coordinates[v.pos],height:s.tiles[v.pos].h,hp:v.hp}))});}steps++;continue;}
   let best=null;
   for(const u of heroes(s))for(const a of unitActions(s,u.id)){
    if(policy!=='specialized'&&!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
@@ -139,11 +152,11 @@ function bossStudy(id,health,policy,mods=[]){
    }
   }
   s.events=[];
-  if(best&&best.score>.05){assert.ok(act(s,best.id,best.a,best.target).ok);record(s.events);}
-  else {if(policy==='counterplay'||policy==='specialized')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
+  if(best&&best.score>.05){const cost=actionSpec(s,best.id,best.a).cost,beforeEnemy=sum(enemies(s)),beforeHero=sum(heroes(s));assert.ok(act(s,best.id,best.a,best.target).ok);record(s.events);if(pace){pace.playerActions++;pace.playerSpent+=cost;pace.actionsByHero[best.id]=(pace.actionsByHero[best.id]??0)+1;if(['move','reposition','leap','dash'].includes(best.a))pace.movement++;if(['raise','lower','excavate','terraform','bog'].includes(best.a))pace.terrain++;const dealt=Math.max(0,beforeEnemy-sum(enemies(s)));pace.damage+=dealt;pace.healing+=Math.max(0,sum(heroes(s))-beforeHero);if(dealt&&pacing.firstDamage===null)pacing.firstDamage=s.round;if(enemies(s).length===1&&pacing.lastEnemy===null)pacing.lastEnemy=s.round;}}
+  else {if(pace){pace.unusedAP=sumAP(heroes(s));pace.unusedByHero=Object.fromEntries(heroes(s).map(u=>[u.id,u.ap]));}if(policy==='counterplay'||policy==='specialized')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
   steps++;
  }
- return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace};
+ return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace,...(trackPacing?{pacing}:{})};
 }
 test('boss combat diagnostic compares pressure and counterplay with bounded deterministic policies',()=>{
  for(const id of bossStudyIds)for(const health of [{v:12,r:8,g:9},{v:9,r:6,g:7},{v:6,r:4,g:5}])for(const policy of ['pressure','counterplay']){
@@ -969,6 +982,24 @@ test('late game Stone scaling compares earned inventories at matched milestones'
     assert.ok(row.steps<=160);
     console.log('HEX_LATE_POWER '+JSON.stringify({policy,battles,encounter,stones:mods.length,sets:activeStoneSets(mods),mods,specs,outcome:row.outcome,round:row.round,steps:row.steps,remaining:row.remaining,enemyRemaining:row.enemyRemaining,counts:row.counts,hazards:row.hazards,blocked:row.blocked,procs:row.procs}));
    }
+  }
+ }
+});
+
+
+// C10: measure pacing in actual combat trajectories, not hypothetical available actions.
+test('combat pacing measures opening engagement, unused AP and cleanup rounds',()=>{
+ const builds={base:[],terrain:['faultstrike','highground','tremor'],coordination:['faultstrike','followthrough','markedearth']};
+ for(const [build,mods] of Object.entries(builds)){
+  for(const encounter of ['ridge','titan','miresovereign','fallenarchitect']){
+   const row=bossStudy(encounter,{v:12,r:8,g:9},'specialized',mods,true);
+   const rounds=row.pacing.rounds;
+   assert.ok(rounds.length>0&&rounds.length<=12);
+   for(const r of rounds){assert.ok(r.playerSpent>=0&&r.unusedAP>=0);assert.equal(r.playerActions,Object.values(r.actionsByHero).reduce((n,v)=>n+v,0));}
+   const totals=Object.fromEntries(['playerAP','playerActions','playerSpent','unusedAP','movement','terrain','damage','healing','enemyActions','enemyWaits','enemyDamage'].map(k=>[k,rounds.reduce((n,r)=>n+r[k],0)]));
+   const idleHeroRounds={v:0,r:0,g:0};
+   for(const r of rounds)for(const h of Object.keys(r.unusedByHero))if(!r.actionsByHero[h])idleHeroRounds[h]++;
+   console.log('HEX_COMBAT_PACING '+JSON.stringify({encounter,build,outcome:row.outcome,round:row.round,remaining:row.remaining,firstDamage:row.pacing.firstDamage,lastEnemy:row.pacing.lastEnemy,cleanupRounds:row.pacing.lastEnemy===null?null:Math.max(0,row.round-row.pacing.lastEnemy),idleHeroRounds,totals,rounds}));
   }
  }
 });
