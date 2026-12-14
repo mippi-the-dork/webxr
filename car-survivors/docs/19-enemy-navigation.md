@@ -33,13 +33,13 @@ Existing baseline kinds: car, bike, truck, interceptor, elite, boss; specialist 
 | Pass | Deliverable | Status |
 |---|---|---|
 | R5.1 | Architecture audit and contracts | Complete |
-| R5.2 | Edge-position routing and shared goal field | Implemented; CI pending |
-| R5.3 | Route follower and physical steering | Planned |
-| R5.4 | Junction decisions and route alternatives | Planned |
-| R5.5 | Pursuit and interception objectives | Planned |
-| R5.6 | Route commitment, invalidation and replanning budget | Planned |
-| R5.7 | Local traffic avoidance and congestion | Planned |
-| R5.8 | Population stress and performance | Planned |
+| R5.2 | Edge-position routing and shared goal field | Verified |
+| R5.3 | Route follower and physical steering | Verified |
+| R5.4 | Junction decisions and route alternatives | Verified |
+| R5.5 | Pursuit and interception objectives | Verified |
+| R5.6 | Route commitment, invalidation and replanning budget | Verified |
+| R5.7 | Local traffic avoidance and congestion | Implemented; dedicated tests pending |
+| R5.8 | Population stress and performance | Benchmark registered; CI pending |
 | R5.9 | Isolated navigation sandbox | Planned |
 | R5.10 | Designer and regression acceptance | Planned |
 
@@ -47,3 +47,9 @@ Acceptance: deterministic connected routes, safe containment, progress through i
 
 ## R5.2 routing foundation
 `road-routing.mjs` builds reverse Dijkstra fields from projected edge destinations, using a deterministic binary heap. Partial edge costs and same-edge direct travel compete with endpoint detours. Positive per-edge cost multipliers support weighted routes; Infinity excludes travel along an edge. Routes return projected endpoints, ordered points and edge legs, geometric length and weighted cost. A disconnected or inaccessible goal returns null. Fields are explicit reusable snapshots, not automatically refreshed or cached. Off-center approach/departure, physical clearance of shortcuts, route following and replan scheduling remain later passes. Fixtures cover weighted detours, closed/disconnected edges and 350 route retrievals per authored map; CI results pending. No live enemy movement changed.
+
+## R5.3–R5.6 verification
+R5.2 passed 1,750 route retrievals and 60 independent comparisons. R5.3/R5.4 passed 65 physical traversal fixtures (330,041 steps, no boundary contacts) and 100 alternative-route queries. R5.5 passed 150 authored objective fixtures with deliberately feasible intercepts. R5.6 passed stationary-target scheduling across 1,810 instances (17 shared fields, 1,757 hits, peak 8 enemy planning requests per step, zero failed plans). These are isolated fixtures, not campaign acceptance.
+
+## R5.7–R5.8 traffic and population stress
+Optional traffic adapter uses spatial-grid forward braking and mass-weighted swept separation. Defaults unchanged for previously verified scheduler fixtures. Dedicated traffic tests and mixed-roster benchmark now registered. Benchmark enables traffic, moves player using shared physical driving, exercises 362 enemies for 360 fixed steps on each of five maps, checks containment and planning budget, records mean/p95/max scheduler time, overlap frames, queue depth, interception frames and cache metrics. No wall-clock pass threshold yet; inspect CI results before tuning. Six seconds per map is initial stress coverage, not long-duration acceptance or browser FPS. No live campaign activation. W12 Furnace Trails remains outstanding.
