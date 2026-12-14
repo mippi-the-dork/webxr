@@ -1115,3 +1115,26 @@ test('situational attack niches compare clustered Volley and health-sensitive Ri
   }
  }
 });
+
+
+test('Guardian gains cooperative Strike damage while Sentinel retains formation defense identity',()=>{
+ const s=encounterState('titan',{v:12,r:8,g:9},['guardian']);
+ for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+ const at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ for(const [id,q,r] of [['v',-1,0],['r',0,-1],['g',-2,1],['b',0,0],['m',2,-1],['b2',1,1]])unit(s,id).pos=at(q,r);
+ unit(s,'b').hp=9;unit(s,'b').face=0;
+ const hit=mods=>{const n=checkpoint(s);n.modifiers=mods;assert.ok(act(n,'v','strike',unit(n,'b').pos).ok);return 9-unit(n,'b').hp;};
+ assert.equal(hit(['guardian']),hit(['sentineljob'])+1);
+ unit(s,'r').pos=at(-2,-1);
+ assert.equal(hit(['guardian']),hit(['sentineljob']));
+ assert.ok(unitActions(s,'v').includes('guard'));
+});
+
+test('Scout specializes in conventional movement while Pathfinder unlocks Leap',()=>{
+ const s=encounterState('ridge',{v:12,r:8,g:9},[]);
+ const base=actionSpec(s,'r','move').range;
+ s.modifiers=['scout'];assert.equal(actionSpec(s,'r','move').range,base+1);assert.ok(!unitActions(s,'r').includes('leap'));
+ s.modifiers=['scout','trailblazer'];assert.equal(actionSpec(s,'r','move').range,base+2);
+ s.modifiers=['pathfinder'];assert.equal(actionSpec(s,'r','move').range,base);assert.ok(unitActions(s,'r').includes('leap'));
+ s.modifiers=['pathfinder','pathfinderstride'];assert.equal(actionSpec(s,'r','move').range,base+1);
+});
