@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {buildRoadGraph} from './road-graph.mjs';
+import {buildRoadSurface} from './road-surface.mjs';
+import {extractRoadBoundaries,nearestRoadBoundary} from './road-boundary.mjs';
+const P=(x,z)=>({x,z});
+const rect=(x,z,w,h)=>({points:[P(x,z),P(x+w,z),P(x+w,z+h),P(x,z+h)]});
+let b=extractRoadBoundaries({polygons:[rect(0,0,10,10),rect(5,0,10,10)]});
+assert.ok(b.valid);assert.equal(b.loops.length,1);assert.ok(Math.abs(b.loops[0].area-150)<1e-5);
+assert.ok(Math.abs(nearestRoadBoundary(b,P(7,5)).distance-5)<1e-5);
+b=extractRoadBoundaries({polygons:[rect(0,0,10,2),rect(0,8,10,2),rect(0,2,2,6),rect(8,2,2,6)]});
+assert.ok(b.valid);assert.equal(b.loops.filter(l=>l.kind==='island').length,1);assert.ok(Math.abs(b.loops.reduce((s,l)=>s+l.area,0)-64)<1e-5);
+const graph=buildRoadGraph([{points:[P(-150,0),P(150,0)]},{points:[P(0,0),P(0,150)]}]);
+b=extractRoadBoundaries(buildRoadSurface(graph));
+assert.ok(b.valid);assert.equal(b.loops.length,1);
+console.log('Road boundary union, shared edges, island and junction fixtures passed');
