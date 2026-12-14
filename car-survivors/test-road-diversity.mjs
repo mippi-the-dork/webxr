@@ -10,7 +10,7 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  let changed=0,eligible=0,maxRatio=1;
  for(let k=0;k<8;k++){
   const goal=g.nodes[Math.floor(k*g.nodes.length/8)];
-  const primary=createDestinationField(g,goal),nav=createNavigationScheduler(road,{trafficEnabled:true,lateralEnabled:false});
+  const primary=createDestinationField(g,goal),nav=createNavigationScheduler(road,{trafficEnabled:true,lateralEnabled:false,alternateApproaches:true});
   const baseline=createNavigationScheduler(road,{trafficEnabled:true,lateralEnabled:false,alternateApproaches:false});
   const enemies=Array.from({length:24},(_,i)=>({...g.nodes[Math.floor((i+.5)*g.nodes.length/24)],kind:'car',size:.72,speed:5,hp:10,velocity:0,trafficId:2}));
   const controls=enemies.map(e=>({...e}));
