@@ -34,11 +34,21 @@ const OBJECTIVE_LAYOUTS={
  hillfort:{...EXPANSION_LAYOUTS.hillfort,brief:'Raise both earthworks from ground level while the squad holds off the approaching defenders.',h:[[1,-1,0],[1,0,0],[1,1,1]]}
 };
 for(const [id,l] of Object.entries(OBJECTIVE_LAYOUTS))ENCOUNTERS[id]={...ENCOUNTERS[id],brief:l.brief};
-export function encounterState(id,hp=null,mods=[],layoutVersion=4){
+// Version 5 differentiates selected conventional encounters without changing
+// deployment, total enemy HP, objective rules or earlier expedition layouts.
+const COMPOSITION_LAYOUTS={
+ quarry:{name:'Abandoned Quarry',brief:'A Bombardier overlooks the basin. Spread out across the quarry and displace defenders from their ledges.',radius:3,enemies:[['b',0,-1,6,'breaker'],['bo',2,-1,6],['b2',1,1,5,'sentinel']],h:[[0,0,-2],[0,1,-1],[1,0,-1],[2,-1,2],[0,-1,1],[1,1,1]],walls:[[1,-2]],mud:[],objective:null},
+ causeway:{name:'Sunken Causeway',brief:'A Saboteur contests the muddy crossing while the defenders threaten the elevated route.',radius:3,enemies:[['b',0,-1,6,'breaker'],['sb',2,-1,5],['b2',1,1,5,'sentinel']],h:[[-1,0,1],[0,0,1],[1,0,1],[2,-1,1]],walls:[],mud:[[0,-1],[0,1],[1,-1],[1,1]],objective:null},
+ terraces:{name:'Broken Terraces',brief:'A Shade crosses separated platforms without using their narrow approaches. Control the landing spaces.',radius:3,enemies:[['b',0,-1,6,'breaker'],['m',2,-1,6,'hunter'],['as',1,1,6]],h:[[-1,-1,1],[0,-1,2],[0,0,-1],[1,0,-2],[2,-1,2],[1,1,1]],walls:[[0,2]],mud:[],objective:null},
+ redoubt:{name:'Redoubt',brief:'A Pikeman threatens the narrow approaches while the Sentinel protects the firing position.',radius:3,enemies:[['b',0,-1,8,'sentinel'],['m',2,-1,6,'hunter'],['pk',1,1,7]],h:[[0,-1,1],[2,-1,2],[1,1,1]],walls:[[0,0],[1,-1],[0,2]],mud:[],objective:null},
+ citadel:{name:'Citadel Approach',brief:'A Stone Sentinel fortifies the high approach. Alter its elevation or attack from another position.',radius:3,enemies:[['b',0,-1,8,'sentinel'],['m',2,-1,6,'hunter'],['sg',1,1,8]],h:[[0,-1,2],[1,-1,1],[2,-1,2],[1,1,2],[0,1,1]],walls:[[0,0],[1,0]],mud:[],objective:null}
+};
+for(const [id,l] of Object.entries(COMPOSITION_LAYOUTS))ENCOUNTERS[id]={...ENCOUNTERS[id],brief:l.brief};
+export function encounterState(id,hp=null,mods=[],layoutVersion=5){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ const layout=(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
