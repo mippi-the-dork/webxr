@@ -27,11 +27,18 @@ titan:{"name":"Stone Titan","goal":"Defeat the enemy squad","brief":"The Titan d
 };
 for(const [id,l] of Object.entries({...EXPANSION_LAYOUTS,...REVISED_LAYOUTS,...VARIETY_LAYOUTS})){const o=l.objective;ENCOUNTERS[id]={name:l.name,brief:l.brief,goal:!o?'Defeat the enemy squad':o[0]==='defend'?'Protect the gate for '+o[2]+' rounds':o[0]==='capture'?'Control the stones for 2 consecutive rounds':o[0]==='escort'?'Deliver the Geomancer to the exit':o[0]==='assassinate'?'Eliminate the priority target':o[0]==='rallypoint'?'Extract all surviving heroes':o[0]==='dominion'?'Control every site for 2 consecutive rounds':o[0]==='demolish'?'Lower all marked foundations to height '+o[3]:o[0]==='construct'?'Raise all marked earthworks to height '+o[3]:o[0]==='rescue'?'Extract the Geomancer and defeat all enemies':o[0]==='patrol'?'Visit every marked site at the end of an enemy phase':'Survive '+o[2]+' enemy phases'};}
 const kinds={v:'vanguard',r:'ranger',g:'geomancer',b:'bulwark',m:'marksman',b2:'bulwark',sh:'shaper',me:'medic',as:'assassin',pk:'pikeman',sb:'saboteur',bo:'bombardier',sg:'geomguard'};
-export function encounterState(id,hp=null,mods=[],layoutVersion=3){
+// Version 4 increases objective resistance without changing existing expedition layouts.
+const OBJECTIVE_LAYOUTS={
+ escort:{name:'Courier Crossing',brief:'Guide the Geomancer around the raised central ridge while the squad contests the crossing.',radius:4,enemies:[['b',1,-1,5],['m',2,0,4]],h:[[0,-1,2],[0,0,2],[1,0,1],[2,-1,1]],walls:[[0,-2],[0,2]],mud:[[0,1],[1,1]],objective:['escort',[[4,-1]],4,null]},
+ stoneworks:{...EXPANSION_LAYOUTS.stoneworks,brief:'Lower both reinforced foundations while the squad protects the Geomancer.',h:[[0,-1,2],[1,0,2],[1,1,1]]},
+ hillfort:{...EXPANSION_LAYOUTS.hillfort,brief:'Raise both earthworks from ground level while the squad holds off the approaching defenders.',h:[[1,-1,0],[1,0,0],[1,1,1]]}
+};
+for(const [id,l] of Object.entries(OBJECTIVE_LAYOUTS))ENCOUNTERS[id]={...ENCOUNTERS[id],brief:l.brief};
+export function encounterState(id,hp=null,mods=[],layoutVersion=4){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ const layout=(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
