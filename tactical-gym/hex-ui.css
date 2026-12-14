@@ -925,3 +925,13 @@ body:not(.ar-active) #stage[data-view='3d']{background:radial-gradient(ellipse a
 /* A game interaction is not a document selection. Keep actual editing fields selectable. */
 html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
 #game :is(input,textarea,[contenteditable]:not([contenteditable="false"])),#game [contenteditable]:not([contenteditable="false"]) *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}
+
+/* Keep inspected outcomes above static ability metadata in the compact HUD. */
+#hud #ability-detail[data-inspect-target=true]>strong{order:0}
+#hud #ability-detail[data-inspect-target=true]>[data-target-feedback]{order:1}
+#hud #ability-detail[data-inspect-target=true]>.ability-meta{order:2}
+#hud #ability-detail[data-inspect-target=true]>.ability-description{order:3}
+#hud [data-target-feedback]{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere;color:#d5e6de}
+#hud [data-target-feedback] [data-kind=result]{color:#fff1e6}
+#hud [data-target-feedback] [data-kind=warning]{color:#ffd0bc}
+#hud [data-target-feedback] [data-kind=detail]{color:#bbd3ca}
