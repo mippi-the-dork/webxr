@@ -88,6 +88,49 @@ try{
    assert.equal(await page.locator('#bad').textContent(),'0','no rejected cones');
    await page.locator('#start').click();
    await page.waitForFunction(()=>JSON.parse(localStorage.getItem('scoop-loop-guided-v1')||'{}').done?.includes('timing'));
+   if(name==='desktop 3D'||name==='mobile 2D'){
+    // Seed only the existing workshop access flag; all editing is through UI.
+    await page.evaluate(()=>sessionStorage.setItem('ice-cream-park-creative-access','1'));
+    await page.goto(new URL('creative.html',base).href);
+    await page.locator('#editor').waitFor({state:'visible'});
+    const original=await page.locator('#name').inputValue();
+    const renamed='QA Workshop Park';
+    await page.locator('#name').fill(renamed);
+    await page.locator('#name').press('Tab');
+    await page.waitForFunction(name=>JSON.parse(localStorage.getItem('ice-cream-park-creations-v1')||'[]').some(d=>d.park.name===name),renamed);
+    await page.locator('#undo').click();
+    assert.equal(await page.locator('#name').inputValue(),original);
+    await page.locator('#redo').click();
+    assert.equal(await page.locator('#name').inputValue(),renamed);
+    await page.locator('[data-stage="rules"]').click();
+    const money=await page.locator('#money').inputValue();
+    await page.locator('#money').fill('9');
+    await page.locator('#money').press('Tab');
+    assert.equal(await page.locator('#money').inputValue(),'9');
+    await page.locator('#undo').click();
+    assert.equal(await page.locator('#money').inputValue(),money);
+    await page.locator('#redo').click();
+    await page.locator('[data-stage="orders"]').click();
+    await page.locator('#add-order').click();
+    assert.equal(await page.locator('#order-tabs button').count(),2);
+    await page.locator('#undo').click();
+    assert.equal(await page.locator('#order-tabs button').count(),1);
+    await page.locator('#redo').click();
+    assert.equal(await page.locator('#order-tabs button').count(),2);
+    await page.reload();
+    await page.locator('#editor').waitFor({state:'visible'});
+    assert.equal(await page.locator('#name').inputValue(),renamed);
+    await page.locator('[data-stage="rules"]').click();
+    assert.equal(await page.locator('#money').inputValue(),'9');
+    await page.locator('[data-stage="orders"]').click();
+    assert.equal(await page.locator('#order-tabs button').count(),2);
+    await page.locator('[data-stage="share"]').click();
+    assert.ok(await page.locator('#verified-link').isDisabled(),'unplayed draft cannot be shared as verified');
+    await page.locator('#draft-link').click();
+    assert.match(await page.locator('#share-output').inputValue(),/#level=/);
+    assert.equal(await page.locator('#undo').isDisabled(),true,'reload starts fresh history');
+    console.log('PASS '+name+' Creator editing, history, persistence and draft sharing');
+   }
    assert.deepEqual(errors,[]);
    console.log('PASS '+name+' (startup and first guided order)');
   }catch(e){
