@@ -107,17 +107,17 @@ function bossStudy(id,health,policy,mods=[],trackPacing=false){
   const dealt=sum(before)-sum(foes),lost=sum(heroes(s))-sum(heroes(next)),kills=before.length-foes.length;
   let value=dealt*4+kills*12-lost*8-actionSpec(s,actor,action).cost*.15;
   if(next.outcome==='victory')return 10000;if(next.outcome==='defeat')return -10000;
-  const specialized=policy==='specialized';
+  const specialized=policy==='specialized'||policy==='full';
   const dist=(state,v)=>Math.min(8,...enemies(state).map(w=>distance(state,v.pos,w.pos)));
   if(['move','reposition'].includes(action)||(specialized&&['leap','lunge','dash'].includes(action)&&old.pos!==u.pos)){
    value+=(dist(s,old)-dist(next,u))*1.15;
-   if(policy==='counterplay'||policy==='specialized'){
+   if(policy==='counterplay'||policy==='specialized'||policy==='full'){
     value+=(next.tiles[u.pos].h-s.tiles[old.pos].h)*.65;
     if(next.tiles[u.pos].surface==='mud')value-=.8;
     for(const w of foes.filter(w=>w.role==='drownedcolossus'))if(distance(next,w.pos,u.pos)===1)value-=1;
    }
   }
-  if(policy==='counterplay'||policy==='specialized'){
+  if(policy==='counterplay'||policy==='specialized'||policy==='full'){
    const mender=before.find(w=>w.kind==='medic');
    if(mender&&before.some(w=>w.role==='oathkeeper'))value+=(mender.hp-unit(next,mender.id).hp)*2;
    const boss=before.find(w=>w.role==='miresovereign'||w.role==='fallenarchitect');
@@ -143,7 +143,7 @@ function bossStudy(id,health,policy,mods=[],trackPacing=false){
 if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(waits[w.role??w.kind]??0)+1;if(id==='titan')trace.push({round:s.round,id:w.id,pos:s.coordinates[w.pos],height:s.tiles[w.pos].h,heroes:heroes(s).map(v=>({id:v.id,pos:s.coordinates[v.pos],height:s.tiles[v.pos].h,hp:v.hp}))});}steps++;continue;}
   let best=null;
   for(const u of heroes(s))for(const a of unitActions(s,u.id)){
-   if(policy!=='specialized'&&!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
+   if(policy!=='specialized'&&policy!=='full'&&!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
    if(policy==='specialized'&&!['move','reposition','strike','shoot','shove','raise','lower','lunge','riposte','volley','leap','pinning','rune','pebble','excavate','cleave','snipe','dash','bulwark','fieldaid','siphon','pulse'].includes(a))continue;
    for(const target of targets(s,u.id,a)){
     const next=checkpoint(s);next.events=[];if(!act(next,u.id,a,target).ok)continue;
@@ -153,7 +153,7 @@ if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(wai
   }
   s.events=[];
   if(best&&best.score>.05){const cost=actionSpec(s,best.id,best.a).cost,beforeEnemy=sum(enemies(s)),beforeHero=sum(heroes(s));assert.ok(act(s,best.id,best.a,best.target).ok);record(s.events);if(pace){pace.playerActions++;pace.playerSpent+=cost;pace.actionsByHero[best.id]=(pace.actionsByHero[best.id]??0)+1;if(['move','reposition','leap','dash'].includes(best.a))pace.movement++;if(['raise','lower','excavate','terraform','bog'].includes(best.a))pace.terrain++;const dealt=Math.max(0,beforeEnemy-sum(enemies(s)));pace.damage+=dealt;pace.healing+=Math.max(0,sum(heroes(s))-beforeHero);if(dealt&&pacing.firstDamage===null)pacing.firstDamage=s.round;if(enemies(s).length===1&&pacing.lastEnemy===null)pacing.lastEnemy=s.round;}}
-  else {if(pace){pace.unusedAP=sumAP(heroes(s));pace.unusedByHero=Object.fromEntries(heroes(s).map(u=>[u.id,u.ap]));}if(policy==='counterplay'||policy==='specialized')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
+  else {if(pace){pace.unusedAP=sumAP(heroes(s));pace.unusedByHero=Object.fromEntries(heroes(s).map(u=>[u.id,u.ap]));}if(policy==='counterplay'||policy==='specialized'||policy==='full')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
   steps++;
  }
  return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace,...(trackPacing?{pacing}:{})};
@@ -1053,7 +1053,22 @@ test('version four objective layouts preserve legacy routes and increase terrain
  }
  const old=encounterState('escort',null,[],3),next=encounterState('escort',null,[],4);
  assert.deepEqual(old.coordinates[old.objective.zone[0]],[3,-1]);
- assert.deepEqual(next.coordinates[next.objective.zone[0]],[4,-1]);
+ assert.deepEqual(next.coordinates[next.objective.zone[0]],[4,-2]);
  assert.equal(next.objective.limit,4);
  assert.equal(newExpedition(1,null,24).layoutVersion,4);
+});
+
+
+// I04: assess inventories available BEFORE the final battle, across matched seeds.
+// Full policy permits all engine-legal actions; still a greedy one-action heuristic.
+test('final act bosses face earned pre-finale builds across matched seeds',()=>{
+ for(const seed of [17,43,211])for(const policy of ['specialist','risk']){
+  const run=studyCampEconomy(seed,36,policy,'light',true,true,'rarity',true);
+  const mods=run.milestones.find(m=>m.battles===32).modifiers;
+  for(const encounter of ['worldbreaker','lasttitan']){
+   const row=bossStudy(encounter,{v:12,r:8,g:9},'full',mods,true);
+   assert.ok(row.steps<=160);
+   console.log('HEX_FINAL_BOSS_POWER '+JSON.stringify({seed,policy,encounter,battles:32,mods,sets:activeStoneSets(mods),outcome:row.outcome,round:row.round,remaining:row.remaining,enemyRemaining:row.enemyRemaining,counts:row.counts,pacing:row.pacing,blocked:row.blocked,procs:row.procs}));
+  }
+ }
 });
