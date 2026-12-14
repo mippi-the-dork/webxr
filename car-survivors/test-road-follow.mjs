@@ -11,6 +11,10 @@ let f=createRouteFollower({points:[P(0,0),P(1,0),P(2,0),P(3,0),P(10,0)]});
 assert.deepEqual(routeWaypoint(f,P(0,0),open,{margin:1,lookAhead:4}),P(3,0));assert.equal(f.cursor,3);
 assert.deepEqual(routeWaypoint(f,P(3,0),open,{margin:1,lookAhead:4}),P(10,0));
 assert.equal(routeWaypoint(f,P(10,0),open,{margin:1}),null);assert.ok(f.arrived);
+// Repeated decisions without movement must not march the target down the road.
+const stationary=createRouteFollower({points:Array.from({length:30},(_,i)=>P(i,0))});
+for(let i=0;i<20;i++){const target=routeWaypoint(stationary,P(0,0),open,{margin:1,lookAhead:6});assert.ok(target.x<=6);}
+assert.equal(stationary.cursor,6);
 const wall={contains:()=>true,boundary:{segments:[{a:P(5,-5),b:P(5,5)}]}};
 f=createRouteFollower({points:[P(0,0),P(2,0),P(10,0)]});assert.deepEqual(routeWaypoint(f,P(0,0),wall,{margin:1,lookAhead:20}),P(2,0));
 const results=[];
