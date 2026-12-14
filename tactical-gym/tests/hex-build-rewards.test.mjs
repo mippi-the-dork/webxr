@@ -101,7 +101,7 @@ const bossStudyIds=['miresovereign','drownedcolossus','fallenarchitect','oathkee
 function bossStudy(id,health,policy,mods=[],trackPacing=false){
  const s=encounterState(id,health,mods),counts={},hazards={},blocked={},procs={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
  const heroes=state=>alive(state).filter(u=>u.team==='player'),enemies=state=>alive(state).filter(u=>u.team==='enemy'),sum=xs=>xs.reduce((n,u)=>n+u.hp,0);
- function record(events){for(const e of events){if(policy==='specialized'&&e.type==='action'&&unit(s,e.id)?.team==='player'){const key='player:'+e.action;counts[key]=(counts[key]??0)+1;}if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
+ function record(events){for(const e of events){if((policy==='specialized'||policy==='full')&&e.type==='action'&&unit(s,e.id)?.team==='player'){const key='player:'+e.action;counts[key]=(counts[key]??0)+1;}if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
  function evaluate(next,actor,action,target){
   const old=unit(s,actor),u=unit(next,actor),foes=enemies(next),before=enemies(s);
   const dealt=sum(before)-sum(foes),lost=sum(heroes(s))-sum(heroes(next)),kills=before.length-foes.length;
@@ -1205,4 +1205,35 @@ test('advancing enemy takes a safe detour where direct progress is blocked; sent
  assert.equal(result.action,'move');assert.notEqual(e.pos,start);assert.equal(e.hp,unit(before,'b').hp);
  const hold=checkpoint(before);unit(hold,'b').role='sentinel';
  assert.equal(enemyAction(hold).action,'wait');assert.equal(unit(hold,'b').pos,start);
+});
+
+
+// Q05: the signature move must be considered even without a fall or collision.
+test('Worldbreaker uses superior signature displacement on flat open terrain',()=>{
+ const s=encounterState('worldbreaker',{v:12,r:8,g:9},[]);
+ for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+ const at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ for(const [id,q,r] of [['b',0,0],['v',-1,0],['r',-3,1],['g',-3,2],['sh',2,-1],['bo',2,1]])unit(s,id).pos=at(q,r);
+ assert.ok(beginEnemy(s));for(const u of alive(s).filter(u=>u.team==='enemy'))u.ap=u.id==='b'?1:0;
+ assert.ok(targets(s,'b','shove').includes(unit(s,'v').pos));
+ const before=unit(s,'v').hp,result=enemyAction(s);
+ assert.deepEqual(result,{id:'b',action:'shove'});
+ assert.equal(unit(s,'v').pos,at(-2,0));assert.equal(before-unit(s,'v').hp,4);
+});
+
+test('Q05 boss roster reports signature actions across matched base and developed squads',()=>{
+ const acts=[['warden','rustwarden'],['oracle','glassoracle','miresovereign'],['titan','gravelord','fallenarchitect'],['marshal','siegekeeper'],['tempest','thunderhand','drownedcolossus'],['colossus','riftwarden','oathkeeper'],['obsidian','ashmarshal'],['ashqueen','voidoracle'],['worldbreaker','lasttitan']];
+ // Keep inventories matched within an act. These are diagnostic snapshots,
+ // not claims of typical rewards earned by a human player.
+ for(const [index,ids] of acts.entries()){
+  const build=index===0?[]:index<3?['edge','sight','reach']:['edge','sight','reach','faultstrike','followthrough','markedearth'];
+  for(const id of ids){
+   const initial=encounterState(id),enemies=alive(initial).filter(u=>u.team==='enemy');
+   for(const [label,mods] of [['base',[]],['stageSnapshot',build]]){
+    const row=bossStudy(id,{v:12,r:8,g:9},'full',mods,true);
+    assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);
+    console.log('HEX_BOSS_CATALOG '+JSON.stringify({act:index+1,id,build:label,mods,roles:enemies.map(u=>({id:u.id,role:u.role??u.kind,kind:u.kind,hp:u.hp,height:initial.tiles[u.pos].h,actions:unitActions(initial,u.id)})),outcome:row.outcome,round:row.round,remaining:row.remaining,counts:row.counts,waits:row.waits,hazards:row.hazards,blocked:row.blocked,pacing:row.pacing}));
+   }
+  }
+ }
 });
