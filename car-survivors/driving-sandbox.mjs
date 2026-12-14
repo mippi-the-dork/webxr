@@ -42,7 +42,7 @@ function draw2(){
  ctx.strokeStyle='#ad9673';ctx.lineWidth=road.dressing.markWidth*scale;ctx.beginPath();for(const m of road.dressing.markings)path([m.a,m.b]);ctx.stroke();
  const [x,y]=screen(p);ctx.save();ctx.translate(x,y);
  const [fx,fy]=screen({x:p.x+Math.sin(p.yaw),z:p.z+Math.cos(p.yaw)});ctx.rotate(Math.atan2(fy-y,fx-x)-Math.PI/2);
- const k=p.size*scale;for(const q of parts(vehicle.id).sort((a,b)=>a.y-b.y)){ctx.fillStyle=hex(color(q));ctx.fillRect((q.x-q.w/2)*k,(q.z-q.l/2)*k,q.w*k,q.l*k)}
+ const k=p.size*scale;for(const q of parts(vehicle.id).sort((a,b)=>a.y-b.y)){ctx.fillStyle=hex(color(q));ctx.fillRect((-q.x-q.w/2)*k,(q.z-q.l/2)*k,q.w*k,q.l*k)}
  ctx.restore();
  if($('footprint').checked){ctx.beginPath();ctx.arc(x,y,vehicleClearance(p)*scale,0,Math.PI*2);ctx.strokeStyle='#f2b56b';ctx.lineWidth=1.5;ctx.stroke()}
  if(state.boosting){ctx.beginPath();ctx.arc(x,y,vehicleClearance(p)*scale+3,0,Math.PI*2);ctx.strokeStyle='#9de6ff';ctx.lineWidth=2;ctx.stroke()}
@@ -84,7 +84,7 @@ function frame(now){try{acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;w
 function setMode(next){try{if(next==='3d')init3();mode=next;canvas.hidden=next!=='2d';if(renderer)renderer.domElement.hidden=next!=='3d';$('flat').setAttribute('aria-pressed',String(next==='2d'));$('three').setAttribute('aria-pressed',String(next==='3d'));$('error').textContent=''}catch(e){$('error').textContent=e.message}}
 $('flat').onclick=()=>setMode('2d');$('three').onclick=()=>setMode('3d');$('map').onchange=load;$('vehicle').onchange=reset;$('reset').onclick=reset;$('spawn').onclick=()=>{spawnIndex=(spawnIndex+Math.max(1,Math.floor(starts.length/8)))%starts.length;reset()};
 const controls=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'];
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(controls.includes(k)&&!['SELECT','INPUT','BUTTON'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(k)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
+addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(controls.includes(k)&&!['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(k)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 host.addEventListener('pointerdown',e=>{if(e.button!==0)return;host.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY];target=pick(...held)});host.addEventListener('pointermove',e=>{if(held)held=[e.clientX,e.clientY]});for(const n of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(n,()=>held=null);
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.key)});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>touch.delete(e.pointerId))}
 $('boost').addEventListener('pointerdown',e=>{e.preventDefault();$('boost').setPointerCapture(e.pointerId);boostHeld=true});for(const n of ['pointerup','pointercancel','lostpointercapture'])$('boost').addEventListener(n,()=>boostHeld=false);
