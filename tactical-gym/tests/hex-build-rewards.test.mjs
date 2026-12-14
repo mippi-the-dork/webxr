@@ -265,7 +265,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
  function auditTraining(){
   if(!trackProgress||!r.events||r.stage<4||(r.seed+r.stage)%3!==1)return false;
   trainingAudit.visits++;
-  const pool=Object.entries(MODIFIERS).filter(([id,m])=>m.requires&&m.rarity==='epic'&&!m.curse&&!m.job&&!AP_STONES[id]);
+  const pool=Object.entries(MODIFIERS).filter(([id,m])=>m.requires&&(m.rarity==='epic'||r.advancedTraining===1&&r.trainingChoice===1&&r.stage>=12&&m.rarity==='legendary'&&MODIFIERS[m.requires]?.job)&&!m.curse&&!m.job&&!AP_STONES[id]);
   const unlocked=pool.filter(([,m])=>r.modifiers.includes(m.requires));
   const unowned=unlocked.filter(([id])=>!r.modifiers.includes(id));
   const eligible=unowned.some(([,m])=>r.hp[m.unit]>=4);
@@ -580,4 +580,18 @@ test('expedition round trips preserve camp transactions and prevent repeat claim
   assert.equal(run.status,'victory');roundTrip();assert.ok(purchases>0);assert.ok(activities>0);
   console.log('HEX_SAVE_ROUNDTRIP '+JSON.stringify({length,seed,purchases,activities}));
  }
+});
+
+
+test('advanced training preserves Epic priority and legacy rules',()=>{
+ const r=newExpedition(1,null,24);r.stage=12;r.status='route';r.hp={v:12,r:8,g:9};r.modifiers=['geomagus','magusreach'];
+ const offers=run=>campOptions(run).filter(o=>o.id.startsWith('train-'));
+ assert.deepEqual(offers(r).map(o=>o.id),['train-maguspower']);
+ const preview=campPreview(r,'train-maguspower');assert.equal(preview.hp.g,6);assert.ok(preview.modifiers.includes('maguspower'));assert.equal(preview.salvage,r.salvage);
+ const legacy=structuredClone(r);delete legacy.advancedTraining;assert.equal(offers(legacy).length,0);
+ const early=structuredClone(r);early.stage=6;assert.equal(offers(early).length,0);
+ const injured=structuredClone(r);injured.hp.g=3;assert.equal(offers(injured).length,0);
+ const epic=structuredClone(r);epic.modifiers=['geomagus'];assert.deepEqual(offers(epic).map(o=>o.id),['train-magusreach']);
+ const exhausted=structuredClone(r);exhausted.modifiers.push('maguspower');assert.equal(offers(exhausted).length,0);
+ assert.ok(chooseCamp(r,'train-maguspower'));assert.equal(campOptions(r).length,0);
 });
