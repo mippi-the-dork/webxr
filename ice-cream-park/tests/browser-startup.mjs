@@ -49,16 +49,29 @@ try{
     assert.equal(await page.locator('#top-hud').isVisible(),false,'game HUD stays hidden');
     assert.equal(await page.locator('#view').isVisible(),false,'game canvas stays hidden');
     assert.ok(await page.locator('#title-park').evaluate(el=>el===window.__titleCanvas),'presentation is not remounted');
+    // Exercise the real modal focus trap on every supported viewport.
+    const modal=page.locator('#dialog');
+    const focusables=modal.locator('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href]').filter({visible:true});
+    assert.ok(await focusables.count()>0,'modal has reachable controls');
+    await focusables.last().focus();
+    await page.keyboard.press('Tab');
+    assert.ok(await focusables.first().evaluate(el=>el===document.activeElement),'Tab wraps inside modal');
+    await page.keyboard.press('Shift+Tab');
+    assert.ok(await focusables.last().evaluate(el=>el===document.activeElement),'Shift+Tab wraps inside modal');
+    const bounds=await modal.boundingBox();
+    assert.ok(bounds&&bounds.x>=-1&&bounds.y>=-1&&bounds.x+bounds.width<=viewport.width+1&&bounds.y+bounds.height<=viewport.height+1,'modal fits viewport');
     await page.locator('#closeHelp').click();
     await page.locator('#dialog').waitFor({state:'hidden'});
     assert.ok(await page.locator('#title-screen').isVisible());
     assert.ok(await page.locator('#title-park').evaluate(el=>el===window.__titleCanvas));
+    assert.ok(await page.locator('#'+id).evaluate(el=>el===document.activeElement),'modal restores focus to invoking control');
    }
    await page.locator('#title-play').click();
    await page.locator('#guided-overlay').waitFor({state:'visible',timeout:10000});
    assert.match(await page.locator('#guided-title').textContent(),/Read the order/);
    await page.locator('#guided-next').click();
-   await page.locator('#palette [data-type="mango"]').click();
+   await page.locator('#palette [data-type="mango"]').focus();
+   await page.keyboard.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Build here');
    // Complete the first guided lesson through the public UI, not a simulation shortcut.
    await page.locator('#view').press('Enter');
