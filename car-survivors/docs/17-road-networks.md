@@ -23,3 +23,6 @@ Pure path sampling for M/L/H/V/C/S/Q/T/Z, relative and absolute commands; browse
 
 ## R3 junction fillets
 Generate tangent rounded interior corners, nominal radius 0.5 times road width, clamped to available space and neighboring geometry. Use one authoritative surface boundary for mesh, collision, ricochets, scenery exclusion and curbs. Preserve authored centerlines and graph connectivity. Validate T/Y/X/fork/merge cases, acute angles and adjacent junctions. No additional SVG authoring requirements.
+
+## R3.1 implementation
+`road-surface.mjs` builds sampled capsule polygons and tangent fillet wedges from the R1 graph. `surfaceContains` queries their union. Nominal radius is half the road width, with half-edge tangent reach reserved on each arm; insufficient reach is reported. Degree-two sampled curve nodes are not treated as junctions. Short curve samples adjacent to junctions may suppress otherwise feasible fillets: improve tangent reach across degree-two chains in the next geometry pass. `test-road-surface.mjs` is imported by the main regression suite. R3 remains incomplete: polygon union contours, hole handling, triangulation, lane markings, rendering adapters, and boundary queries are outstanding. Live gameplay unchanged. Enemy milestone and weapon acceptance remain outstanding.
