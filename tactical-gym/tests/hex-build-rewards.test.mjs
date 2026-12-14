@@ -1003,3 +1003,24 @@ test('combat pacing measures opening engagement, unused AP and cleanup rounds',(
   }
  }
 });
+
+
+import {abilityHUD as consolidationHUD} from '../hex-hud-presentation.mjs';
+import {reachable as consolidationRoutes} from '../hex-combat.mjs';
+test('Ranger movement consolidation preserves distinct routes and training commands',()=>{
+ const s=encounterState('ridge',{v:12,r:8,g:9},[]);
+ for(const t of s.tiles){t.h=0;t.surface='grass';}
+ const names=(state,enabled)=>consolidationHUD(state,'r',false,enabled).map(a=>a.action);
+ assert.ok(names(s,false).includes('move'));
+ assert.ok(names(s,false).includes('reposition'));
+ const basic=consolidationRoutes(s,unit(s,'r'),'move'),advanced=consolidationRoutes(s,unit(s,'r'),'reposition');
+ assert.ok(basic.size>0);
+ const equivalent=[...basic].every(([p,path])=>JSON.stringify(path)===JSON.stringify(advanced.get(p)));
+ assert.equal(names(s,true).includes('move'),!equivalent);
+ assert.ok(names(s,true).includes('reposition'));
+ // Retain Move when stacking movement bonuses and reducing Reposition.
+ s.modifiers=['glassbow','mudbound','disruptor','trailblazer','ironstep'];
+ const m=consolidationRoutes(s,unit(s,'r'),'move'),r=consolidationRoutes(s,unit(s,'r'),'reposition');
+ if([...m].some(([p,path])=>JSON.stringify(path)!==JSON.stringify(r.get(p))))assert.ok(names(s,true).includes('move'));
+ assert.ok(unitActions(s,'r').includes('move'),'Presentation must not remove engine commands');
+});
