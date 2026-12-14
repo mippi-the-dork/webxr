@@ -129,6 +129,36 @@ try{
     await page.locator('#draft-link').click();
     assert.match(await page.locator('#share-output').inputValue(),/#level=/);
     assert.equal(await page.locator('#undo').isDisabled(),true,'reload starts fresh history');
+    // Use the actual generated draft link in a fresh player session, without Creator access.
+    const shared=await page.locator('#share-output').inputValue();
+    const player=await browser.newContext({viewport});
+    try{
+     const guest=await player.newPage();
+     guest.on('pageerror',e=>errors.push(String(e)));
+     await guest.goto(shared);
+     await guest.locator('#dialog').waitFor({state:'visible',timeout:20000});
+     assert.equal(await guest.locator('#dialog-title').textContent(),renamed);
+     assert.match(await guest.locator('#dialog-kicker').textContent(),/UNVERIFIED PARK/);
+     await guest.getByRole('button',{name:'Park passport',exact:true}).click();
+     await guest.getByRole('searchbox',{name:'Filter community parks'}).fill(renamed);
+     const card=guest.locator('.passport-card').filter({hasText:renamed});
+     assert.equal(await card.count(),1);
+     assert.ok(await card.isVisible());
+     await guest.getByRole('searchbox',{name:'Filter community parks'}).fill('no matching QA park 123456');
+     assert.equal(await card.isVisible(),false);
+     await guest.reload();
+     await guest.getByRole('button',{name:'Park passport',exact:true}).click();
+     assert.ok(await guest.locator('.passport-card').filter({hasText:renamed}).isVisible(),'visited park survives reload');
+     await guest.getByRole('button',{name:'Return to this park',exact:true}).click();
+     await guest.getByRole('button',{name:'Remix park',exact:true}).click();
+     await guest.locator('#editor').waitFor({state:'visible',timeout:20000});
+     assert.equal(await guest.locator('#name').inputValue(),renamed+' Remix');
+     assert.match(await guest.locator('#remix-credit').textContent(),new RegExp('Remix of '+renamed));
+     await guest.locator('[data-stage="share"]').click();
+     assert.ok(await guest.locator('#verified-link').isDisabled(),'remix must be independently verified');
+     console.log('PASS '+name+' community link, passport and remix');
+    }finally{await player.close();}
+
     console.log('PASS '+name+' Creator editing, history, persistence and draft sharing');
    }
    assert.deepEqual(errors,[]);
