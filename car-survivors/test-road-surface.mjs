@@ -23,3 +23,8 @@ const loop=buildRoadGraph([{closed:true,points:[P(0,0),P(150,0),P(150,150),P(0,1
 assert.ok(!surfaceContains(buildRoadSurface(loop),P(75,75)));
 assert.ok(surfaceContains(buildRoadSurface(loop),P(75,0)));
 console.log('Road surface: T/X/Y junctions, fillet containment, clamping, caps and loop island passed');
+
+const sampled=buildRoadGraph([path(P(-150,0),P(-5,0),P(0,0),P(5,0),P(150,0)),path(P(0,0),P(0,5),P(0,150))]);
+assert.equal(buildRoadSurface(sampled).fillets.length,2);
+assert.ok(buildRoadSurface(sampled).fillets.every(f=>Math.abs(f.radius-18)<1e-8));
+console.log('Collinear sampling preserves junction tangent reach');
