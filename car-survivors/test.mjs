@@ -4,6 +4,7 @@ await import('./test-road-surface.mjs');
 await import('./test-road-boundary.mjs');
 await import('./test-road-mesh.mjs');
 await import('./test-authored-roads.mjs');
+await import('./test-road-dressing.mjs');
 for(const a of [0,1,Math.PI,-Math.PI+.001]){for(const [key,sign] of [['d',1],['a',-1],['arrowright',1],['arrowleft',-1]]){const p=trackPoint(a);const i=keyboardIntent(new Set([key]));move(p,i.x,i.y,1/60,12);assert.equal(Math.sign(localPoint(p.x,p.z,a,MID)[0]),sign)}const p=worldPoint(7,4,a,MID);const q=localPoint(p.x,p.z,a,MID);assert.ok(Math.abs(q[0]-7)<1e-8&&Math.abs(q[1]-4)<1e-8)}
 const s=create();s.xp=5;checkLevel(s);assert.equal(s.level,2);assert.equal(s.pending.length,3);step(s,{x:1,y:0},1);assert.equal(s.time,0);const id=s.pending[0],priorRank=s.ranks[id]||0;assert.ok(choose(s,id));assert.equal(s.ranks[id],priorRank+1);assert.equal(s.pending.length,0);s.started=true;step(s,{x:1,y:0},1/60);assert.ok(s.time>0);for(let i=0;i<1000;i++)move(s.p,0,1,1/60,12);assert.ok(inside(s.p.x,s.p.z,1));console.log('Movement and upgrade tests passed');
 
