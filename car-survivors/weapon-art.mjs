@@ -16,7 +16,8 @@ export const ATTACHMENT_PART_CAP=192;
 
 // Shared chassis-relative physical installation, independent of attack simulation.
 const regionFor={distance:'front','boost-arc':'front',cleaver:'flanks',broadside:'flanks',rear:'rear',fuel:'rear',oil:'rear',mine:'rear'};
-export function weaponMounts(weapons,c){
+const mountCache=new Map();
+export function weaponMounts(weapons,c){const key=JSON.stringify([c, weapons.slice(0,6).map(w=>w.id)]);if(mountCache.has(key))return mountCache.get(key);
  const groups=new Map();for(const w of weapons.slice(0,6))for(const m of weaponAssembly(w.id)){const region=regionFor[m.behavior]||'roof';if(!groups.has(region))groups.set(region,[]);groups.get(region).push({...m,owner:w.id,region})}
  const out=[];for(const [region,group] of groups)for(const [i,m] of group.entries()){
  const n=group.length,lane=(i+.5)/n-.5,bodyTop=c.bodyY+c.height/2,roof=c.cabinY+c.cabinHeight/2;
@@ -27,7 +28,7 @@ export function weaponMounts(weapons,c){
  else {y=c.bodyY;z=lane*c.length*.7;k*=Math.min(1,c.length/(n*.75))}
  if(region==='flanks'){for(const side of [-1,1]){const parts=m.parts.filter(p=>p.x*side>0).map(p=>({...p,x:p.x-side*.65}));out.push({...m,x:side*(c.width/2+.17),y,z,scale:k,parts:parts.length?parts:m.parts,yawOffset:0,fixed:true,side})}}
  else out.push({...m,x,y,z,scale:k,yawOffset:m.behavior==='rear'?Math.PI:0,fixed:region!=='roof'});
- }return [...out,...compositeSupports(out,c)];
+ }const result=Object.freeze([...out,...compositeSupports(out,c)]);if(mountCache.size>=96)mountCache.delete(mountCache.keys().next().value);mountCache.set(key,result);return result;
 }
 
 const clamp01=x=>Math.max(0,Math.min(1,x));
@@ -62,6 +63,7 @@ export function sawVisual(b,time){
 
  // Read-only presentation of actual activation state. Composite components retain independent charge.
  export function chargeReadout(m,s){
+ if(!['charge','distance','revenge','boost-arc'].includes(m.behavior))return null;
  const w=(s.weapons||[]).find(w=>w.id===m.owner);if(!w)return null;
  const part=componentStats(w.id,w.rank,s.stats).find(p=>p.id===m.id);
  const v=part?.stats||weaponStats(w.id,w.rank,s.stats),state=part?w.componentState?.[m.id]:w;
