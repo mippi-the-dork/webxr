@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {createRouteFollower,routeWaypoint,steerRoadEnemy} from './road-follow.mjs';
+import {createDestinationField} from './road-routing.mjs';
+import {roadRuntimeCache} from './road-runtime.mjs';
+import {vehicleClearance} from './vehicle-drive.mjs';
+import {VEHICLE_SCALE} from './driving.mjs';
+import {enemyTypes} from './director.mjs';
+const P=(x,z)=>({x,z});
+const open={contains:()=>true,boundary:{segments:[]}};
+let f=createRouteFollower({points:[P(0,0),P(1,0),P(2,0),P(3,0),P(10,0)]});
+assert.deepEqual(routeWaypoint(f,P(0,0),open,{margin:1,lookAhead:4}),P(3,0));assert.equal(f.cursor,3);
+assert.deepEqual(routeWaypoint(f,P(3,0),open,{margin:1,lookAhead:4}),P(10,0));
+assert.equal(routeWaypoint(f,P(10,0),open,{margin:1}),null);assert.ok(f.arrived);
+const wall={contains:()=>true,boundary:{segments:[{a:P(5,5),b:P(5,-5)}]}};
+f=createRouteFollower({points:[P(0,0),P(2,0),P(10,0)]});assert.deepEqual(routeWaypoint(f,P(0,0),wall,{margin:1,lookAhead:20}),P(2,0));
+const results=[];
+for(const id of ['scrap-city','terminal','gridlock','training','final']){
+ const road=roadRuntimeCache.get(id),nodes=road.map.graph.nodes,goal=nodes[Math.floor(nodes.length/2)],field=createDestinationField(road.map.graph,goal);
+ let frames=0,arrived=0,contacts=0;
+ for(const [kind,d] of Object.entries(enemyTypes)){
+  const origin=nodes.find(n=>Math.hypot(n.x-goal.x,n.z-goal.z)>20),route=field.routeFrom(origin),f=createRouteFollower(route),e={x:origin.x,z:origin.z,kind,speed:d.speed,size:d.size*VEHICLE_SCALE,hp:100,velocity:0};
+  const margin=vehicleClearance(e),limit=Math.ceil((route.length/Math.max(1,d.speed)*3+20)*60);
+  for(let i=0;i<limit;i++){const prev=f.cursor,q=steerRoadEnemy(e,f,road,1/60);frames++;contacts+=Number(!!q.contact?.blocked);assert.ok(road.contains(e,margin),id+'/'+kind);assert.ok(f.cursor>=prev&&Number.isFinite(e.velocity));if(q.arrived){arrived++;break}}
+  assert.ok(f.arrived,id+'/'+kind+' did not reach goal at cursor '+f.cursor+'/'+f.points.length);
+ }
+ results.push({id,arrived,frames,contacts});
+}
+console.log('Road follower and enemy steering fixtures passed '+JSON.stringify(results));
