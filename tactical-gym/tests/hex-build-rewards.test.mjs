@@ -1057,7 +1057,7 @@ test('version four objective layouts preserve legacy routes and increase terrain
  assert.deepEqual(old.coordinates[old.objective.zone[0]],[3,-1]);
  assert.deepEqual(next.coordinates[next.objective.zone[0]],[4,-2]);
  assert.equal(next.objective.limit,4);
- assert.equal(newExpedition(1,null,24).layoutVersion,6);
+ assert.equal(newExpedition(1,null,24).layoutVersion,7);
 });
 
 
