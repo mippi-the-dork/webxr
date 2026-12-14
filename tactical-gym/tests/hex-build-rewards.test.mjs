@@ -595,3 +595,59 @@ test('advanced training preserves Epic priority and legacy rules',()=>{
  const exhausted=structuredClone(r);exhausted.modifiers.push('maguspower');assert.equal(offers(exhausted).length,0);
  assert.ok(chooseCamp(r,'train-maguspower'));assert.equal(campOptions(r).length,0);
 });
+
+
+// C01: measure base-hero cooperation without upgrades or forced victories.
+// Compare legal attack opportunities before and after each setup action;
+// a newly available target is an opportunity, not guaranteed damage or a win.
+test('base hero identity measures cross-hero tactical setup opportunities',()=>{
+ const scenarios=['ridge','titan','miresovereign','fallenarchitect'];
+ const attacks={v:['strike','shove'],r:['shoot'],g:[]};
+ function opportunities(state,hero){
+  const u=unit(state,hero);if(!u||u.hp<=0)return new Set();
+  return new Set(attacks[hero].flatMap(a=>targets(state,hero,a).flatMap(pos=>{
+   const foe=alive(state).find(w=>w.team==='enemy'&&w.pos===pos);
+   return foe?[a+':'+foe.id]:[];
+  })));
+ }
+ for(const id of scenarios){
+  const s=encounterState(id,{v:12,r:8,g:9},[]);
+  const counts={},samples={};
+  // Examine starting position and each legal single movement by a hero.
+  const states=[{state:s,setup:'start'}];
+  for(const hero of ['v','r','g'])for(const action of unitActions(s,hero).filter(a=>a==='move'||a==='reposition')){
+   for(const pos of targets(s,hero,action)){
+    const next=checkpoint(s);if(act(next,hero,action,pos).ok&&!next.outcome)states.push({state:next,setup:hero+':'+action});
+   }
+  }
+  for(const {state,setup} of states){
+   for(const [hero,actions] of Object.entries({v:['shove'],g:['raise','lower']})){
+    const others=['v','r','g'].filter(h=>h!==hero&&attacks[h].length);
+    const before=Object.fromEntries(others.map(h=>[h,opportunities(state,h)]));
+    for(const action of actions){
+     const key=hero+':'+action;
+     const row=counts[key]??={legal:0,created:0,removed:0,positiveActions:0,negativeActions:0,displaced:0,damage:0};
+     for(const pos of targets(state,hero,action)){
+      const next=checkpoint(state);next.events=[];if(!act(next,hero,action,pos).ok)continue;
+      row.legal++;
+      if(next.outcome)continue;
+      let created=0,removed=0;
+      for(const h of others){
+       const after=opportunities(next,h);
+       created+=[...after].filter(x=>!before[h].has(x)).length;
+       removed+=[...before[h]].filter(x=>!after.has(x)).length;
+      }
+      const foes=alive(state).filter(w=>w.team==='enemy');
+      row.displaced+=foes.filter(w=>unit(next,w.id)?.pos!==w.pos).length;
+      row.damage+=foes.reduce((n,w)=>n+Math.max(0,w.hp-(unit(next,w.id)?.hp??0)),0);
+      row.created+=created;row.removed+=removed;
+      if(created){row.positiveActions++;samples[key]??={setup,target:state.coordinates[pos],created,removed};}
+      if(removed)row.negativeActions++;
+     }
+    }
+   }
+  }
+  assert.ok(states.length>0);assert.ok(Object.values(counts).some(x=>x.legal>0));
+  console.log('HEX_HERO_IDENTITY '+JSON.stringify({id,states:states.length,counts,samples}));
+ }
+});
