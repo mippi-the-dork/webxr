@@ -1,4 +1,6 @@
 // Shared vehicle handling, independent of the road coordinate system.
+import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
+import {chassis} from './chassis.mjs';
 import {resolveRoadDisplacement} from './road-collision.mjs';
 import {approach,handling} from './handling.mjs';
 export function turnToward(a,b,max){const d=Math.atan2(Math.sin(b-a),Math.cos(b-a));return a+Math.max(-max,Math.min(max,d))}
@@ -22,10 +24,15 @@ export function advanceVehicle(p,x,z,dt,speed,accept){
  const next={x:p.x+Math.sin(p.yaw)*p.velocity*dt,z:p.z+Math.cos(p.yaw)*p.velocity*dt};
  if(accept(next)){p.x=next.x;p.z=next.z}else p.velocity*=.25;
 }
-export function driveOnRoad(p,input,dt,speed,road,{angle=-Math.PI/2,margin=.7}={}){
+// Conservative body/wheel bounding circle, using existing visual size.
+export function vehicleClearance(p){
+ const c=chassis(p.chassisId,p.kind),scale=p.size??.72;
+ return Math.max(.35,Math.hypot(Math.max(c.width/2,c.axleX+c.wheelWidth/2),Math.max(c.length/2,c.axleZ+c.wheelLength/2))*scale);
+}
+export function driveOnRoad(p,input,dt,speed,road,{angle=-Math.PI/2,margin=vehicleClearance(p)}={}){
  const d=directionFromFrame(input.x,input.y,angle);
  let contact;
- advanceVehicle(p,d.x,d.z,dt,speed,q=>{contact=resolveRoadDisplacement(road,{x:p.x,z:p.z},q,{margin});q.x=contact.point.x;q.z=contact.point.z;return true});
+ advanceVehicle(p,d.x,d.z,dt,speed,q=>{contact=(road.boundary?resolveSweptRoadDisplacement:resolveRoadDisplacement)(road,{x:p.x,z:p.z},q,{margin});q.x=contact.point.x;q.z=contact.point.z;return true});
  p.velocity*=contact.retention;
  return contact;
 }
