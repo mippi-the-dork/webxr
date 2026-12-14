@@ -377,6 +377,23 @@ function renderCamp(c){
    for(const health of data.health){const line=document.createElement('div');line.className='camp-health';line.dataset.loss=String(health.after<health.before);rewardText(line,'span','',health.name+' HP');rewardText(line,'strong','',health.before+' → '+health.after+' / '+health.max);const track=document.createElement('div');track.className='camp-health-track';const fill=document.createElement('span');fill.style.width=100*health.after/health.max+'%';track.append(fill);line.append(track);b.append(line);}
    if(data.salvage.before!==data.salvage.after){const line=document.createElement('div');line.className='camp-salvage';line.append(menuArt('vault'));rewardText(line,'span','', 'Salvage '+data.salvage.before+' → '+data.salvage.after);rewardText(line,'strong','', (data.salvage.after>data.salvage.before?'+':'')+(data.salvage.after-data.salvage.before));b.append(line);}
    rewardText(b,'span','camp-effect',data.description);
+   // Numerical deltas cannot describe conditional passives, curse vulnerabilities,
+   // or every prerequisite consequence. Show the authored effects of each changed Stone.
+   for(const [role,ids] of [['Gain',data.gained],['Lose',data.lost]]){
+    for(const id of ids){
+     const m=MODIFIERS[id];if(!m)continue;
+     const line=document.createElement('div');line.className='camp-effect';line.dataset.stoneEffect=role.toLowerCase();
+     rewardText(line,'strong','',role+': '+m.name+(m.curse?' (Cursed)':''));
+     rewardText(line,'span','',' · '+m.description);
+     if(role==='Gain'&&m.requires&&MODIFIERS[m.requires])rewardText(line,'small','',' · Requires '+MODIFIERS[m.requires].name);
+     if(role==='Lose'&&m.requires&&data.lost.includes(m.requires))rewardText(line,'small','',' · Also removed because '+MODIFIERS[m.requires].name+' is lost');
+     b.append(line);
+    }
+   }
+   if(data.kind==='purify')rewardText(b,'small','camp-set','Both the benefit and drawback are removed. No HP is restored.');
+   if(data.kind==='buy'||data.kind==='medic'){
+    rewardText(b,'small','camp-set',expedition.independentMerchant===1?'Uses your paid purchase; camp activity remains available.':'Uses your camp activity.');
+   }
    for(const change of data.changes){const line=document.createElement('div');line.className='reward-change';rewardText(line,'span','',change.hero+' · '+change.label);rewardText(line,'span','reward-before',String(change.before));rewardText(line,'span','reward-arrow','→');rewardText(line,'strong','reward-after',String(change.after));b.append(line);}
    for(const set of data.sets)rewardText(b,'small','camp-set',set.name+' · '+set.before+'/'+set.total+' → '+set.after+'/'+set.total+(set.after===set.total?' · Activates: '+set.description:set.before===set.total?' · Bonus lost':''));
    rewardText(b,'span','camp-action',({rest:'Treat wounds',rescue:'Rescue hero',study:'Study stone',train:'Begin training',shrine:'Accept curse',purify:'Remove curse',buy:'Purchase stone',medic:'Purchase treatment',swap:'Exchange stones',forge:'Forge stone',vault:'Claim treasure'})[data.kind]??'Choose activity');
