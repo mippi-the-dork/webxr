@@ -53,3 +53,6 @@ Static 18-unit boundary grid broad phase is shared by clearance, swept vehicle c
 
 ## R4.8 driving sandbox acceptance
 CI run 49246449265 verified all 250 vehicle/map combinations, 60,000 simulation steps, 30,000 boost frames, 1,297 boundary-contact frames, 1,500 indexed sweep equivalence queries and 1,500 clearance equivalence queries. No containment failure. Combined sweep benchmark 31.59 ms linear versus 5.21 ms indexed (6.06x), for 300 queries per map; not a frame-rate benchmark. Existing browser smoke run 49246449341 passed. Designer provisionally accepted sandbox handling. R4 foundation/sandbox milestone accepted; campaign driving integration and dedicated sandbox browser automation remain open, not claimed complete. R5 begins enemy navigation on the shared road graph before R6/R7 stage activation. W12 Furnace Trails life<.25 regression still fails; E1–E10 remain outstanding.
+
+## R5.1 navigation audit
+See [Enemy Navigation Architecture](./19-enemy-navigation.md) for current source dependencies, contracts and R5.1–R5.10 acceptance criteria. R5.1 complete; R5.2 edge-position routing next. No gameplay changes. E1–E10 remains separate.
