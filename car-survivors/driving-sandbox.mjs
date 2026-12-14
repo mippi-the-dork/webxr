@@ -1,3 +1,7 @@
+import {createNavigationScheduler} from './road-navigation.mjs';
+import {enemyTypes} from './director.mjs';
+import {enemyColor} from './enemy-data.mjs';
+import {traits} from './traits.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {vehicles} from './profile.mjs';
 import {parts} from './chassis.mjs';
@@ -11,12 +15,28 @@ import {asphaltPixels} from './surface.mjs';
 import * as T from '../ice-cream-park/vendor/three.module.js';
 const $=id=>document.getElementById(id),host=$('viewport'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const keys=new Set(),touch=new Map();let road,p,state,cam,vehicle,spawnIndex=0,starts=[],mode='2d',held=null,target=null,boostHeld=false,renderer,scene,camera,world,car,foot,texture,raf,last=0,acc=0,contacts=0,distance=0,scale=1,w=1,h=1;
+let enemies=[],nav=null,navTime=0,navMs=0,navResult=null,enemyMesh=null,routeLines=null;
 const color=(q)=>q.role==='paint'?vehicle.color:q.role==='glass'?0x7596a0:q.role==='rubber'?0x222725:kitColors[q.role]||0x555158;
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 for(const v of vehicles){const o=document.createElement('option');o.value=v.id;o.textContent=v.name;$('vehicle').append(o)}
+for(const kind of Object.keys(enemyTypes)){const o=document.createElement('option');o.value=kind;o.textContent=kind[0].toUpperCase()+kind.slice(1);$('enemy-kind').append(o)}
+function clearEnemies(){nav?.reset();nav=null;enemies=[];navTime=navMs=0;navResult=null;if(enemyMesh)enemyMesh.count=0;if(routeLines)routeLines.geometry.setDrawRange(0,0)}
+function deploy(){
+ clearEnemies();
+ const count=Math.max(0,Math.min(362,Math.floor(Number($('enemy-count').value)||0)));$('enemy-count').value=count;
+ const kinds=Object.keys(enemyTypes),choice=$('enemy-kind').value,nodes=road.map.graph.nodes;
+ for(let i=0;i<count;i++){
+  const kind=choice==='mixed'?kinds[i%kinds.length]:choice,d=enemyTypes[kind],size=d.size*VEHICLE_SCALE;
+  const margin=vehicleClearance({kind,size}),candidates=nodes.filter(n=>road.contains(n,margin)&&Math.hypot(n.x-p.x,n.z-p.z)>18);
+  if(!candidates.length)continue;
+  const n=candidates[(i*7+Math.floor(i/candidates.length))%candidates.length];
+  enemies.push({x:n.x,z:n.z,kind,size,hp:d.hp,speed:d.speed,mass:traits(null,kind).mass,velocity:0,yaw:0,trafficId:i});
+ }
+ nav=createNavigationScheduler(road,{trafficEnabled:$('traffic').checked});
+}
 function clearInput(){keys.clear();touch.clear();held=null;target=null;boostHeld=false}
 function reset(){
- clearInput();vehicle=vehicles.find(v=>v.id===$('vehicle').value)||vehicles[0];
+ clearEnemies();clearInput();vehicle=vehicles.find(v=>v.id===$('vehicle').value)||vehicles[0];
  const size=vehicle.size*VEHICLE_SCALE,margin=vehicleClearance({chassisId:vehicle.id,size});
  starts=road.map.graph.nodes.filter(n=>road.contains(n,margin+1));
  if(!starts.length)throw Error('No safe vehicle starts');
@@ -40,6 +60,10 @@ function draw2(){
  ctx.beginPath();for(const l of road.boundary.loops)path(l.points,true);ctx.fillStyle='#414449';ctx.fill('evenodd');
  ctx.fillStyle='#aaa49a';for(const c of road.dressing.curbs){ctx.beginPath();path(c.outer,true);path(c.inner,true);ctx.fill('evenodd')}
  ctx.strokeStyle='#ad9673';ctx.lineWidth=road.dressing.markWidth*scale;ctx.beginPath();for(const m of road.dressing.markings)path([m.a,m.b]);ctx.stroke();
+ if($('routes').checked&&nav){
+  for(const e of enemies.slice(0,12)){const f=nav.recordFor(e)?.follower;if(!f)continue;ctx.beginPath();path([e,...f.points.slice(f.cursor)]);ctx.strokeStyle=nav.recordFor(e)?.objective?.kind==='interception'?'#9de6ff':'#e5c375';ctx.lineWidth=1.5;ctx.stroke()}
+ }
+ for(const e of enemies){const [x,y]=screen(e);if(x<-20||x>w+20||y<-20||y>h+20)continue;ctx.save();ctx.translate(x,y);const [fx,fy]=screen({x:e.x+Math.sin(e.yaw),z:e.z+Math.cos(e.yaw)});ctx.rotate(Math.atan2(fy-y,fx-x)-Math.PI/2);const k=e.size*scale;for(const q of parts(null,e.kind).sort((a,b)=>a.y-b.y)){ctx.fillStyle=hex(q.role==='paint'?enemyColor(e):q.role==='glass'?0x7596a0:q.role==='rubber'?0x222725:0x555158);ctx.fillRect((-q.x-q.w/2)*k,(q.z-q.l/2)*k,q.w*k,q.l*k)}ctx.restore()}
  const [x,y]=screen(p);ctx.save();ctx.translate(x,y);
  const [fx,fy]=screen({x:p.x+Math.sin(p.yaw),z:p.z+Math.cos(p.yaw)});ctx.rotate(Math.atan2(fy-y,fx-x)-Math.PI/2);
  const k=p.size*scale;for(const q of parts(vehicle.id).sort((a,b)=>a.y-b.y)){ctx.fillStyle=hex(color(q));ctx.fillRect((-q.x-q.w/2)*k,(q.z-q.l/2)*k,q.w*k,q.l*k)}
@@ -52,7 +76,7 @@ function init3(){
  if(renderer)return;
  renderer=new T.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));host.append(renderer.domElement);scene=new T.Scene();scene.background=new T.Color(0x454b3e);camera=new T.PerspectiveCamera(45,1,.1,5000);
  scene.add(new T.HemisphereLight(0xffffff,0x555044,2));const sun=new T.DirectionalLight(0xffe5c8,2);sun.position.set(-150,400,180);scene.add(sun);
- texture=new T.DataTexture(asphaltPixels().data,128,128);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.magFilter=texture.minFilter=T.LinearFilter;texture.needsUpdate=true;buildWorld();buildCar();
+ texture=new T.DataTexture(asphaltPixels().data,128,128);texture.wrapS=texture.wrapT=T.RepeatWrapping;texture.magFilter=texture.minFilter=T.LinearFilter;texture.needsUpdate=true;buildWorld();buildCar();enemyMesh=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({color:0xffffff}),362);enemyMesh.count=0;enemyMesh.frustumCulled=false;scene.add(enemyMesh);routeLines=new T.LineSegments(new T.BufferGeometry(),new T.LineBasicMaterial({color:0xe5c375}));routeLines.frustumCulled=false;scene.add(routeLines);
 }
 function buildWorld(){
  disposeGroup(world);world=new T.Group();scene.add(world);
@@ -71,7 +95,15 @@ function buildCar(){
 }
 function draw3(){
  const size=renderer.getSize(new T.Vector2());if(size.x!==w||size.y!==h)renderer.setSize(w,h,false);
- camera.aspect=w/h;camera.updateProjectionMatrix();const pose=roadCameraPose(view());camera.position.set(pose.position.x,pose.position.y,pose.position.z);camera.lookAt(pose.target.x,pose.target.y,pose.target.z);camera.updateMatrixWorld();car.position.set(p.x,0,p.z);car.rotation.y=p.yaw;foot.visible=$('footprint').checked;renderer.render(scene,camera)
+ camera.aspect=w/h;camera.updateProjectionMatrix();const pose=roadCameraPose(view());camera.position.set(pose.position.x,pose.position.y,pose.position.z);camera.lookAt(pose.target.x,pose.target.y,pose.target.z);camera.updateMatrixWorld();car.position.set(p.x,0,p.z);car.rotation.y=p.yaw;foot.visible=$('footprint').checked;drawEnemies3();renderer.render(scene,camera)
+}
+function drawEnemies3(){
+ const o=new T.Object3D(),c=new T.Color();enemyMesh.count=enemies.length;
+ for(let i=0;i<enemies.length;i++){const e=enemies[i],r=vehicleClearance(e);o.position.set(e.x,.45*e.size,e.z);o.rotation.set(0,e.yaw,0);o.scale.set(r*.8,e.size,r*1.5);o.updateMatrix();enemyMesh.setMatrixAt(i,o.matrix);enemyMesh.setColorAt(i,c.setHex(enemyColor(e)))}
+ enemyMesh.instanceMatrix.needsUpdate=true;if(enemyMesh.instanceColor)enemyMesh.instanceColor.needsUpdate=true;
+ routeLines.visible=$('routes').checked;const verts=[];
+ if(routeLines.visible&&nav)for(const e of enemies.slice(0,12)){const f=nav.recordFor(e)?.follower;if(!f)continue;let a=e;for(const b of f.points.slice(f.cursor)){verts.push(a.x,.3,a.z,b.x,.3,b.z);a=b}}
+ routeLines.geometry.dispose();routeLines.geometry=new T.BufferGeometry();routeLines.geometry.setAttribute('position',new T.Float32BufferAttribute(verts,3));
 }
 function pick(x,y){
  const rect=host.getBoundingClientRect();x-=rect.left;y-=rect.top;
@@ -79,14 +111,14 @@ function pick(x,y){
  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(x/w*2-1,1-y/h*2),camera);const q=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());return q?{x:q.x,z:q.z}:null
 }
 function input(){const k=new Set([...keys,...touch.values()]);let i=keyboardIntent(k);if(i.x||i.y){target=null;held=null}else{if(held)target=pick(...held);if(target){i=roadCameraIntent(cam,p,target);if(!i.x&&!i.y)target=null}}return {...i,boost:keys.has('shift')||boostHeld}}
-function tick(dt){const i=input(),x=p.x,z=p.z,contact=driveOnRoad(p,i,dt,12*(1+(vehicle.bonus?.speed||0))*boost(state,i,dt),road,{angle:cam.angle});if(contact.blocked)contacts++;distance+=Math.hypot(p.x-x,p.z-z);updateRoadCamera(cam,p,dt,{distance:cameraDistance(p.velocity)})}
-function frame(now){try{acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;while(acc>=1/60){tick(1/60);acc-=1/60}dimensions();if(mode==='2d')draw2();else draw3();$('nitro').value=state.nitro;$('status').textContent='Speed: '+p.velocity.toFixed(1)+' units/s | Distance: '+distance.toFixed(1)+' | Contact frames: '+contacts+' | Clearance: '+vehicleClearance(p).toFixed(2)+' | '+(road.contains(p,vehicleClearance(p))?'On road':'INVALID POSITION');raf=requestAnimationFrame(frame)}catch(e){$('error').textContent=e.message}}
+function tick(dt){const i=input(),x=p.x,z=p.z,contact=driveOnRoad(p,i,dt,12*(1+(vehicle.bonus?.speed||0))*boost(state,i,dt),road,{angle:cam.angle});if(contact.blocked)contacts++;distance+=Math.hypot(p.x-x,p.z-z);updateRoadCamera(cam,p,dt,{distance:cameraDistance(p.velocity)});if(nav&&enemies.length){navTime+=dt;const start=performance.now(),selected=$('enemy-role').value;navResult=nav.update(enemies,p,navTime,dt,{role:e=>selected==='mixed'?(e.kind==='interceptor'?'interception':'pursuit'):selected});navMs=performance.now()-start}}
+function frame(now){try{acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;while(acc>=1/60){tick(1/60);acc-=1/60}dimensions();if(mode==='2d')draw2();else draw3();$('nitro').value=state.nitro;$('status').textContent='Speed: '+p.velocity.toFixed(1)+' units/s | Distance: '+distance.toFixed(1)+' | Contact frames: '+contacts+' | Clearance: '+vehicleClearance(p).toFixed(2)+' | '+(road.contains(p,vehicleClearance(p))?'On road':'INVALID POSITION');$('nav-status').textContent=navResult?'Enemies: '+enemies.length+' | Navigation: '+navMs.toFixed(2)+' ms/step | Queued: '+navResult.queued+' | Overlaps: '+navResult.traffic.overlaps+' | Plans: '+nav.stats().plans+' | Cache hits: '+nav.stats().fieldHits:'';raf=requestAnimationFrame(frame)}catch(e){$('error').textContent=e.message}}
 function setMode(next){try{if(next==='3d')init3();mode=next;canvas.hidden=next!=='2d';if(renderer)renderer.domElement.hidden=next!=='3d';$('flat').setAttribute('aria-pressed',String(next==='2d'));$('three').setAttribute('aria-pressed',String(next==='3d'));$('error').textContent=''}catch(e){$('error').textContent=e.message}}
-$('flat').onclick=()=>setMode('2d');$('three').onclick=()=>setMode('3d');$('map').onchange=load;$('vehicle').onchange=reset;$('reset').onclick=reset;$('spawn').onclick=()=>{spawnIndex=(spawnIndex+Math.max(1,Math.floor(starts.length/8)))%starts.length;reset()};
+$('deploy').onclick=deploy;$('clear-enemies').onclick=clearEnemies;$('traffic').onchange=()=>{if(nav){nav.reset();nav=createNavigationScheduler(road,{trafficEnabled:$('traffic').checked});navTime=0}};$('enemy-role').onchange=()=>{if(nav)for(const e of enemies)nav.invalidate(e)};$('flat').onclick=()=>setMode('2d');$('three').onclick=()=>setMode('3d');$('map').onchange=load;$('vehicle').onchange=reset;$('reset').onclick=reset;$('spawn').onclick=()=>{spawnIndex=(spawnIndex+Math.max(1,Math.floor(starts.length/8)))%starts.length;reset()};
 const controls=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'];
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(controls.includes(k)&&!['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(k)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 host.addEventListener('pointerdown',e=>{if(e.button!==0)return;host.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY];target=pick(...held)});host.addEventListener('pointermove',e=>{if(held)held=[e.clientX,e.clientY]});for(const n of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(n,()=>held=null);
 for(const b of document.querySelectorAll('[data-key]')){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);touch.set(e.pointerId,b.dataset.key)});for(const n of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,e=>touch.delete(e.pointerId))}
 $('boost').addEventListener('pointerdown',e=>{e.preventDefault();$('boost').setPointerCapture(e.pointerId);boostHeld=true});for(const n of ['pointerup','pointercancel','lostpointercapture'])$('boost').addEventListener(n,()=>boostHeld=false);
-addEventListener('pagehide',e=>{if(e.persisted)return;cancelAnimationFrame(raf);disposeGroup(world);disposeGroup(car);texture?.dispose();renderer?.dispose();roadRuntimeCache.clear()});
+addEventListener('pagehide',e=>{if(e.persisted)return;cancelAnimationFrame(raf);clearEnemies();disposeGroup(world);disposeGroup(car);disposeGroup(enemyMesh);disposeGroup(routeLines);texture?.dispose();renderer?.dispose();roadRuntimeCache.clear()});
 load();last=performance.now();raf=requestAnimationFrame(frame);
