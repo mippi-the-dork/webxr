@@ -8,7 +8,7 @@ export function advanceRicochet(road,shot,dt,{margin=.01,maxBounces=12}={}){
  while(time>1e-10&&contacts.length<maxBounces){
   const end={x:p.x+vx*time,z:p.z+vz*time},speed=Math.hypot(vx,vz);
   if(speed<1e-10){time=0;break}
-  const hit=sweepRoadBoundary(road.boundary,p,end,margin);
+  const hit=sweepRoadBoundary(road.boundary,p,end,margin,road.boundaryIndex);
   if(!hit){if(!road.contains(end,margin))return {point:p,vx,vz,contacts,segments,invalidStart:false,truncated:true};segments.push({a:p,b:end});p=end;time=0;break}
   const safeT=Math.max(0,hit.t-1e-6/(speed*time)),safe={x:p.x+vx*time*safeT,z:p.z+vz*time*safeT};
   if(!road.contains(safe,margin))return {point:p,vx,vz,contacts,segments,invalidStart:false,truncated:true};
