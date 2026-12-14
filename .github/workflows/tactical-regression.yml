@@ -20,7 +20,7 @@ jobs:
       - name: Syntax checks
         run: for f in tactical-gym/*.mjs tactical-gym/tests/*.mjs; do node --check "$f" || exit 1; done
       - name: Functional regression and content contracts
-        run: node --test --test-name-pattern="^(?!.*($DESIGN_TESTS)).*$" tactical-gym/tests/*.test.mjs
+        run: node --test --test-skip-pattern="$DESIGN_TESTS" tactical-gym/tests/*.test.mjs
   design-studies:
     runs-on: ubuntu-latest
     timeout-minutes: 30
