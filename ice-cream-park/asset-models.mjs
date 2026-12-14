@@ -96,7 +96,7 @@ export class ModelBank {
     if(ghost){c.transparent=true;c.depthWrite=false;c.opacity=.35;if(c.emissive)c.emissiveIntensity=0;}
     slot.materials.push(baseline);roles.set(role,c);return c;};o.material=Array.isArray(o.material)?o.material.map(clone):clone(o.material);});
    group.add(copy);if(slot.fallback)slot.fallback.visible=false;slot.imported=copy;group.userData.assetSource='imported';onAttach?.(copy);return true;
-  }).catch(err=>{slot.imported?.removeFromParent();slot.imported=null;this.onError(key,err);return showFallback();});return slot;
+  }).catch(err=>{if(slot.imported){const released=new Set();slot.imported.traverse(o=>releaseModelNode(o,released));slot.imported.removeFromParent();}slot.imported=null;slot.materials.length=0;this.onError(key,err);return showFallback();});return slot;
  }
 }
 // Preserve authored material colors/textures; flash and construction are runtime state.
