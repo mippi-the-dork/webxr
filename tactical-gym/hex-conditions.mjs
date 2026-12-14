@@ -21,3 +21,20 @@ export function applyCondition(initial,id,seed=0){if(!id)return initial;if(!Obje
  if(id==='ambush'&&u.team==='enemy')u.reserve=Math.min(1,u.reserveCapacity??1);
  }
  if(!validState(s))throw Error('Invalid condition');return s;}
+
+
+// Conditions must change something the player can actually experience.
+// Prefer environmental effects that reinforce an authored terrain profile.
+export function conditionChanges(initial,modified){
+ return initial.tiles.some((t,i)=>{const n=modified.tiles[i];return t.h!==n.h||t.surface!==n.surface||t.wall!==n.wall||t.immutable!==n.immutable;})||
+ alive(initial).some(u=>{const v=modified.units.find(x=>x.id===u.id);return v.hp!==u.hp||v.ap!==u.ap||(v.baseAP??2)!==(u.baseAP??2)||(v.reserveCapacity??1)!==(u.reserveCapacity??1)||(v.reserve??0)!==(u.reserve??0);});
+}
+export function contextualConditions(initial,pool,seed=0){
+ const active=pool.filter(id=>conditionChanges(initial,applyCondition(initial,id,seed)));
+ const wet=initial.tiles.filter(t=>t.surface==='mud'||t.surface==='water').length>=3;
+ const heights=initial.tiles.filter(t=>!t.wall).map(t=>t.h);
+ const steep=Math.max(...heights)-Math.min(...heights)>=3;
+ const enclosed=initial.tiles.filter(t=>t.wall).length>=3;
+ const preferred=new Set([...(wet?['rough','dry','flood','mire']:[]),...(steep?['crag','sink','anchored','fixed']:[]),...(enclosed?['clear','fixed','anchored']:[])]);
+ return {active,preferred:active.filter(id=>preferred.has(id))};
+}
