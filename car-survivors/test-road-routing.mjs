@@ -8,7 +8,7 @@ let q=routeBetweenPositions(line,P(20,3),P(70,-4));near(q.length,50);near(q.cost
 q=routeBetweenPositions(line,P(70,0),P(20,0));near(q.length,50);assert.ok(q.legs[0].from>q.legs[0].to);
 q=routeBetweenPositions(line,P(20,0),P(20,0));near(q.length,0);assert.equal(q.legs.length,0);
 const square=buildRoadGraph([{id:'direct',points:[P(0,0),P(100,0)]},{id:'alternate',points:[P(0,0),P(0,50),P(100,50),P(100,0)]}]);
-q=routeBetweenPositions(square,P(10,0),P(90,0),{edgeWeight:e=>e.source==='direct'?5:1});near(q.length,80);near(q.cost,400);
+q=routeBetweenPositions(square,P(10,0),P(90,0),{edgeWeight:e=>e.source==='direct'?5:1});near(q.length,220);near(q.cost,300);
 q=routeBetweenPositions(square,P(0,0),P(100,0),{edgeWeight:e=>e.source==='direct'?5:1});near(q.length,200);near(q.cost,200);
 q=routeBetweenPositions(square,P(0,0),P(100,0),{edgeWeight:e=>e.source==='direct'?Infinity:1});near(q.length,200);
 assert.equal(routeBetweenPositions(line,P(20,0),P(70,0),{edgeWeight:()=>Infinity}),null);
