@@ -664,6 +664,22 @@ export function enemyAction(s){
  if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,moveAction,moves[0][0]);return {id:u.id,action:moveAction};}
  // A displaced Titan may need to climb out sideways before it can close distance again.
  if(u.role==='titan'&&moves.length){const escape=moves.filter(([p])=>tile(s,p).h>tile(s,u.pos).h&&nearest(p)<=nearest(u.pos)+1).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||nearest(a)-nearest(b)||a-b)[0];if(escape){act(s,u.id,moveAction,escape[0]);return {id:u.id,action:moveAction};}}
+ // Advance around obstructions only when the next safe move can make real
+ // progress. Keep stationary sentinels and support-role priorities intact.
+ if(['bulwark','pikeman','assassin','geomguard','shaper'].includes(u.kind)&&u.role!=='sentinel'&&moves.length&&u.ap>=actionSpec(s,u.id,moveAction).cost){
+  const current=nearest(u.pos);
+  const detours=[];
+  for(const [p] of moves){
+   if(nearest(p)>current+1)continue;
+   const next=checkpoint(s);if(!act(next,u.id,moveAction,p).ok||next.outcome)continue;
+   const actor=unit(next,u.id);
+   const onward=[...routes(next,actor,moveAction)].filter(([,r])=>r.damage===0).map(([q])=>nearest(q));
+   const best=Math.min(current,...onward);
+   if(best<current)detours.push({p,best});
+  }
+  detours.sort((a,b)=>a.best-b.best||nearest(a.p)-nearest(b.p)||tile(s,b.p).h-tile(s,a.p).h||a.p-b.p);
+  if(detours.length){act(s,u.id,moveAction,detours[0].p);return {id:u.id,action:moveAction};}
+ }
  u.reserve=Math.min(reserveCapacity(u),u.ap);u.ap=0;return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
