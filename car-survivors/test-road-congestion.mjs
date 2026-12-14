@@ -42,3 +42,24 @@ assert.ok(advanced>=48,'Pack failed to recover after player reversal: '+advanced
 assert.ok(eligible>0,'Fixture must sample pursuit away from target');
 assert.ok(slow/eligible<.2,'Excessive low-speed pursuit after reversal: '+slow/eligible);
 console.log('Pass-through congestion recovery '+JSON.stringify({population:pack.length,peakOverlaps:peak,advanced,slowFraction:slow/eligible,eligible,plans:pursuit.stats().plans}));
+
+// Faster vehicles must physically pass a slower moving vehicle, not merely select a side.
+// Keep the destination distant enough that arrival braking cannot confound the test.
+const target={x:180,z:0,velocity:0,yaw:Math.PI/2};
+const truck={x:8,z:0,kind:'truck',size:.72,speed:3.5,hp:10,mass:3,velocity:3.5,yaw:Math.PI/2,trafficId:0};
+const bike={x:0,z:0,kind:'bike',size:.72,speed:9,hp:10,mass:.5,velocity:0,yaw:Math.PI/2,trafficId:1};
+const passing=createNavigationScheduler(road,{trafficEnabled:true,lateralEnabled:false});
+let passedAt=null,sideSelections=0,maxLateral=0,clearPass=false;
+for(let step=0;step<480;step++){
+ passing.update([truck,bike],target,step/60,1/60);
+ assert.ok(road.contains(truck,vehicleClearance(truck))&&road.contains(bike,vehicleClearance(bike)));
+ if(passing.recordFor(bike).passSide)sideSelections++;
+ maxLateral=Math.max(maxLateral,Math.abs(bike.z-truck.z));
+ if(passedAt===null&&bike.x>truck.x+vehicleClearance(truck)+vehicleClearance(bike))passedAt=step/60;
+ if(Math.abs(bike.x-truck.x)<.6&&Math.abs(bike.z-truck.z)>=vehicleClearance(truck)+vehicleClearance(bike))clearPass=true;
+}
+assert.ok(sideSelections>0,'Faster vehicle never selected a passing side');
+assert.ok(passedAt!==null,'Faster vehicle failed to pass the slower truck');
+assert.ok(clearPass,'Passing maneuver did not achieve physical side clearance');
+assert.ok(bike.x>truck.x+5,'Faster vehicle did not maintain its lead');
+console.log('Physical overtaking fixture '+JSON.stringify({passedAt,sideSelections,maxLateral,clearPass,lead:bike.x-truck.x}));
