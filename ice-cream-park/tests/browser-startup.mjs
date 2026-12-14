@@ -105,12 +105,13 @@ try{
    await view.focus();
    await view.dispatchEvent('keydown',{key:'Enter',code:'Enter',repeat:true,bubbles:true,cancelable:true});
    assert.equal(await page.locator('#guided-title').textContent(),'Build here','repeated Enter does not place a stand');
-   // Simulate canceled pointer interaction and late release using the real handlers.
-   // These synthetic events exercise cancellation logic, not physical touch hardware.
-   await view.dispatchEvent('pointercancel',{pointerId:40,pointerType:'touch',bubbles:true});
-   await view.dispatchEvent('pointercancel',{pointerId:41,pointerType:'touch',bubbles:true});
-   await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:41,pointerType:'touch',clientX:1,clientY:1,bubbles:true})));
-   assert.equal(await page.locator('#guided-title').textContent(),'Build here','canceled pointer cannot advance placement');
+   // Use an actual browser pointer gesture; fake pointer IDs cannot own capture.
+   const bounds=await view.boundingBox();
+   await page.mouse.move(bounds.x+bounds.width/2,bounds.y+bounds.height/2);
+   await page.mouse.down();
+   await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+   await page.mouse.up();
+   assert.equal(await page.locator('#guided-title').textContent(),'Build here','interrupted gesture cannot advance placement');
    // Complete the first guided lesson through the public UI, not a simulation shortcut.
    await view.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Watch the four beats');
@@ -164,6 +165,21 @@ try{
     assert.equal(await page.locator('#order-tabs button').count(),2);
     await page.locator('[data-stage="share"]').click();
     assert.ok(await page.locator('#verified-link').isDisabled(),'unplayed draft cannot be shared as verified');
+    // Start and stop in the same browser task to make cancellation deterministic,
+    // even when the worker can complete a small park very quickly.
+    for(let attempt=0;attempt<2;attempt++){
+     await page.evaluate(()=>{
+      const solve=document.querySelector('#solve'),stop=document.querySelector('#cancel-solve');
+      solve.click();
+      if(!solve.disabled||stop.hidden)throw Error('Analysis controls did not enter running state');
+      stop.click();
+     });
+     await page.waitForFunction(()=>!document.querySelector('#solve').disabled&&document.querySelector('#cancel-solve').hidden);
+     assert.match(await page.locator('#solver-result').textContent(),/Analysis stopped/);
+     assert.ok(await page.locator('#verified-link').isDisabled(),'analysis cancellation does not grant verification');
+    }
+    console.log('PASS '+name+' Creator analysis start, cancellation and restart');
+
     await page.locator('#draft-link').click();
     assert.match(await page.locator('#share-output').inputValue(),/#level=/);
     assert.equal(await page.locator('#undo').isDisabled(),true,'reload starts fresh history');
