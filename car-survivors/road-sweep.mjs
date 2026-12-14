@@ -29,6 +29,7 @@ export function sweepRoadBoundary(boundary,start,end,radius,index=null){
 }
 export function resolveSweptRoadDisplacement(road,start,end,{margin=.7,impactRetention=.25,maxContacts=8}={}){
  if(!Number.isFinite(margin)||margin<=0||!Number.isFinite(impactRetention)||impactRetention<0||impactRetention>1||!Number.isInteger(maxContacts)||maxContacts<1)throw Error('Invalid swept response settings');
+ if(road.clearInteriorMotion?.(start,end,margin))return {point:{x:end.x,z:end.z},blocked:false,invalidStart:false,contacts:0,retention:1,normal:null};
  if(!road.contains(start,margin))return {point:{...start},blocked:true,invalidStart:true,contacts:0,retention:0};
  let p={...start},d=sub(end,start),contacts=0,retention=1,normal=null;
  for(let i=0;i<maxContacts;i++){
