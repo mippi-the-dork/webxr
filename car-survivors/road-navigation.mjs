@@ -1,0 +1,73 @@
+// R5.6: bounded, deterministic planning scheduler. Simulation time is supplied by caller.
+import {createDestinationField} from './road-routing.mjs';
+import {createRouteFollower,steerRoadEnemy} from './road-follow.mjs';
+import {pursuitObjective,interceptionObjective} from './road-objectives.mjs';
+import {vehicleClearance} from './vehicle-drive.mjs';
+import {sweepRoadBoundary} from './road-sweep.mjs';
+import {handling,approach} from './handling.mjs';
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5}={}){
+ if(!Number.isInteger(budget)||budget<1||!Number.isInteger(fieldLimit)||fieldLimit<1||![commitTime,goalShift,refreshTime,stallTime,fieldShift,fieldAge,retryTime].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid navigation scheduler settings');
+ const graph=road.map.graph,records=new Map(),fields=new Map();
+ let serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
+ function field(goal,now){
+  // Unweighted common goals only; each field is a bounded reusable snapshot.
+  for(const [key,q] of fields)if(now-q.time<=fieldAge&&dist(q.goal,goal)<=fieldShift){fields.delete(key);fields.set(key,q);stats.fieldHits++;return q.field}
+  const f=createDestinationField(graph,goal);if(!f)return null;
+  fields.set(++serial,{goal:{...goal},time:now,field:f});stats.fieldBuilds++;
+  while(fields.size>fieldLimit)fields.delete(fields.keys().next().value);
+  return f;
+ }
+ function record(e,now){let r=records.get(e);if(!r){r={follower:null,objective:null,plannedAt:-Infinity,retryAt:now,requestedAt:now,stall:0,last:{x:e.x,z:e.z},blocked:false};records.set(e,r)}return r}
+ function reason(e,r,p,now){
+  if(now<r.retryAt)return null;
+  if(!r.follower)return 'initial';
+  if(r.stall>=stallTime||r.blocked)return 'recovery';
+  const age=now-r.plannedAt;
+  if(age<commitTime)return null;
+  if(r.follower.arrived&&dist(e,p)>1.25)return 'arrival';
+  if(dist(p,r.playerAt)>goalShift)return 'goal-shift';
+  if(age>=refreshTime&&dist(p,r.playerAt)>.75)return 'refresh';
+  return null;
+ }
+ function plan(e,r,p,now,role){
+  const margin=vehicleClearance(e);
+  const objective=role==='interception'?interceptionObjective(road,e,p):pursuitObjective(road,e,p,{margin});
+  let route=objective.route;
+  if(objective.direct&&road.contains(objective.goal,margin)&&!sweepRoadBoundary(road.boundary,e,objective.goal,margin,road.boundaryIndex))route={points:[{x:e.x,z:e.z},objective.goal]};
+  if(!route)route=field(objective.goal,now)?.routeFrom(e);
+  if(route&&!objective.direct&&road.contains(objective.goal,margin)){
+   const end=route.points.at(-1);
+   if(dist(end,objective.goal)>.01&&!sweepRoadBoundary(road.boundary,end,objective.goal,margin,road.boundaryIndex))route={...route,points:[...route.points,objective.goal]};
+  }
+  const f=createRouteFollower(route);
+  r.plannedAt=now;r.retryAt=now+retryTime;r.requestedAt=null;r.stall=0;r.blocked=false;r.playerAt={x:p.x,z:p.z};stats.plans++;
+  if(f){r.follower=f;r.objective=objective;return true}
+  stats.failed++;return false;
+ }
+ function update(enemies,player,now,dt,{role=e=>e.kind==='interceptor'?'interception':'pursuit'}={}){
+  if(!Number.isFinite(now)||now<lastTime||!Number.isFinite(dt)||dt<0)throw Error('Invalid navigation clock');lastTime=now;
+  const active=enemies.filter(e=>e.hp>0&&!e.entry),live=new Set(active),queue=[];
+  for(const e of records.keys())if(!live.has(e))records.delete(e);
+  for(const e of active){
+   const r=record(e,now);
+   if(e.frozen>0){r.last={x:e.x,z:e.z};continue}
+   const why=reason(e,r,player,now);
+   if(why){r.requestedAt??=now;queue.push({e,r,why})}else r.requestedAt=null;
+  }
+  // Oldest request first, stable input order for ties; no starvation by repeated recovery.
+  queue.sort((a,b)=>a.r.requestedAt-b.r.requestedAt);
+  const n=Math.min(budget,queue.length);stats.peakPlans=Math.max(stats.peakPlans,n);stats.deferred+=queue.length-n;
+  for(let i=0;i<n;i++){const {e,r}=queue[i];plan(e,r,player,now,role(e))}
+  for(const e of active){
+   const r=records.get(e);if(e.frozen>0)continue;
+   const before={x:e.x,z:e.z};
+   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt);r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
+    r.stall=!q.arrived&&dist(before,e)<.01&&dt>0?r.stall+dt:0;
+   }else{const h=e.handling||handling(null,e.kind);e.velocity=approach(e.velocity||0,0,30*h.braking,dt)}
+   r.last={x:e.x,z:e.z};
+  }
+  return {planned:n,queued:queue.length-n,active:active.length};
+ }
+ return {update,recordFor:e=>records.get(e),invalidate(e){const r=records.get(e);if(r){r.blocked=true;r.retryAt=-Infinity}},reset(){records.clear();fields.clear();lastTime=-Infinity;stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0}},stats:()=>({...stats,records:records.size,fields:fields.size})};
+}
