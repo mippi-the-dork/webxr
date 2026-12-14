@@ -44,11 +44,23 @@ const COMPOSITION_LAYOUTS={
  citadel:{name:'Citadel Approach',brief:'A Stone Sentinel fortifies the high approach. Alter its elevation or attack from another position.',radius:3,enemies:[['b',0,-1,8,'sentinel'],['m',2,-1,6,'hunter'],['sg',1,1,8]],h:[[0,-1,2],[1,-1,1],[2,-1,2],[1,1,2],[0,1,1]],walls:[[0,0],[1,0]],mud:[],objective:null}
 };
 for(const [id,l] of Object.entries(COMPOSITION_LAYOUTS))ENCOUNTERS[id]={...ENCOUNTERS[id],brief:l.brief};
-export function encounterState(id,hp=null,mods=[],layoutVersion=5){
+// Version 6: require more than the base Geomancer's opening two AP.
+// Preserve sites, enemy deployments, deadlines and historical layouts.
+const TERRAIN_WORK_LAYOUTS=Object.fromEntries([
+ ['foundation',[2,1]],['sunkenaltar',[1,1]],['faultmonument',[2,2]],
+ ['brokenobelisk',[2,2]],['riftfoundation',[1,2]],
+ ['earthenwall',[-1,0]],['raisedroad',[-1,-1]],['stonecauseway',[-1,-1]],
+ ['watchplatform',[0,0]],['riftbridge',[-2,-1]]
+].map(([id,levels])=>{
+ const l=EXPANSION_LAYOUTS[id],zone=l.objective[1];
+ const h=l.h.filter(([q,r])=>!zone.some(([x,y])=>x===q&&y===r));
+ return [id,{...l,h:[...h,...zone.map(([q,r],i)=>[q,r,levels[i]])]}];
+}));
+export function encounterState(id,hp=null,mods=[],layoutVersion=6){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ const layout=(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
