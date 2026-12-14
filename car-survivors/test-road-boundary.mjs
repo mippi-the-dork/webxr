@@ -13,3 +13,11 @@ const graph=buildRoadGraph([{points:[P(-150,0),P(150,0)]},{points:[P(0,0),P(0,15
 b=extractRoadBoundaries(buildRoadSurface(graph));
 assert.ok(b.valid);assert.equal(b.loops.length,1);
 console.log('Road boundary union, shared edges, island and junction fixtures passed');
+
+import {refineCurvedJunctions} from './road-contour-fillet.mjs';
+const unrounded=buildRoadSurface(graph,{filletRatio:0});
+const junction=graph.nodes.find(n=>n.edges.length===3);
+const refinement=refineCurvedJunctions(graph,{...unrounded,skipped:[{node:junction.id}]});
+assert.equal(refinement.added,2);assert.ok(refinement.boundary.valid);assert.equal(refinement.boundary.loops.length,1);
+assert.ok(refinement.boundary.loops[0].area>extractRoadBoundaries(unrounded).loops[0].area);
+console.log('Contour fillets preserve topology and add road area');
