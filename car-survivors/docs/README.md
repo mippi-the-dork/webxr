@@ -30,3 +30,6 @@
 
 ## Weapon identity audit
 [Weapon-by-weapon identity and alignment](./16-weapon-identity.md) covers all 69 weapons, including proposed lore, current representations and prioritized mismatches.
+
+## Authored road networks
+[Migration plan and SVG authoring contract](./17-road-networks.md).

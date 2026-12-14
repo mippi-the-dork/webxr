@@ -1,0 +1,16 @@
+# Authored Road Networks: Migration Plan
+
+## Authoring contract
+One SVG per map; preferably 1000×1000 viewBox, centered uniform 30-unit stroke, no fill, round caps and joins, no expanded strokes. Closed and open centerline paths may coexist. Endpoints on another centerline and ground-level crossings connect. Identical effective stroke widths across maps preserve relative map scale; 30 SVG units map to 36 world units. SVG transforms must be resolved before scaling. No overpasses in initial scope.
+
+## Migration
+- R1: pure world-space road graph, junction splitting, nearest projection, route queries, scale conversion; retain legacy map unchanged.
+- R2: SVG importer with adaptive curve sampling, transforms, validation of stroke widths, junction tolerance, disconnected components and overlapping/degenerate roads. Generate deterministic fixtures.
+- R3: road surfaces, union of junction polygons, road boundaries, lane markings and 2D/3D rendering.
+- R4: road-relative input/camera, collision and ricochets; preserve current feel on the existing circuit.
+- R5: enemy graph routing, junction choice, interception, steering commitment and obstacle avoidance.
+- R6: spawn/recycle, road hazards, environment and landmarks.
+- R7: map selection, stage mapping, persistence, benchmark and browser acceptance.
+- R8: import supplied layouts and tune individual maps.
+
+R1 is a tested-by-CI foundation only, not yet wired into live gameplay. Graph uses sampled straight segments, simple quadratic-time intersection construction, and linear nearest queries; indexing and curve handling are future work. Existing ring gameplay stays untouched. SVG artwork may be authored now; avoid ambiguous grade-separated crossings.
