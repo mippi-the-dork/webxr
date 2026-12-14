@@ -30,7 +30,7 @@ export function routeWaypoint(f,p,road,{margin=vehicleClearance(p),lookAhead=6,a
  f.cursor=chosen;
  return points[chosen];
 }
-export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead=Math.max(4,Math.min(12,(e.velocity||0)*.8+4)),arrival=.65,speedScale=1,decisionInterval=0,profile=null}={}){
+export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead=Math.max(4,Math.min(12,(e.velocity||0)*.8+4)),arrival=.65,speedScale=1,decisionInterval=0,profile=null,trafficSide=0}={}){
  const h=e.handling||handling(null,e.kind),oil=oilHandling(e);
  if(e.frozen>0||e.hp<=0)return {frozen:true};
  let mark=profile?performance.now():0;
@@ -39,11 +39,20 @@ export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead
 
  if(profile)profile.waypoints+=performance.now()-mark;
  if(!target){e.velocity=approach(e.velocity||0,0,30*h.braking,dt);return {arrived:!!f?.arrived,blocked:!f?.arrived}}
+ // Local congestion avoidance is a steering adjustment, not a new route or destination.
+ const routeTarget=target;
+ if(speedScale<.9&&trafficSide&&dist(e,target)>2){
+  const dx=target.x-e.x,dz=target.z-e.z,len=Math.hypot(dx,dz),offset=Math.min(3,Math.max(1,margin*1.5),len*.65);
+  for(const side of [trafficSide,-trafficSide]){
+   const q={x:target.x-dz/len*offset*side,z:target.z+dx/len*offset*side};
+   if(clear(road,e,q,margin)){target=q;break}
+  }
+ }
  const dx=target.x-e.x,dz=target.z-e.z,yaw=Math.atan2(dx,dz);
  if(!e.headingReady){e.yaw=yaw;e.headingReady=true}
  e.yaw=turnToward(e.yaw,yaw,4.5*h.turning*oil.turn*dt);
  const error=Math.abs(Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw)));
- const remaining=dist(e,target)+(f.lengths.at(-1)-f.lengths[f.cursor]);
+ const remaining=dist(e,routeTarget)+(f.lengths.at(-1)-f.lengths[f.cursor]);
  const desired=Math.min((e.speed||5)*abilitySpeed(e)*oil.speed*Math.max(0,Math.min(1,speedScale))*Math.max(0,Math.cos(error)),Math.sqrt(2*30*h.braking*Math.max(0,remaining-arrival*.5)));
  e.velocity=approach(e.velocity||0,desired,desired>(e.velocity||0)?20*h.acceleration:30*h.braking,dt);
  const end={x:e.x+Math.sin(e.yaw)*e.velocity*dt,z:e.z+Math.cos(e.yaw)*e.velocity*dt};
