@@ -29,3 +29,9 @@ Generate tangent rounded interior corners, nominal radius 0.5 times road width, 
 
 ## R3.2 implementation
 `road-boundary.mjs` extracts sampled union segments and oriented exterior/island loops, reports open contours, and exposes nearest boundary position, distance and inward normal. Uses an x-sweep broad phase and epsilon-based edge splitting/endpoint stitching; point-touch and numerically near-coincident edges require additional validation. Synthetic overlap, island and T-junction fixtures are in `test-road-boundary.mjs`. Geometry tests execute before the existing W12 Furnace Trails failure (`life<.25` assertion), which otherwise prevents new tests from running. Authored-map contour validation, triangulation and rendering adapters remain outstanding. No gameplay integration or artwork changes.
+
+## R3.3–R3.5 acceptance
+Five authored layouts are committed at 50% centerline scale and 36-unit road width. Automated contour and mesh tests passed for all five, preserving 15 islands; designer inspected the models and accepted their shapes. Road Inspector is a standalone 2D/3D preview, not live gameplay. Geometry is frozen unless a specific gameplay or visual defect is found.
+
+## R3.6 visual dressing
+Shared curb strips follow exterior and island contours; dashed markings use continuous path-distance phase and are omitted within 0.85 road widths of junctions. Inspector offers a dressing toggle and reuses the existing asphalt texture in 3D. Visual dimensions are provisional: curb width 0.85, dash 6, gap 5, marking width 0.38. Curbs are visual only and do not alter approved containment. Automated dressing and browser visual acceptance pending. R3.7 performance and R4 live gameplay integration remain outstanding. W12 stress failure and E1–E10 remain open.
