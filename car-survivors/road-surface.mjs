@@ -36,6 +36,21 @@ function inPolygon(poly,p){
  }
  return result;
 }
+// Follow nearly collinear degree-two samples without treating them as junctions.
+function tangentReach(graph,node,edgeId,error){
+ const first=graph.edges[edgeId],next=graph.nodes[first.a===node.id?first.b:first.a],v=sub(next,node),length=Math.hypot(v.x,v.z);
+ if(length<1e-8)return 0;
+ const u=mul(v,1/length);let reach=length,previous=edgeId,current=next;
+ const visited=new Set([node.id,current.id]);
+ while(current.edges.length===2){
+  const id=current.edges.find(id=>id!==previous),edge=graph.edges[id],other=graph.nodes[edge.a===current.id?edge.b:edge.a];
+  if(visited.has(other.id))break;
+  const offset=sub(other,node),along=offset.x*u.x+offset.z*u.z;
+  if(along<=reach||Math.abs(cross(u,offset))>error)break;
+  reach=along;previous=id;current=other;visited.add(current.id);
+ }
+ return reach;
+}
 export function buildRoadSurface(graph,{filletRatio=.5,error=.05}={}){
  if(!Number.isFinite(graph.width)||graph.width<=0||!Number.isFinite(error)||error<=0||!Number.isFinite(filletRatio)||filletRatio<0)throw Error('Invalid road surface settings');
  const h=graph.width/2, polygons=[], fillets=[], skipped=[];
@@ -48,7 +63,7 @@ export function buildRoadSurface(graph,{filletRatio=.5,error=.05}={}){
   if(n.edges.length<3||filletRatio===0)continue;
   const arms=n.edges.map(id=>{
    const e=graph.edges[id],other=graph.nodes[e.a===n.id?e.b:e.a],delta=sub(other,n);
-   return {angle:Math.atan2(delta.z,delta.x),length:Math.hypot(delta.x,delta.z)};
+   return {angle:Math.atan2(delta.z,delta.x),length:tangentReach(graph,n,id,error)};
   }).sort((a,b)=>a.angle-b.angle);
   for(let i=0;i<arms.length;i++){
    const a=arms[i],b=arms[(i+1)%arms.length],gap=(b.angle-a.angle+TAU)%TAU;
