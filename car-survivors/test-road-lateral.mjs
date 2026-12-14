@@ -33,3 +33,16 @@ console.log('Lateral route distribution fixtures passed '+JSON.stringify(results
  assert.ok(width>12,'Physical pursuit must occupy substantial road width: '+width);
  assert.ok(group.every(e=>e.x>10),'Every enemy must advance toward the destination');
  console.log('Physical lateral distribution passed '+JSON.stringify({enemies:group.length,width:+width.toFixed(2),left:zs.filter(z=>z<-2).length,right:zs.filter(z=>z>2).length}));
+
+ // Compare local congestion steering against a straight route without a bias.
+ const blockedCar={x:0,z:0,kind:'car',size:.72,speed:5,hp:10,velocity:0,yaw:Math.PI/2};
+ const control={...blockedCar},biased=createRouteFollower(base),unbiased=createRouteFollower(base);
+ for(let i=0;i<120;i++){
+  steerRoadEnemy(blockedCar,biased,straightRuntime,1/60,{speedScale:.7,trafficSide:1});
+  steerRoadEnemy(control,unbiased,straightRuntime,1/60,{speedScale:.7});
+ }
+ assert.ok(blockedCar.z>0.5,'Congestion steering must produce lateral movement');
+ assert.ok(blockedCar.x>3,'Congestion steering must preserve forward progress');
+ assert.ok(straightRuntime.contains(blockedCar,vehicleClearance(blockedCar)));
+ assert.ok(Math.abs(control.z)<1e-6);
+ console.log('Congestion steering fixture passed');
