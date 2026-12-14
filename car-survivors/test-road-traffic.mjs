@@ -38,3 +38,12 @@ console.log('Local road traffic regression fixtures passed');
  const pressure=createRoadTraffic(flat),lead=make(2,0,{speed:5,velocity:0}),rear=make(0,0,{speed:5,velocity:5});
  pressure.prepare([rear,lead]);assert.ok(pressure.speedScale(rear)>=.7&&pressure.speedScale(rear)<1);
  lead.x=4;lead.velocity=5;pressure.prepare([rear,lead]);assert.equal(pressure.speedScale(rear),1);
+
+ // An occupied preferred corridor should yield to the less occupied side.
+ const racer=make(0,0,{speed:9,velocity:7}),slowCar=make(4,0,{speed:3,velocity:3});
+ const rightCar=make(3,3,{speed:3,velocity:3}),leftCar=make(3,-3,{speed:3,velocity:3});
+ pressure.prepare([racer,slowCar,rightCar]);assert.equal(pressure.passingSide(racer,1),-1);
+ pressure.prepare([racer,slowCar,leftCar]);assert.equal(pressure.passingSide(racer,-1),1);
+ pressure.prepare([racer,slowCar]);assert.equal(pressure.passingSide(racer,-1),-1);
+ pressure.prepare([racer]);assert.equal(pressure.passingSide(racer,1),0);
+ console.log('Passing corridor selection fixtures passed');
