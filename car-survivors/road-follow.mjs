@@ -8,7 +8,7 @@ export function createRouteFollower(route){
  if(!route?.points?.length)return null;
  const points=route.points.map(p=>({...p})),lengths=[0];
  for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+dist(points[i-1],points[i]));
- return {points,lengths,cursor:0,arrived:false};
+ return {points,lengths,cursor:0,arrived:false,decisionAge:Infinity};
 }
 function clear(road,a,b,r){return road.contains(b,r)&&!sweepRoadBoundary(road.boundary,a,b,r,road.boundaryIndex)}
 export function routeWaypoint(f,p,road,{margin=vehicleClearance(p),lookAhead=6,arrival=.65}={}){
@@ -28,10 +28,12 @@ export function routeWaypoint(f,p,road,{margin=vehicleClearance(p),lookAhead=6,a
  f.cursor=chosen;
  return points[chosen];
 }
-export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead=Math.max(4,Math.min(12,(e.velocity||0)*.8+4)),arrival=.65,speedScale=1}={}){
+export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead=Math.max(4,Math.min(12,(e.velocity||0)*.8+4)),arrival=.65,speedScale=1,decisionInterval=0}={}){
  const h=e.handling||handling(null,e.kind),oil=oilHandling(e);
  if(e.frozen>0||e.hp<=0)return {frozen:true};
- const target=routeWaypoint(f,e,road,{margin,lookAhead,arrival});
+ let target=null;
+ if(f){f.decisionAge+=dt;const current=f.points[f.cursor];if(decisionInterval>0&&f.decisionAge<decisionInterval&&!f.arrived&&current&&dist(e,current)>arrival)target=current;else{target=routeWaypoint(f,e,road,{margin,lookAhead,arrival});f.decisionAge=0}}
+
  if(!target){e.velocity=approach(e.velocity||0,0,30*h.braking,dt);return {arrived:!!f?.arrived,blocked:!f?.arrived}}
  const dx=target.x-e.x,dz=target.z-e.z,yaw=Math.atan2(dx,dz);
  if(!e.headingReady){e.yaw=yaw;e.headingReady=true}
@@ -42,6 +44,6 @@ export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead
  e.velocity=approach(e.velocity||0,desired,desired>(e.velocity||0)?20*h.acceleration:30*h.braking,dt);
  const end={x:e.x+Math.sin(e.yaw)*e.velocity*dt,z:e.z+Math.cos(e.yaw)*e.velocity*dt};
  const q=resolveSweptRoadDisplacement(road,e,end,{margin,impactRetention:.2});
- e.x=q.point.x;e.z=q.point.z;e.velocity*=q.retention;
+ e.x=q.point.x;e.z=q.point.z;e.velocity*=q.retention;if(q.blocked&&f)f.decisionAge=Infinity;
  return {arrived:false,blocked:q.blocked,target,contact:q};
 }
