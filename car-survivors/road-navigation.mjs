@@ -80,7 +80,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   for(const e of active){
    const r=records.get(e);if(e.frozen>0)continue;
    const before={x:e.x,z:e.z};
-   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{speedScale:scales?.get(e)??1,decisionInterval,profile:detail});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
+   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{speedScale:scales?.get(e)??1,decisionInterval,profile:detail,trafficSide:traffic?(r.lateral<0?-1:1):0});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
     r.stall=!q.arrived&&dist(before,e)<.01&&dt>0?r.stall+dt:0;
    }else{const h=e.handling||handling(null,e.kind);e.velocity=approach(e.velocity||0,0,30*h.braking,dt)}
    r.last={x:e.x,z:e.z};
