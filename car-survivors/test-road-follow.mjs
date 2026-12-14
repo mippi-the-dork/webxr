@@ -11,7 +11,7 @@ let f=createRouteFollower({points:[P(0,0),P(1,0),P(2,0),P(3,0),P(10,0)]});
 assert.deepEqual(routeWaypoint(f,P(0,0),open,{margin:1,lookAhead:4}),P(3,0));assert.equal(f.cursor,3);
 assert.deepEqual(routeWaypoint(f,P(3,0),open,{margin:1,lookAhead:4}),P(10,0));
 assert.equal(routeWaypoint(f,P(10,0),open,{margin:1}),null);assert.ok(f.arrived);
-const wall={contains:()=>true,boundary:{segments:[{a:P(5,5),b:P(5,-5)}]}};
+const wall={contains:()=>true,boundary:{segments:[{a:P(5,-5),b:P(5,5)}]}};
 f=createRouteFollower({points:[P(0,0),P(2,0),P(10,0)]});assert.deepEqual(routeWaypoint(f,P(0,0),wall,{margin:1,lookAhead:20}),P(2,0));
 const results=[];
 for(const id of ['scrap-city','terminal','gridlock','training','final']){
