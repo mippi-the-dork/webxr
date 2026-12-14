@@ -1,5 +1,6 @@
 // Static authored-road runtime. Cached CPU geometry is shared by renderers and
 // future simulation adapters. GPU resources remain owned by each renderer.
+import {createBoundaryIndex} from './road-boundary-index.mjs';
 import {authoredRoadMap} from './authored-roads.mjs';
 import {buildRoadSurface,surfaceContains} from './road-surface.mjs';
 import {refineCurvedJunctions} from './road-contour-fillet.mjs';
@@ -17,8 +18,9 @@ function build(id){
  const dressing=roadDressing(map,refined.boundary);
  const data=freeze({id,map,...refined,mesh,bounds,dressing});
  const {surface,boundary}=data;
- return Object.freeze({...data,
-  contains(p,margin=0){if(!Number.isFinite(margin)||margin<0)throw Error('Invalid clearance');if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.x<bounds.x0||p.x>bounds.x1||p.z<bounds.z0||p.z>bounds.z1)return false;return surfaceContains(surface,p)&&(margin===0||nearestRoadBoundary(boundary,p).distance>=margin)},
+ const boundaryIndex=createBoundaryIndex(boundary);
+ return Object.freeze({...data,boundaryIndex,
+  contains(p,margin=0){if(!Number.isFinite(margin)||margin<0)throw Error('Invalid clearance');if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.x<bounds.x0||p.x>bounds.x1||p.z<bounds.z0||p.z>bounds.z1)return false;return surfaceContains(surface,p)&&(margin===0||!boundaryIndex.query(p.x-margin,p.z-margin,p.x+margin,p.z+margin).some(s=>{const dx=s.b.x-s.a.x,dz=s.b.z-s.a.z,l=dx*dx+dz*dz,t=l?Math.max(0,Math.min(1,((p.x-s.a.x)*dx+(p.z-s.a.z)*dz)/l)):0;return Math.hypot(p.x-s.a.x-t*dx,p.z-s.a.z-t*dz)<margin}))},
   nearestBoundary(p){return nearestRoadBoundary(boundary,p)},
   nearestCenterline(p){return nearestRoad(map.graph,p)},
   route(start,goal){return shortestRoadRoute(map.graph,start,goal)},
