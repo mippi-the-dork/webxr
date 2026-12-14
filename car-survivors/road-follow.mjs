@@ -43,8 +43,10 @@ export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead
  const routeTarget=target;
  if(speedScale<.9&&trafficSide&&dist(e,target)>2){
   const dx=target.x-e.x,dz=target.z-e.z,len=Math.hypot(dx,dz),offset=Math.min(3,Math.max(1,margin*1.5),len*.65);
+  // Offset a local lookahead point, not a potentially distant direct-pursuit goal.
+  const ahead=Math.min(len,6),x=e.x+dx/len*ahead,z=e.z+dz/len*ahead;
   for(const side of [trafficSide,-trafficSide]){
-   const q={x:target.x-dz/len*offset*side,z:target.z+dx/len*offset*side};
+   const q={x:x-dz/len*offset*side,z:z+dx/len*offset*side};
    if(clear(road,e,q,margin)){target=q;break}
   }
  }
