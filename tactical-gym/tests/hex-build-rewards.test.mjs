@@ -46,7 +46,7 @@ test('matched set pursuit measures accessibility across expedition lengths',()=>
 
 // Hex-139B: matched seeded routes, no combat skill or reward-selection confound.
 import {routePreview,objectiveEligible} from '../hex-expedition.mjs';
-import {encounterState} from '../hex-encounters.mjs';
+import {encounterState,ENCOUNTERS} from '../hex-encounters.mjs';
 const routeKindCache=new Map();
 function routeKind(id){if(!routeKindCache.has(id))routeKindCache.set(id,encounterState(id).objective?.kind??'elimination');return routeKindCache.get(id);}
 function studyRouteVariety(seed,length,variety,policy){
@@ -905,7 +905,7 @@ test('enemy composition measures paired pressure and support against matched con
 // C07: compare damage-first and objective-aware policies on real authored layouts.
 // Both policies share identical action enumeration, enemy AI and AP budgets.
 test('objective quality compares damage pressure with objective-directed play',()=>{
- const cases=['ridge','defend','capture','escort','survive','stoneworks','hillfort','shelterroad','ridgepatrol','headhunter'];
+ const cases=['ridge',...Object.keys(ENCOUNTERS).filter(id=>encounterState(id).objective)];
  const hp=(s,team)=>s.units.filter(u=>u.team===team).reduce((n,u)=>n+u.hp,0);
  const living=s=>alive(s).filter(u=>u.team==='player');
  const distanceTo=(s,u,zone)=>Math.min(12,...zone.map(p=>distance(s,u.pos,p)));
@@ -920,6 +920,7 @@ test('objective quality compares damage pressure with objective-directed play',(
   if(['capture','dominion'].includes(o.kind))return o.zone.reduce((n,p)=>n+(on(p,'player')?8:on(p,'enemy')?-8:-Math.min(12,...heroes.map(u=>distance(s,u.pos,p)))),0);
   if(o.kind==='assassinate')return -(unit(s,o.target)?.hp??0)*4;
   if(o.kind==='defend')return Math.min(12,...foes.map(u=>distanceTo(s,u,o.zone)))*3;
+  if(o.kind==='survive')return heroes.reduce((n,u)=>n+Math.min(4,...foes.map(v=>distance(s,u.pos,v.pos))),0);
   return 0;
  }
  for(const encounter of cases)for(const policy of ['damage','objective']){
@@ -945,7 +946,8 @@ test('objective quality compares damage pressure with objective-directed play',(
    if(best&&best.value>0){assert.ok(act(s,best.id,best.a,best.p).ok);counts[best.a]=(counts[best.a]??0)+1;spent+=best.cost;}
    else assert.ok(beginEnemy(s));
   }
-  console.log('HEX_OBJECTIVE_QUALITY '+JSON.stringify({encounter,objective:s.objective?.kind??'elimination',policy,outcome:s.outcome??'timeout',reason:s.resultReason,round:s.round,spent,counts,remainingHP:hp(s,'player'),enemiesRemaining:alive(s).filter(u=>u.team==='enemy').length,steps}));
+  const initial=encounterState(encounter),o=initial.objective;
+  console.log('HEX_OBJECTIVE_QUALITY '+JSON.stringify({encounter,objective:o?.kind??'elimination',boardSize:initial.tiles.length,enemyHP:hp(initial,'enemy'),limit:o?.limit??null,sites:o?.zone.length??0,terrainWork:o&&['construct','demolish'].includes(o.kind)?o.zone.reduce((n,p)=>n+Math.max(0,o.kind==='construct'?o.height-initial.tiles[p].h:initial.tiles[p].h-o.height),0):null,policy,outcome:s.outcome??'timeout',reason:s.resultReason,round:s.round,spent,counts,remainingHP:hp(s,'player'),enemiesRemaining:alive(s).filter(u=>u.team==='enemy').length,steps}));
  }
 });
 
