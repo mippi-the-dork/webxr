@@ -26,6 +26,33 @@ try{
    }finally{releaseBoot();}
 
    await page.locator('#title-screen').waitFor({state:'visible',timeout:20000});
+   if(name==='desktop 3D'){
+    // Decode actual deployed-format recordings, one at a time, rather than
+    // retaining seven large PCM buffers. OfflineAudioContext needs no gesture.
+    const decoded=await page.evaluate(async()=>{
+     const {usableSoundtrackDuration}=await import('./soundtrack-duration.mjs?v=1');
+     const ctx=new OfflineAudioContext(1,1,44100),results=[];
+     for(let track=1;track<=7;track++){
+      const stem='./assets/music/Scoop_Loop_Arrangement_'+String(track).padStart(2,'0');
+      let accepted=null;const failures=[];
+      for(const ext of ['ogg','mp3']){
+       try{
+        const response=await fetch(stem+'.'+ext);
+        if(!response.ok)throw Error('HTTP '+response.status);
+        const audio=await ctx.decodeAudioData(await response.arrayBuffer());
+        if(!usableSoundtrackDuration(audio.duration,128))throw Error('duration '+audio.duration);
+        accepted={track,ext,duration:audio.duration,channels:audio.numberOfChannels};break;
+       }catch(error){failures.push(ext+': '+error.message);}
+      }
+      results.push(accepted||{track,failures});
+     }
+     return results;
+    });
+    console.log('Decoded soundtrack audit:',JSON.stringify(decoded));
+    assert.equal(decoded.length,7);
+    assert.ok(decoded.every(r=>r.ext&&r.channels>0),'every soundtrack has a decodable normal-speed recording');
+   }
+
    await page.locator('#title-play').waitFor({state:'visible'});
    assert.equal(await page.locator('#title-play').evaluate(el=>el===document.activeElement),false,'Continue is not automatically focused');
    assert.equal(await page.locator('body').evaluate(el=>el.classList.contains('booting')),false,'startup concealment released');
