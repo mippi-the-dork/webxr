@@ -1,0 +1,37 @@
+// Static authored-road runtime. Cached CPU geometry is shared by renderers and
+// future simulation adapters. GPU resources remain owned by each renderer.
+import {authoredRoadMap} from './authored-roads.mjs';
+import {buildRoadSurface,surfaceContains} from './road-surface.mjs';
+import {refineCurvedJunctions} from './road-contour-fillet.mjs';
+import {triangulateRoadBoundary,roadMeshBuffers} from './road-mesh.mjs';
+import {roadDressing} from './road-dressing.mjs';
+import {nearestRoad,shortestRoadRoute} from './road-graph.mjs';
+import {nearestRoadBoundary} from './road-boundary.mjs';
+const freeze=(v)=>{if(v&&typeof v==='object'&&!Object.isFrozen(v)){for(const q of Object.values(v))freeze(q);Object.freeze(v)}return v};
+function build(id){
+ const map=authoredRoadMap(id);if(!map)return null;
+ const refined=refineCurvedJunctions(map.graph,buildRoadSurface(map.graph));
+ const mesh=triangulateRoadBoundary(refined.boundary);
+ const points=refined.boundary.loops.flatMap(l=>l.points),xs=points.map(p=>p.x),zs=points.map(p=>p.z);
+ const bounds={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
+ const dressing=roadDressing(map,refined.boundary);
+ const data=freeze({id,map,...refined,mesh,bounds,dressing});
+ const {surface,boundary}=data;
+ return Object.freeze({...data,
+  contains(p,margin=0){if(!Number.isFinite(margin)||margin<0)throw Error('Invalid clearance');if(!Number.isFinite(p.x)||!Number.isFinite(p.z)||p.x<bounds.x0||p.x>bounds.x1||p.z<bounds.z0||p.z>bounds.z1)return false;return surfaceContains(surface,p)&&(margin===0||nearestRoadBoundary(boundary,p).distance>=margin)},
+  nearestBoundary(p){return nearestRoadBoundary(boundary,p)},
+  nearestCenterline(p){return nearestRoad(map.graph,p)},
+  route(start,goal){return shortestRoadRoute(map.graph,start,goal)},
+  meshBuffers(options){return roadMeshBuffers(mesh,options)}
+ });
+}
+export function createRoadRuntimeCache(){
+ const cache=new Map();let builds=0,hits=0;
+ return Object.freeze({
+  get(id){if(cache.has(id)){hits++;return cache.get(id)}const data=build(id);if(data){cache.set(id,data);builds++}return data},
+  release(id){return cache.delete(id)},
+  clear(){cache.clear()},
+  stats(){return {entries:cache.size,builds,hits}}
+ });
+}
+export const roadRuntimeCache=createRoadRuntimeCache();
