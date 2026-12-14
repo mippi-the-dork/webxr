@@ -25,8 +25,8 @@ export function runSummary(level,results,attempts){
 }
 export function compareRuns(a,b){if(!b)return 1;if(!a)return -1;return a.perfect-b.perfect||a.correct-b.correct||a.medals-b.medals||a.orders.filter(r=>r.mastery.gold).length-b.orders.filter(r=>r.mastery.gold).length||b.attempts-a.attempts;}
 export function loadPassport(storage){try{const a=JSON.parse(storage?.getItem(PASSPORT_KEY));if(!Array.isArray(a))return [];return a.slice(0,MAX_PARKS).flatMap(e=>{
- if(typeof e?.code!=='string'||typeof e.fragment!=='string'||e.fragment.length>31000||!(e.fragment==='#level='+e.code||e.fragment.startsWith('#level='+e.code+'&proof=')))return [];
- try{const level=decodeLevel(e.code);const best=e.best?runSummary(level,e.best.orders,e.best.attempts):null;return [{code:e.code,fragment:e.fragment,name:level.name,creator:level.creator||'',remixOf:level.remixOf,verification:['perfect','verified'].includes(e.verification)?e.verification:'draft',best,visits:Number.isSafeInteger(e.visits)&&e.visits>0?e.visits:1,completions:Number.isSafeInteger(e.completions)&&e.completions>=0?e.completions:0}];}catch{return [];}
+ if(typeof e?.code!=='string'||typeof e.fragment!=='string'||e.fragment.length>31000||!(e.fragment==='#level='+e.code||e.fragment.startsWith('#level='+e.code+'&')))return [];
+ try{const level=decodeLevel(e.code);const best=e.best?runSummary(level,e.best.orders,e.best.attempts):null;const park=readShared(e.fragment),fragment=canonicalFragment(park,e.fragment);return [{code:e.code,fragment,name:level.name,creator:level.creator||'',remixOf:level.remixOf,verification:park.verification?.perfect?'perfect':park.verification?'verified':'draft',best,visits:Number.isSafeInteger(e.visits)&&e.visits>0?e.visits:1,completions:Number.isSafeInteger(e.completions)&&e.completions>=0?e.completions:0}];}catch{return [];}
  });}catch{return [];}}
 export function passportEntry(storage,level){const code=encodeLevel(level);return loadPassport(storage).find(e=>e.code===code)||null;}
 function changePassport(storage,park,fragment,summary=null){
