@@ -49,7 +49,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
    const end=route.points.at(-1);
    if(dist(end,objective.goal)>.01&&!sweepRoadBoundary(road.boundary,end,objective.goal,margin,road.boundaryIndex))route={...route,points:[...route.points,objective.goal]};
   }
-  if(lateralEnabled&&route&&!objective.direct)route=spreadRoadRoute(road,route,r.lateral,margin);
+  if(lateralEnabled&&route&&!objective.direct)route=spreadRoadRoute(road,route,r.lateral,margin,{start:e});
   const f=createRouteFollower(route);
   r.plannedAt=now;r.retryAt=now+retryTime;r.requestedAt=null;r.stall=0;r.blocked=false;r.playerAt={x:p.x,z:p.z};stats.plans++;
   if(f){r.follower=f;r.objective=objective;return true}
