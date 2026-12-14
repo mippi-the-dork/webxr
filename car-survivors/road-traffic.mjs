@@ -3,8 +3,9 @@ import {SpatialGrid} from './spatial.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 const movable=e=>e.hp>0&&!e.entry&&!(e.frozen>0);
-export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true}={}){
+export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7}={}){
  if(![spacing,correctionSpeed,lookAhead].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid traffic settings');
+ if(!Number.isFinite(minPursuitScale)||minPursuitScale<=0||minPursuitScale>1)throw Error('Invalid pursuit speed floor');
  const grid=new SpatialGrid(5),radii=new Map(),indices=new Map();
  const clearanceCache=new Map();
  let maxRadius=0;
@@ -17,13 +18,16 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
  function speedScale(e){
   if(!movable(e)||!radii.has(e))return 1;
   const r=radii.get(e),fx=Math.sin(e.yaw||0),fz=Math.cos(e.yaw||0);let scale=1;
-  for(const other of grid.near(e.x,e.z,lookAhead+r+maxRadius)){
+  for(const other of grid.near(e.x,e.z,lookAhead+spacing*(r+maxRadius))){
    if(other===e)continue;
    const dx=other.x-e.x,dz=other.z-e.z,forward=dx*fx+dz*fz,lateral=Math.abs(dx*fz-dz*fx),gap=spacing*(r+radii.get(other));
-   if(forward<=0||lateral>=gap||forward>gap+lookAhead)continue;
-   // A little crawl pressure prevents permanent mutual braking.
-   const t=Math.max(.2,Math.min(1,(forward-gap)/lookAhead));
-   scale=Math.min(scale,t);if(scale<=.2)return .2;
+   if(forward<=0||lateral>=gap*.8||forward>gap+lookAhead)continue;
+   // Do not brake for neighbors moving away at our intended speed.
+   const otherForward=(other.velocity||0)*Math.cos((other.yaw||0)-(e.yaw||0));
+   if(!(other.frozen>0)&&otherForward>=(e.speed||5)&&forward>=gap)continue;
+   // Hostile vehicles retain pursuit pressure instead of queuing like civilian traffic.
+   const t=Math.max(minPursuitScale,Math.min(1,(forward-gap)/lookAhead));
+   scale=Math.min(scale,t);if(scale<=minPursuitScale)return minPursuitScale;
   }return scale;
  }
  // Process each unordered overlap once, accumulating both mass-weighted corrections.
