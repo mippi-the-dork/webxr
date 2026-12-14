@@ -2,7 +2,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import {bui
 test('set-aware offer replaces at most one same-hero slot and respects rarity',()=>{const r=newExpedition(17,'lancer',36);r.status='reward';r.stage=5;r.modifiers=['lancer','longlance'];const offers=['recover','edge','sight','reach','skip'];const result=buildAwareOffers(r,offers);assert.equal(result.length,offers.length);assert.equal(result[1],eligibleBuildReward(r,'piercinglance')?'piercinglance':'edge');r.stage=7;const next=buildAwareOffers(r,offers);assert.equal(next[1],'piercinglance');assert.equal(next[2],'sight');assert.equal(next[3],'reach');assert.equal(setAffinity('piercinglance',r.modifiers),100);delete r.buildRewards;assert.deepEqual(buildAwareOffers(r,offers),offers);});
 test('new classic reward contract accepts its own offers and settles once',()=>{const r=newExpedition(17,'lancer',12);r.battle.outcome='victory';assert.ok(settleBattle(r));const offer=rewardOptions(r).find(id=>id!=='recover'&&id!=='skip');assert.ok(chooseReward(r,offer));assert.ok(r.modifiers.includes(offer));assert.equal(r.rewards.length,1);assert.equal(chooseReward(r,offer),false);});
 
-import {MODIFIERS,STONE_SETS,activeStoneSets} from '../hex-combat.mjs';
+import {MODIFIERS,STONE_SETS,activeStoneSets,AP_STONES} from '../hex-combat.mjs';
 import {campOptions,chooseCamp,routeOptions,enterNode} from '../hex-expedition.mjs';
 // Synthetic victory paths isolate reward accessibility from combat skill.
 function studyBuild(seed,length,target,aware){
@@ -215,7 +215,7 @@ test('route reward intelligence distinguishes eligibility and act recovery witho
  const classic=newExpedition(17,null,12);assert.ok(!routeRewardIntel(classic,7,null).notes.some(n=>n.startsWith('Act clear:')));
 });
 
-import {campPreview} from '../hex-expedition.mjs';
+import {campPreview,validExpedition} from '../hex-expedition.mjs';
 test('camp build affinity prioritizes affordable set progress and preserves old camp behavior',()=>{
  const r=newExpedition(2,null,24);r.stage=6;r.status='route';r.salvage=10;r.modifiers=['faultstrike','followthrough'];
  const legacy={...r};delete legacy.campBuildAffinity;delete legacy.independentMerchant;
@@ -261,6 +261,22 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
  const sumHP=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
  const maxHP={v:12,r:8,g:9};
  const milestones=[],firstSet={},setBattleExposure={},firstJob={},firstBranch={};
+ const trainingAudit={visits:0,noPrerequisite:0,exhausted:0,healthBlocked:0,eligible:0,afterMerchantNewlyEligible:0};
+ function auditTraining(){
+  if(!trackProgress||!r.events||r.stage<4||(r.seed+r.stage)%3!==1)return false;
+  trainingAudit.visits++;
+  const pool=Object.entries(MODIFIERS).filter(([id,m])=>m.requires&&m.rarity==='epic'&&!m.curse&&!m.job&&!AP_STONES[id]);
+  const unlocked=pool.filter(([,m])=>r.modifiers.includes(m.requires));
+  const unowned=unlocked.filter(([id])=>!r.modifiers.includes(id));
+  const eligible=unowned.some(([,m])=>r.hp[m.unit]>=4);
+  if(!unlocked.length)trainingAudit.noPrerequisite++;
+  else if(!unowned.length)trainingAudit.exhausted++;
+  else if(!eligible)trainingAudit.healthBlocked++;
+  else trainingAudit.eligible++;
+  assert.equal(campOptions(r).some(o=>o.id.startsWith('train-')),eligible);
+  return eligible;
+ }
+
  function recordProgress(battles){
   if(!trackProgress)return;
   const sets=activeStoneSets(r.modifiers),jobs=r.modifiers.filter(id=>MODIFIERS[id].job);
@@ -289,6 +305,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
   if(stage===length-1){assert.equal(r.status,'victory');recordProgress(stage+1);break;}
   const options=campOptions(r);
   if(options.length){
+   const trainingInitiallyEligible=auditTraining();
    let beforeSets=new Set(activeStoneSets(r.modifiers)),hp=sumHP(r.hp),balance=r.salvage;
    let entries=options.map(o=>({id:o.id,kind:o.id.split('-')[0],next:campPreview(r,o.id)}));
    assert.ok(entries.every(e=>e.next&&e.next.salvage>=0));
@@ -320,6 +337,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
     return gain*.8+build-price*.65;
    };
    if(independent){const purchase=merchant.filter(e=>value(e)>0).sort((a,b)=>value(b)-value(a))[0];if(purchase){assert.ok(chooseCamp(r,purchase.id));metrics.spent+=balance-r.salvage;counts[purchase.kind]=(counts[purchase.kind]??0)+1;metrics.hpRestored+=Math.max(0,sumHP(r.hp)-hp);hp=sumHP(r.hp);const after=activeStoneSets(r.modifiers);metrics.setsCompleted+=after.filter(id=>!beforeSets.has(id)).length;beforeSets=new Set(after);balance=r.salvage;entries=campOptions(r).map(o=>({id:o.id,kind:o.id.split('-')[0],next:campPreview(r,o.id)}));assert.ok(!entries.some(e=>e.kind==='buy'||e.kind==='medic'));}else entries=entries.filter(e=>e.kind!=='buy'&&e.kind!=='medic');}
+   if(trackProgress&&r.events&&r.stage>=4&&(r.seed+r.stage)%3===1&&!trainingInitiallyEligible&&entries.some(e=>e.kind==='train'))trainingAudit.afterMerchantNewlyEligible++;
    entries.sort((a,b)=>value(b)-value(a));
    const chosen=entries[0];assert.ok(chooseCamp(r,chosen.id));assert.equal(campOptions(r).length,0);
    counts[chosen.kind]=(counts[chosen.kind]??0)+1;
@@ -334,7 +352,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
   const routes=routeOptions(r);assert.ok(routes.length);assert.ok(enterNode(r,routes[(seed+stage)%routes.length]));
  }
  assert.equal(r.salvage,metrics.earned+metrics.vaultIncome-metrics.spent);
- return {seed,length,policy,attrition,valuation,counts,opportunities,...(trackProgress?{milestones,firstSet,firstJob,firstBranch,setBattleExposure}:{}),...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp),finalCurses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,finalJobs:r.modifiers.filter(id=>MODIFIERS[id].job).length};
+ return {seed,length,policy,attrition,valuation,counts,opportunities,...(trackProgress?{milestones,firstSet,firstJob,firstBranch,setBattleExposure,trainingAudit}:{}),...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp),finalCurses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,finalJobs:r.modifiers.filter(id=>MODIFIERS[id].job).length};
 }
 test('camp economy compares matched spending and recovery policies',()=>{
  for(const [independent,medical] of [[false,false],[true,false],[true,true]])for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['hoard','recovery','build']){
@@ -522,9 +540,44 @@ test('integrated camp economy compares six distinct expedition policies',()=>{
    for(const m of sample){for(const [k,v] of Object.entries(m.rarity))rarity[k]=(rarity[k]??0)+v;for(const [k,v] of Object.entries(m.counts))activities[k]=(activities[k]??0)+v;}
    console.log('HEX_EXPEDITION_MILESTONE '+JSON.stringify({length,attrition,policy,battles,n:sample.length,...sums,rarity,activities}));
   }
+  const training=Object.fromEntries(Object.keys(rows[0].trainingAudit).map(k=>[k,rows.reduce((n,row)=>n+row.trainingAudit[k],0)]));
+  assert.equal(training.visits,training.noPrerequisite+training.exhausted+training.healthBlocked+training.eligible);
+  console.log('HEX_TRAINING_AVAILABILITY '+JSON.stringify({length,attrition,policy,n:rows.length,...training}));
   const exposure=rows.reduce((n,row)=>n+Object.values(row.setBattleExposure).reduce((a,b)=>a+b,0),0);
   const timing=key=>rows.flatMap(row=>Object.values(row[key])).sort((a,b)=>a-b);
   console.log('HEX_EXPEDITION_TIMING '+JSON.stringify({length,attrition,policy,n:rows.length,firstSet:timing('firstSet'),firstJob:timing('firstJob'),firstBranch:timing('firstBranch'),setBattleExposure:exposure}));
 
+ }
+});
+
+
+// Exercise real progression states, not fabricated stage/history combinations.
+test('expedition round trips preserve camp transactions and prevent repeat claims',()=>{
+ for(const length of [24,36])for(const seed of [2,3]){
+  let run=newExpedition(seed,null,length),purchases=0,activities=0;
+  const roundTrip=()=>{assert.ok(validExpedition(run));const saved=JSON.parse(JSON.stringify(run));assert.ok(validExpedition(saved));assert.deepEqual(saved.hp,run.hp);assert.deepEqual(saved.modifiers,run.modifiers);assert.equal(saved.salvage,run.salvage);run=saved;};
+  for(let stage=0;stage<length;stage++){
+   roundTrip();
+   for(const u of alive(run.battle).filter(u=>u.team==='player'))u.hp=Math.max(1,u.hp-2);
+   run.battle.outcome='victory';assert.ok(settleBattle(run));roundTrip();
+   assert.ok(chooseReward(run,rewardOptions(run).find(id=>id!=='skip'&&id!=='recover')??'skip'));roundTrip();
+   if(run.status==='victory')break;
+   const paid=campOptions(run).find(o=>o.id.startsWith('medic-')||o.id.startsWith('buy-'));
+   if(paid){
+    const preview=campPreview(run,paid.id);assert.ok(chooseCamp(run,paid.id));purchases++;roundTrip();
+    assert.deepEqual(run.hp,preview.hp);assert.deepEqual(run.modifiers,preview.modifiers);assert.equal(run.salvage,preview.salvage);
+    assert.ok(!chooseCamp(run,paid.id));assert.ok(!campOptions(run).some(o=>o.id.startsWith('buy-')||o.id.startsWith('medic-')));
+   }
+   const options=campOptions(run);
+   if(options.length){
+    const choice=options.find(o=>!['leave','rest','rescue'].includes(o.id.split('-')[0]))??options.find(o=>o.id.startsWith('rest-'))??options[0];
+    const preview=campPreview(run,choice.id);assert.ok(chooseCamp(run,choice.id));activities++;roundTrip();
+    assert.deepEqual(run.hp,preview.hp);assert.deepEqual(run.modifiers,preview.modifiers);assert.equal(run.salvage,preview.salvage);
+    assert.ok(!chooseCamp(run,choice.id));assert.equal(campOptions(run).length,0);
+   }
+   assert.ok(enterNode(run,routeOptions(run)[0]));
+  }
+  assert.equal(run.status,'victory');roundTrip();assert.ok(purchases>0);assert.ok(activities>0);
+  console.log('HEX_SAVE_ROUNDTRIP '+JSON.stringify({length,seed,purchases,activities}));
  }
 });
