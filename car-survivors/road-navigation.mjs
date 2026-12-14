@@ -8,7 +8,7 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 import {handling,approach} from './handling.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=true}={}){
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(decisionInterval)||decisionInterval<0)throw Error('Invalid decision interval');
  if(!Number.isInteger(budget)||budget<1||!Number.isInteger(fieldLimit)||fieldLimit<1||![commitTime,goalShift,refreshTime,stallTime,fieldShift,fieldAge,retryTime].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid navigation scheduler settings');
@@ -20,11 +20,11 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
  const traffic=trafficEnabled?createRoadTraffic(road):null;
  let trafficStats={overlaps:0,corrected:0,blocked:0};
  let nextEnemyId=0,serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
- function field(goal,now){
+ function field(goal,now,variant=0){
   // Unweighted common goals only; each field is a bounded reusable snapshot.
-  for(const [key,q] of fields)if(now-q.time<=fieldAge&&dist(q.goal,goal)<=fieldShift){fields.delete(key);fields.set(key,q);stats.fieldHits++;return q.field}
-  const f=createDestinationField(graph,goal);if(!f)return null;
-  fields.set(++serial,{goal:{...goal},time:now,field:f});stats.fieldBuilds++;
+  for(const [key,q] of fields)if(q.variant===variant&&now-q.time<=fieldAge&&dist(q.goal,goal)<=fieldShift){fields.delete(key);fields.set(key,q);stats.fieldHits++;return q.field}
+  const f=createDestinationField(graph,goal,{edgeWeight:e=>variant===0?1:1+.35*((Math.imul(e.id+1,2654435761)>>>0)%7)/6});if(!f)return null;
+  fields.set(++serial,{goal:{...goal},time:now,variant,field:f});stats.fieldBuilds++;
   while(fields.size>fieldLimit)fields.delete(fields.keys().next().value);
   return f;
  }
@@ -46,7 +46,14 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   const objective=role==='interception'?interceptionObjective(road,e,p):pursuitObjective(road,e,p,{margin});
   let route=objective.route;
   if(objective.direct&&road.contains(objective.goal,margin)&&!sweepRoadBoundary(road.boundary,e,objective.goal,margin,road.boundaryIndex))route={points:[{x:e.x,z:e.z},objective.goal]};
-  if(!route)route=field(objective.goal,now)?.routeFrom(e);
+  if(!route){
+   route=field(objective.goal,now)?.routeFrom(e);
+   // Share one modestly biased field among a minority of pursuers; reject long detours.
+   if(alternateApproaches&&trafficEnabled&&route&&r.lateral>.45&&route.length>24){
+    const alt=field(objective.goal,now,1)?.routeFrom(e);
+    if(alt&&alt.length<=route.length*1.2&&alt.legs.map(l=>l.edge).join(',')!==route.legs.map(l=>l.edge).join(','))route=alt;
+   }
+  }
   if(route&&!objective.direct&&road.contains(objective.goal,margin)){
    const end=route.points.at(-1);
    if(dist(end,objective.goal)>.01&&!sweepRoadBoundary(road.boundary,end,objective.goal,margin,road.boundaryIndex))route={...route,points:[...route.points,objective.goal]};
