@@ -257,3 +257,5 @@ console.log('Road graph junctions, crossing, loop, projection, routing and strok
 import {samplePath,inspectRoadPaths} from './svg-road-import.mjs';
 {const p=samplePath('M0 0 H100 V100 H0 Z M50 0 v100');assert.equal(p.length,2);assert.equal(p[0].closed,true);const q=inspectRoadPaths(p,30);assert.equal(q.components.length,1);assert.equal(q.junctions.length,2);assert.ok(Math.abs(q.length-600)<1e-8);const b=samplePath('M0 0 C0 100 100 100 100 0');assert.ok(b[0].points.length>5);assert.deepEqual(b[0].points.at(-1),{x:100,z:0});assert.throws(()=>samplePath('M0 0 A10 10 0 0 1 20 20'));const isolated=inspectRoadPaths(samplePath('M0 0 L100 0 M0 100 L100 100'),30);assert.equal(isolated.components.length,2);assert.equal(isolated.warnings.length,1)}
 console.log('SVG path sampling, scale, junctions and connectivity diagnostics passed');
+
+await import('./test-road-surface.mjs');
