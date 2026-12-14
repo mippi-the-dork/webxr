@@ -32,3 +32,9 @@ console.log('Local road traffic regression fixtures passed');
   }
  }
  console.log('Pairwise separation equivalence passed '+comparisons+' mixed snapshots');
+
+ // Pursuit pressure should not collapse to civilian crawl speed.
+ const flat={contains:(p,r=0)=>Math.abs(p.z)<=18-r,boundary:{segments:[]}};
+ const pressure=createRoadTraffic(flat),lead=make(2,0,{speed:5,velocity:0}),rear=make(0,0,{speed:5,velocity:5});
+ pressure.prepare([rear,lead]);assert.ok(pressure.speedScale(rear)>=.7&&pressure.speedScale(rear)<1);
+ lead.x=4;lead.velocity=5;pressure.prepare([rear,lead]);assert.equal(pressure.speedScale(rear),1);
