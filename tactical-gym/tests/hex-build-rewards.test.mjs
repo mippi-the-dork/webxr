@@ -935,3 +935,19 @@ test('objective quality compares damage pressure with objective-directed play',(
   console.log('HEX_OBJECTIVE_QUALITY '+JSON.stringify({encounter,objective:s.objective?.kind??'elimination',policy,outcome:s.outcome??'timeout',reason:s.resultReason,round:s.round,spent,counts,remainingHP:hp(s,'player'),enemiesRemaining:alive(s).filter(u=>u.team==='enemy').length,steps}));
  }
 });
+
+
+test('Fallen Architect spends remaining AP on legal damaging Lower below its elevation',()=>{
+ const s=encounterState('fallenarchitect',{v:12,r:8,g:9},[]);
+ const boss=alive(s).find(u=>u.role==='fallenarchitect');assert.ok(boss);
+ assert.ok(beginEnemy(s));
+ for(const u of alive(s).filter(u=>u.team==='enemy'))u.ap=u.id===boss.id?1:0;
+ s.tiles[boss.pos].h=2;
+ const heroes=alive(s).filter(u=>u.team==='player');
+ for(const u of heroes){if(!s.tiles[u.pos].immutable)s.tiles[u.pos].h=0;}
+ const legal=targets(s,boss.id,'lower').filter(p=>heroes.some(u=>u.pos===p)&&s.tiles[p].h<s.tiles[boss.pos].h);
+ assert.ok(legal.length>0,'Expected a legal lower-elevation target');
+ const before=heroes.reduce((n,u)=>n+u.hp,0);
+ const result=enemyAction(s);assert.equal(result?.id,boss.id);assert.equal(result?.action,'lower');
+ assert.equal(boss.ap,0);assert.equal(heroes.reduce((n,u)=>n+u.hp,0),before-1);
+});
