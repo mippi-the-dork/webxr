@@ -689,3 +689,51 @@ test('Job identity audit compares all Jobs on matched tactical configurations',(
   console.log('HEX_JOB_IDENTITY '+JSON.stringify({job,hero:m.unit,description:m.description,reports}));
  }
 });
+
+
+// C03: compare same-target action outcomes and two basic actions against a
+// two-AP alternative. No heuristic combat policy selects the winning action.
+test('ability redundancy audit compares legal actions at equal AP budgets',()=>{
+ const pairs=[['lancer','strike','lunge'],['duelist','strike','riposte'],['pathfinder','reposition','leap'],['scout','move','reposition'],['volleyjob','shoot','volley'],['riftwalker','lower','excavate'],['geomagus','raise','terraform']];
+ const health={v:12,r:8,g:9};
+ const snapshot=s=>JSON.stringify({units:s.units.map(u=>[u.id,u.pos,u.hp,u.ap,u.facing]),tiles:s.tiles.map(t=>[t.h,t.surface,t.wall]),outcome:s.outcome});
+ const hp=(s,team)=>s.units.filter(u=>u.team===team).reduce((n,u)=>n+u.hp,0);
+ for(const [job,basic,alternative] of pairs){
+  const hero=MODIFIERS[job].unit;
+  for(const encounter of ['ridge','titan','miresovereign','fallenarchitect']){
+   const initial=encounterState(encounter,health,[job]),states=[initial];
+   for(const move of unitActions(initial,hero).filter(a=>['move','reposition'].includes(a))){
+    for(const pos of targets(initial,hero,move)){
+     const next=checkpoint(initial);
+     if(act(next,hero,move,pos).ok&&!next.outcome)states.push(next);
+    }
+   }
+   const result={states:states.length,basicOnly:0,alternativeOnly:0,shared:0,identical:0,different:0,alternativeMoreDamage:0,basicMoreDamage:0,alternativeMoreAP:0,basicMoreAP:0,twoActionComparisons:0,alternativeBeatsTwoDamage:0,twoBeatAlternativeDamage:0,equalDamage:0};
+   for(const state of states){
+    const a=targets(state,hero,basic),b=targets(state,hero,alternative);
+    result.basicOnly+=a.filter(p=>!b.includes(p)).length;result.alternativeOnly+=b.filter(p=>!a.includes(p)).length;
+    for(const pos of a.filter(p=>b.includes(p))){
+     const x=checkpoint(state),y=checkpoint(state);
+     if(!act(x,hero,basic,pos).ok||!act(y,hero,alternative,pos).ok)continue;
+     result.shared++;
+     if(snapshot(x)===snapshot(y))result.identical++;else result.different++;
+     const dx=hp(state,'enemy')-hp(x,'enemy'),dy=hp(state,'enemy')-hp(y,'enemy');
+     if(dy>dx)result.alternativeMoreDamage++;if(dx>dy)result.basicMoreDamage++;
+     if(unit(y,hero).ap>unit(x,hero).ap)result.alternativeMoreAP++;
+     if(unit(x,hero).ap>unit(y,hero).ap)result.basicMoreAP++;
+     // Compare the best legal second basic action only if the AP budgets match.
+     if(actionSpec(state,hero,alternative).cost!==2*actionSpec(state,hero,basic).cost)continue;
+     let best=null;
+     for(const p of targets(x,hero,basic)){
+      const z=checkpoint(x);if(!act(z,hero,basic,p).ok)continue;
+      const damage=hp(state,'enemy')-hp(z,'enemy');
+      best=best===null?damage:Math.max(best,damage);
+     }
+     if(best!==null){result.twoActionComparisons++;if(dy>best)result.alternativeBeatsTwoDamage++;else if(best>dy)result.twoBeatAlternativeDamage++;else result.equalDamage++;}
+    }
+   }
+   assert.equal(result.shared,result.identical+result.different);
+   console.log('HEX_ABILITY_REDUNDANCY '+JSON.stringify({job,hero,basic,alternative,encounter,...result}));
+  }
+ }
+});
