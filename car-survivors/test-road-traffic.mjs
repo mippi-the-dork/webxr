@@ -16,3 +16,19 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  assert.ok(Math.max(...group.map(e=>e.x))-Math.min(...group.map(e=>e.x))>1,id);
 }
 console.log('Local road traffic regression fixtures passed');
+
+ // Compare both traffic solvers on identical mixed-mass snapshots, including coincident and frozen vehicles.
+ let seed=81273;const rand=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ let comparisons=0;
+ for(const id of ['scrap-city','terminal','gridlock','training','final']){
+  const r=roadRuntimeCache.get(id),p=r.map.graph.nodes[0],fast=createRoadTraffic(r),reference=createRoadTraffic(r,{pairwise:false});
+  for(let trial=0;trial<40;trial++){
+   const a=Array.from({length:32},(_,i)=>make(p.x+(i%5===0?0:(rand()-.5)*8),p.z+(i%5===0?0:(rand()-.5)*8),{mass:.5+rand()*3,frozen:i%7===0?2:0,hp:i%11===0?0:10}));
+   for(const e of a)if(!r.contains(e,vehicleClearance(e))){e.x=p.x;e.z=p.z}
+   const b=a.map(e=>({...e})),qa=fast.separate(a,1/60),qb=reference.separate(b,1/60);
+   assert.deepEqual(qa,qb,id);
+   for(let i=0;i<a.length;i++){assert.ok(Math.hypot(a[i].x-b[i].x,a[i].z-b[i].z)<1e-8,id);assert.ok(r.contains(a[i],vehicleClearance(a[i])),id)}
+   comparisons++;
+  }
+ }
+ console.log('Pairwise separation equivalence passed '+comparisons+' mixed snapshots');
