@@ -789,3 +789,54 @@ test('terrain manipulation changes allied damage, mobility and enemy exposure',(
   console.log('HEX_TERRAIN_OPPORTUNITY '+JSON.stringify({encounter,states:states.length,results}));
  }
 });
+
+
+// C05: inspect actual enemy choices on matched boards, including player-created terrain.
+// Report missed immediate attacks and safe movement alternatives, not presumed optimal play.
+test('enemy tactical behavior audits waits and alternative legal attacks',()=>{
+ const hp=(s,team)=>s.units.filter(u=>u.team===team).reduce((n,u)=>n+u.hp,0);
+ const offensive=['strike','shoot','shove','lunge','pebble','pinning','volley','lower'];
+ const movement=['move','reposition','leap'];
+ for(const encounter of ['ridge','titan','miresovereign','fallenarchitect']){
+  const initial=encounterState(encounter,{v:12,r:8,g:9},[]),states=[{state:initial,label:'initial'}];
+  for(const action of ['raise','lower']){
+   const candidates=targets(initial,'g',action).filter(p=>alive(initial).some(u=>distance(initial,u.pos,p)<=1));
+   for(const p of candidates.slice(0,8)){
+    const next=checkpoint(initial);if(act(next,'g',action,p).ok&&!next.outcome)states.push({state:next,label:action});
+   }
+  }
+  const roles={};
+  for(const {state,label} of states){
+   const battle=checkpoint(state);assert.ok(beginEnemy(battle));
+   for(let step=0;step<40&&battle.phase==='enemy'&&!battle.outcome;step++){
+    const before=checkpoint(battle),result=enemyAction(battle);if(!result)break;
+    const u=unit(before,result.id);assert.ok(u&&u.team==='enemy'&&u.ap>0);
+    const key=u.role??u.kind,row=roles[key]??={decisions:0,actions:{},waits:0,waitWithDamage:0,waitWithSafeMove:0,waitWithCloserMove:0,damageBelowAlternative:0,examples:{}};
+    row.decisions++;row.actions[result.action]=(row.actions[result.action]??0)+1;
+    const foes=alive(before).filter(v=>v.team==='player');
+    const nearest=(s,p)=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
+    let bestDamage=0,safeMove=false,closerMove=false;
+    for(const action of unitActions(before,u.id)){
+     if(!offensive.includes(action)&&!movement.includes(action))continue;
+     for(const p of targets(before,u.id,action)){
+      if(offensive.includes(action)&&!foes.some(v=>v.pos===p))continue;
+      const next=checkpoint(before);if(!act(next,u.id,action,p).ok)continue;
+      if(offensive.includes(action))bestDamage=Math.max(bestDamage,hp(before,'player')-hp(next,'player'));
+      if(movement.includes(action)&&unit(next,u.id).hp===u.hp){
+       safeMove=true;if(nearest(next,unit(next,u.id).pos)<nearest(before,u.pos))closerMove=true;
+      }
+     }
+    }
+    const damage=hp(before,'player')-hp(battle,'player');
+    if(damage<bestDamage){row.damageBelowAlternative++;row.examples.damage??={label,action:result.action,damage,bestDamage};}
+    if(result.action==='wait'){
+     row.waits++;if(bestDamage>0)row.waitWithDamage++;
+     if(safeMove)row.waitWithSafeMove++;if(closerMove)row.waitWithCloserMove++;
+     if(bestDamage>0||closerMove)row.examples.wait??={label,pos:before.coordinates[u.pos],bestDamage,closerMove};
+    }
+   }
+  }
+  assert.ok(Object.values(roles).some(r=>r.decisions>0));
+  console.log('HEX_ENEMY_BEHAVIOR '+JSON.stringify({encounter,states:states.length,roles}));
+ }
+});
