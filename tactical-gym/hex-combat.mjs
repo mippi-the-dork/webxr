@@ -569,7 +569,22 @@ export function previewAction(s,id,action,target){
  }
  const targetId=occupant(s,target)?.id;const targetDamage=impacts.filter(e=>e.type==='damage'&&e.id===targetId).reduce((n,e)=>n+e.amount,0);
  const moves=s.units.flatMap(u=>{const v=unit(next,u.id);return v.pos!==u.pos?[{id:u.id,from:u.pos,to:v.pos}]:[];});
- return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,moves,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
+ const cooperation=[];
+ if(!next.outcome&&next.phase==='player'){
+  for(const v of alive(next).filter(v=>v.team==='enemy')){
+   const before=s.combo?.[v.id]??{},after=next.combo?.[v.id]??{};
+   const opportunities=[];
+   if(after.lowered&&!before.lowered){opportunities.push(['v','strike',hasModifier(next,'v','faultstrike')?2+(hasSet(next,'coordination')?1:0):1]);if(hasModifier(next,'r','earthshot'))opportunities.push(['r','shoot',1]);}
+   if(after.pushed&&!before.pushed){opportunities.push(['r','shoot',hasModifier(next,'r','followthrough')?2+(hasSet(next,'coordination')?1:0):1]);if(hasModifier(next,'g','shatteredearth'))opportunities.push(['g','lower',1]);}
+   if(after.shot&&!before.shot){if(hasModifier(next,'g','markedearth'))opportunities.push(['g','lower',2+(hasSet(next,'coordination')?1:0)]);if(hasModifier(next,'v','openingstrike'))opportunities.push(['v','strike',1]);}
+   for(const [hero,action,bonus] of opportunities){
+    const ally=unit(next,hero);
+    if(!ally?.hp)continue;
+    cooperation.push({hero,action,target:v.id,targetName:unitName(v),bonus,ready:!reason(next,hero,action,v.pos)});
+   }
+  }
+ }
+ return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,moves,cooperation,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
 }
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo;for(const k of Object.keys(s))delete s[k];Object.assign(s,copy(snap));return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.outcome||!u||u.team!==s.phase||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
