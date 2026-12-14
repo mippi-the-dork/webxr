@@ -4,13 +4,14 @@ import {createNavigationScheduler} from './road-navigation.mjs';
 import {createDestinationField} from './road-routing.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
+for(const mode of ['weighted','branch']){
 const results=[];
 for(const id of ['scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),g=road.map.graph;
  let changed=0,eligible=0,maxRatio=1;
  for(let k=0;k<8;k++){
   const goal=g.nodes[Math.floor(k*g.nodes.length/8)];
-  const primary=createDestinationField(g,goal),nav=createNavigationScheduler(road,{trafficEnabled:true,lateralEnabled:false,alternateApproaches:true});
+  const primary=createDestinationField(g,goal),nav=createNavigationScheduler(road,{trafficEnabled:true,lateralEnabled:false,alternateApproaches:mode==='weighted',branchApproaches:mode==='branch'});
   const baseline=createNavigationScheduler(road,{trafficEnabled:true,lateralEnabled:false,alternateApproaches:false});
   const enemies=Array.from({length:24},(_,i)=>({...g.nodes[Math.floor((i+.5)*g.nodes.length/24)],kind:'car',size:.72,speed:5,hp:10,velocity:0,trafficId:2}));
   const controls=enemies.map(e=>({...e}));
@@ -25,8 +26,10 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
    assert.ok(f.points.every(p=>road.contains(p,vehicleClearance(e))),id);
   }
   assert.ok(nav.stats().fields<=8);
+  if(mode==='branch')assert.equal(nav.stats().fieldBuilds,baseline.stats().fieldBuilds,id);
  }
  results.push({id,eligible,changed,maxRatio});
 }
 assert.ok(results.some(r=>r.changed>0),'Alternate field never changed an authored route');
-console.log('Authored alternate approach diversity '+JSON.stringify(results));
+console.log('Authored '+mode+' approach diversity '+JSON.stringify(results));
+}
