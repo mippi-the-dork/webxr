@@ -20,7 +20,9 @@ export function routeWaypoint(f,p,road,{margin=vehicleClearance(p),lookAhead=6,a
  // Search only forward within the committed route. Never jump to a remote crossing.
  let chosen=null;
  for(let i=f.cursor;i<=last;i++){
-  if(i>f.cursor&&lengths[i]-lengths[f.cursor]>lookAhead)break;
+  // Anchor lookahead to the physical vehicle, not the previously selected target.
+  // Otherwise each decision can advance the cursor again while the vehicle is far behind.
+  if(i>f.cursor&&(lengths[i]-lengths[f.cursor]>lookAhead||dist(p,points[i])>lookAhead))break;
   if(clear(road,p,points[i],margin))chosen=i;
   else break;
  }
