@@ -30,6 +30,25 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
    scale=Math.min(scale,t);if(scale<=minPursuitScale)return minPursuitScale;
   }return scale;
  }
+ // Select the less occupied passing corridor from a read-only traffic snapshot.
+ // Called only for slowed vehicles and at the scheduler's decision frequency.
+ function passingSide(e,preference=1){
+  if(!movable(e)||!radii.has(e))return 0;
+  const r=radii.get(e),fx=Math.sin(e.yaw||0),fz=Math.cos(e.yaw||0);
+  let left=0,right=0,slower=false;
+  for(const other of grid.near(e.x,e.z,lookAhead+spacing*(r+maxRadius)+3)){
+   if(other===e)continue;
+   const dx=other.x-e.x,dz=other.z-e.z,forward=dx*fx+dz*fz,lateral=dz*fx-dx*fz,gap=spacing*(r+radii.get(other));
+   if(forward<-gap||forward>lookAhead+gap)continue;
+   const speed=other.frozen>0?0:(other.velocity||0)*Math.cos((other.yaw||0)-(e.yaw||0));
+   if(forward>0&&Math.abs(lateral)<gap&&speed<(e.speed||5)*.85)slower=true;
+   const weight=1/(1+Math.max(0,forward));
+   left+=weight*Math.max(0,1-Math.abs(lateral+3)/(gap+1));
+   right+=weight*Math.max(0,1-Math.abs(lateral-3)/(gap+1));
+  }
+  if(!slower)return 0;
+  return Math.abs(left-right)<.08?(preference<0?-1:1):left<right?-1:1;
+ }
  // Process each unordered overlap once, accumulating both mass-weighted corrections.
  function separatePairs(enemies,dt){
   const live=prepare(enemies),xs=new Float64Array(live.length),zs=new Float64Array(live.length);let overlaps=0,blocked=0,corrected=0;
@@ -74,5 +93,5 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
   for(const [e,p] of corrections){e.x=p.x;e.z=p.z}
   return {overlaps,corrected:corrections.length,blocked};
  }
- return {prepare,speedScale,separate};
+ return {prepare,speedScale,passingSide,separate};
 }
