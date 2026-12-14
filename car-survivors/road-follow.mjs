@@ -1,0 +1,47 @@
+import {sweepRoadBoundary,resolveSweptRoadDisplacement} from './road-sweep.mjs';
+import {vehicleClearance,turnToward} from './vehicle-drive.mjs';
+import {handling,approach} from './handling.mjs';
+import {oilHandling} from './status-effects.mjs';
+import {abilitySpeed} from './enemy-abilities.mjs';
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+export function createRouteFollower(route){
+ if(!route?.points?.length)return null;
+ const points=route.points.map(p=>({...p})),lengths=[0];
+ for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+dist(points[i-1],points[i]));
+ return {points,lengths,cursor:0,arrived:false};
+}
+function clear(road,a,b,r){return road.contains(b,r)&&!sweepRoadBoundary(road.boundary,a,b,r,road.boundaryIndex)}
+export function routeWaypoint(f,p,road,{margin=vehicleClearance(p),lookAhead=6,arrival=.65}={}){
+ if(!f||!road.contains(p,margin))return null;
+ const {points,lengths}=f,last=points.length-1;
+ while(f.cursor<last&&dist(p,points[f.cursor])<=arrival)f.cursor++;
+ if(f.cursor===last&&dist(p,points[last])<=arrival){f.arrived=true;return null}
+ f.arrived=false;
+ // Search only forward within the committed route. Never jump to a remote crossing.
+ let chosen=null;
+ for(let i=f.cursor;i<=last;i++){
+  if(i>f.cursor&&lengths[i]-lengths[f.cursor]>lookAhead)break;
+  if(clear(road,p,points[i],margin))chosen=i;
+  else break;
+ }
+ if(chosen===null)return null;
+ f.cursor=chosen;
+ return points[chosen];
+}
+export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead=Math.max(4,Math.min(12,(e.velocity||0)*.8+4)),arrival=.65}={}){
+ const h=e.handling||handling(null,e.kind),oil=oilHandling(e);
+ if(e.frozen>0||e.hp<=0)return {frozen:true};
+ const target=routeWaypoint(f,e,road,{margin,lookAhead,arrival});
+ if(!target){e.velocity=approach(e.velocity||0,0,30*h.braking,dt);return {arrived:!!f?.arrived,blocked:!f?.arrived}}
+ const dx=target.x-e.x,dz=target.z-e.z,yaw=Math.atan2(dx,dz);
+ if(!e.headingReady){e.yaw=yaw;e.headingReady=true}
+ e.yaw=turnToward(e.yaw,yaw,4.5*h.turning*oil.turn*dt);
+ const error=Math.abs(Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw)));
+ const remaining=dist(e,target)+(f.lengths.at(-1)-f.lengths[f.cursor]);
+ const desired=Math.min((e.speed||5)*abilitySpeed(e)*oil.speed*Math.max(0,Math.cos(error)),Math.sqrt(2*30*h.braking*Math.max(0,remaining-arrival*.5)));
+ e.velocity=approach(e.velocity||0,desired,desired>(e.velocity||0)?20*h.acceleration:30*h.braking,dt);
+ const end={x:e.x+Math.sin(e.yaw)*e.velocity*dt,z:e.z+Math.cos(e.yaw)*e.velocity*dt};
+ const q=resolveSweptRoadDisplacement(road,e,end,{margin,impactRetention:.2});
+ e.x=q.point.x;e.z=q.point.z;e.velocity*=q.retention;
+ return {arrived:false,blocked:q.blocked,target,contact:q};
+}
