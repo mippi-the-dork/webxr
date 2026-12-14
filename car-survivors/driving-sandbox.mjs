@@ -98,13 +98,23 @@ function draw3(){
  const size=renderer.getSize(new T.Vector2());if(size.x!==w||size.y!==h)renderer.setSize(w,h,false);
  camera.aspect=w/h;camera.updateProjectionMatrix();const pose=roadCameraPose(view());camera.position.set(pose.position.x,pose.position.y,pose.position.z);camera.lookAt(pose.target.x,pose.target.y,pose.target.z);camera.updateMatrixWorld();car.position.set(p.x,0,p.z);car.rotation.y=p.yaw;foot.visible=$('footprint').checked;drawEnemies3();renderer.render(scene,camera)
 }
+const enemyTransform=new T.Object3D(),enemyTint=new T.Color();
 function drawEnemies3(){
- const o=new T.Object3D(),c=new T.Color();enemyMesh.count=enemies.length;
- for(let i=0;i<enemies.length;i++){const e=enemies[i],r=vehicleClearance(e);o.position.set(e.x,.45*e.size,e.z);o.rotation.set(0,e.yaw,0);o.scale.set(r*.8,e.size,r*1.5);o.updateMatrix();enemyMesh.setMatrixAt(i,o.matrix);enemyMesh.setColorAt(i,c.setHex(enemyColor(e)))}
+ const o=enemyTransform,c=enemyTint;enemyMesh.count=enemies.length;
+ for(let i=0;i<enemies.length;i++){const e=enemies[i],r=e.renderClearance??(e.renderClearance=vehicleClearance(e));o.position.set(e.x,.45*e.size,e.z);o.rotation.set(0,e.yaw,0);o.scale.set(r*.8,e.size,r*1.5);o.updateMatrix();enemyMesh.setMatrixAt(i,o.matrix);enemyMesh.setColorAt(i,c.setHex(enemyColor(e)))}
  enemyMesh.instanceMatrix.needsUpdate=true;if(enemyMesh.instanceColor)enemyMesh.instanceColor.needsUpdate=true;
- routeLines.visible=$('routes').checked;const verts=[];
- if(routeLines.visible&&nav)for(const e of enemies.slice(0,12)){const f=nav.recordFor(e)?.follower;if(!f)continue;let a=e;for(const b of f.points.slice(f.cursor)){verts.push(a.x,.3,a.z,b.x,.3,b.z);a=b}}
- routeLines.geometry.dispose();routeLines.geometry=new T.BufferGeometry();routeLines.geometry.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+ routeLines.visible=$('routes').checked;
+ if(!routeLines.visible||!nav){routeLines.geometry.setDrawRange(0,0);return}
+ let required=0;
+ for(let i=0;i<Math.min(12,enemies.length);i++){const f=nav.recordFor(enemies[i])?.follower;if(f)required+=Math.max(0,f.points.length-f.cursor)*6}
+ let attr=routeLines.geometry.getAttribute('position');
+ if(!attr||attr.array.length<required){
+  routeLines.geometry.dispose();routeLines.geometry=new T.BufferGeometry();
+  attr=new T.BufferAttribute(new Float32Array(3*Math.ceil(Math.max(256,2**Math.ceil(Math.log2(Math.max(1,required))))/3)),3);attr.setUsage(T.DynamicDrawUsage);routeLines.geometry.setAttribute('position',attr);
+ }
+ const verts=attr.array;let n=0;
+ for(let i=0;i<Math.min(12,enemies.length);i++){const e=enemies[i],f=nav.recordFor(e)?.follower;if(!f)continue;let a=e;for(let j=f.cursor;j<f.points.length;j++){const b=f.points[j];verts[n++]=a.x;verts[n++]=.3;verts[n++]=a.z;verts[n++]=b.x;verts[n++]=.3;verts[n++]=b.z;a=b}}
+ attr.needsUpdate=true;routeLines.geometry.setDrawRange(0,n/3);
 }
 function pick(x,y){
  const rect=host.getBoundingClientRect();x-=rect.left;y-=rect.top;
