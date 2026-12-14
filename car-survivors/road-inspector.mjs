@@ -1,21 +1,10 @@
-import {authoredRoadMap} from './authored-roads.mjs';
-import {buildRoadSurface} from './road-surface.mjs';
-import {refineCurvedJunctions} from './road-contour-fillet.mjs';
-import {triangulateRoadBoundary,roadMeshBuffers} from './road-mesh.mjs';
-import {roadDressing} from './road-dressing.mjs';
+import {roadRuntimeCache} from './road-runtime.mjs';
 import {asphaltPixels} from './surface.mjs';
 import * as THREE from '../ice-cream-park/vendor/three.module.js';
 const $=id=>document.getElementById(id);
 const viewport=$('viewport'),canvas=$('canvas2d'),ctx=canvas.getContext('2d');
-const cache=new Map();
 let data,mode='2d',zoom=1,pan={x:0,z:0},azimuth=.7,elevation=.85,renderer,scene,camera,root,drag;
-function mapData(id){
- if(cache.has(id))return cache.get(id);
- const map=authoredRoadMap(id),base=buildRoadSurface(map.graph),refined=refineCurvedJunctions(map.graph,base),mesh=triangulateRoadBoundary(refined.boundary);
- const points=refined.boundary.loops.flatMap(l=>l.points),xs=points.map(p=>p.x),zs=points.map(p=>p.z);
- const bounds={x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};
- const result={map,...refined,mesh,bounds,dressing:roadDressing(map,refined.boundary)};cache.set(id,result);return result;
-}
+function mapData(id){return roadRuntimeCache.get(id)}
 const colors={road:'#414449',ground:'#454b3e',center:'#d5b56c',outside:'#9bce9a',island:'#e5c375',fillet:'#de805d',wire:'#879ba2'};
 function path2(points,close=false){if(!points.length)return;ctx.moveTo(points[0].x,points[0].z);for(const p of points.slice(1))ctx.lineTo(p.x,p.z);if(close)ctx.closePath()}
 function draw2(){
@@ -52,7 +41,7 @@ let asphalt;
 function asphaltMap(){if(!asphalt){asphalt=new THREE.DataTexture(asphaltPixels().data,128,128);asphalt.wrapS=asphalt.wrapT=THREE.RepeatWrapping;asphalt.magFilter=THREE.LinearFilter;asphalt.minFilter=THREE.LinearFilter;asphalt.needsUpdate=true;}return asphalt}
 function rebuild3(){
  init3();clear3();
- const b=roadMeshBuffers(data.mesh),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b.positions,3));g.setAttribute('normal',new THREE.BufferAttribute(b.normals,3));g.setAttribute('uv',new THREE.BufferAttribute(b.uvs,2));g.setIndex(new THREE.BufferAttribute(b.indices,1));root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:colors.road,roughness:1,map:$('dressing').checked?asphaltMap():null})));
+ const b=data.meshBuffers(),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(b.positions,3));g.setAttribute('normal',new THREE.BufferAttribute(b.normals,3));g.setAttribute('uv',new THREE.BufferAttribute(b.uvs,2));g.setIndex(new THREE.BufferAttribute(b.indices,1));root.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:colors.road,roughness:1,map:$('dressing').checked?asphaltMap():null})));
  if($('dressing').checked)dressing3();
  if($('wire').checked)root.add(new THREE.LineSegments(new THREE.WireframeGeometry(g),new THREE.LineBasicMaterial({color:colors.wire})));
  if($('boundaries').checked)for(const l of data.boundary.loops)line3(l.points,l.kind==='island'?colors.island:colors.outside,true);
@@ -79,3 +68,6 @@ viewport.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e
 viewport.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(mode==='2d'){pan.x+=dx;pan.z+=dy}else{azimuth-=dx*.008;elevation=Math.max(.15,Math.min(1.55,elevation+dy*.008))}render()});
 for(const name of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(name,e=>{if(drag?.id===e.pointerId)drag=null});
 new ResizeObserver(render).observe(viewport);load();
+
+// Dispose preview-owned GPU resources when leaving the page, except BFCache.
+window.addEventListener('pagehide',e=>{if(e.persisted)return;if(root)clear3();asphalt?.dispose();renderer?.dispose();roadRuntimeCache.clear()});
