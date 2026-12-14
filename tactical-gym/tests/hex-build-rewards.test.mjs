@@ -651,3 +651,41 @@ test('base hero identity measures cross-hero tactical setup opportunities',()=>{
   console.log('HEX_HERO_IDENTITY '+JSON.stringify({id,states:states.length,counts,samples}));
  }
 });
+
+
+// C02: compare Job action access, legal opportunities and action specs against the base hero.
+// Identical board positions isolate the Job from movement policy and reward acquisition.
+test('Job identity audit compares all Jobs on matched tactical configurations',()=>{
+ const jobs=Object.entries(MODIFIERS).filter(([,m])=>m.job);
+ assert.equal(jobs.length,18);
+ for(const [job,m] of jobs){
+  const reports=[];
+  for(const encounter of ['ridge','titan','miresovereign','fallenarchitect']){
+   const base=encounterState(encounter,{v:12,r:8,g:9},[]);
+   const states=[base];
+   for(const action of unitActions(base,m.unit).filter(a=>a==='move'||a==='reposition')){
+    for(const pos of targets(base,m.unit,action)){
+     const next=checkpoint(base);
+     if(act(next,m.unit,action,pos).ok&&!next.outcome)states.push(next);
+    }
+   }
+   const actions={},effects={};
+   for(const state of states){
+    // Keep the exact position and AP; Job unlocks do not grant additional AP.
+    const upgraded=checkpoint(state);upgraded.modifiers=[job];
+    const before=unitActions(state,m.unit),after=unitActions(upgraded,m.unit);
+    for(const action of new Set([...before,...after])){
+     const old=before.includes(action)?actionSpec(state,m.unit,action):null;
+     const spec=after.includes(action)?actionSpec(upgraded,m.unit,action):null;
+     const a=old?targets(state,m.unit,action):[],b=spec?targets(upgraded,m.unit,action):[];
+     const row=actions[action]??={unlocked:!old&&!!spec,baseTargets:0,jobTargets:0,newTargets:0,lostTargets:0,baseStates:0,jobStates:0};
+     row.baseTargets+=a.length;row.jobTargets+=b.length;row.newTargets+=b.filter(x=>!a.includes(x)).length;row.lostTargets+=a.filter(x=>!b.includes(x)).length;
+     if(a.length)row.baseStates++;if(b.length)row.jobStates++;
+     if(old&&spec)for(const field of ['cost','range','damage'])if(old[field]!==spec[field])effects[action+':'+field]={before:old[field],after:spec[field]};
+    }
+   }
+   reports.push({encounter,states:states.length,actions,effects});
+  }
+  console.log('HEX_JOB_IDENTITY '+JSON.stringify({job,hero:m.unit,description:m.description,reports}));
+ }
+});
