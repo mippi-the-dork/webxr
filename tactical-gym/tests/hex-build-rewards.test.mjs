@@ -255,11 +255,25 @@ test('camp forge prefers spare ingredients to active set components',()=>{
  
 // Matched synthetic victories isolate camp opportunity costs from combat skill.
 // Apply identical authored attrition per stage; never infer human win rates from these paths.
-function studyCampEconomy(seed,length,policy,attrition,independent,medical,valuation='flat'){
+function studyCampEconomy(seed,length,policy,attrition,independent,medical,valuation='flat',trackProgress=false){
  const r=newExpedition(seed,null,length);if(!independent)delete r.independentMerchant;if(!medical)delete r.medicalSupplies;
  const counts={},opportunities={},metrics={earned:0,spent:0,vaultIncome:0,merchantVisits:0,affordableVisits:0,merchantChoices:0,healingAvailable:0,healingForgone:0,hpRestored:0,hpSacrificed:0,setsCompleted:0,setsBroken:0,peakSalvage:0};
  const sumHP=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
  const maxHP={v:12,r:8,g:9};
+ const milestones=[],firstSet={},setBattleExposure={},firstJob={},firstBranch={};
+ function recordProgress(battles){
+  if(!trackProgress)return;
+  const sets=activeStoneSets(r.modifiers),jobs=r.modifiers.filter(id=>MODIFIERS[id].job);
+  const branches=r.modifiers.filter(id=>MODIFIERS[id].requires&&!MODIFIERS[id].curse&&jobs.includes(MODIFIERS[id].requires));
+  for(const id of sets)firstSet[id]??=battles;
+  for(const id of jobs)firstJob[id]??=battles;
+  for(const id of branches)firstBranch[id]??=battles;
+  if(battles<length)for(const id of sets)setBattleExposure[id]=(setBattleExposure[id]??0)+1;
+  if(battles%4===0||battles===length){
+   const rarity={};for(const id of r.modifiers){const tier=MODIFIERS[id].rarity??'common';rarity[tier]=(rarity[tier]??0)+1;}
+   milestones.push({battles,remainingBattles:length-battles,hp:sumHP(r.hp),salvage:r.salvage,stones:r.modifiers.length,sets:sets.length,jobs:jobs.length,branches:branches.length,curses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,rarity,counts:{...counts},spent:metrics.spent});
+  }
+ }
  for(let stage=0;stage<length;stage++){
   for(const u of alive(r.battle).filter(u=>u.team==='player')){
    const damage=attrition==='light'?2+(stage+seed)%3:4+(stage+seed+u.id.charCodeAt(0))%4;
@@ -272,7 +286,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
    return score(b)-score(a);
   })[0]??'skip';
   assert.ok(chooseReward(r,reward));metrics.peakSalvage=Math.max(metrics.peakSalvage,r.salvage);
-  if(stage===length-1){assert.equal(r.status,'victory');break;}
+  if(stage===length-1){assert.equal(r.status,'victory');recordProgress(stage+1);break;}
   const options=campOptions(r);
   if(options.length){
    let beforeSets=new Set(activeStoneSets(r.modifiers)),hp=sumHP(r.hp),balance=r.salvage;
@@ -316,10 +330,11 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
    metrics.peakSalvage=Math.max(metrics.peakSalvage,r.salvage);
    assert.ok(r.modifiers.every(id=>!MODIFIERS[id].requires||r.modifiers.includes(MODIFIERS[id].requires)));
   }
+  recordProgress(stage+1);
   const routes=routeOptions(r);assert.ok(routes.length);assert.ok(enterNode(r,routes[(seed+stage)%routes.length]));
  }
  assert.equal(r.salvage,metrics.earned+metrics.vaultIncome-metrics.spent);
- return {seed,length,policy,attrition,valuation,counts,opportunities,...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp),finalCurses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,finalJobs:r.modifiers.filter(id=>MODIFIERS[id].job).length};
+ return {seed,length,policy,attrition,valuation,counts,opportunities,...(trackProgress?{milestones,firstSet,firstJob,firstBranch,setBattleExposure}:{}),...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp),finalCurses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,finalJobs:r.modifiers.filter(id=>MODIFIERS[id].job).length};
 }
 test('camp economy compares matched spending and recovery policies',()=>{
  for(const [independent,medical] of [[false,false],[true,false],[true,true]])for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['hoard','recovery','build']){
@@ -484,7 +499,7 @@ test('purification opportunity cost compares keeping, treating and removing curs
 // economy choices, not survival probability or actual player combat performance.
 test('integrated camp economy compares six distinct expedition policies',()=>{
  for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['survivalist','specialist','collector','forgemaster','risk','adaptive']){
-  const rows=[1,2,3,4,17,43,211,999].map(seed=>studyCampEconomy(seed,length,policy,attrition,true,true,'rarity'));
+  const rows=[1,2,3,4,17,43,211,999].map(seed=>studyCampEconomy(seed,length,policy,attrition,true,true,'rarity',true));
   const totals=Object.fromEntries(Object.keys(rows[0]).filter(k=>typeof rows[0][k]==='number'&&!['seed','length'].includes(k)).map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
   const counts={},opportunities={};
   for(const row of rows){
@@ -493,5 +508,23 @@ test('integrated camp economy compares six distinct expedition policies',()=>{
    for(const [k,v] of Object.entries(row.opportunities))opportunities[k]=(opportunities[k]??0)+v;
   }
   console.log('HEX_CAMP_INTEGRATED '+JSON.stringify({length,attrition,policy,n:rows.length,...totals,counts,opportunities}));
+  for(const row of rows){
+   assert.equal(row.milestones.length,length/4);
+   assert.equal(row.milestones.at(-1).stones,row.stones);
+   assert.equal(row.milestones.at(-1).hp,row.finalHP);
+   assert.equal(row.milestones.at(-1).sets,row.activeSets);
+   for(const [id,first] of Object.entries(row.firstSet))assert.ok((row.setBattleExposure[id]??0)<=length-first);
+  }
+  for(let battles=4;battles<=length;battles+=4){
+   const sample=rows.map(row=>row.milestones.find(m=>m.battles===battles));
+   const sums=Object.fromEntries(['hp','salvage','stones','sets','jobs','branches','curses','spent'].map(k=>[k,sample.reduce((n,m)=>n+m[k],0)]));
+   const rarity={},activities={};
+   for(const m of sample){for(const [k,v] of Object.entries(m.rarity))rarity[k]=(rarity[k]??0)+v;for(const [k,v] of Object.entries(m.counts))activities[k]=(activities[k]??0)+v;}
+   console.log('HEX_EXPEDITION_MILESTONE '+JSON.stringify({length,attrition,policy,battles,n:sample.length,...sums,rarity,activities}));
+  }
+  const exposure=rows.reduce((n,row)=>n+Object.values(row.setBattleExposure).reduce((a,b)=>a+b,0),0);
+  const timing=key=>rows.flatMap(row=>Object.values(row[key])).sort((a,b)=>a-b);
+  console.log('HEX_EXPEDITION_TIMING '+JSON.stringify({length,attrition,policy,n:rows.length,firstSet:timing('firstSet'),firstJob:timing('firstJob'),firstBranch:timing('firstBranch'),setBattleExposure:exposure}));
+
  }
 });
