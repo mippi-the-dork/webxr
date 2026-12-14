@@ -27,9 +27,9 @@ import {campScene} from './hex-camp-art.mjs?v=hex-45';
 import {rewardCardData} from './hex-reward-presentation.mjs?v=hex-116';
 import {stoneArtwork} from './hex-stone-art.mjs?v=hex-116';
 import {setProgress,buildDelta,stoneFilter} from './hex-progression.mjs';
-import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs?v=hex-130';
+import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs?v=hex-133';
 import {hexToWorld} from './hex.mjs';
-import {forecast,actionOverlay,combatCues,unitMarkers,bossProtection,objectiveMarker} from './hex-presentation.mjs?v=hex-116';
+import {forecast,actionOverlay,combatCues,unitMarkers,bossProtection,objectiveMarker} from './hex-presentation.mjs?v=hex-133';
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-114';
@@ -134,6 +134,7 @@ function showTargetFeedback(i,overlay){
    const n=(overlay.laneChanges??[]).filter(l=>l.team===team&&l.kind===kind).length;
    if(n)line((team==='player'?'Squad':'Enemy')+': '+n+' firing option'+(n===1?'':'s')+' '+kind,'result');
   }
+  for(const c of overlay.cooperation??[])line(unitName(unit(s,c.hero))+' '+actionSpec(s,c.hero,c.action).name+': +'+c.bonus+' damage vs '+c.targetName+(c.ready?' · ready':' · setup only'),'result');
   for(const e of overlay.impacts??[])if(['heal','refund','status','guard','objective','victory','defeat'].includes(e.type))line(e.message,'result');
   if(!feedback.childElementCount)line('Valid target','result');
  }
