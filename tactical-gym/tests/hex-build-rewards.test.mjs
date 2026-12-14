@@ -406,3 +406,26 @@ test('specialized curse policy exercises Job-specific damage and recovery',()=>{
   }
  }
 });
+
+
+// Factorial comparison: distinguish the independent value of compensation from interaction.
+test('curse compensation compares four matched legal builds',()=>{
+ const pairs=[['bloodedge','rangerward'],['bloodedge','earthward'],['heavyblade','ironstep'],['glassbow','longstride'],['unstableearth','reach'],['heavyarrow','sight']];
+ for(const [curse,compensation] of pairs){
+  assert.ok(MODIFIERS[curse]?.curse);assert.ok(MODIFIERS[compensation]&&!MODIFIERS[compensation].curse);
+  for(const id of [curse,compensation])assert.ok(!MODIFIERS[id].requires,'Unexpected prerequisite: '+id);
+  for(const encounter of ['titan','miresovereign']){
+   const health={v:12,r:8,g:9};
+   const builds={baseline:[],curse:[curse],compensation:[compensation],combined:[curse,compensation]};
+   const results={};
+   for(const [name,mods] of Object.entries(builds)){
+    const row=bossStudy(encounter,health,'specialized',mods);
+    assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);
+    results[name]={outcome:row.outcome,remaining:row.remaining,survivors:row.survivors,round:row.round,enemyRemaining:row.enemyRemaining,actions:row.counts};
+   }
+   // HP interaction is meaningful only when all four builds complete the encounter.
+   const hpInteraction=Object.values(results).every(r=>r.outcome==='victory')?results.combined.remaining-results.curse.remaining-results.compensation.remaining+results.baseline.remaining:null;
+   console.log('HEX_CURSE_COMPENSATION '+JSON.stringify({curse,compensation,encounter,results,hpInteraction}));
+  }
+ }
+});
