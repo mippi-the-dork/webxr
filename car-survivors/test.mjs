@@ -15,6 +15,7 @@ await import('./test-road-follow.mjs');
 await import('./test-road-alternatives.mjs');
 await import('./test-road-objectives.mjs');
 await import('./test-road-lateral.mjs');
+await import('./test-road-extension.mjs');
 await import('./test-road-navigation.mjs');
 await import('./test-road-traffic.mjs');
 await import('./test-road-population.mjs');
