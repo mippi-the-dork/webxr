@@ -17,3 +17,9 @@ R1 is a tested-by-CI foundation only, not yet wired into live gameplay. Graph us
 
 ## Following milestone
 After R8, resume all ten passes of the [Enemy Identity milestone](./18-enemy-identity-roadmap.md). R5 provides infrastructure for E3 rather than replacing it.
+
+## R2 implementation
+Pure path sampling for M/L/H/V/C/S/Q/T/Z, relative and absolute commands; browser XML adapter reads stroked paths, simple Illustrator class styles, nested group transforms and uniform scale. Reports components, junctions, dead ends and total length. Elliptical arc commands and nonuniform transforms are rejected; convert arcs to Bezier paths. Browser adapter still needs fixture validation. No live map integration.
+
+## R3 junction fillets
+Generate tangent rounded interior corners, nominal radius 0.5 times road width, clamped to available space and neighboring geometry. Use one authoritative surface boundary for mesh, collision, ricochets, scenery exclusion and curbs. Preserve authored centerlines and graph connectivity. Validate T/Y/X/fork/merge cases, acute angles and adjacent junctions. No additional SVG authoring requirements.
