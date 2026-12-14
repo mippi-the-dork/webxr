@@ -274,11 +274,11 @@ export const MODIFIERS={...NEW_TERRAIN_STONES,...GOD_STONES,...ABILITY_STONES,..
  whirlwind:{name:'Whirlwind',unit:'v',requires:'berserker',rarity:'legendary',description:'Unlock Cleave: 2 AP to strike all adjacent enemies.'},
  marksmanmaster:{name:'Perfect Shot',unit:'r',requires:'sniper',rarity:'legendary',description:'Unlock Snipe: 2 AP, 6 range, 6 damage.'},
  worldshape:{name:'Worldshaper',unit:'g',requires:'earthshaper',rarity:'legendary',description:'Unlock Terraform: raise a tile and its six neighbors for 2 AP.'},
- guardian:{name:'Guardian Stone',unit:'v',description:'Job Stone: unlock Guard without Bulwark Stance.',job:true,rarity:'rare'},
+ guardian:{name:'Guardian Stone',unit:'v',description:'Job Stone: unlock Guard. Strike gains 1 damage against enemies adjacent to another living squad member.',job:true,rarity:'rare'},
  berserker:{name:'Berserker Stone',unit:'v',description:'Job Stone: Strike deals 1 extra damage.',job:true,rarity:'rare'},
  warlord:{name:'Warlord Stone',unit:'v',description:'Job Stone: Shove deals 1 extra initial damage.',job:true,rarity:'rare'},
  sniper:{name:'Sniper Stone',unit:'r',description:'Job Stone: Shoot reaches one extra tile.',job:true,rarity:'rare'},
- scout:{name:'Scout Stone',unit:'r',description:'Job Stone: Reposition reaches one extra tile.',job:true,rarity:'rare'},
+ scout:{name:'Scout Stone',unit:'r',description:'Job Stone: Reposition reaches one extra tile; Move reaches one extra tile (stacks with Trailblazer).',job:true,rarity:'rare'},
  trapper:{name:'Trapper Stone',unit:'r',description:'Job Stone: shots against enemies in mud deal 2 extra damage.',job:true,rarity:'rare'},
  earthshaper:{name:'Earthshaper Stone',unit:'g',description:'Job Stone: Raise and Lower reach one extra tile.',job:true,rarity:'rare'},
  elementalist:{name:'Elementalist Stone',unit:'g',description:'Job Stone: Lower deals 2 damage to an enemy occupant.',job:true,rarity:'rare'},
@@ -315,6 +315,7 @@ export function actionSpec(s,id,action){
  if(action==='shove'&&hasModifier(s,id,'warlord'))spec.damage++;
  if(action==='shoot'){if(hasModifier(s,id,'sniper'))spec.range++;if(hasModifier(s,id,'snare'))spec.damage++;}
  if(action==='reposition'&&hasModifier(s,id,'scout'))spec.range++;
+ if(action==='move'&&hasModifier(s,id,'scout'))spec.range++;
  if(action==='move'&&(hasModifier(s,id,'trailblazer')||hasModifier(s,id,'march')||hasModifier(s,id,'stonepath')))spec.range++;
  if(['raise','lower'].includes(action))spec.range+=(hasModifier(s,id,'earthshaper')?1:0)+(hasModifier(s,id,'ward')?1:0);
  if(action==='move'&&(hasModifier(s,id,'ironstep')||hasModifier(s,id,'earthstride')))spec.range++;
@@ -335,6 +336,7 @@ export function actionSpec(s,id,action){
  for(const [set,actions] of [['engineering',['sapperbolt','ridgeweave']],['watershed',['washout','equilibrium']],['fieldworks',['trenchshot','anchor']]])if(actions.includes(action)&&hasSet(s,set)){spec.range++;spec.description+=' Set bonus: +1 range.';}
  const extra=action==='shove'?'aftershock':action==='shoot'?'ricochet':['raise','lower'].includes(action)?'fault':null;
  if(extra&&hasModifier(s,id,extra))spec.description+=' '+MODIFIERS[extra].description;
+ if(action==='strike'&&hasModifier(s,id,'guardian'))spec.description+=' Guardian: +1 damage against foes adjacent to another living squad member.';
  if(id==='v'&&action==='strike')spec.description+=' +1 damage against an enemy lowered by Geomancer this turn (Fault Strike replaces this bonus).';
  if(id==='r'&&action==='shoot')spec.description+=' +1 damage against an enemy displaced by Vanguard this turn (Follow Through replaces this bonus).';
  if(id==='g'&&['lower','excavate'].includes(action))spec.description+=' Enemy targets become vulnerable to Vanguard Strike this turn.';
@@ -380,6 +382,7 @@ function attackComponents(s,u,v,action,a){
  if(action==='shove'&&u.role==='gravelord'&&high)add('Gravel Lord',1);if(action==='strike'&&u.role==='miresovereign'&&tile(s,v.pos).surface==='mud')add('Mire strike',1);if(action==='shove'&&u.role==='drownedcolossus'&&tile(s,v.pos).surface==='mud')add('Drowned impact',1);
  if(action==='strike'&&u.role==='ashmarshal'&&alive(s).some(w=>w.id!==u.id&&w.team===u.team&&distance(s,w.pos,u.pos)===1))add('Ash Marshal formation',2);
  if(action==='shoot'&&u.role==='ashqueen'&&tile(s,v.pos).surface==='mud')add('Ash Queen',2);
+ if(action==='strike'&&hasModifier(s,id,'guardian')&&alive(s).some(w=>w.id!==id&&w.team===u.team&&distance(s,w.pos,v.pos)===1))add('Guardian support',1);
  if(action==='strike'&&hasModifier(s,id,'openingstrike')&&s.combo?.[v.id]?.shot)add('Opening Strike',1);
  if(action==='shove'&&hasModifier(s,id,'mudhammer')&&unit(s,'r')?.hp>0&&tile(s,v.pos).surface==='mud')add('Mud Hammer',1);
  if(action==='shoot'&&hasModifier(s,id,'earthshot')&&s.combo?.[v.id]?.lowered)add('Earth Shot',1);
