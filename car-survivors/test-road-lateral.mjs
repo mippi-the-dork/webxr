@@ -7,6 +7,7 @@ const P=(x,z)=>({x,z}),straight={map:{graph:{width:36}},contains:(p,r)=>Math.abs
 const base={points:[P(0,0),P(100,0)]},left=spreadRoadRoute(straight,base,-1,1),right=spreadRoadRoute(straight,base,1,1);
 assert.deepEqual(left.points[0],base.points[0]);assert.deepEqual(right.points.at(-1),base.points.at(-1));
 assert.ok(Math.min(...left.points.map(p=>p.z))<-10);assert.ok(Math.max(...right.points.map(p=>p.z))>10);
+const start=P(0,9),replanned=spreadRoadRoute(straight,base,1,1,{start});assert.deepEqual(replanned.points[0],start);assert.ok(replanned.points[1].z>=9);assert.deepEqual(replanned.points.at(-1),base.points.at(-1));
 assert.equal(lateralPreference(12),lateralPreference(12));assert.ok(new Set(Array.from({length:20},(_,i)=>lateralPreference(i))).size===20);
 const results=[];
 for(const id of ['scrap-city','terminal','gridlock','training','final']){
