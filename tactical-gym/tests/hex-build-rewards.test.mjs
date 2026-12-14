@@ -1083,6 +1083,9 @@ test('situational attack niches compare clustered Volley and health-sensitive Ri
   for(const [id,q,r] of [['v',-1,0],['r',-2,0],['g',-2,1],['b',0,0],['m',1,-1],['b2',1,0]]){
    const u=unit(s,id);assert.ok(u,id);u.pos=at(q,r);if(u.team==='enemy')u.hp=8;
   }
+  // Isolate raw attack damage from frontal protection. The Ranger and Vanguard
+  // are on the same side of the primary target; face the target away from them.
+  for(const u of alive(s).filter(u=>u.team==='enemy'))u.face=(facing(s,u.pos,unit(s,'r').pos)+3)%6;
   return s;
  }
  const hp=s=>s.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0);
@@ -1155,4 +1158,17 @@ test('terrain cooperation preview predicts legal follow-up and matches committed
  assert.ok(strike.damageDetails.some(d=>d.breakdown.some(b=>b.label==='Fault Strike'&&b.amount===2)));
  assert.ok(!cooperationPreview(s,'g','lower',p).cooperation.some(c=>c.hero==='v'&&c.target==='b'));
  assert.ok(beginEnemy(s));assert.ok(!s.combo.b);
+});
+
+
+test('Courier Crossing requires more than two base Geomancer moves',()=>{
+ const s=encounterState('escort',null,[],4),exit=s.objective.zone[0];
+ assert.ok(!targets(s,'g','move').includes(exit));
+ for(const p of targets(s,'g','move')){
+  const n=checkpoint(s);assert.ok(act(n,'g','move',p).ok);
+  assert.ok(!targets(n,'g','move').includes(exit),'Two-action shortcut via '+n.coordinates[p]);
+ }
+ // No artificial objective delay: arrival still completes the encounter.
+ const n=checkpoint(s);unit(n,'g').pos=n.coordinates.findIndex(c=>c[0]===3&&c[1]===-2);
+ assert.ok(act(n,'g','move',exit).ok);assert.equal(n.outcome,'victory');
 });
