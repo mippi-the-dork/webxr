@@ -287,7 +287,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
   if(battles<length)for(const id of sets)setBattleExposure[id]=(setBattleExposure[id]??0)+1;
   if(battles%4===0||battles===length){
    const rarity={};for(const id of r.modifiers){const tier=MODIFIERS[id].rarity??'common';rarity[tier]=(rarity[tier]??0)+1;}
-   milestones.push({battles,remainingBattles:length-battles,hp:sumHP(r.hp),salvage:r.salvage,stones:r.modifiers.length,sets:sets.length,jobs:jobs.length,branches:branches.length,curses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,rarity,counts:{...counts},spent:metrics.spent});
+   milestones.push({modifiers:[...r.modifiers],battles,remainingBattles:length-battles,hp:sumHP(r.hp),salvage:r.salvage,stones:r.modifiers.length,sets:sets.length,jobs:jobs.length,branches:branches.length,curses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,rarity,counts:{...counts},spent:metrics.spent});
   }
  }
  for(let stage=0;stage<length;stage++){
@@ -950,4 +950,25 @@ test('Fallen Architect spends remaining AP on legal damaging Lower below its ele
  const before=heroes.reduce((n,u)=>n+u.hp,0);
  const result=enemyAction(s);assert.equal(result?.id,boss.id);assert.equal(result?.action,'lower');
  assert.equal(boss.ap,0);assert.equal(heroes.reduce((n,u)=>n+u.hp,0),before-1);
+});
+
+
+// C09: use inventories actually earned through the existing synthetic expedition
+// economy, rather than hand-picked maximal stacks. Equal HP isolates build power.
+test('late game Stone scaling compares earned inventories at matched milestones',()=>{
+ for(const policy of ['specialist','collector','risk']){
+  const run=studyCampEconomy(43,36,policy,'light',true,true,'rarity',true);
+  for(const battles of [0,12,24,36]){
+   const mods=battles?run.milestones.find(m=>m.battles===battles).modifiers:[];
+   assert.ok(mods.every(id=>!MODIFIERS[id].requires||mods.includes(MODIFIERS[id].requires)));
+   for(const encounter of ['titan','fallenarchitect']){
+    const state=encounterState(encounter,{v:12,r:8,g:9},mods);
+    const heroes=alive(state).filter(u=>u.team==='player');
+    const specs=Object.fromEntries(heroes.map(u=>[u.id,{ap:u.ap,reserveCapacity:u.reserveCapacity??0,actions:Object.fromEntries(unitActions(state,u.id).map(a=>{const spec=actionSpec(state,u.id,a);return [a,{cost:spec.cost,range:spec.range,damage:spec.damage}];}))}]));
+    const row=bossStudy(encounter,{v:12,r:8,g:9},'specialized',mods);
+    assert.ok(row.steps<=160);
+    console.log('HEX_LATE_POWER '+JSON.stringify({policy,battles,encounter,stones:mods.length,sets:activeStoneSets(mods),mods,specs,outcome:row.outcome,round:row.round,steps:row.steps,remaining:row.remaining,enemyRemaining:row.enemyRemaining,counts:row.counts,hazards:row.hazards,blocked:row.blocked,procs:row.procs}));
+   }
+  }
+ }
 });
