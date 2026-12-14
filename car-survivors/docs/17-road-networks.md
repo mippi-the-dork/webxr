@@ -14,3 +14,6 @@ One SVG per map; preferably 1000×1000 viewBox, centered uniform 30-unit stroke,
 - R8: import supplied layouts and tune individual maps.
 
 R1 is a tested-by-CI foundation only, not yet wired into live gameplay. Graph uses sampled straight segments, simple quadratic-time intersection construction, and linear nearest queries; indexing and curve handling are future work. Existing ring gameplay stays untouched. SVG artwork may be authored now; avoid ambiguous grade-separated crossings.
+
+## Following milestone
+After R8, resume all ten passes of the [Enemy Identity milestone](./18-enemy-identity-roadmap.md). R5 provides infrastructure for E3 rather than replacing it.

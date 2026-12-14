@@ -33,3 +33,9 @@
 
 ## Authored road networks
 [Migration plan and SVG authoring contract](./17-road-networks.md).
+
+## Development sequence
+1. Complete the [authored road network migration (R1–R8)](./17-road-networks.md).
+2. Resume the [Enemy Identity milestone (E1–E10)](./18-enemy-identity-roadmap.md). All ten passes remain planned; map navigation work does not replace enemy differentiation.
+
+Weapon milestone manual acceptance and outstanding regression validation remain open.
