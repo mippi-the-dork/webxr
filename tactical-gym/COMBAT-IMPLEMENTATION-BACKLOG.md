@@ -34,3 +34,14 @@ C01–C12 establish a deterministic diagnostic baseline, not a claim that all co
 - No blanket nerfs to earned builds, enemy HP inflation, board-size reductions or extra HUD panels without evidence.
 - Tests passing in logs before workflow cancellation are distinct from a successful workflow conclusion.
 - Existing diagnostics reside primarily in tests/hex-build-rewards.test.mjs; log tags HEX_HERO_IDENTITY, HEX_JOB_IDENTITY, HEX_ABILITY_REDUNDANCY, HEX_TERRAIN_OPPORTUNITY, HEX_ENEMY_BEHAVIOR, HEX_ENEMY_SYNERGY, HEX_OBJECTIVE_QUALITY, HEX_LATE_POWER, HEX_COMBAT_PACING.
+
+
+## Stabilization checkpoint
+- I01–I07: accumulated regression at commit 18c667d passed 508/508. I08 code was included; dedicated obstruction fixture added subsequently.
+- I03: Courier Crossing now requires more than two base Geomancer moves. Objective policy won round 2, 6 squad AP, 23 HP, one enemy surviving; damage policy eliminated enemies but timed out. Retain revised layout.
+- I04: six inventories from seeds 17/43/211 at battle 32, two final bosses, all 12 victories in 2–5 rounds; no first-round victories, six no-loss victories. No blanket boss/Stone adjustments.
+- I05: controlled Volley damage 2/4/6 versus two shots 6; completed set 4/8/12. Riposte 4 versus Strike 3 when attacker has less HP, otherwise 2; completed set 8/4 respectively. Retain Riposte. Revised player Volley base damage 3, Storm Volley +1, Arrow Storm set +1 range instead of damage; completed damage ceiling unchanged. Enemy Volley unchanged. New assertions pending CI.
+- I06: Guardian gains +1 Strike against enemies adjacent to another living ally; Scout gains +1 Move range stacking with Trailblazer. Previous suite passed.
+- I07: predictive cooperation feedback uses simulated combo changes and legal follow-up check. Previous suite passed; visual verification outstanding.
+- I08: advancing enemy safe detour checks next movement reach, excludes stationary Sentinel. New controlled obstruction regression pending CI.
+- I09: latest verified baseline 508/508, 276.434 seconds simulation suite (includes extensive design studies; not a runtime benchmark). New balance and navigation assertions pending. Browser smoke and encounter/design audits passed on earlier navigation commit. No manual browser validation claimed.
