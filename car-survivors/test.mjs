@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';import {keyboardIntent,localPoint,worldPoint} from './controls.mjs';import {create,move,step,INNER,OUTER,MID} from './sim.mjs';import {checkLevel,choose} from './upgrades.mjs';
+
+await import('./test-road-surface.mjs');
+await import('./test-road-boundary.mjs');
 for(const a of [0,1,Math.PI,-Math.PI+.001]){for(const [key,sign] of [['d',1],['a',-1],['arrowright',1],['arrowleft',-1]]){const p=trackPoint(a);const i=keyboardIntent(new Set([key]));move(p,i.x,i.y,1/60,12);assert.equal(Math.sign(localPoint(p.x,p.z,a,MID)[0]),sign)}const p=worldPoint(7,4,a,MID);const q=localPoint(p.x,p.z,a,MID);assert.ok(Math.abs(q[0]-7)<1e-8&&Math.abs(q[1]-4)<1e-8)}
 const s=create();s.xp=5;checkLevel(s);assert.equal(s.level,2);assert.equal(s.pending.length,3);step(s,{x:1,y:0},1);assert.equal(s.time,0);const id=s.pending[0],priorRank=s.ranks[id]||0;assert.ok(choose(s,id));assert.equal(s.ranks[id],priorRank+1);assert.equal(s.pending.length,0);s.started=true;step(s,{x:1,y:0},1/60);assert.ok(s.time>0);for(let i=0;i<1000;i++)move(s.p,0,1,1/60,12);assert.ok(inside(s.p.x,s.p.z,1));console.log('Movement and upgrade tests passed');
 
@@ -258,4 +261,3 @@ import {samplePath,inspectRoadPaths} from './svg-road-import.mjs';
 {const p=samplePath('M0 0 H100 V100 H0 Z M50 0 v100');assert.equal(p.length,2);assert.equal(p[0].closed,true);const q=inspectRoadPaths(p,30);assert.equal(q.components.length,1);assert.equal(q.junctions.length,2);assert.ok(Math.abs(q.length-600)<1e-8);const b=samplePath('M0 0 C0 100 100 100 100 0');assert.ok(b[0].points.length>5);assert.deepEqual(b[0].points.at(-1),{x:100,z:0});assert.throws(()=>samplePath('M0 0 A10 10 0 0 1 20 20'));const isolated=inspectRoadPaths(samplePath('M0 0 L100 0 M0 100 L100 100'),30);assert.equal(isolated.components.length,2);assert.equal(isolated.warnings.length,1)}
 console.log('SVG path sampling, scale, junctions and connectivity diagnostics passed');
 
-await import('./test-road-surface.mjs');
