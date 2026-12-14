@@ -267,7 +267,10 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
   }
   const balance=r.salvage;r.battle.outcome='victory';assert.ok(settleBattle(r));
   metrics.earned+=r.salvage-balance;
-  const offers=rewardOptions(r),reward=offers.filter(id=>MODIFIERS[id]&&!MODIFIERS[id].curse).sort((a,b)=>setAffinity(b,r.modifiers)-setAffinity(a,r.modifiers))[0]??'skip';
+  const offers=rewardOptions(r),reward=offers.filter(id=>MODIFIERS[id]&&(!MODIFIERS[id].curse||policy==='risk')).sort((a,b)=>{
+   const score=id=>setAffinity(id,r.modifiers)+(policy==='specialist'?(MODIFIERS[id].job?30:MODIFIERS[id].requires?15:0):0)+(policy==='risk'&&MODIFIERS[id].curse?35:0);
+   return score(b)-score(a);
+  })[0]??'skip';
   assert.ok(chooseReward(r,reward));metrics.peakSalvage=Math.max(metrics.peakSalvage,r.salvage);
   if(stage===length-1){assert.equal(r.status,'victory');break;}
   const options=campOptions(r);
@@ -286,6 +289,18 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
     const gain=sumHP(next.hp)-hp,price=balance-next.salvage;
     const weight=id=>({common:1,uncommon:2,rare:3,epic:5,legendary:8,god:12})[MODIFIERS[id].rarity??'common']??1;
     const build=completed*24-broken*35+(valuation==='rarity'?added.reduce((n,id)=>n+weight(id)+setAffinity(id,r.modifiers.filter(m=>!lost.includes(m)))*.08,0)-lost.reduce((n,id)=>n+weight(id),0):added.reduce((n,id)=>n+2+setAffinity(id,r.modifiers)*.08,0)-lost.length*2);
+    // Integrated policies are diagnostic preferences, not estimates of combat power.
+    if(['survivalist','specialist','collector','forgemaster','risk','adaptive'].includes(policy)){
+     const healthRatio=hp/29;
+     const curseAdded=added.filter(id=>MODIFIERS[id].curse).length,curseLost=lost.filter(id=>MODIFIERS[id].curse).length;
+     const curseValue=policy==='risk'?4:policy==='adaptive'?(healthRatio>.65?1:-4):-8;
+     const training=e.kind==='train'?1:0,forge=e.kind==='forge'?1:0;
+     const jobGain=added.filter(id=>MODIFIERS[id].job||MODIFIERS[id].requires&&!MODIFIERS[id].curse).length;
+     const healingWeight={survivalist:6,specialist:1.2,collector:1,forgemaster:1,risk:1,adaptive:healthRatio<.55?6:healthRatio<.8?2.5:1}[policy];
+     const buildWeight=policy==='collector'?1.5:1;
+     return gain*healingWeight+build*buildWeight-price*.65+curseAdded*curseValue-curseLost*curseValue+
+      (policy==='specialist'?training*12+jobGain*3:0)+(policy==='forgemaster'?forge*10:0);
+    }
     if(policy==='hoard')return price>0?-1000:gain*2+build+(-price)*3;
     if(policy==='recovery')return gain*5+build-price*.5;
     return gain*.8+build-price*.65;
@@ -304,7 +319,7 @@ function studyCampEconomy(seed,length,policy,attrition,independent,medical,valua
   const routes=routeOptions(r);assert.ok(routes.length);assert.ok(enterNode(r,routes[(seed+stage)%routes.length]));
  }
  assert.equal(r.salvage,metrics.earned+metrics.vaultIncome-metrics.spent);
- return {seed,length,policy,attrition,valuation,counts,opportunities,...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp)};
+ return {seed,length,policy,attrition,valuation,counts,opportunities,...metrics,remaining:r.salvage,stones:r.modifiers.length,activeSets:activeStoneSets(r.modifiers).length,finalHP:sumHP(r.hp),finalCurses:r.modifiers.filter(id=>MODIFIERS[id].curse).length,finalJobs:r.modifiers.filter(id=>MODIFIERS[id].job).length};
 }
 test('camp economy compares matched spending and recovery policies',()=>{
  for(const [independent,medical] of [[false,false],[true,false],[true,true]])for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['hoard','recovery','build']){
@@ -461,5 +476,22 @@ test('purification opportunity cost compares keeping, treating and removing curs
     console.log('HEX_PURIFICATION_STUDY '+JSON.stringify({kind,curse,hero,encounter,health,results}));
    }
   }
+ }
+});
+
+
+// Integrated policies use matched seeds and synthetic attrition; results describe
+// economy choices, not survival probability or actual player combat performance.
+test('integrated camp economy compares six distinct expedition policies',()=>{
+ for(const length of [24,36])for(const attrition of ['light','heavy'])for(const policy of ['survivalist','specialist','collector','forgemaster','risk','adaptive']){
+  const rows=[1,2,3,4,17,43,211,999].map(seed=>studyCampEconomy(seed,length,policy,attrition,true,true,'rarity'));
+  const totals=Object.fromEntries(Object.keys(rows[0]).filter(k=>typeof rows[0][k]==='number'&&!['seed','length'].includes(k)).map(k=>[k,rows.reduce((n,r)=>n+r[k],0)]));
+  const counts={},opportunities={};
+  for(const row of rows){
+   assert.ok(row.remaining>=0);assert.ok(row.finalHP>=0&&row.finalHP<=29);
+   for(const [k,v] of Object.entries(row.counts))counts[k]=(counts[k]??0)+v;
+   for(const [k,v] of Object.entries(row.opportunities))opportunities[k]=(opportunities[k]??0)+v;
+  }
+  console.log('HEX_CAMP_INTEGRATED '+JSON.stringify({length,attrition,policy,n:rows.length,...totals,counts,opportunities}));
  }
 });
