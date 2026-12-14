@@ -1072,3 +1072,46 @@ test('final act bosses face earned pre-finale builds across matched seeds',()=>{
   }
  }
 });
+
+
+// I05: controlled formations reveal niches that incidental encounter samples miss.
+test('situational attack niches compare clustered Volley and health-sensitive Riposte',()=>{
+ function fixture(mods){
+  const s=encounterState('titan',{v:12,r:8,g:9},mods);
+  for(const t of s.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+  const at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+  for(const [id,q,r] of [['v',-1,0],['r',-2,0],['g',-2,1],['b',0,0],['m',1,-1],['b2',1,0]]){
+   const u=unit(s,id);assert.ok(u,id);u.pos=at(q,r);if(u.team==='enemy')u.hp=8;
+  }
+  return s;
+ }
+ const hp=s=>s.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0);
+ function perform(s,id,a,p){const n=checkpoint(s);assert.ok(act(n,id,a,p).ok,a);return n;}
+ for(const mods of [['volleyjob'],['volleyjob','widevolley','stormvolley']]){
+  for(const count of [1,2,3]){
+   const s=fixture(mods);
+   if(count<3)unit(s,'b2').hp=0;
+   if(count<2)unit(s,'m').hp=0;
+   const p=unit(s,'b').pos,volley=perform(s,'r','volley',p);
+   let best=0;
+   for(const a of targets(s,'r','shoot')){
+    const first=perform(s,'r','shoot',a);
+    best=Math.max(best,hp(s)-hp(first));
+    for(const b of targets(first,'r','shoot'))best=Math.max(best,hp(s)-hp(perform(first,'r','shoot',b)));
+   }
+   const dealt=hp(s)-hp(volley);
+   assert.ok(dealt>0);
+   if(count===3&&mods.includes('stormvolley'))assert.ok(dealt>best);
+   console.log('HEX_SITUATIONAL_ATTACK '+JSON.stringify({ability:'volley',mods,count,damage:dealt,alternative:best,cost:actionSpec(s,'r','volley').cost}));
+  }
+ }
+ for(const mods of [['duelist'],['duelist','duelistedge','duelistmaster']]){
+  for(const health of [4,8,12]){
+   const s=fixture(mods);unit(s,'v').hp=health;
+   const p=unit(s,'b').pos;
+   const strike=hp(s)-hp(perform(s,'v','strike',p)),riposte=hp(s)-hp(perform(s,'v','riposte',p));
+   if(health<8)assert.ok(riposte>strike);
+   console.log('HEX_SITUATIONAL_ATTACK '+JSON.stringify({ability:'riposte',mods,heroHP:health,targetHP:8,damage:riposte,alternative:strike,cost:actionSpec(s,'v','riposte').cost}));
+  }
+ }
+});
