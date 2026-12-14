@@ -185,3 +185,58 @@ test('Q07 new expeditions preview and commit the same effective condition',()=>{
   }
  }
 });
+
+
+// Q08: compare actual reward offers under matched synthetic attrition.
+// Record opportunities, not subjective claims that an offer is optimal.
+import {MODIFIERS,STONE_SETS,AP_STONES,CLASSES} from '../hex-combat.mjs';
+import {rewardOptions,rewardPreview} from '../hex-expedition.mjs';
+import {setAffinity} from '../hex-build-rewards.mjs';
+test('Q08 reward decisions and time-to-build across expedition lengths',()=>{
+ const rows=[],rarity={common:1,uncommon:2,rare:3,epic:5,legendary:8,god:12};
+ const heroKind={v:'vanguard',r:'ranger',g:'geomancer'};
+ const total=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
+ const sets=mods=>Object.keys(STONE_SETS).filter(k=>STONE_SETS[k].requires.every(m=>mods.includes(m)));
+ for(const length of [12,24,36])for(const policy of ['specialist','diversifier','survival'])for(const seed of [1,2,3,4,17,43,211,999]){
+  const r=newExpedition(seed,null,length),stages=[],first={},exposure={job:0,branch:0,set:0,ap:0};
+  while(r.status==='battle'){
+   const owned=r.modifiers,completed=sets(owned);
+   const owns={job:owned.some(k=>MODIFIERS[k]?.job),branch:owned.some(k=>MODIFIERS[MODIFIERS[k]?.requires]?.job),set:completed.length>0,ap:owned.some(k=>AP_STONES[k])};
+   for(const k of Object.keys(exposure))if(owns[k])exposure[k]++;
+   // Fixed bounded wounds isolate reward trade-offs; no simulated deaths.
+   for(const id of ['v','r','g']){
+    const u=unit(r.battle,id);
+    const loss=2+((Math.imul(seed+r.stage+id.charCodeAt(0),2654435761)>>>0)%4);
+    u.hp=Math.max(1,u.hp-loss);
+   }
+   r.battle.outcome='victory';assert.ok(settleBattle(r));
+   const offers=rewardOptions(r),stones=offers.filter(id=>MODIFIERS[id]),prior=[...r.modifiers];
+   assert.equal(new Set(offers).size,offers.length);
+   const skip=rewardPreview(r,'skip'),heal=offers.includes('recover')?total(rewardPreview(r,'recover'))-total(skip):0;
+   const features=stones.map(id=>{
+    const m=MODIFIERS[id],affinity=setAffinity(id,prior);
+    return {id,hero:m.unit,rarity:m.rarity??'common',job:!!m.job,branch:!!MODIFIERS[m.requires]?.job,ap:!!AP_STONES[id],curse:!!m.curse,affinity,completes:sets([...prior,id]).filter(k=>!completed.includes(k)).length,heroOwned:prior.filter(k=>MODIFIERS[k]?.unit===m.unit).length};
+   });
+   const score=f=>(rarity[f.rarity]??1)+(f.job?4:0)+(f.ap?5:0)-(f.curse?3:0)+(policy==='specialist'?(f.completes*12+(f.affinity>0?3:0)+(f.branch?4:0)):policy==='diversifier'?-f.heroOwned*.6:0);
+   const ranked=[...features].sort((a,b)=>score(b)-score(a));
+   const chosen=policy==='survival'&&heal>=4&&total(skip)<22?'recover':ranked[0]?.id??(heal>0?'recover':'skip');
+   assert.ok(chooseReward(r,chosen));
+   const after=r.modifiers;
+   const now={job:after.some(k=>MODIFIERS[k]?.job),branch:after.some(k=>MODIFIERS[MODIFIERS[k]?.requires]?.job),set:sets(after).length>0,ap:after.some(k=>AP_STONES[k])};
+   for(const k of Object.keys(now))if(now[k]&&first[k]===undefined)first[k]=r.stage+1;
+   stages.push({battle:r.stage+1,offers:features,heal,chosen,setsBefore:completed.length,setsAfter:sets(after).length,remaining:total(r.hp),closeAlternatives:ranked.length>=2&&score(ranked[0])-score(ranked[1])<=2});
+   if(r.status==='victory')break;
+   if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));
+   const options=routeOptions(r);assert.ok(options.length);
+   assert.ok(enterNode(r,options[0]));
+  }
+  assert.equal(stages.length,length);assert.equal(r.status,'victory');
+  rows.push({length,policy,seed,first,exposure,stages});
+ }
+ for(const length of [12,24,36])for(const policy of ['specialist','diversifier','survival']){
+  const group=rows.filter(r=>r.length===length&&r.policy===policy),visits=group.flatMap(r=>r.stages),n=visits.length;
+  const count=f=>visits.filter(f).length;
+  console.log('HEX_REWARD_DECISIONS '+JSON.stringify({length,policy,runs:group.length,visits:n,withSetProgress:count(v=>v.offers.some(o=>o.affinity>0)),withSetCompletion:count(v=>v.offers.some(o=>o.completes>0)),multipleHeroes:count(v=>new Set(v.offers.map(o=>o.hero)).size>1),closeAlternatives:count(v=>v.closeAlternatives),recoveryTradeoff:count(v=>v.heal>0&&v.offers.length>0),recoveryChosen:count(v=>v.chosen==='recover'),jobOffers:count(v=>v.offers.some(o=>o.job)),branchOffers:count(v=>v.offers.some(o=>o.branch)),apOffers:count(v=>v.offers.some(o=>o.ap)),first:Object.fromEntries(['job','branch','set','ap'].map(k=>[k,group.map(r=>r.first[k]??null)])),exposure:Object.fromEntries(['job','branch','set','ap'].map(k=>[k,group.reduce((n,r)=>n+r.exposure[k],0)]))}));
+ }
+ for(const r of rows)console.log('HEX_REWARD_SEQUENCE '+JSON.stringify(r));
+});
