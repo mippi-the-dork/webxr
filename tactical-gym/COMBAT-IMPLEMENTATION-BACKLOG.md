@@ -45,3 +45,28 @@ C01–C12 establish a deterministic diagnostic baseline, not a claim that all co
 - I07: predictive cooperation feedback uses simulated combo changes and legal follow-up check. Previous suite passed; visual verification outstanding.
 - I08: advancing enemy safe detour checks next movement reach, excludes stationary Sentinel. New controlled obstruction regression pending CI.
 - I09: latest verified baseline 508/508, 276.434 seconds simulation suite (includes extensive design studies; not a runtime benchmark). New balance and navigation assertions pending. Browser smoke and encounter/design audits passed on earlier navigation commit. No manual browser validation claimed.
+
+
+## Encounter and Content Quality: integrated checkpoint (Q01–Q10)
+
+Last fully confirmed regression: 511/511 at Q01 commit 6811e33 (includes Volley and enemy navigation). Catalogue: 104 encounters, 55 combat and 49 objective, 59 objective/composition signatures, 17 combat encounters with two Bulwarks and a Marksman. Q02 onward not fully validated.
+
+- Q02: bounded opening/advance terrain opportunity diagnostic, pending full results.
+- Q03: layout version 5 changes Quarry, Causeway, Terraces, Redoubt, Citadel enemy compositions. Verify actual version-4 geometry, health, save compatibility and version-5 roles; brief descriptions currently shared.
+- Q04: objective comparison expanded to 100 simulations; partial logs identify Long Road (both policies courier defeated R1), Citadel Gate and Oracle Hunt (both policies defeated), Extraction and Last Bridge (objective policy wins R1 at 29 HP). Prioritize paired base/stage-build retests rather than blanket balance changes.
+- Q05: signature displacement selection for Worldbreaker, Last Titan, Gravel Lord and Obsidian; dedicated flat-ground fixture and 44 boss simulations pending.
+- Q06: 144 synthetic route paths across 12/24/36 lengths; repetition and exposure results pending.
+- Q07: contextual condition selection, no-op filtering, preview consistency; new-run flag; verify actual difficulty and performance.
+- Q08: 72 synthetic reward paths, 1728 decisions; timing, exposure and recovery trade-off results pending.
+- Q09: review recovery, failure/success feedback loops. No balance changes.
+- Q10: identified 5-minute workflow timeout from actual YAML and logs. Split regression into complementary functional (10 minutes) and design-study (30 minutes) jobs at 6d59817. Both execute on push and manual dispatch. No tests removed. Test-name classification should be reviewed when adding more costly studies.
+
+### Next stabilization acceptance criteria
+1. Obtain completed functional and design jobs; report failures and fix before additional feature expansion.
+2. Verify Q03 layout version 5 and Q07 condition compatibility, preview and runtime cost.
+3. Extract Q02, Q04, Q05, Q06 and Q08 structured diagnostic rows.
+4. Revisit Extraction, Last Bridge and Long Road with actual legal routes and stage-appropriate Stone builds. Preserve objective semantics and historical layout versions.
+5. Review boss ability utilization, repeated encounter signatures and reward timing from measured outputs.
+6. Run browser smoke tests against the latest gameplay commits; manual browser visual review remains outstanding.
+
+Do not treat synthetic paths or greedy policies as human playtest evidence. No new mechanics or catalogue expansion needed before closing these gaps.
