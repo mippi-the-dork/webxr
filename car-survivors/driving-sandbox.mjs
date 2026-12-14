@@ -15,12 +15,12 @@ import {asphaltPixels} from './surface.mjs';
 import * as T from '../ice-cream-park/vendor/three.module.js';
 const $=id=>document.getElementById(id),host=$('viewport'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const keys=new Set(),touch=new Map();let road,p,state,cam,vehicle,spawnIndex=0,starts=[],mode='2d',held=null,target=null,boostHeld=false,renderer,scene,camera,world,car,foot,texture,raf,last=0,acc=0,contacts=0,distance=0,scale=1,w=1,h=1;
-let enemies=[],nav=null,navTime=0,navMs=0,navResult=null,enemyMesh=null,routeLines=null;
+let enemies=[],nav=null,navTime=0,navMs=0,navResult=null,enemyMesh=null,routeLines=null,renderView=null,frameMs=0,renderMs=0,droppedTime=0,stepsThisFrame=0;const enemyParts=new Map();
 const color=(q)=>q.role==='paint'?vehicle.color:q.role==='glass'?0x7596a0:q.role==='rubber'?0x222725:kitColors[q.role]||0x555158;
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 for(const v of vehicles){const o=document.createElement('option');o.value=v.id;o.textContent=v.name;$('vehicle').append(o)}
 for(const kind of Object.keys(enemyTypes)){const o=document.createElement('option');o.value=kind;o.textContent=kind[0].toUpperCase()+kind.slice(1);$('enemy-kind').append(o)}
-function clearEnemies(){nav?.reset();nav=null;enemies=[];navTime=navMs=0;navResult=null;if(enemyMesh)enemyMesh.count=0;if(routeLines)routeLines.geometry.setDrawRange(0,0)}
+function clearEnemies(){nav?.reset();nav=null;enemies=[];navTime=navMs=droppedTime=0;navResult=null;if(enemyMesh)enemyMesh.count=0;if(routeLines)routeLines.geometry.setDrawRange(0,0)}
 function deploy(){
  clearEnemies();
  const count=Math.max(0,Math.min(362,Math.floor(Number($('enemy-count').value)||0)));$('enemy-count').value=count;
@@ -51,7 +51,8 @@ function view(){
  const b=road.bounds;return {x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,angle:cam.angle,distance:Math.max(b.x1-b.x0,b.z1-b.z0)*1.25/Math.min(1,w/h)};
 }
 function dimensions(){w=Math.max(1,host.clientWidth);h=Math.max(1,host.clientHeight);const c=view();scale=$('overview').checked?Math.min(w/(road.bounds.x1-road.bounds.x0+30),h/(road.bounds.z1-road.bounds.z0+30)):Math.min(w/78,h/51)*33/c.distance}
-function screen(q){return roadCameraScreen(view(),q,w,h,scale)}
+function screen(q){return roadCameraScreen(renderView||view(),q,w,h,scale)}
+function partsFor(kind){if(!enemyParts.has(kind))enemyParts.set(kind,parts(null,kind).slice().sort((a,b)=>a.y-b.y));return enemyParts.get(kind)}
 function path(points,closed=false){for(let i=0;i<points.length;i++){const [x,y]=screen(points[i]);if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)}if(closed)ctx.closePath()}
 function draw2(){
  const dpr=Math.min(devicePixelRatio||1,2),W=Math.round(w*dpr),H=Math.round(h*dpr);
@@ -63,7 +64,7 @@ function draw2(){
  if($('routes').checked&&nav){
   for(const e of enemies.slice(0,12)){const f=nav.recordFor(e)?.follower;if(!f)continue;ctx.beginPath();path([e,...f.points.slice(f.cursor)]);ctx.strokeStyle=nav.recordFor(e)?.objective?.kind==='interception'?'#9de6ff':'#e5c375';ctx.lineWidth=1.5;ctx.stroke()}
  }
- for(const e of enemies){const [x,y]=screen(e);if(x<-20||x>w+20||y<-20||y>h+20)continue;ctx.save();ctx.translate(x,y);const [fx,fy]=screen({x:e.x+Math.sin(e.yaw),z:e.z+Math.cos(e.yaw)});ctx.rotate(Math.atan2(fy-y,fx-x)-Math.PI/2);const k=e.size*scale;for(const q of parts(null,e.kind).sort((a,b)=>a.y-b.y)){ctx.fillStyle=hex(q.role==='paint'?enemyColor(e):q.role==='glass'?0x7596a0:q.role==='rubber'?0x222725:0x555158);ctx.fillRect((-q.x-q.w/2)*k,(q.z-q.l/2)*k,q.w*k,q.l*k)}ctx.restore()}
+ for(const e of enemies){const [x,y]=screen(e);if(x<-20||x>w+20||y<-20||y>h+20)continue;ctx.save();ctx.translate(x,y);const [fx,fy]=screen({x:e.x+Math.sin(e.yaw),z:e.z+Math.cos(e.yaw)});ctx.rotate(Math.atan2(fy-y,fx-x)-Math.PI/2);const k=e.size*scale;for(const q of partsFor(e.kind)){ctx.fillStyle=hex(q.role==='paint'?enemyColor(e):q.role==='glass'?0x7596a0:q.role==='rubber'?0x222725:0x555158);ctx.fillRect((-q.x-q.w/2)*k,(q.z-q.l/2)*k,q.w*k,q.l*k)}ctx.restore()}
  const [x,y]=screen(p);ctx.save();ctx.translate(x,y);
  const [fx,fy]=screen({x:p.x+Math.sin(p.yaw),z:p.z+Math.cos(p.yaw)});ctx.rotate(Math.atan2(fy-y,fx-x)-Math.PI/2);
  const k=p.size*scale;for(const q of parts(vehicle.id).sort((a,b)=>a.y-b.y)){ctx.fillStyle=hex(color(q));ctx.fillRect((-q.x-q.w/2)*k,(q.z-q.l/2)*k,q.w*k,q.l*k)}
@@ -112,7 +113,7 @@ function pick(x,y){
 }
 function input(){const k=new Set([...keys,...touch.values()]);let i=keyboardIntent(k);if(i.x||i.y){target=null;held=null}else{if(held)target=pick(...held);if(target){i=roadCameraIntent(cam,p,target);if(!i.x&&!i.y)target=null}}return {...i,boost:keys.has('shift')||boostHeld}}
 function tick(dt){const i=input(),x=p.x,z=p.z,contact=driveOnRoad(p,i,dt,12*(1+(vehicle.bonus?.speed||0))*boost(state,i,dt),road,{angle:cam.angle});if(contact.blocked)contacts++;distance+=Math.hypot(p.x-x,p.z-z);updateRoadCamera(cam,p,dt,{distance:cameraDistance(p.velocity)});if(nav&&enemies.length){navTime+=dt;const start=performance.now(),selected=$('enemy-role').value;navResult=nav.update(enemies,p,navTime,dt,{role:e=>selected==='mixed'?(e.kind==='interceptor'?'interception':'pursuit'):selected});navMs=performance.now()-start}}
-function frame(now){try{acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;while(acc>=1/60){tick(1/60);acc-=1/60}dimensions();if(mode==='2d')draw2();else draw3();$('nitro').value=state.nitro;$('status').textContent='Speed: '+p.velocity.toFixed(1)+' units/s | Distance: '+distance.toFixed(1)+' | Contact frames: '+contacts+' | Clearance: '+vehicleClearance(p).toFixed(2)+' | '+(road.contains(p,vehicleClearance(p))?'On road':'INVALID POSITION');$('nav-status').textContent=navResult?'Enemies: '+enemies.length+' | Navigation: '+navMs.toFixed(2)+' ms/step | Queued: '+navResult.queued+' | Overlaps: '+navResult.traffic.overlaps+' | Plans: '+nav.stats().plans+' | Cache hits: '+nav.stats().fieldHits:'';raf=requestAnimationFrame(frame)}catch(e){$('error').textContent=e.message}}
+function frame(now){try{acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;frameMs=frameMs?frameMs*.9+Math.min(1000,Math.max(0,now-(frame.previous||now)))*.1:16.67;frame.previous=now;stepsThisFrame=0;const simStart=performance.now();while(acc>=1/60&&stepsThisFrame<3){tick(1/60);acc-=1/60;stepsThisFrame++;if(performance.now()-simStart>=8)break}if(acc>=1/60){const excess=acc-acc%(1/60);droppedTime+=excess;acc-=excess}dimensions();renderView=view();const renderStart=performance.now();if(mode==='2d')draw2();else draw3();renderMs=performance.now()-renderStart;renderView=null;$('nitro').value=state.nitro;$('status').textContent='Speed: '+p.velocity.toFixed(1)+' units/s | Distance: '+distance.toFixed(1)+' | Contact frames: '+contacts+' | Clearance: '+vehicleClearance(p).toFixed(2)+' | '+(road.contains(p,vehicleClearance(p))?'On road':'INVALID POSITION');$('nav-status').textContent=navResult?'Enemies: '+enemies.length+' | Navigation: '+navMs.toFixed(2)+' ms/step | Queued: '+navResult.queued+' | Overlaps: '+navResult.traffic.overlaps+' | Plans: '+nav.stats().plans+' | Cache hits: '+nav.stats().fieldHits+' | FPS: '+(1000/Math.max(1,frameMs)).toFixed(0)+' | Render CPU: '+renderMs.toFixed(2)+' ms | Steps: '+stepsThisFrame+' | Dropped sim: '+droppedTime.toFixed(2)+' s':'';raf=requestAnimationFrame(frame)}catch(e){$('error').textContent=e.message}}
 function setMode(next){try{if(next==='3d')init3();mode=next;canvas.hidden=next!=='2d';if(renderer)renderer.domElement.hidden=next!=='3d';$('flat').setAttribute('aria-pressed',String(next==='2d'));$('three').setAttribute('aria-pressed',String(next==='3d'));$('error').textContent=''}catch(e){$('error').textContent=e.message}}
 $('deploy').onclick=deploy;$('clear-enemies').onclick=clearEnemies;$('traffic').onchange=()=>{if(nav){nav.reset();nav=createNavigationScheduler(road,{trafficEnabled:$('traffic').checked});navTime=0}};$('enemy-role').onchange=()=>{if(nav)for(const e of enemies)nav.invalidate(e)};$('flat').onclick=()=>setMode('2d');$('three').onclick=()=>setMode('3d');$('map').onchange=load;$('vehicle').onchange=reset;$('reset').onclick=reset;$('spawn').onclick=()=>{spawnIndex=(spawnIndex+Math.max(1,Math.floor(starts.length/8)))%starts.length;reset()};
 const controls=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'];
