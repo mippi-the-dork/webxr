@@ -6,16 +6,17 @@ export function lateralPreference(id){
  const n=Number.isFinite(id)?id:0;
  return ((.5+n*.6180339887498949)%1+1)%1*2-1;
 }
-export function spreadRoadRoute(road,route,preference,margin,{sampleStep=7,mergeDistance=18,departureDistance=10,roadFraction=.72,start=null}={}){
+export function spreadRoadRoute(road,route,preference,margin,{sampleStep=7,mergeDistance=18,departureDistance=10,roadFraction=.72,start=null,horizon=Infinity}={}){
  if(!route?.points?.length||route.points.length<2||Math.abs(preference)<1e-6)return route;
+ const total=route.points.slice(1).reduce((sum,p,i)=>sum+distance(route.points[i],p),0);
  const center=[route.points[0]],arc=[0];
- for(let i=1;i<route.points.length;i++){
+ outer:for(let i=1;i<route.points.length;i++){
   const a=route.points[i-1],b=route.points[i],len=distance(a,b);
   if(len<1e-8)continue;
   const n=Math.ceil(len/sampleStep);
-  for(let j=1;j<=n;j++){center.push(j===n?b:{x:a.x+(b.x-a.x)*j/n,z:a.z+(b.z-a.z)*j/n});arc.push(arc.at(-1)+len/n)}
+  for(let j=1;j<=n;j++){center.push(j===n?b:{x:a.x+(b.x-a.x)*j/n,z:a.z+(b.z-a.z)*j/n});arc.push(arc.at(-1)+len/n);if(arc.at(-1)>horizon+sampleStep&&arc.at(-1)<total-1e-7)break outer}
  }
- const total=arc.at(-1),maxOffset=Math.max(0,road.map.graph.width/2-margin-1)*roadFraction*Math.max(-1,Math.min(1,preference));
+ const truncated=arc.at(-1)<total-1e-7,maxOffset=Math.max(0,road.map.graph.width/2-margin-1)*roadFraction*Math.max(-1,Math.min(1,preference));
  const clear=(a,b)=>road.contains(a,margin)&&road.contains(b,margin)&&!sweepRoadBoundary(road.boundary,a,b,margin,road.boundaryIndex);
  const origin=start&&road.contains(start,margin)?{x:start.x,z:start.z}:center[0];
  const points=[origin];
@@ -34,6 +35,7 @@ export function spreadRoadRoute(road,route,preference,margin,{sampleStep=7,merge
   if(!chosen){if(clear(points.at(-1),p))chosen=p;else return route}
   points.push(chosen);
  }
+ if(truncated){if(points.length<2)return route;return {...route,points,truncated:true}}
  if(!clear(points.at(-1),center.at(-1)))return route;
  points.push(route.points.at(-1));
  return {...route,points};
