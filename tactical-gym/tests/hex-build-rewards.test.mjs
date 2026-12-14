@@ -887,3 +887,51 @@ test('enemy composition measures paired pressure and support against matched con
   }
  }
 });
+
+
+// C07: compare damage-first and objective-aware policies on real authored layouts.
+// Both policies share identical action enumeration, enemy AI and AP budgets.
+test('objective quality compares damage pressure with objective-directed play',()=>{
+ const cases=['ridge','defend','capture','escort','survive','stoneworks','hillfort','shelterroad','ridgepatrol','headhunter'];
+ const hp=(s,team)=>s.units.filter(u=>u.team===team).reduce((n,u)=>n+u.hp,0);
+ const living=s=>alive(s).filter(u=>u.team==='player');
+ const distanceTo=(s,u,zone)=>Math.min(12,...zone.map(p=>distance(s,u.pos,p)));
+ function progress(s){
+  const o=s.objective;if(!o)return 0;
+  const heroes=living(s),foes=alive(s).filter(u=>u.team==='enemy');
+  const on=(p,team)=>s.units.some(u=>u.hp>0&&u.team===team&&u.pos===p);
+  if(['construct','demolish'].includes(o.kind))return -o.zone.reduce((n,p)=>n+Math.max(0,o.kind==='construct'?o.height-s.tiles[p].h:s.tiles[p].h-o.height),0)*5;
+  if(['escort','rescue'].includes(o.kind)){const u=unit(s,o.escort);return u?.hp>0?-distanceTo(s,u,o.zone)*4:-100;}
+  if(o.kind==='rallypoint')return -heroes.reduce((n,u)=>n+distanceTo(s,u,o.zone),0)*4;
+  if(o.kind==='patrol')return o.zone.reduce((n,p)=>n+((o.visited??[]).includes(p)?10:on(p,'player')?8:-Math.min(12,...heroes.map(u=>distance(s,u.pos,p)))),0);
+  if(['capture','dominion'].includes(o.kind))return o.zone.reduce((n,p)=>n+(on(p,'player')?8:on(p,'enemy')?-8:-Math.min(12,...heroes.map(u=>distance(s,u.pos,p)))),0);
+  if(o.kind==='assassinate')return -(unit(s,o.target)?.hp??0)*4;
+  if(o.kind==='defend')return Math.min(12,...foes.map(u=>distanceTo(s,u,o.zone)))*3;
+  return 0;
+ }
+ for(const encounter of cases)for(const policy of ['damage','objective']){
+  const s=encounterState(encounter,{v:12,r:8,g:9},[]),counts={};let steps=0,spent=0;
+  while(!s.outcome&&s.round<=12&&steps++<160){
+   if(s.phase==='enemy'){enemyAction(s);continue;}
+   let best=null;
+   for(const u of living(s))for(const a of unitActions(s,u.id))for(const p of targets(s,u.id,a)){
+    const next=checkpoint(s);if(!act(next,u.id,a,p).ok)continue;
+    const cost=actionSpec(s,u.id,a).cost;
+    let value=(hp(s,'enemy')-hp(next,'enemy'))*4+(hp(next,'player')-hp(s,'player'))*8-cost*.2;
+    if(['move','reposition'].includes(a)&&!s.objective?.zone.includes(p)){
+     const nearest=(state,actor)=>Math.min(12,...alive(state).filter(w=>w.team==='enemy').map(w=>distance(state,actor.pos,w.pos)));
+     value+=(nearest(s,u)-nearest(next,unit(next,u.id)))*.8;
+    }
+    if(policy==='objective'&&s.objective){
+     value+=(progress(next)-progress(s))*2;
+     if(['defend','survive'].includes(s.objective.kind)&&hp(next,'player')<hp(s,'player'))value-=10;
+    }
+    if(next.outcome==='victory')value=10000;if(next.outcome==='defeat')value=-10000;
+    if(!best||value>best.value)best={id:u.id,a,p,value,cost};
+   }
+   if(best&&best.value>0){assert.ok(act(s,best.id,best.a,best.p).ok);counts[best.a]=(counts[best.a]??0)+1;spent+=best.cost;}
+   else assert.ok(beginEnemy(s));
+  }
+  console.log('HEX_OBJECTIVE_QUALITY '+JSON.stringify({encounter,objective:s.objective?.kind??'elimination',policy,outcome:s.outcome??'timeout',reason:s.resultReason,round:s.round,spent,counts,remainingHP:hp(s,'player'),enemiesRemaining:alive(s).filter(u=>u.team==='enemy').length,steps}));
+ }
+});
