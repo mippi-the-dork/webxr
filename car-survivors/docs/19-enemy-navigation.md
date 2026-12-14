@@ -33,7 +33,7 @@ Existing baseline kinds: car, bike, truck, interceptor, elite, boss; specialist 
 | Pass | Deliverable | Status |
 |---|---|---|
 | R5.1 | Architecture audit and contracts | Complete |
-| R5.2 | Edge-position routing and shared goal field | Next |
+| R5.2 | Edge-position routing and shared goal field | Implemented; CI pending |
 | R5.3 | Route follower and physical steering | Planned |
 | R5.4 | Junction decisions and route alternatives | Planned |
 | R5.5 | Pursuit and interception objectives | Planned |
@@ -44,3 +44,6 @@ Existing baseline kinds: car, bike, truck, interceptor, elite, boss; specialist 
 | R5.10 | Designer and regression acceptance | Planned |
 
 Acceptance: deterministic connected routes, safe containment, progress through intersections, no gratuitous U-turns, bounded replanning at up to 350 ordinary enemies plus 12 special slots, measurable navigation cost, legacy ring regression compatibility. R6 owns production spawning, recycling, entries and environment; R7 owns stage activation and persistence. W12 Furnace Trails assertion remains red independently. Dedicated sandbox browser automation still open.
+
+## R5.2 routing foundation
+`road-routing.mjs` builds reverse Dijkstra fields from projected edge destinations, using a deterministic binary heap. Partial edge costs and same-edge direct travel compete with endpoint detours. Positive per-edge cost multipliers support weighted routes; Infinity excludes travel along an edge. Routes return projected endpoints, ordered points and edge legs, geometric length and weighted cost. A disconnected or inaccessible goal returns null. Fields are explicit reusable snapshots, not automatically refreshed or cached. Off-center approach/departure, physical clearance of shortcuts, route following and replan scheduling remain later passes. Fixtures cover weighted detours, closed/disconnected edges and 350 route retrievals per authored map; CI results pending. No live enemy movement changed.
