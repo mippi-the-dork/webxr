@@ -429,3 +429,37 @@ test('curse compensation compares four matched legal builds',()=>{
   }
  }
 });
+
+
+// Use real camp offers and previews so purification competes with actual recovery.
+test('purification opportunity cost compares keeping, treating and removing curses',()=>{
+ const builds=[
+  {kind:'uncompensated',curse:'bloodedge',mods:['bloodedge']},
+  {kind:'compensated',curse:'heavyarrow',mods:['heavyarrow','sight']},
+  {kind:'specialized',curse:'unstableearth',mods:['unstableearth']},
+  {kind:'developed',curse:'heavycrystal',mods:['geomagus','heavycrystal','magusreach','maguspower']}
+ ];
+ for(const {kind,curse,mods} of builds){
+  for(const id of mods){assert.ok(MODIFIERS[id]);assert.ok(!MODIFIERS[id].requires||mods.includes(MODIFIERS[id].requires));}
+  for(const health of [{v:12,r:8,g:9},{v:8,r:4,g:5}]){
+   const r=newExpedition(2,null,24);r.stage=10;r.status='route';r.hp={...health};r.modifiers=[...mods];
+   const purify='purify-'+curse,hero=MODIFIERS[curse].unit;
+   const offers=campOptions(r).map(o=>o.id);assert.ok(offers.includes(purify));
+   const actions=['leave',purify,...offers.filter(id=>id.startsWith('rest-'))];
+   for(const encounter of ['titan','miresovereign']){
+    const results={};
+    for(const action of actions){
+     const copy=structuredClone(r),preview=campPreview(copy,action);
+     assert.ok(preview,action);assert.ok(chooseCamp(copy,action));
+     assert.deepEqual(copy.hp,preview.hp);assert.deepEqual(copy.modifiers,preview.modifiers);
+     assert.equal(campOptions(copy).length,0);
+     if(action===purify){assert.ok(!copy.modifiers.includes(curse));assert.deepEqual(copy.hp,health);}
+     const row=bossStudy(encounter,copy.hp,'specialized',copy.modifiers);
+     assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);
+     results[action]={outcome:row.outcome,initial:row.initial,remaining:row.remaining,survivors:row.survivors,round:row.round,enemyRemaining:row.enemyRemaining,mods:copy.modifiers,hp:copy.hp};
+    }
+    console.log('HEX_PURIFICATION_STUDY '+JSON.stringify({kind,curse,hero,encounter,health,results}));
+   }
+  }
+ }
+});
