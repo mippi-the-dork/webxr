@@ -19,6 +19,7 @@ await import('./test-road-extension.mjs');
 await import('./test-road-navigation.mjs');
 await import('./test-road-traffic.mjs');
 await import('./test-road-congestion.mjs');
+await import('./test-road-diversity.mjs');
 await import('./test-road-population.mjs');
 await import('./test-road-scaling.mjs');
 for(const a of [0,1,Math.PI,-Math.PI+.001]){for(const [key,sign] of [['d',1],['a',-1],['arrowright',1],['arrowleft',-1]]){const p=trackPoint(a);const i=keyboardIntent(new Set([key]));move(p,i.x,i.y,1/60,12);assert.equal(Math.sign(localPoint(p.x,p.z,a,MID)[0]),sign)}const p=worldPoint(7,4,a,MID);const q=localPoint(p.x,p.z,a,MID);assert.ok(Math.abs(q[0]-7)<1e-8&&Math.abs(q[1]-4)<1e-8)}
