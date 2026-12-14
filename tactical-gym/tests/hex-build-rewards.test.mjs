@@ -840,3 +840,50 @@ test('enemy tactical behavior audits waits and alternative legal attacks',()=>{
   console.log('HEX_ENEMY_BEHAVIOR '+JSON.stringify({encounter,states:states.length,roles}));
  }
 });
+
+
+// C06: factorial enemy-composition audit. Disable pair members individually,
+// retaining the third enemy, identical terrain and hero positions. Synthetic
+// wounds and elimination-only objectives isolate immediate cooperation.
+test('enemy composition measures paired pressure and support against matched controls',()=>{
+ const pairs=[['siegekeeper','b','me'],['stormcourt','m','sh'],['sluice','m','sb'],['faultmonument','sb','bo'],['stonealley','b','as']];
+ const hp=(s,team)=>s.units.filter(u=>u.team===team).reduce((n,u)=>n+u.hp,0);
+ for(const [encounter,a,b] of pairs){
+  const initial=encounterState(encounter,{v:12,r:8,g:9},[]);
+  initial.objective=null;
+  assert.ok(unit(initial,a)?.team==='enemy'&&unit(initial,b)?.team==='enemy');
+  assert.ok(alive(initial).some(u=>u.team==='enemy'&&u.id!==a&&u.id!==b));
+  const states=[{name:'initial',state:initial}];
+  for(const hero of ['v','r','g']){
+   const move=hero==='r'?'reposition':'move';
+   const foes=alive(initial).filter(u=>u.team==='enemy');
+   const nearest=p=>Math.min(...foes.map(u=>distance(initial,p,u.pos)));
+   const ps=targets(initial,hero,move).sort((x,y)=>nearest(x)-nearest(y)||x-y);
+   if(ps.length){const next=checkpoint(initial);if(act(next,hero,move,ps[0]).ok&&!next.outcome)states.push({name:hero+' advance',state:next});}
+  }
+  for(const {name,state} of states)for(const wounded of [false,true]){
+   const results={};
+   for(const [key,disabled] of Object.entries({neither:[a,b],first:[b],second:[a],both:[]})){
+    const next=checkpoint(state);
+    for(const u of next.units.filter(u=>u.team==='enemy')){
+     if(disabled.includes(u.id)){u.hp=0;u.ap=0;}
+     else if(wounded&&u.kind!=='medic')u.hp=Math.max(1,u.hp-3);
+    }
+    const before=hp(next,'player'),actions={},actorDamage={},actorHealing={};
+    assert.ok(beginEnemy(next));let steps=0;
+    while(next.phase==='enemy'&&!next.outcome&&steps++<40){
+     const p=hp(next,'player'),e=hp(next,'enemy');
+     const result=enemyAction(next);if(!result)break;
+     const label=result.id+':'+result.action;
+     actions[label]=(actions[label]??0)+1;
+     actorDamage[result.id]=(actorDamage[result.id]??0)+Math.max(0,p-hp(next,'player'));
+     actorHealing[result.id]=(actorHealing[result.id]??0)+Math.max(0,hp(next,'enemy')-e);
+    }
+    assert.ok(next.phase!=='enemy'||next.outcome,'Enemy phase exceeded diagnostic bound');
+    results[key]={damage:before-hp(next,'player'),healing:Object.values(actorHealing).reduce((n,v)=>n+v,0),actions,actorDamage,actorHealing,outcome:next.outcome};
+   }
+   const interaction=field=>results.both[field]-results.first[field]-results.second[field]+results.neither[field];
+   console.log('HEX_ENEMY_SYNERGY '+JSON.stringify({encounter,pair:[a,b],configuration:name,wounded,results,damageInteraction:interaction('damage'),healingInteraction:interaction('healing')}));
+  }
+ }
+});
