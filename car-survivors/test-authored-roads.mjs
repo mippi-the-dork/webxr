@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import {authoredRoadMap,authoredRoadPaths,AUTHORED_LAYOUT_OPTIONS} from './authored-roads.mjs';
 import {buildRoadSurface,surfaceContains} from './road-surface.mjs';
 import {extractRoadBoundaries,nearestRoadBoundary} from './road-boundary.mjs';
+import {refineCurvedJunctions} from './road-contour-fillet.mjs';
 const expected={'scrap-city':[1664,1],terminal:[1661,3],gridlock:[1633,4],training:[1008,3],final:[2933,4]};
 const results=[];
 for(const [id,[length,islands]] of Object.entries(expected)){
- const start=performance.now(),m=authoredRoadMap(id),surface=buildRoadSurface(m.graph),b=extractRoadBoundaries(surface);
+ const start=performance.now(),m=authoredRoadMap(id),base=buildRoadSurface(m.graph),refinement=refineCurvedJunctions(m.graph,base),surface=refinement.surface,b=refinement.boundary;
  const ext=b.loops.filter(l=>l.kind==='exterior').length,holes=b.loops.filter(l=>l.kind==='island').length;
  const pts=m.paths.flatMap(p=>p.points),xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
  const missing=m.graph.nodes.filter(n=>!surfaceContains(surface,n)).length;
@@ -19,7 +20,7 @@ for(const [id,[length,islands]] of Object.entries(expected)){
  if(holes!==islands)issues.push('island count');
  if(missing)issues.push('uncovered centerline nodes');
  if(invalidNormals)issues.push('invalid normals');
- results.push({id,length:Math.round(m.length*10)/10,width:Math.round((Math.max(...xs)-Math.min(...xs)+36)*10)/10,height:Math.round((Math.max(...zs)-Math.min(...zs)+36)*10)/10,components:m.components.length,junctions:m.junctions.length,deadEnds:m.deadEnds.length,fillets:surface.fillets.length,skipped:surface.skipped.length,exteriors:ext,islands:holes,open:b.open.length,segments:b.segments.length,ms:Math.round(performance.now()-start),issues});
+ results.push({id,length:Math.round(m.length*10)/10,width:Math.round((Math.max(...xs)-Math.min(...xs)+36)*10)/10,height:Math.round((Math.max(...zs)-Math.min(...zs)+36)*10)/10,components:m.components.length,junctions:m.junctions.length,deadEnds:m.deadEnds.length,fillets:surface.fillets.length,skipped:surface.skipped.length,contourFillets:refinement.added,rejectedContourFillets:refinement.rejected,exteriors:ext,islands:holes,open:b.open.length,segments:b.segments.length,ms:Math.round(performance.now()-start),issues});
 }
 console.log('Authored road diagnostics '+JSON.stringify(results));
 assert.equal(Object.keys(authoredRoadPaths).length,5);
