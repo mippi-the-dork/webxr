@@ -1103,8 +1103,8 @@ test('situational attack niches compare clustered Volley and health-sensitive Ri
     for(const b of targets(first,'r','shoot'))best=Math.max(best,hp(s)-hp(perform(first,'r','shoot',b)));
    }
    const dealt=hp(s)-hp(volley);
-   assert.ok(dealt>0);
-   if(count===3&&mods.includes('stormvolley'))assert.ok(dealt>best);
+   assert.equal(dealt,count*(mods.includes('stormvolley')?4:3));
+   if(count===3)assert.ok(dealt>best);
    console.log('HEX_SITUATIONAL_ATTACK '+JSON.stringify({ability:'volley',mods,count,damage:dealt,alternative:best,cost:actionSpec(s,'r','volley').cost}));
   }
  }
@@ -1171,4 +1171,36 @@ test('Courier Crossing requires more than two base Geomancer moves',()=>{
  // No artificial objective delay: arrival still completes the encounter.
  const n=checkpoint(s);unit(n,'g').pos=n.coordinates.findIndex(c=>c[0]===3&&c[1]===-2);
  assert.ok(act(n,'g','move',exit).ok);assert.equal(n.outcome,'victory');
+});
+
+
+test('Volley improves the entry Job without raising completed specialization damage or enemy damage',()=>{
+ const s=encounterState('titan',null,['volleyjob']);
+ assert.equal(actionSpec(s,'r','volley').damage,3);
+ assert.equal(actionSpec(s,'r','volley').range,4);
+ assert.equal(actionSpec(s,'r','volley').cost,2);
+ s.modifiers.push('stormvolley');assert.equal(actionSpec(s,'r','volley').damage,4);
+ s.modifiers.push('widevolley');assert.equal(actionSpec(s,'r','volley').damage,4);
+ assert.equal(actionSpec(s,'r','volley').range,6);
+ assert.equal(actionSpec(s,'b','volley').damage,2);
+});
+
+test('advancing enemy takes a safe detour where direct progress is blocked; sentinel holds',()=>{
+ const s=encounterState('titan',null,[]);
+ for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+ const at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ // A narrow corridor begins with a lateral step and then turns toward the hero.
+ const corridor=[[-2,0],[-2,1],[-2,2],[-1,2],[0,2],[1,1],[2,0],[3,0]];
+ for(const [q,r] of corridor){const t=s.tiles[at(q,r)];t.wall=false;t.immutable=false;}
+ for(const u of s.units){if(!['v','b'].includes(u.id)){u.hp=0;u.ap=0;}}
+ const e=unit(s,'b');e.pos=at(-2,0);e.role='breaker';e.ap=1;
+ unit(s,'v').pos=at(3,0);
+ s.phase='enemy';
+ // Restrict initial movement budget to the first two cells with mud.
+ s.tiles[at(-2,1)].surface='mud';s.tiles[at(-2,2)].surface='mud';
+ const before=checkpoint(s),start=e.pos;
+ const result=enemyAction(s);
+ assert.equal(result.action,'move');assert.notEqual(e.pos,start);assert.equal(e.hp,unit(before,'b').hp);
+ const hold=checkpoint(before);unit(hold,'b').role='sentinel';
+ assert.equal(enemyAction(hold).action,'wait');assert.equal(unit(hold,'b').pos,start);
 });
