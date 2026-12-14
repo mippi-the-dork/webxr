@@ -56,11 +56,21 @@ const TERRAIN_WORK_LAYOUTS=Object.fromEntries([
  const h=l.h.filter(([q,r])=>!zone.some(([x,y])=>x===q&&y===r));
  return [id,{...l,h:[...h,...zone.map(([q,r],i)=>[q,r,levels[i]])]}];
 }));
-export function encounterState(id,hp=null,mods=[],layoutVersion=6){
+// Version 7: separate traversal objectives from immediate opening shortcuts.
+// Keep alternate routes open; do not impose minimum-turn victory rules.
+const TRAVERSAL_LAYOUTS={
+ pilgrim:{...EXPANSION_LAYOUTS.pilgrim,mud:[[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[1,-3],[1,-2],[1,-1],[1,0],[1,1],[1,2]],objective:['escort',[[3,-2]],5]},
+ extraction:{...EXPANSION_LAYOUTS.extraction,mud:[[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[1,-3],[1,-2],[1,-1],[1,0],[1,1],[1,2]],objective:['rallypoint',[[3,-2],[3,-1],[3,0]],5]},
+ lastbridge:{...EXPANSION_LAYOUTS.lastbridge,mud:[...Array.from({length:9},(_,i)=>[0,i-4]),...Array.from({length:8},(_,i)=>[1,i-4]),...Array.from({length:7},(_,i)=>[2,i-4])],objective:['rallypoint',[[4,-3],[4,-2],[4,-1]],6]},
+ lostcourier:{...EXPANSION_LAYOUTS.lostcourier,mud:[[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[1,-3],[1,-2],[1,-1],[1,0],[1,1],[1,2]],objective:['rescue',[[3,-2]],7,null]},
+ farstones:{...EXPANSION_LAYOUTS.farstones,objective:['patrol',[[-3,-1],[2,0],[4,-3]],5]},
+ longroad:{...EXPANSION_LAYOUTS.longroad,h:[[0,0,2],[1,0,2],[2,0,1],[3,-1,1],[0,1,1]],walls:[[0,-1],[1,-2],[1,1]],mud:[[0,2],[1,2]],enemies:[['b',2,-2,7,'breaker'],['m',3,-1,6,'hunter'],['b2',2,1,6,'sentinel']]}
+};
+export function encounterState(id,hp=null,mods=[],layoutVersion=7){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ const layout=(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
