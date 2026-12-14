@@ -27,6 +27,38 @@ try{
 
    await page.locator('#title-screen').waitFor({state:'visible',timeout:20000});
    if(name==='desktop 3D'){
+    const lifetime=await page.evaluate(async()=>{
+     const T=await import('three');
+     const {ModelBank,releaseModelNode}=await import('./asset-models.mjs?v=resource-repair-20261214');
+     const geometry=new T.BoxGeometry(1,2,1),material=new T.MeshStandardMaterial();
+     const template=new T.Group(),mesh=new T.Mesh(geometry,material);
+     mesh.name='Fruit signage and details';template.add(mesh);
+     const parent=new T.Group();let loads=0,sharedDisposed=0,ownedDisposed=0,ownedCreated=0,errors=0;
+     geometry.addEventListener('dispose',()=>sharedDisposed++);
+     material.addEventListener('dispose',()=>sharedDisposed++);
+     const bank=new ModelBank({files:{'cart/mango':'test.glb'},loader:{async loadAsync(){loads++;return {scene:template};}},onError:()=>errors++});
+     function watch(copy){copy.traverse(o=>{if(o.userData.parkOwnedGeometry){ownedCreated++;o.geometry.addEventListener('dispose',()=>ownedDisposed++);}if(o.isMesh&&o.material.userData.parkOwnedMaterial){ownedCreated++;o.material.addEventListener('dispose',()=>ownedDisposed++);}});}
+     function release(slot){const seen=new Set();slot.group.traverse(o=>releaseModelNode(o,seen));slot.group.removeFromParent();}
+     for(let i=0;i<100;i++){
+      const fail=i%2===0;
+      const slot=bank.mount('cart/mango',parent,()=>new T.Group(),{mutable:true,onAttach:copy=>{watch(copy);if(fail)throw Error('intentional attachment failure');}});
+      const ready=await slot.ready;
+      if(ready===fail)throw Error('unexpected attachment outcome');
+      release(slot);
+     }
+     // Cancel a pending load before it resolves; it must not mount afterward.
+     let finish;
+     const lateBank=new ModelBank({files:{'cart/mango':'test.glb'},loader:{loadAsync(){return new Promise(resolve=>{finish=resolve;});}}});
+     const late=lateBank.mount('cart/mango',parent,()=>new T.Group());
+     await Promise.resolve();release(late);finish({scene:template});
+     const lateReady=await late.ready;
+     const result={loads,ownedCreated,ownedDisposed,sharedDisposed,errors,remaining:parent.children.length,lateReady,lateChildren:late.group.children.length};
+     geometry.dispose();material.dispose();return result;
+    });
+    assert.deepEqual(lifetime,{loads:1,ownedCreated:200,ownedDisposed:200,sharedDisposed:0,errors:50,remaining:0,lateReady:false,lateChildren:0});
+    console.log('Model lifetime audit:',JSON.stringify(lifetime));
+   }
+   if(name==='desktop 3D'){
     // Decode actual deployed-format recordings, one at a time, rather than
     // retaining seven large PCM buffers. OfflineAudioContext needs no gesture.
     const decoded=await page.evaluate(async()=>{
