@@ -45,7 +45,7 @@ import {ACCESS_KEY,canCreate,readShared,proofLayout,recordTest,loadStaticLayout}
 import {stackTransition,scoopPose,carrierPose,StackMotionTracker} from './cone-motion.mjs?v=3';
 import {standPose} from './stand-motion.mjs?v=1';
 import {animateVegetation,VEGETATION_FINISH} from './vegetation-motion.mjs?v=1';
-import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './asset-models.mjs?v=visual8g';
+import {ModelBank,styleModel,releaseModelNode,visibleInTree,namedNode} from './asset-models.mjs?v=resource-repair-20261214';
 import {mountTerrain,mountPaver,setPaverState,styleGateModel} from './terrain-models.mjs?v=visual8g';
 import {MODIFIER_LESSONS,modifiersFor,lessonsThrough,loadModifiers,markModifiers,orderSpeedMarkup,orderInputMarkup,orderEntryBeatMarkup} from './modifier-guide.mjs?v=20261209-practice2';
 import {segmentDisplay,beatBob,sfxVolume,speedStreakSample,rejectionReason,arrivalMarkers,displayConePosition,interactionCue,cueStyles,cueSample,scoopBurstSample,paintCue,orderSequence} from './presentation.mjs?v=visual10d';
