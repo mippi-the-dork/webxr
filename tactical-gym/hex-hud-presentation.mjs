@@ -1,10 +1,20 @@
 // HUD presentation only: legal targets and AP costs come from the action engine.
-import {unit,unitActions,actionSpec,targets,baseAP,reserveCapacity} from './hex-combat.mjs?v=hex-116';
+import {unit,unitActions,actionSpec,targets,baseAP,reserveCapacity,reachable} from './hex-combat.mjs?v=hex-116';
 export const ACTION_GROUPS=[['movement','Move'],['rotate','Rotate'],['attack','Attack'],['terrain','Terrain'],['support','Support']];
 export function abilityGroup(spec){return spec.target==='tile'?'movement':spec.target==='terrain'?'terrain':['ally','self'].includes(spec.target)?'support':'attack';}
-export function abilityHUD(state,id,locked=false){
+export function abilityHUD(state,id,locked=false,consolidateMovement=false){
  const hero=unit(state,id);if(!hero?.hp)return [];
- return unitActions(state,id).map(action=>{
+ let actions=unitActions(state,id);
+ // Only consolidate in presentation. Preserve action IDs for tutorials,
+ // saved games, AI and any build where Move offers a different route.
+ if(consolidateMovement&&!locked&&hero.team==='player'&&hero.kind==='ranger'&&actions.includes('move')&&actions.includes('reposition')&&state.phase==='player'&&!state.outcome){
+  const move=actionSpec(state,id,'move'),reposition=actionSpec(state,id,'reposition');
+  if(reposition.cost<=move.cost&&hero.ap>=reposition.cost){
+   const basic=reachable(state,hero,'move'),advanced=reachable(state,hero,'reposition');
+   if(basic.size&&[...basic].every(([p,path])=>{const other=advanced.get(p);return other&&path.length===other.length&&path.every((v,i)=>v===other[i]);}))actions=actions.filter(a=>a!=='move');
+  }
+ }
+ return actions.map(action=>{
   const spec=actionSpec(state,id,action),legal=hero.team==='player'?targets(state,id,action):[];
   const unavailable=hero.team==='enemy'?'Inspection only':locked?'Wait for your turn':hero.ap<spec.cost?'Not enough AP':!legal.length?'No valid targets':'';
   return {action,spec,group:abilityGroup(spec),legalCount:legal.length,unavailable};
