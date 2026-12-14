@@ -73,8 +73,19 @@ try{
    await page.locator('#palette [data-type="mango"]').focus();
    await page.keyboard.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Build here');
+   // Repeated Enter must not commit a placement, even when the correct tile is selected.
+   const view=page.locator('#view');
+   await view.focus();
+   await view.dispatchEvent('keydown',{key:'Enter',code:'Enter',repeat:true,bubbles:true,cancelable:true});
+   assert.equal(await page.locator('#guided-title').textContent(),'Build here','repeated Enter does not place a stand');
+   // Simulate canceled pointer interaction and late release using the real handlers.
+   // These synthetic events exercise cancellation logic, not physical touch hardware.
+   await view.dispatchEvent('pointercancel',{pointerId:40,pointerType:'touch',bubbles:true});
+   await view.dispatchEvent('pointercancel',{pointerId:41,pointerType:'touch',bubbles:true});
+   await page.evaluate(()=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:41,pointerType:'touch',clientX:1,clientY:1,bubbles:true})));
+   assert.equal(await page.locator('#guided-title').textContent(),'Build here','canceled pointer cannot advance placement');
    // Complete the first guided lesson through the public UI, not a simulation shortcut.
-   await page.locator('#view').press('Enter');
+   await view.press('Enter');
    await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='Watch the four beats');
    await page.locator('#guided-next').click();
    await page.waitForFunction(()=>document.querySelector('#guided-title')?.textContent==='This is the stand’s reach');
