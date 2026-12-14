@@ -1024,3 +1024,36 @@ test('Ranger movement consolidation preserves distinct routes and training comma
  if([...m].some(([p,path])=>JSON.stringify(path)!==JSON.stringify(r.get(p))))assert.ok(names(s,true).includes('move'));
  assert.ok(unitActions(s,'r').includes('move'),'Presentation must not remove engine commands');
 });
+
+
+// I03: retain historical layouts and require additional terrain investment.
+test('version four objective layouts preserve legacy routes and increase terrain work',()=>{
+ for(const id of ['stoneworks','hillfort']){
+  const old=encounterState(id,{v:12,r:8,g:9},[],3),next=encounterState(id,{v:12,r:8,g:9},[],4);
+  const work=s=>s.objective.zone.reduce((n,p)=>n+Math.abs(s.tiles[p].h-s.objective.height),0);
+  assert.equal(work(old),2);assert.equal(work(next),4);
+  assert.equal(next.objective.limit,old.objective.limit);
+  assert.equal(next.objective.kind,old.objective.kind);
+  assert.equal(next.units.filter(u=>u.team==='enemy').length,old.units.filter(u=>u.team==='enemy').length);
+  // Isolate objective completion from enemy pressure; actual legal terrain commands
+  // still have to complete both targets, not an elimination shortcut.
+  let actions=0;
+  const action=id==='stoneworks'?'lower':'raise';
+  for(let round=0;round<4&&!next.outcome;round++){
+   for(const p of next.objective.zone){
+    while(next.tiles[p].h!==next.objective.height&&targets(next,'g',action).includes(p)){
+     assert.ok(act(next,'g',action,p).ok);actions++;
+     if(next.outcome)break;
+    }
+   }
+   if(!next.outcome)unit(next,'g').ap=2;
+  }
+  assert.equal(actions,4);assert.equal(next.outcome,'victory');
+  assert.ok(alive(next).some(u=>u.team==='enemy'));
+ }
+ const old=encounterState('escort',null,[],3),next=encounterState('escort',null,[],4);
+ assert.deepEqual(old.coordinates[old.objective.zone[0]],[3,-1]);
+ assert.deepEqual(next.coordinates[next.objective.zone[0]],[4,-1]);
+ assert.equal(next.objective.limit,4);
+ assert.equal(newExpedition(1,null,24).layoutVersion,4);
+});
