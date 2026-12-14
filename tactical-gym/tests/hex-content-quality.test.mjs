@@ -98,3 +98,48 @@ test('Q02 authored terrain creates measurable tactical opportunities across the 
  console.log('HEX_TERRAIN_CATALOG '+JSON.stringify({encounters:rows.length,totals:Object.fromEntries(metrics.map(k=>[k,rows.reduce((n,r)=>n+r[k],0)])),coverage:Object.fromEntries(metrics.map(k=>[k,rows.filter(r=>r[k]>0).length])),noMeasuredTerrainBenefit:rows.filter(r=>!r.damageGains&&!r.newSafeRoutes&&!r.closedEnemyLanes&&!r.objectiveProgress).map(r=>r.id)}));
  for(const row of rows)console.log('HEX_TERRAIN_ENCOUNTER '+JSON.stringify(row));
 });
+
+
+// Q06: actual route transactions with synthetic victories isolate catalogue exposure
+// from combat performance. Compare first-option, seeded and composition-aware choices.
+import {newExpedition,settleBattle,chooseReward,campOptions,chooseCamp,routeOptions,routePreview,enterNode} from '../hex-expedition.mjs';
+test('Q06 expedition route exposure and repetition across lengths and choice policies',()=>{
+ const identities=new Map(encounterCatalog().map(x=>[x.id,x]));
+ const seeds=Array.from({length:16},(_,i)=>i+1);
+ const rows=[];
+ for(const length of [12,24,36])for(const policy of ['first','seeded','variety'])for(const seed of seeds){
+  const r=newExpedition(seed,null,length),selected=[],offered=[],stages=[],objectiveSequence=[];
+  let repeats=0,compositionRepeats=0,objectiveRepeats=0,modified=0,elite=0,distinctOfferStages=0;
+  while(r.status==='battle'){
+   selected.push(r.node);r.battle.outcome='victory';
+   assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
+   if(r.status==='victory')break;
+   if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));
+   const options=routeOptions(r);assert.ok(options.length,'No route at '+r.stage);
+   const next=r.stage+1,kind=id=>identities.get(id).kind,composition=id=>identities.get(id).composition;
+   const recent=selected.slice(-3).map(composition),recentObjectives=objectiveSequence.slice(-2);
+   if(new Set(options.map(composition)).size>1)distinctOfferStages++;
+   offered.push(...options);
+   const score=id=>(selected.includes(id)?20:0)+recent.filter(x=>x===composition(id)).length*3+(next%4===1?recentObjectives.filter(x=>x===kind(id)).length*5:0);
+   const chosen=policy==='first'?options[0]:policy==='seeded'?options[(Math.imul(seed+next,2654435761)>>>0)%options.length]:[...options].sort((a,b)=>score(a)-score(b))[0];
+   if(selected.includes(chosen))repeats++;
+   if(recent.includes(composition(chosen)))compositionRepeats++;
+   if(next%4===1){if(recentObjectives.includes(kind(chosen)))objectiveRepeats++;objectiveSequence.push(kind(chosen));}
+   const preview=routePreview(r,chosen);assert.ok(preview);
+   if(preview.condition)modified++;if(preview.condition==='elite')elite++;
+   stages.push({stage:next,offers:options,chosen,kind:kind(chosen),composition:composition(chosen),condition:preview.condition??null});
+   assert.ok(enterNode(r,chosen));
+  }
+  assert.equal(r.status,'victory');assert.equal(selected.length,length);
+  rows.push({length,policy,seed,selected,offered:[...new Set(offered)],repeats,compositionRepeats,objectiveRepeats,modified,elite,distinctOfferStages,objectiveSequence,stages});
+ }
+ for(const length of [12,24,36])for(const policy of ['first','seeded','variety']){
+  const group=rows.filter(r=>r.length===length&&r.policy===policy);
+  const selected=group.flatMap(r=>r.selected),offered=group.flatMap(r=>r.offered);
+  const avg=k=>group.reduce((n,r)=>n+r[k],0)/group.length;
+  const selectionCounts=tally(selected.map(id=>({id})),r=>r.id);
+  const objectiveCounts=tally(group.flatMap(r=>r.objectiveSequence.map(kind=>({kind}))),r=>r.kind);
+  console.log('HEX_ROUTE_EXPOSURE '+JSON.stringify({length,policy,runs:group.length,selectedUnique:new Set(selected).size,offeredUnique:new Set(offered).size,meanRepeats:avg('repeats'),meanCompositionRepeats:avg('compositionRepeats'),meanObjectiveRepeats:avg('objectiveRepeats'),meanModified:avg('modified'),meanElite:avg('elite'),meanDistinctOfferStages:avg('distinctOfferStages'),selectionCounts,objectiveCounts}));
+ }
+ for(const r of rows)console.log('HEX_ROUTE_SEQUENCE '+JSON.stringify(r));
+});
