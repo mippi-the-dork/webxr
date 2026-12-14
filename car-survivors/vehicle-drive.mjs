@@ -1,4 +1,5 @@
 // Shared vehicle handling, independent of the road coordinate system.
+import {resolveRoadDisplacement} from './road-collision.mjs';
 import {approach,handling} from './handling.mjs';
 export function turnToward(a,b,max){const d=Math.atan2(Math.sin(b-a),Math.cos(b-a));return a+Math.max(-max,Math.min(max,d))}
 export function directionFromFrame(x,y,angle){
@@ -23,5 +24,8 @@ export function advanceVehicle(p,x,z,dt,speed,accept){
 }
 export function driveOnRoad(p,input,dt,speed,road,{angle=-Math.PI/2,margin=.7}={}){
  const d=directionFromFrame(input.x,input.y,angle);
- advanceVehicle(p,d.x,d.z,dt,speed,q=>road.contains(q,margin));
+ let contact;
+ advanceVehicle(p,d.x,d.z,dt,speed,q=>{contact=resolveRoadDisplacement(road,{x:p.x,z:p.z},q,{margin});q.x=contact.point.x;q.z=contact.point.z;return true});
+ p.velocity*=contact.retention;
+ return contact;
 }
