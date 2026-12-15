@@ -243,3 +243,36 @@ test('E5F progression concentration and interbattle drought diagnostic',()=>{
  }
  console.log('S05_E5F '+JSON.stringify(rows));cache.clear();
 });
+
+// Compare functional signatures rather than merely counting distinct Stone lists.
+// These signatures capture the reviewed dimensions, not every conditional effect.
+function buildSignature(mods){
+ const x=snapshot(mods);
+ return {actions:heroes.flatMap(id=>Object.keys(x.heroes[id].actions).map(a=>id+':'+a)).sort(),
+  capabilities:heroes.flatMap(id=>{const h=x.heroes[id];return [id+':ap:'+h.ap,id+':reserve:'+h.reserve,...Object.entries(h.actions).map(([a,v])=>id+':'+a+':'+JSON.stringify(v))];}).sort(),
+  conditional:conditionalKeys(mods).sort(),sets:[...x.sets].sort(),jobs:mods.filter(id=>MODIFIERS[id]?.job).sort()};
+}
+function jaccard(a,b){const x=new Set(a),y=new Set(b),union=new Set([...x,...y]);return union.size? [...x].filter(k=>y.has(k)).length/union.size:1;}
+function functionalTokens(sig){return [...sig.capabilities,...sig.conditional.map(k=>'effect:'+k),...sig.sets.map(k=>'set:'+k)];}
+test('E5G build diversity signature contracts',()=>{
+ assert.equal(jaccard([],[]),1);assert.equal(jaccard(['a'],['b']),0);
+ assert.deepEqual(buildSignature(['edge','sight']),buildSignature(['sight','edge']));
+ assert.notDeepEqual(buildSignature([]).capabilities,buildSignature(['tempo-v']).capabilities);
+ assert.deepEqual(buildSignature(['pursuit']).actions,buildSignature(['frenzy']).actions);
+ assert.deepEqual(buildSignature(['pursuit']).conditional,buildSignature(['frenzy']).conditional);
+ assert.notDeepEqual(buildSignature([]).conditional,buildSignature(['pursuit']).conditional);
+});
+test('E5G build diversity diagnostic across acquisition policies and seeds',()=>{
+ const rows=[];
+ for(const length of [12,24,36]){
+  const runs=['general','ability','specialize','economy'].flatMap(policy=>[7,17,43,79].map(seed=>sample(length,seed,policy,true)));
+  const signed=runs.map(r=>({...r,sig:buildSignature(r.finalBuild)}));
+  for(const policy of ['general','ability','specialize','economy']){
+   const g=signed.filter(r=>r.policy===policy),pairs=g.flatMap((a,i)=>g.slice(i+1).map(b=>[a,b]));
+   const sameSeed=g.flatMap(a=>signed.filter(b=>b.seed===a.seed&&b.policy!==a.policy).map(b=>[a,b]));
+   const unique=fn=>new Set(g.map(fn)).size;
+   rows.push({length,policy,uniqueStoneLists:unique(r=>r.finalBuild.join('|')),uniqueActionSets:unique(r=>r.sig.actions.join('|')),uniqueFunctionalSignatures:unique(r=>JSON.stringify(functionalTokens(r.sig))),withinPolicyStoneSimilarity:mean(pairs.map(([a,b])=>jaccard(a.finalBuild,b.finalBuild))),withinPolicyActionSimilarity:mean(pairs.map(([a,b])=>jaccard(a.sig.actions,b.sig.actions))),withinPolicyFunctionalSimilarity:mean(pairs.map(([a,b])=>jaccard(functionalTokens(a.sig),functionalTokens(b.sig)))),sameSeedCrossPolicyFunctionalSimilarity:mean(sameSeed.map(([a,b])=>jaccard(functionalTokens(a.sig),functionalTokens(b.sig)))),jobSignatures:unique(r=>r.sig.jobs.join('|'))});
+  }
+ }
+ console.log('S05_E5G '+JSON.stringify(rows));cache.clear();
+});
