@@ -32,6 +32,7 @@ export function practice(){
  return createState(cells,[make('v','vanguard','player',-1,0,0),make('r','ranger','player',-2,1,0),make('g','geomancer','player',-1,-1,0),make('b','bulwark','enemy',0,0,3),make('m','marksman','enemy',2,-1,3)]);
 }
 export function routes(s,u,action='move'){
+ if(action==='climb')return new Map(field(s).board.neighbors(u.pos).filter(p=>u.hp>0&&!tile(s,p).wall&&!occupant(s,p)&&tile(s,p).h>tile(s,u.pos).h).map(p=>[p,{cost:1,path:[p],damage:0,terminal:false}]));
  const spec=actionSpec(s,u.id,action);
  return movementRoutes(field(s),s.units,u,{budget:spec.range,maxClimb:action==='reposition'?2:1,ignoreMud:action==='reposition'||hasModifier(s,u.id,'surefoot')||hasModifier(s,u.id,'earthwalk')});
 }
@@ -44,7 +45,7 @@ export function reason(s,id,action,target){
  if(u.ap<a.cost)return 'Not enough AP';
  if(!Number.isInteger(target)||!s.tiles[target])return 'Outside battlefield';
  if(action==='leap'||action==='dash')return distance(s,u.pos,target)<=a.range&&!occupant(s,target)&&!tile(s,target).wall?null:'Invalid landing tile';
- if(action==='move'||action==='reposition')return routes(s,u,action).has(target)?null:'No legal path within range';
+ if(['move','reposition','climb'].includes(action))return routes(s,u,action).has(target)?null:'No legal path within range';
  const d=distance(s,u.pos,target),v=occupant(s,target),t=tile(s,target);
  if(d>a.range)return 'Out of range';
  if(action==='secondwind')return target===u.pos&&alive(s).some(w=>w.team===u.team&&w.id!==id&&w.ap<apLimit(w))?null:'Requires an ally with spent AP';
@@ -132,6 +133,7 @@ export const ACTIONS={...EXTRA_ACTIONS,
  starfall:{name:'Starfall',cost:2,range:5,target:'terrain',description:'Rain celestial arrows on a tile and its neighbors. Deal 5 damage to enemies and turn mutable grass into mud. Requires a clear line to the center.'},
  genesis:{name:'Genesis',cost:2,range:3,target:'terrain',description:'Raise a tile and its six neighbors to maximum elevation and restore up to 4 HP to allies in the area. Fixed terrain remains unchanged.'},
  pebble:{name:'Stone Toss',cost:2,range:2,target:'enemy',damage:2,description:'Emergency attack when the Geomancer is the last surviving hero. Requires a clear firing line.'},
+ climb:{name:'Climb',cost:2,range:1,target:'tile',description:'Climb onto any adjacent higher unoccupied non-wall tile, regardless of elevation difference.'},
  move:{name:'Move',cost:1,range:3,target:'tile',description:'Walk up to 3 tiles; climb one level or descend. Drops of two or more cause damage and end movement.'},
  strike:{name:'Strike',cost:1,range:1,target:'enemy',damage:3,description:'Deal 3 damage to an adjacent foe within one elevation level.'},
  shove:{name:'Shove',cost:1,range:1,target:'unit',damage:1,description:'Push an adjacent unit one tile; collisions and falls deal damage. Can push allies.'},
@@ -297,11 +299,11 @@ export const MODIFIERS={...NEW_TERRAIN_STONES,...GOD_STONES,...ABILITY_STONES,..
 export const hasModifier=(s,id,m)=>unit(s,id)?.team==='player'&&Array.isArray(s.modifiers)&&s.modifiers.includes(m)&&MODIFIERS[m]?.unit===id;
 export function unitActions(s,id){
  const u=unit(s,id);if(!u)return [];
- if(u.role==='miresovereign')return [...CLASSES[u.kind].actions,'bog'];
- if(u.role==='fallenarchitect')return [...CLASSES[u.kind].actions,'raise','lower'];
- if(u.role==='oathkeeper')return [...CLASSES[u.kind].actions,'brace'];
- if(['breaker','titan','gravelord','obsidian','worldbreaker','lasttitan','drownedcolossus'].includes(u.role))return [...new Set([...CLASSES[u.kind].actions,'shove'])];
- return [...new Set([...CLASSES[u.kind].actions,...Object.entries({...ABILITY_STONES,...NEW_TERRAIN_STONES,...GOD_STONES}).filter(([m])=>hasModifier(s,id,m)).map(([,m])=>m.ability),...Object.entries({lancer:['lunge'],sentineljob:['guard'],duelist:['riposte'],volleyjob:['volley'],pathfinder:['leap'],disruptor:['bog','pinning'],lifebinder:['rune'],riftwalker:['leap','excavate'],geomagus:['pebble','terraform']}).filter(([m])=>hasModifier(s,id,m)).flatMap(([,a])=>a),...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)])];
+ if(u.role==='miresovereign')return [...CLASSES[u.kind].actions,'climb','bog'];
+ if(u.role==='fallenarchitect')return [...CLASSES[u.kind].actions,'climb','raise','lower'];
+ if(u.role==='oathkeeper')return [...CLASSES[u.kind].actions,'climb','brace'];
+ if(['breaker','titan','gravelord','obsidian','worldbreaker','lasttitan','drownedcolossus'].includes(u.role))return [...new Set([...CLASSES[u.kind].actions,'climb','shove'])];
+ return [...new Set([...CLASSES[u.kind].actions,'climb',...Object.entries({...ABILITY_STONES,...NEW_TERRAIN_STONES,...GOD_STONES}).filter(([m])=>hasModifier(s,id,m)).map(([,m])=>m.ability),...Object.entries({lancer:['lunge'],sentineljob:['guard'],duelist:['riposte'],volleyjob:['volley'],pathfinder:['leap'],disruptor:['bog','pinning'],lifebinder:['rune'],riftwalker:['leap','excavate'],geomagus:['pebble','terraform']}).filter(([m])=>hasModifier(s,id,m)).flatMap(([,a])=>a),...(s.campaignRules>=11&&u.kind==='geomancer'&&u.team==='player'&&!alive(s).some(v=>v.team==='player'&&v.id!==id)?['pebble']:[]),...(hasModifier(s,id,'stance')||hasModifier(s,id,'guardian')?['guard']:[]),...(hasModifier(s,id,'whirlwind')?['cleave']:[]),...(hasModifier(s,id,'marksmanmaster')?['snipe']:[]),...(hasModifier(s,id,'worldshape')?['terraform']:[]),...Object.entries({shieldmaster:'bulwark',commander:'rally',windwalker:'leap',mirecraft:'bog',deepcut:'excavate',liferune:'rune'}).filter(([m])=>hasModifier(s,id,m)).map(([,a])=>a)])];
 }
 export function actionSpec(s,id,action){
  const base=ACTIONS[action],u=s.units.find(v=>v.id===id);if(!base)return base;if(u?.team!=='player'){const spec={...base};if(['titan','gravelord','obsidian','lasttitan','drownedcolossus'].includes(u?.role)&&action==='shove')spec.damage=3;if(u?.role==='worldbreaker'&&action==='shove')spec.damage=4;if(u?.role==='voidoracle'&&action==='shoot')spec.range=6;if(u?.role==='glassoracle'&&action==='shoot'){spec.range=5;spec.damage=4;}if(u?.role==='thunderhand'&&action==='volley'){spec.cost=1;spec.damage=3;}return spec;}
@@ -489,7 +491,7 @@ function pullTile(s,u,v){return field(s).board.neighbors(v.pos).filter(p=>distan
 export function act(s,id,action,target){
  const error=reason(s,id,action,target);if(error)return {ok:false,error};
  const u=unit(s,id),a=actionSpec(s,id,action),v=occupant(s,target);
- if(action==='move'||action==='reposition'){s.undo=u.team==='player'?copy({...s,undo:null}):null;}
+ if(['move','reposition','climb'].includes(action)){s.undo=u.team==='player'?copy({...s,undo:null}):null;}
  else s.undo=null;
  u.ap-=a.cost;s.stats.actions++;event(s,'action',unitName(u)+' uses '+a.name,{id,action,target});
  if(action==='secondwind'){for(const w of alive(s).filter(w=>w.team===u.team&&w.id!==id)){const amount=Math.min(2,apLimit(w)-w.ap);if(amount){w.ap+=amount;event(s,'refund',unitName(w)+' gains '+amount+' AP',{id:w.id,target:w.pos,amount});}}}
@@ -702,6 +704,9 @@ export function enemyAction(s){
   detours.sort((a,b)=>a.best-b.best||nearest(a.p)-nearest(b.p)||tile(s,b.p).h-tile(s,a.p).h||a.p-b.p);
   if(detours.length){act(s,u.id,moveAction,detours[0].p);return {id:u.id,action:moveAction};}
  }
+ // Recovery is universal, including stationary roles. Prefer a cheaper safe route when available.
+ const climbs=targets(s,u.id,'climb').filter(p=>!moves.some(([q])=>q===p));
+ if(climbs.length){const escape=climbs.filter(p=>!moves.length||nearest(p)<nearest(u.pos)).sort((a,b)=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b)[0];if(escape!==undefined&&act(s,u.id,'climb',escape).ok)return {id:u.id,action:'climb'};}
  u.reserve=Math.min(reserveCapacity(u),u.ap);u.ap=0;return {id:u.id,action:'wait'};
 }
 export function endRound(s){if(!beginEnemy(s))return false;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);return true;}
