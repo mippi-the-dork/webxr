@@ -67,7 +67,8 @@ console.log('Physical overtaking fixture '+JSON.stringify({passedAt,sideSelectio
 // Isolate the intended close approach from other vehicles and traffic separation.
 // Equal starting positions, opposite preferences, identical final target.
 const closeRuns=[];
-for(const trafficId of [2,3]){
+// Both preferences must generate a shoulder offset greater than the measured threshold.
+for(const trafficId of [2,1]){
  const car={x:30,z:0,kind:'car',size:.72,speed:5,hp:10,mass:1,velocity:0,yaw:Math.PI/2,trafficId};
  const goal={x:40,z:0,velocity:0,yaw:Math.PI/2};
  const scheduler=createNavigationScheduler(road,{trafficEnabled:true,closeApproaches:true,lateralEnabled:false});
@@ -75,12 +76,12 @@ for(const trafficId of [2,3]){
  for(let step=0;step<360;step++){
   const q=scheduler.update([car],goal,step/60,1/60);
   assert.ok(q.planned<=8&&road.contains(car,vehicleClearance(car)));
-  if(step===0)assert.equal(scheduler.recordFor(car).follower.points.length,3);
+  if(step===0){const f=scheduler.recordFor(car).follower;assert.equal(f.points.length,3);assert.equal(f.requiredWaypoint,1);assert.ok(Math.abs(f.points[1].z)>.6,'Fixture shoulder must exceed lateral threshold')}
   minZ=Math.min(minZ,car.z);maxZ=Math.max(maxZ,car.z);
   if(Math.hypot(car.x-goal.x,car.z-goal.z)<.65){arrival=step/60;break}
  }
  assert.ok(arrival!==null,'Close approach failed to reach player');
  closeRuns.push({trafficId,minZ,maxZ,arrival});
 }
-assert.ok(closeRuns[0].maxZ>.6&&closeRuns[1].minZ<-.6,'Close approach was skipped');
 console.log('Physical close pursuit distribution '+JSON.stringify(closeRuns));
+assert.ok(closeRuns[0].maxZ>.6&&closeRuns[1].minZ<-.6,'Close approach was skipped: '+JSON.stringify(closeRuns));
