@@ -1,3 +1,5 @@
+import {withSolidRoadObstacles,connectedObstacleRoad} from './road-solid-obstacles.mjs';
+import {makeAuthoredEnvironment} from './road-environment.mjs';
 // Authored road session: shared navigation, camera and population services.
 // Kept opt-in until combat and rendering migration are complete.
 import {roadRuntimeCache} from './road-runtime.mjs';
@@ -9,12 +11,18 @@ import {cameraDistance} from './engine-state.mjs';
 import {smoothFlowVisualYaw} from './road-visual-yaw.mjs';
 import {enemyTypes} from './director.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
-export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280,height:720,mode:'2d'}),random=Math.random}={}){
- const road=roadRuntimeCache.get(stage);if(!road)return null;
+export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280,height:720,mode:'2d'}),random=Math.random,environment=false,solidObstacles=false}={}){
+ let road=roadRuntimeCache.get(stage);if(!road)return null;
  const margin=vehicleClearance(player),start=road.map.graph.nodes.find(n=>road.contains(n,margin+1));
  if(!start)throw Error('No valid authored road start');
  const edge=road.map.graph.edges[start.edges[0]],next=road.map.graph.nodes[edge.a===start.id?edge.b:edge.a];
  const initial=Object.freeze({x:start.x,z:start.z,yaw:Math.atan2(next.x-start.x,next.z-start.z)});
+ let placed=environment?makeAuthoredEnvironment(road,initial,{solids:solidObstacles}):{props:[],hazards:[],obstacles:[]};
+ if(solidObstacles&&environment){
+  const candidate=withSolidRoadObstacles(road,placed.obstacles);
+  if(connectedObstacleRoad(candidate,initial))road=candidate;
+  else placed={...placed,obstacles:placed.obstacles.filter(o=>o.kind==='pothole')};
+ }
  const camera=createRoadCamera(initial),points=createRoadSpawnCandidates(road);
  const view=()=>{const v=viewFor();return roadSpawnView(camera,v.width,v.height,v.mode)};
  const nav=createRoadFlowNavigation(road,Object.entries(enemyTypes).map(([kind,d])=>({kind,size:d.size*VEHICLE_SCALE})),{viewFor:view});
@@ -25,5 +33,5 @@ export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280
  function update(enemies,dt){elapsed+=dt;const q=nav.update(enemies,player,elapsed,dt,{role:e=>e.kind==='interceptor'?'interception':'pursuit'});for(const e of enemies)e.visualYaw=smoothFlowVisualYaw(e.visualYaw,e.yaw,dt,e.velocity);return q}
  function isDistant(e){return Math.hypot(e.x-player.x,e.z-player.z)>(persistentRoadEnemy(e)?140:100)&&!roadSpawnVisible(view(),e,vehicleClearance(e),100)}
  function recycle(enemies,{persistentOnly=false}={}){if(elapsed<nextRecycle)return {moved:0,attempted:0};nextRecycle=elapsed+.25;return recycleRoadEnemies(road,points,view(),player,enemies,elapsed,{random,budget:4,marginFor:vehicleClearance,eligible:e=>sandboxRecycleEligible(e)&&(!persistentOnly||persistentRoadEnemy(e)),onRecycle:e=>{nav.forget(e);e.visualYaw=e.yaw}})}
- return Object.freeze({road,camera,initial,initialize,drive,spawn,update,recycle,view,isDistant,forget:nav.forget,stats:nav.stats,canRetire:e=>!persistentRoadEnemy(e)});
+ return Object.freeze({road,camera,initial,environment:placed,initialize,drive,spawn,update,recycle,view,isDistant,forget:nav.forget,stats:nav.stats,canRetire:e=>!persistentRoadEnemy(e)});
 }

@@ -1,10 +1,10 @@
 // Deterministic placement on authored road geometry. No gameplay RNG consumed.
-// Solid obstacles are intentionally deferred until clearance fields include them.
+// Solid obstacle placement is conservative and validated against navigation.
 import {createRoadSpawnCandidates} from './road-spawn.mjs';
 import {makeHazards} from './stage-hazards.mjs';
 import {makeRoadObstacles} from './road-obstacles.mjs';
 import {makeProps} from './pickups.mjs';
-export function makeAuthoredEnvironment(road,start){
+export function makeAuthoredEnvironment(road,start,{solids=false}={}){
  const candidates=createRoadSpawnCandidates(road,{step:5}),used=[];
  function place(item,margin,spacing){
   let best=null,score=-Infinity;
@@ -22,6 +22,7 @@ export function makeAuthoredEnvironment(road,start){
  const obstacles=makeRoadObstacles(road.id).filter(o=>o.kind==='pothole').map(o=>place(o,o.radius,4)).filter(Boolean);
  // Retain the existing prop count where geometry permits it; prioritize coverage
  // over forcing placements that overlap or obstruct the initial start.
+ const solidObstacles=solids?makeRoadObstacles(road.id).filter(o=>o.kind!=='pothole').map(o=>place(o,o.radius/Math.cos(Math.PI/24)+.05,8)).filter(Boolean):[];
  const props=makeProps().map(p=>place(p,1,3)).filter(Boolean);
- return {hazards,obstacles,props};
+ return {hazards,obstacles:[...obstacles,...solidObstacles],props};
 }
