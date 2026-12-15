@@ -67,13 +67,14 @@ import {FUEL_CAP,FUEL_VISUAL_CAP,fuelFootprints} from './fuel-trail.mjs';
 import {SENTRY_CAP} from './new-combat.mjs';
 import {XP_CAP} from './xp.mjs';
 import {refresh} from './stats.mjs';
+import {allWeapons} from './weapon-data.mjs';
 // Integrated campaign coverage is small enough to retain in the normal CI suite.
 {
  const rows=[];
  for(const stage of ['scrap-city','terminal','gridlock','training','final']){
   const s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true}),session=s.roadSession,p=s.p;
   s.started=true;s.invuln=100;s.time=s.rules.duration*.8;s.level=40;
-  s.weapons=['gun','fuel','sentry','mortar','oil','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));refresh(s);
+  s.weapons=['gun','fuel','sentry','mortar','oil-slick','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));for(const w of s.weapons)assert.ok(allWeapons.some(d=>d.id===w.id),stage+' invalid benchmark weapon '+w.id);refresh(s);
   const nodes=session.road.map.graph.nodes,kinds=['car','bike','truck','interceptor'];
   for(let i=0;i<200;i++){
    const kind=kinds[i%kinds.length],d=enemyTypes[kind],size=d.size*VEHICLE_SCALE,margin=vehicleClearance({kind,size});
