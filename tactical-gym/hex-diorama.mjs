@@ -1,3 +1,4 @@
+import {hexDistance} from './hex.mjs';
 // Board-wide cosmetic composition, independent of occupancy and targeting.
 export function dioramaFootprint(points){const radius=Math.max(.62,...points.map(([x,z])=>Math.hypot(x,z)+.64));return {radius:radius*1.035+.48,shadowRadius:radius*1.15+.48,depth:.16,trim:.045};}
 export function terrainPigment(index){const v=((Math.imul(index+1,1664525)+1013904223)>>>0)%5;return 1+(v-2)*.022;}
@@ -38,4 +39,10 @@ export function encounterTabletop(points,radius,id){
   placed.push({...p,kind:theme.props[(placed.length+seed%theme.props.length)%theme.props.length]});
  }
  return placed;
+}
+
+// Sparse maps must not have cosmetic ground or props filling their voids.
+export function tabletopSupport(coords){
+ const radius=Math.max(0,...coords.map(p=>hexDistance([0,0],p)));
+ return coords.length===1+3*radius*(radius+1)?'disc':'tile-columns';
 }

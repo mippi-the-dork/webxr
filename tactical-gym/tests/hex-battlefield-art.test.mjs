@@ -1,3 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import {battlefieldPalette,boardFraming,targetingInk} from '../hex-battlefield-art.mjs';
 test('terrain palette preserves five distinct elevation colors and surface identity',()=>{assert.equal(new Set([-2,-1,0,1,2].map(h=>battlefieldPalette({h,surface:'grass'}).cap)).size,5);assert.notEqual(battlefieldPalette({h:0,surface:'water'}).cap,battlefieldPalette({h:0,surface:'mud'}).cap);assert.equal(battlefieldPalette({h:0,wall:true}).texture,'stone');assert.equal(new Set(Object.values(targetingInk)).size,4);});
 test('framing raises board center away from a bottom obstruction',()=>{const a=boardFraming(1280,800,0),b=boardFraming(390,844,300);assert.ok(b.offset>a.offset);assert.ok(b.scale<=a.scale);assert.ok(b.scale>=.78);});
+import {tabletopSupport} from '../hex-diorama.mjs';
+import {hexDisk} from '../hex.mjs';
+test('M03-C sparse footprints suppress continuous decorative ground while complete maps retain diorama support',()=>{for(const r of [2,3,4,5]){const coords=hexDisk(r);assert.equal(tabletopSupport(coords),'disc');assert.equal(tabletopSupport(coords.filter(([q,r])=>q!==0||r!==0)),'tile-columns');assert.equal(tabletopSupport(coords.filter(([q,r])=>q!==0||r!==-1)),'tile-columns');}});
