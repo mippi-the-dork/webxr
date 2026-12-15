@@ -3,4 +3,4 @@ test('terrain palette preserves five distinct elevation colors and surface ident
 test('framing raises board center away from a bottom obstruction',()=>{const a=boardFraming(1280,800,0),b=boardFraming(390,844,300);assert.ok(b.offset>a.offset);assert.ok(b.scale<=a.scale);assert.ok(b.scale>=.78);});
 import {tabletopSupport} from '../hex-diorama.mjs';
 import {hexDisk} from '../hex.mjs';
-test('M03-C sparse footprints suppress continuous decorative ground while complete maps retain diorama support',()=>{for(const r of [2,3,4,5]){const coords=hexDisk(r);assert.equal(tabletopSupport(coords),'disc');assert.equal(tabletopSupport(coords.filter(([q,r])=>q!==0||r!==0)),'tile-columns');assert.equal(tabletopSupport(coords.filter(([q,r])=>q!==0||r!==-1)),'tile-columns');}});
+test('M03-C all footprints use terrain columns without decorative ground',()=>{for(const r of [2,3,4,5]){const coords=hexDisk(r);assert.equal(tabletopSupport(coords),'tile-columns');assert.equal(tabletopSupport(coords.filter(([q,r])=>q!==0||r!==0)),'tile-columns');assert.equal(tabletopSupport(coords.filter(([q,r])=>q!==0||r!==-1)),'tile-columns');}});
