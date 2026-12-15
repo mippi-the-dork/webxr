@@ -45,9 +45,10 @@ console.log('Close approach shoulder and fallback fixtures passed');
 
 const pressurePlayer={x:40,z:0,yaw:Math.PI/2,velocity:10};
 const fieldFor=goal=>createDestinationField(graph,goal);
-const pressureEnemy={x:64,z:15,speed:9};
+// Project onto the horizontal road, not the perpendicular branch at x=50.
+const pressureEnemy={x:64,z:10,speed:9};
 const pressure=escapePressureObjective(road,pressureEnemy,pressurePlayer,{fieldFor});
-assert.equal(pressure.kind,'escape-pressure');assert.ok(pressure.eta<=pressure.playerEta+.25);assert.ok(pressure.prediction.junctions.length);
+assert.equal(pressure.kind,'escape-pressure',JSON.stringify(pressure));assert.ok(pressure.eta<=pressure.playerEta+.25);assert.ok(pressure.prediction.junctions.length);
 assert.equal(escapePressureObjective(road,{...pressureEnemy,speed:1},pressurePlayer,{fieldFor}).kind,'pursuit');
 assert.equal(escapePressureObjective(road,pressureEnemy,{...pressurePlayer,velocity:0},{fieldFor}).kind,'pursuit');
 assert.equal(escapePressureObjective(road,{x:42,z:0,speed:9},pressurePlayer,{fieldFor}).kind,'pursuit');
