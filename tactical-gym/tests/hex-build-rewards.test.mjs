@@ -1458,3 +1458,21 @@ test('stalled ranged encounter reports safe and damaging engagement routes',()=>
   }
  }
 });
+
+// S04-Q: a minor descent is worthwhile only with a legal follow-up shot.
+test('ranged descent accepts one damage only when a same-turn shot is possible',()=>{
+ const s=encounterState('glassoracle',null,[]),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+ for(const u of s.units)if(!['m','v'].includes(u.id)){u.hp=0;u.ap=0;}
+ const m=unit(s,'m'),v=unit(s,'v');m.pos=at(0,0);v.pos=at(2,0);const landing=at(1,0);
+ for(const p of [m.pos,v.pos,landing])s.tiles[p].wall=false;
+ s.tiles[m.pos].h=2;s.tiles[landing].h=0;s.tiles[v.pos].h=0;
+ // Place the target outside the initial line by using the observed
+ // campaign stalemate if the simple corridor has a clear shot.
+ const fixture=encounterState('glassoracle',null,[]);for(const u of fixture.units)if(!['m','v'].includes(u.id)){u.hp=0;u.ap=0;}
+ const fm=unit(fixture,'m'),fv=unit(fixture,'v');fm.pos=fixture.coordinates.findIndex(c=>c[0]===2&&c[1]===-1);fv.pos=fixture.coordinates.findIndex(c=>c[0]===-1&&c[1]===0);fm.hp=6;fm.ap=3;fixture.phase='enemy';
+ assert.equal(targets(fixture,'m','shoot').length,0);
+ const low=checkpoint(fixture);unit(low,'m').hp=1;assert.equal(enemyAction(low).action,'wait');
+ const short=checkpoint(fixture);unit(short,'m').ap=1;assert.equal(enemyAction(short).action,'wait');
+ assert.equal(enemyAction(fixture).action,'reposition');assert.equal(fm.hp,5);assert.equal(enemyAction(fixture).action,'shoot');
+});
