@@ -1393,3 +1393,20 @@ test('bounded recoverability search probes actual risk-aware stalemates',()=>{
   console.log('HEX_RECOVERY '+JSON.stringify({id,mods,initialRound:state.round,phase:state.phase,units:alive(state).map(u=>({id:u.id,kind:u.kind,role:u.role,hp:u.hp,ap:u.ap,pos:state.coordinates[u.pos],height:state.tiles[u.pos].h})),result}));
  }
 });
+
+// S04-M: retain the verified cooperative solutions as permanent regression contracts.
+// A lone, critically wounded survivor is a separate question from squad accessibility.
+test('Glass Oracle and Colossus stalled squads retain verified same-turn recovery',()=>{
+ for(const [id,expected] of [['glassoracle',['move','raise','strike','strike']],['colossus',['reposition','shoot','shoot']]]){
+  const row=bossStudy(id,{v:12,r:8,g:9},'riskAware',[]);
+  if(row.outcome==='victory')continue;
+  assert.ok(row.stalledState,id+' must remain recoverable');
+  const state=row.stalledState,initialHP=alive(state).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+  const result=recoverabilityPlan(state,{width:10,maxDepth:24,maxNodes:4500,policy:'baseline'});
+  assert.equal(result.status,'victory',id);
+  const after=recoverabilityReplay(state,result.steps);
+  assert.equal(after.outcome,'victory',id);assert.equal(after.round,state.round,id);
+  assert.equal(alive(after).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0),initialHP,id);
+  console.log('HEX_RECOVERY_CONTRACT '+JSON.stringify({id,expected,actual:result.steps.map(c=>c.action??c.kind)}));
+ }
+});
