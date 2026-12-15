@@ -39,8 +39,8 @@ function score(d,policy){
  if(policy==='specialize')return 20*d.jobs.length+12*d.sets.length+5*d.unlocks.length+3*d.economy+d.range+d.damage;
  return 0;
 }
-function sample(length,seed,policy){
- const r=newExpedition(seed,null,length),first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
+function sample(length,seed,policy,experiment=false){
+ const r=newExpedition(seed,null,length);if(experiment)r.firstBossJob=1;const first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
  let unlocks=0,economy=0,range=0,damage=0,sets=0,jobs=0,unclassified=0,longestDrought=0,drought=0,terminalUnlocks=0,abilityExposure=0,capabilityStages=0,campAcquisitions=0;
  const stageEvents=[];
  const abilityIntervals=[],activeUnlocks=new Map(),base=snapshot([]);let actualExposure=0,jobBossOpportunities=0,firstBossJobOffer=false;
@@ -106,4 +106,39 @@ test('E5A build progression audit across lengths and acquisition policies',()=>{
  }
  console.log('S05_E5A '+JSON.stringify(grouped));
  cache.clear();
+});
+
+test('E5C experimental first boss Job reservation preserves offer count and hero coverage',()=>{
+ for(const length of [12,24,36])for(const seed of Array.from({length:32},(_,i)=>i+1)){
+  const r=newExpedition(seed,null,length);
+  for(let i=0;i<4;i++){
+   r.battle.outcome='victory';assert.ok(settleBattle(r));
+   if(i===3)break;
+   assert.ok(chooseReward(r,'skip'));if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));assert.ok(enterNode(r,routeOptions(r)[0]));
+  }
+  for(const hero of [null,'v','r','g']){
+   const state=structuredClone(r);if(hero)state.hp[hero]=0;
+   const baseline=rewardOptions(state);state.firstBossJob=1;const revised=rewardOptions(state);
+   assert.equal(revised.length,baseline.length);assert.equal(new Set(revised).size,revised.length);
+   assert.ok(revised.includes('skip')&&revised.includes('recover'));
+   assert.ok(revised.some(id=>MODIFIERS[id]?.job));
+   assert.ok(revised.filter(id=>MODIFIERS[id]).every(id=>state.hp[MODIFIERS[id].unit]>0));
+   assert.deepEqual(revised.filter(id=>MODIFIERS[id]).map(id=>MODIFIERS[id].unit).sort(),baseline.filter(id=>MODIFIERS[id]).map(id=>MODIFIERS[id].unit).sort());
+   assert.deepEqual(rewardOptions(state),revised);
+   if(baseline.some(id=>MODIFIERS[id]?.job))assert.deepEqual(revised,baseline);
+  }
+  const job=rewardOptions({...r,firstBossJob:1}).find(id=>MODIFIERS[id]?.job);assert.ok(job);
+  const selected={...structuredClone(r),firstBossJob:1};assert.ok(chooseReward(selected,job));assert.ok(selected.modifiers.includes(job));assert.ok(validExpedition(selected));
+  const owned={...structuredClone(r),modifiers:[job]};assert.deepEqual(rewardOptions({...owned,firstBossJob:1}),rewardOptions(owned));
+ }
+});
+test('E5C matched first boss specialization experiment',()=>{
+ const rows=[];
+ for(const length of [12,24,36])for(const policy of ['general','ability','specialize']){
+  const pairs=[7,17,43,79].map(seed=>[sample(length,seed,policy),sample(length,seed,policy,true)]);
+  const summarize=index=>{const g=pairs.map(p=>p[index]);return {firstBossJobOffer:mean(g.map(r=>r.firstBossJobOffer)),jobAcquired:g.filter(r=>r.first.job!==null).length,firstJob:mean(g.map(r=>r.first.job).filter(v=>v!==null)),unlocks:mean(g.map(r=>r.unlocks)),sets:mean(g.map(r=>r.sets)),actualExposure:mean(g.map(r=>r.actualExposure)),drought:mean(g.map(r=>r.longestDrought))};};
+  assert.ok(pairs.every(p=>p[1].firstBossJobOffer));
+  rows.push({length,policy,baseline:summarize(0),experiment:summarize(1)});
+ }
+ console.log('S05_E5C '+JSON.stringify(rows));cache.clear();
 });
