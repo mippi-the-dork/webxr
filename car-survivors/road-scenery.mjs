@@ -25,7 +25,7 @@ export function authoredScenery(road){
  place(source.trees,trees,t=>t.width*.65,2);
  place(source.lamps,lamps,()=>1,1.5);
  place(source.benches,benches,()=>1,2);
- const candidates=createRoadSpawnCandidates(road,{step:4}),surface=surfaceLayout(road.id);
+ const candidates=createRoadSpawnCandidates(road,{step:4,layout:'regular'}),surface=surfaceLayout(road.id);
  for(let i=0;i<surface.length;i++){const q=surface[i],p=candidates[Math.floor((i+.5)*candidates.length/surface.length)];if(p&&road.contains(p,Math.hypot(q.w,q.l)/2))patches.push({...q,...p})}
  const result={buildings,trees,lamps,benches,patches};cache.set(road,result);return result;
 }

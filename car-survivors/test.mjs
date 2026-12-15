@@ -18,6 +18,7 @@ await import('./test-road-flow-density.mjs');
 await import('./test-road-flow-separation.mjs');
 await import('./test-road-flow-traffic-policy.mjs');
 await import('./test-road-sandbox-recycling.mjs');
+await import('./test-road-spawn-distribution.mjs');
 await import('./test-road-campaign-session.mjs');
 await import('./test-road-campaign-combat.mjs');
 await import('./test-road-combat-geometry.mjs');

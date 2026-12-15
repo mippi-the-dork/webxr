@@ -10,7 +10,7 @@ import {VEHICLE_SCALE} from './driving.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 const rows=[];
 for(const id of ['gridlock','final']){
- const base=roadRuntimeCache.get(id),points=createRoadSpawnCandidates(base),start=base.map.graph.nodes[0];
+ const base=roadRuntimeCache.get(id),points=createRoadSpawnCandidates(base,{layout:'regular'}),start=base.map.graph.nodes[0];
  const center=points.find(p=>base.contains(p,8)&&Math.hypot(p.x-start.x,p.z-start.z)>50);
  assert.ok(center);
  const road=withSolidRoadObstacles(base,[{...center,kind:'construction',radius:3}]);

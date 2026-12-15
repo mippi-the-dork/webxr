@@ -23,15 +23,17 @@ export function roadSpawnVisible(view,p,margin=0,padding=48){
  }
  return minX<=view.width/2+padding&&maxX>=-view.width/2-padding&&minY<=view.height/2+padding&&maxY>=-view.height/2-padding;
 }
-export function createRoadSpawnCandidates(road,{step=6}={}){
+export function createRoadSpawnCandidates(road,{step=6,layout='scattered'}={}){
+ if(!['scattered','regular'].includes(layout))throw Error('Invalid spawn layout');
  if(!Number.isFinite(step)||step<=0)throw Error('Invalid spawn sample step');
  const {nodes,edges,width}=road.map.graph,points=[];
+ let seed=0x65ac49;const jitter=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  for(const e of edges){
   const a=nodes[e.a],b=nodes[e.b],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz);
   if(!len)continue;
   const n=Math.max(1,Math.ceil(len/step));
-  for(let i=0;i<n;i++)for(const lane of [-.28,0,.28]){
-   const t=(i+.5)/n,offset=lane*width;
+  for(let i=0;i<n;i++)for(const lane of layout==='regular'?[-.28,0,.28]:[-.36,-.18,0,.18,.36]){
+   const t=layout==='regular'?(i+.5)/n:(i+.12+jitter()*.76)/n,offset=(lane+(layout==='regular'?0:(jitter()-.5)*.12))*width;
    points.push({x:a.x+dx*t-dz/len*offset,z:a.z+dz*t+dx/len*offset});
   }
  }
@@ -51,6 +53,16 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
  const nearby=eligible.filter(q=>q.d<=limit);
  const start=Math.min(nearby.length-1,Math.floor(random()*nearby.length));
  const free=p=>occupied.every(e=>Math.hypot(e.x-p.x,e.z-p.z)>margin+(e.margin??margin));
+ // Prefer a little breathing room, not a packed line of touching vehicles.
+ // Bounded probes preserve spawn cost and the existing fallback capacity.
+ let best=null,bestScore=-Infinity;
+ for(let i=0;i<Math.min(12,nearby.length);i++){
+  const p=nearby[i===0?start:Math.min(nearby.length-1,Math.floor(random()*nearby.length))].p;
+  let gap=Infinity;for(const e of occupied)gap=Math.min(gap,Math.hypot(e.x-p.x,e.z-p.z)-margin-(e.margin??margin));
+  if(gap<=0)continue;
+  const score=Math.min(3,gap);if(score>bestScore){best=p;bestScore=score}if(score>=3)break;
+ }
+ if(best)return {...best};
  for(let i=0;i<nearby.length;i++){
   const p=nearby[(start+i)%nearby.length].p;
   if(free(p))return {...p};

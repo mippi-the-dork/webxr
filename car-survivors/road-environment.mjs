@@ -5,7 +5,7 @@ import {makeHazards} from './stage-hazards.mjs';
 import {makeRoadObstacles} from './road-obstacles.mjs';
 import {makeProps} from './pickups.mjs';
 export function makeAuthoredEnvironment(road,start,{solids=false}={}){
- const candidates=createRoadSpawnCandidates(road,{step:5}),used=[];
+ const candidates=createRoadSpawnCandidates(road,{step:5,layout:'regular'}),used=[];
  function place(item,margin,spacing){
   let best=null,score=-Infinity;
   for(const p of candidates){

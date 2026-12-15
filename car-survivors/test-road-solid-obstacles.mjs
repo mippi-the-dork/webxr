@@ -7,7 +7,7 @@ import {getRoadClearanceMap} from './road-clearance-grid.mjs';
 import {create} from './sim.mjs';
 import {rulesFor} from './stages.mjs';
 const base=roadRuntimeCache.get('gridlock'),start=base.map.graph.nodes[0];
-const center=createRoadSpawnCandidates(base).find(p=>base.contains(p,8)&&Math.hypot(p.x-start.x,p.z-start.z)>50);
+const center=createRoadSpawnCandidates(base,{layout:'regular'}).find(p=>base.contains(p,8)&&Math.hypot(p.x-start.x,p.z-start.z)>50);
 assert.ok(center);
 const road=withSolidRoadObstacles(base,[{...center,kind:'construction',radius:3}]);
 assert.ok(base.contains(center));assert.ok(!road.contains(center));assert.ok(connectedObstacleRoad(road,start));
