@@ -14,3 +14,11 @@ export function smoothFlowVisualYaw(previous,target,dt,speed){
  if(Number.isFinite(speed)&&speed<.2)return previous;
  return smoothEnemyVisualYaw(previous,target,dt,{rate:10,maxRate:7});
 }
+
+// Keep presentation heading separate from instantaneous navigation heading.
+export function presentationYaw(e){return Number.isFinite(e.visualYaw)?e.visualYaw:Number.isFinite(e.yaw)?e.yaw:0}
+export function tickEnemyVisualYaw(e,dt){
+ // Garage entry moves independently of velocity. Do not suppress its rotation.
+ e.visualYaw=smoothFlowVisualYaw(e.visualYaw,e.yaw,dt,e.entry?1:e.velocity);
+ return e.visualYaw;
+}

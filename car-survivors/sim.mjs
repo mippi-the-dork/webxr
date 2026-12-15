@@ -1,3 +1,4 @@
+import {tickEnemyVisualYaw} from './road-visual-yaw.mjs';
 import {createAuthoredRoadSession} from './road-campaign-session.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
@@ -53,7 +54,7 @@ if(s.roadSession){
  }
 }else{
 for(const e of s.enemies){if(advanceEntry(e,dt))continue;e.ramCooldown=Math.max(0,(e.ramCooldown||0)-dt);const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<best){nearest=e;best=d}e.frozen=Math.max(0,(e.frozen||0)-dt);tickOil(e,dt);tickAbility(s,e,dt);tickBossAttack(s,e,dt);const previous={x:e.x,z:e.z};if(!e.frozen)steerEnemy(e,avoidRoadObstacle(e,enemyTarget(e,p,input,s.time),s.roadObstacles),dt);if(e.kx||e.kz){const k=clampPoint(e.x+(e.kx||0)*dt,e.z+(e.kz||0)*dt);e.x=k.x;e.z=k.z;e.kx=(e.kx||0)*Math.exp(-8*dt);e.kz=(e.kz||0)*Math.exp(-8*dt)}resolveRoadMotion(s,e,previous,dt);if(Math.hypot(e.x-p.x,e.z-p.z)< .9*((e.size||VEHICLE_SCALE)+(p.size||VEHICLE_SCALE))){if(contact(s,e,dt))s.nitro=Math.min(s.stats.nitroCapacity,s.nitro+(s.stats.ramRefund||0))}}
-separateTraffic(s.enemies,s.grid,dt);for(const e of s.enemies)if(e.hp>0&&s.roadObstacles.some(o=>o.kind!=='pothole'&&Math.hypot(e.x-o.x,e.z-o.z)<o.radius+.7))resolveRoadMotion(s,e,{x:e.x,z:e.z},0);
+for(const e of s.enemies)tickEnemyVisualYaw(e,dt);separateTraffic(s.enemies,s.grid,dt);for(const e of s.enemies)if(e.hp>0&&s.roadObstacles.some(o=>o.kind!=='pothole'&&Math.hypot(e.x-o.x,e.z-o.z)<o.radius+.7))resolveRoadMotion(s,e,{x:e.x,z:e.z},0);
 }
 s.grid.rebuild(s.enemies);s.propGrid.rebuild(s.props.filter(p=>p.hp>0));if(running)tickWeapons(s,s.grid,nearest,best,dt);else resetFuelEmitters(s);tickTraps(s,s.grid,dt);tickZones(s,s.grid,dt);
 tickBossProjectiles(s,dt);tickShots(s,s.grid,dt,INNER,OUTER);tickSentries(s,s.grid,dt);tickWreckMarks(s,s.grid,dt);tickProps(s,dt);if(s.p.hp>0)tickPickups(s,dt);s.enemies=s.enemies.filter(e=>{if(e.hp>0)return true;s.roadSession?.forget(e);s.kills++;wreckFX(s,e);if(s.feverTimer>0)s.scrap+=Math.round(s.stats.greed);dropReward(s,e);return false});tickMotionFX(s,dt);tickCombatFX(s,dt);collectXP(s,dt);collectCrates(s);checkLevel(s);if(!s.rules.endless&&s.time>=s.rules.duration&&s.p.hp>0&&!s.reward&&!s.pending.length)s.victory=true}
