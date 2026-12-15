@@ -2,6 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newExpedition,settleBattle,rewardOptions,rewardPreview,chooseReward,campOptions,campPreview,chooseCamp,routeOptions,enterNode,validExpedition} from '../hex-expedition.mjs';
 import {MODIFIERS} from '../hex-combat.mjs';
+import {visibleRewardOptions} from '../hex-reward-presentation.mjs';
+import {departEmptyCamp} from '../hex-camp-presentation.mjs';
+import {newProfile,recordExpedition} from '../hex-profile.mjs';
+import {expeditionCheckpoint} from '../hex-expedition.mjs';
 const paid=id=>/^(buy|medic)-/.test(id);
 const hpSum=hp=>Object.values(hp).reduce((a,b)=>a+b,0);
 const average=(rows,key)=>Math.round(rows.reduce((n,r)=>n+r[key],0)/rows.length*100)/100;
@@ -46,4 +50,69 @@ test('S05-E4A strategic decision frequency baseline across expedition lengths an
   const group=rows.filter(r=>r.length===length&&r.policy===policy);grouped.push({length,policy,...Object.fromEntries(metrics.map(k=>[k,average(group,k)]))});
  }
  console.log('S05_E4A '+JSON.stringify(grouped));
+});
+
+test('S05-E4G matched decision flow preserves progression while removing redundant choices and confirmations',()=>{
+ const rows=[];
+ for(const length of [12,24,36])for(const policy of ['full-health','attrition'])for(const seed of [7,17,43,79]){
+  const original=newExpedition(seed,null,length),revised=structuredClone(original),profiles=[newProfile(),newProfile()];
+  const m={length,seed,policy,originalInteractions:0,revisedInteractions:0,hiddenRecovery:0,autoDepartures:0,afterPurchaseDepartures:0,originalThreePlus:0,revisedThreePlus:0};
+  const equal=()=>assert.deepEqual(expeditionCheckpoint(revised),expeditionCheckpoint(original));
+  for(let i=0;i<length;i++){
+   let oldSteps=1,newSteps=1;
+   for(const r of [original,revised]){
+    if(policy==='attrition')for(const [j,u] of r.battle.units.filter(u=>u.team==='player'&&u.hp>0).entries())u.hp=Math.max(1,u.hp-((seed+i+j)%5));
+    r.battle.outcome='victory';assert.ok(settleBattle(r));
+   }
+   equal();
+   const offers=rewardOptions(original),visible=visibleRewardOptions(revised);
+   const useful=offers.includes('recover')&&hpSum(rewardPreview(original,'recover'))>hpSum(rewardPreview(original,'skip'));
+   const stones=offers.filter(id=>MODIFIERS[id]),choice=useful&&policy==='attrition'?'recover':stones[(seed+i)%stones.length]??'skip';
+   assert.ok(visible.includes(choice));
+   assert.deepEqual(visible.filter(id=>id!=='recover'),offers.filter(id=>id!=='recover'));
+   m.hiddenRecovery+=offers.length-visible.length;
+   for(const r of [original,revised])assert.ok(chooseReward(r,choice));
+   equal();
+   if(i<length-1){
+    let camps=campOptions(original);
+    if(camps.length){
+     oldSteps++;let bought=false;
+     if(departEmptyCamp(revised)){
+      assert.deepEqual(camps.map(o=>o.id),['leave']);assert.ok(chooseCamp(original,'leave'));m.autoDepartures++;
+     }else{
+      newSteps++;
+      const purchases=camps.filter(o=>paid(o.id));
+      if(policy==='attrition'&&purchases.length){
+       for(const r of [original,revised])assert.ok(chooseCamp(r,purchases[0].id));
+       oldSteps++;bought=true;camps=campOptions(original);
+      }
+      const activity=camps.find(o=>o.id.startsWith('rest-'))??camps.find(o=>o.id.startsWith('study-'));
+      if(bought&&departEmptyCamp(revised)){
+       assert.equal(activity,undefined);assert.ok(chooseCamp(original,'leave'));m.autoDepartures++;m.afterPurchaseDepartures++;
+      }else{
+       if(bought)newSteps++;
+       for(const r of [original,revised])assert.ok(chooseCamp(r,activity?.id??'leave'));
+      }
+     }
+    }
+    equal();
+    const routes=routeOptions(original);assert.deepEqual(routeOptions(revised),routes);
+    oldSteps++;newSteps++;
+    for(const r of [original,revised])assert.ok(enterNode(r,routes[(seed+i)%routes.length]));
+    equal();
+   }
+   m.originalInteractions+=oldSteps;m.revisedInteractions+=newSteps;
+   if(oldSteps>=3)m.originalThreePlus++;if(newSteps>=3)m.revisedThreePlus++;
+   recordExpedition(profiles[0],original);recordExpedition(profiles[1],revised);
+   assert.deepEqual(profiles[0],profiles[1]);assert.ok(validExpedition(original)&&validExpedition(revised));
+  }
+  assert.equal(revised.status,'victory');assert.equal(m.originalInteractions-m.revisedInteractions,m.autoDepartures);
+  const baseline=sample(length,seed,policy);assert.equal(m.originalInteractions,baseline.total);assert.equal(m.hiddenRecovery,baseline.redundantRecovery);
+  rows.push(m);
+ }
+ const grouped=[];for(const length of [12,24,36])for(const policy of ['full-health','attrition']){
+  const group=rows.filter(r=>r.length===length&&r.policy===policy);
+  grouped.push({length,policy,...Object.fromEntries(['originalInteractions','revisedInteractions','hiddenRecovery','autoDepartures','afterPurchaseDepartures','originalThreePlus','revisedThreePlus'].map(k=>[k,average(group,k)]))});
+ }
+ console.log('S05_E4G '+JSON.stringify(grouped));
 });
