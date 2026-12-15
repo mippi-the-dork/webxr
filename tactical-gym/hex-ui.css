@@ -969,3 +969,11 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 #dialog .route-inspection-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px;}
 #dialog .route-inspection-roster>div{display:flex;align-items:center;gap:8px;font-size:12px;}
 #dialog .route-inspection-roster img{width:30px;height:30px;object-fit:contain;}
+
+/* M11-A: align comparison maps, remove redundant copy and keep inspection return within reach. */
+#dialog .route-choice>.journey-route>.progression-description{align-self:start;}
+#dialog .route-choice>.journey-route{grid-template-rows:22px 16px;}
+#dialog .route-choice>.journey-route>.route-map{height:174px;}
+#dialog .route-choice>.journey-route .route-miniature{max-height:174px;}
+#dialog .route-inspection-back{min-height:40px;}
+@media(max-width:520px){#dialog .route-map-detail{height:clamp(210px,36vh,320px);padding:6px;}}
