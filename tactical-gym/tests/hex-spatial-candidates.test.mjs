@@ -184,3 +184,25 @@ test('M07 compact tuning preserves enemy composition and compares opening pressu
  }
  console.log('M07_COMPACT_TUNING '+JSON.stringify(rows));
 });
+
+import {tunedIrregularCandidate} from '../hex-spatial-candidates.mjs';
+test('M07 irregular tuning retains voids, enemy identities and objective rules',()=>{
+ const rows=[];
+ for(const id of ['bridge','paths']){
+  const initial=irregularCandidate(id),tuned=tunedIrregularCandidate(id);
+  assert.ok(validState(tuned));assert.deepEqual(tuned.coordinates,initial.coordinates);
+  assert.equal(spatialProfile(tuned).components,1);assert.deepEqual(tuned.objective,initial.objective);
+  assert.deepEqual(tuned.units.filter(u=>u.team==='enemy').map(u=>[u.id,u.kind,u.role,u.hp]),initial.units.filter(u=>u.team==='enemy').map(u=>[u.id,u.kind,u.role,u.hp]));
+  for(const hero of ['v','r','g'])assert.ok(targets(tuned,hero,'move').length>0);
+  for(const [variant,s] of [['initial',initial],['tuned',tuned]]){
+   const idle=checkpoint(s),opening=openingProbe(s);assert.ok(beginEnemy(idle));let count=0;
+   while(idle.phase==='enemy'&&!idle.outcome&&count++<30)enemyAction(idle);
+   assert.ok(count<30);assert.ok(validState(idle));
+   const result=plan(s,{width:5,maxNodes:2400,maxDepth:32,policy:'preserve'}),final=replay(s,result.steps);
+   assert.ok(validState(final));assert.equal(final.outcome,result.outcome);
+   const heroes=s.units.filter(u=>u.team==='player');
+   rows.push({id,variant,openingAttacks:opening.directAttacks,terrainSetups:opening.improvedSetups,idleLoss:Object.fromEntries(heroes.map(u=>[u.id,u.hp-unit(idle,u.id).hp])),outcome:final.outcome,round:final.round,remainingHP:heroes.map(u=>unit(final,u.id).hp),visited:final.objective?.visited?.length??null,usage:Object.fromEntries(heroes.map(u=>[u.id,result.steps.filter(c=>c.kind==='act'&&c.id===u.id).length]))});
+  }
+ }
+ console.log('M07_IRREGULAR_TUNING '+JSON.stringify(rows));
+});

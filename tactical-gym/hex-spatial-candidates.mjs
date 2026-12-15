@@ -39,3 +39,19 @@ export function tunedCompactCandidate(id,hp=null,mods=[]){
  }
  return encounterState(c.base,hp,mods,10,layout);
 }
+
+// M07: improve the initial approach without removing alternate crossings.
+export function tunedIrregularCandidate(id,hp=null,mods=[]){
+ const c=IRREGULAR_CANDIDATES[id];if(!c)throw Error('Unknown irregular candidate');
+ const layout=structuredClone(c.layout);
+ if(id==='bridge'){
+  layout.players=[['v',-1,0,0],['r',-1,-1,0],['g',-1,2,0]];
+  layout.enemies[0][1]=2;layout.enemies[0][2]=0;
+  layout.h.push([2,0,1],[-1,-1,1]);
+ }else if(id==='paths'){
+  layout.players=[['v',-2,0,0],['r',-1,2,5],['g',-1,0,0]];
+  layout.h=layout.h.map(([q,r,h])=>[q,r,q===-1&&r===-1?2:h]);
+  layout.h.push([-1,0,1],[1,-1,1]);
+ }
+ return encounterState(c.base,hp,mods,10,layout);
+}
