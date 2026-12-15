@@ -1,3 +1,4 @@
+import {roadSpawnView,roadSpawnPosition,createRoadSpawnCandidates,recycleRoadEnemies} from './road-spawn.mjs';
 import {createNavigationScheduler} from './road-navigation.mjs';
 import {enemyTypes} from './director.mjs';
 import {enemyColor} from './enemy-data.mjs';
@@ -15,24 +16,45 @@ import {asphaltPixels} from './surface.mjs';
 import * as T from '../ice-cream-park/vendor/three.module.js';
 const $=id=>document.getElementById(id),host=$('viewport'),canvas=$('canvas'),ctx=canvas.getContext('2d');
 const keys=new Set(),touch=new Map();let road,p,state,cam,vehicle,spawnIndex=0,starts=[],mode='2d',held=null,target=null,boostHeld=false,renderer,scene,camera,world,car,foot,texture,raf,last=0,acc=0,contacts=0,distance=0,scale=1,w=1,h=1;
-let enemies=[],nav=null,navTime=0,navMs=0,navResult=null,enemyMesh=null,routeLines=null,renderView=null,frameMs=0,renderMs=0,droppedTime=0,stepsThisFrame=0;const enemyParts=new Map();
+let spawnPoints=[],requestedPopulation=0,recycled=0,nextPopulationCheck=0;let enemies=[],nav=null,navTime=0,navMs=0,navResult=null,enemyMesh=null,routeLines=null,renderView=null,frameMs=0,renderMs=0,droppedTime=0,stepsThisFrame=0;const enemyParts=new Map();
 const color=(q)=>q.role==='paint'?vehicle.color:q.role==='glass'?0x7596a0:q.role==='rubber'?0x222725:kitColors[q.role]||0x555158;
 const hex=c=>'#'+c.toString(16).padStart(6,'0');
 for(const v of vehicles){const o=document.createElement('option');o.value=v.id;o.textContent=v.name;$('vehicle').append(o)}
 for(const kind of Object.keys(enemyTypes)){const o=document.createElement('option');o.value=kind;o.textContent=kind[0].toUpperCase()+kind.slice(1);$('enemy-kind').append(o)}
-function clearEnemies(){nav?.reset();nav=null;enemies=[];navTime=navMs=droppedTime=0;navResult=null;if(enemyMesh)enemyMesh.count=0;if(routeLines)routeLines.geometry.setDrawRange(0,0)}
+function clearEnemies(){requestedPopulation=recycled=nextPopulationCheck=0;nav?.reset();nav=null;enemies=[];navTime=navMs=droppedTime=0;navResult=null;if(enemyMesh)enemyMesh.count=0;if(routeLines)routeLines.geometry.setDrawRange(0,0)}
+function gameplayMode(){return $('deployment').value==='gameplay'}
+function scheduler(){
+ const experimental=$('simulation').value==='optimized';
+ return createNavigationScheduler(road,{trafficEnabled:$('traffic').checked,branchApproaches:$('branches').checked,closeApproaches:$('close-approaches').checked,closeApproachPolicy:'opportunistic',escapePressure:$('escape-pressure').checked,simulationLOD:experimental,simpleMovement:experimental,trafficPolicy:experimental?'soft':'predictive',softSpacing:1.05,softCorrectionSpeed:8,distantSeparation:experimental});
+}
+function enemySpec(i){
+ const kinds=Object.keys(enemyTypes),choice=$('enemy-kind').value,kind=choice==='mixed'?kinds[i%kinds.length]:choice,d=enemyTypes[kind];
+ return {kind,size:d.size*VEHICLE_SCALE,hp:d.hp,crate:!!d.crate,speed:d.speed,mass:traits(null,kind).mass,velocity:0,yaw:0,trafficId:i};
+}
+function fillGameplayPopulation(limit=8){
+ const v=roadSpawnView(cam,Math.max(1,host.clientWidth),Math.max(1,host.clientHeight),mode);
+ const occupied=enemies.map(e=>({x:e.x,z:e.z,margin:vehicleClearance(e)}));
+ for(let i=0;i<limit&&enemies.length<requestedPopulation;i++){
+  const e=enemySpec(enemies.length),margin=vehicleClearance(e),position=roadSpawnPosition(road,spawnPoints,v,p,margin,{occupied});
+  if(!position)break;
+  Object.assign(e,position);e.yaw=Math.atan2(p.x-e.x,p.z-e.z);
+  enemies.push(e);occupied.push({...position,margin});
+ }
+}
 function deploy(){
  clearEnemies();
  const count=Math.max(0,Math.min(362,Math.floor(Number($('enemy-count').value)||0)));$('enemy-count').value=count;
- const kinds=Object.keys(enemyTypes),choice=$('enemy-kind').value,nodes=road.map.graph.nodes;
- for(let i=0;i<count;i++){
-  const kind=choice==='mixed'?kinds[i%kinds.length]:choice,d=enemyTypes[kind],size=d.size*VEHICLE_SCALE;
-  const margin=vehicleClearance({kind,size}),candidates=nodes.filter(n=>road.contains(n,margin)&&Math.hypot(n.x-p.x,n.z-p.z)>18);
-  if(!candidates.length)continue;
-  const n=candidates[(i*7+Math.floor(i/candidates.length))%candidates.length];
-  enemies.push({x:n.x,z:n.z,kind,size,hp:d.hp,speed:d.speed,mass:traits(null,kind).mass,velocity:0,yaw:0,trafficId:i});
+ requestedPopulation=count;
+ if(gameplayMode())fillGameplayPopulation();
+ else{
+  const nodes=road.map.graph.nodes;
+  for(let i=0;i<count;i++){
+   const e=enemySpec(i),margin=vehicleClearance(e),candidates=nodes.filter(n=>road.contains(n,margin)&&Math.hypot(n.x-p.x,n.z-p.z)>18);
+   if(!candidates.length)continue;
+   const n=candidates[(i*7+Math.floor(i/candidates.length))%candidates.length];enemies.push({...e,x:n.x,z:n.z});
+  }
  }
- nav=createNavigationScheduler(road,{trafficEnabled:$('traffic').checked,branchApproaches:$('branches')?.checked??true,closeApproaches:$('close-approaches')?.checked??false,closeApproachPolicy:'opportunistic',escapePressure:$('escape-pressure')?.checked??false});
+ nav=scheduler();
 }
 function clearInput(){keys.clear();touch.clear();held=null;target=null;boostHeld=false}
 function reset(){
@@ -45,7 +67,7 @@ function reset(){
  state={p,nitro:100,nitroDelay:0,stats:{nitroCapacity:100}};cam=createRoadCamera(p);contacts=0;distance=0;acc=0;
  if(renderer)buildCar();
 }
-function load(){road=roadRuntimeCache.get($('map').value);spawnIndex=0;reset();if(renderer)buildWorld()}
+function load(){road=roadRuntimeCache.get($('map').value);spawnPoints=createRoadSpawnCandidates(road);spawnIndex=0;reset();if(renderer)buildWorld()}
 function view(){
  if(!$('overview').checked)return cam;
  const b=road.bounds;return {x:(b.x0+b.x1)/2,z:(b.z0+b.z1)/2,angle:cam.angle,distance:Math.max(b.x1-b.x0,b.z1-b.z0)*1.25/Math.min(1,w/h)};
@@ -122,10 +144,10 @@ function pick(x,y){
  const ray=new T.Raycaster();ray.setFromCamera(new T.Vector2(x/w*2-1,1-y/h*2),camera);const q=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),0),new T.Vector3());return q?{x:q.x,z:q.z}:null
 }
 function input(){const k=new Set([...keys,...touch.values()]);let i=keyboardIntent(k);if(i.x||i.y){target=null;held=null}else{if(held)target=pick(...held);if(target){i=roadCameraIntent(cam,p,target);if(!i.x&&!i.y)target=null}}return {...i,boost:keys.has('shift')||boostHeld}}
-function tick(dt){const i=input(),x=p.x,z=p.z,contact=driveOnRoad(p,i,dt,12*(1+(vehicle.bonus?.speed||0))*boost(state,i,dt),road,{angle:cam.angle});if(contact.blocked)contacts++;distance+=Math.hypot(p.x-x,p.z-z);updateRoadCamera(cam,p,dt,{distance:cameraDistance(p.velocity)});if(nav&&enemies.length){navTime+=dt;const start=performance.now(),selected=$('enemy-role').value;navResult=nav.update(enemies,p,navTime,dt,{role:e=>selected==='mixed'?(e.kind==='interceptor'?'interception':'pursuit'):selected});navMs=performance.now()-start}}
-function frame(now){try{acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;frameMs=frameMs?frameMs*.9+Math.min(1000,Math.max(0,now-(frame.previous||now)))*.1:16.67;frame.previous=now;stepsThisFrame=0;const simStart=performance.now();while(acc>=1/60&&stepsThisFrame<3){tick(1/60);acc-=1/60;stepsThisFrame++;if(performance.now()-simStart>=8)break}if(acc>=1/60){const excess=acc-acc%(1/60);droppedTime+=excess;acc-=excess}dimensions();renderView=view();const renderStart=performance.now();if(mode==='2d')draw2();else draw3();renderMs=performance.now()-renderStart;renderView=null;$('nitro').value=state.nitro;$('status').textContent='Speed: '+p.velocity.toFixed(1)+' units/s | Distance: '+distance.toFixed(1)+' | Contact frames: '+contacts+' | Clearance: '+vehicleClearance(p).toFixed(2)+' | '+(road.contains(p,vehicleClearance(p))?'On road':'INVALID POSITION');$('nav-status').textContent=navResult?'Enemies: '+enemies.length+' | Navigation: '+navMs.toFixed(2)+' ms/step | Queued: '+navResult.queued+' | Overlaps: '+navResult.traffic.overlaps+' | Plans: '+nav.stats().plans+' | Cache hits: '+nav.stats().fieldHits+' | FPS: '+(1000/Math.max(1,frameMs)).toFixed(0)+' | Render CPU: '+renderMs.toFixed(2)+' ms | Steps: '+stepsThisFrame+' | Dropped sim: '+droppedTime.toFixed(2)+' s':'';raf=requestAnimationFrame(frame)}catch(e){$('error').textContent=e.message}}
+function tick(dt){const i=input(),x=p.x,z=p.z,contact=driveOnRoad(p,i,dt,12*(1+(vehicle.bonus?.speed||0))*boost(state,i,dt),road,{angle:cam.angle});if(contact.blocked)contacts++;distance+=Math.hypot(p.x-x,p.z-z);updateRoadCamera(cam,p,dt,{distance:cameraDistance(p.velocity)});if(nav){navTime+=dt;const start=performance.now(),selected=$('enemy-role').value;if(gameplayMode()&&navTime>=nextPopulationCheck){nextPopulationCheck=navTime+.25;const v=roadSpawnView(cam,Math.max(1,host.clientWidth),Math.max(1,host.clientHeight),mode);recycled+=recycleRoadEnemies(road,spawnPoints,v,p,enemies,navTime,{marginFor:vehicleClearance,budget:4,onRecycle:e=>nav.forget(e)}).moved;fillGameplayPopulation(4)}navResult=nav.update(enemies,p,navTime,dt,{role:e=>selected==='mixed'?(e.kind==='interceptor'?'interception':'pursuit'):selected});navMs=performance.now()-start}}
+function frame(now){try{acc+=Math.min(.1,Math.max(0,(now-last)/1000));last=now;frameMs=frameMs?frameMs*.9+Math.min(1000,Math.max(0,now-(frame.previous||now)))*.1:16.67;frame.previous=now;stepsThisFrame=0;const simStart=performance.now();while(acc>=1/60&&stepsThisFrame<3){tick(1/60);acc-=1/60;stepsThisFrame++;if(performance.now()-simStart>=8)break}if(acc>=1/60){const excess=acc-acc%(1/60);droppedTime+=excess;acc-=excess}dimensions();renderView=view();const renderStart=performance.now();if(mode==='2d')draw2();else draw3();renderMs=performance.now()-renderStart;renderView=null;$('nitro').value=state.nitro;$('status').textContent='Speed: '+p.velocity.toFixed(1)+' units/s | Distance: '+distance.toFixed(1)+' | Contact frames: '+contacts+' | Clearance: '+vehicleClearance(p).toFixed(2)+' | '+(road.contains(p,vehicleClearance(p))?'On road':'INVALID POSITION');$('nav-status').textContent=navResult?'Enemies: '+enemies.length+'/'+requestedPopulation+' | Recycled: '+recycled+' | LOD: '+navResult.lodCounts.join('/')+' | Navigation: '+navMs.toFixed(2)+' ms/step | Queued: '+navResult.queued+' | Overlaps: '+navResult.traffic.overlaps+' | Plans: '+nav.stats().plans+' | Cache hits: '+nav.stats().fieldHits+' | FPS: '+(1000/Math.max(1,frameMs)).toFixed(0)+' | Render CPU: '+renderMs.toFixed(2)+' ms | Steps: '+stepsThisFrame+' | Dropped sim: '+droppedTime.toFixed(2)+' s':'';raf=requestAnimationFrame(frame)}catch(e){$('error').textContent=e.message}}
 function setMode(next){try{if(next==='3d')init3();mode=next;canvas.hidden=next!=='2d';if(renderer)renderer.domElement.hidden=next!=='3d';$('flat').setAttribute('aria-pressed',String(next==='2d'));$('three').setAttribute('aria-pressed',String(next==='3d'));$('error').textContent=''}catch(e){$('error').textContent=e.message}}
-$('deploy').onclick=deploy;$('clear-enemies').onclick=clearEnemies;$('escape-pressure').onchange=$('close-approaches').onchange=$('branches').onchange=$('traffic').onchange=()=>{if(nav){nav.reset();nav=createNavigationScheduler(road,{trafficEnabled:$('traffic').checked,branchApproaches:$('branches')?.checked??true,closeApproaches:$('close-approaches')?.checked??false,closeApproachPolicy:'opportunistic',escapePressure:$('escape-pressure')?.checked??false});navTime=0}};$('enemy-role').onchange=()=>{if(nav)for(const e of enemies)nav.invalidate(e)};$('flat').onclick=()=>setMode('2d');$('three').onclick=()=>setMode('3d');$('map').onchange=load;$('vehicle').onchange=reset;$('reset').onclick=reset;$('spawn').onclick=()=>{spawnIndex=(spawnIndex+Math.max(1,Math.floor(starts.length/8)))%starts.length;reset()};
+$('deploy').onclick=deploy;$('clear-enemies').onclick=clearEnemies;$('deployment').onchange=()=>{if(nav)deploy()};$('simulation').onchange=$('escape-pressure').onchange=$('close-approaches').onchange=$('branches').onchange=$('traffic').onchange=()=>{if(nav){nav.reset();nav=scheduler()}};$('enemy-role').onchange=()=>{if(nav)for(const e of enemies)nav.invalidate(e)};$('flat').onclick=()=>setMode('2d');$('three').onclick=()=>setMode('3d');$('map').onchange=load;$('vehicle').onchange=reset;$('reset').onclick=reset;$('spawn').onclick=()=>{spawnIndex=(spawnIndex+Math.max(1,Math.floor(starts.length/8)))%starts.length;reset()};
 const controls=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'];
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(controls.includes(k)&&!['SELECT','INPUT','TEXTAREA'].includes(document.activeElement?.tagName)){e.preventDefault();keys.add(k)}});addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',clearInput);document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput()});
 host.addEventListener('pointerdown',e=>{if(e.button!==0)return;host.setPointerCapture(e.pointerId);held=[e.clientX,e.clientY];target=pick(...held)});host.addEventListener('pointermove',e=>{if(held)held=[e.clientX,e.clientY]});for(const n of ['pointerup','pointercancel','lostpointercapture'])host.addEventListener(n,()=>held=null);
