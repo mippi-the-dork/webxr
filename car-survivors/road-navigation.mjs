@@ -48,7 +48,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   if(objective.direct&&road.contains(objective.goal,margin)&&!sweepRoadBoundary(road.boundary,e,objective.goal,margin,road.boundaryIndex))route={points:[{x:e.x,z:e.z},objective.goal]};
   if(closeApproaches&&trafficEnabled&&objective.kind==='pursuit'&&objective.direct&&route){
    const shoulder=closeApproachPoint(road,e,objective.goal,r.lateral,{margin});
-   if(shoulder)route={points:[{x:e.x,z:e.z},shoulder,objective.goal]};
+   if(shoulder)route={points:[{x:e.x,z:e.z},shoulder,objective.goal],requiredWaypoint:1};
   }
   if(!route){
    const shared=field(objective.goal,now);
