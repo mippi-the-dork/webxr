@@ -34,11 +34,13 @@ test('M08 version 11 route previews and saved expedition transitions preserve ac
    assert.deepEqual(options,routeOptions(legacy));
    for(const id of options){
     const before=JSON.stringify(r),preview=routePreview(r,id),old=routePreview(legacy,id);
-    assert.equal(JSON.stringify(r),before);assert.ok(validState(preview.battle));assert.equal(preview.condition,old.condition);
+    assert.equal(JSON.stringify(r),before);assert.ok(validState(preview.battle));
+    // Contextual conditions are deliberately selected against the actual versioned terrain.
+    // Different layouts may have different eligible/preferred conditions.
     if(Object.hasOwn(SPATIAL_LAYOUTS_V11,id)){
      assert.notDeepEqual(preview.battle.coordinates,old.battle.coordinates);
      assert.deepEqual(preview.battle.coordinates,encounterState(id,r.hp,r.modifiers,11).coordinates);
-    }else assert.deepEqual(preview.battle,old.battle);
+    }else {assert.equal(preview.condition,old.condition);assert.deepEqual(preview.battle,old.battle);}
    }
    const id=options.find(id=>Object.hasOwn(SPATIAL_LAYOUTS_V11,id)&&!observed.has(id))??options[seed%options.length];
    const preview=routePreview(r,id);assert.ok(enterNode(r,id));assert.deepEqual(r.battle,preview.battle);
