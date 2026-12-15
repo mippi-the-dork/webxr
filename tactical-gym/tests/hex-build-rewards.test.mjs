@@ -1264,7 +1264,7 @@ test('signature bosses recover through legal climbing routes but respect sealed 
   for(const u of s.units)if(!['b','v'].includes(u.id)){u.hp=0;u.ap=0;}
   const b=unit(s,'b'),v=unit(s,'v');b.role=role;b.pos=at(-2,0);v.pos=at(3,0);
   s.phase='enemy';b.ap=1;
-  const sealed=checkpoint(s);sealed.tiles[at(-2,1)].h=1;
+  const sealed=checkpoint(s);sealed.tiles[at(-2,1)].wall=true;
   const start=b.pos,health=b.hp,legal=targets(s,'b','move');
   const result=enemyAction(s);
   assert.equal(result.action,'move',role);
@@ -1281,5 +1281,32 @@ test('signature bosses recover through legal climbing routes but respect sealed 
    if(['strike','shove'].includes(choice?.action)){attacks++;break;}
   }
   assert.ok(attacks,role+' should eventually engage');
+ }
+});
+
+// S04-E: a cliff is expensive, not an impassable wall.
+test('universal Climb crosses one uphill hex at two AP without fall damage',()=>{
+ const s=encounterState('worldbreaker',null,[]);
+ const at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+ for(const u of s.units)if(!['b','v'].includes(u.id)){u.hp=0;u.ap=0;}
+ const b=unit(s,'b'),v=unit(s,'v');b.pos=at(0,0);v.pos=at(2,0);
+ const landing=at(1,0),other=at(0,1);
+ for(const p of [b.pos,v.pos,landing,other])s.tiles[p].wall=false;
+ s.tiles[b.pos].h=-2;s.tiles[landing].h=2;s.tiles[landing].surface='mud';s.tiles[other].h=-2;
+ s.phase='enemy';b.ap=1;assert.ok(!targets(s,b.id,'climb').includes(landing));
+ b.ap=2;assert.deepEqual(targets(s,b.id,'climb'),[landing]);
+ assert.ok(!targets(s,b.id,'move').includes(landing));
+ const before=b.hp;assert.ok(act(s,b.id,'climb',landing).ok);assert.equal(b.ap,0);assert.equal(b.hp,before);assert.equal(b.pos,landing);
+});
+test('trapped bosses and sentinels can spend two AP escaping a steep depression',()=>{
+ for(const role of ['worldbreaker','sentinel','glassoracle']){
+  const s=encounterState('worldbreaker',null,[]),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+  for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+  for(const u of s.units)if(!['b','v'].includes(u.id)){u.hp=0;u.ap=0;}
+  const b=unit(s,'b'),v=unit(s,'v');b.role=role;b.pos=at(0,0);v.pos=at(2,0);const landing=at(1,0);
+  for(const p of [b.pos,v.pos,landing])s.tiles[p].wall=false;
+  s.tiles[b.pos].h=-2;s.tiles[landing].h=2;s.phase='enemy';b.ap=2;
+  assert.equal(enemyAction(s).action,'climb',role);assert.equal(b.pos,landing,role);assert.equal(b.ap,0,role);
  }
 });
