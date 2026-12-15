@@ -3,7 +3,7 @@
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {createRoadFlowNavigation} from './road-flow-sandbox.mjs';
 import {createRoadCamera,updateRoadCamera} from './road-camera.mjs';
-import {roadSpawnView,createRoadSpawnCandidates,roadSpawnPosition,recycleRoadEnemies,persistentRoadEnemy,sandboxRecycleEligible} from './road-spawn.mjs';
+import {roadSpawnView,roadSpawnVisible,createRoadSpawnCandidates,roadSpawnPosition,recycleRoadEnemies,persistentRoadEnemy,sandboxRecycleEligible} from './road-spawn.mjs';
 import {driveOnRoad,vehicleClearance} from './vehicle-drive.mjs';
 import {cameraDistance} from './engine-state.mjs';
 import {smoothFlowVisualYaw} from './road-visual-yaw.mjs';
@@ -23,6 +23,7 @@ export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280
  function drive(input,dt,speed){const result=driveOnRoad(player,input,dt,speed,road,{angle:camera.angle});updateRoadCamera(camera,player,dt,{distance:cameraDistance(player.velocity)});return result}
  function spawn(spec,enemies){return roadSpawnPosition(road,points,view(),player,vehicleClearance(spec),{random,occupied:enemies.filter(e=>e.hp>0).map(e=>({x:e.x,z:e.z,margin:vehicleClearance(e)}))})}
  function update(enemies,dt){elapsed+=dt;const q=nav.update(enemies,player,elapsed,dt,{role:e=>e.kind==='interceptor'?'interception':'pursuit'});for(const e of enemies)e.visualYaw=smoothFlowVisualYaw(e.visualYaw,e.yaw,dt,e.velocity);return q}
- function recycle(enemies){if(elapsed<nextRecycle)return {moved:0,attempted:0};nextRecycle=elapsed+.25;return recycleRoadEnemies(road,points,view(),player,enemies,elapsed,{random,budget:4,marginFor:vehicleClearance,eligible:sandboxRecycleEligible,onRecycle:e=>{nav.forget(e);e.visualYaw=e.yaw}})}
- return Object.freeze({road,camera,initial,initialize,drive,spawn,update,recycle,view,forget:nav.forget,stats:nav.stats,canRetire:e=>!persistentRoadEnemy(e)});
+ function isDistant(e){return Math.hypot(e.x-player.x,e.z-player.z)>(persistentRoadEnemy(e)?140:100)&&!roadSpawnVisible(view(),e,vehicleClearance(e),100)}
+ function recycle(enemies,{persistentOnly=false}={}){if(elapsed<nextRecycle)return {moved:0,attempted:0};nextRecycle=elapsed+.25;return recycleRoadEnemies(road,points,view(),player,enemies,elapsed,{random,budget:4,marginFor:vehicleClearance,eligible:e=>sandboxRecycleEligible(e)&&(!persistentOnly||persistentRoadEnemy(e)),onRecycle:e=>{nav.forget(e);e.visualYaw=e.yaw}})}
+ return Object.freeze({road,camera,initial,initialize,drive,spawn,update,recycle,view,isDistant,forget:nav.forget,stats:nav.stats,canRetire:e=>!persistentRoadEnemy(e)});
 }

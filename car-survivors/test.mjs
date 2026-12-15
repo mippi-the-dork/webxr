@@ -21,6 +21,7 @@ await import('./test-road-sandbox-recycling.mjs');
 await import('./test-road-campaign-session.mjs');
 await import('./test-road-campaign-combat.mjs');
 await import('./test-road-combat-geometry.mjs');
+await import('./test-road-campaign-director.mjs');
 await import('./test-road-flow-objective.mjs');
 await import('./test-road-flow-visual-yaw.mjs');
 await import('./test-driving-sandbox-controls.mjs');
