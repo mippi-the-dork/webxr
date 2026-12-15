@@ -17,6 +17,20 @@ for(let i=0;i<20;i++){const target=routeWaypoint(stationary,P(0,0),open,{margin:
 assert.equal(stationary.cursor,6);
 const wall={contains:()=>true,boundary:{segments:[{a:P(5,-5),b:P(5,5)}]}};
 f=createRouteFollower({points:[P(0,0),P(2,0),P(10,0)]});assert.deepEqual(routeWaypoint(f,P(0,0),wall,{margin:1,lookAhead:20}),P(2,0));
+// Required behavioral waypoint cannot be bypassed even with unlimited lookahead.
+const required=createRouteFollower({points:[P(0,0),P(5,2),P(10,0)],requiredWaypoint:1});
+assert.deepEqual(routeWaypoint(required,P(0,0),open,{margin:1,lookAhead:50}),P(5,2));
+assert.deepEqual(routeWaypoint(required,P(4,1.5),open,{margin:1,lookAhead:50}),P(5,2));
+assert.deepEqual(routeWaypoint(required,P(5,2),open,{margin:1,lookAhead:50}),P(10,0));
+// Failed clearance must not become a valid cached target on the next frame.
+const blockedRoad={contains:p=>p.x<5,boundary:{segments:[]}};
+const blocked=createRouteFollower({points:[P(0,0),P(10,0)]});
+const blockedCar={...P(0,0),kind:'car',hp:10,size:.72,speed:5,velocity:0};
+for(let i=0;i<3;i++){
+ const q=steerRoadEnemy(blockedCar,blocked,blockedRoad,1/60,{decisionInterval:.1});
+ assert.ok(q.blocked&&!q.contact);assert.equal(blocked.decisionValid,false);assert.equal(blockedCar.x,0);
+}
+console.log('Required waypoint and invalid cache fixtures passed');
 const results=[];
 for(const id of ['scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),nodes=road.map.graph.nodes,goal=nodes[Math.floor(nodes.length/2)],field=createDestinationField(road.map.graph,goal);
