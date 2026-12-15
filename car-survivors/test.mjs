@@ -8,6 +8,7 @@ await import('./test-road-dressing.mjs');
 await import('./test-road-runtime.mjs');
 await import('./test-road-surface-grid.mjs');
 await import('./test-road-clearance-grid.mjs');
+await import('./test-road-chunk-window.mjs');
 await import('./test-road-collision.mjs');
 await import('./test-road-sweep.mjs');
 await import('./test-road-camera.mjs');
