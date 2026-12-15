@@ -1,4 +1,5 @@
 // Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
+import {SPATIAL_LAYOUTS_V11} from './hex-layout-v11.mjs';
 import {hexDisk} from './hex.mjs';
 import {authoredFootprint,DEFAULT_HERO_DEPLOYMENT} from './hex-layout-authoring.mjs';
 import {createState,CLASSES,MAX_AP,practice,occupant} from './hex-combat.mjs';
@@ -99,7 +100,7 @@ export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverrid
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'&&!layoutOverride){s=practice();s.encounter=id;}else{
- const layout=layoutOverride??(layoutVersion>=10?ACCEPTED_LAYOUTS[id]:null)??(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const custom=layout&&(layoutOverride||layout.omit||layout.players||layout.enemies?.some(e=>e.length>5));const cells=(custom?authoredFootprint(layout):hexDisk(layout?.radius??3)).map(coord=>({coord,h:0}));
+ const layout=layoutOverride??(layoutVersion>=11?SPATIAL_LAYOUTS_V11[id]:null)??(layoutVersion>=10?ACCEPTED_LAYOUTS[id]:null)??(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const custom=layout&&(layoutOverride||layout.omit||layout.players||layout.enemies?.some(e=>e.length>5));const cells=(custom?authoredFootprint(layout):hexDisk(layout?.radius??3)).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
