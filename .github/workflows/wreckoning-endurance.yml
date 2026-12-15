@@ -1,10 +1,6 @@
 name: Wreckoning endurance tests
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'car-survivors/test-road-endurance.mjs'
-      - '.github/workflows/wreckoning-endurance.yml'
 permissions:
   contents: read
 jobs:

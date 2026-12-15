@@ -4,7 +4,14 @@ on:
   push:
     paths:
       - 'car-survivors/**'
+      - '!car-survivors/test*.mjs'
+      - '!car-survivors/benchmark*.mjs'
+      - '!car-survivors/**/*.md'
+      - 'ice-cream-park/vendor/three.module.js'
       - '.github/workflows/wreckoning-browser.yml'
+concurrency:
+  group: wreckoning-browser-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   chromium:
     runs-on: ubuntu-24.04
@@ -23,6 +30,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
+          retention-days: 7
           name: wreckoning-browser-results
           path: |
             car-survivors/browser-artifacts/
