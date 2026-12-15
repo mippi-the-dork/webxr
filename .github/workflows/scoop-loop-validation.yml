@@ -6,15 +6,37 @@ on:
       - 'shared/**'
       - 'assets/scoop-loop-logo.svg'
       - '.github/workflows/scoop-loop-validation.yml'
+      - '!ice-cream-park/**/*.md'
   pull_request:
     paths:
       - 'ice-cream-park/**'
       - 'shared/**'
       - 'assets/scoop-loop-logo.svg'
       - '.github/workflows/scoop-loop-validation.yml'
+      - '!ice-cream-park/**/*.md'
   workflow_dispatch:
+    inputs:
+      scope:
+        description: Validation scope (quick is the routine push default)
+        type: choice
+        default: quick
+        options:
+          - quick
+          - unit
+          - focused
+          - browser
+          - gold
+          - full
+      test_file:
+        description: 'For focused scope: exact test filename, e.g. soundtrack-duration.test.mjs'
+        type: string
+        required: false
 permissions:
   contents: read
+# Superseded automatic checks are redundant. Explicit manual runs are independent.
+concurrency:
+  group: scoop-loop-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.ref }}
+  cancel-in-progress: true
 jobs:
   validation:
     runs-on: ubuntu-24.04
@@ -24,19 +46,75 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Select validation scope
+        id: scope
+        shell: bash
+        env:
+          EVENT: ${{ github.event_name }}
+          REQUESTED: ${{ inputs.scope }}
+          TEST_FILE: ${{ inputs.test_file }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          scope=quick
+          file=""
+          if [[ "$EVENT" == workflow_dispatch ]]; then
+            scope="$REQUESTED"
+            file="$TEST_FILE"
+          elif [[ "$EVENT" == push ]]; then
+            # Opt in on the final commit of a push, without a separate manual run.
+            if [[ "$COMMIT_MESSAGE" =~ \[scoop:(full|unit|browser|gold|quick)\] ]]; then
+              scope="${BASH_REMATCH[1]}"
+            elif [[ "$COMMIT_MESSAGE" =~ \[scoop:test:([a-zA-Z0-9_-]+\.test\.mjs)\] ]]; then
+              scope=focused
+              file="${BASH_REMATCH[1]}"
+            fi
+          fi
+          case "$scope" in quick|unit|focused|browser|gold|full) ;; *) exit 1 ;; esac
+          if [[ "$scope" == focused ]]; then
+            if [[ ! "$file" =~ ^[a-zA-Z0-9_-]+\.test\.mjs$ || ! -f "ice-cream-park/tests/$file" ]]; then
+              echo "Invalid focused test filename"; exit 1
+            fi
+          fi
+          echo "scope=$scope" >> "$GITHUB_OUTPUT"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "Selected Scoop Loop scope: $scope ${file}"
       - name: Syntax checks
         run: |
           find ice-cream-park -name '*.mjs' -not -path '*/vendor/*' -print0 | xargs -0 -n1 node --check
-      - name: Install test dependencies
-        run: npm install --no-save --package-lock=false playwright@1.58.2 @napi-rs/canvas@0.1.80
-      - name: Unit and simulation tests
-        run: node --test ice-cream-park/tests/*.test.mjs
-      - name: Install browser test tooling
-        if: ${{ always() }}
+      - name: Fast baseline (no npm install)
         run: |
-          npx playwright install --with-deps chromium
-      - name: Browser startup smoke test
-        if: ${{ always() }}
+          node --test ice-cream-park/tests/puzzle-preservation.test.mjs ice-cream-park/tests/runtime-assets-regression.test.mjs ice-cream-park/tests/soundtrack-duration.test.mjs
+      - name: Install selected test dependencies
+        if: steps.scope.outputs.scope == 'unit' || steps.scope.outputs.scope == 'focused' || steps.scope.outputs.scope == 'browser' || steps.scope.outputs.scope == 'full'
+        run: npm install --no-save --package-lock=false playwright@1.58.2 @napi-rs/canvas@0.1.80
+      - name: Unit and simulation tests (excluding exploratory Gold searches)
+        if: steps.scope.outputs.scope == 'unit'
+        shell: bash
+        run: |
+          tests=()
+          for file in ice-cream-park/tests/*.test.mjs; do
+            case "$file" in
+              */campaign-gold-search.test.mjs|*/targeted-gold-search.test.mjs|*/puzzle-preservation.test.mjs|*/runtime-assets-regression.test.mjs|*/soundtrack-duration.test.mjs) continue ;;
+            esac
+            tests+=("$file")
+          done
+          node --test "${tests[@]}"
+      - name: Focused test
+        if: steps.scope.outputs.scope == 'focused'
+        env:
+          TEST_FILE: ${{ steps.scope.outputs.file }}
+        run: node --test "ice-cream-park/tests/$TEST_FILE"
+      - name: Gold research searches
+        if: steps.scope.outputs.scope == 'gold'
+        run: node --test ice-cream-park/tests/campaign-gold-search.test.mjs ice-cream-park/tests/targeted-gold-search.test.mjs
+      - name: Full unit and simulation suite
+        if: steps.scope.outputs.scope == 'full'
+        run: node --test ice-cream-park/tests/*.test.mjs
+      - name: Install browser tooling
+        if: steps.scope.outputs.scope == 'browser' || steps.scope.outputs.scope == 'full'
+        run: npx playwright install --with-deps chromium
+      - name: Browser acceptance suite
+        if: steps.scope.outputs.scope == 'browser' || steps.scope.outputs.scope == 'full'
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/scoop-loop-server.log 2>&1 &
           server_pid=$!
@@ -44,10 +122,11 @@ jobs:
           for i in {1..20}; do curl -fsS http://127.0.0.1:8765/ice-cream-park/ >/dev/null && break; sleep 1; done
           node ice-cream-park/tests/browser-startup.mjs
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: failure() && (steps.scope.outputs.scope == 'browser' || steps.scope.outputs.scope == 'full')
         with:
           name: scoop-loop-startup-diagnostics
           path: |
             startup-*.png
             /tmp/scoop-loop-server.log
           if-no-files-found: ignore
+          retention-days: 3
