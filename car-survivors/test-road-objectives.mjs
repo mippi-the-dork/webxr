@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {buildRoadGraph} from './road-graph.mjs';
-import {predictRoadPosition,pursuitObjective,interceptionObjective} from './road-objectives.mjs';
+import {predictRoadPosition,pursuitObjective,interceptionObjective,closeApproachPoint} from './road-objectives.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
 const P=(x,z)=>({x,z}),near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6);
 const graph=buildRoadGraph([{points:[P(0,0),P(50,0),P(100,0)]},{points:[P(50,0),P(50,50)]}]);
@@ -28,3 +28,16 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  results.push({id,queries:30,intercepts});
 }
 console.log('Pursuit and interception objective fixtures passed '+JSON.stringify(results));
+
+const shoulderRoad={...road,contains:(p,m=0)=>Math.abs(p.z)<=18-m};
+const origin=P(0,0),target=P(10,0);
+const left=closeApproachPoint(shoulderRoad,origin,target,-1),right=closeApproachPoint(shoulderRoad,origin,target,1);
+assert.ok(left.z<0&&right.z>0);near(left.x,right.x);near(left.z,-right.z);
+assert.equal(closeApproachPoint(shoulderRoad,origin,P(4,0),1),null);
+assert.equal(closeApproachPoint(shoulderRoad,origin,P(19,0),1),null);
+assert.equal(closeApproachPoint(shoulderRoad,origin,target,.1),null);
+const oneSide={...road,contains:p=>p.z<=0};
+assert.ok(closeApproachPoint(oneSide,origin,target,1).z<0);
+const narrow={...road,contains:p=>Math.abs(p.z)<.1};
+assert.equal(closeApproachPoint(narrow,origin,target,1),null);
+console.log('Close approach shoulder and fallback fixtures passed');
