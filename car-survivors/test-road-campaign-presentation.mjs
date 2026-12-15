@@ -1,9 +1,11 @@
 import assert from 'node:assert/strict';
-import {create} from './sim.mjs';
+import {create,step} from './sim.mjs';
+import {vehicleClearance,directionToFrame} from './vehicle-drive.mjs';
+import {roadCameraScreen,roadCameraPick} from './road-camera.mjs';
 import {rulesFor} from './stages.mjs';
 import {campaignRoad,campaignCamera,drawAuthoredRoad2D} from './road-campaign-presentation.mjs';
 const legacy=create();assert.equal(campaignRoad(legacy),null);assert.equal(campaignCamera(legacy),null);
-for(const id of ['gridlock','final']){
+for(const id of ['scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(id),{authoredRoad:true,manualEncounters:true});
  assert.equal(campaignRoad(s),s.roadSession.road);assert.equal(campaignCamera(s),s.roadSession.camera);
  let fills=0,strokes=0,points=0;
@@ -12,3 +14,27 @@ for(const id of ['gridlock','final']){
  assert.ok(fills>1&&strokes===1&&points>100);
 }
 console.log('FF15.5a authored campaign presentation passed');
+
+ // Exercise the actual campaign step, not only the isolated road session.
+for(const id of ['scrap-city','terminal','gridlock','training','final']){
+ const s=create(123,null,{},rulesFor(id),{authoredRoad:true,manualEncounters:true}),session=s.roadSession,p=s.p,c=session.camera;
+ s.invuln=100;s.weapons=[];s.ranks={};
+ const start={x:p.x,z:p.z},forward=directionToFrame(Math.sin(p.yaw),Math.cos(p.yaw),c.angle);
+ let travel=0;
+ for(let i=0;i<360;i++){
+  const before={x:p.x,z:p.z},a=i<180?0:(i-180)/60;
+  const input={x:forward.x*Math.cos(a)-forward.y*Math.sin(a),y:forward.y*Math.cos(a)+forward.x*Math.sin(a),boost:i>=60&&i<120};
+  step(s,input,1/60);
+  travel+=Math.hypot(p.x-before.x,p.z-before.z);
+  assert.ok(session.road.contains(p,vehicleClearance(p)),id+' player containment');
+  assert.ok(Number.isFinite(c.x)&&Number.isFinite(c.z)&&Number.isFinite(c.distance)&&c.distance>0,id+' camera finite');
+  assert.ok(Math.hypot(c.x-p.x,c.z-p.z)<15,id+' camera follows player');
+  for(const [w,h] of [[1280,720],[390,844]]){
+   const scale=Math.min(w/78,h/51)*33/c.distance,[x,y]=roadCameraScreen(c,p,w,h,scale),q=roadCameraPick(c,x,y,w,h,scale);
+   assert.ok(Math.hypot(q.x-p.x,q.z-p.z)<1e-7,id+' camera projection round trip');
+   assert.ok(x>=0&&x<=w&&y>=0&&y<=h,id+' player on screen');
+  }
+ }
+ assert.ok(travel>6,id+' player travel');assert.ok(s.started,id+' start gate');
+ console.log('FF15.7a campaign movement/camera',id,JSON.stringify({travel,displacement:Math.hypot(p.x-start.x,p.z-start.z),time:s.time}));
+}
