@@ -66,11 +66,20 @@ const TRAVERSAL_LAYOUTS={
  farstones:{...EXPANSION_LAYOUTS.farstones,objective:['patrol',[[-3,-1],[2,0],[4,-3]],5]},
  longroad:{...EXPANSION_LAYOUTS.longroad,h:[[0,0,2],[1,0,2],[2,0,1],[3,-1,1],[0,1,1]],walls:[[0,-1],[1,-2],[1,1]],mud:[[0,2],[1,2]],enemies:[['b',2,-2,7,'breaker'],['m',3,-1,6,'hunter'],['b2',2,1,6,'sentinel']]}
 };
-export function encounterState(id,hp=null,mods=[],layoutVersion=7){
+// Version 8: refine crossing resistance and provide conventional climbing
+// approaches to elevated objectives without removing their height advantage.
+const ACCESS_LAYOUTS={
+ pilgrim:{...TRAVERSAL_LAYOUTS.pilgrim,mud:[[0,-3],[0,-2],[0,-1],[0,0],[0,1],[0,2],[0,3],[1,0],[1,1]],walls:[[1,-2],[0,-1]]},
+ longroad:{...TRAVERSAL_LAYOUTS.longroad,mud:[...Array.from({length:9},(_,i)=>[0,i-4]),...Array.from({length:8},(_,i)=>[1,i-4])]},
+ farhaven:{...EXPANSION_LAYOUTS.farhaven,h:[...EXPANSION_LAYOUTS.farhaven.h,[3,-2,1]]},
+ threepaths:{...EXPANSION_LAYOUTS.threepaths,h:[...EXPANSION_LAYOUTS.threepaths.h,[-2,-1,1],[-1,2,1],[2,-2,1]]},
+ riftpatrol:{...EXPANSION_LAYOUTS.riftpatrol,h:[...EXPANSION_LAYOUTS.riftpatrol.h,[-1,-1,1],[2,-2,1],[2,1,1]]}
+};
+export function encounterState(id,hp=null,mods=[],layoutVersion=8){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ const layout=(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
