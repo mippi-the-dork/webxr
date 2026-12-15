@@ -8,7 +8,7 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 import {handling,approach} from './handling.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true}={}){
  if(!['required','opportunistic'].includes(closeApproachPolicy))throw Error('Invalid close approach policy');
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(decisionInterval)||decisionInterval<0)throw Error('Invalid decision interval');
@@ -51,8 +51,17 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   if(age>=refreshTime&&dist(p,r.playerAt)>.75)return 'refresh';
   return null;
  }
+ // Geometry is stable for a given chassis, kind and size. Keep the cache
+ // on the existing navigation record, including explicit invalidation on change.
+ function steeringClearance(e,r){
+  if(!cacheSteeringClearance)return vehicleClearance(e);
+  if(r.clearance===undefined||r.clearanceKind!==e.kind||r.clearanceChassis!==e.chassisId||r.clearanceSize!==e.size){
+   r.clearance=vehicleClearance(e);r.clearanceKind=e.kind;r.clearanceChassis=e.chassisId;r.clearanceSize=e.size;
+  }
+  return r.clearance;
+ }
  function plan(e,r,p,now,role){
-  const margin=vehicleClearance(e);
+  const margin=steeringClearance(e,r);
   const objective=role==='interception'?interceptionObjective(road,e,p):escapePressure&&trafficEnabled&&r.lateral>.65&&r.objective?.kind!=='escape-pressure'?escapePressureObjective(road,e,p,{margin,fieldFor:goal=>field(goal,now,0,true)}):pursuitObjective(road,e,p,{margin});
   let route=objective.route;
   if(objective.direct&&road.contains(objective.goal,margin)&&!sweepRoadBoundary(road.boundary,e,objective.goal,margin,road.boundaryIndex))route={points:[{x:e.x,z:e.z},objective.goal]};
@@ -103,7 +112,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   for(const e of active){
    const r=records.get(e);if(e.frozen>0)continue;
    const before={x:e.x,z:e.z};
-   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{speedScale:scales?.get(e)??1,decisionInterval,profile:detail,trafficSide:traffic?(r.passSide||(r.lateral<0?-1:1)):0});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
+   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{margin:steeringClearance(e,r),speedScale:scales?.get(e)??1,decisionInterval,profile:detail,trafficSide:traffic?(r.passSide||(r.lateral<0?-1:1)):0});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
     r.stall=!q.arrived&&dist(before,e)<.01&&dt>0?r.stall+dt:0;
    }else{const h=e.handling||handling(null,e.kind);e.velocity=approach(e.velocity||0,0,30*h.braking,dt)}
    r.last={x:e.x,z:e.z};
