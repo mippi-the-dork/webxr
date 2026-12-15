@@ -3,12 +3,12 @@ import {lateralPreference,spreadRoadRoute} from './road-lateral.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
 import {createDestinationField} from './road-routing.mjs';
 import {createRouteFollower,steerRoadEnemy} from './road-follow.mjs';
-import {pursuitObjective,interceptionObjective} from './road-objectives.mjs';
+import {pursuitObjective,interceptionObjective,closeApproachPoint} from './road-objectives.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 import {handling,approach} from './handling.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false}={}){
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(decisionInterval)||decisionInterval<0)throw Error('Invalid decision interval');
  if(!Number.isInteger(budget)||budget<1||!Number.isInteger(fieldLimit)||fieldLimit<1||![commitTime,goalShift,refreshTime,stallTime,fieldShift,fieldAge,retryTime].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid navigation scheduler settings');
@@ -46,6 +46,10 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   const objective=role==='interception'?interceptionObjective(road,e,p):pursuitObjective(road,e,p,{margin});
   let route=objective.route;
   if(objective.direct&&road.contains(objective.goal,margin)&&!sweepRoadBoundary(road.boundary,e,objective.goal,margin,road.boundaryIndex))route={points:[{x:e.x,z:e.z},objective.goal]};
+  if(closeApproaches&&trafficEnabled&&objective.kind==='pursuit'&&objective.direct&&route){
+   const shoulder=closeApproachPoint(road,e,objective.goal,r.lateral,{margin});
+   if(shoulder)route={points:[{x:e.x,z:e.z},shoulder,objective.goal]};
+  }
   if(!route){
    const shared=field(objective.goal,now);
    route=shared?.routeFrom(e,{approach:branchApproaches&&trafficEnabled&&r.lateral>.45&&dist(e,objective.goal)>24?1:0});
