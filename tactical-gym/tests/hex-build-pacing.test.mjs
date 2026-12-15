@@ -1,0 +1,102 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {newExpedition,settleBattle,rewardOptions,chooseReward,campOptions,campPreview,chooseCamp,routeOptions,enterNode,validExpedition} from '../hex-expedition.mjs';
+import {MODIFIERS,unit,unitActions,actionSpec,baseAP,reserveCapacity,activeStoneSets} from '../hex-combat.mjs';
+import {encounterState} from '../hex-encounters.mjs';
+const heroes=['v','r','g'],full={v:12,r:8,g:9};
+const mean=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*100)/100:null;
+const cache=new Map();
+// Use a fixed full-squad reference battlefield to isolate build effects from
+// geometry, attrition and the emergency last-survivor attack.
+function snapshot(mods){
+ const key=[...mods].sort().join('|');if(cache.has(key))return cache.get(key);
+ const s=encounterState('ridge',full,mods,11);
+ const result={sets:activeStoneSets(mods),heroes:Object.fromEntries(heroes.map(id=>{
+  const u=unit(s,id),actions=unitActions(s,id);
+  return [id,{ap:baseAP(u),reserve:reserveCapacity(u),actions:Object.fromEntries(actions.map(a=>{const x=actionSpec(s,id,a);return [a,{cost:x.cost,damage:x.damage,range:x.range}];}))}];
+ }))};cache.set(key,result);return result;
+}
+function delta(before,after){
+ const a=snapshot(before),b=snapshot(after),d={unlocks:[],lostActions:[],economy:0,range:0,damage:0,sets:[],lostSets:[],jobs:[],unclassified:[]};
+ for(const id of heroes){
+  const x=a.heroes[id],y=b.heroes[id];
+  if(y.ap>x.ap)d.economy++;if(y.reserve>x.reserve)d.economy++;
+  for(const [action,now] of Object.entries(y.actions)){
+   const old=x.actions[action];if(!old){d.unlocks.push(id+':'+action);continue;}
+   if(now.cost<old.cost)d.economy++;if(now.range>old.range)d.range++;if(now.damage>old.damage)d.damage++;
+  }
+  for(const action of Object.keys(x.actions))if(!Object.hasOwn(y.actions,action))d.lostActions.push(id+':'+action);
+ }
+ d.sets=b.sets.filter(id=>!a.sets.includes(id));d.lostSets=a.sets.filter(id=>!b.sets.includes(id));
+ const gained=after.filter(id=>!before.includes(id));d.jobs=gained.filter(id=>MODIFIERS[id]?.job);
+ // An unclassified effect is NOT evidence of a passive or of an insignificant upgrade.
+ if(!d.unlocks.length&&!d.economy&&!d.range&&!d.damage&&!d.sets.length)d.unclassified=gained;
+ return d;
+}
+const capability=d=>d.unlocks.length+d.economy+d.range+d.sets.length;
+function score(d,policy){
+ if(policy==='ability')return 20*d.unlocks.length+5*d.economy+3*d.range+4*d.sets.length+2*d.jobs.length+d.damage;
+ if(policy==='specialize')return 20*d.jobs.length+12*d.sets.length+5*d.unlocks.length+3*d.economy+d.range+d.damage;
+ return 0;
+}
+function sample(length,seed,policy){
+ const r=newExpedition(seed,null,length),first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
+ let unlocks=0,economy=0,range=0,damage=0,sets=0,jobs=0,unclassified=0,longestDrought=0,drought=0,terminalUnlocks=0,abilityExposure=0,capabilityStages=0,campAcquisitions=0;
+ const stageEvents=[];
+ const mark=(key,stage)=>{if(first[key]===null)first[key]=stage;};
+ function offered(d,stage){
+  if(d.unlocks.length)mark('abilityOffer',stage);
+  if(d.jobs.length)mark('jobOffer',stage);
+  for(const id of heroes)if(d.unlocks.some(a=>a.startsWith(id+':'))&&perHero[id].firstAbilityOffer===null)perHero[id].firstAbilityOffer=stage;
+ }
+ function acquired(before,after,stage){
+  const d=delta(before,after);unlocks+=d.unlocks.length;economy+=d.economy;range+=d.range;damage+=d.damage;sets+=d.sets.length;jobs+=d.jobs.length;unclassified+=d.unclassified.length;
+  if(d.unlocks.length){mark('ability',stage);abilityExposure+=d.unlocks.length*(length-stage);if(stage===length)terminalUnlocks+=d.unlocks.length;}
+  if(d.jobs.length)mark('job',stage);if(d.sets.length)mark('set',stage);
+  for(const id of heroes){if(d.unlocks.some(a=>a.startsWith(id+':'))&&perHero[id].firstAbility===null)perHero[id].firstAbility=stage;perHero[id].investment+=after.filter(m=>!before.includes(m)&&MODIFIERS[m]?.unit===id).length;}
+  return capability(d)>0;
+ }
+ for(let i=0;i<length;i++){
+  const stage=i+1;let changed=false;
+  r.battle.outcome='victory';assert.ok(settleBattle(r));
+  const offers=rewardOptions(r).filter(id=>MODIFIERS[id]);const candidates=offers.map(id=>({id,d:delta(r.modifiers,[...r.modifiers,id])}));
+  for(const x of candidates)offered(x.d,stage);
+  const pick=policy==='general'?candidates[(seed+i)%candidates.length]:[...candidates].sort((a,b)=>score(b.d,policy)-score(a.d,policy))[0];
+  let before=[...r.modifiers];assert.ok(chooseReward(r,pick?.id??'skip'));changed=acquired(before,r.modifiers,stage)||changed;
+  if(i<length-1){
+   const camps=campOptions(r);
+   if(camps.length){
+    const choices=camps.filter(o=>o.id!=='leave').map(o=>{const p=campPreview(r,o.id);return {id:o.id,p,d:delta(r.modifiers,p.modifiers)};});
+    for(const x of choices)offered(x.d,stage);
+    // One free activity only; do not pretend all paid and free offers can be combined.
+    const free=choices.filter(x=>! /^(buy|medic)-/.test(x.id)&&x.p.modifiers.some(m=>!r.modifiers.includes(m))&&!x.d.lostActions.length&&!x.d.lostSets.length);
+    const activity=policy==='general'?free[0]:[...free].sort((a,b)=>score(b.d,policy)-score(a.d,policy))[0];
+    before=[...r.modifiers];assert.ok(chooseCamp(r,activity?.id??'leave'));campAcquisitions+=r.modifiers.filter(m=>!before.includes(m)).length;changed=acquired(before,r.modifiers,stage)||changed;
+   }
+   const routes=routeOptions(r);assert.ok(routes.length);assert.ok(enterNode(r,routes[(seed+i)%routes.length]));assert.ok(validExpedition(r));
+  }
+  if(changed){capabilityStages++;drought=0;}else if(stage<length){drought++;longestDrought=Math.max(longestDrought,drought);}
+  stageEvents.push({stage,changed});
+ }
+ assert.equal(r.status,'victory');
+ for(const [offer,claim] of [['abilityOffer','ability'],['jobOffer','job']])if(first[claim]!==null)assert.ok(first[offer]!==null&&first[offer]<=first[claim]);
+ return {length,seed,policy,first,perHero,unlocks,economy,range,damage,sets,jobs,unclassified,longestDrought,terminalUnlocks,abilityExposure,capabilityStages,campAcquisitions,finalBuild:[...r.modifiers].sort(),stageEvents};
+}
+test('E5A capability classification distinguishes unlocks, numeric changes and unresolved effects',()=>{
+ assert.ok(delta([],['whirlwind']).unlocks.includes('v:cleave'));
+ assert.ok(delta([],['edge']).damage>0);
+ assert.equal(delta([],['edge']).unlocks.length,0);
+ assert.ok(delta([],['pursuit']).unclassified.includes('pursuit'));
+ assert.equal(delta(['stance'],['stance','guardian']).unlocks.length,0);
+});
+test('E5A build progression audit across lengths and acquisition policies',()=>{
+ const rows=[];for(const length of [12,24,36])for(const policy of ['general','ability','specialize'])for(const seed of [7,17,43,79])rows.push(sample(length,seed,policy));
+ const grouped=[];
+ for(const length of [12,24,36])for(const policy of ['general','ability','specialize']){
+  const g=rows.filter(r=>r.length===length&&r.policy===policy),timing={};
+  for(const k of ['abilityOffer','ability','jobOffer','job','set']){const times=g.map(r=>r.first[k]).filter(x=>x!==null);timing[k]={observed:times.length,mean:mean(times)};}
+  grouped.push({length,policy,timing,heroes:Object.fromEntries(heroes.map(id=>[id,{firstOffer:mean(g.map(r=>r.perHero[id].firstAbilityOffer).filter(x=>x!==null)),firstAbility:mean(g.map(r=>r.perHero[id].firstAbility).filter(x=>x!==null)),abilityObserved:g.filter(r=>r.perHero[id].firstAbility!==null).length,investment:mean(g.map(r=>r.perHero[id].investment))}])),...Object.fromEntries(['unlocks','economy','range','damage','sets','jobs','unclassified','longestDrought','terminalUnlocks','abilityExposure','capabilityStages','campAcquisitions'].map(k=>[k,mean(g.map(r=>r[k]))])),uniqueBuilds:new Set(g.map(r=>r.finalBuild.join('|'))).size});
+ }
+ console.log('S05_E5A '+JSON.stringify(grouped));
+ cache.clear();
+});
