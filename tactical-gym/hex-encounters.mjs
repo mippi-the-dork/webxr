@@ -1,5 +1,6 @@
 // Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
 import {hexDisk} from './hex.mjs';
+import {authoredFootprint,DEFAULT_HERO_DEPLOYMENT} from './hex-layout-authoring.mjs';
 import {createState,CLASSES,MAX_AP,practice,occupant} from './hex-combat.mjs';
 import {EXPANSION_LAYOUTS} from './hex-expansion.mjs';
 import {REVISED_LAYOUTS,VARIETY_LAYOUTS} from './hex-layout-revisions.mjs';
@@ -94,18 +95,18 @@ const ACCEPTED_LAYOUTS={
  obsidian:{...EXPANSION_LAYOUTS.obsidian,h:[...EXPANSION_LAYOUTS.obsidian.h,[-1,-1,1],[0,-2,1],[1,-1,1]]},
  worldbreaker:{...EXPANSION_LAYOUTS.worldbreaker,h:[...EXPANSION_LAYOUTS.worldbreaker.h,[-1,1,1],[1,0,-1],[0,-1,1]]}
 };
-export function encounterState(id,hp=null,mods=[],layoutVersion=10){
+export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverride=null){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
- if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=(layoutVersion>=10?ACCEPTED_LAYOUTS[id]:null)??(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ if(id==='ridge'&&!layoutOverride){s=practice();s.encounter=id;}else{
+ const layout=layoutOverride??(layoutVersion>=10?ACCEPTED_LAYOUTS[id]:null)??(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const custom=layout&&(layoutOverride||layout.omit||layout.players||layout.enemies?.some(e=>e.length>5));const cells=(custom?authoredFootprint(layout):hexDisk(layout?.radius??3)).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
  const units=[];const add=(id,q,r,face,hp=CLASSES[kinds[id]].hp,role)=>units.push({id,kind:kinds[id],team:['v','r','g'].includes(id)?'player':'enemy',pos:at(q,r),hp,face,ap:MAX_AP,...(role?{role}:{})});
- add('v',-2,0,0);add('r',-2,1,0);add('g',-1,1,0);
+ for(const [id,q,r,face=0] of layout?.players??DEFAULT_HERO_DEPLOYMENT)add(id,q,r,face);
  let objective=null;
- if(layout){for(const [k,q,r,h,role] of layout.enemies)add(k,q,r,3,h,role);heights(layout.h);walls(layout.walls);mud(layout.mud);if(layout.objective){const [kind,zone,limit,target]=layout.objective;objective={kind,zone:zone.map(([q,r])=>at(q,r)),limit,held:0,...(kind==='assassinate'?{target}:{}),...(['construct','demolish'].includes(kind)?{height:target}:{}),...(['escort','rescue'].includes(kind)?{escort:'g'}:{}),...(kind==='patrol'?{visited:[]}: {})};if(kind==='defend')for(const i of objective.zone)cells[i].immutable=true;}}
+ if(layout){for(const [k,q,r,h,role,face=3] of layout.enemies)add(k,q,r,face,h,role);heights(layout.h);walls(layout.walls);mud(layout.mud);if(layout.objective){const [kind,zone,limit,target]=layout.objective;objective={kind,zone:zone.map(([q,r])=>at(q,r)),limit,held:0,...(kind==='assassinate'?{target}:{}),...(['construct','demolish'].includes(kind)?{height:target}:{}),...(['escort','rescue'].includes(kind)?{escort:'g'}:{}),...(kind==='patrol'?{visited:[]}: {})};if(kind==='defend')for(const i of objective.zone)cells[i].immutable=true;}}
  else if(id==='defend'){add('b',1,-1,3,5);add('m',2,-1,3,4);add('b2',1,1,3,3);heights([[-1,-1,1],[-1,0,1],[0,1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(-3,1)],limit:3,held:0};cells[at(-3,1)].immutable=true;}
  else if(id==='capture'){add('b',1,0,3,5);add('m',2,-1,3,4);heights([[0,0,1],[0,-1,1],[1,0,1]]);walls([[1,-2],[-1,-1]]);objective={kind:id,zone:[at(0,0),at(0,-1)],limit:5,held:0};}
  else if(id==='escort'){add('b',1,-1,3,5);add('m',2,0,3,4);heights([[0,-1,2],[0,0,2],[1,0,1],[2,-1,1]]);walls([[0,-2],[0,2]]);objective={kind:id,zone:[at(3,-1)],limit:4,held:0,escort:'g'};}
