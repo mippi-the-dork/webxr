@@ -1310,3 +1310,19 @@ test('trapped bosses and sentinels can spend two AP escaping a steep depression'
   assert.equal(enemyAction(s).action,'climb',role);assert.equal(b.pos,landing,role);assert.equal(b.ap,0,role);
  }
 });
+
+// S04-G: prefer a cheaper normal route to engagement over an expensive cliff.
+test('boss engagement compares normal movement and Climb by AP cost',()=>{
+ for(const shortcut of [true,false]){
+  const s=encounterState('worldbreaker',null,[]),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+  for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+  for(const u of s.units)if(!['b','v'].includes(u.id)){u.hp=0;u.ap=0;}
+  const b=unit(s,'b'),v=unit(s,'v');b.pos=at(0,0);v.pos=at(2,0);b.role='worldbreaker';
+  const landing=at(1,0),ramp=at(0,1);
+  for(const p of [b.pos,v.pos,landing,ramp])s.tiles[p].wall=false;
+  s.tiles[b.pos].h=-2;s.tiles[ramp].h=-1;s.tiles[landing].h=shortcut?0:2;s.tiles[v.pos].h=shortcut?0:2;
+  s.phase='enemy';b.ap=2;
+  const choice=enemyAction(s);
+  assert.equal(choice.action,shortcut?'move':'climb');assert.equal(b.pos,landing);assert.equal(b.ap,shortcut?1:0);
+ }
+});
