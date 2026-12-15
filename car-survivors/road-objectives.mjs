@@ -46,3 +46,16 @@ export function interceptionObjective(road,enemy,player,{horizon=2.5,maxLead=30,
  }
  return fallback();
 }
+
+// Close-range approach: aim through a clearance-checked shoulder point toward the
+// player, rather than stopping at a ring of stationary slots around the target.
+export function closeApproachPoint(road,enemy,player,preference,{margin=.75,range=18}={}){
+ const dx=player.x-enemy.x,dz=player.z-enemy.z,d=Math.hypot(dx,dz);
+ if(d>range||d<5||Math.abs(preference)<.25)return null;
+ const ahead=Math.min(6,d*.5),offset=Math.min(3,d*.2)*Math.abs(preference);
+ for(const side of [Math.sign(preference),-Math.sign(preference)]){
+  const q={x:enemy.x+dx/d*ahead-dz/d*offset*side,z:enemy.z+dz/d*ahead+dx/d*offset*side};
+  if(road.contains(q,margin)&&road.contains(player,margin)&&!sweepRoadBoundary(road.boundary,enemy,q,margin,road.boundaryIndex)&&!sweepRoadBoundary(road.boundary,q,player,margin,road.boundaryIndex))return q;
+ }
+ return null;
+}
