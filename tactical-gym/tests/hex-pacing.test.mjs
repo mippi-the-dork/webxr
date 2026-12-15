@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {objectiveEligible,newExpedition,settleBattle,chooseReward,rewardPreview,campOptions,chooseCamp,routeOptions,enterNode} from '../hex-expedition.mjs';import {pacingProbe} from '../tools/audit-hex-pacing.mjs';import {lessonState} from '../hex-training.mjs';import {objectiveInfo} from '../hex-encounters.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {objectiveEligible,diverseCombatOffers,newExpedition,settleBattle,chooseReward,rewardPreview,campOptions,chooseCamp,routeOptions,enterNode} from '../hex-expedition.mjs';import {pacingProbe} from '../tools/audit-hex-pacing.mjs';import {lessonState} from '../hex-training.mjs';import {objectiveInfo} from '../hex-encounters.mjs';
 test('objective eligibility excludes impossible objectives with missing heroes',()=>{assert.equal(objectiveEligible('foundation',{v:12,r:8,g:0}),false);assert.equal(objectiveEligible('lostcourier',{v:12,r:8,g:0}),false);assert.equal(objectiveEligible('triad',{v:12,r:8,g:0}),false);assert.equal(objectiveEligible('dualward',{v:12,r:0,g:0}),false);assert.equal(objectiveEligible('ridge',{v:12,r:0,g:0}),true);assert.equal(newExpedition().objectiveEligibility,1);});
 test('training objectives render without a campaign encounter entry',()=>{assert.match(objectiveInfo(lessonState('lesson-earthworks')).goal,/Raise/);assert.match(objectiveInfo(lessonState('lesson-extract')).goal,/exit/);});
 test('synthetic pacing contract covers all three expedition lengths',()=>{for(const length of [12,24,36]){const r=pacingProbe(length,17,'build');assert.equal(r.rows.length,length);assert.equal(r.rows.filter(x=>x.stage%4===3).length,length/4);}});
@@ -43,3 +43,10 @@ test('recovery marginal value respects missing HP, fallen heroes and act boundar
   }
  }
 });
+
+ test('combat freshness preserves candidates and seeded ties while preferring unfamiliar role compositions',()=>{
+ const ordered=['quarry','causeway','terraces'];assert.deepEqual(diverseCombatOffers(ordered,[]),ordered);
+ assert.deepEqual(diverseCombatOffers(ordered,['quarry']),['causeway','terraces','quarry']);
+ assert.deepEqual(ordered,['quarry','causeway','terraces']);
+ assert.equal(newExpedition().combatFreshness,1);
+ });
