@@ -8,7 +8,7 @@ import {createFlowDensitySnapshot} from './road-flow-density.mjs';
 import {createFlowInterceptForecast,canUseFlowIntercept} from './road-flow-objective.mjs';
 import {flowTrafficPolicy} from './road-flow-traffic-policy.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
-export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false,clearanceShortcut=true,adaptiveTraffic=true}={}){
+export function createRoadFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false,clearanceShortcut=true,adaptiveTraffic=true}={}){
  if(typeof viewFor!=='function'||!Number.isInteger(workBudget)||workBudget<1||!Number.isFinite(refreshInterval)||refreshInterval<0||!Number.isFinite(goalShift)||goalShift<=0||!Number.isFinite(densityStrength)||densityStrength<0||densityStrength>1||!Number.isFinite(densityInterval)||densityInterval<=0||![20,30,60].includes(separationHz))throw Error('Invalid flow scheduling settings');
  const clearance=getRoadClearanceMap(road),categories=createVehicleClearanceCategories(roster),chunks=createRoadChunkWindow(clearance.grid);
  const layers=categories.radii.map(r=>clearance.forRadius(r));
@@ -75,3 +75,6 @@ export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=
  }
  return Object.freeze({update,forget:e=>{movement.forget(e);interceptors.forget(e)},invalidate:e=>{movement.forget(e);interceptors.forget(e)},recordFor:()=>null,reset(){movement.reset();interceptors.reset();interceptFields=new Map();forecast=null;lastRoleKey='';interceptCount=0;chunks.reset();fields=new Map();window=null;lastGoal=null;lastBuild=-Infinity;pending=null;builds=buildMs=peakBuildMs=peakSliceMs=sliceMs=work=plans=0;latest=null;densityAgents=densityCells=densityMs=0;separationElapsed=separationPasses=separationSkipped=separationMs=0;lastSeparation={overlaps:0,corrected:0,blocked:0}},profile:()=>({pursuit:movement.profile(),interception:interceptors.profile()}),stats:()=>({plans,interceptCount,interceptFieldCount:interceptFields.size,builds,buildMs,peakBuildMs,peakSliceMs,sliceMs,work,densityAgents,densityCells,densityMs,separationHz,separationPasses,separationSkipped,separationMs,pending:!!pending,activeCells:window?.count??0,fieldCount:fields.size,...movement.stats()}),debug:()=>({fields,interceptFields,forecast,window,latest})});
 }
+
+// Compatibility export for existing sandbox and benchmark callers.
+export const createSandboxFlowNavigation=createRoadFlowNavigation;

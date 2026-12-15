@@ -18,6 +18,7 @@ await import('./test-road-flow-density.mjs');
 await import('./test-road-flow-separation.mjs');
 await import('./test-road-flow-traffic-policy.mjs');
 await import('./test-road-sandbox-recycling.mjs');
+await import('./test-road-campaign-session.mjs');
 await import('./test-road-flow-objective.mjs');
 await import('./test-road-flow-visual-yaw.mjs');
 await import('./test-driving-sandbox-controls.mjs');
