@@ -19,6 +19,7 @@ await import('./test-road-flow-separation.mjs');
 await import('./test-road-flow-traffic-policy.mjs');
 await import('./test-road-flow-objective.mjs');
 await import('./test-road-flow-visual-yaw.mjs');
+await import('./test-driving-sandbox-controls.mjs');
 await import('./test-road-collision.mjs');
 await import('./test-road-sweep.mjs');
 await import('./test-road-camera.mjs');
