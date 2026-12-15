@@ -923,11 +923,23 @@ test('objective quality compares damage pressure with objective-directed play',(
   if(o.kind==='survive')return heroes.reduce((n,u)=>n+Math.min(4,...foes.map(v=>distance(s,u.pos,v.pos))),0);
   return 0;
  }
- for(const encounter of cases)for(const policy of ['damage','objective']){
+ // S03-F: matched escort and pressure cases use a third policy that evaluates
+ // the actual enemy response to a candidate action. This is diagnostic only.
+ const protectedCases=new Set(['escort','pilgrim','longroad','citadelgate','oraclehunt','triad','threepaths','lastbridge']);
+ function response(s){
+  if(s.outcome)return 0;
+  const n=checkpoint(s),before=hp(n,'player'),courier=n.objective?.escort;
+  if(!beginEnemy(n))return 0;
+  for(let i=0;i<40&&n.phase==='enemy'&&!n.outcome;i++)if(!enemyAction(n))break;
+  const loss=before-hp(n,'player');
+  return loss*4+(courier?(unit(s,courier).hp-unit(n,courier).hp)*8:0)+(n.outcome==='defeat'?100:0);
+ }
+ for(const encounter of cases)for(const policy of protectedCases.has(encounter)?['damage','objective','protected']:['damage','objective']){
   const s=encounterState(encounter,{v:12,r:8,g:9},[]),counts={};let steps=0,spent=0;
   while(!s.outcome&&s.round<=12&&steps++<160){
    if(s.phase==='enemy'){enemyAction(s);continue;}
    let best=null;
+   const baseline=policy==='protected'?response(s):0;
    for(const u of living(s))for(const a of unitActions(s,u.id))for(const p of targets(s,u.id,a)){
     const next=checkpoint(s);if(!act(next,u.id,a,p).ok)continue;
     const cost=actionSpec(s,u.id,a).cost;
@@ -936,10 +948,11 @@ test('objective quality compares damage pressure with objective-directed play',(
      const nearest=(state,actor)=>Math.min(12,...alive(state).filter(w=>w.team==='enemy').map(w=>distance(state,actor.pos,w.pos)));
      value+=(nearest(s,u)-nearest(next,unit(next,u.id)))*.8;
     }
-    if(policy==='objective'&&s.objective){
+    if(policy!=='damage'&&s.objective){
      value+=(progress(next)-progress(s))*2;
      if(['defend','survive'].includes(s.objective.kind)&&hp(next,'player')<hp(s,'player'))value-=10;
     }
+    if(policy==='protected'&&!next.outcome)value+=baseline-response(next);
     if(next.outcome==='victory')value=10000;if(next.outcome==='defeat')value=-10000;
     if(!best||value>best.value)best={id:u.id,a,p,value,cost};
    }
