@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {SpatialGrid,NumericSpatialGrid} from './spatial.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
@@ -47,3 +48,63 @@ console.log('Local road traffic regression fixtures passed');
  pressure.prepare([racer,slowCar]);assert.equal(pressure.passingSide(racer,-1),-1);
  pressure.prepare([racer]);assert.equal(pressure.passingSide(racer,1),0);
  console.log('Passing corridor selection fixtures passed');
+
+// Exact candidate-order equivalence, including negative coordinates, cell
+// boundaries, empty rebuilds and changing populations.
+const originalGrid=new SpatialGrid(5),optimizedGrid=new NumericSpatialGrid(5);
+let queryCount=0;
+for(let trial=0;trial<120;trial++){
+ const items=Array.from({length:trial%9===0?0:Math.floor(rand()*363)},(_,i)=>({id:i,x:i%4===0?Math.floor(rand()*40-20)*5:rand()*200-100,z:i%5===0?Math.floor(rand()*40-20)*5:rand()*200-100}));
+ originalGrid.rebuild(items);optimizedGrid.rebuild(items);
+ for(let i=0;i<60;i++){
+  const x=i%2?rand()*220-110:Math.floor(rand()*44-22)*5,z=rand()*220-110,r=i%6===0?0:rand()*20;
+  assert.deepEqual([...optimizedGrid.near(x,z,r)],[...originalGrid.near(x,z,r)]);
+  queryCount++;
+ }
+}
+console.log('Numeric spatial grid exact query equivalence passed '+queryCount+' queries');
+
+// Compare both grids with the same optimized pairwise separation solver.
+// Reuse instances across changing populations to exercise pooled storage.
+const originalTraffic=createRoadTraffic(flat,{numericGrid:false}),optimizedTraffic=createRoadTraffic(flat);
+let trafficComparisons=0;
+for(let trial=0;trial<100;trial++){
+ const count=[0,32,200,362,16][trial%5];
+ const a=Array.from({length:count},(_,i)=>make((rand()-.5)*60,(rand()-.5)*24,{yaw:rand()*Math.PI*2,velocity:rand()*9,speed:3+rand()*6,mass:.5+rand()*3,frozen:i%11===0?2:0,hp:i%17===0?0:10,entry:i%19===0?{}:null}));
+ const b=a.map(e=>({...e}));
+ originalTraffic.prepare(a);optimizedTraffic.prepare(b);
+ for(let i=0;i<count;i++){
+  assert.equal(optimizedTraffic.speedScale(b[i]),originalTraffic.speedScale(a[i]));
+  assert.equal(optimizedTraffic.passingSide(b[i],i%2?1:-1),originalTraffic.passingSide(a[i],i%2?1:-1));
+ }
+ assert.deepEqual(optimizedTraffic.separate(b,1/60),originalTraffic.separate(a,1/60));
+ for(let i=0;i<count;i++){assert.equal(b[i].x,a[i].x);assert.equal(b[i].z,a[i].z)}
+ trafficComparisons++;
+}
+console.log('Numeric grid traffic behavior equivalence passed '+trafficComparisons+' snapshots');
+
+// Paired timing experiment. Identical queries, alternating order, warmup
+// excluded. No hard timing assertion because shared CI runners vary.
+const gridTimings=[];
+for(const count of [200,362]){
+ const items=Array.from({length:count},(_,i)=>({id:i,x:rand()*80-40,z:rand()*80-40}));
+ const queries=items.map(e=>({x:e.x,z:e.z,r:9}));
+ const timings={original:[],numeric:[]};
+ let expected=null;
+ for(let round=0;round<24;round++){
+  for(const mode of round%2?['numeric','original']:['original','numeric']){
+   const grid=mode==='original'?originalGrid:optimizedGrid;
+   const t=performance.now();let checksum=0;
+   for(let frame=0;frame<20;frame++){
+    grid.rebuild(items);
+    for(const q of queries)for(const e of grid.near(q.x,q.z,q.r))checksum+=e.id+1;
+   }
+   const elapsed=performance.now()-t;
+   if(expected===null)expected=checksum;else assert.equal(checksum,expected);
+   if(round>=4)timings[mode].push(elapsed/20);
+  }
+ }
+ const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+ gridTimings.push({count,originalMs:median(timings.original),numericMs:median(timings.numeric),checksum:expected});
+}
+console.log('Paired numeric spatial grid benchmark '+JSON.stringify(gridTimings));
