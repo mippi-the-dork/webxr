@@ -8,7 +8,18 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 import {handling,approach} from './handling.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0}={}){
+// Distance is a relevance proxy until camera visibility is integrated.
+// Hysteresis prevents repeated promotion/demotion at band boundaries.
+const lodRanges=[24,60,120],lodTraffic=[0,1/15,1/5,1/2],lodWaypoint=[.1,.15,.3,.5];
+export function enemySimulationLOD(e,p,previous=null,forceHigh=false){
+ if(forceHigh)return 0;
+ const d=dist(e,p);
+ let tier=previous??0;
+ while(tier<3&&d>lodRanges[tier]+(previous===null?0:4))tier++;
+ while(tier>0&&d<lodRanges[tier-1]-(previous===null?0:4))tier--;
+ return tier;
+}
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0,simulationLOD=false}={}){
  if(!['required','opportunistic'].includes(closeApproachPolicy))throw Error('Invalid close approach policy');
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(trafficDecisionInterval)||trafficDecisionInterval<0)throw Error('Invalid traffic decision interval');
@@ -30,7 +41,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   while(fields.size>fieldLimit)fields.delete(fields.keys().next().value);
   return f;
  }
- function record(e,now){let r=records.get(e);if(!r){r={trafficPhase:(nextTrafficPhase++*.6180339887498949)%1,trafficDue:-Infinity,trafficScale:1,passSide:0,passUntil:-Infinity,passCheck:-Infinity,lateral:lateralPreference(e.trafficId??nextEnemyId++),follower:null,objective:null,plannedAt:-Infinity,retryAt:now,requestedAt:now,stall:0,last:{x:e.x,z:e.z},blocked:false};records.set(e,r)}return r}
+ function record(e,now){let r=records.get(e);if(!r){r={lod:null,trafficPhase:(nextTrafficPhase++*.6180339887498949)%1,trafficDue:-Infinity,trafficScale:1,passSide:0,passUntil:-Infinity,passCheck:-Infinity,lateral:lateralPreference(e.trafficId??nextEnemyId++),follower:null,objective:null,plannedAt:-Infinity,retryAt:now,requestedAt:now,stall:0,last:{x:e.x,z:e.z},blocked:false};records.set(e,r)}return r}
  function reason(e,r,p,now){
   if(now<r.retryAt)return null;
   if(!r.follower)return 'initial';
@@ -89,13 +100,16 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   if(f){f.truncated=!!route.truncated;r.follower=f;r.objective=objective;return true}
   stats.failed++;return false;
  }
- function update(enemies,player,now,dt,{role=e=>e.kind==='interceptor'?'interception':'pursuit'}={}){
+ function update(enemies,player,now,dt,{role=e=>e.kind==='interceptor'?'interception':'pursuit',forceHigh=e=>e.kind==='boss'||e.kind==='overlord'||e.kind==='interceptor'}={}){
   if(!Number.isFinite(now)||now<lastTime||!Number.isFinite(dt)||dt<0)throw Error('Invalid navigation clock');lastTime=now;
   let mark=clock();if(detail){detail.waypoints=0;detail.movementCollision=0}
   const active=enemies.filter(e=>e.hp>0&&!e.entry),live=new Set(active),queue=[];
   for(const e of records.keys())if(!live.has(e))records.delete(e);
+  const lodCounts=[0,0,0,0];
   for(const e of active){
    const r=record(e,now);
+   if(simulationLOD){const tier=enemySimulationLOD(e,player,r.lod,forceHigh(e));if(r.lod!==tier){r.trafficDue=-Infinity;if(r.follower)r.follower.decisionAge=Infinity;r.lod=tier}}
+   lodCounts[r.lod??0]++;
    if(e.frozen>0){r.trafficDue=-Infinity;r.trafficScale=1;r.last={x:e.x,z:e.z};continue}
    const why=reason(e,r,player,now);
    if(why){r.requestedAt??=now;queue.push({e,r,why})}else r.requestedAt=null;
@@ -112,10 +126,11 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   const scales=traffic?new Map(active.map(e=>{
    const r=records.get(e);
    if(e.frozen>0){r.trafficDue=-Infinity;r.trafficScale=1;return [e,1]}
-   if(!trafficDecisionInterval||now+1e-9>=r.trafficDue){
+   const interval=simulationLOD?lodTraffic[r.lod]:trafficDecisionInterval;
+   if(!interval||now+1e-9>=r.trafficDue){
     const first=!Number.isFinite(r.trafficDue);
     r.trafficScale=traffic.speedScale(e);trafficDecisions++;
-    r.trafficDue=now+trafficDecisionInterval*(first?(.5+.5*r.trafficPhase):1);
+    r.trafficDue=now+interval*(first?(.5+.5*r.trafficPhase):1);
    }else trafficReuse++;
    return [e,r.trafficScale];
   })):null;
@@ -124,7 +139,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   for(const e of active){
    const r=records.get(e);if(e.frozen>0)continue;
    const before={x:e.x,z:e.z};
-   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{margin:steeringClearance(e,r),speedScale:scales?.get(e)??1,decisionInterval,profile:detail,trafficSide:traffic?(r.passSide||(r.lateral<0?-1:1)):0});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
+   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{margin:steeringClearance(e,r),speedScale:scales?.get(e)??1,decisionInterval:simulationLOD?lodWaypoint[r.lod]:decisionInterval,profile:detail,trafficSide:traffic?(r.passSide||(r.lateral<0?-1:1)):0});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
     r.stall=!q.arrived&&dist(before,e)<.01&&dt>0?r.stall+dt:0;
    }else{const h=e.handling||handling(null,e.kind);e.velocity=approach(e.velocity||0,0,30*h.braking,dt)}
    r.last={x:e.x,z:e.z};
@@ -132,7 +147,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   if(profile){totals.steering+=clock()-mark;mark=clock()}
   if(traffic)trafficStats=traffic.separate(active,dt);
   if(profile){totals.separation+=clock()-mark;totals.waypoints+=detail.waypoints;totals.movementCollision+=detail.movementCollision;samples++}
-  return {planned:n,queued:queue.length-n,active:active.length,traffic:{...trafficStats}};
+  return {planned:n,queued:queue.length-n,active:active.length,lodCounts,traffic:{...trafficStats}};
  }
  return {update,profile:()=>({samples,totalMs:{...totals},meanMs:Object.fromEntries(timingKeys.map(k=>[k,samples?totals[k]/samples:0]))}),recordFor:e=>records.get(e),invalidate(e){const r=records.get(e);if(r){r.blocked=true;r.retryAt=-Infinity;r.trafficDue=-Infinity}},reset(){trafficDecisions=trafficReuse=nextTrafficPhase=0;nextEnemyId=0;samples=0;for(const k of timingKeys)totals[k]=0;records.clear();fields.clear();traffic?.prepare([]);trafficStats={overlaps:0,corrected:0,blocked:0};lastTime=-Infinity;stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0}},stats:()=>({...stats,trafficDecisions,trafficReuse,records:records.size,fields:fields.size})};
 }
