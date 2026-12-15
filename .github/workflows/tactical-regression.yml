@@ -4,10 +4,20 @@ on:
     branches: [main]
     paths: ['tactical-gym/**', '.github/workflows/tactical-regression.yml']
   workflow_dispatch:
+    inputs:
+      full_design:
+        description: Run full design studies
+        type: boolean
+        default: true
+  schedule:
+    - cron: '23 8 * * 1'
+concurrency:
+  group: tactical-regression-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 env:
-  DESIGN_TESTS: 'matched set pursuit|matched expedition route variety|boss combat diagnostic|boss study compares|camp economy compares|forge opportunity sensitivity|curse combat diagnostic|specialized curse policy|curse compensation compares|purification opportunity cost|integrated camp economy|base hero identity|Job identity audit|ability redundancy audit|terrain manipulation changes|enemy tactical behavior audits|enemy composition measures|objective quality compares|late game Stone scaling|combat pacing measures|final act bosses|Q0[2568] '
+  DESIGN_TESTS: 'matched set pursuit|matched expedition route variety|boss combat diagnostic|boss study compares|camp economy compares|forge opportunity sensitivity|curse combat diagnostic|specialized curse policy|curse compensation compares|purification opportunity cost|integrated camp economy|base hero identity|Job identity audit|ability redundancy audit|terrain manipulation changes|enemy tactical behavior audits|enemy composition measures|objective quality compares|late game Stone scaling|combat pacing measures|final act bosses|Q0[2568] |post-Climb stalemate diagnostic|risk-aware diagnostic|bounded recoverability search|stalled squads retain|stalled ranged encounter reports'
 jobs:
   functional:
     runs-on: ubuntu-latest
@@ -22,6 +32,7 @@ jobs:
       - name: Functional regression and content contracts
         run: node --test --test-skip-pattern="$DESIGN_TESTS" tactical-gym/tests/*.test.mjs
   design-studies:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.full_design)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
