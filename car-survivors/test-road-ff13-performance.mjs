@@ -12,7 +12,7 @@ import {smoothEnemyVisualYaw,smoothFlowVisualYaw} from './road-visual-yaw.mjs';
 import {cameraDistance} from './engine-state.mjs';
 const ids=process.env.WRECKONING_FF13_MAP?[process.env.WRECKONING_FF13_MAP]:['training','final'],counts=process.env.WRECKONING_FF13_COUNT?[Number(process.env.WRECKONING_FF13_COUNT)]:[200,362],kinds=Object.keys(enemyTypes),results=[];
 const endurance=process.env.WRECKONING_FF13_ENDURANCE==='1';
-const profiling=false;
+const profiling=process.env.WRECKONING_FF13_PROFILE==='1';
 const mean=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length);
 const quantile=(a,p)=>a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]??0;
 function run(id,count,mode){
@@ -20,7 +20,7 @@ function run(id,count,mode){
  const road=roadRuntimeCache.get(id),nodes=road.map.graph.nodes,points=createRoadSpawnCandidates(road),n=nodes[0];
  const player={x:n.x,z:n.z,velocity:0,yaw:0,size:.72,chassisId:'outlaw'},cam=createRoadCamera(player);
  const setupStart=performance.now();
- const nav=flow?createSandboxFlowNavigation(road,Object.entries(enemyTypes).map(([kind,d])=>({kind,size:d.size*VEHICLE_SCALE})),{viewFor:()=>roadSpawnView(cam,1280,720,'2d'),densityStrength:mode==='flow-unweighted'?0:.25,separationHz:30}):createNavigationScheduler(road,{trafficEnabled:true,branchApproaches:true,profile:profiling,simulationLOD:optimized,simpleMovement:optimized,trafficPolicy:optimized?'soft':'predictive',softSpacing:1.05,softCorrectionSpeed:8,deepOverlapBoost:optimized?1:0,distantSeparation:optimized});
+ const nav=flow?createSandboxFlowNavigation(road,Object.entries(enemyTypes).map(([kind,d])=>({kind,size:d.size*VEHICLE_SCALE})),{viewFor:()=>roadSpawnView(cam,1280,720,'2d'),densityStrength:mode==='flow-unweighted'?0:.25,separationHz:30,profile:profiling}):createNavigationScheduler(road,{trafficEnabled:true,branchApproaches:true,profile:profiling,simulationLOD:optimized,simpleMovement:optimized,trafficPolicy:optimized?'soft':'predictive',softSpacing:1.05,softCorrectionSpeed:8,deepOverlapBoost:optimized?1:0,distantSeparation:optimized});
  const setupMs=performance.now()-setupStart;
  let seed=184273;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const enemies=[],margins=[],navTimes=[],populationTimes=[],totalTimes=[],population=[],lod=[0,0,0,0];
@@ -57,13 +57,14 @@ function run(id,count,mode){
    recycled+=q.moved;recycleMisses+=q.unavailable;fill(4,v);popMs=performance.now()-start;
    if(i>=warmup){populationTimes.push(popMs);populationUpdates++}
   }
-  if(profiling&&i===warmup){profileStart=nav.profile().totalMs;previousProfile=profileStart}
+  if(profiling&&!flow&&i===warmup){profileStart=nav.profile().totalMs;previousProfile=profileStart}
+  if(profiling&&flow&&i===warmup)profileStart=nav.profile().pursuit.totalMs;
   const t=performance.now(),q=nav.update(enemies,player,i/60,1/60,{role:e=>e.kind==='interceptor'?'interception':'pursuit'});
   const visualStart=profiling?performance.now():0;
   if(flow)for(const e of enemies)e.visualYaw=smoothFlowVisualYaw(e.visualYaw,e.yaw,1/60,e.velocity);
   if(optimized)for(const e of enemies)e.visualYaw=['car','bike','truck'].includes(e.kind)?smoothEnemyVisualYaw(e.visualYaw,e.yaw,1/60):e.yaw;
   const elapsed=performance.now()-t;
-  if(profiling&&i>=warmup){
+  if(profiling&&!flow&&i>=warmup){
    visualMs+=performance.now()-visualStart;
    const current=nav.profile().totalMs;
    if(spikes.length<10||elapsed+popMs>spikes.at(-1).ms){
@@ -91,11 +92,11 @@ function run(id,count,mode){
  }
  assert.ok(travel>1&&enemies.length>0);assert.equal(navTimes.length,measuredSteps);
  const stats=nav.stats();
- const phaseMeans=profiling?Object.fromEntries(Object.entries(nav.profile().totalMs).map(([k,v])=>[k,(v-profileStart[k])/measuredSteps])):null;
+ const phaseMeans=profiling?Object.fromEntries(Object.entries(flow?nav.profile().pursuit.totalMs:nav.profile().totalMs).map(([k,v])=>[k,(v-profileStart[k])/measuredSteps])):null;
  return {id,count,mode,setupMs,measuredSteps,...(flow?{direct,local,graph,waiting,intercept,meanBuildSliceMs:buildSliceMs/measuredSteps,peakDensitySnapshotMs:densityMs,meanSeparationMs:separationMs/measuredSteps,builds:stats.builds,peakSliceMs:stats.peakSliceMs}:{}),...(profiling?{phaseMeans,visualMeanMs:visualMs/measuredSteps,spikes}:{}),maxRecords,maxFields,windows,meanPopulation:mean(population),finalPopulation:enemies.length,peakPopulation,meanMs:mean(navTimes),p95Ms:quantile(navTimes,.95),totalMeanMs:mean(totalTimes),totalP95Ms:quantile(totalTimes,.95),totalMaxMs:Math.max(...totalTimes),populationUpdateMeanMs:mean(populationTimes),populationUpdateMaxMs:Math.max(0,...populationTimes),populationUpdates,recycled,spawnMisses,recycleMisses,contacts:contacts.size,near,slowFraction:slow/Math.max(1,eligible),meanOverlap:overlap/pairFrames,meanSevere:severe/pairFrames,lod,peakQueue,failed:stats.failed??null,plans:stats.plans};
 }
 // Identical player trajectory, deployment policy, random seed and role assignment.
-const modes=['reference','optimized','flow','flow-unweighted'];
+const modes=process.env.WRECKONING_FF13_PROFILE==='1'?['flow-unweighted']:['reference','optimized','flow','flow-unweighted'];
 for(const [index,id] of ids.entries())for(const count of counts){
  const order=(index+(count===362?1:0))%2?modes.slice().reverse():modes;
  for(const mode of order){const r=run(id,count,mode);results.push(r);console.log('FF13 comparative '+JSON.stringify(r))}

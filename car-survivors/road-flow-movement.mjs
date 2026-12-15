@@ -9,9 +9,10 @@ import {oilHandling} from './status-effects.mjs';
 import {abilitySpeed} from './enemy-abilities.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clear=(road,a,b,r)=>road.contains(b,r)&&(road.clearInteriorMotion?.(a,b,r)||!sweepRoadBoundary(road.boundary,a,b,r,road.boundaryIndex));
-export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fallbackBudget=8,arrival=.15}={}){
+export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fallbackBudget=8,arrival=.15,profile=false}={}){
  if(typeof radiusFor!=='function'||!Number.isInteger(lookAhead)||lookAhead<1||!Number.isInteger(fallbackBudget)||fallbackBudget<1||!Number.isFinite(directRange)||directRange<0||!Number.isFinite(arrival)||arrival<=0)throw Error('Invalid flow movement settings');
  const records=new Map();let fields=null,hybrid=null,goal=null,revision=0;
+ const timings={direct:0,local:0,movement:0,fallback:0,bookkeeping:0};let updates=0;
  function setFields(next,player){fields=next;goal={x:player.x,z:player.z};hybrid=createHybridFlowGuidance(road,goal,fields);revision++}
  function localTarget(e,f,margin,player){
   const g=f.layer.grid,cell=g.cellAt(e);
@@ -58,20 +59,26 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
  function update(enemies,player,now,dt){
   if(!hybrid)throw Error('Flow fields not initialized');
   if(!Number.isFinite(now)||!Number.isFinite(dt)||dt<0)throw Error('Invalid movement clock');
+  const begin=profile?performance.now():0;
   const active=enemies.filter(e=>e.hp>0&&!e.entry),live=new Set(active);
   for(const e of records.keys())if(!live.has(e))records.delete(e);
   const stats={direct:0,local:0,fallback:0,waiting:0,planned:0,frozen:0};
+  if(profile)timings.bookkeeping+=performance.now()-begin;updates++;
   for(const e of active){
+   let mark=profile?performance.now():0;
    if(e.frozen>0){stats.frozen++;continue}
    let r=records.get(e);if(!r){r={retryAt:-Infinity,follower:null,revision:-1};records.set(e,r)}
    const margin=vehicleClearance(e),radius=radiusFor(e),f=fields.get(radius);
    let q=null;
+   if(profile){timings.bookkeeping+=performance.now()-mark;mark=performance.now()}
    if(dist(e,player)<=directRange){
     const target=reachablePursuitTarget(road,e,player,margin);
     if(target&&dist(target,player)<=margin+.25){q={target,terminal:true};stats.direct++}
    }
+   if(profile){timings.direct+=performance.now()-mark;mark=performance.now()}
    if(!q&&f){q=localTarget(e,f,margin,player);if(q)stats.local++}
-   if(q){r.follower=null;r.retryAt=-Infinity;move(e,q.target,q.terminal,dt,margin);continue}
+   if(profile){timings.local+=performance.now()-mark;mark=performance.now()}
+   if(q){r.follower=null;r.retryAt=-Infinity;move(e,q.target,q.terminal,dt,margin);if(profile)timings.movement+=performance.now()-mark;continue}
    if(r.revision!==revision){r.revision=revision;if(!r.follower)r.retryAt=-Infinity}
    if(!r.follower&&now>=r.retryAt&&stats.planned<fallbackBudget){
     const route=hybrid.fallbackRoute(e,radius);stats.planned++;
@@ -81,8 +88,9 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
     const result=steerRoadEnemy(e,r.follower,road,dt,{margin,simpleMovement:true,decisionInterval:.1,arrival:.25});
     stats.fallback++;if(result.arrived||result.blocked&&!result.contact){r.follower=null;r.retryAt=now+.25}
    }else{stats.waiting++;e.velocity=approach(e.velocity||0,0,30*(e.handling||handling(null,e.kind)).braking,dt)}
+   if(profile)timings.fallback+=performance.now()-mark;
   }
   return stats;
  }
- return Object.freeze({setFields,update,forget:e=>records.delete(e),reset(){records.clear()},stats:()=>({records:records.size,revision,...hybrid?.stats()})});
+ return Object.freeze({setFields,update,forget:e=>records.delete(e),reset(){records.clear();updates=0;for(const k of Object.keys(timings))timings[k]=0},profile:()=>({updates,totalMs:{...timings}}),stats:()=>({records:records.size,revision,...hybrid?.stats()})});
 }

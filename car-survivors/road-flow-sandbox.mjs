@@ -7,11 +7,11 @@ import {createFlowMovement} from './road-flow-movement.mjs';
 import {createFlowDensitySnapshot} from './road-flow-density.mjs';
 import {createFlowInterceptForecast,canUseFlowIntercept} from './road-flow-objective.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
-export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=.25,densityInterval=.75,separationHz=30}={}){
+export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false}={}){
  if(typeof viewFor!=='function'||!Number.isInteger(workBudget)||workBudget<1||!Number.isFinite(refreshInterval)||refreshInterval<0||!Number.isFinite(goalShift)||goalShift<=0||!Number.isFinite(densityStrength)||densityStrength<0||densityStrength>1||!Number.isFinite(densityInterval)||densityInterval<=0||![20,30,60].includes(separationHz))throw Error('Invalid flow scheduling settings');
  const clearance=getRoadClearanceMap(road),categories=createVehicleClearanceCategories(roster),chunks=createRoadChunkWindow(clearance.grid);
  const layers=categories.radii.map(r=>clearance.forRadius(r));
- const movement=createFlowMovement(road,{radiusFor:categories.radiusFor}),interceptors=createFlowMovement(road,{radiusFor:categories.radiusFor}),traffic=trafficEnabled?createRoadTraffic(road,{spacing:1.05,correctionSpeed:8,deepOverlapBoost:1}):null;
+ const movement=createFlowMovement(road,{radiusFor:categories.radiusFor,profile}),interceptors=createFlowMovement(road,{radiusFor:categories.radiusFor,profile}),traffic=trafficEnabled?createRoadTraffic(road,{spacing:1.05,correctionSpeed:8,deepOverlapBoost:1}):null;
  let interceptFields=new Map(),forecast=null,lastRoleKey='',interceptCount=0;
  let fields=new Map(),window=null,lastGoal=null,lastBuild=-Infinity,pending=null,builds=0,buildMs=0,peakBuildMs=0,peakSliceMs=0,sliceMs=0,work=0,plans=0,latest=null,densityAgents=0,densityCells=0,densityMs=0,separationElapsed=0,separationPasses=0,separationSkipped=0,separationMs=0,lastSeparation={overlaps:0,corrected:0,blocked:0};
  function update(enemies,player,now,dt,{role=()=> 'pursuit'}={}){
@@ -19,7 +19,7 @@ export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=
   const roleKey=[...requested].sort((a,b)=>a-b).join(',');
   const next=chunks.update(viewFor(),player);
   if(!pending&&(!window||next!==window||roleKey!==lastRoleKey||(now-lastBuild>=refreshInterval&&Math.hypot(player.x-lastGoal.x,player.z-lastGoal.z)>=goalShift)||(densityStrength>0&&enemies.some(e=>e.hp>0&&!e.entry)&&now-lastBuild>=densityInterval))){
-   const started=performance.now(),density=createFlowDensitySnapshot(clearance.grid,next,enemies,player,{strength:densityStrength});
+   const started=performance.now(),density=densityStrength>0?createFlowDensitySnapshot(clearance.grid,next,enemies,player,{strength:densityStrength}):{agents:0,occupied:0,cost:()=>1};
    densityMs=performance.now()-started;densityAgents=density.agents;densityCells=density.occupied;
    const predicted=requested.size?createFlowInterceptForecast(road,player,now):null;
    const tasks=layers.map(layer=>({layer,kind:'pursuit',goal:{x:player.x,z:player.z}}));
@@ -72,5 +72,5 @@ export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=
   }
   return {...q,intercept:interceptCount,traffic:separated,queued:q.waiting};
  }
- return Object.freeze({update,forget:e=>{movement.forget(e);interceptors.forget(e)},invalidate:e=>{movement.forget(e);interceptors.forget(e)},recordFor:()=>null,reset(){movement.reset();interceptors.reset();interceptFields=new Map();forecast=null;lastRoleKey='';interceptCount=0;chunks.reset();fields=new Map();window=null;lastGoal=null;lastBuild=-Infinity;pending=null;builds=buildMs=peakBuildMs=peakSliceMs=sliceMs=work=plans=0;latest=null;densityAgents=densityCells=densityMs=0;separationElapsed=separationPasses=separationSkipped=separationMs=0;lastSeparation={overlaps:0,corrected:0,blocked:0}},stats:()=>({plans,interceptCount,interceptFieldCount:interceptFields.size,builds,buildMs,peakBuildMs,peakSliceMs,sliceMs,work,densityAgents,densityCells,densityMs,separationHz,separationPasses,separationSkipped,separationMs,pending:!!pending,activeCells:window?.count??0,fieldCount:fields.size,...movement.stats()}),debug:()=>({fields,interceptFields,forecast,window,latest})});
+ return Object.freeze({update,forget:e=>{movement.forget(e);interceptors.forget(e)},invalidate:e=>{movement.forget(e);interceptors.forget(e)},recordFor:()=>null,reset(){movement.reset();interceptors.reset();interceptFields=new Map();forecast=null;lastRoleKey='';interceptCount=0;chunks.reset();fields=new Map();window=null;lastGoal=null;lastBuild=-Infinity;pending=null;builds=buildMs=peakBuildMs=peakSliceMs=sliceMs=work=plans=0;latest=null;densityAgents=densityCells=densityMs=0;separationElapsed=separationPasses=separationSkipped=separationMs=0;lastSeparation={overlaps:0,corrected:0,blocked:0}},profile:()=>({pursuit:movement.profile(),interception:interceptors.profile()}),stats:()=>({plans,interceptCount,interceptFieldCount:interceptFields.size,builds,buildMs,peakBuildMs,peakSliceMs,sliceMs,work,densityAgents,densityCells,densityMs,separationHz,separationPasses,separationSkipped,separationMs,pending:!!pending,activeCells:window?.count??0,fieldCount:fields.size,...movement.stats()}),debug:()=>({fields,interceptFields,forecast,window,latest})});
 }
