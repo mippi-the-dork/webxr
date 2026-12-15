@@ -22,3 +22,20 @@ export const LARGE_CANDIDATES={
  haven:{base:'farhaven',name:'Far Haven — Rescue Corridor',purpose:'A separated Geomancer must regroup with the squad while approaching a distant extraction site.',layout:{radius:4,players:[['v',-3,1,0],['r',-2,-1,0],['g',0,3,5]],enemies:[['sg',0,-1,7,null,3],['b',2,0,5,'breaker',3],['me',3,-2,5,null,3]],h:[[4,-2,1],[3,-2,1],[0,3,1],[-3,1,1]],walls:[[1,0],[2,-1]],mud:[[1,1],[0,2]],objective:['rescue',[[4,-2]],7,null]}}
 };
 export function largeCandidate(id,hp=null,mods=[]){const c=LARGE_CANDIDATES[id];if(!c)throw Error('Unknown large candidate');return encounterState(c.base,hp,mods,10,c.layout);}
+
+// M07: retain the initial compact layouts as matched controls.
+// Tune deployment and terrain before altering unit health or objective rules.
+export function tunedCompactCandidate(id,hp=null,mods=[]){
+ const c=COMPACT_CANDIDATES[id];if(!c)throw Error('Unknown compact candidate');
+ const layout=structuredClone(c.layout);
+ if(id==='alley'){
+  layout.players=[['v',-1,0,0],['r',-1,1,1],['g',-1,-1,0]];
+  layout.enemies[2][1]=2;layout.enemies[2][2]=0;
+  layout.walls.push([0,0]);
+ }else if(id==='refuge'){
+  layout.players=[['v',-1,0,0],['r',-1,1,0],['g',-2,2,0]];
+  layout.h.push([-1,1,1],[-2,2,1]);
+  layout.walls.push([0,0]);
+ }
+ return encounterState(c.base,hp,mods,10,layout);
+}

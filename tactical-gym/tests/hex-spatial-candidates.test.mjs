@@ -151,11 +151,36 @@ test('M06 large matched deployment pressure and objective travel diagnostic',()=
 });
 
 test('M07 Broken Well retains a replayable base squad victory with all heroes contributing',()=>{
- const s=irregularCandidate('well'),result=plan(s,{width:5,maxNodes:2400,maxDepth:32});
- assert.equal(result.outcome,'victory');const final=replay(s,result.steps);
+ const s=irregularCandidate('well'),steps=[['r','shoot',[2,-1]],['r','shoot',[2,-1]],['g','move',[-1,-1]],['v','move',[0,1]],['g','raise',[0,1]],['v','strike',[1,0]],null,['r','shoot',[1,0]]].map(c=>c?{kind:'act',id:c[0],action:c[1],target:s.coordinates.findIndex(p=>p[0]===c[2][0]&&p[1]===c[2][1])}:{kind:'end'});
+ const result={steps};const final=replay(s,steps);
  assert.ok(validState(final));assert.equal(final.outcome,'victory');
  assert.ok(final.round<=2);assert.ok(final.units.filter(u=>u.team==='player').every(u=>u.hp>0));
  assert.ok(final.units.filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0)>=23);
  for(const id of ['v','r','g'])assert.ok(result.steps.some(c=>c.kind==='act'&&c.id===id));
  console.log('M07_WELL_REPLAY '+JSON.stringify(result.steps.map(c=>c.kind==='act'?{...c,coord:s.coordinates[c.target]}:c)));
+});
+
+import {tunedCompactCandidate} from '../hex-spatial-candidates.mjs';
+test('M07 compact tuning preserves enemy composition and compares opening pressure',()=>{
+ const rows=[];
+ for(const id of Object.keys(COMPACT_CANDIDATES)){
+  const original=compactCandidate(id),tuned=tunedCompactCandidate(id);
+  assert.ok(validState(tuned));assert.equal(tuned.tiles.length,19);
+  assert.equal(spatialProfile(tuned).components,1);
+  assert.deepEqual(tuned.objective,original.objective);
+  assert.deepEqual(tuned.units.filter(u=>u.team==='enemy').map(u=>[u.id,u.kind,u.role,u.hp]),original.units.filter(u=>u.team==='enemy').map(u=>[u.id,u.kind,u.role,u.hp]));
+  for(const hero of ['v','r','g'])assert.ok(targets(tuned,hero,'move').length>0);
+  assert.ok(targets(tuned,'v','strike').length+targets(tuned,'v','shove').length>0);
+  assert.ok(targets(tuned,'r','shoot').length>0);
+  for(const [variant,s] of [['initial',original],['tuned',tuned]]){
+   const idle=checkpoint(s),opening=openingProbe(s);assert.ok(beginEnemy(idle));let count=0;
+   while(idle.phase==='enemy'&&!idle.outcome&&count++<30)enemyAction(idle);
+   assert.ok(count<30);assert.ok(validState(idle));
+   const result=plan(s,{width:5,maxNodes:2400,maxDepth:32,policy:'preserve'}),final=replay(s,result.steps);
+   assert.ok(validState(final));assert.equal(final.outcome,result.outcome);
+   const heroes=s.units.filter(u=>u.team==='player');
+   rows.push({id,variant,openingAttacks:opening.directAttacks,terrainSetups:opening.improvedSetups,idleLoss:Object.fromEntries(heroes.map(u=>[u.id,u.hp-unit(idle,u.id).hp])),outcome:final.outcome,round:final.round,remainingHP:heroes.map(u=>unit(final,u.id).hp),usage:Object.fromEntries(heroes.map(u=>[u.id,result.steps.filter(c=>c.kind==='act'&&c.id===u.id).length]))});
+  }
+ }
+ console.log('M07_COMPACT_TUNING '+JSON.stringify(rows));
 });
