@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {roadRuntimeCache} from './road-runtime.mjs';
-import {roadSpawnView,roadSpawnVisible,createRoadSpawnCandidates,recycleRoadEnemies,sandboxRecycleEligible} from './road-spawn.mjs';
+import {roadSpawnView,roadSpawnVisible,createRoadSpawnCandidates,recycleRoadEnemies,sandboxRecycleEligible,persistentRoadEnemy} from './road-spawn.mjs';
 import {createRoadCamera} from './road-camera.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {enemyTypes} from './director.mjs';
@@ -22,8 +22,18 @@ const blocked=Array.from({length:20},()=>make('car'));
 for(let i=0;i<3;i++)recycleRoadEnemies(road,[],view,player,blocked,i*.25,{marginFor:vehicleClearance,budget:4,attemptBudget:8,eligible:sandboxRecycleEligible});
 assert.ok(blocked.every(e=>Number.isFinite(e.recycleAttemptAt)));
 const special=protectedKinds.map(make);
+// Default policy now includes persistent encounters, with a larger radius.
 const original=recycleRoadEnemies(road,points,view,player,special,0,{marginFor:vehicleClearance,budget:4});
-assert.equal(original.moved,0);assert.equal(original.attempted,0);
+assert.ok(original.moved>0);
+const boss=make('boss'),ordinary=make('car');
+assert.ok(persistentRoadEnemy(boss));assert.ok(!persistentRoadEnemy(ordinary));
+const distance=Math.hypot(far.x-player.x,far.z-player.z);
+const pair=[boss,ordinary];boss.hp=3;boss.maxHP=22;boss.xp=25;boss.trafficId=42;
+const q=recycleRoadEnemies(road,points,view,player,pair,0,{marginFor:vehicleClearance,recycleDistance:distance*.9,persistentDistance:distance*1.1,random:()=>.5});
+assert.equal(q.moved,1);assert.equal(boss.x,far.x);assert.equal(boss.z,far.z);
+const movedBoss=recycleRoadEnemies(road,points,view,player,pair,3,{marginFor:vehicleClearance,recycleDistance:100,persistentDistance:140,random:()=>.5});
+assert.equal(movedBoss.moved,1);assert.equal(pair[0],boss);assert.equal(pair.length,2);
+assert.equal(boss.hp,3);assert.equal(boss.maxHP,22);assert.equal(boss.xp,25);assert.equal(boss.trafficId,42);assert.equal(boss.crate,true);
 assert.equal(sandboxRecycleEligible({...make('car'),frozen:1}),false);
 assert.equal(sandboxRecycleEligible({...make('car'),entry:{}}),false);
 console.log('Sandbox all-type recycling and attempt fairness '+JSON.stringify({relocated:[...moved],protectedKinds,fairAttempts:blocked.length}));

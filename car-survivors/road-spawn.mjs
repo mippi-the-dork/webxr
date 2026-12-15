@@ -63,18 +63,20 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
  return null;
 }
 
+// Encounter enemies persist; a larger relocation radius lets them chase longer.
+export const persistentRoadEnemy=e=>!!e.crate||['elite','warden','boss','overlord'].includes(e.kind);
 // Sandbox population tests deliberately include reward-bearing and boss vehicles.
 export const sandboxRecycleEligible=e=>e.hp>0&&!e.entry&&!(e.frozen>0);
 
 // A camera-relative recycle is a relocation, not a new enemy. Preserve health,
 // identity and stats. Never relocate an enemy that may still be visible.
-export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=Math.random,budget=8,attemptBudget=budget*2,cooldown=2,recycleDistance=100,padding=100,spawnPadding=48,marginFor,onRecycle=()=>{},eligible=e=>!e.crate&&!e.entry&&e.hp>0&&!(e.frozen>0)&&!['boss','overlord'].includes(e.kind)}={}){
+export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=Math.random,budget=8,attemptBudget=budget*2,cooldown=2,recycleDistance=100,persistentDistance=recycleDistance*1.4,padding=100,spawnPadding=48,marginFor,onRecycle=()=>{},eligible=sandboxRecycleEligible}={}){
  if(typeof marginFor!=='function')throw Error('Recycling requires vehicle clearance');
- if(!Number.isInteger(budget)||budget<0||!Number.isInteger(attemptBudget)||attemptBudget<0||![now,cooldown,recycleDistance,padding,spawnPadding].every(Number.isFinite)||cooldown<0||recycleDistance<0||padding<0||spawnPadding<0)throw Error('Invalid recycle settings');
+ if(!Number.isInteger(budget)||budget<0||!Number.isInteger(attemptBudget)||attemptBudget<0||![now,cooldown,recycleDistance,persistentDistance,padding,spawnPadding].every(Number.isFinite)||cooldown<0||recycleDistance<0||persistentDistance<recycleDistance||padding<0||spawnPadding<0)throw Error('Invalid recycle settings');
  const live=enemies.filter(e=>e.hp>0),occupied=live.map(e=>({enemy:e,x:e.x,z:e.z,margin:marginFor(e)}));
  // Oldest attempted first, then farthest away. Failed searches must not
  // monopolize the next budget. Sort a copy so occupancy remains authoritative.
- const candidates=occupied.filter(({enemy:e,margin})=>eligible(e)&&(e.recycledAt??-Infinity)+cooldown<=now&&Math.hypot(e.x-player.x,e.z-player.z)>recycleDistance&&!roadSpawnVisible(view,e,margin,padding));
+ const candidates=occupied.filter(({enemy:e,margin})=>eligible(e)&&(e.recycledAt??-Infinity)+cooldown<=now&&Math.hypot(e.x-player.x,e.z-player.z)>(persistentRoadEnemy(e)?persistentDistance:recycleDistance)&&!roadSpawnVisible(view,e,margin,padding));
  candidates.sort((a,b)=>{const at=a.enemy.recycleAttemptAt??-Infinity,bt=b.enemy.recycleAttemptAt??-Infinity;return (at===bt?0:at<bt?-1:1)||Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z)});
  let moved=0,unavailable=0,attempted=0,deferred=0;
  for(const slot of candidates){
