@@ -52,3 +52,5 @@ test('authored campaign preview: training, shared camera, combat and view switch
  await expect(page.locator('#title')).toBeVisible();await page.locator('#resume').click();
  await expect(page.locator('html')).toHaveAttribute('data-road-mode','authored');expect(errors).toEqual([]);
 });
+
+for(const [suffix,expected] of [['','authored'],['?authored=0','legacy']])test('training campaign road selection: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
