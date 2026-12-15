@@ -1326,3 +1326,22 @@ test('boss engagement compares normal movement and Climb by AP cost',()=>{
   assert.equal(choice.action,shortcut?'move':'climb');assert.equal(b.pos,landing);assert.equal(b.ap,shortcut?1:0);
  }
 });
+
+// S04-H: terrain denial exchanges AP; banked AP can preserve an attack.
+test('two legal Lower actions force Climb but a banked AP enables a follow-up attack',()=>{
+ for(const banked of [0,1]){
+  const s=encounterState('worldbreaker',null,[]),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+  for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+  for(const u of s.units)if(!['b','g'].includes(u.id)){u.hp=0;u.ap=0;}
+  const b=unit(s,'b'),g=unit(s,'g'),landing=at(1,0);
+  b.pos=at(0,0);g.pos=at(2,0);b.role='worldbreaker';b.reserve=banked;g.ap=2;
+  for(const p of [b.pos,g.pos,landing]){s.tiles[p].wall=false;s.tiles[p].immutable=false;}
+  s.phase='player';
+  assert.ok(act(s,g.id,'lower',b.pos).ok);assert.ok(act(s,g.id,'lower',b.pos).ok);
+  assert.equal(g.ap,0);assert.equal(s.tiles[b.pos].h,-2);
+  assert.ok(beginEnemy(s));assert.equal(b.ap,2+banked);assert.equal(b.reserve,0);
+  assert.equal(enemyAction(s).action,'climb');assert.equal(b.pos,landing);assert.equal(b.ap,banked);
+  if(banked){assert.ok(['strike','shove'].includes(enemyAction(s).action));assert.equal(b.ap,0);}
+  else{enemyAction(s);assert.ok(s.outcome||s.phase==='player');}
+ }
+});
