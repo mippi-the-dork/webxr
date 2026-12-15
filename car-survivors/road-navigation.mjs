@@ -130,7 +130,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
    if(!interval||now+1e-9>=r.trafficDue){
     const first=!Number.isFinite(r.trafficDue);
     r.trafficScale=traffic.speedScale(e);trafficDecisions++;
-    r.trafficDue=now+interval*(first?(.5+.5*r.trafficPhase):1);
+    r.trafficDue=now+interval*(first?Math.max(1e-6,r.trafficPhase):1);
    }else trafficReuse++;
    return [e,r.trafficScale];
   })):null;
