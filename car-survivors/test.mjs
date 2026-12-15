@@ -11,6 +11,7 @@ await import('./test-road-clearance-grid.mjs');
 await import('./test-road-chunk-window.mjs');
 await import('./test-road-flow-field.mjs');
 await import('./test-road-flow-destination.mjs');
+await import('./test-road-flow-hybrid.mjs');
 await import('./test-road-collision.mjs');
 await import('./test-road-sweep.mjs');
 await import('./test-road-camera.mjs');
