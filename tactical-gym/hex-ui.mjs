@@ -26,7 +26,7 @@ import {ACTION_GROUPS,abilityHUD,actionEconomy,rotationHUD,rosterReadiness,abili
 import {EXPEDITION_LENGTHS,expeditionTitlePreview} from './hex-title-presentation.mjs?v=hex-46';
 import {campGroups,campCardData} from './hex-camp-presentation.mjs?v=hex-45';
 import {campScene} from './hex-camp-art.mjs?v=hex-45';
-import {rewardCardData} from './hex-reward-presentation.mjs?v=hex-116';
+import {rewardCardData,visibleRewardOptions} from './hex-reward-presentation.mjs?v=hex-145';
 import {stoneArtwork} from './hex-stone-art.mjs?v=hex-116';
 import {setProgress,buildDelta,stoneFilter} from './hex-progression.mjs';
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs?v=hex-136';
@@ -376,7 +376,7 @@ function renderRewards(c){
   acquiredReward={id,name:id==='skip'?'Expedition continues':id==='recover'?'Health recovered':data.name+' acquired',hero:data.hero};
   expeditionMenu();
  }
- for(const id of rewardOptions(expedition)){
+ for(const id of visibleRewardOptions(expedition)){
   const data=rewardCardData(expedition,id);if(!data)continue;
   const m=MODIFIERS[id],b=menuButton(m?grid:alternatives,'',()=>selectReward(id));b.type='button';b.dataset.reward=id;b.className=m?'reward-collectible':'reward-alternative';
   if(m){

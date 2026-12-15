@@ -11,3 +11,13 @@ export function rewardCardData(run,id){
  const type=m.rarity==='god'?'God Stone':m.curse?'Cursed stone':m.job?'Job Stone':m.ability||changes.some(x=>x.before==='Locked'&&x.after==='Available')?'Ability stone':'Upgrade stone';
  return {id,name:m.name,hero:HERO[m.unit],rarity:m.rarity??'common',type,description:m.description,requires:MODIFIERS[m.requires]?.name??null,hp,changes,sets:setProgress(run.modifiers,after)};
 }
+
+// Hide only a presentation alternative whose actual health outcome equals Skip.
+// Mechanical reward eligibility and seeded offers remain unchanged.
+export function visibleRewardOptions(run){
+ const offers=rewardOptions(run);
+ if(!offers.includes('recover')||!offers.includes('skip'))return offers;
+ const recovery=rewardPreview(run,'recover'),baseline=rewardPreview(run,'skip');
+ if(!recovery||!baseline)return offers;
+ return Object.keys(baseline).some(id=>recovery[id]!==baseline[id])?offers:offers.filter(id=>id!=='recover');
+}
