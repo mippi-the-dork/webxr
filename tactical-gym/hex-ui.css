@@ -935,3 +935,16 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 #hud [data-target-feedback] [data-kind=result]{color:#fff1e6}
 #hud [data-target-feedback] [data-kind=warning]{color:#ffd0bc}
 #hud [data-target-feedback] [data-kind=detail]{color:#bbd3ca}
+
+/* M09 route cards: consistent map area, compact facts, no hidden battlefield content. */
+#dialog .progression-menu:has(> .journey-route){grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));}
+#dialog .progression-menu > .journey-route.journey-route{grid-column:auto;grid-template-columns:44px minmax(0,1fr);grid-template-rows:none;gap:6px 10px;align-content:start;}
+#dialog .progression-menu > .journey-route.journey-route > .progression-emblem{grid-column:1;grid-row:1/3;}
+#dialog .progression-menu > .journey-route.journey-route > strong{grid-column:2;grid-row:1;}
+#dialog .progression-menu > .journey-route.journey-route > .progression-description{grid-column:2;grid-row:2;}
+#dialog .progression-menu > .journey-route.journey-route > :not(.progression-emblem):not(strong):not(.progression-description){grid-column:1/-1;grid-row:auto;}
+#dialog .route-map{height:154px;min-width:0;background:#174f53;border-radius:7px;padding:5px;color:#c0d9ce;display:grid;place-items:center;overflow:hidden;}
+#dialog .route-miniature{display:block;width:100%;height:100%;max-height:154px;}
+#dialog .route-keywords{display:flex;flex-wrap:wrap;gap:4px;}
+#dialog .route-keywords span{font-size:11px;padding:2px 6px;border:1px solid #9ebdb0;background:#e2eee5;color:#244e50;border-radius:4px;}
+#dialog .journey-route[data-concealed=true] .route-map{background:#244344;}

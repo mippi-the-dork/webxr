@@ -18,6 +18,6 @@ test('M09 miniature preserves sparse coordinates and deployment, with finite fit
 test('M09 concealed miniatures produce identical SVG regardless of encounter geometry',()=>{
  const a=info('stonealley',true),b=info('brokenwell',true);
  assert.deepEqual(miniatureScene(a),miniatureScene(b));
- assert.deepEqual(renderRouteMiniature(a,{document:doc,detail:true}),renderRouteMiniature(b,{document:doc,detail:true}));
+ assert.equal(JSON.stringify(renderRouteMiniature(a,{document:doc,detail:true})),JSON.stringify(renderRouteMiniature(b,{document:doc,detail:true})));
  assert.equal(renderRouteMiniature(a,{document:doc}).children.length,2);
 });
