@@ -149,3 +149,13 @@ test('M06 large matched deployment pressure and objective travel diagnostic',()=
  }
  console.log('M06_LARGE '+JSON.stringify(rows));
 });
+
+test('M07 Broken Well retains a replayable base squad victory with all heroes contributing',()=>{
+ const s=irregularCandidate('well'),result=plan(s,{width:5,maxNodes:2400,maxDepth:32});
+ assert.equal(result.outcome,'victory');const final=replay(s,result.steps);
+ assert.ok(validState(final));assert.equal(final.outcome,'victory');
+ assert.ok(final.round<=2);assert.ok(final.units.filter(u=>u.team==='player').every(u=>u.hp>0));
+ assert.ok(final.units.filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0)>=23);
+ for(const id of ['v','r','g'])assert.ok(result.steps.some(c=>c.kind==='act'&&c.id===id));
+ console.log('M07_WELL_REPLAY '+JSON.stringify(result.steps.map(c=>c.kind==='act'?{...c,coord:s.coordinates[c.target]}:c)));
+});
