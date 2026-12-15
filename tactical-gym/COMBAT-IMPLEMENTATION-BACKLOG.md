@@ -139,3 +139,14 @@ Version 11 is the default for new expeditions; old saves retain their layout ver
 Presentation follow-up: identify priority-target units explicitly on assassination route miniatures, using the actual objective target and the existing combat-view outline convention; verify no hidden disclosure. Keep normal route choices and reward stakes unchanged. Compact preview text on large boards remains a usability calibration item. No full campaign human playthrough or AR-device validation claimed.
 
 Return to S05-E4 strategic decision fatigue after this bounded presentation follow-up. Continue separating synthetic decision frequency from actual player fatigue. Keep costly matched planner diagnostics out of routine functional CI once fixed replays cover accepted layouts.
+
+
+## S05-E4B — Decision classification and acceptance contract
+
+E4A workflow 49622870142 passed. 24 synthetic expeditions, 576 stages. Means by length 12/24/36: baseline interactions 23/65/98; attrition with purchases 23/68.75/104; redundant Recover full health 12/24/36, attrition 4.75/11.75/18.5; forced routes 3/2/0; leave-only camps under attrition 0/3.25/3.25; purchases 0/3.75/6. All reward screens had a Stone or useful recovery. These are structural opportunity counts, not observed fatigue. Prior meaningful counter omits paid purchases and counts terminal rewards separately; do not interpret remainder as wasted actions.
+
+Priority E4C: presentation-only filter Recover when rewardPreview(recover) and rewardPreview(skip) yield identical per-hero HP, retain all mechanical offers, RNG, reward history and old saves. Keep Skip explicit, never auto-claim a Stone. Test full health, damaged hero, boss automatic heal/revival, final battle, short and extended rules. No suppression of a useful recovery.
+
+Priority E4D: auto-record Leave only when current campOptions is exactly [leave], using existing chooseCamp and persistence before rendering route cards. Reevaluate after independent merchant purchase; never skip available activity or purchase. Preserve camp history and seeded route state; verify resumed saves and legacy behavior. No new screen for empty camp.
+
+Single-option route is a meaningful briefing/commit boundary even without branching; retain player-controlled entry and inspection, label as Continue/Enter encounter rather than Choose route when appropriate. No automatic combat entry. Terminal reward may affect collection/profile or final build review; audit those effects before changing. No broad reward/camp frequency changes. Treat optional inspection and loadout review separately from mandatory screen progression. E4E reduce repeated text and administrative confirmations only after evidence. E4F verify actual UI transition count, not just mechanical opportunities.
