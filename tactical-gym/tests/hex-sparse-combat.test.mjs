@@ -10,6 +10,7 @@ test('M03 conventional movement detours around a void without jumping it',()=>{
  const route=routes(s,v,'move').get(dest);assert.ok(route);assert.ok(route.path.length>=2);
  let previous=v.pos;for(const i of route.path){assert.ok(s.tiles[i]);assert.equal(hexDistance(s.coordinates[previous],s.coordinates[i]),1);previous=i;}
  assert.ok(act(s,'v','move',dest).ok);assert.equal(v.pos,dest);assert.ok(validState(s));
+ v.ap=2; // Isolate target validity from AP validation.
  for(const action of ['move','climb','raise','lower'])assert.equal(reason(s,action==='raise'||action==='lower'?'g':'v',action,-1),'Outside battlefield');
 });
 test('M03 ranged attacks cross a void and preserve preview parity',()=>{
@@ -28,4 +29,20 @@ test('M03 Shade can leap over missing terrain but cannot land in the void',()=>{
 });
 test('M03 sparse checkpoints preserve coordinate identity and legal movement',()=>{
  const s=fixture(),copy=JSON.parse(JSON.stringify(checkpoint(s)));assert.ok(validState(copy));assert.deepEqual(copy.coordinates,s.coordinates);assert.deepEqual(targets(copy,'v','move'),targets(s,'v','move'));
+});
+
+test('M03-B mobile melee enemy follows a long legal detour around a missing strip',()=>{
+ const s=fixture({omit:Array.from({length:6},(_,i)=>[0,i-3]),players:[['v',-1,0,0],['r',-2,0,0],['g',-2,1,0]],enemies:[['b',1,0,9,'breaker']]});
+ unit(s,'r').hp=0;unit(s,'g').hp=0;
+ const v=unit(s,'v'),b=unit(s,'b'),startHP=v.hp;let attacked=false;
+ for(let round=0;round<6&&!s.outcome&&!attacked;round++){
+  assert.ok(beginEnemy(s));let count=0;
+  while(s.phase==='enemy'&&!s.outcome&&count++<10){
+   const a=enemyAction(s);assert.ok(validState(s));
+   if(a?.action==='strike'||a?.action==='shove')attacked=true;
+  }
+  assert.ok(count<10);
+ }
+ assert.ok(attacked,'mobile enemy must reach melee contact through the connected crossing');
+ assert.ok(v.hp<startHP);
 });

@@ -647,7 +647,10 @@ function engagementStep(s,u,attack,moveAction){
  // locally available. Stationary roles keep their recovery-only policy.
  const normal=routes(s,u,moveAction);
  const ranged=['marksman','saboteur'].includes(u.kind)&&u.role!=='sentinel';
- if(!boss&&!ranged&&(u.role==='sentinel'||!targets(s,u.id,'climb').some(p=>!normal.has(p)||normal.get(p).damage)))return null;
+ const radius=Math.max(...s.coordinates.map(p=>hexDistance([0,0],p)));
+ const sparse=s.coordinates.length<1+3*radius*(radius+1);
+ const sparseMobile=sparse&&u.role!=='sentinel';
+ if(!boss&&!ranged&&!sparseMobile&&(u.role==='sentinel'||!targets(s,u.id,'climb').some(p=>!normal.has(p)||normal.get(p).damage)))return null;
  const probe=checkpoint(s),actor=unit(probe,u.id),foes=alive(probe).filter(v=>v.team==='player');
  const attackCost=actionSpec(probe,u.id,attack).cost;
  actor.ap=Math.max(actor.ap,attackCost);
