@@ -2,8 +2,11 @@ name: Tactical Gym browser smoke
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/tactical-browser-smoke.yml','tactical-gym/*.mjs','tactical-gym/index.html','tactical-gym/*.css','tactical-gym/tests/hex-browser-smoke.mjs','shared/ar/**','ice-cream-park/vendor/**']
+    paths: ['.github/workflows/tactical-browser-smoke.yml','tactical-gym/hex-ui.mjs','tactical-gym/hex-view.mjs','tactical-gym/hex-hud.mjs','tactical-gym/hex-presentation.mjs','tactical-gym/hex-locomotion.mjs','tactical-gym/hex-feedback-timing.mjs','tactical-gym/audio.mjs','tactical-gym/index.html','tactical-gym/*.css','tactical-gym/tests/hex-browser-smoke.mjs','shared/ar/**','ice-cream-park/vendor/**']
   workflow_dispatch:
+concurrency:
+  group: tactical-browser-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
