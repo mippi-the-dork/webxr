@@ -67,7 +67,8 @@ import {FUEL_CAP,FUEL_VISUAL_CAP,fuelFootprints} from './fuel-trail.mjs';
 import {SENTRY_CAP} from './new-combat.mjs';
 import {XP_CAP} from './xp.mjs';
 import {refresh} from './stats.mjs';
-if(process.env.WRECKONING_QUICK!=='1'){
+// Integrated campaign coverage is small enough to retain in the normal CI suite.
+{
  const rows=[];
  for(const stage of ['scrap-city','terminal','gridlock','training','final']){
   const s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true}),session=s.roadSession,p=s.p;
