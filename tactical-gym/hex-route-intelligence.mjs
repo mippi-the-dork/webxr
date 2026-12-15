@@ -1,0 +1,19 @@
+// Public route intelligence: never return hidden geometry or composition for concealed encounters.
+import {encounterIdentity,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs';
+import {spatialProfile} from './hex-spatial-audit.mjs';
+export function routeIntelligence(preview,{mystery=false}={}){
+ const s=preview.battle,kind=s.objective?.kind??'combat',[label,icon]=OBJECTIVE_TYPES[kind]??OBJECTIVE_TYPES.combat;
+ const publicInfo={kind,label,icon,salvage:preview.salvage,rewardIntel:structuredClone(preview.rewardIntel),boss:!!preview.boss};
+ if(preview.boss||mystery)return {...publicInfo,concealed:true,classification:preview.boss?'Boss':'Mystery',map:null,tags:[]};
+ const p=spatialProfile(s),identity=encounterIdentity(s),tags=[];
+ tags.push(p.tiles<=24?'Compact':p.tiles>=49?'Large':'Standard');
+ if(p.missing)tags.push('Irregular terrain');
+ if(p.heroSpan>=4)tags.push('Split squad');
+ if(p.objectiveSpan>=5)tags.push('Distributed objectives');
+ if(identity.heightSpan>=3)tags.push('Steep elevation');
+ if(identity.walls>=3)tags.push('Obstructed lanes');
+ return {...publicInfo,concealed:false,classification:'Scouted',tileCount:p.tiles,tags:tags.slice(0,4),map:{
+ tiles:s.coordinates.map(([q,r],i)=>({q,r,h:s.tiles[i].h,wall:!!s.tiles[i].wall,surface:s.tiles[i].surface,objective:(s.objective?.zone??[]).includes(i)})),
+ units:s.units.filter(u=>u.hp>0).map(u=>({id:u.id,kind:u.kind,team:u.team,q:s.coordinates[u.pos][0],r:s.coordinates[u.pos][1],face:u.face}))
+ }};
+}
