@@ -126,3 +126,26 @@ test('M06 large candidates distribute playable fronts without isolating the base
  const patrol=spatialProfile(largeCandidate('watch'));assert.equal(patrol.outerObjectives,3);assert.ok(patrol.objectiveSpan>=6);
  const rescue=spatialProfile(largeCandidate('haven'));assert.equal(rescue.outerObjectives,1);
 });
+
+test('M06 large matched deployment pressure and objective travel diagnostic',()=>{
+ const rows=[];
+ for(const [id,c] of Object.entries(LARGE_CANDIDATES))for(const variant of ['original','distributed']){
+  const s=variant==='original'?encounterState(c.base):largeCandidate(id),p=spatialProfile(s),idle=checkpoint(s),opening=openingProbe(s);
+  const heroes=s.units.filter(u=>u.team==='player'),sites=s.objective?.zone??[];
+  assert.ok(beginEnemy(idle));let count=0;
+  while(idle.phase==='enemy'&&!idle.outcome&&count++<30)enemyAction(idle);
+  assert.ok(count<30);assert.ok(validState(idle));
+  const loss=Object.fromEntries(heroes.map(u=>[u.id,u.hp-unit(idle,u.id).hp]));
+  const result=plan(s,{width:5,maxNodes:2400,maxDepth:32}),final=replay(s,result.steps);
+  assert.ok(validState(final));assert.equal(final.outcome,result.outcome);assert.deepEqual(Object.fromEntries(final.units.map(u=>[u.id,u.hp])),result.hp);
+  const trace=checkpoint(s),visited=new Set(heroes.map(u=>u.pos)),outer=new Set();
+  for(const command of result.steps){
+   if(command.kind==='end') {assert.ok(beginEnemy(trace));let n=0;while(trace.phase==='enemy'&&!trace.outcome&&n++<30)enemyAction(trace);assert.ok(n<30);}
+   else assert.ok(act(trace,command.id,command.action,command.target).ok);
+   for(const u of trace.units.filter(u=>u.team==='player'&&u.hp>0))visited.add(u.pos);
+  }
+  for(const i of visited)if(hexDistance([0,0],s.coordinates[i])===p.radius)outer.add(i);
+  rows.push({id,variant,heroSpan:p.heroSpan,enemySpan:p.enemySpan,objectiveSpan:p.objectiveSpan,outerAuthored:p.outerAuthored,openingAttacks:opening.directAttacks,terrainSetups:opening.improvedSetups,idleLoss:loss,nearestSiteDistances:sites.map(i=>Math.min(...(s.objective.kind==='rescue'?heroes.filter(u=>u.id==='g'):heroes).map(u=>hexDistance(s.coordinates[u.pos],s.coordinates[i])))),outcome:final.outcome,round:final.round,remainingHP:heroes.map(u=>unit(final,u.id).hp),visitedSites:final.objective?.visited?.length??null,distinctHeroPositions:visited.size,outerPositions:outer.size,usage:Object.fromEntries(heroes.map(u=>[u.id,result.steps.filter(c=>c.kind==='act'&&c.id===u.id).length]))});
+ }
+ console.log('M06_LARGE '+JSON.stringify(rows));
+});
