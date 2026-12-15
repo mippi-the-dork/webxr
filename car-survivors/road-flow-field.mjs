@@ -1,9 +1,9 @@
 // FF4: local multi-source reverse Dijkstra over a static clearance layer.
 // All mutable work arrays are local to the active window. Published fields
 // are immutable by interface; callers can keep an old field during rebuilds.
-export function createRoadFlowField(layer,window,seeds,{cellCost=()=>1,maxSettled=window.count}={}){
+export function createRoadFlowFieldBuilder(layer,window,seeds,{cellCost=()=>1}={}){
  const grid=layer.grid,n=window.count;
- if(!Number.isInteger(n)||n<1||!Number.isInteger(maxSettled)||maxSettled<1||maxSettled>n||!Array.isArray(seeds)||!seeds.length)throw Error('Invalid flow field settings');
+ if(!Number.isInteger(n)||n<1||!Array.isArray(seeds)||!seeds.length)throw Error('Invalid flow field settings');
  const costs=new Float64Array(n),distance=new Float64Array(n),next=new Int32Array(n),settled=new Uint8Array(n);
  const heap=new Int32Array(n),positions=new Int32Array(n);
  distance.fill(Infinity);next.fill(-1);positions.fill(-1);
@@ -31,7 +31,10 @@ export function createRoadFlowField(layer,window,seeds,{cellCost=()=>1,maxSettle
   if(c<distance[i]){if(!Number.isFinite(distance[i]))seedCount++;distance[i]=c;next[i]=i;push(i)}
  }
  const cardinal=grid.cellSize,diagonal=cardinal*Math.SQRT2;
- while(size&&settledCount<maxSettled){
+ function advance(maxSettled= n){
+  if(!Number.isInteger(maxSettled)||maxSettled<1)throw Error('Invalid flow work budget');
+  const before=settledCount,limit=before+maxSettled;
+  while(size&&settledCount<limit){
   const i=pop(),g=window.globalIndex(i);settled[i]=1;settledCount++;
   for(let d=0;d<8;d++){
    const neighbor=layer.neighbor(g,d);
@@ -43,6 +46,8 @@ export function createRoadFlowField(layer,window,seeds,{cellCost=()=>1,maxSettle
    if(candidate<distance[j]){distance[j]=candidate;next[j]=i;push(j);relaxations++}
   }
  }
+  return settledCount-before;
+ }
  const local=g=>window.localIndex(g);
  function status(g){const i=local(g);return i<0?'outside':!Number.isFinite(costs[i])?'blocked':settled[i]?next[i]===i?'destination':'reachable':size?'pending':'unreachable'}
  function nextCell(g){const i=local(g);return i>=0&&settled[i]?window.globalIndex(next[i]):-1}
@@ -50,8 +55,15 @@ export function createRoadFlowField(layer,window,seeds,{cellCost=()=>1,maxSettle
   const a=grid.center(g),b=grid.center(j),length=Math.hypot(b.x-a.x,b.z-a.z);
   return {x:(b.x-a.x)/length,z:(b.z-a.z)/length,cell:j};
  }
- return Object.freeze({layer,window,complete:size===0,openCount,seedCount,settledCount,relaxations,
+ function snapshot(){return Object.freeze({layer,window,complete:size===0,openCount,seedCount,settledCount,relaxations,
   unreachableCount:size===0?openCount-settledCount:null,
   status,nextCell,direction,distance:g=>{const i=local(g);return i>=0&&settled[i]?distance[i]:Infinity},
-  bytes:costs.byteLength+distance.byteLength+next.byteLength+settled.byteLength+heap.byteLength+positions.byteLength});
+  bytes:costs.byteLength+distance.byteLength+next.byteLength+settled.byteLength+heap.byteLength+positions.byteLength})}
+ // A snapshot is only published when the builder will no longer mutate it.
+ let sealed=false;
+ return Object.freeze({advance(budget){if(sealed)throw Error('Flow builder sealed');return advance(budget)},complete:()=>size===0,progress:()=>({settledCount,openCount}),finish(){if(size)throw Error('Flow field unfinished');sealed=true;return snapshot()},stop(){sealed=true;return snapshot()}});
+}
+export function createRoadFlowField(layer,window,seeds,{cellCost=()=>1,maxSettled=window.count}={}){
+ if(!Number.isInteger(maxSettled)||maxSettled<1||maxSettled>window.count)throw Error('Invalid flow field settings');
+ const b=createRoadFlowFieldBuilder(layer,window,seeds,{cellCost});b.advance(maxSettled);return b.stop();
 }

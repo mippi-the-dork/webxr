@@ -72,7 +72,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    }
    if(!q&&f){q=localTarget(e,f,margin,player);if(q)stats.local++}
    if(q){r.follower=null;r.retryAt=-Infinity;move(e,q.target,q.terminal,dt,margin);continue}
-   if(r.revision!==revision){r.follower=null;r.retryAt=-Infinity;r.revision=revision}
+   if(r.revision!==revision){r.revision=revision;if(!r.follower)r.retryAt=-Infinity}
    if(!r.follower&&now>=r.retryAt&&stats.planned<fallbackBudget){
     const route=hybrid.fallbackRoute(e,radius);stats.planned++;
     r.follower=route?.complete?createRouteFollower(route):null;r.retryAt=now+.5;

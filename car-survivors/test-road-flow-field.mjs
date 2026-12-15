@@ -4,7 +4,7 @@ import {getRoadClearanceMap} from './road-clearance-grid.mjs';
 import {createRoadChunkWindow} from './road-chunk-window.mjs';
 import {createRoadCamera} from './road-camera.mjs';
 import {roadSpawnView} from './road-spawn.mjs';
-import {createRoadFlowField} from './road-flow-field.mjs';
+import {createRoadFlowField,createRoadFlowFieldBuilder} from './road-flow-field.mjs';
 const results=[];
 for(const id of ['scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),map=getRoadClearanceMap(road),g=map.grid,p=road.map.graph.nodes[0],window=createRoadChunkWindow(g).update(roadSpawnView(createRoadCamera(p),1280,720,'2d'),p);
@@ -47,3 +47,9 @@ const weighted=createRoadFlowField(layer,window,[{cell:0}],{cellCost:i=>i===5?20
 const multi=createRoadFlowField(layer,window,[{cell:0},{cell:24,cost:2}]);assert.equal(multi.distance(24),2);assert.equal(multi.status(24),'destination');
 const isolated={...layer,isOpen:i=>i===0||i===24,neighbor:()=>-1};const disconnected=createRoadFlowField(isolated,window,[{cell:0}]);assert.equal(disconnected.status(24),'unreachable');assert.equal(disconnected.status(25),'outside');
 console.log('FF4 local flow fields '+JSON.stringify(results));
+
+const builder=createRoadFlowFieldBuilder(layer,window,[{cell:0}]);assert.throws(()=>builder.finish(),/unfinished/);
+while(!builder.complete())assert.ok(builder.advance(2)<=2);
+const sliced=builder.finish();assert.throws(()=>builder.advance(1),/sealed/);
+for(let i=0;i<25;i++){assert.equal(sliced.distance(i),f.distance(i));assert.equal(sliced.nextCell(i),f.nextCell(i));assert.equal(sliced.status(i),f.status(i))}
+console.log('FF9 incremental field equivalence passed');
