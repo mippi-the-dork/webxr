@@ -84,3 +84,18 @@ Run 49415030343 succeeded: functional job 152100203597 (518 passed, 355.043 s), 
 - Composition: 61 signatures vs 59, 12 triple conventional combat vs 17. Retain pending matched difficulty checks.
 
 S03 priority: versioned layout corrections for terrain workload and extraction/escort, controlled legal first-round completion checks, stage-build retests. S04 investigate boss traversal/AI. S05 compare route variety with elite incentives. S06 investigate early Job opportunity and recovery. S07 full integrated functional, diagnostic and browser checks. No blanket stat scaling.
+
+
+## S05-A — Base squad identity contract
+
+Climb is shared recovery, not a fourth combat identity. Keep its two-AP cost and preserve cheaper specialist routes.
+
+| Hero | Primary contribution | Secondary contribution | Intended limitation |
+| --- | --- | --- | --- |
+| Vanguard | Close-range pressure and forced displacement | Move allies or enemies into favorable positions | Must establish reachable adjacent contact |
+| Ranger | Ranged damage and efficient traversal | Exploit openings created by allies | Requires a firing lane; lower base HP |
+| Geomancer | Modify elevation and create or deny access | Enable allied attacks and protect positions | Fixed terrain limits control; baseline direct attack is a last-survivor fallback |
+
+S05-A acceptance: verify each base kit retains its exclusive tools, common traversal does not replace specialist traversal, and a solo Geomancer retains the existing emergency attack under current rules. No stat changes justified by this contract alone.
+
+S05-B: review Move/Reposition in light of universal Climb and existing Scout/Pathfinder hooks; measure route outcomes (destination, damage and AP), not just target overlap. Prefer avoiding redundant presentation over removing mechanical choices. S05-C: deliberate cooperation fixtures, including elevation access and friendly Shove, before any numerical buffs.

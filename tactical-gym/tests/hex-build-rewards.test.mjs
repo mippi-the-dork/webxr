@@ -1468,3 +1468,23 @@ test('ranged descent accepts one damage only when a same-turn shot is possible',
  const short=checkpoint(fixture);unit(short,'m').ap=1;assert.equal(enemyAction(short).action,'wait');
  assert.equal(enemyAction(fixture).action,'reposition');assert.equal(fm.hp,5);let next=enemyAction(fixture);if(next.action==='reposition'){assert.equal(fm.hp,5);next=enemyAction(fixture);}assert.equal(next.action,'shoot');assert.equal(fm.hp,5);
 });
+
+
+// S05-A: shared recovery must not erase base squad mechanical identity.
+test('base squad preserves distinct combat tools alongside universal Climb',()=>{
+ const s=encounterState('ridge',null,[]);
+ for(const [id,expected] of [['v',['move','strike','shove','climb']],['r',['move','shoot','reposition','climb']],['g',['move','raise','lower','climb']]]){
+  assert.deepEqual([...unitActions(s,id)].sort(),expected.sort());
+  assert.equal(actionSpec(s,id,'climb').cost,2);
+  assert.equal(actionSpec(s,id,'climb').range,1);
+ }
+ assert.equal(actionSpec(s,'r','reposition').cost,1);
+ assert.ok(actionSpec(s,'r','reposition').range>actionSpec(s,'r','move').range);
+ assert.equal(actionSpec(s,'v','strike').range,1);
+ assert.ok(actionSpec(s,'r','shoot').range>actionSpec(s,'v','strike').range);
+ assert.equal(actionSpec(s,'g','raise').delta,1);
+ assert.equal(actionSpec(s,'g','lower').delta,-1);
+ const solo=checkpoint(s);solo.campaignRules=14;unit(solo,'v').hp=0;unit(solo,'r').hp=0;
+ assert.ok(unitActions(solo,'g').includes('pebble'));
+ assert.ok(!unitActions(s,'g').includes('pebble'));
+});
