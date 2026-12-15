@@ -1,12 +1,12 @@
 // R5.7 local traffic: snapshot-based braking and bounded, swept separation.
-import {SpatialGrid} from './spatial.mjs';
+import {SpatialGrid,NumericSpatialGrid} from './spatial.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 const movable=e=>e.hp>0&&!e.entry&&!(e.frozen>0);
-export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7}={}){
+export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7,numericGrid=true}={}){
  if(![spacing,correctionSpeed,lookAhead].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid traffic settings');
  if(!Number.isFinite(minPursuitScale)||minPursuitScale<=0||minPursuitScale>1)throw Error('Invalid pursuit speed floor');
- const grid=new SpatialGrid(5),radii=new Map(),indices=new Map();
+ const grid=numericGrid?new NumericSpatialGrid(5):new SpatialGrid(5),radii=new Map(),indices=new Map();
  const clearanceCache=new Map();
  let maxRadius=0,capacity=0,xs=new Float64Array(0),zs=new Float64Array(0),rs=new Float64Array(0),masses=new Float64Array(0),moves=new Uint8Array(0);
  function reserve(n){if(n<=capacity)return;capacity=Math.max(n,capacity*2,32);xs=new Float64Array(capacity);zs=new Float64Array(capacity);rs=new Float64Array(capacity);masses=new Float64Array(capacity);moves=new Uint8Array(capacity)}
