@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {buildRoadGraph} from './road-graph.mjs';
-import {predictRoadPosition,pursuitObjective,interceptionObjective,closeApproachPoint} from './road-objectives.mjs';
+import {predictRoadPosition,pursuitObjective,interceptionObjective,closeApproachPoint,escapePressureObjective} from './road-objectives.mjs';
+import {createDestinationField} from './road-routing.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
 const P=(x,z)=>({x,z}),near=(a,b)=>assert.ok(Math.abs(a-b)<1e-6);
 const graph=buildRoadGraph([{points:[P(0,0),P(50,0),P(100,0)]},{points:[P(50,0),P(50,50)]}]);
@@ -41,3 +42,15 @@ assert.ok(closeApproachPoint(oneSide,origin,target,1).z<0);
 const narrow={...road,contains:p=>Math.abs(p.z)<.1};
 assert.equal(closeApproachPoint(narrow,origin,target,1),null);
 console.log('Close approach shoulder and fallback fixtures passed');
+
+const pressurePlayer={x:40,z:0,yaw:Math.PI/2,velocity:10};
+const fieldFor=goal=>createDestinationField(graph,goal);
+const pressureEnemy={x:64,z:15,speed:9};
+const pressure=escapePressureObjective(road,pressureEnemy,pressurePlayer,{fieldFor});
+assert.equal(pressure.kind,'escape-pressure');assert.ok(pressure.eta<=pressure.playerEta+.25);assert.ok(pressure.prediction.junctions.length);
+assert.equal(escapePressureObjective(road,{...pressureEnemy,speed:1},pressurePlayer,{fieldFor}).kind,'pursuit');
+assert.equal(escapePressureObjective(road,pressureEnemy,{...pressurePlayer,velocity:0},{fieldFor}).kind,'pursuit');
+assert.equal(escapePressureObjective(road,{x:42,z:0,speed:9},pressurePlayer,{fieldFor}).kind,'pursuit');
+assert.equal(escapePressureObjective(road,pressureEnemy,{...pressurePlayer,x:70},{fieldFor}).kind,'pursuit');
+assert.equal(escapePressureObjective(road,pressureEnemy,pressurePlayer,{fieldFor:()=>createDestinationField(graph,P(60,0))}).kind,'pursuit');
+console.log('Escape pressure objective fixtures passed');
