@@ -20,3 +20,32 @@ test('outcome presentation displays both results and supports report skip',async
 test('performance diagnostics are opt-in and can be toggled',async({page})=>{const errors=monitor(page);await page.goto(url);await page.locator('#start').click();await expect(page.locator('#diagnostics')).toBeHidden();await page.locator('#diagnostics-toggle').click();await expect(page.locator('#diagnostics')).toContainText('FPS');await page.keyboard.press('F3');await expect(page.locator('#diagnostics')).toBeHidden();expect(errors).toEqual([])});
 
 test('expanded audio settings persist and restore defaults',async({page})=>{await page.goto(url);await page.locator('#audio-menu').click();await page.locator('#volume-environment').fill('17');await page.locator('#volume-interface').fill('23');await page.locator('#audio-announcements').check();await page.locator('#audio-close').click();await page.reload();await page.locator('#audio-menu').click();await expect(page.locator('#volume-environment')).toHaveValue('17');await expect(page.locator('#volume-interface')).toHaveValue('23');await expect(page.locator('#audio-announcements')).toBeChecked();await page.locator('#audio-reset').click();await expect(page.locator('#volume-music')).toHaveValue('40');await expect(page.locator('#volume-environment')).toHaveValue('55');await expect(page.locator('#audio-announcements')).not.toBeChecked()});
+
+test('authored campaign preview: training, shared camera, combat and view switching',async({page})=>{
+ const errors=monitor(page);await page.setViewportSize({width:1280,height:720});await page.goto(url+'?authored=1');
+ await expect(page.locator('#view')).toHaveText('2D');
+ await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();
+ await expect(page.locator('html')).toHaveAttribute('data-road-mode','authored');await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');
+ await expect(page.locator('#world canvas')).toBeVisible();
+ const state=()=>page.evaluate(()=>JSON.parse(document.documentElement.dataset.roadState||'{}'));
+ await expect.poll(async()=>(await state()).contained).toBe(true);
+ const start=await state();
+ await page.locator('#view').click();await expect(page.locator('#flat')).toBeVisible();
+ // Use all cardinal directions so a start near a road shoulder cannot prevent movement.
+ for(const key of ['d','w','a','s']){
+  await page.keyboard.down(key);await page.waitForTimeout(950);await page.keyboard.up(key);
+  expect((await state()).contained).toBe(true);
+ }
+ await expect.poll(async()=>(await state()).time,{timeout:10000}).toBeGreaterThan(0);
+ await expect.poll(async()=>(await state()).enemies,{timeout:10000}).toBeGreaterThan(0);
+ await expect.poll(async()=>(await state()).fields,{timeout:10000}).toBeGreaterThan(0);
+ const moved=await state();expect(Math.hypot(moved.cameraX-moved.x,moved.cameraZ-moved.z)).toBeLessThan(15);
+ await page.screenshot({path:'browser-artifacts/authored-training-2d.png'});
+ await page.locator('#view').click();await expect(page.locator('#world canvas')).toBeVisible();
+ await expect.poll(async()=>(await state()).mode).toBe('3d');expect((await state()).contained).toBe(true);
+ await page.screenshot({path:'browser-artifacts/authored-training-3d.png'});
+ await page.locator('#pause').click();const time=(await state()).time;await page.waitForTimeout(350);expect((await state()).time).toBe(time);
+ await page.locator('#resume-overlay').click();await page.locator('#pause').click();await page.locator('#menu').click();
+ await expect(page.locator('#title')).toBeVisible();await page.locator('#resume').click();
+ await expect(page.locator('html')).toHaveAttribute('data-road-mode','authored');expect(errors).toEqual([]);
+});
