@@ -3,12 +3,12 @@ import {lateralPreference,spreadRoadRoute} from './road-lateral.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
 import {createDestinationField} from './road-routing.mjs';
 import {createRouteFollower,steerRoadEnemy} from './road-follow.mjs';
-import {pursuitObjective,interceptionObjective,closeApproachPoint} from './road-objectives.mjs';
+import {pursuitObjective,interceptionObjective,closeApproachPoint,escapePressureObjective} from './road-objectives.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 import {handling,approach} from './handling.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required'}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false}={}){
  if(!['required','opportunistic'].includes(closeApproachPolicy))throw Error('Invalid close approach policy');
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(decisionInterval)||decisionInterval<0)throw Error('Invalid decision interval');
@@ -21,9 +21,9 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
  const traffic=trafficEnabled?createRoadTraffic(road):null;
  let trafficStats={overlaps:0,corrected:0,blocked:0};
  let nextEnemyId=0,serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
- function field(goal,now,variant=0){
+ function field(goal,now,variant=0,exact=false){
   // Each variant is a bounded reusable snapshot for a common goal.
-  for(const [key,q] of fields)if(q.variant===variant&&now-q.time<=fieldAge&&dist(q.goal,goal)<=fieldShift){fields.delete(key);fields.set(key,q);stats.fieldHits++;return q.field}
+  for(const [key,q] of fields)if(q.variant===variant&&now-q.time<=fieldAge&&dist(q.goal,goal)<=(exact?.001:fieldShift)){fields.delete(key);fields.set(key,q);stats.fieldHits++;return q.field}
   const f=createDestinationField(graph,goal,{edgeWeight:e=>variant===0?1:1+.35*((Math.imul(e.id+1,2654435761)>>>0)%7)/6});if(!f)return null;
   fields.set(++serial,{goal:{...goal},time:now,variant,field:f});stats.fieldBuilds++;
   while(fields.size>fieldLimit)fields.delete(fields.keys().next().value);
@@ -44,7 +44,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
  }
  function plan(e,r,p,now,role){
   const margin=vehicleClearance(e);
-  const objective=role==='interception'?interceptionObjective(road,e,p):pursuitObjective(road,e,p,{margin});
+  const objective=role==='interception'?interceptionObjective(road,e,p):escapePressure&&trafficEnabled&&r.lateral>.65&&r.objective?.kind!=='escape-pressure'?escapePressureObjective(road,e,p,{margin,fieldFor:goal=>field(goal,now,0,true)}):pursuitObjective(road,e,p,{margin});
   let route=objective.route;
   if(objective.direct&&road.contains(objective.goal,margin)&&!sweepRoadBoundary(road.boundary,e,objective.goal,margin,road.boundaryIndex))route={points:[{x:e.x,z:e.z},objective.goal]};
   if(closeApproaches&&trafficEnabled&&objective.kind==='pursuit'&&objective.direct&&route){
