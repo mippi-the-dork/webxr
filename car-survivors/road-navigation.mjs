@@ -19,8 +19,8 @@ export function enemySimulationLOD(e,p,previous=null,forceHigh=false){
  while(tier>0&&d<lodRanges[tier-1]-(previous===null?0:4))tier--;
  return tier;
 }
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0,simulationLOD=false,simpleMovement=false,trafficPolicy='predictive',softSpacing=.9}={}){
- if(!['predictive','soft'].includes(trafficPolicy)||!Number.isFinite(softSpacing)||softSpacing<=0||softSpacing>1.15)throw Error('Invalid traffic policy');
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0,simulationLOD=false,simpleMovement=false,trafficPolicy='predictive',softSpacing=.9,softCorrectionSpeed=3,distantSeparation=false}={}){
+ if(!['predictive','soft'].includes(trafficPolicy)||!Number.isFinite(softSpacing)||softSpacing<=0||softSpacing>1.15||!Number.isFinite(softCorrectionSpeed)||softCorrectionSpeed<=0)throw Error('Invalid traffic policy');
  if(!['required','opportunistic'].includes(closeApproachPolicy))throw Error('Invalid close approach policy');
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(trafficDecisionInterval)||trafficDecisionInterval<0)throw Error('Invalid traffic decision interval');
@@ -31,7 +31,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
  const totals=Object.fromEntries(timingKeys.map(k=>[k,0]));let samples=0;
  const detail=profile?{waypoints:0,movementCollision:0}:null;
  const clock=()=>profile?performance.now():0;
- const traffic=trafficEnabled?createRoadTraffic(road,trafficPolicy==='soft'?{spacing:softSpacing}:{}):null;
+ const traffic=trafficEnabled?createRoadTraffic(road,trafficPolicy==='soft'?{spacing:softSpacing,correctionSpeed:softCorrectionSpeed}:{}):null;
  const predictive=!!traffic&&trafficPolicy==='predictive';
  let trafficStats={overlaps:0,corrected:0,blocked:0};
  let trafficDecisions=0,trafficReuse=0,nextTrafficPhase=0,nextEnemyId=0,serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
@@ -147,7 +147,14 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
    r.last={x:e.x,z:e.z};
   }
   if(profile){totals.steering+=clock()-mark;mark=clock()}
-  if(traffic)trafficStats=traffic.separate(active,dt);
+  // Only omit distant soft-separation agents. Near agents retain full-rate
+  // corrections, and a four-unit buffer includes neighbors across the boundary.
+  // Keep predictive traffic unchanged for reference comparisons.
+  if(traffic){
+   const separated=distantSeparation&&simulationLOD&&!predictive?active.filter(e=>records.get(e).lod<3||dist(e,player)<=128):active;
+   trafficStats=traffic.separate(separated,dt);
+   if(distantSeparation&&simulationLOD&&!predictive)trafficStats.separationPopulation=separated.length;
+  }
   if(profile){totals.separation+=clock()-mark;totals.waypoints+=detail.waypoints;totals.movementCollision+=detail.movementCollision;samples++}
   return {planned:n,queued:queue.length-n,active:active.length,lodCounts,traffic:{...trafficStats}};
  }
