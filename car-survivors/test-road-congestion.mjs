@@ -255,3 +255,39 @@ for(const distantSeparation of [false,true]){
  cullRuns.push({distantSeparation,separationSamples,culledSteps,contacts,failed:nav.stats().failed});
 }
 console.log('Distant soft separation comparison '+JSON.stringify(cullRuns));
+
+// L11.2: compare batched separation without changing movement cadence.
+// Sample every frame so low-frequency corrections cannot hide between samples.
+const separationCadence=[];
+for(const hz of [60,30,20]){
+ const p={x:90,z:0,velocity:8,yaw:-Math.PI/2};
+ const group=Array.from({length:64},(_,i)=>({x:55+(i%8)*1.7,z:(Math.floor(i/8)-3.5)*1.8,kind:i%4===0?'bike':'car',size:.72,speed:i%4===0?9:5,hp:10,mass:1,velocity:0,yaw:Math.PI/2,trafficId:i}));
+ const nav=createNavigationScheduler(road,{trafficEnabled:true,trafficPolicy:'soft',simpleMovement:true,softSpacing:1.05,softCorrectionSpeed:8,deepOverlapBoost:1,separationInterval:hz===60?0:1/hz,profile:true});
+ const radii=group.map(vehicleClearance),contacts=new Set(),times=[];
+ let overlap=0,severe=0,slow=0,eligible=0,turnPositions,peakSevere=0;
+ for(let step=0;step<1200;step++){
+  if(step===300){p.yaw=Math.PI/2;p.velocity=3;turnPositions=group.map(e=>e.x)}
+  p.x+=Math.sin(p.yaw)*p.velocity/60;
+  const start=performance.now(),q=nav.update(group,p,step/60,1/60);
+  if(step>=60)times.push(performance.now()-start);
+  assert.ok(q.planned<=8);
+  let frameSevere=0;
+  for(let i=0;i<group.length;i++){
+   const e=group[i],d=Math.hypot(e.x-p.x,e.z-p.z);
+   assert.ok(road.contains(e,radii[i])&&Number.isFinite(e.velocity));
+   if(d<3)contacts.add(e);
+   if(step>=600&&d>8){eligible++;slow+=Number(e.velocity<1)}
+   for(let j=i+1;j<group.length;j++){
+    const distance=Math.hypot(e.x-group[j].x,e.z-group[j].z),sum=radii[i]+radii[j];
+    overlap+=Number(distance<sum);frameSevere+=Number(distance<sum*.5);
+   }
+  }
+  severe+=frameSevere;peakSevere=Math.max(peakSevere,frameSevere);
+ }
+ const stats=nav.stats();assert.equal(stats.separationPasses,1200*hz/60);
+ assert.equal(stats.separationPasses+stats.separationSkipped,1200);
+ assert.equal(stats.failed,0);
+ separationCadence.push({hz,passes:stats.separationPasses,skipped:stats.separationSkipped,contacts:contacts.size,advanced:group.filter((e,i)=>e.x-turnPositions[i]>12).length,meanOverlap:overlap/1200,meanSevere:severe/1200,peakSevere,slowFraction:slow/Math.max(1,eligible),meanMs:times.reduce((a,b)=>a+b,0)/times.length,separationMeanMs:nav.profile().meanMs.separation});
+ nav.reset();assert.equal(nav.stats().separationPasses,0);assert.equal(nav.stats().separationSkipped,0);
+}
+console.log('L11 separation cadence comparison '+JSON.stringify(separationCadence));

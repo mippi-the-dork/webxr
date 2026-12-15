@@ -19,7 +19,8 @@ export function enemySimulationLOD(e,p,previous=null,forceHigh=false){
  while(tier>0&&d<lodRanges[tier-1]-(previous===null?0:4))tier--;
  return tier;
 }
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0,simulationLOD=false,simpleMovement=false,trafficPolicy='predictive',softSpacing=.9,softCorrectionSpeed=3,distantSeparation=false,deepOverlapBoost=0}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0,simulationLOD=false,simpleMovement=false,trafficPolicy='predictive',softSpacing=.9,softCorrectionSpeed=3,distantSeparation=false,deepOverlapBoost=0,separationInterval=0}={}){
+ if(!Number.isFinite(separationInterval)||separationInterval<0||separationInterval>.1||(separationInterval>0&&trafficPolicy!=='soft'))throw Error('Invalid separation interval');
  if(!['predictive','soft'].includes(trafficPolicy)||!Number.isFinite(softSpacing)||softSpacing<=0||softSpacing>1.15||!Number.isFinite(softCorrectionSpeed)||softCorrectionSpeed<=0)throw Error('Invalid traffic policy');
  if(!['required','opportunistic'].includes(closeApproachPolicy))throw Error('Invalid close approach policy');
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
@@ -34,6 +35,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
  const traffic=trafficEnabled?createRoadTraffic(road,trafficPolicy==='soft'?{spacing:softSpacing,correctionSpeed:softCorrectionSpeed,deepOverlapBoost}:{}):null;
  const predictive=!!traffic&&trafficPolicy==='predictive';
  let trafficStats={overlaps:0,corrected:0,blocked:0};
+ let separationElapsed=0,separationPasses=0,separationSkipped=0;
  let trafficDecisions=0,trafficReuse=0,nextTrafficPhase=0,nextEnemyId=0,serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
  function field(goal,now,variant=0,exact=false){
   // Each variant is a bounded reusable snapshot for a common goal.
@@ -152,11 +154,18 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   // Keep predictive traffic unchanged for reference comparisons.
   if(traffic){
    const separated=distantSeparation&&simulationLOD&&!predictive?active.filter(e=>records.get(e).lod<3||dist(e,player)<=128):active;
-   trafficStats=traffic.separate(separated,dt);
+   // Experimental batched correction: accumulate elapsed simulation time, not wall time.
+   // Bound a single correction to one interval plus the current step; never replay backlog.
+   separationElapsed+=dt;
+   if(!separationInterval||separationElapsed+1e-9>=separationInterval){
+    trafficStats=traffic.separate(separated,separationInterval?Math.min(separationElapsed,separationInterval+dt):dt);
+    separationElapsed=0;separationPasses++;
+   }else{trafficStats={overlaps:trafficStats.overlaps,corrected:0,blocked:0};separationSkipped++}
+   if(separationInterval)trafficStats.separationSampled=separationElapsed===0;
    if(distantSeparation&&simulationLOD&&!predictive)trafficStats.separationPopulation=separated.length;
   }
   if(profile){totals.separation+=clock()-mark;totals.waypoints+=detail.waypoints;totals.movementCollision+=detail.movementCollision;samples++}
   return {planned:n,queued:queue.length-n,active:active.length,lodCounts,traffic:{...trafficStats}};
  }
- return {update,profile:()=>({samples,totalMs:{...totals},meanMs:Object.fromEntries(timingKeys.map(k=>[k,samples?totals[k]/samples:0]))}),recordFor:e=>records.get(e),forget(e){return records.delete(e)},invalidate(e){const r=records.get(e);if(r){r.blocked=true;r.retryAt=-Infinity;r.trafficDue=-Infinity}},reset(){trafficDecisions=trafficReuse=nextTrafficPhase=0;nextEnemyId=0;samples=0;for(const k of timingKeys)totals[k]=0;records.clear();fields.clear();traffic?.prepare([]);trafficStats={overlaps:0,corrected:0,blocked:0};lastTime=-Infinity;stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0}},stats:()=>({...stats,trafficDecisions,trafficReuse,records:records.size,fields:fields.size})};
+ return {update,profile:()=>({samples,totalMs:{...totals},meanMs:Object.fromEntries(timingKeys.map(k=>[k,samples?totals[k]/samples:0]))}),recordFor:e=>records.get(e),forget(e){return records.delete(e)},invalidate(e){const r=records.get(e);if(r){r.blocked=true;r.retryAt=-Infinity;r.trafficDue=-Infinity}},reset(){separationElapsed=separationPasses=separationSkipped=0;trafficDecisions=trafficReuse=nextTrafficPhase=0;nextEnemyId=0;samples=0;for(const k of timingKeys)totals[k]=0;records.clear();fields.clear();traffic?.prepare([]);trafficStats={overlaps:0,corrected:0,blocked:0};lastTime=-Infinity;stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0}},stats:()=>({...stats,separationPasses,separationSkipped,trafficDecisions,trafficReuse,records:records.size,fields:fields.size})};
 }
