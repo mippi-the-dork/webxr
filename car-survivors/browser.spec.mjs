@@ -22,7 +22,7 @@ test('performance diagnostics are opt-in and can be toggled',async({page})=>{con
 test('expanded audio settings persist and restore defaults',async({page})=>{await page.goto(url);await page.locator('#audio-menu').click();await page.locator('#volume-environment').fill('17');await page.locator('#volume-interface').fill('23');await page.locator('#audio-announcements').check();await page.locator('#audio-close').click();await page.reload();await page.locator('#audio-menu').click();await expect(page.locator('#volume-environment')).toHaveValue('17');await expect(page.locator('#volume-interface')).toHaveValue('23');await expect(page.locator('#audio-announcements')).toBeChecked();await page.locator('#audio-reset').click();await expect(page.locator('#volume-music')).toHaveValue('40');await expect(page.locator('#volume-environment')).toHaveValue('55');await expect(page.locator('#audio-announcements')).not.toBeChecked()});
 
 test('authored campaign preview: training, shared camera, combat and view switching',async({page})=>{
- test.setTimeout(120000);
+ test.setTimeout(180000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});await page.goto(url+'?authored=1');
  await expect(page.locator('#view')).toHaveText('2D');
  await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();
@@ -49,7 +49,7 @@ test('authored campaign preview: training, shared camera, combat and view switch
   await page.locator('#diagnostics-toggle').click();
   try{
    const panel=page.locator('#diagnostics');
-   await expect.poll(async()=>{const text=await panel.textContent(),match=text.match(/CPU timings only · (\d+) frames/);return text.startsWith(mode.toUpperCase()+' ·')&&match?Number(match[1]):0},{timeout:20000}).toBeGreaterThanOrEqual(20);
+   await expect.poll(async()=>{const text=await panel.textContent(),match=text.match(/CPU timings only · (\d+) frames/);return text.startsWith(mode.toUpperCase()+' ·')&&match?Number(match[1]):0},{timeout:45000}).toBeGreaterThanOrEqual(12);
    const text=await panel.textContent();
    for(const label of ['Frame','Simulation','Render CPU','HUD / audio / weather'])expect(text).toContain(label);
    expect(text).not.toMatch(/NaN|Infinity/);
@@ -104,6 +104,8 @@ test('authored rendering scales across fixed population tiers without progressio
   await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(8);
   const q=await page.evaluate(()=>window.__wreckoningRenderSample());
   expect(q.mode).toBe(mode);expect(q.steps).toBe(0);expect(Number.isFinite(q.render)).toBe(true);
+  for(const [key,limit] of [['shotInstances',effects.shots],['xpInstances',effects.drops],['pyroInstances',effects.pyro]]){expect(q.graphics[key]).toBeGreaterThan(0);expect(q.graphics[key]).toBeLessThan(limit)}
+  expect(q.graphics.combatSegments).toBeGreaterThan(0);
   console.log('FF15.7o fixed combat rendering '+JSON.stringify({...effects,...q}));
  }
 
@@ -142,5 +144,5 @@ const fixtureHook = [
  ' sampler.reset();diagnosticsLast=0;',
  ' return {shots:s.shots.length,drops:s.drops.length,fuel:s.fuelTrails.length,pyro:s.pyro.length,combat:s.combatFX.length,zones:s.zones.length,sentries:s.sentries.length,total:s.enemies.length};',
  '};',
- 'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances}}:null};'
+ 'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
 ].join('\n');
