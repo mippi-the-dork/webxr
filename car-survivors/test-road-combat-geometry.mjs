@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {create} from './sim.mjs';
+import {rulesFor} from './stages.mjs';
+import {combatPoint,combatInside} from './road-combat-geometry.mjs';
+import {activateNew} from './new-combat.mjs';
+import {activateSpecial} from './combat-effects.mjs';
+import {layFuelTrail} from './fuel-trail.mjs';
+import {tickBossAttack,tickBossProjectiles} from './boss-attacks.mjs';
+import {tickShots} from './weapons.mjs';
+import {constrain} from './track.mjs';
+const legacy=create();assert.deepEqual(combatPoint(legacy,0,0),constrain(0,0,.01));
+for(const stage of ['gridlock','final']){
+ const s=create(123,null,{},rulesFor(stage),{authoredRoad:true}),road=s.roadSession.road,p=s.p;
+ const outside={x:road.bounds.x0-20,z:road.bounds.z0-20};
+ assert.equal(combatInside(s,outside.x,outside.z),false);
+ const target=combatPoint(s,outside.x,outside.z,.3);assert.ok(road.contains(target,.3));
+ const v={count:2,life:3,damage:1,radius:2,speed:12,interval:1.4,burnDamage:1,burnDuration:1};
+ activateNew(s,s.grid,{id:'sentry'},v,'sentry');assert.equal(s.sentries.length,2);assert.ok(s.sentries.every(q=>road.contains(q)));
+ activateSpecial(s,s.grid,{id:'oil'},v,'oil');activateSpecial(s,s.grid,{id:'mortar'},v,'mortar',outside);assert.equal(s.zones.length,4);assert.ok(s.zones.every(q=>road.contains(q)));
+ const fuel={id:'fuel',fuelPose:{x:p.x-1,z:p.z,yaw:p.yaw}};assert.ok(layFuelTrail(s,fuel,v));assert.ok(s.fuelTrails.every(q=>road.contains(q,.3)));
+ const boss={kind:'boss',hp:10,x:p.x,z:p.z,bossCooldown:0};tickBossAttack(s,boss,1/60);assert.equal(s.bossWarnings.length,1);assert.ok(road.contains(s.bossWarnings[0]));
+ s.bossShots=[{...outside,vx:0,vz:0,life:2,damage:1}];tickBossProjectiles(s,1/60);assert.equal(s.bossShots.length,0);
+ const boundary=road.boundary.segments.find(q=>{const dx=q.b.x-q.a.x,dz=q.b.z-q.a.z,l=Math.hypot(dx,dz);return l>1&&road.contains({x:(q.a.x+q.b.x)/2-dz/l*.5,z:(q.a.z+q.b.z)/2+dx/l*.5},.01)});
+ assert.ok(boundary);const dx=boundary.b.x-boundary.a.x,dz=boundary.b.z-boundary.a.z,l=Math.hypot(dx,dz),nx=-dz/l,nz=dx/l;
+ s.shots=[{x:(boundary.a.x+boundary.b.x)/2+nx*.5,z:(boundary.a.z+boundary.b.z)/2+nz*.5,vx:-nx*10,vz:-nz*10,kind:'ricochet',life:2,radius:.7,pierce:1,hits:new Set()}];
+ tickShots(s,s.grid,.1,82,118);assert.equal(s.shots.length,1);assert.ok(road.contains(s.shots[0],.01));assert.ok(s.shots[0].vx*nx+s.shots[0].vz*nz>0);
+}
+console.log('FF15.2b authored road combat geometry passed');

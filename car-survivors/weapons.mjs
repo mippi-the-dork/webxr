@@ -1,3 +1,4 @@
+import {combatRoad} from './road-combat-geometry.mjs';
 import {advanceRicochet} from './road-ricochet.mjs';
 import {MINE_TRIGGER} from './damage-footprint.mjs';
 import {layFuelTrail} from './fuel-trail.mjs';
@@ -29,7 +30,7 @@ export function tickWeapons(s,grid,nearest,best,dt){
 function shot(s,a,v,kind,source){if(s.shots.length>=1000)return;s.shots.push({x:s.p.x,z:s.p.z,vx:Math.cos(a)*v.speed,vz:Math.sin(a)*v.speed,life:v.life,totalLife:v.life,damage:v.damage,kind,source,radius:v.radius*WEAPON_SCALE,pierce:v.pierce,hits:new Set()})}
 export function tickShots(s,grid,dt,inner,outer){for(const b of s.shots){if(b.kind==='seeker'){let target=null,best=18;for(const e of grid.near(b.x,b.z,18)){const d=Math.hypot(e.x-b.x,e.z-b.z);if(e.hp>0&&d<best){target=e;best=d}}if(target){const a=Math.atan2(b.vz,b.vx),goal=Math.atan2(target.z-b.z,target.x-b.x),delta=Math.atan2(Math.sin(goal-a),Math.cos(goal-a)),next=a+Math.max(-5*dt,Math.min(5*dt,delta)),speed=Math.hypot(b.vx,b.vz);b.vx=Math.cos(next)*speed;b.vz=Math.sin(next)*speed}}if(b.kind==='saw'&&b.life<b.totalLife*.5){const dx=s.p.x-b.x,dz=s.p.z-b.z,d=Math.hypot(dx,dz);if(d<1){b.life=0;continue}const speed=Math.hypot(b.vx,b.vz);b.vx=dx/d*speed;b.vz=dz/d*speed;if(!b.returning){b.returning=true;b.hits.clear()}}
  b.life-=dt;
- if(b.kind==='ricochet'&&s.roadRuntime){const q=advanceRicochet(s.roadRuntime,b,dt);if(q.invalidStart){b.life=0;continue}Object.assign(b,q.point,{vx:q.vx,vz:q.vz});for(const hit of q.contacts){emitFX(s,'ricochet',hit.point.x,hit.point.z,{shape:'spark',angle:Math.atan2(hit.vz,hit.vx),radius:1.1,life:.14});sound(s,'projectile-impact',hit.point.x,hit.point.z,{impact:'light'})}}
+ if(b.kind==='ricochet'&&combatRoad(s)){const q=advanceRicochet(combatRoad(s),b,dt);if(q.invalidStart){b.life=0;continue}Object.assign(b,q.point,{vx:q.vx,vz:q.vz});for(const hit of q.contacts){emitFX(s,'ricochet',hit.point.x,hit.point.z,{shape:'spark',angle:Math.atan2(hit.vz,hit.vx),radius:1.1,life:.14});sound(s,'projectile-impact',hit.point.x,hit.point.z,{impact:'light'})}}
  else {b.x+=b.vx*dt;b.z+=b.vz*dt;
  if(b.kind==='ricochet'){const r=trackOffset(b.x,b.z);if(r<inner||r>outer){const n=normal(Math.atan2(b.z,b.x),r<inner?inner:outer),nx=n.x,nz=n.z,d=b.vx*nx+b.vz*nz;if((r<inner&&d<0)||(r>outer&&d>0)){b.vx-=2*d*nx;b.vz-=2*d*nz;emitFX(s,'ricochet',b.x,b.z,{shape:'spark',angle:Math.atan2(b.vz,b.vx),radius:1.1,life:.14});sound(s,'projectile-impact',b.x,b.z,{impact:'light'})}Object.assign(b,constrain(b.x,b.z,.01))}}}
  const radius=(b.kind==='rocket'||b.kind==='seeker')?1.3:Math.max(.7,b.radius);
