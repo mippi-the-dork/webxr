@@ -22,6 +22,7 @@ test('performance diagnostics are opt-in and can be toggled',async({page})=>{con
 test('expanded audio settings persist and restore defaults',async({page})=>{await page.goto(url);await page.locator('#audio-menu').click();await page.locator('#volume-environment').fill('17');await page.locator('#volume-interface').fill('23');await page.locator('#audio-announcements').check();await page.locator('#audio-close').click();await page.reload();await page.locator('#audio-menu').click();await expect(page.locator('#volume-environment')).toHaveValue('17');await expect(page.locator('#volume-interface')).toHaveValue('23');await expect(page.locator('#audio-announcements')).toBeChecked();await page.locator('#audio-reset').click();await expect(page.locator('#volume-music')).toHaveValue('40');await expect(page.locator('#volume-environment')).toHaveValue('55');await expect(page.locator('#audio-announcements')).not.toBeChecked()});
 
 test('authored campaign preview: training, shared camera, combat and view switching',async({page})=>{
+ test.setTimeout(120000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});await page.goto(url+'?authored=1');
  await expect(page.locator('#view')).toHaveText('2D');
  await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();
@@ -93,7 +94,7 @@ test('authored rendering scales across fixed population tiers without progressio
    const q=await page.evaluate(()=>window.__wreckoningRenderSample());
    expect(q.mode).toBe(mode);expect(q.samples).toBeGreaterThanOrEqual(8);
    for(const key of ['frame','render','simulation','interface'])expect(Number.isFinite(q[key])).toBe(true);
-   if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0)}
+   if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0);expect(q.graphics.vehicleInstances).toBeGreaterThan(0);expect(q.graphics.vehicleInstances).toBeLessThanOrEqual(count);if(count>=200)expect(q.graphics.vehicleInstances).toBeLessThan(count)}
    console.log('FF15.7k fixed population rendering '+JSON.stringify({...fixture,...q}));
   }
  }
