@@ -1,0 +1,27 @@
+name: Wreckoning optimized gameplay endurance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wreckoning-l10-endurance.yml'
+permissions:
+  contents: read
+jobs:
+  targeted:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [training, final]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Sustain optimized maximum population
+        env:
+          WRECKONING_L10_MAP: ${{ matrix.map }}
+          WRECKONING_L10_COUNT: '362'
+          WRECKONING_L10_ENDURANCE: '1'
+        run: node car-survivors/test-road-l10-performance.mjs
