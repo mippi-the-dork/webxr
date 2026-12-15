@@ -8,7 +8,7 @@ export function createRouteFollower(route){
  if(!route?.points?.length)return null;
  const points=route.points.map(p=>({...p})),lengths=[0];
  for(let i=1;i<points.length;i++)lengths.push(lengths[i-1]+dist(points[i-1],points[i]));
- return {points,lengths,cursor:0,arrived:false,decisionAge:Infinity};
+ return {points,lengths,cursor:0,arrived:false,decisionAge:Infinity,decisionValid:false,requiredWaypoint:route.requiredWaypoint??-1};
 }
 function clear(road,a,b,r){return road.contains(b,r)&&!sweepRoadBoundary(road.boundary,a,b,r,road.boundaryIndex)}
 export function routeWaypoint(f,p,road,{margin=vehicleClearance(p),lookAhead=6,arrival=.65}={}){
@@ -22,6 +22,7 @@ export function routeWaypoint(f,p,road,{margin=vehicleClearance(p),lookAhead=6,a
  for(let i=f.cursor;i<=last;i++){
   // Anchor lookahead to the physical vehicle, not the previously selected target.
   // Otherwise each decision can advance the cursor again while the vehicle is far behind.
+  if(i>f.cursor&&f.requiredWaypoint>=f.cursor&&i>f.requiredWaypoint)break;
   if(i>f.cursor&&(lengths[i]-lengths[f.cursor]>lookAhead||dist(p,points[i])>lookAhead))break;
   if(clear(road,p,points[i],margin))chosen=i;
   else break;
@@ -35,7 +36,7 @@ export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead
  if(e.frozen>0||e.hp<=0)return {frozen:true};
  let mark=profile?performance.now():0;
  let target=null;
- if(f){f.decisionAge+=dt;const current=f.points[f.cursor];if(decisionInterval>0&&f.decisionAge<decisionInterval&&!f.arrived&&current&&dist(e,current)>arrival)target=current;else{target=routeWaypoint(f,e,road,{margin,lookAhead,arrival});f.decisionAge=0}}
+ if(f){f.decisionAge+=dt;const current=f.points[f.cursor];if(decisionInterval>0&&f.decisionAge<decisionInterval&&f.decisionValid&&!f.arrived&&current&&dist(e,current)>arrival)target=current;else{target=routeWaypoint(f,e,road,{margin,lookAhead,arrival});f.decisionAge=0;f.decisionValid=!!target}}
 
  if(profile)profile.waypoints+=performance.now()-mark;
  if(!target){e.velocity=approach(e.velocity||0,0,30*h.braking,dt);return {arrived:!!f?.arrived,blocked:!f?.arrived}}
