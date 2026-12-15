@@ -61,3 +61,43 @@ for(const stage of ['scrap-city','terminal','gridlock','training','final']){
  for(const key of ['scrap','runs','wins','kills','stage','stageRecords','vehicleRecords','achievements','history','advanced','discovered','unlocked','weaponUnlocks','challenges'])assert.deepEqual(loaded[key],p[key],stage+' persisted '+key);
 }
 console.log('FF15.7d all-map XP, upgrade, evolution, victory and profile settlement passed');
+
+import {directionToFrame} from './vehicle-drive.mjs';
+import {FUEL_CAP,FUEL_VISUAL_CAP,fuelFootprints} from './fuel-trail.mjs';
+import {SENTRY_CAP} from './new-combat.mjs';
+import {XP_CAP} from './xp.mjs';
+import {refresh} from './stats.mjs';
+if(process.env.WRECKONING_QUICK!=='1'){
+ const rows=[];
+ for(const stage of ['scrap-city','terminal','gridlock','training','final']){
+  const s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true}),session=s.roadSession,p=s.p;
+  s.started=true;s.invuln=100;s.time=s.rules.duration*.8;s.level=40;
+  s.weapons=['gun','fuel','sentry','mortar','oil','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));refresh(s);
+  const nodes=session.road.map.graph.nodes,kinds=['car','bike','truck','interceptor'];
+  for(let i=0;i<200;i++){
+   const kind=kinds[i%kinds.length],d=enemyTypes[kind],size=d.size*VEHICLE_SCALE,margin=vehicleClearance({kind,size});
+   const n=nodes[(i*7+Math.floor(nodes.length/3))%nodes.length],q=session.road.contains(n,margin)?n:nodes.find(n=>session.road.contains(n,margin));
+   assert.ok(q,stage+' stress fixture');
+   s.enemies.push({kind,x:q.x,z:q.z,size,hp:1000,maxHP:1000,crate:false,xp:d.xp,speed:d.speed,contact:d.contact,velocity:0,yaw:0,trafficId:i+1});
+  }
+  const times=[],dt=1/60,forward=directionToFrame(Math.sin(p.yaw),Math.cos(p.yaw),session.camera.angle);
+  let peakFuel=0,peakSentries=0,peakDrops=0,peakZones=0,travel=0;
+  for(let i=0;i<360;i++){
+   const a=Math.floor(i/90)*Math.PI/2,x=p.x,z=p.z;
+   while(s.pending.length)assert.ok(choose(s,s.pending[0]));
+   if(s.reward)assert.ok(dismissReward(s));
+   const t=performance.now();step(s,{x:forward.x*Math.cos(a)-forward.y*Math.sin(a),y:forward.y*Math.cos(a)+forward.x*Math.sin(a),boost:i%120<60},dt);const ms=performance.now()-t;
+   if(i>=60)times.push(ms);
+   travel+=Math.hypot(p.x-x,p.z-z);
+   assert.ok(session.road.contains(p,vehicleClearance(p)),stage+' player containment');
+   assert.ok(s.enemies.length<=200&&s.enemies.every(e=>Number.isFinite(e.hp)&&Number.isFinite(e.x)&&Number.isFinite(e.z)),stage+' finite population');
+   peakFuel=Math.max(peakFuel,s.fuelTrails?.length||0);peakSentries=Math.max(peakSentries,s.sentries?.length||0);peakDrops=Math.max(peakDrops,s.drops.length);peakZones=Math.max(peakZones,s.zones.length);
+   assert.ok(peakFuel<=FUEL_CAP&&peakSentries<=SENTRY_CAP&&peakDrops<=XP_CAP&&peakZones<=150,stage+' effect budgets');
+  }
+  assert.ok(travel>1&&s.time>s.rules.duration*.8+5,stage+' sustained simulation');
+  assert.ok(peakFuel>0&&peakSentries>0&&peakZones>0,stage+' active weapon workload');
+  assert.ok(fuelFootprints(s).length<=FUEL_VISUAL_CAP);
+  times.sort((a,b)=>a-b);rows.push({stage,initialEnemies:200,remainingEnemies:s.enemies.length,timedSteps:times.length,meanMs:+(times.reduce((a,b)=>a+b,0)/times.length).toFixed(3),p95Ms:+times[Math.floor(times.length*.95)].toFixed(3),maxMs:+times.at(-1).toFixed(3),peakFuel,peakSentries,peakDrops,peakZones,travel:+travel.toFixed(2)});
+ }
+ console.log('FF15.7e integrated campaign stress '+JSON.stringify(rows));
+}
