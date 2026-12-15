@@ -3,13 +3,14 @@ import {SpatialGrid,NumericSpatialGrid} from './spatial.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 const movable=e=>e.hp>0&&!e.entry&&!(e.frozen>0);
-export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7,numericGrid=true,pruneTrafficMath=true}={}){
+export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7,numericGrid=true,pruneTrafficMath=true,deepOverlapBoost=0}={}){
+ if(!Number.isFinite(deepOverlapBoost)||deepOverlapBoost<0||deepOverlapBoost>3||(!pairwise&&deepOverlapBoost))throw Error('Invalid deep overlap boost');
  if(![spacing,correctionSpeed,lookAhead].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid traffic settings');
  if(!Number.isFinite(minPursuitScale)||minPursuitScale<=0||minPursuitScale>1)throw Error('Invalid pursuit speed floor');
  const grid=numericGrid?new NumericSpatialGrid(5):new SpatialGrid(5),radii=new Map(),indices=new Map();
  const clearanceCache=new Map();
- let maxRadius=0,capacity=0,xs=new Float64Array(0),zs=new Float64Array(0),rs=new Float64Array(0),masses=new Float64Array(0),moves=new Uint8Array(0);
- function reserve(n){if(n<=capacity)return;capacity=Math.max(n,capacity*2,32);xs=new Float64Array(capacity);zs=new Float64Array(capacity);rs=new Float64Array(capacity);masses=new Float64Array(capacity);moves=new Uint8Array(capacity)}
+ let deep=new Float64Array(0),maxRadius=0,capacity=0,xs=new Float64Array(0),zs=new Float64Array(0),rs=new Float64Array(0),masses=new Float64Array(0),moves=new Uint8Array(0);
+ function reserve(n){if(n<=capacity)return;capacity=Math.max(n,capacity*2,32);xs=new Float64Array(capacity);zs=new Float64Array(capacity);rs=new Float64Array(capacity);masses=new Float64Array(capacity);moves=new Uint8Array(capacity);deep=new Float64Array(capacity)}
  function clearance(e){const key=(e.chassisId||'')+'|'+e.kind+'|'+e.size;if(!clearanceCache.has(key))clearanceCache.set(key,vehicleClearance(e));return clearanceCache.get(key)}
  function prepare(enemies){
   const live=enemies.filter(e=>e.hp>0&&!e.entry);radii.clear();indices.clear();maxRadius=0;
@@ -56,7 +57,7 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
  }
  // Process each unordered overlap once, accumulating both mass-weighted corrections.
  function separatePairs(enemies,dt){
-  const live=prepare(enemies);reserve(live.length);xs.fill(0,0,live.length);zs.fill(0,0,live.length);
+  const live=prepare(enemies);reserve(live.length);xs.fill(0,0,live.length);zs.fill(0,0,live.length);if(deepOverlapBoost)deep.fill(0,0,live.length);
   for(let i=0;i<live.length;i++){const e=live[i];rs[i]=radii.get(e);masses[i]=e.mass||1;moves[i]=Number(movable(e))}
   let overlaps=0,blocked=0,corrected=0;
   for(let i=0;i<live.length;i++){
@@ -67,6 +68,7 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
     let dx=e.x-other.x,dz=e.z-other.z;const d2=dx*dx+dz*dz,min=spacing*(r+rs[j]);
     if(d2>=min*min)continue;
     let d=Math.sqrt(d2);const depth=Math.min(1,Math.max(0,min-d));overlaps++;
+    if(deepOverlapBoost){const severity=Math.max(0,1-d/((r+rs[j])*.5));deep[i]=Math.max(deep[i],severity);deep[j]=Math.max(deep[j],severity)}
     if(d<1e-8){dx=-1;dz=0;d=1}
     const x=dx/d*depth,z=dz/d*depth,ma=masses[i],mb=masses[j];
     if(moveE){const f=Math.min(2,mb/ma);xs[i]+=x*f;zs[i]+=z*f}
@@ -75,7 +77,8 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
   }
   for(let i=0;i<live.length;i++){
    const x=xs[i],z=zs[i];if(!x&&!z)continue;const e=live[i],n=Math.max(1,Math.hypot(x,z));
-   const end={x:e.x+x/n*correctionSpeed*dt,z:e.z+z/n*correctionSpeed*dt};
+   const rate=correctionSpeed*(1+(deepOverlapBoost?deepOverlapBoost*deep[i]:0));
+   const end={x:e.x+x/n*rate*dt,z:e.z+z/n*rate*dt};
    const q=resolveSweptRoadDisplacement(road,e,end,{margin:rs[i]});blocked+=Number(q.blocked);corrected++;e.x=q.point.x;e.z=q.point.z;
   }
   return {overlaps,corrected,blocked};
