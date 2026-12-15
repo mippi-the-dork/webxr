@@ -116,7 +116,7 @@ M06: large maps with separated threats, distributed objectives and split squad d
 M07: versioned encounter candidates; use matched bounded policies and human playtest before replacing existing layouts.
 M08: expedition size/shape/deployment distribution, performance and compatibility validation.
 
-Start with connected maps, not disconnected islands that require an optional Stone or a specialist ability to reach. Avoid adding new mechanics solely to justify map shapes. A missing tile should create a decision, not an unavoidable stall. No broad layout replacements before validation.
+All campaign encounter layouts must have connected conventionally traversable terrain. Disconnected islands are excluded as a design requirement, not merely an initial implementation restriction. No hero should become functionally irrelevant because of map topology. Do not require Leap, optional Stones, ranged attacks, or a particular surviving specialist to reach another region. Avoid adding new mechanics solely to justify map shapes. A missing tile should create a decision, not an unavoidable stall. Connected topology is necessary but not sufficient: verify baseline melee access under actual elevation and movement rules, including universal Climb, and ensure narrow passages do not create persistent inaccessible enemy positions. No broad layout replacements before validation.
 
 
 ### M09 — Route intelligence and concealed encounters
