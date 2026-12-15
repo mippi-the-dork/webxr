@@ -203,3 +203,35 @@ console.log('Traffic cadence invalidation and thaw fixtures passed');
  }
  assert.ok(lodRuns[1].decisions<lodRuns[0].decisions);
  console.log('Distance simulation LOD comparison '+JSON.stringify(lodRuns));
+
+// L10.5: distinguish visual overlap from policy-specific collision spacing.
+// Use the same reference footprint for all modes and measure severe overlap.
+const softRuns=[];
+for(const mode of ['predictive','soft','soft-directional','none']){
+ const p={x:90,z:0,velocity:8,yaw:-Math.PI/2};
+ const group=Array.from({length:64},(_,i)=>({x:55+(i%8)*1.7,z:(Math.floor(i/8)-3.5)*1.8,kind:i%4===0?'bike':'car',size:.72,speed:i%4===0?9:5,hp:10,mass:1,velocity:0,yaw:Math.PI/2,trafficId:i}));
+ const nav=createNavigationScheduler(road,{trafficEnabled:mode!=='none',trafficPolicy:mode.startsWith('soft')?'soft':'predictive',simpleMovement:mode==='soft-directional'});
+ const radii=group.map(vehicleClearance),contacted=new Set();let severe=0,overlaps=0,slow=0,samples=0,pairSamples=0,turnPositions;
+ const times=[];
+ for(let step=0;step<1200;step++){
+  if(step===300){p.yaw=Math.PI/2;p.velocity=3;turnPositions=group.map(e=>e.x)}
+  p.x+=Math.sin(p.yaw)*p.velocity/60;
+  const start=performance.now(),q=nav.update(group,p,step/60,1/60);
+  if(step>=60)times.push(performance.now()-start);
+  assert.ok(q.planned<=8);
+  for(let i=0;i<group.length;i++){
+   const e=group[i],d=Math.hypot(e.x-p.x,e.z-p.z);
+   assert.ok(road.contains(e,radii[i])&&Number.isFinite(e.velocity));
+   if(d<3)contacted.add(e);
+   if(step>=600&&d>8){samples++;slow+=Number(e.velocity<1)}
+   if(step%6===0)for(let j=i+1;j<group.length;j++){
+    const other=group[j],distance=Math.hypot(e.x-other.x,e.z-other.z),sum=radii[i]+radii[j];
+    overlaps+=Number(distance<sum);severe+=Number(distance<sum*.5);
+   }
+  }
+  if(step%6===0)pairSamples++;
+ }
+ const stats=nav.stats();if(mode!=='predictive')assert.equal(stats.trafficDecisions,0);
+ softRuns.push({mode,contacts:contacted.size,advanced:group.filter((e,i)=>e.x-turnPositions[i]>12).length,meanOverlaps:overlaps/pairSamples,meanSevereOverlaps:severe/pairSamples,slowFraction:slow/Math.max(1,samples),meanMs:times.reduce((a,b)=>a+b,0)/times.length,failed:stats.failed});
+}
+console.log('Soft separation policy comparison '+JSON.stringify(softRuns));
