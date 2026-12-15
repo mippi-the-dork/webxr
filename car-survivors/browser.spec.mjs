@@ -72,7 +72,7 @@ test('authored campaign preview: training, shared camera, combat and view switch
 for(const [suffix,expected] of [['','authored'],['?authored=0','legacy']])test('training campaign road selection: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
 
 test('authored rendering scales across fixed population tiers without progression',async({page})=>{
- test.setTimeout(180000);
+ test.setTimeout(240000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});
  // Inject only into the test browser's module response. Nothing is exposed in the published game.
  let injected=false;
@@ -99,7 +99,14 @@ test('authored rendering scales across fixed population tiers without progressio
    if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0)}
    console.log('FF15.7k fixed population rendering '+JSON.stringify({...fixture,...q}));
   }
+  const effects=await page.evaluate(()=>window.__wreckoningRenderEffects());
+  expect(effects.shots).toBe(600);expect(effects.drops).toBe(400);expect(effects.fuel).toBe(640);expect(effects.pyro).toBe(384);expect(effects.combat).toBe(128);
+  await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(8);
+  const q=await page.evaluate(()=>window.__wreckoningRenderSample());
+  expect(q.mode).toBe(mode);expect(q.steps).toBe(0);expect(Number.isFinite(q.render)).toBe(true);
+  console.log('FF15.7o fixed combat rendering '+JSON.stringify({...effects,...q}));
  }
+
  expect(errors).toEqual([]);
 });
 const fixtureHook = [
@@ -120,6 +127,20 @@ const fixtureHook = [
  ' const view=roadSpawnView(authoredCamera,w,h,mode);',
  ' diagnosticsOn=true;sampler.reset();diagnosticsLast=0;',
  ' return {total:s.enemies.length,visible:s.enemies.filter(e=>roadSpawnVisible(view,e,vehicleClearance(e),0)).length};',
+ '};',
+ 'window.__wreckoningRenderEffects=async()=>{',
+ ' const {burstParticles}=await import("./pyro.mjs");',
+ ' const {emitFX}=await import("./combat-vfx.mjs");',
+ ' const points=s.enemies;const point=i=>points[(i*37)%points.length];',
+ ' s.shots=Array.from({length:600},(_,i)=>{const p=point(i),a=i*2.399;return {x:p.x,z:p.z,vx:Math.cos(a)*18,vz:Math.sin(a)*18,kind:["gun","rocket","ricochet","saw"][i%4],life:1,totalLife:2}});',
+ ' s.drops=Array.from({length:400},(_,i)=>{const p=point(i);return {x:p.x+.25,z:p.z+.25,value:[1,5,20][i%3]}});',
+ ' s.fuelTrails=Array.from({length:640},(_,i)=>{const p=point(i);return {x:p.x,z:p.z,source:"fuel",life:3,total:6,radius:1.5,damage:2,burnDamage:1,burnDuration:2}});',
+ ' s.pyro=[];for(let i=0;i<22;i++){const p=point(i*11);burstParticles(s,p.x,p.z,3,"wreck")};for(const p of s.pyro)p.life=p.total*.6;',
+ ' s.combatFX=[];for(let i=0;i<128;i++){const p=point(i);emitFX(s,"tesla",p.x,p.z,{shape:"beam",angle:i*2.399,radius:6,life:.22,width:.2})};for(const p of s.combatFX)p.life=p.total*.6;',
+ ' s.zones=Array.from({length:24},(_,i)=>{const p=point(i*7);return {x:p.x,z:p.z,kind:"oil",radius:3,life:3,total:6}});',
+ ' s.sentries=Array.from({length:12},(_,i)=>{const p=point(i*13);return {x:p.x,z:p.z,source:"sentry",life:4,radius:13,yaw:i, deployedAt:s.time-1}});',
+ ' sampler.reset();diagnosticsLast=0;',
+ ' return {shots:s.shots.length,drops:s.drops.length,fuel:s.fuelTrails.length,pyro:s.pyro.length,combat:s.combatFX.length,zones:s.zones.length,sentries:s.sentries.length,total:s.enemies.length};',
  '};',
  'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances}}:null};'
 ].join('\n');
