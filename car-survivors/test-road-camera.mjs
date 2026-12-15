@@ -54,3 +54,40 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  spawnResults.push({id,candidates:points.length,accepted,unavailable,maxDistance});
 }
 console.log('Camera-relative authored spawn fixtures '+JSON.stringify(spawnResults));
+
+import {recycleRoadEnemies} from './road-spawn.mjs';
+import {createNavigationScheduler} from './road-navigation.mjs';
+// Exercise relocation, identity preservation, exclusions and route reset on all maps.
+const recycleResults=[];
+for(const id of ['scrap-city','terminal','gridlock','training','final']){
+ const road=roadRuntimeCache.get(id),points=createRoadSpawnCandidates(road),nodes=road.map.graph.nodes;
+ const player=nodes[0],view=roadSpawnView(createRoadCamera(player,{distance:33}),1280,720,'2d');
+ const marginFor=e=>vehicleClearance(e);
+ const far=nodes.filter(n=>Math.hypot(n.x-player.x,n.z-player.z)>110&&!roadSpawnVisible(view,n,2,100)&&road.contains(n,2));
+ assert.ok(far.length>0,id+' missing distant fixture');
+ const enemies=Array.from({length:20},(_,i)=>({...far[i%far.length],kind:'car',size:.72,hp:7,maxHP:10,speed:5,velocity:4,trafficId:i,xp:3,headingReady:true}));
+ enemies[0].kind='boss';enemies[1].frozen=2;enemies[2].crate=true;enemies[3].entry={};enemies[4].recycledAt=9;
+ const originals=enemies.map(e=>({...e})),nav=createNavigationScheduler(road);
+ nav.update(enemies,player,0,0);
+ const moved=[];
+ const q=recycleRoadEnemies(road,points,view,player,enemies,10,{random,marginFor,budget:8,onRecycle:e=>{moved.push(e);nav.forget(e)}});
+ assert.ok(q.moved>0&&q.moved<=8);assert.equal(moved.length,q.moved);
+ for(let i=0;i<enemies.length;i++){
+  const e=enemies[i],before=originals[i];
+  for(const k of ['kind','hp','maxHP','speed','trafficId','xp'])assert.equal(e[k],before[k]);
+  if(i<5)assert.ok(!moved.includes(e));
+  if(moved.includes(e)){
+   assert.equal(e.velocity,0);assert.equal(e.headingReady,false);assert.equal(e.recycledAt,10);
+   assert.equal(nav.recordFor(e),undefined);
+   assert.ok(road.contains(e,marginFor(e))&&!roadSpawnVisible(view,e,marginFor(e),48));
+   assert.ok(Math.hypot(e.x-player.x,e.z-player.z)<=92);
+  }
+ }
+ // Recycled agents must be eligible for a new route, not retain their old path.
+ nav.update(enemies,player,1/60,0);
+ for(const e of moved)assert.ok(nav.recordFor(e));
+ const repeat=recycleRoadEnemies(road,points,view,player,moved,10.1,{random,marginFor});
+ assert.equal(repeat.moved,0);
+ recycleResults.push({id,moved:q.moved,unavailable:q.unavailable});
+}
+console.log('Camera-relative recycling fixtures '+JSON.stringify(recycleResults));
