@@ -91,3 +91,13 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  recycleResults.push({id,moved:q.moved,unavailable:q.unavailable});
 }
 console.log('Camera-relative recycling fixtures '+JSON.stringify(recycleResults));
+
+// Saturated preferred spawn band must expand without relaxing safety checks.
+const fallbackView=roadSpawnView(createRoadCamera({x:0,z:0},{distance:33}),1280,720,'2d');
+const fallbackPlayer={x:0,z:0},fallbackPoints=[roadCameraWorld(fallbackView,60,0),roadCameraWorld(fallbackView,100,0)];
+const fallbackRoad={contains:()=>true};
+const fallback=roadSpawnPosition(fallbackRoad,fallbackPoints,fallbackView,fallbackPlayer,1,{occupied:[{...fallbackPoints[0],margin:1}],random:()=>0});
+assert.deepEqual(fallback,fallbackPoints[1]);
+assert.equal(roadSpawnPosition(fallbackRoad,fallbackPoints,fallbackView,fallbackPlayer,1,{occupied:fallbackPoints.map(p=>({...p,margin:1})),random:()=>0}),null);
+assert.equal(roadSpawnPosition(fallbackRoad,[fallbackPlayer],fallbackView,fallbackPlayer,1,{random:()=>0}),null);
+console.log('Saturated offscreen spawn band fallback fixtures passed');
