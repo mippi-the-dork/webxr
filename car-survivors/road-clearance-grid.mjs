@@ -44,7 +44,7 @@ export function createRoadClearanceMap(road,grid,{maxClearance=12,precision=.01}
     links[i]|=1<<d;links[j]|=1<<opposite;edgeCount++;
    }
   }
-  const result=Object.freeze({grid,radius,openCount,edgeCount,isOpen:open,neighbor:(i,d)=>valid(i)&&Number.isInteger(d)&&d>=0&&d<8&&(links[i]&(1<<d))?grid.neighbor(i,d):-1,linkMask:i=>valid(i)?links[i]:0,bytes:links.byteLength});
+  const result=Object.freeze({grid,radius,openCount,edgeCount,clearance,isOpen:open,neighbor:(i,d)=>valid(i)&&Number.isInteger(d)&&d>=0&&d<8&&(links[i]&(1<<d))?grid.neighbor(i,d):-1,linkMask:i=>valid(i)?links[i]:0,bytes:links.byteLength});
   classes.set(radius,result);return result;
  }
  return Object.freeze({grid,maxClearance:cap*precision,precision,clearance,forRadius,bytes:values.byteLength});

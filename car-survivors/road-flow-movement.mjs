@@ -9,14 +9,21 @@ import {oilHandling} from './status-effects.mjs';
 import {abilitySpeed} from './enemy-abilities.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clear=(road,a,b,r)=>road.contains(b,r)&&(road.clearInteriorMotion?.(a,b,r)||!sweepRoadBoundary(road.boundary,a,b,r,road.boundaryIndex));
-export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fallbackBudget=8,arrival=.15,profile=false}={}){
+export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fallbackBudget=8,arrival=.15,profile=false,clearanceShortcut=true}={}){
  if(typeof radiusFor!=='function'||!Number.isInteger(lookAhead)||lookAhead<1||!Number.isInteger(fallbackBudget)||fallbackBudget<1||!Number.isFinite(directRange)||directRange<0||!Number.isFinite(arrival)||arrival<=0)throw Error('Invalid flow movement settings');
  const records=new Map();let fields=null,hybrid=null,goal=null,revision=0;
- const timings={direct:0,local:0,movement:0,fallback:0,bookkeeping:0};let updates=0;
+ const timings={direct:0,local:0,movement:0,fallback:0,bookkeeping:0};let updates=0,certified=0,exactChecks=0;
  function setFields(next,player){fields=next;goal={x:player.x,z:player.z};hybrid=createHybridFlowGuidance(road,goal,fields);revision++}
  function localTarget(e,f,margin,player){
   const g=f.layer.grid,cell=g.cellAt(e);
   let i=cell,target=null;
+  // Distance to the boundary is 1-Lipschitz. A conservative lower bound
+  // at the containing cell center, minus the center offset, certifies an
+  // entire segment inside the road if it exceeds footprint + travel.
+  // Otherwise retain exactly the existing geometric checks.
+  const center=cell>=0&&f.layer.clearance&&clearanceShortcut&&g.isOpen(cell)?g.center(cell):null;
+  const lower=center?f.layer.clearance(cell)-dist(e,center):0;
+  function safe(p){if(lower>margin+dist(e,p)+1e-6){certified++;return true}exactChecks++;return clear(road,e,p,margin)}
   if(!Number.isFinite(f.distance(i))){
    // Exact vehicle may fit where its conservative category does not.
    // Rejoin a nearby reachable cell through a verified continuous segment.
@@ -25,7 +32,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    for(let dz=-2;dz<=2;dz++)for(let dx=-2;dx<=2;dx++){
     const j=g.index(x+dx,z+dz);if(!Number.isFinite(f.distance(j)))continue;
     const p=g.center(j),d=dist(e,p);
-    if(d<best&&clear(road,e,p,margin)){best=d;i=j;target=p}
+    if(d<best&&safe(p)){best=d;i=j;target=p}
    }
    if(!target)return null;
    return {target,terminal:false};
@@ -34,15 +41,15 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    const p=reachablePursuitTarget(road,e,player,margin);
    if(p&&dist(p,player)<=margin+g.cellSize)return {target:p,terminal:true};
    const center=g.center(i);
-   if(clear(road,e,center,margin))return {target:center,terminal:false};
+   if(safe(center))return {target:center,terminal:false};
    return null;
   }
   for(let step=0;step<lookAhead;step++){
    const j=f.nextCell(i);if(j<0||j===i)break;
-   const p=g.center(j);if(!clear(road,e,p,margin))break;
+   const p=g.center(j);if(!safe(p))break;
    target=p;i=j;
   }
-  if(!target){const p=g.center(cell);if(dist(e,p)>arrival&&clear(road,e,p,margin))target=p}
+  if(!target){const p=g.center(cell);if(dist(e,p)>arrival&&safe(p))target=p}
   return target?{target,terminal:false}:null;
  }
  function move(e,target,terminal,dt,margin){
@@ -92,5 +99,5 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
   }
   return stats;
  }
- return Object.freeze({setFields,update,forget:e=>records.delete(e),reset(){records.clear();updates=0;for(const k of Object.keys(timings))timings[k]=0},profile:()=>({updates,totalMs:{...timings}}),stats:()=>({records:records.size,revision,...hybrid?.stats()})});
+ return Object.freeze({setFields,update,forget:e=>records.delete(e),reset(){records.clear();updates=certified=exactChecks=0;for(const k of Object.keys(timings))timings[k]=0},profile:()=>({updates,totalMs:{...timings}}),stats:()=>({records:records.size,revision,certified,exactChecks,...hybrid?.stats()})});
 }

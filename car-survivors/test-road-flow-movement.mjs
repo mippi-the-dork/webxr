@@ -27,13 +27,15 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
   for(let i=0;i<window.count;i++){const j=window.globalIndex(i),p=g.center(j),distance=Math.hypot(p.x-player.x,p.z-player.z),cost=f.distance(j);if(distance>=18&&distance<=28&&Number.isFinite(cost)&&cost<best){start=p;best=cost}}
   assert.ok(start,id+'/'+kind);enemies.push({...e,...start});
  }
+ const reference=enemies.map(e=>({...e})),baseline=createFlowMovement(road,{radiusFor:categories.radiusFor,clearanceShortcut:false});baseline.setFields(fields,player);
  const nav=createFlowMovement(road,{radiusFor:categories.radiusFor});nav.setFields(fields,player);
  let local=0,direct=0;
- for(let i=0;i<1800;i++){const q=nav.update(enemies,player,i/60,1/60);local+=q.local;direct+=q.direct;assert.ok(q.planned<=8);
+ for(let i=0;i<1800;i++){const q=nav.update(enemies,player,i/60,1/60);local+=q.local;direct+=q.direct;assert.ok(q.planned<=8);const old=baseline.update(reference,player,i/60,1/60);assert.deepEqual(q,old);assert.deepEqual(enemies,reference);
   for(const e of enemies)assert.ok(road.contains(e,vehicleClearance(e))&&Number.isFinite(e.velocity)&&Number.isFinite(e.yaw),id+'/'+e.kind+'/'+i)}
  const gaps=enemies.map(e=>({kind:e.kind,gap:Math.hypot(e.x-player.x,e.z-player.z),radius:vehicleClearance(e)}));
  assert.ok(local>0&&direct>0,id);for(const e of gaps)assert.ok(e.gap<=e.radius+1,id+'/'+JSON.stringify(e));
+ const {certified,exactChecks}=nav.stats();assert.ok(certified>0,id+' no certified checks');assert.equal(certified+exactChecks,baseline.stats().exactChecks);
  nav.forget(enemies[0]);assert.equal(nav.stats().records,3);nav.reset();assert.equal(nav.stats().records,0);
- results.push({id,local,direct,gaps});
+ results.push({id,local,direct,gaps,certified,exactChecks});
 }
 console.log('FF7 continuous flow movement '+JSON.stringify(results));

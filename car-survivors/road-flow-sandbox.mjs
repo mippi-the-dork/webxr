@@ -7,11 +7,11 @@ import {createFlowMovement} from './road-flow-movement.mjs';
 import {createFlowDensitySnapshot} from './road-flow-density.mjs';
 import {createFlowInterceptForecast,canUseFlowIntercept} from './road-flow-objective.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
-export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false}={}){
+export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false,clearanceShortcut=true}={}){
  if(typeof viewFor!=='function'||!Number.isInteger(workBudget)||workBudget<1||!Number.isFinite(refreshInterval)||refreshInterval<0||!Number.isFinite(goalShift)||goalShift<=0||!Number.isFinite(densityStrength)||densityStrength<0||densityStrength>1||!Number.isFinite(densityInterval)||densityInterval<=0||![20,30,60].includes(separationHz))throw Error('Invalid flow scheduling settings');
  const clearance=getRoadClearanceMap(road),categories=createVehicleClearanceCategories(roster),chunks=createRoadChunkWindow(clearance.grid);
  const layers=categories.radii.map(r=>clearance.forRadius(r));
- const movement=createFlowMovement(road,{radiusFor:categories.radiusFor,profile}),interceptors=createFlowMovement(road,{radiusFor:categories.radiusFor,profile}),traffic=trafficEnabled?createRoadTraffic(road,{spacing:1.05,correctionSpeed:8,deepOverlapBoost:1}):null;
+ const movement=createFlowMovement(road,{radiusFor:categories.radiusFor,profile,clearanceShortcut}),interceptors=createFlowMovement(road,{radiusFor:categories.radiusFor,profile,clearanceShortcut}),traffic=trafficEnabled?createRoadTraffic(road,{spacing:1.05,correctionSpeed:8,deepOverlapBoost:1}):null;
  let interceptFields=new Map(),forecast=null,lastRoleKey='',interceptCount=0;
  let fields=new Map(),window=null,lastGoal=null,lastBuild=-Infinity,pending=null,builds=0,buildMs=0,peakBuildMs=0,peakSliceMs=0,sliceMs=0,work=0,plans=0,latest=null,densityAgents=0,densityCells=0,densityMs=0,separationElapsed=0,separationPasses=0,separationSkipped=0,separationMs=0,lastSeparation={overlaps:0,corrected:0,blocked:0};
  function update(enemies,player,now,dt,{role=()=> 'pursuit'}={}){
