@@ -72,3 +72,16 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  simpleResults.push({id,arrived,frames});
 }
 console.log('Directional movement and automatic facing fixtures '+JSON.stringify(simpleResults));
+
+import {smoothEnemyVisualYaw} from './road-visual-yaw.mjs';
+assert.equal(smoothEnemyVisualYaw(undefined,1,1/60),1);
+assert.equal(smoothEnemyVisualYaw(1,2,0),1);
+assert.ok(smoothEnemyVisualYaw(Math.PI-.05,-Math.PI+.05,1/60)>Math.PI-.05);
+let visual=0;
+for(let i=0;i<60;i++){
+ const next=smoothEnemyVisualYaw(visual,Math.PI,1/60);
+ assert.ok(Math.abs(next-visual)<=12/60+1e-9);
+ visual=next;
+}
+assert.ok(Math.abs(visual-Math.PI)<.001);
+console.log('Render-only enemy yaw smoothing fixtures passed');
