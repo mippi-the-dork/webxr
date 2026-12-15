@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import {createAuthoredRoadSession} from './road-campaign-session.mjs';
+import {roadSpawnVisible} from './road-spawn.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {enemyTypes} from './director.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
@@ -24,3 +25,27 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  assert.ok(session.stats().fieldCount>0);rows.push({id,traveled,fields:session.stats().fieldCount});
 }
 console.log('FF15 authored road session '+JSON.stringify(rows));
+
+ // Exercise the campaign relocation service itself, retaining identity and reward state.
+for(const id of ['scrap-city','terminal','gridlock','training','final']){
+ const player={size:.72,chassisId:'outlaw',hp:100},session=createAuthoredRoadSession(id,player,{random:()=>.5});
+ session.initialize();
+ const far=session.road.map.graph.nodes.filter(n=>session.road.contains(n,4)).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z))[0];
+ assert.ok(far,id+' distant fixture');
+ const make=(kind,trafficId)=>({...far,kind,trafficId,size:enemyTypes[kind].size*VEHICLE_SCALE,hp:3,maxHP:enemyTypes[kind].hp,xp:25,crate:!!enemyTypes[kind].crate,speed:enemyTypes[kind].speed,velocity:0,yaw:0,visualYaw:-2});
+ const boss=make('boss',42),ordinary=make('car',43),group=[boss,ordinary];
+ assert.ok(session.isDistant(boss)&&session.isDistant(ordinary),id+' distant candidates');
+ const q=session.recycle(group);assert.equal(q.moved,2,id+' relocated both');
+ assert.equal(group.length,2);assert.equal(group[0],boss);assert.equal(group[1],ordinary);
+ for(const e of group){
+  assert.equal(e.hp,3);assert.equal(e.maxHP,enemyTypes[e.kind].hp);assert.equal(e.xp,25);
+  assert.equal(e.crate,!!enemyTypes[e.kind].crate);assert.equal(e.visualYaw,e.yaw);
+  assert.ok(session.road.contains(e,vehicleClearance(e)));
+  assert.ok(!roadSpawnVisible(session.view(),e,vehicleClearance(e),48));
+ }
+ assert.equal(boss.trafficId,42);assert.equal(ordinary.trafficId,43);
+ assert.equal(session.canRetire(boss),false);
+ assert.ok(Math.hypot(boss.x-ordinary.x,boss.z-ordinary.z)>vehicleClearance(boss)+vehicleClearance(ordinary));
+ assert.equal(session.recycle(group).moved,0);
+}
+console.log('FF15.7c all-map campaign relocation identity, visibility and boss persistence passed');
