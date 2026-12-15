@@ -101,27 +101,32 @@ const bossStudyIds=['miresovereign','drownedcolossus','fallenarchitect','oathkee
 function bossStudy(id,health,policy,mods=[],trackPacing=false){
  const s=encounterState(id,health,mods),counts={},hazards={},blocked={},procs={},waits={},trace=[],initial=alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
  const heroes=state=>alive(state).filter(u=>u.team==='player'),enemies=state=>alive(state).filter(u=>u.team==='enemy'),sum=xs=>xs.reduce((n,u)=>n+u.hp,0);
- function record(events){for(const e of events){if((policy==='specialized'||policy==='full')&&e.type==='action'&&unit(s,e.id)?.team==='player'){const key='player:'+e.action;counts[key]=(counts[key]??0)+1;}if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
+ function record(events){for(const e of events){if((policy==='specialized'||policy==='full'||policy==='climbAware')&&e.type==='action'&&unit(s,e.id)?.team==='player'){const key='player:'+e.action;counts[key]=(counts[key]??0)+1;}if(e.type==='action'&&unit(s,e.id)?.team==='enemy'){const key=(unit(s,e.id).role??unit(s,e.id).kind)+':'+e.action;counts[key]=(counts[key]??0)+1;}if(['fall','collision','edge'].includes(e.type)){const key=(unit(s,e.id)?.team??'unknown')+':'+e.type;hazards[key]=(hazards[key]??0)+1;}if(e.type==='damage')for(const b of e.breakdown??[]){if(b.amount<0&&['Mire armor','Architect armor','Oathbound protection','Brace'].includes(b.label))blocked[b.label]=(blocked[b.label]??0)-b.amount;if(b.amount>0&&['Fault Strike','Follow Through','Earth Shot','High Ground'].includes(b.label))procs[b.label]=(procs[b.label]??0)+b.amount;}}}
  function evaluate(next,actor,action,target){
   const old=unit(s,actor),u=unit(next,actor),foes=enemies(next),before=enemies(s);
   const dealt=sum(before)-sum(foes),lost=sum(heroes(s))-sum(heroes(next)),kills=before.length-foes.length;
   let value=dealt*4+kills*12-lost*8-actionSpec(s,actor,action).cost*.15;
   if(next.outcome==='victory')return 10000;if(next.outcome==='defeat')return -10000;
-  const specialized=policy==='specialized'||policy==='full';
+  const specialized=policy==='specialized'||policy==='full'||policy==='climbAware';
   const dist=(state,v)=>Math.min(8,...enemies(state).map(w=>distance(state,v.pos,w.pos)));
-  if(['move','reposition'].includes(action)||(specialized&&['leap','lunge','dash'].includes(action)&&old.pos!==u.pos)){
+  if(['move','reposition'].includes(action)||(specialized&&['leap','lunge','dash'].includes(action)&&old.pos!==u.pos)||(policy==='climbAware'&&action==='climb')){
    value+=(dist(s,old)-dist(next,u))*1.15;
-   if(policy==='counterplay'||policy==='specialized'||policy==='full'){
+   if(policy==='counterplay'||policy==='specialized'||policy==='full'||policy==='climbAware'){
     value+=(next.tiles[u.pos].h-s.tiles[old.pos].h)*.65;
     if(next.tiles[u.pos].surface==='mud')value-=.8;
     for(const w of foes.filter(w=>w.role==='drownedcolossus'))if(distance(next,w.pos,u.pos)===1)value-=1;
    }
   }
-  if(policy==='counterplay'||policy==='specialized'||policy==='full'){
+  if(policy==='counterplay'||policy==='specialized'||policy==='full'||policy==='climbAware'){
    const mender=before.find(w=>w.kind==='medic');
    if(mender&&before.some(w=>w.role==='oathkeeper'))value+=(mender.hp-unit(next,mender.id).hp)*2;
    const boss=before.find(w=>w.role==='miresovereign'||w.role==='fallenarchitect');
    if(boss){const v=unit(next,boss.id);if(v.hp>0){if(boss.role==='miresovereign'&&s.tiles[boss.pos].surface==='mud'&&next.tiles[v.pos].surface!=='mud')value+=3;if(boss.role==='fallenarchitect')value+=(s.tiles[boss.pos].h-next.tiles[v.pos].h)*1.6;}}
+  }
+  if(policy==='climbAware'&&old.kind==='geomancer'&&heroes(s).length===1){
+   // Probe future attack availability with a replenished AP budget, not free actions in live combat.
+   const laneCount=state=>{const probe=checkpoint(state),g=unit(probe,actor);g.ap=g.baseAP??2;return targets(probe,actor,'pebble').length;};
+   value+=(laneCount(next)-laneCount(s))*3;
   }
   return value;
  }
@@ -143,7 +148,7 @@ function bossStudy(id,health,policy,mods=[],trackPacing=false){
 if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(waits[w.role??w.kind]??0)+1;if(id==='titan')trace.push({round:s.round,id:w.id,pos:s.coordinates[w.pos],height:s.tiles[w.pos].h,heroes:heroes(s).map(v=>({id:v.id,pos:s.coordinates[v.pos],height:s.tiles[v.pos].h,hp:v.hp}))});}steps++;continue;}
   let best=null;
   for(const u of heroes(s))for(const a of unitActions(s,u.id)){
-   if(policy!=='specialized'&&policy!=='full'&&!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
+   if(policy!=='specialized'&&policy!=='full'&&policy!=='climbAware'&&!['move','reposition','strike','shoot','shove','raise','lower'].includes(a))continue;
    if(policy==='specialized'&&!['move','reposition','strike','shoot','shove','raise','lower','lunge','riposte','volley','leap','pinning','rune','pebble','excavate','cleave','snipe','dash','bulwark','fieldaid','siphon','pulse'].includes(a))continue;
    for(const target of targets(s,u.id,a)){
     const next=checkpoint(s);next.events=[];if(!act(next,u.id,a,target).ok)continue;
@@ -152,8 +157,8 @@ if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(wai
    }
   }
   s.events=[];
-  if(best&&best.score>.05){const cost=actionSpec(s,best.id,best.a).cost,beforeEnemy=sum(enemies(s)),beforeHero=sum(heroes(s));assert.ok(act(s,best.id,best.a,best.target).ok);record(s.events);if(pace){pace.playerActions++;pace.playerSpent+=cost;pace.actionsByHero[best.id]=(pace.actionsByHero[best.id]??0)+1;if(['move','reposition','leap','dash'].includes(best.a))pace.movement++;if(['raise','lower','excavate','terraform','bog'].includes(best.a))pace.terrain++;const dealt=Math.max(0,beforeEnemy-sum(enemies(s)));pace.damage+=dealt;pace.healing+=Math.max(0,sum(heroes(s))-beforeHero);if(dealt&&pacing.firstDamage===null)pacing.firstDamage=s.round;if(enemies(s).length===1&&pacing.lastEnemy===null)pacing.lastEnemy=s.round;}}
-  else {if(pace){pace.unusedAP=sumAP(heroes(s));pace.unusedByHero=Object.fromEntries(heroes(s).map(u=>[u.id,u.ap]));}if(policy==='counterplay'||policy==='specialized'||policy==='full')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
+  if(best&&best.score>.05){const cost=actionSpec(s,best.id,best.a).cost,beforeEnemy=sum(enemies(s)),beforeHero=sum(heroes(s));assert.ok(act(s,best.id,best.a,best.target).ok);record(s.events);if(pace){pace.playerActions++;pace.playerSpent+=cost;pace.actionsByHero[best.id]=(pace.actionsByHero[best.id]??0)+1;if(['move','reposition','leap','dash','climb'].includes(best.a))pace.movement++;if(['raise','lower','excavate','terraform','bog'].includes(best.a))pace.terrain++;const dealt=Math.max(0,beforeEnemy-sum(enemies(s)));pace.damage+=dealt;pace.healing+=Math.max(0,sum(heroes(s))-beforeHero);if(dealt&&pacing.firstDamage===null)pacing.firstDamage=s.round;if(enemies(s).length===1&&pacing.lastEnemy===null)pacing.lastEnemy=s.round;}}
+  else {if(pace){pace.unusedAP=sumAP(heroes(s));pace.unusedByHero=Object.fromEntries(heroes(s).map(u=>[u.id,u.ap]));}if(policy==='counterplay'||policy==='specialized'||policy==='full'||policy==='climbAware')for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
   steps++;
  }
  return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace,...(trackPacing?{pacing}:{})};
@@ -1343,5 +1348,15 @@ test('two legal Lower actions force Climb but a banked AP enables a follow-up at
   assert.equal(enemyAction(s).action,'climb');assert.equal(b.pos,landing);assert.equal(b.ap,banked);
   if(banked){assert.ok(['strike','shove'].includes(enemyAction(s).action));assert.equal(b.ap,0);}
   else{enemyAction(s);assert.ok(s.outcome||s.phase==='player');}
+ }
+});
+
+// S04-J: preserve the original policy as a matched control; only the new
+// diagnostic values Climb and future Stone Toss firing opportunities.
+test('post-Climb stalemate diagnostic compares original and climb-aware player policies',()=>{
+ for(const id of ['glassoracle','colossus','worldbreaker','lasttitan'])for(const mods of [[],['edge','sight','reach','faultstrike','followthrough','markedearth']])for(const policy of ['full','climbAware']){
+  const row=bossStudy(id,{v:12,r:8,g:9},policy,mods,true);
+  assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);
+  console.log('HEX_CLIMB_REASSESS '+JSON.stringify({id,mods,policy,outcome:row.outcome,round:row.round,remaining:row.remaining,enemyRemaining:row.enemyRemaining,counts:row.counts,waits:row.waits,pacing:row.pacing}));
  }
 });
