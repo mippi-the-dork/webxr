@@ -64,14 +64,14 @@ function score(d,policy){
  if(policy==='specialize')return 20*d.jobs.length+12*d.sets.length+5*d.unlocks.length+3*d.economy+d.range+d.damage;
  return 0;
 }
-function sample(length,seed,policy,experiment=false){
+function sample(length,seed,policy,experiment=false,attrition=false){
  const r=newExpedition(seed,null,length);if(experiment)r.firstBossJob=1;else delete r.firstBossJob;const first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
  let unlocks=0,economy=0,range=0,damage=0,sets=0,jobs=0,unclassified=0,longestDrought=0,drought=0,terminalUnlocks=0,abilityExposure=0,capabilityStages=0,campAcquisitions=0;
  let apOffers=0,apClaims=0,firstAPOffer=null,firstAPClaim=null,apDeclined=0,conditionalGains=0,expandedDrought=0,expandedLongest=0,conditionalOnlyStages=0;const unresolved=new Map();
  const stageEvents=[],jobPaths=new Map(),setPaths=new Map();let preFinalBuild=[];
  const observeOffer=(mods,stage,source)=>{for(const id of mods){const job=rootJob(id),p=jobPaths.get(job);if(p&&p.firstOffer===null){p.firstOffer=stage;p.offerSource=source;}}};
  const abilityIntervals=[],activeUnlocks=new Map(),base=snapshot([]);let actualExposure=0,jobBossOpportunities=0,firstBossJobOffer=false;
- let stageConditional=0,stageAcquisitions=0;
+ let stageConditional=0,stageAcquisitions=0,recoveryClaims=0,restClaims=0,rescueClaims=0,casualtyStages=0,usableExposure=0,injuredStages=0;
  const mark=(key,stage)=>{if(first[key]===null)first[key]=stage;};
  function offered(d,stage){
   if(d.unlocks.length)mark('abilityOffer',stage);
@@ -94,12 +94,21 @@ function sample(length,seed,policy,experiment=false){
  }
  for(let i=0;i<length;i++){
   const stage=i+1;let changed=false;stageConditional=0;stageAcquisitions=0;const start=[...r.modifiers];if(stage===length)preFinalBuild=[...start].sort();
+  if(attrition){
+   const living=r.battle.units.filter(u=>u.team==='player'&&u.hp>0);
+   assert.ok(living.length);
+   for(const [j,u] of living.entries())u.hp=Math.max(1,u.hp-((seed+i+j)%5));
+   if(i%4===2&&living.length>1)living[(seed+i)%living.length].hp=0;
+   if(r.battle.units.some(u=>u.team==='player'&&u.hp===0))casualtyStages++;
+  }
   r.battle.outcome='victory';assert.ok(settleBattle(r));
+  if(heroes.some(id=>r.hp[id]>0&&r.hp[id]<full[id]))injuredStages++;
   const offers=rewardOptions(r).filter(id=>MODIFIERS[id]);const candidates=offers.map(id=>({id,d:delta(r.modifiers,[...r.modifiers,id])}));
   for(const x of candidates)offered(x.d,stage);observeOffer(offers,stage,'reward');
   if(stage%4===0&&candidates.some(x=>x.d.jobs.length)){jobBossOpportunities++;if(stage===4)firstBossJobOffer=true;}
   const apCandidates=candidates.filter(x=>AP_STONES[x.id]);if(apCandidates.length){apOffers+=apCandidates.length;if(firstAPOffer===null)firstAPOffer=stage;}
-  const pick=policy==='general'?candidates[(seed+i)%candidates.length]:[...candidates].sort((a,b)=>score(b.d,policy)-score(a.d,policy))[0];
+  let pick=policy==='general'?candidates[(seed+i)%candidates.length]:[...candidates].sort((a,b)=>score(b.d,policy)-score(a.d,policy))[0];
+  if(attrition&&stage<length&&stage%4!==0&&heroes.some(id=>r.hp[id]>0&&r.hp[id]<=2)&&rewardOptions(r).includes('recover')){pick={id:'recover'};recoveryClaims++;}
   if(apCandidates.length&&!AP_STONES[pick?.id])apDeclined++;
   let before=[...r.modifiers];assert.ok(chooseReward(r,pick?.id??'skip'));changed=acquired(before,r.modifiers,stage)||changed;
   if(i<length-1){
@@ -109,14 +118,15 @@ function sample(length,seed,policy,experiment=false){
     for(const x of choices){offered(x.d,stage);observeOffer(x.p.modifiers.filter(m=>!r.modifiers.includes(m)),stage,/^(buy|medic)-/.test(x.id)?'paid':'camp');}
     // One free activity only; do not pretend all paid and free offers can be combined.
     const free=choices.filter(x=>! /^(buy|medic)-/.test(x.id)&&x.p.modifiers.some(m=>!r.modifiers.includes(m))&&!x.d.lostActions.length&&!x.d.lostSets.length);
-    const activity=policy==='general'?free[0]:[...free].sort((a,b)=>score(b.d,policy)-score(a.d,policy))[0];
+    let activity=policy==='general'?free[0]:[...free].sort((a,b)=>score(b.d,policy)-score(a.d,policy))[0];
+    if(attrition){const rescue=choices.find(x=>x.id.startsWith('rescue')),rest=choices.find(x=>x.id.startsWith('rest'));if(rescue){activity=rescue;rescueClaims++;}else if(rest&&heroes.some(id=>r.hp[id]>0&&r.hp[id]<=3)){activity=rest;restClaims++;}}
     before=[...r.modifiers];assert.ok(chooseCamp(r,activity?.id??'leave'));campAcquisitions+=r.modifiers.filter(m=>!before.includes(m)).length;changed=acquired(before,r.modifiers,stage)||changed;
    }
    const routes=routeOptions(r);assert.ok(routes.length);assert.ok(enterNode(r,routes[(seed+i)%routes.length]));assert.ok(validExpedition(r));
   }
   if(changed){capabilityStages++;drought=0;}else if(stage<length){drought++;longestDrought=Math.max(longestDrought,drought);}
   if(!changed&&stageConditional>0)conditionalOnlyStages++;if(changed||stageConditional>0)expandedDrought=0;else if(stage<length){expandedDrought++;expandedLongest=Math.max(expandedLongest,expandedDrought);}
-  if(stage<length)actualExposure+=activeUnlocks.size;
+  if(stage<length){actualExposure+=activeUnlocks.size;usableExposure+=[...activeUnlocks.keys()].filter(a=>r.hp[a.split(':')[0]]>0).length;}
   // Compare the build at the beginning and end of the entire interbattle
   // sequence: a transient gain subsequently traded away is not a net gain.
   const net=delta(start,r.modifiers),conditional=conditionalDelta(start,r.modifiers);
@@ -127,7 +137,7 @@ function sample(length,seed,policy,experiment=false){
  for(const [offer,claim] of [['abilityOffer','ability'],['jobOffer','job']])if(first[claim]!==null)assert.ok(first[offer]!==null&&first[offer]<=first[claim]);
  for(const [action,from] of activeUnlocks)abilityIntervals.push({action,from,to:length});
  assert.equal(actualExposure,abilityIntervals.reduce((n,x)=>n+x.to-x.from,0));
- return {length,seed,policy,first,perHero,apOffers,apClaims,firstAPOffer,firstAPClaim,apDeclined,conditionalGains,conditionalOnlyStages,expandedLongest,unresolved:[...unresolved],jobPaths:[...jobPaths.values()],setPaths:[...setPaths.values()].map(p=>({...p,remaining:STONE_SETS[p.id].requires.filter(m=>!r.modifiers.includes(m)).length})),actualExposure,jobBossOpportunities,firstBossJobOffer,unlocks,economy,range,damage,sets,jobs,unclassified,longestDrought,terminalUnlocks,abilityExposure,capabilityStages,campAcquisitions,finalBuild:[...r.modifiers].sort(),preFinalBuild,stageEvents};
+ return {length,seed,policy,first,perHero,recoveryClaims,restClaims,rescueClaims,casualtyStages,injuredStages,usableExposure,apOffers,apClaims,firstAPOffer,firstAPClaim,apDeclined,conditionalGains,conditionalOnlyStages,expandedLongest,unresolved:[...unresolved],jobPaths:[...jobPaths.values()],setPaths:[...setPaths.values()].map(p=>({...p,remaining:STONE_SETS[p.id].requires.filter(m=>!r.modifiers.includes(m)).length})),actualExposure,jobBossOpportunities,firstBossJobOffer,unlocks,economy,range,damage,sets,jobs,unclassified,longestDrought,terminalUnlocks,abilityExposure,capabilityStages,campAcquisitions,finalBuild:[...r.modifiers].sort(),preFinalBuild,stageEvents};
 }
 test('E5A capability classification distinguishes unlocks, numeric changes and unresolved effects',()=>{
  assert.ok(delta([],['whirlwind']).unlocks.includes('v:cleave'));
@@ -297,4 +307,15 @@ test('E5G2 acquired-only playable build diversity excludes shared base and termi
    terminalOnlyDistinctions:g.filter(r=>JSON.stringify(earned(r.preFinalBuild))!==JSON.stringify(earned(r.finalBuild))).length});
  }
  console.log('S05_E5G2 '+JSON.stringify(rows));cache.clear();
+});
+
+test('E5H matched attrition and survival-priority progression diagnostic',()=>{
+ const rows=[];
+ for(const length of [12,24,36])for(const policy of ['general','specialize']){
+  const pairs=[7,17,43,79].map(seed=>[sample(length,seed,policy,true),sample(length,seed,policy,true,true)]);
+  for(const [a,b] of pairs){assert.equal(a.actualExposure,a.usableExposure);assert.ok(b.usableExposure<=b.actualExposure);assert.ok(b.casualtyStages>0);assert.ok(b.injuredStages>0);}
+  const summary=i=>{const g=pairs.map(p=>p[i]);return {...Object.fromEntries(['recoveryClaims','restClaims','rescueClaims','casualtyStages','injuredStages','unlocks','sets','jobs','actualExposure','usableExposure','expandedLongest'].map(k=>[k,mean(g.map(r=>r[k]))])),worstDrought:Math.max(...g.map(r=>r.expandedLongest)),firstBossJobOffer:mean(g.map(r=>r.firstBossJobOffer)),firstJob:mean(g.map(r=>r.first.job).filter(x=>x!==null))};};
+  rows.push({length,policy,baseline:summary(0),attrition:summary(1)});
+ }
+ console.log('S05_E5H '+JSON.stringify(rows));cache.clear();
 });
