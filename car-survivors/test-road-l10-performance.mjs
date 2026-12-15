@@ -11,12 +11,13 @@ import {smoothEnemyVisualYaw} from './road-visual-yaw.mjs';
 import {cameraDistance} from './engine-state.mjs';
 const ids=process.env.WRECKONING_L10_MAP?[process.env.WRECKONING_L10_MAP]:['scrap-city','terminal','gridlock','training','final'],counts=process.env.WRECKONING_L10_COUNT?[Number(process.env.WRECKONING_L10_COUNT)]:[200,362],kinds=Object.keys(enemyTypes),results=[];
 const endurance=process.env.WRECKONING_L10_ENDURANCE==='1';
+const profiling=process.env.WRECKONING_L10_PROFILE==='1';
 const mean=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length);
 const quantile=(a,p)=>a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]??0;
 function run(id,count,gameplay,optimized){
  const road=roadRuntimeCache.get(id),nodes=road.map.graph.nodes,points=createRoadSpawnCandidates(road),n=nodes[0];
  const player={x:n.x,z:n.z,velocity:0,yaw:0,size:.72,chassisId:'outlaw'},cam=createRoadCamera(player);
- const nav=createNavigationScheduler(road,{trafficEnabled:true,branchApproaches:true,simulationLOD:optimized,simpleMovement:optimized,trafficPolicy:optimized?'soft':'predictive',softSpacing:1.05,softCorrectionSpeed:8,deepOverlapBoost:optimized?1:0,distantSeparation:optimized});
+ const nav=createNavigationScheduler(road,{trafficEnabled:true,branchApproaches:true,profile:profiling,simulationLOD:optimized,simpleMovement:optimized,trafficPolicy:optimized?'soft':'predictive',softSpacing:1.05,softCorrectionSpeed:8,deepOverlapBoost:optimized?1:0,distantSeparation:optimized});
  let seed=184273;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const enemies=[],margins=[],navTimes=[],populationTimes=[],totalTimes=[],population=[],lod=[0,0,0,0];
  let recycled=0,spawnMisses=0,recycleMisses=0,near=0,slow=0,eligible=0,overlap=0,severe=0,pairFrames=0,travel=0,peakQueue=0,peakPopulation=0,populationUpdates=0;
@@ -38,7 +39,7 @@ function run(id,count,gameplay,optimized){
  // Gameplay needs at least 22.25 seconds to deploy 362 enemies at the actual
  // sandbox rate. Allow 30 seconds of ramp-up, then measure 10 seconds.
  const warmup=gameplay?1800:60,measuredSteps=endurance?3600:600,steps=warmup+measuredSteps;
- const windows=[];let windowStart=0,maxRecords=0,maxFields=0;
+ const windows=[],spikes=[];let windowStart=0,maxRecords=0,maxFields=0,profileStart=null,previousProfile=null,visualMs=0;
  for(let i=0;i<steps;i++){
   const a=Math.floor(i/180)*Math.PI/2+.25,x=player.x,z=player.z;
   driveOnRoad(player,{x:Math.cos(a),y:Math.sin(a)},1/60,12,road);
@@ -51,9 +52,20 @@ function run(id,count,gameplay,optimized){
    recycled+=q.moved;recycleMisses+=q.unavailable;fill(4,v);popMs=performance.now()-start;
    if(i>=warmup){populationTimes.push(popMs);populationUpdates++}
   }
+  if(profiling&&i===warmup){profileStart=nav.profile().totalMs;previousProfile=profileStart}
   const t=performance.now(),q=nav.update(enemies,player,i/60,1/60);
+  const visualStart=profiling?performance.now():0;
   if(optimized)for(const e of enemies)e.visualYaw=['car','bike','truck'].includes(e.kind)?smoothEnemyVisualYaw(e.visualYaw,e.yaw,1/60):e.yaw;
   const elapsed=performance.now()-t;
+  if(profiling&&i>=warmup){
+   visualMs+=performance.now()-visualStart;
+   const current=nav.profile().totalMs;
+   if(spikes.length<10||elapsed+popMs>spikes.at(-1).ms){
+    spikes.push({step:i,ms:elapsed+popMs,populationMs:popMs,planned:q.planned,queued:q.queued,overlaps:q.traffic.overlaps,phases:Object.fromEntries(Object.keys(current).map(k=>[k,current[k]-previousProfile[k]]))});
+    spikes.sort((a,b)=>b.ms-a.ms);if(spikes.length>10)spikes.pop();
+   }
+   previousProfile=current;
+  }
   const state=nav.stats();assert.ok(q.planned<=8&&state.fields<=8&&state.records===enemies.length&&enemies.length<=count);
   maxRecords=Math.max(maxRecords,state.records);maxFields=Math.max(maxFields,state.fields);
   peakPopulation=Math.max(peakPopulation,enemies.length);
@@ -73,7 +85,8 @@ function run(id,count,gameplay,optimized){
  }
  assert.ok(travel>1&&enemies.length>0);assert.equal(navTimes.length,measuredSteps);
  const stats=nav.stats();
- return {id,count,gameplay,optimized,measuredSteps,maxRecords,maxFields,windows,meanPopulation:mean(population),finalPopulation:enemies.length,peakPopulation,meanMs:mean(navTimes),p95Ms:quantile(navTimes,.95),totalMeanMs:mean(totalTimes),totalP95Ms:quantile(totalTimes,.95),totalMaxMs:Math.max(...totalTimes),populationUpdateMeanMs:mean(populationTimes),populationUpdateMaxMs:Math.max(0,...populationTimes),populationUpdates,recycled,spawnMisses,recycleMisses,contacts:contacts.size,near,slowFraction:slow/Math.max(1,eligible),meanOverlap:overlap/pairFrames,meanSevere:severe/pairFrames,lod,peakQueue,failed:stats.failed,plans:stats.plans};
+ const phaseMeans=profiling?Object.fromEntries(Object.entries(nav.profile().totalMs).map(([k,v])=>[k,(v-profileStart[k])/measuredSteps])):null;
+ return {id,count,gameplay,optimized,measuredSteps,...(profiling?{phaseMeans,visualMeanMs:visualMs/measuredSteps,spikes}:{}),maxRecords,maxFields,windows,meanPopulation:mean(population),finalPopulation:enemies.length,peakPopulation,meanMs:mean(navTimes),p95Ms:quantile(navTimes,.95),totalMeanMs:mean(totalTimes),totalP95Ms:quantile(totalTimes,.95),totalMaxMs:Math.max(...totalTimes),populationUpdateMeanMs:mean(populationTimes),populationUpdateMaxMs:Math.max(0,...populationTimes),populationUpdates,recycled,spawnMisses,recycleMisses,contacts:contacts.size,near,slowFraction:slow/Math.max(1,eligible),meanOverlap:overlap/pairFrames,meanSevere:severe/pairFrames,lod,peakQueue,failed:stats.failed,plans:stats.plans};
 }
 // Alternate reference/optimized order by map and population to reduce order bias.
 for(const [index,id] of ids.entries())for(const count of counts)for(const gameplay of (endurance?[true]:[false,true])){
@@ -81,7 +94,7 @@ for(const [index,id] of ids.entries())for(const count of counts)for(const gamepl
   const r=run(id,count,gameplay,optimized);results.push(r);console.log('L10 combined map '+JSON.stringify(r));
  }
 }
-for(const count of counts)for(const gameplay of [false,true]){
+for(const count of counts)for(const gameplay of (endurance?[true]:[false,true])){
  const group=results.filter(r=>r.count===count&&r.gameplay===gameplay),summary={count,gameplay};
  for(const optimized of (endurance?[true]:[false,true])){
   const rows=group.filter(r=>r.optimized===optimized);

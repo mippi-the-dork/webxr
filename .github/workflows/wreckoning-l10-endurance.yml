@@ -1,6 +1,11 @@
 name: Wreckoning optimized gameplay endurance
 on:
   workflow_dispatch:
+    inputs:
+      profile:
+        description: Collect detailed navigation phase timings (adds overhead)
+        type: boolean
+        default: false
   push:
     paths:
       - '.github/workflows/wreckoning-l10-endurance.yml'
@@ -13,7 +18,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        map: [training, final]
+        map: ${{ fromJSON(github.event_name == 'push' && '["final"]' || '["training","final"]') }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,4 +29,5 @@ jobs:
           WRECKONING_L10_MAP: ${{ matrix.map }}
           WRECKONING_L10_COUNT: '362'
           WRECKONING_L10_ENDURANCE: '1'
+          WRECKONING_L10_PROFILE: ${{ (github.event_name == 'push' || inputs.profile) && '1' || '0' }}
         run: node car-survivors/test-road-l10-performance.mjs
