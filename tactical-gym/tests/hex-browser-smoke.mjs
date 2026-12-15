@@ -10,8 +10,8 @@ async function openCategory(page,group){
  for(let i=0;i<20;i++){
   const current=await root.getAttribute('data-category');
   if(current===group)return;
-  if(current&&await back.isVisible())await back.click({timeout:2000});
-  else if(await category.isVisible())await category.click({timeout:2000});
+  if(current&&await back.isVisible())await back.click({timeout:5000});
+  else if(await category.isVisible())await category.click({timeout:5000});
   else if(await root.locator('.ability-category[data-group="'+group+'"] [data-action]').count())return;
   await page.waitForTimeout(100);
  }

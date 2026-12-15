@@ -18,7 +18,7 @@ import {previewLineStyle,previewSiteStyle,previewPolygon} from './hex-tactical-p
 import {battlefieldPalette} from './hex-battlefield-art.mjs?v=hex-128';
 import {environmentEffect} from './hex-environment-effects.mjs?v=hex-85';
 import {fxTargets} from './hex-attack-effects.mjs';
-import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=hex-54';
+import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=hex-137';
 import {journalOverview,setCollection,masteryEntries,buildShowcase} from './hex-journal-presentation.mjs?v=hex-48';
 import {ACTION_GROUPS,abilityHUD,actionEconomy,rotationHUD,rosterReadiness,abilityAvailability} from './hex-hud-presentation.mjs?v=hex-134';
 import {EXPEDITION_LENGTHS,expeditionTitlePreview} from './hex-title-presentation.mjs?v=hex-46';
@@ -39,7 +39,7 @@ import {CONDITIONS} from './hex-conditions.mjs';
 import {PROFILE_KEY,newProfile,validProfile,recordExpedition,accomplishments,mastery,collectionProgress} from './hex-profile.mjs?v=hex-42';
 import {BUILD_PRESETS,presetBuild,buildComparison} from './hex-build-diversity.mjs?v=hex-130';
 import {buildState,validateBuild,changeBuild,buildSummary} from './hex-build-lab.mjs?v=hex-42';
-import {LESSONS,lessonState} from './hex-training.mjs?v=hex-54';
+import {LESSONS,lessonState} from './hex-training.mjs?v=hex-137';
 import {tokenArt} from './art.mjs?v=hex-100';
 import {createAudio,createMusic,soundPlan,SOUND_KEY,MUSIC_KEY,SOUND_VOLUME_KEY,MUSIC_VOLUME_KEY,clampVolume} from './audio.mjs?v=hex-126';
 const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';

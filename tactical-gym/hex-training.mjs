@@ -10,7 +10,9 @@ export const LESSONS=[
  {id:'lesson-earthworks',name:'7 · Build the earthworks',brief:'Raise both marked tiles to height +1. Victory depends on terrain, not eliminating enemies.'},
  {id:'lesson-extract',name:'8 · Reach the exit',brief:'Move the Geomancer onto the marked exit. Fight only if it helps you reach your destination.'},
  {id:'lesson-lunge',name:'9 · Beyond sword reach',brief:'The Lancer Stone unlocks Lunge, an attack that reaches two hexes. Defeat the enemy without approaching.'},
- {id:'lesson-combined',name:'10 · Coordinate the squad',brief:'The Ranger opens the enemy’s rear with Flare; the Vanguard follows with Strike.'}
+ {id:'lesson-combined',name:'10 · Coordinate the squad',brief:'The Ranger opens the enemy’s rear with Flare; the Vanguard follows with Strike.'},
+ {id:'lesson-melee-access',name:'11 · Raise an ally',brief:'Raise the Vanguard’s tile to reach an elevated enemy, then Strike.'},
+ {id:'lesson-shove-shot',name:'12 · Displace and shoot',brief:'Shove the enemy toward the Ranger, then Shoot for bonus damage.'}
 ];
 export function lessonState(id){
  if(!LESSONS.some(l=>l.id===id))throw Error('Unknown lesson');
@@ -29,5 +31,7 @@ export function lessonState(id){
  else if(id==='lesson-extract'){units=[make('g','geomancer','player',-1,0,0),make('b','bulwark','enemy',1,-1,3)];objective={kind:'escort',zone:[at(0,0)],escort:'g',limit:3,held:0};}
  else if(id==='lesson-lunge'){modifiers=['lancer'];units=[make('v','vanguard','player',-1,0,0),make('m','marksman','enemy',1,0,3,3)];}
  else if(id==='lesson-combined'){modifiers=['ability-flare'];units=[make('v','vanguard','player',1,0,3),make('r','ranger','player',-2,0,0),make('b','bulwark','enemy',0,0,0,3)];}
+ else if(id==='lesson-melee-access'){height(0,0,2);units=[make('v','vanguard','player',-1,0,0),make('g','geomancer','player',-1,1,0),make('m','marksman','enemy',0,0,3,3)];}
+ else if(id==='lesson-shove-shot'){units=[make('v','vanguard','player',-1,0,0),make('r','ranger','player',0,1,0),make('m','marksman','enemy',0,0,3,5)];}
  return createState(cells,units,{encounter:id,modifiers,objective});
 }

@@ -15,3 +15,6 @@ test('earthworks objective wins without defeating enemies',()=>{const s=lessonSt
 test('exit objective wins without fighting',()=>{const s=lessonState('lesson-extract');assert.ok(act(s,'g','move',s.objective.zone[0]).ok);assert.equal(s.outcome,'victory');});
 test('lancer attacks two hexes away',()=>{const s=lessonState('lesson-lunge');assert.ok(!targets(s,'v','strike').includes(unit(s,'m').pos));assert.ok(act(s,'v','lunge',unit(s,'m').pos).ok);assert.equal(s.outcome,'victory');});
 test('flare opens rear to Vanguard',()=>{const s=lessonState('lesson-combined');assert.ok(act(s,'r','flare',unit(s,'b').pos).ok);assert.ok(act(s,'v','strike',unit(s,'b').pos).ok);assert.equal(s.outcome,'victory');});
+
+test('terrain-assisted melee lesson enables a previously unavailable Strike',()=>{const s=lessonState('lesson-melee-access'),p=unit(s,'m').pos;assert.ok(!targets(s,'v','strike').includes(p));assert.ok(act(s,'g','raise',unit(s,'v').pos).ok);assert.ok(act(s,'v','strike',p).ok);assert.equal(s.outcome,'victory');});
+test('displacement lesson teaches a lethal baseline cooperative shot',()=>{const s=lessonState('lesson-shove-shot'),m=unit(s,'m');assert.ok(act(s,'v','shove',m.pos).ok);assert.ok(s.combo.m.pushed);assert.ok(act(s,'r','shoot',m.pos).ok);assert.equal(s.outcome,'victory');});

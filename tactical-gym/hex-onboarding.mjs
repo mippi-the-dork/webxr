@@ -5,7 +5,7 @@ export const LESSON_TOPICS={
  'lesson-strike':{name:'Move and strike',skill:'Positioning & action points',icon:'battle'},
  'lesson-shove':{name:'Use the drop',skill:'Displacement & fall damage',icon:'terrain'},
  'lesson-height':{name:'Open a firing lane',skill:'Elevation & squad cooperation',icon:'target'},
- 'lesson-reserve':{skill:'Reserve action points',icon:'continue'},'lesson-facing':{skill:'Directional armor',icon:'shield'},'lesson-guard':{skill:'Protecting allies',icon:'heal'},'lesson-earthworks':{skill:'Terrain objectives',icon:'terrain'},'lesson-extract':{skill:'Alternative victory conditions',icon:'escort'},'lesson-lunge':{skill:'Job Stone abilities',icon:'stone'},'lesson-combined':{skill:'Cross-character combos',icon:'training'}
+ 'lesson-reserve':{skill:'Reserve action points',icon:'continue'},'lesson-facing':{skill:'Directional armor',icon:'shield'},'lesson-guard':{skill:'Protecting allies',icon:'heal'},'lesson-earthworks':{skill:'Terrain objectives',icon:'terrain'},'lesson-extract':{skill:'Alternative victory conditions',icon:'escort'},'lesson-lunge':{skill:'Job Stone abilities',icon:'stone'},'lesson-combined':{skill:'Cross-character combos',icon:'training'},'lesson-melee-access':{skill:'Terrain-assisted melee',icon:'terrain'},'lesson-shove-shot':{skill:'Displacement follow-up',icon:'target'}
 };
 function lethalTargets(s,id,action){return targets(s,id,action).filter(i=>{const p=previewAction(s,id,action,i);return p.ok&&p.damageDetails.some(d=>{const enemy=unit(s,d.id);return enemy?.team==='enemy'&&d.amount>=enemy.hp;});});}
 export function trainingHint(s,id,selected,mode){
@@ -24,6 +24,8 @@ export function trainingHint(s,id,selected,mode){
  else if(id==='lesson-extract'){hero='g';action='move';text='Move onto the marked exit to win without defeating the enemy.';preferred=s.objective.zone.filter(p=>targets(s,hero,action).includes(p));}
  else if(id==='lesson-lunge'){action='lunge';text='Use Lunge to attack from two hexes away.';preferred=lethalTargets(s,hero,action);}
  else if(id==='lesson-combined'){if(lethalTargets(s,'v','strike').length){action='strike';text='Strike the exposed rear.';}else{hero='r';action='flare';text='Use Flare to turn the enemy toward the Ranger and expose its rear to the Vanguard.';}}
+ else if(id==='lesson-melee-access'){const v=unit(s,'v');const hits=lethalTargets(s,'v','strike');if(hits.length){action='strike';text='Strike the enemy from the raised position.';preferred=hits;}else{hero='g';action='raise';text='Raise the Vanguard’s tile by one level to bring the enemy within melee reach.';preferred=[v.pos].filter(p=>targets(s,hero,action).includes(p));}}
+ else if(id==='lesson-shove-shot'){const shots=lethalTargets(s,'r','shoot');if(shots.length){hero='r';action='shoot';text='Shoot the displaced enemy. The exposed target takes an extra point of damage.';preferred=shots;}else{action='shove';text='Shove the enemy to expose it to the Ranger’s follow-up shot.';preferred=targets(s,'v','shove').filter(p=>{const next=copy(s);return act(next,'v','shove',p).ok&&lethalTargets(next,'r','shoot').length;});}}
  if(!unit(s,hero)?.hp||!targets(s,hero,action).length){return {text:'Choose another legal action, or end your turn to recover AP.',focus:mode?null:'end',tiles:[]};}
  if(selected!==hero)return {text:'Select the '+({v:'Vanguard',r:'Ranger',g:'Geomancer'})[hero]+'. '+text,focus:'hero',hero,action,tiles:[]};
  if(mode!==action)return {text,focus:'ability',hero,action,tiles:[]};
