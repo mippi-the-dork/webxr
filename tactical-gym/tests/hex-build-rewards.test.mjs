@@ -1434,3 +1434,27 @@ test('mobile ranged enemies pursue legal firing lanes around obstructions',()=>{
   assert.ok(fired,role+' should establish a firing lane');
  }
 });
+
+// S04-P: distinguish inaccessible firing lanes from a policy that refuses a damaging descent.
+import {routes as pursuitRoutes,reason as pursuitReason,clearLine as pursuitLine} from '../hex-combat.mjs';
+test('stalled ranged encounter reports safe and damaging engagement routes',()=>{
+ for(const [id,mods] of [['glassoracle',[]],['glassoracle',['edge','sight','reach','faultstrike','followthrough','markedearth']],['colossus',[]]]){
+  const row=bossStudy(id,{v:12,r:8,g:9},'riskAware',mods);if(!row.stalledState)continue;
+  const s=checkpoint(row.stalledState);assert.ok(beginEnemy(s));
+  for(const u of alive(s).filter(u=>u.team==='enemy'&&u.kind==='marksman')){
+   const foes=alive(s).filter(v=>v.team==='player'),queue=[{pos:u.pos,cost:0,damage:0,path:[]}],best=new Map([[u.pos,0]]),firing=[];
+   const probe=checkpoint(s),actor=unit(probe,u.id);actor.ap=3;
+   while(queue.length){queue.sort((a,b)=>a.cost-b.cost||a.pos-b.pos);const n=queue.shift();if(n.cost!==best.get(n.pos))continue;actor.pos=n.pos;
+    if(foes.some(v=>!pursuitReason(probe,u.id,'shoot',v.pos)))firing.push(n);
+    for(const action of ['reposition','climb'])for(const [p,r] of pursuitRoutes(probe,actor,action)){
+     const damage=n.damage+r.damage;if(damage>=u.hp)continue;
+     const cost=n.cost+actionSpec(probe,u.id,action).cost+damage*10-n.damage*10;
+     if(cost>=(best.get(p)??Infinity))continue;best.set(p,cost);queue.push({pos:p,cost,damage,path:[...n.path,{action,target:p,damage:r.damage}]});
+    }
+   }
+   const choice=enemyAction(checkpoint(s));
+   console.log('HEX_RANGED_ROUTE '+JSON.stringify({id,mods,actor:u.id,position:s.coordinates[u.pos],hp:u.hp,ap:u.ap,foes:foes.map(v=>({id:v.id,pos:s.coordinates[v.pos],line:pursuitLine(s,u.pos,v.pos)})),reachable:best.size,safeFiring:firing.filter(n=>!n.damage).length,damagingFiring:firing.filter(n=>n.damage).length,bestFiring:firing[0]??null,choice}));
+   assert.ok(best.size<=s.tiles.length);
+  }
+ }
+});
