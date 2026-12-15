@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {roadRuntimeCache} from './road-runtime.mjs';
+import {createFlowInterceptForecast,canUseFlowIntercept} from './road-flow-objective.mjs';
+import {createSandboxFlowNavigation} from './road-flow-sandbox.mjs';
+import {createRoadCamera} from './road-camera.mjs';
+import {roadSpawnView} from './road-spawn.mjs';
+import {enemyTypes} from './director.mjs';
+import {VEHICLE_SCALE} from './driving.mjs';
+import {vehicleClearance} from './vehicle-drive.mjs';
+const road=roadRuntimeCache.get('training'),graph=road.map.graph;
+const edge=graph.edges.reduce((a,b)=>a.length>b.length?a:b),a=graph.nodes[edge.a],b=graph.nodes[edge.b],dx=(b.x-a.x)/edge.length,dz=(b.z-a.z)/edge.length;
+const p={x:a.x+dx*edge.length*.2,z:a.z+dz*edge.length*.2,yaw:Math.atan2(dx,dz),velocity:8};
+const forecast=createFlowInterceptForecast(road,p,0);assert.ok(forecast&&forecast.arrival>0);
+assert.equal(createFlowInterceptForecast(road,{...p,velocity:0},0),null);
+const e={kind:'interceptor',size:enemyTypes.interceptor.size*VEHICLE_SCALE,hp:10,speed:7,velocity:0,yaw:0,x:forecast.point.x,z:forecast.point.z};
+const fake={layer:{radius:1.5,grid:{cellSize:2,cellAt:()=>0},isOpen:()=>true},distance:()=>0};
+assert.ok(canUseFlowIntercept(e,p,0,forecast,fake));
+assert.ok(!canUseFlowIntercept(e,{...p,yaw:p.yaw+Math.PI},0,forecast,fake));
+assert.ok(!canUseFlowIntercept(e,{...p,velocity:0},0,forecast,fake));
+assert.ok(!canUseFlowIntercept(e,p,forecast.arrival+.1,forecast,fake));
+assert.ok(!canUseFlowIntercept(e,p,0,forecast,{...fake,distance:()=>1000}));
+const cam=createRoadCamera(p),roster=Object.entries(enemyTypes).map(([kind,d])=>({kind,size:d.size*VEHICLE_SCALE}));
+const nav=createSandboxFlowNavigation(road,roster,{viewFor:()=>roadSpawnView(cam,1280,720,'2d'),trafficEnabled:false,densityStrength:0});
+const group=Array.from({length:8},()=>({...e}));let i=0;
+while(nav.stats().builds===0&&i<180){nav.update(group,p,i++/60,1/60,{role:()=> 'interception'});assert.ok(nav.stats().work<=1024)}
+assert.equal(nav.stats().fieldCount,3);assert.equal(nav.stats().interceptFieldCount,1);
+assert.ok(nav.stats().interceptCount>0);
+for(let j=0;j<30;j++){nav.update(group,p,i++/60,1/60,{role:()=> 'interception'});for(const e of group)assert.ok(road.contains(e,vehicleClearance(e)))}
+const q=nav.update(group,{...p,velocity:0},i++/60,1/60,{role:()=> 'interception'});assert.equal(q.intercept,0);
+console.log('FF12 shared interception '+JSON.stringify({agents:group.length,pursuitFields:nav.stats().fieldCount,interceptFields:nav.stats().interceptFieldCount,buildTicks:i-31,stationaryIntercept:q.intercept}));
