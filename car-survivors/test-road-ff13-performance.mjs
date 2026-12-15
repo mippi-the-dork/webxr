@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {createNavigationScheduler} from './road-navigation.mjs';
-import {roadSpawnView,roadSpawnPosition,createRoadSpawnCandidates,recycleRoadEnemies,roadSpawnVisible} from './road-spawn.mjs';
+import {roadSpawnView,roadSpawnPosition,createRoadSpawnCandidates,recycleRoadEnemies,roadSpawnVisible,sandboxRecycleEligible} from './road-spawn.mjs';
 import {createRoadCamera,updateRoadCamera} from './road-camera.mjs';
 import {vehicleClearance,driveOnRoad} from './vehicle-drive.mjs';
 import {enemyTypes} from './director.mjs';
@@ -54,7 +54,7 @@ function run(id,count,mode){
   const start=performance.now();let popMs=0;
   if(gameplay&&i%15===0){
    const v=roadSpawnView(cam,1280,720,'2d');
-   const q=recycleRoadEnemies(road,points,v,player,enemies,i/60,{random,marginFor:vehicleClearance,budget:4,onRecycle:e=>{nav.forget(e);e.visualYaw=e.yaw;assert.ok(!roadSpawnVisible(v,e,vehicleClearance(e),48))}});
+   const q=recycleRoadEnemies(road,points,v,player,enemies,i/60,{random,marginFor:vehicleClearance,budget:4,eligible:sandboxRecycleEligible,onRecycle:e=>{nav.forget(e);e.visualYaw=e.yaw;assert.ok(!roadSpawnVisible(v,e,vehicleClearance(e),48))}});
    recycled+=q.moved;recycleMisses+=q.unavailable;fill(4,v);popMs=performance.now()-start;
    if(i>=warmup){populationTimes.push(popMs);populationUpdates++}
   }

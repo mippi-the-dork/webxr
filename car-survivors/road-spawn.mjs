@@ -63,19 +63,24 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
  return null;
 }
 
+// Sandbox population tests deliberately include reward-bearing and boss vehicles.
+export const sandboxRecycleEligible=e=>e.hp>0&&!e.entry&&!(e.frozen>0);
+
 // A camera-relative recycle is a relocation, not a new enemy. Preserve health,
 // identity and stats. Never relocate an enemy that may still be visible.
 export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=Math.random,budget=8,attemptBudget=budget*2,cooldown=2,recycleDistance=100,padding=100,spawnPadding=48,marginFor,onRecycle=()=>{},eligible=e=>!e.crate&&!e.entry&&e.hp>0&&!(e.frozen>0)&&!['boss','overlord'].includes(e.kind)}={}){
  if(typeof marginFor!=='function')throw Error('Recycling requires vehicle clearance');
  if(!Number.isInteger(budget)||budget<0||!Number.isInteger(attemptBudget)||attemptBudget<0||![now,cooldown,recycleDistance,padding,spawnPadding].every(Number.isFinite)||cooldown<0||recycleDistance<0||padding<0||spawnPadding<0)throw Error('Invalid recycle settings');
  const live=enemies.filter(e=>e.hp>0),occupied=live.map(e=>({enemy:e,x:e.x,z:e.z,margin:marginFor(e)}));
+ // Oldest attempted first, then farthest away. Failed searches must not
+ // monopolize the next budget. Sort a copy so occupancy remains authoritative.
+ const candidates=occupied.filter(({enemy:e,margin})=>eligible(e)&&(e.recycledAt??-Infinity)+cooldown<=now&&Math.hypot(e.x-player.x,e.z-player.z)>recycleDistance&&!roadSpawnVisible(view,e,margin,padding));
+ candidates.sort((a,b)=>{const at=a.enemy.recycleAttemptAt??-Infinity,bt=b.enemy.recycleAttemptAt??-Infinity;return (at===bt?0:at<bt?-1:1)||Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z)});
  let moved=0,unavailable=0,attempted=0,deferred=0;
- for(const slot of occupied){
-  if(moved>=budget)break;
+ for(const slot of candidates){
+  if(moved>=budget||attempted>=attemptBudget){deferred++;continue}
   const e=slot.enemy;
-  if(!eligible(e)||(e.recycledAt??-Infinity)+cooldown>now||Math.hypot(e.x-player.x,e.z-player.z)<=recycleDistance||roadSpawnVisible(view,e,slot.margin,padding))continue;
-  if(attempted>=attemptBudget){deferred++;continue}
-  attempted++;
+  attempted++;e.recycleAttemptAt=now;
   const p=roadSpawnPosition(road,points,view,player,slot.margin,{random,occupied:occupied.filter(q=>q!==slot),padding:spawnPadding,maxDistance:Math.min(150,recycleDistance-8)});
   if(!p){unavailable++;continue}
   Object.assign(e,p,{velocity:0,kx:0,kz:0,headingReady:false,formation:null,roadBypass:null,warning:0,chargeTime:0,abilityCooldown:2,recycledAt:now});
