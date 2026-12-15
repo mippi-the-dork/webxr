@@ -3,7 +3,7 @@ import {SpatialGrid,NumericSpatialGrid} from './spatial.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 const movable=e=>e.hp>0&&!e.entry&&!(e.frozen>0);
-export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7,numericGrid=true}={}){
+export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7,numericGrid=true,pruneTrafficMath=true}={}){
  if(![spacing,correctionSpeed,lookAhead].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid traffic settings');
  if(!Number.isFinite(minPursuitScale)||minPursuitScale<=0||minPursuitScale>1)throw Error('Invalid pursuit speed floor');
  const grid=numericGrid?new NumericSpatialGrid(5):new SpatialGrid(5),radii=new Map(),indices=new Map();
@@ -24,8 +24,10 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
    const dx=other.x-e.x,dz=other.z-e.z,forward=dx*fx+dz*fz,lateral=Math.abs(dx*fz-dz*fx),gap=spacing*(r+radii.get(other));
    if(forward<=0||lateral>=gap*.8||forward>gap+lookAhead)continue;
    // Do not brake for neighbors moving away at our intended speed.
-   const otherForward=(other.velocity||0)*Math.cos((other.yaw||0)-(e.yaw||0));
-   if(!(other.frozen>0)&&otherForward>=(e.speed||5)&&forward>=gap)continue;
+   if(pruneTrafficMath?(!(other.frozen>0)&&forward>=gap):true){
+    const otherForward=(other.velocity||0)*Math.cos((other.yaw||0)-(e.yaw||0));
+    if(!(other.frozen>0)&&otherForward>=(e.speed||5)&&forward>=gap)continue;
+   }
    // Hostile vehicles retain pursuit pressure instead of queuing like civilian traffic.
    const t=Math.max(minPursuitScale,Math.min(1,(forward-gap)/lookAhead));
    scale=Math.min(scale,t);if(scale<=minPursuitScale)return minPursuitScale;
@@ -41,8 +43,10 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
    if(other===e)continue;
    const dx=other.x-e.x,dz=other.z-e.z,forward=dx*fx+dz*fz,lateral=dz*fx-dx*fz,gap=spacing*(r+radii.get(other));
    if(forward<-gap||forward>lookAhead+gap)continue;
-   const speed=other.frozen>0?0:(other.velocity||0)*Math.cos((other.yaw||0)-(e.yaw||0));
-   if(forward>0&&Math.abs(lateral)<gap&&speed<(e.speed||5)*.85)slower=true;
+   if(!pruneTrafficMath||(!slower&&forward>0&&Math.abs(lateral)<gap)){
+    const speed=other.frozen>0?0:(other.velocity||0)*Math.cos((other.yaw||0)-(e.yaw||0));
+    if(forward>0&&Math.abs(lateral)<gap&&speed<(e.speed||5)*.85)slower=true;
+   }
    const weight=1/(1+Math.max(0,forward));
    left+=weight*Math.max(0,1-Math.abs(lateral+3)/(gap+1));
    right+=weight*Math.max(0,1-Math.abs(lateral-3)/(gap+1));
