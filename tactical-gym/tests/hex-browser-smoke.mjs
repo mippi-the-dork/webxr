@@ -72,5 +72,38 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  await p.locator('#title-practice').click();await p.waitForFunction(()=>!document.querySelector('#title-screen').open);await p.locator('#view-mode').click();await openMovement(p);await p.locator('[data-action=move]').focus();await p.keyboard.press('Enter');assert.equal(await p.locator('[data-action=move]').getAttribute('aria-pressed'),'true');assert.equal(await p.locator('[data-action=move]').evaluate(el=>document.activeElement===el),true);await p.keyboard.press('Enter');assert.equal(await p.locator('[data-action=move]').getAttribute('aria-pressed'),'false');
  assert.deepEqual(errors,[]);await p.screenshot({path:'/tmp/tectonic-visual-review/audit-'+width+'x'+height+'.png'});await p.close();console.log('HEX RESPONSIVE AUDIT PASS',width,height);
  }
+
+ // Load a real sparse battle through the existing save path; no production test hook.
+ const sparse=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'}),sparseErrors=[];
+ sparse.on('pageerror',e=>sparseErrors.push(e.message));
+ await sparse.goto('http://localhost:8765/tactical-gym/');
+ const fixture=await sparse.evaluate(async()=>{
+  const {encounterState}=await import('/tactical-gym/hex-encounters.mjs');
+  const {HEX_SAVE_KEY,checkpoint,targets}=await import('/tactical-gym/hex-combat.mjs');
+  const s=encounterState('ridge',null,[],10,{radius:3,omit:[[0,0],[3,-3]],players:[['v',-1,0,0],['r',-2,1,1],['g',-1,1,5]],enemies:[['b',1,0,5,'breaker'],['m',2,-1,4,'hunter']],h:[[1,0,1]],walls:[],mud:[],objective:null});
+  localStorage.setItem(HEX_SAVE_KEY,JSON.stringify(checkpoint(s)));
+  return {coords:s.coordinates,valid:targets(s,'v','move'),key:HEX_SAVE_KEY};
+ });
+ await sparse.reload();await sparse.locator('#title-practice').click();
+ await sparse.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&Number(document.querySelector('#view').dataset.renderTriangles)>0);
+ assert.equal(await sparse.locator('#view').getAttribute('data-tabletop-support'),'tile-columns');
+ const centers=JSON.parse(await sparse.locator('#view').getAttribute('data-tile-centers'));
+ assert.equal(Object.keys(centers).length,fixture.coords.length);
+ assert.ok(Object.values(centers).every(p=>p.every(Number.isFinite)));
+ await sparse.screenshot({path:'/tmp/tectonic-visual-review/sparse-3d.png'});
+ await sparse.locator('#view-mode').click();await sparse.locator('.tile').first().waitFor();
+ assert.equal(await sparse.locator('.tile').count(),35);
+ const coords=await sparse.locator('.tile').evaluateAll(nodes=>nodes.map(n=>n.getAttribute('aria-label').match(/^Hex (-?\d+), (-?\d+) elevation/).slice(1).map(Number)));
+ assert.deepEqual(coords,fixture.coords);
+ assert.ok(!coords.some(([q,r])=>q===0&&r===0||q===3&&r===-3));
+ await openMovement(sparse);await sparse.locator('[data-action=move]').click();
+ const legal=await sparse.locator('.tile[data-valid=true]').evaluateAll(ns=>ns.map(n=>Number(n.dataset.tile)));
+ assert.deepEqual(legal.sort((a,b)=>a-b),fixture.valid.sort((a,b)=>a-b));
+ await sparse.screenshot({path:'/tmp/tectonic-visual-review/sparse-2d.png'});
+ const dest=legal[0];await sparse.locator('.tile[data-tile="'+dest+'"]').click();
+ await sparse.waitForFunction(({key,dest})=>JSON.parse(localStorage.getItem(key)).units.find(u=>u.id==='v').pos===dest,{key:fixture.key,dest});
+ await sparse.locator('#view-mode').click();await sparse.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d');
+ assert.equal(Object.keys(JSON.parse(await sparse.locator('#view').getAttribute('data-tile-centers'))).length,35);
+ assert.deepEqual(sparseErrors,[]);await sparse.close();console.log('HEX SPARSE PRESENTATION PASS');
  const fallback=await browser.newPage({viewport:{width:390,height:844}});await fallback.route('**/hex-view.mjs*',route=>route.abort());await fallback.goto('http://localhost:8765/tactical-gym/');await fallback.locator('#title-practice').click();await fallback.waitForFunction(()=>document.querySelector('#stage').dataset.view==='2d'&&!document.querySelector('#view-mode').disabled&&document.querySelector('#stage').dataset.rendererError==='true');assert.equal(await fallback.locator('#board').isVisible(),true);assert.equal(await fallback.locator('#view').isVisible(),false);await openMovement(fallback);await fallback.getByRole('button',{name:'Move 1 AP',exact:true}).click();await fallback.locator('.tile[data-valid=true]').first().click();await fallback.locator('#combat-feedback').waitFor({state:'visible',timeout:3000});console.log('HEX STARTUP FALLBACK PASS');await fallback.close();
 }finally{await browser.close();}
