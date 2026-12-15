@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {buildRoadGraph} from './road-graph.mjs';
-import {createNavigationScheduler} from './road-navigation.mjs';
+import {createNavigationScheduler,enemySimulationLOD} from './road-navigation.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 const graph=buildRoadGraph([{id:'straight',points:[{x:0,z:0},{x:220,z:0}]}],{width:36});
 const road={map:{graph},contains:(p,r=0)=>p.x>=-18+r&&p.x<=238-r&&Math.abs(p.z)<=18-r,boundary:{segments:[]}};
@@ -169,3 +169,37 @@ refreshEnemy.frozen=0;
 refreshNav.update([refreshEnemy],refreshPlayer,4/60,1/60);
 assert.equal(refreshNav.stats().trafficDecisions,3);
 console.log('Traffic cadence invalidation and thaw fixtures passed');
+
+ // L10.2: distance thresholds, hysteresis and priority overrides.
+ const originLOD={x:0,z:0},atLOD=x=>({x,z:0});
+ for(const [d,tier] of [[0,0],[24,0],[25,1],[60,1],[61,2],[120,2],[121,3]])assert.equal(enemySimulationLOD(atLOD(d),originLOD),tier);
+ assert.equal(enemySimulationLOD(atLOD(26),originLOD,0),0);
+ assert.equal(enemySimulationLOD(atLOD(29),originLOD,0),1);
+ assert.equal(enemySimulationLOD(atLOD(22),originLOD,1),1);
+ assert.equal(enemySimulationLOD(atLOD(19),originLOD,1),0);
+ assert.equal(enemySimulationLOD(atLOD(180),originLOD,0),3);
+ assert.equal(enemySimulationLOD(atLOD(0),originLOD,3),0);
+ assert.equal(enemySimulationLOD(atLOD(180),originLOD,3,true),0);
+ const lodRuns=[];
+ for(const simulationLOD of [false,true]){
+  const player={x:10,z:0,velocity:0,yaw:Math.PI/2};
+  const group=Array.from({length:64},(_,i)=>({x:15+Math.floor(i/8)*25,z:(i%8-3.5)*2,kind:i===63?'interceptor':'car',size:.72,speed:5,hp:10,mass:1,velocity:0,yaw:-Math.PI/2,trafficId:i}));
+  const nav=createNavigationScheduler(road,{trafficEnabled:true,simulationLOD});
+  const samples=[0,0,0,0];let contacts=0;
+  for(let step=0;step<720;step++){
+   player.x+=step<360?2/60:-2/60;
+   const q=nav.update(group,player,step/60,1/60);
+   assert.equal(q.lodCounts.reduce((a,b)=>a+b,0),64);
+   assert.ok(q.planned<=8);
+   for(let i=0;i<4;i++)samples[i]+=q.lodCounts[i];
+   for(const e of group){assert.ok(road.contains(e,vehicleClearance(e))&&Number.isFinite(e.velocity));contacts+=Number(Math.hypot(e.x-player.x,e.z-player.z)<3)}
+   if(simulationLOD)assert.equal(nav.recordFor(group[63]).lod,0);
+  }
+  const stats=nav.stats();
+  assert.equal(stats.trafficDecisions+stats.trafficReuse,64*720);
+  if(simulationLOD){assert.ok(samples.slice(1).every(n=>n>0));assert.ok(stats.trafficReuse>0)}
+  else assert.equal(stats.trafficDecisions,64*720);
+  lodRuns.push({simulationLOD,samples,contacts,decisions:stats.trafficDecisions,reused:stats.trafficReuse,failed:stats.failed});
+ }
+ assert.ok(lodRuns[1].decisions<lodRuns[0].decisions);
+ console.log('Distance simulation LOD comparison '+JSON.stringify(lodRuns));
