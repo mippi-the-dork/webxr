@@ -55,3 +55,23 @@ export function tunedIrregularCandidate(id,hp=null,mods=[]){
  }
  return encounterState(c.base,hp,mods,10,layout);
 }
+
+// M07-D: reduce isolated hero exposure and approach cost without collapsing the fronts.
+export function tunedLargeCandidate(id,hp=null,mods=[]){
+ const c=LARGE_CANDIDATES[id];if(!c)throw Error('Unknown large candidate');
+ const layout=structuredClone(c.layout);
+ if(id==='court'){
+  layout.players=[['v',-2,0,0],['r',0,-2,0],['g',-1,2,5]];
+  layout.h.push([0,-2,1],[-1,2,1]);
+  layout.enemies[1][1]=3;layout.enemies[1][2]=-2;
+ }else if(id==='watch'){
+  layout.players=[['v',-3,0,0],['r',0,-3,1],['g',1,2,0]];
+  layout.enemies[2][1]=2;layout.enemies[2][2]=0;
+  layout.h.push([1,2,1]);
+ }else if(id==='haven'){
+  layout.players=[['v',-2,1,0],['r',-2,-1,0],['g',-1,3,5]];
+  layout.h.push([-1,3,1]);
+  layout.mud=layout.mud.filter(([q,r])=>q!==0||r!==2);
+ }
+ return encounterState(c.base,hp,mods,10,layout);
+}
