@@ -6,8 +6,9 @@ import {createPlayerFlowSeeds} from './road-flow-destination.mjs';
 import {createFlowMovement} from './road-flow-movement.mjs';
 import {createFlowDensitySnapshot} from './road-flow-density.mjs';
 import {createFlowInterceptForecast,canUseFlowIntercept} from './road-flow-objective.mjs';
+import {flowTrafficPolicy} from './road-flow-traffic-policy.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
-export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false,clearanceShortcut=true}={}){
+export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false,clearanceShortcut=true,adaptiveTraffic=true}={}){
  if(typeof viewFor!=='function'||!Number.isInteger(workBudget)||workBudget<1||!Number.isFinite(refreshInterval)||refreshInterval<0||!Number.isFinite(goalShift)||goalShift<=0||!Number.isFinite(densityStrength)||densityStrength<0||densityStrength>1||!Number.isFinite(densityInterval)||densityInterval<=0||![20,30,60].includes(separationHz))throw Error('Invalid flow scheduling settings');
  const clearance=getRoadClearanceMap(road),categories=createVehicleClearanceCategories(roster),chunks=createRoadChunkWindow(clearance.grid);
  const layers=categories.radii.map(r=>clearance.forRadius(r));
@@ -17,7 +18,7 @@ export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=
  function update(enemies,player,now,dt,{role=()=> 'pursuit'}={}){
   const requested=new Set(enemies.filter(e=>e.hp>0&&!e.entry&&role(e)==='interception').map(categories.radiusFor));
   const roleKey=[...requested].sort((a,b)=>a-b).join(',');
-  const next=chunks.update(viewFor(),player);
+  const view=viewFor(),next=chunks.update(view,player);
   if(!pending&&(!window||next!==window||roleKey!==lastRoleKey||(now-lastBuild>=refreshInterval&&Math.hypot(player.x-lastGoal.x,player.z-lastGoal.z)>=goalShift)||(densityStrength>0&&enemies.some(e=>e.hp>0&&!e.entry)&&now-lastBuild>=densityInterval))){
    const started=performance.now(),density=densityStrength>0?createFlowDensitySnapshot(clearance.grid,next,enemies,player,{strength:densityStrength}):{agents:0,occupied:0,cost:()=>1};
    densityMs=performance.now()-started;densityAgents=density.agents;densityCells=density.occupied;
@@ -65,7 +66,7 @@ export function createSandboxFlowNavigation(road,roster,{viewFor,trafficEnabled=
    separationElapsed+=dt;
    if(separationElapsed+1e-9>=1/separationHz){
     const start=performance.now();
-    lastSeparation=traffic.separate(enemies,Math.min(separationElapsed,1/separationHz+dt));
+    lastSeparation=traffic.separate(enemies,Math.min(separationElapsed,1/separationHz+dt),adaptiveTraffic?{policyFor:e=>flowTrafficPolicy(view,player,e)}:undefined);
     separationMs=performance.now()-start;separationElapsed=0;separationPasses++;
     separated={...lastSeparation,sampled:true};
    }else separationSkipped++;

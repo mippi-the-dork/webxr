@@ -56,16 +56,18 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
   return Math.abs(left-right)<.08?(preference<0?-1:1):left<right?-1:1;
  }
  // Process each unordered overlap once, accumulating both mass-weighted corrections.
- function separatePairs(enemies,dt){
+ function separatePairs(enemies,dt,{policyFor=null}={}){
   const live=prepare(enemies);reserve(live.length);xs.fill(0,0,live.length);zs.fill(0,0,live.length);if(deepOverlapBoost)deep.fill(0,0,live.length);
   for(let i=0;i<live.length;i++){const e=live[i];rs[i]=radii.get(e);masses[i]=e.mass||1;moves[i]=Number(movable(e))}
   let overlaps=0,blocked=0,corrected=0;
+  const policies=policyFor?live.map(e=>policyFor(e)):null;
+  let relaxed=0;
   for(let i=0;i<live.length;i++){
    const e=live[i],r=rs[i],moveE=moves[i];
    for(const other of grid.near(e.x,e.z,spacing*(r+maxRadius))){
     const j=indices.get(other);if(j<=i)continue;
     const moveOther=moves[j];if(!moveE&&!moveOther)continue;
-    let dx=e.x-other.x,dz=e.z-other.z;const d2=dx*dx+dz*dz,min=spacing*(r+rs[j]);
+    let dx=e.x-other.x,dz=e.z-other.z;const d2=dx*dx+dz*dz,min=spacing*(r+rs[j])*(policies?Math.max(policies[i].spacing,policies[j].spacing):1);
     if(d2>=min*min)continue;
     let d=Math.sqrt(d2);const depth=Math.min(1,Math.max(0,min-d));overlaps++;
     if(deepOverlapBoost){const severity=Math.max(0,1-d/((r+rs[j])*.5));deep[i]=Math.max(deep[i],severity);deep[j]=Math.max(deep[j],severity)}
@@ -77,14 +79,16 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
   }
   for(let i=0;i<live.length;i++){
    const x=xs[i],z=zs[i];if(!x&&!z)continue;const e=live[i],n=Math.max(1,Math.hypot(x,z));
-   const rate=correctionSpeed*(1+(deepOverlapBoost?deepOverlapBoost*deep[i]:0));
+   const rate=correctionSpeed*(1+(deepOverlapBoost?deepOverlapBoost*deep[i]:0))*(policies?policies[i].strength:1);
+   if(policies&&policies[i].strength<1)relaxed++;
    const end={x:e.x+x/n*rate*dt,z:e.z+z/n*rate*dt};
    const q=resolveSweptRoadDisplacement(road,e,end,{margin:rs[i]});blocked+=Number(q.blocked);corrected++;e.x=q.point.x;e.z=q.point.z;
   }
-  return {overlaps,corrected,blocked};
+  return {overlaps,corrected,blocked,...(policies?{relaxed}:{})};
  }
- function separate(enemies,dt){
-  if(pairwise)return separatePairs(enemies,dt);
+ function separate(enemies,dt,options){
+  if(pairwise)return separatePairs(enemies,dt,options);
+  if(options?.policyFor)throw Error('Adaptive separation requires pairwise traffic');
   const live=prepare(enemies),corrections=[];let overlaps=0,blocked=0;
   for(const e of live){if(!movable(e))continue;const r=radii.get(e);let x=0,z=0;
    for(const other of grid.near(e.x,e.z,spacing*(r+maxRadius))){
