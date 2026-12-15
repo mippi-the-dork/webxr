@@ -94,7 +94,9 @@ test('authored rendering scales across fixed population tiers without progressio
    const q=await page.evaluate(()=>window.__wreckoningRenderSample());
    expect(q.mode).toBe(mode);expect(q.samples).toBeGreaterThanOrEqual(8);
    for(const key of ['frame','render','simulation','interface'])expect(Number.isFinite(q[key])).toBe(true);
-   if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0);expect(q.graphics.vehicleInstances).toBeGreaterThan(0);expect(q.graphics.vehicleInstances).toBeLessThanOrEqual(count);if(count>=200)expect(q.graphics.vehicleInstances).toBeLessThan(count)}
+   expect(q.graphics.vehicleInstances).toBeGreaterThan(0);expect(q.graphics.vehicleInstances).toBeLessThanOrEqual(count);if(count>=200)expect(q.graphics.vehicleInstances).toBeLessThan(count);
+   if(count===25)expect(q.graphics.vehicleInstances).toBe(count);
+   if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0)}
    console.log('FF15.7k fixed population rendering '+JSON.stringify({...fixture,...q}));
   }
  }
@@ -119,5 +121,5 @@ const fixtureHook = [
  ' diagnosticsOn=true;sampler.reset();diagnosticsLast=0;',
  ' return {total:s.enemies.length,visible:s.enemies.filter(e=>roadSpawnVisible(view,e,vehicleClearance(e),0)).length};',
  '};',
- 'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():null}:null};'
+ 'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances}}:null};'
 ].join('\n');
