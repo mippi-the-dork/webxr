@@ -24,5 +24,6 @@ jobs:
       - name: Run authored-road endurance scenario
         env:
           WRECKONING_ENDURANCE_MAP: ${{ matrix.map }}
+          WRECKONING_ENDURANCE_PROFILE: '1'
           WRECKONING_ENDURANCE_COUNT: ${{ matrix.population }}
         run: node car-survivors/test-road-endurance.mjs
