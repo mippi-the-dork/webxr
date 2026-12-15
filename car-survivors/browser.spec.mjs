@@ -69,3 +69,52 @@ test('authored campaign preview: training, shared camera, combat and view switch
 });
 
 for(const [suffix,expected] of [['','authored'],['?authored=0','legacy']])test('training campaign road selection: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
+
+test('authored rendering scales across fixed population tiers without progression',async({page})=>{
+ test.setTimeout(180000);
+ const errors=monitor(page);await page.setViewportSize({width:1280,height:720});
+ // Inject only into the test browser's module response. Nothing is exposed in the published game.
+ await page.route('**/car-survivors/main.mjs',async route=>{
+  const response=await route.fetch(),source=await response.text();
+  await route.fulfill({response,body:source+'\n'+fixtureHook});
+ });
+ await page.goto(url+'?authored=1');
+ await expect(page.locator('#view')).toHaveText('2D');
+ await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();
+ await page.evaluate(()=>window.__wreckoningRenderFixture(25));
+ for(const mode of ['3d','2d']){
+  if(mode==='2d'){await page.locator('#view').click();await expect(page.locator('#flat')).toBeVisible()}
+  for(const count of [25,100,200,350,362]){
+   const fixture=await page.evaluate(n=>window.__wreckoningRenderFixture(n),count);
+   expect(fixture.total).toBe(count);expect(fixture.visible).toBeGreaterThan(0);
+   await expect.poll(async()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:25000}).toBeGreaterThanOrEqual(8);
+   const q=await page.evaluate(()=>window.__wreckoningRenderSample());
+   expect(q.mode).toBe(mode);expect(q.samples).toBeGreaterThanOrEqual(8);
+   for(const key of ['frame','render','simulation','interface'])expect(Number.isFinite(q[key])).toBe(true);
+   if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0)}
+   console.log('FF15.7k fixed population rendering '+JSON.stringify({...fixture,...q}));
+  }
+ }
+ expect(errors).toEqual([]);
+});
+const fixtureHook = [
+ 'window.__wreckoningRenderFixture=async count=>{',
+ ' const {createRoadSpawnCandidates,roadSpawnView,roadSpawnVisible}=await import("./road-spawn.mjs");',
+ ' const {vehicleClearance}=await import("./vehicle-drive.mjs");',
+ ' const {enemyTypes}=await import("./director.mjs");',
+ ' const {VEHICLE_SCALE}=await import("./driving.mjs");',
+ ' s=create(123,null,{},rulesFor("gridlock"),{authoredRoad:true,manualEncounters:true,environment:true});',
+ ' activeRun=false;paused=true;tutorial=null;s.started=true;s.time=1440;',
+ ' authoredCamera=campaignCamera(s);authoredCameraRun=s;',
+ ' const road=s.roadSession.road,p=s.p,points=createRoadSpawnCandidates(road),kinds=["car","bike","truck","interceptor"];',
+ ' points.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));',
+ ' for(let i=0;i<count;i++){const kind=kinds[i%kinds.length],d=enemyTypes[kind],size=d.size*VEHICLE_SCALE,margin=vehicleClearance({kind,size});',
+ ' const q=points.find(q=>Math.hypot(q.x-p.x,q.z-p.z)>margin+vehicleClearance(p)+2&&road.contains(q,margin)&&s.enemies.every(e=>Math.hypot(q.x-e.x,q.z-e.z)>margin+vehicleClearance(e)));',
+ ' if(!q)throw Error("Fixture capacity "+i);',
+ ' s.enemies.push({kind,x:q.x,z:q.z,size,hp:d.hp,maxHP:d.hp,velocity:0,yaw:Math.atan2(p.x-q.x,p.z-q.z),speed:d.speed,trafficId:i+1});}',
+ ' const view=roadSpawnView(authoredCamera,w,h,mode);',
+ ' diagnosticsOn=true;sampler.reset();diagnosticsLast=0;',
+ ' return {total:s.enemies.length,visible:s.enemies.filter(e=>roadSpawnVisible(view,e,vehicleClearance(e),0)).length};',
+ '};',
+ 'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():null}:null};'
+].join('\n');
