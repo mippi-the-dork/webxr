@@ -128,3 +128,14 @@ Bosses and explicitly designated mystery/special encounters conceal spatial prev
 Audit current route UI before implementation; reuse routePreview and existing battle preview rendering where possible. Add a presentation-level visibility contract and regression coverage for normal, conditioned, sparse, and concealed encounters. No changes to actual route RNG, combat state, reward eligibility or save formats solely for preview. Integrate with M02/M03 as soon as sparse geometry is available; polish at M09.
 
 M03-C presentation decision: remove the continuous decorative plinth, trim, board-wide shadow plane and off-board plinth props for all battlefields, not only sparse maps. Retain individual terrain geometry, on-tile art and contact shadows. Use consistent playable-space representation across 2D, 3D and AR.
+
+
+### M11-B — Spatial initiative checkpoint
+
+Verified at fe940a3: functional workflow 49616345974 and browser workflow 49616346030 succeeded. The desktop/mobile route intelligence and inspection fixtures passed, including unchanged save bytes, focus restoration, identical concealed SVG and no hidden enemy facts. Actual screenshots reviewed from artifact 16917131421: desktop route cards have aligned maps and mobile inspection has its return control above the map. Human balance testing remains outstanding.
+
+Version 11 is the default for new expeditions; old saves retain their layout version. Accepted layouts: Stone Alley tuned (19 tiles), Refuge tuned (19), Broken Well initial irregular (34), Three Paths initial irregular (28). Preserve the earlier versions and experimental controls. Four unresolved candidates remain experimental: Iron Bridge (no verified victory within tested budget), Storm Court (tuned opening exposure increased), Outer Watch (tuned victory with Ranger lost), Far Haven (no verified victory within tested budget). Refuge exposes Vanguard to lethal idle-phase damage; Three Paths initial winning replay left Geomancer at 1 HP. Review under human play and stage-appropriate builds before further replacement. Do not equate search misses with impossibility.
+
+Presentation follow-up: identify priority-target units explicitly on assassination route miniatures, using the actual objective target and the existing combat-view outline convention; verify no hidden disclosure. Keep normal route choices and reward stakes unchanged. Compact preview text on large boards remains a usability calibration item. No full campaign human playthrough or AR-device validation claimed.
+
+Return to S05-E4 strategic decision fatigue after this bounded presentation follow-up. Continue separating synthetic decision frequency from actual player fatigue. Keep costly matched planner diagnostics out of routine functional CI once fixed replays cover accepted layouts.
