@@ -14,3 +14,11 @@ export const IRREGULAR_CANDIDATES={
  paths:{base:'threepaths',name:'Three Paths — Branching Patrol',purpose:'Asymmetric boundary with three reachable sites; distribute the squad rather than follow one lane.',layout:{radius:3,omit:[[-3,0],[-3,1],[-3,2],[-3,3],[3,-3],[3,-2],[3,-1],[3,0],[0,0]],players:[['v',-2,0,0],['r',-1,2,5],['g',-1,0,0]],enemies:[['pk',0,-1,6,null,3],['sb',1,-1,5,null,3]],h:[[-1,-1,1],[0,1,1],[2,-1,1]],walls:[[2,0]],mud:[[0,2]],objective:['patrol',[[-1,-1],[0,1],[2,-1]],5,null]}}
 };
 export function irregularCandidate(id,hp=null,mods=[]){const c=IRREGULAR_CANDIDATES[id];if(!c)throw Error('Unknown irregular candidate');return encounterState(c.base,hp,mods,10,c.layout);}
+
+// M06: use peripheral space through dispersed deployments and objectives.
+export const LARGE_CANDIDATES={
+ court:{base:'stormcourt',name:'Storm Court — Divided Front',purpose:'Separate starting fronts with reachable regrouping lanes and peripheral threats.',layout:{radius:4,players:[['v',-3,1,0],['r',0,-3,1],['g',-1,2,5]],enemies:[['b',-1,-1,8,'breaker',3],['m',4,-2,6,'oracle',3],['sh',1,3,7,null,4]],h:[[-3,1,1],[0,-3,1],[4,-2,2],[3,-2,1],[1,3,1],[0,3,1]],walls:[[0,0],[1,0],[0,2]],mud:[[-2,2],[2,-3]],objective:null}},
+ watch:{base:'outerwatch',name:'Outer Watch — Perimeter Patrol',purpose:'Three widely spaced peripheral sites encourage parallel patrols and mutual support.',layout:{radius:4,players:[['v',-3,0,0],['r',0,-2,1],['g',-1,2,5]],enemies:[['sb',1,-3,5,null,2],['bo',3,-1,6,null,3],['me',1,2,5,null,4]],h:[[-4,1,1],[1,-4,1],[3,1,1],[2,1,1]],walls:[[0,0],[2,-1]],mud:[[-2,1],[1,1]],objective:['patrol',[[-4,1],[1,-4],[3,1]],5,null]}},
+ haven:{base:'farhaven',name:'Far Haven — Rescue Corridor',purpose:'A separated Geomancer must regroup with the squad while approaching a distant extraction site.',layout:{radius:4,players:[['v',-3,1,0],['r',-2,-1,0],['g',0,3,5]],enemies:[['sg',0,-1,7,null,3],['b',2,0,5,'breaker',3],['me',3,-2,5,null,3]],h:[[4,-2,1],[3,-2,1],[0,3,1],[-3,1,1]],walls:[[1,0],[2,-1]],mud:[[1,1],[0,2]],objective:['rescue',[[4,-2]],7,null]}}
+};
+export function largeCandidate(id,hp=null,mods=[]){const c=LARGE_CANDIDATES[id];if(!c)throw Error('Unknown large candidate');return encounterState(c.base,hp,mods,10,c.layout);}

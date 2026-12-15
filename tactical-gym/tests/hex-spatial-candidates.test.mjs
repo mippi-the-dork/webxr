@@ -109,3 +109,20 @@ test('M05 Iron Bridge permits legal conventional movement across either crossing
   const route=routes(next,v,'move').get(destination);assert.ok(route.path.includes(crossing)||route.path.every(i=>next.coordinates[i]));
  }
 });
+
+import {LARGE_CANDIDATES,largeCandidate} from '../hex-spatial-candidates.mjs';
+test('M06 large candidates distribute playable fronts without isolating the base squad',()=>{
+ for(const [id,c] of Object.entries(LARGE_CANDIDATES)){
+  const s=largeCandidate(id),p=spatialProfile(s),original=encounterState(c.base);
+  assert.ok(validState(s));assert.equal(p.tiles,61);assert.equal(p.components,1);assert.ok(p.heroSpan>=4);assert.ok(p.outerAuthored>=1);
+  assert.equal(s.objective?.kind,original.objective?.kind);
+  for(const hero of ['v','r','g'])assert.ok(targets(s,hero,'move').length>0);
+  assert.equal(s.units.filter(u=>u.team==='enemy').length,c.layout.enemies.length);
+  const board=makeHexBoard(s.coordinates),seen=new Set([unit(s,'v').pos]),queue=[...seen];
+  for(let i=0;i<queue.length;i++)for(const n of board.neighbors(queue[i]))if(!s.tiles[n].wall&&!seen.has(n)){seen.add(n);queue.push(n);}
+  for(const u of s.units)assert.ok(seen.has(u.pos));
+  for(const site of s.objective?.zone??[])assert.ok(seen.has(site));
+ }
+ const patrol=spatialProfile(largeCandidate('watch'));assert.equal(patrol.outerObjectives,3);assert.ok(patrol.objectiveSpan>=6);
+ const rescue=spatialProfile(largeCandidate('haven'));assert.equal(rescue.outerObjectives,1);
+});
