@@ -172,7 +172,7 @@ if(result?.action==='wait'){const w=unit(s,result.id);waits[w.role??w.kind]=(wai
   else {if(pace){pace.unusedAP=sumAP(heroes(s));pace.unusedByHero=Object.fromEntries(heroes(s).map(u=>[u.id,u.ap]));}if(policy==='counterplay'||policy==='specialized'||policy==='full'||(policy==='climbAware'||policy==='riskAware'))for(const u of heroes(s)){const w=enemies(s).sort((a,b)=>distance(s,u.pos,a.pos)-distance(s,u.pos,b.pos))[0];if(w)orient(s,u.id,facing(s,u.pos,w.pos));}assert.ok(beginEnemy(s));}
   steps++;
  }
- return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace,...(trackPacing?{pacing}:{})};
+ return {id,health,policy,mods,outcome:s.outcome??'timeout',round:s.round,steps,initial,remaining:sum(heroes(s)),survivors:heroes(s).length,enemyRemaining:sum(enemies(s)),counts,hazards,blocked,procs,waits,trace,...(trackPacing?{pacing}:{}),...(policy==='riskAware'&&s.outcome===null?{stalledState:checkpoint(s)}:{})};
 }
 test('boss combat diagnostic compares pressure and counterplay with bounded deterministic policies',()=>{
  for(const id of bossStudyIds)for(const health of [{v:12,r:8,g:9},{v:9,r:6,g:7},{v:6,r:4,g:5}])for(const policy of ['pressure','counterplay']){
@@ -1378,5 +1378,18 @@ test('risk-aware diagnostic compares threatened movement across stalled encounte
   const row=bossStudy(id,{v:12,r:8,g:9},'riskAware',mods,true);
   assert.ok(row.steps<=160);assert.ok(row.remaining>=0&&row.remaining<=29);
   console.log('HEX_RISK_REASSESS '+JSON.stringify({id,mods,outcome:row.outcome,round:row.round,remaining:row.remaining,enemyRemaining:row.enemyRemaining,counts:row.counts,waits:row.waits}));
+ }
+});
+
+// S04-L: search the actual stalled state, rather than an invented fixture.
+import {plan as recoverabilityPlan,replay as recoverabilityReplay} from '../hex-planner.mjs';
+test('bounded recoverability search probes actual risk-aware stalemates',()=>{
+ for(const [id,mods] of [['glassoracle',[]],['glassoracle',['edge','sight','reach','faultstrike','followthrough','markedearth']],['colossus',[]]]){
+  const row=bossStudy(id,{v:12,r:8,g:9},'riskAware',mods);
+  if(!row.stalledState){console.log('HEX_RECOVERY '+JSON.stringify({id,mods,initialOutcome:row.outcome}));continue;}
+  const state=row.stalledState;
+  const result=recoverabilityPlan(state,{width:10,maxDepth:24,maxNodes:4500,policy:'baseline'});
+  if(result.status==='victory')assert.equal(recoverabilityReplay(state,result.steps).outcome,'victory');
+  console.log('HEX_RECOVERY '+JSON.stringify({id,mods,initialRound:state.round,phase:state.phase,units:alive(state).map(u=>({id:u.id,kind:u.kind,role:u.role,hp:u.hp,ap:u.ap,pos:state.coordinates[u.pos],height:state.tiles[u.pos].h})),result}));
  }
 });
