@@ -622,6 +622,23 @@ function objectiveMove(s,u){
  const best=options.filter(([p])=>dist(p)<dist(u.pos)).sort(([a],[b])=>dist(a)-dist(b)||tile(s,b).h-tile(s,a).h||a-b)[0];
  return best?{target:best[0],urgent:false}:null;
 }
+// Bounded shortest safe route to an actual legal attack position. The
+// search uses normal movement range, climb and occupancy rules, never
+// grants movement or AP to the committed state, and cannot revisit cells.
+function bossEngagementStep(s,u,attack,moveAction){
+ if(!['gravelord','lasttitan','worldbreaker','riftwarden','obsidian','glassoracle'].includes(u.role))return null;
+ if(u.ap<actionSpec(s,u.id,moveAction).cost)return null;
+ const probe=checkpoint(s),actor=unit(probe,u.id),foes=alive(probe).filter(v=>v.team==='player');
+ actor.ap=Math.max(actor.ap,actionSpec(probe,u.id,attack).cost);
+ const queue=[{pos:u.pos,first:null}],seen=new Set([u.pos]);
+ for(let i=0;i<queue.length;i++){
+  const {pos,first}=queue[i];actor.pos=pos;
+  if(first!==null&&foes.some(v=>!reason(probe,u.id,attack,v.pos)))return first;
+  const options=[...routes(probe,actor,moveAction)].filter(([,r])=>!r.damage).sort(([a],[b])=>a-b);
+  for(const [p] of options)if(!seen.has(p)){seen.add(p);queue.push({pos:p,first:first??p});}
+ }
+ return null;
+}
 export function enemyAction(s){
  if(s.phase!=='enemy'||s.outcome)return null;
  const ready=alive(s).filter(u=>u.team==='enemy'&&u.ap>0),foesNow=alive(s).filter(u=>u.team==='player');
@@ -663,6 +680,9 @@ export function enemyAction(s){
  const nearest=p=>Math.min(...foes.map(v=>distance(s,p,v.pos)));
  const moveAction=['marksman','assassin','saboteur'].includes(u.kind)?'reposition':'move';const moves=[...routes(s,u,moveAction)].filter(([,r])=>r.damage===0).sort(([a],[b])=>nearest(a)-nearest(b)||tile(s,b).h-tile(s,a).h||a-b);
  if(['hunter','oracle'].includes(u.role)&&u.kind==='marksman'&&u.ap>actionSpec(s,u.id,'shoot').cost){const firing=moves.filter(([p])=>foes.some(v=>distance(s,p,v.pos)<=actionSpec(s,u.id,'shoot').range&&clearLine(s,p,v.pos))).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||nearest(b)-nearest(a)||a-b)[0];if(firing){act(s,u.id,moveAction,firing[0]);return {id:u.id,action:moveAction};}}
+ // Prefer reachable attack positions over geometric distance for selected bosses.
+ const engagement=bossEngagementStep(s,u,attack,moveAction);
+ if(engagement!==null){const result=act(s,u.id,moveAction,engagement);if(result.ok)return {id:u.id,action:moveAction};}
  if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,moveAction,moves[0][0]);return {id:u.id,action:moveAction};}
  // A displaced Titan may need to climb out sideways before it can close distance again.
  if(u.role==='titan'&&moves.length){const escape=moves.filter(([p])=>tile(s,p).h>tile(s,u.pos).h&&nearest(p)<=nearest(u.pos)+1).sort(([a],[b])=>tile(s,b).h-tile(s,a).h||nearest(a)-nearest(b)||a-b)[0];if(escape){act(s,u.id,moveAction,escape[0]);return {id:u.id,action:moveAction};}}
