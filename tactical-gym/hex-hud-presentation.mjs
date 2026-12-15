@@ -1,5 +1,5 @@
 // HUD presentation only: legal targets and AP costs come from the action engine.
-import {unit,unitActions,actionSpec,targets,baseAP,reserveCapacity,reachable} from './hex-combat.mjs?v=hex-134';
+import {unit,unitActions,actionSpec,targets,baseAP,reserveCapacity,routes} from './hex-combat.mjs?v=hex-134';
 export const ACTION_GROUPS=[['movement','Move'],['rotate','Rotate'],['attack','Attack'],['terrain','Terrain'],['support','Support']];
 export function abilityGroup(spec){return spec.target==='tile'?'movement':spec.target==='terrain'?'terrain':['ally','self'].includes(spec.target)?'support':'attack';}
 export function abilityHUD(state,id,locked=false,consolidateMovement=false){
@@ -10,8 +10,10 @@ export function abilityHUD(state,id,locked=false,consolidateMovement=false){
  if(consolidateMovement&&!locked&&hero.team==='player'&&hero.kind==='ranger'&&actions.includes('move')&&actions.includes('reposition')&&state.phase==='player'&&!state.outcome){
   const move=actionSpec(state,id,'move'),reposition=actionSpec(state,id,'reposition');
   if(reposition.cost<=move.cost&&hero.ap>=reposition.cost){
-   const basic=reachable(state,hero,'move'),advanced=reachable(state,hero,'reposition');
-   if(basic.size&&[...basic].every(([p,path])=>{const other=advanced.get(p);return other&&path.length===other.length&&path.every((v,i)=>v===other[i]);}))actions=actions.filter(a=>a!=='move');
+   const basic=routes(state,hero,'move'),advanced=routes(state,hero,'reposition');
+   // Preserve different paths, final facing and fall outcomes. Route movement
+   // budget is not AP: mud discounts need not prevent consolidation.
+   if(basic.size&&[...basic].every(([p,route])=>{const other=advanced.get(p);return other&&other.damage===route.damage&&other.terminal===route.terminal&&route.path.length===other.path.length&&route.path.every((v,i)=>v===other.path[i]);}))actions=actions.filter(a=>a!=='move');
   }
  }
  return actions.map(action=>{
