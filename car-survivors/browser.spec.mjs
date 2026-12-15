@@ -74,14 +74,16 @@ test('authored rendering scales across fixed population tiers without progressio
  test.setTimeout(180000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});
  // Inject only into the test browser's module response. Nothing is exposed in the published game.
- await page.route('**/car-survivors/main.mjs',async route=>{
+ let injected=false;
+ await page.route(u=>u.pathname.endsWith('/car-survivors/main.mjs'),async route=>{
   const response=await route.fetch(),source=await response.text();
-  await route.fulfill({response,body:source+'\n'+fixtureHook});
+  await route.fulfill({response,body:source+'\n'+fixtureHook});injected=true;
  });
  await page.goto(url+'?authored=1');
  await expect(page.locator('#view')).toHaveText('2D');
  await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();
- await page.evaluate(()=>window.__wreckoningRenderFixture(25));
+ expect(injected,'Versioned main module intercepted').toBe(true);
+ await expect.poll(()=>page.evaluate(()=>typeof window.__wreckoningRenderFixture)).toBe('function');
  for(const mode of ['3d','2d']){
   if(mode==='2d'){await page.locator('#view').click();await expect(page.locator('#flat')).toBeVisible()}
   for(const count of [25,100,200,350,362]){
