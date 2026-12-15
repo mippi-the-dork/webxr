@@ -8,7 +8,8 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
  if(!Number.isFinite(minPursuitScale)||minPursuitScale<=0||minPursuitScale>1)throw Error('Invalid pursuit speed floor');
  const grid=new SpatialGrid(5),radii=new Map(),indices=new Map();
  const clearanceCache=new Map();
- let maxRadius=0;
+ let maxRadius=0,capacity=0,xs=new Float64Array(0),zs=new Float64Array(0),rs=new Float64Array(0),masses=new Float64Array(0),moves=new Uint8Array(0);
+ function reserve(n){if(n<=capacity)return;capacity=Math.max(n,capacity*2,32);xs=new Float64Array(capacity);zs=new Float64Array(capacity);rs=new Float64Array(capacity);masses=new Float64Array(capacity);moves=new Uint8Array(capacity)}
  function clearance(e){const key=(e.chassisId||'')+'|'+e.kind+'|'+e.size;if(!clearanceCache.has(key))clearanceCache.set(key,vehicleClearance(e));return clearanceCache.get(key)}
  function prepare(enemies){
   const live=enemies.filter(e=>e.hp>0&&!e.entry);radii.clear();indices.clear();maxRadius=0;
@@ -51,17 +52,19 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
  }
  // Process each unordered overlap once, accumulating both mass-weighted corrections.
  function separatePairs(enemies,dt){
-  const live=prepare(enemies),xs=new Float64Array(live.length),zs=new Float64Array(live.length);let overlaps=0,blocked=0,corrected=0;
+  const live=prepare(enemies);reserve(live.length);xs.fill(0,0,live.length);zs.fill(0,0,live.length);
+  for(let i=0;i<live.length;i++){const e=live[i];rs[i]=radii.get(e);masses[i]=e.mass||1;moves[i]=Number(movable(e))}
+  let overlaps=0,blocked=0,corrected=0;
   for(let i=0;i<live.length;i++){
-   const e=live[i],r=radii.get(e),moveE=movable(e);
+   const e=live[i],r=rs[i],moveE=moves[i];
    for(const other of grid.near(e.x,e.z,spacing*(r+maxRadius))){
     const j=indices.get(other);if(j<=i)continue;
-    const moveOther=movable(other);if(!moveE&&!moveOther)continue;
-    let dx=e.x-other.x,dz=e.z-other.z;const d2=dx*dx+dz*dz,min=spacing*(r+radii.get(other));
+    const moveOther=moves[j];if(!moveE&&!moveOther)continue;
+    let dx=e.x-other.x,dz=e.z-other.z;const d2=dx*dx+dz*dz,min=spacing*(r+rs[j]);
     if(d2>=min*min)continue;
     let d=Math.sqrt(d2);const depth=Math.min(1,Math.max(0,min-d));overlaps++;
     if(d<1e-8){dx=-1;dz=0;d=1}
-    const x=dx/d*depth,z=dz/d*depth,ma=e.mass||1,mb=other.mass||1;
+    const x=dx/d*depth,z=dz/d*depth,ma=masses[i],mb=masses[j];
     if(moveE){const f=Math.min(2,mb/ma);xs[i]+=x*f;zs[i]+=z*f}
     if(moveOther){const f=Math.min(2,ma/mb);xs[j]-=x*f;zs[j]-=z*f}
    }
@@ -69,7 +72,7 @@ export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead
   for(let i=0;i<live.length;i++){
    const x=xs[i],z=zs[i];if(!x&&!z)continue;const e=live[i],n=Math.max(1,Math.hypot(x,z));
    const end={x:e.x+x/n*correctionSpeed*dt,z:e.z+z/n*correctionSpeed*dt};
-   const q=resolveSweptRoadDisplacement(road,e,end,{margin:radii.get(e)});blocked+=Number(q.blocked);corrected++;e.x=q.point.x;e.z=q.point.z;
+   const q=resolveSweptRoadDisplacement(road,e,end,{margin:rs[i]});blocked+=Number(q.blocked);corrected++;e.x=q.point.x;e.z=q.point.z;
   }
   return {overlaps,corrected,blocked};
  }
