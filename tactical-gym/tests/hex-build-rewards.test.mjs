@@ -1250,3 +1250,36 @@ test('Q05 boss roster reports signature actions across matched base and develope
   }
  }
 });
+
+
+// S04-C: a boss can follow a legal multi-action route out of a depression,
+// even when the first movement increases distance. Sealed terrain still wins.
+test('signature bosses recover through legal climbing routes but respect sealed depressions',()=>{
+ for(const role of ['gravelord','lasttitan','worldbreaker','riftwarden','obsidian']){
+  const s=encounterState('worldbreaker',null,[]);
+  const at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+  for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+  const corridor=[[-2,0,-2],[-2,1,-1],[-2,2,0],[-1,2,0],[0,2,0],[1,1,0],[2,0,0],[3,0,0]];
+  for(const [q,r,h] of corridor){const t=s.tiles[at(q,r)];t.wall=false;t.immutable=false;t.h=h;}
+  for(const u of s.units)if(!['b','v'].includes(u.id)){u.hp=0;u.ap=0;}
+  const b=unit(s,'b'),v=unit(s,'v');b.role=role;b.pos=at(-2,0);v.pos=at(3,0);
+  s.phase='enemy';b.ap=1;
+  const sealed=checkpoint(s);sealed.tiles[at(-2,1)].h=1;
+  const start=b.pos,health=b.hp,legal=targets(s,'b','move');
+  const result=enemyAction(s);
+  assert.equal(result.action,'move',role);
+  assert.ok(legal.includes(b.pos),role);
+  assert.notEqual(b.pos,start,role);
+  assert.equal(b.hp,health,role);
+  assert.equal(b.ap,0,role);
+  assert.equal(enemyAction(sealed).action,'wait',role);
+  assert.equal(unit(sealed,'b').pos,start,role);
+  let attacks=0;
+  for(let i=0;i<8&&!s.outcome;i++){
+   b.ap=1;
+   const choice=enemyAction(s);
+   if(['strike','shove'].includes(choice?.action)){attacks++;break;}
+  }
+  assert.ok(attacks,role+' should eventually engage');
+ }
+});
