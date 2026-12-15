@@ -53,3 +53,12 @@ Act II should examine elevation and exposure, culminating in Storm Oracle. Act I
 - Automated regression green; human validation separately recorded.
 
 The opening opportunity audit is a diagnostic, not a pass/fail quality score. Opening-board counts cannot establish complete encounter solvability or decision quality.
+
+
+## S05-D — Mechanical pressure review
+
+Use the current version-ten layouts as the baseline. Earlier composition, objective and access revisions remain historical compatibility contracts. Do not repeat broad redesigns without evidence.
+
+Distinguish structural pressure (objective, deadline, ranged threats, displacement, terrain control, healing, area attacks, leaping and elevation) from demonstrated counterplay. The lightweight encounterPressure inventory records the former; openingProbe and matched planner studies evaluate the latter. Counts are not ratings.
+
+Review in groups: early objective encounters; conventional fights with specialized enemy compositions; later objective variants; bosses. Prioritize cases where authored threats are not supported by the actual terrain or where the same solution bypasses distinct objectives. Preserve enjoyed layouts unless a specific problem is demonstrated.

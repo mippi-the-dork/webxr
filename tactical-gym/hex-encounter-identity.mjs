@@ -20,3 +20,20 @@ export function openingProbe(s){
  }
  return {id:s.encounter,directAttacks:base.length,terrainActions,improvedSetups,examples};
 }
+
+
+// S05-D: distinguish structural pressure from a theme or difficulty rating.
+// Counts are deterministic and cheap; they do not simulate an enemy turn.
+export function encounterPressure(s){
+ const enemies=alive(s).filter(u=>u.team==='enemy'),heroes=alive(s).filter(u=>u.team==='player');
+ const at=u=>s.tiles[u.pos];
+ const pressure={objective:s.objective?.kind??'combat',deadline:s.objective?.limit??null,sites:s.objective?.zone.length??0,
+  ranged:enemies.filter(u=>['marksman','saboteur','bombardier','medic'].includes(u.kind)).length,
+  displacement:enemies.filter(u=>unitActions(s,u.id).includes('shove')).length,
+  terrain:enemies.filter(u=>unitActions(s,u.id).some(a=>['raise','lower','bog','pinning'].includes(a))).length,
+  elevated:enemies.filter(u=>heroes.some(h=>at(u).h-at(h).h>=2)).length,
+  healing:enemies.filter(u=>u.kind==='medic').length,
+  area:enemies.filter(u=>u.kind==='bombardier').length,
+  leap:enemies.filter(u=>unitActions(s,u.id).includes('leap')).length};
+ return pressure;
+}
