@@ -40,7 +40,7 @@ function score(d,policy){
  return 0;
 }
 function sample(length,seed,policy,experiment=false){
- const r=newExpedition(seed,null,length);if(experiment)r.firstBossJob=1;const first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
+ const r=newExpedition(seed,null,length);if(experiment)r.firstBossJob=1;else delete r.firstBossJob;const first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
  let unlocks=0,economy=0,range=0,damage=0,sets=0,jobs=0,unclassified=0,longestDrought=0,drought=0,terminalUnlocks=0,abilityExposure=0,capabilityStages=0,campAcquisitions=0;
  const stageEvents=[];
  const abilityIntervals=[],activeUnlocks=new Map(),base=snapshot([]);let actualExposure=0,jobBossOpportunities=0,firstBossJobOffer=false;
@@ -110,7 +110,7 @@ test('E5A build progression audit across lengths and acquisition policies',()=>{
 
 test('E5C experimental first boss Job reservation preserves offer count and hero coverage',()=>{
  for(const length of [12,24,36])for(const seed of Array.from({length:32},(_,i)=>i+1)){
-  const r=newExpedition(seed,null,length);
+  const r=newExpedition(seed,null,length);assert.equal(r.firstBossJob,1);delete r.firstBossJob;
   for(let i=0;i<4;i++){
    r.battle.outcome='victory';assert.ok(settleBattle(r));
    if(i===3)break;

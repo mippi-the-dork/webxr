@@ -35,7 +35,7 @@ import {forecast,actionOverlay,combatCues,unitMarkers,bossProtection,objectiveMa
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-140';
-import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp,encounterEntry as routeEntryForCheat} from './hex-expedition.mjs?v=hex-140';
+import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp,encounterEntry as routeEntryForCheat} from './hex-expedition.mjs?v=hex-149';
 import {MODIFIERS,STONE_SETS,activeStoneSets} from './hex-combat.mjs?v=hex-130';
 import {CONDITIONS} from './hex-conditions.mjs';
 import {PROFILE_KEY,newProfile,validProfile,recordExpedition,accomplishments,mastery,collectionProgress} from './hex-profile.mjs?v=hex-42';
