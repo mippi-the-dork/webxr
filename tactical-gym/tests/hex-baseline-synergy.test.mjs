@@ -10,7 +10,8 @@ test('Raise establishes melee access without spending the Vanguard AP',()=>{
  const s=setup(),v=unit(s,'v'),m=unit(s,'m');s.tiles[m.pos].h=2;
  assert.ok(!targets(s,'v','strike').includes(m.pos));
  const before=v.ap,preview=previewAction(s,'g','raise',v.pos);
- assert.ok(preview.ok);assert.equal(s.tiles[v.pos].h,0);
+ assert.ok(preview.ok);assert.ok(preview.access.some(x=>x.hero==='v'&&x.action==='strike'&&x.target==='m'));assert.equal(s.tiles[v.pos].h,0);
+ const spent=checkpoint(s);unit(spent,'v').ap=0;assert.ok(!previewAction(spent,'g','raise',v.pos).access.some(x=>x.hero==='v'));
  assert.ok(act(s,'g','raise',v.pos).ok);
  assert.equal(v.ap,before);assert.equal(s.tiles[v.pos].h,1);
  assert.ok(targets(s,'v','strike').includes(m.pos));

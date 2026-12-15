@@ -2,7 +2,7 @@ import {tacticalPreview} from './hex-tactical-preview.mjs?v=hex-101';
 import {impactEmphasis} from './hex-impact-emphasis.mjs';
 import {actionEffect} from './hex-attack-effects.mjs?v=hex-116';
 import {impactProfile} from './hex-feedback-timing.mjs';
-import {copy,beginEnemy,enemyAction,unit,alive,unitName,previewAction,reachable} from './hex-combat.mjs?v=hex-133';
+import {copy,beginEnemy,enemyAction,unit,alive,unitName,previewAction,reachable} from './hex-combat.mjs?v=hex-136';
 // Conditional forecast uses the same deterministic enemy phase as committed play.
 export function forecast(s){
  if(s.phase!=='player'||s.outcome)return null;
@@ -18,7 +18,7 @@ export function actionOverlay(s,id,mode,target){
  const p=previewAction(s,id,mode,target);if(!p.ok)return null;
  const u=unit(s,id);
  const path=['move','reposition','climb'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap','volley','pinning','lunge','dash','hook','tether','flare','scatter','siphon','transpose','exchange','strike','cleave','bulwark','shove','riposte','sweep'].includes(mode)?[u.pos,target]:[];
- const overlay={path,moves:p.moves??[],terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[],laneChanges:p.laneChanges??[],cooperation:p.cooperation??[]};return {...overlay,tactical:tacticalPreview(s,id,mode,target,overlay)};
+ const overlay={path,moves:p.moves??[],terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[],laneChanges:p.laneChanges??[],cooperation:p.cooperation??[],access:p.access??[]};return {...overlay,tactical:tacticalPreview(s,id,mode,target,overlay)};
 }
 
 // Derive feedback from committed state changes, never from guessed damage.

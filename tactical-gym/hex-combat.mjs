@@ -573,6 +573,20 @@ export function previewAction(s,id,action,target){
  }
  const targetId=occupant(s,target)?.id;const targetDamage=impacts.filter(e=>e.type==='damage'&&e.id===targetId).reduce((n,e)=>n+e.amount,0);
  const moves=s.units.flatMap(u=>{const v=unit(next,u.id);return v.pos!==u.pos?[{id:u.id,from:u.pos,to:v.pos}]:[];});
+ // Newly legal allied melee attacks are distinct from damage bonuses.
+ // Only evaluate setup actions that change terrain or another unit's position.
+ const access=[];
+ if(!next.outcome&&next.phase==='player'&&(terrainChanges.length||moves.some(m=>m.id!==id))){
+  for(const ally of alive(next).filter(w=>w.team==='player'&&w.id!==id)){
+   for(const attack of unitActions(next,ally.id).filter(a=>['strike','shove','riposte','cleave','sweep','bulwark','lunge'].includes(a))){
+    for(const foe of alive(next).filter(w=>w.team==='enemy')){
+     const old=unit(s,foe.id);
+     if(old?.hp&&reason(s,ally.id,attack,old.pos)&&!reason(next,ally.id,attack,foe.pos))
+      access.push({hero:ally.id,action:attack,target:foe.id,targetName:unitName(foe)});
+    }
+   }
+  }
+ }
  const cooperation=[];
  if(!next.outcome&&next.phase==='player'){
   for(const v of alive(next).filter(v=>v.team==='enemy')){
@@ -588,7 +602,7 @@ export function previewAction(s,id,action,target){
    }
   }
  }
- return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,moves,cooperation,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
+ return {ok:true,summary,damage,targetDamage,impacts,terrainChanges,laneChanges,moves,cooperation,access,damageDetails:impacts.filter(e=>e.type==='damage').map(e=>({id:e.id,name:unitName(unit(s,e.id)),amount:e.amount,breakdown:e.breakdown??[]}))};
 }
 export function undoMove(s){if(!s.undo||s.phase!=='player'||s.outcome)return false;const snap=s.undo;for(const k of Object.keys(s))delete s[k];Object.assign(s,copy(snap));return true;}
 export function orient(s,id,face){const u=unit(s,id);if(s.outcome||!u||u.team!==s.phase||u.hp<=0||!Number.isInteger(face)||face<0||face>=6)return false;s.undo=null;u.face=face;return true;}
