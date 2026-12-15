@@ -59,3 +59,22 @@ export function closeApproachPoint(road,enemy,player,preference,{margin=.75,rang
  }
  return null;
 }
+
+// Escape pressure is a moving intercept, never a stationary blocking assignment.
+// The caller supplies a shared field provider so ordinary pursuers do not build
+// independent graphs. Only a forward, reachable point beyond a junction qualifies.
+export function escapePressureObjective(road,enemy,player,{margin=.75,fieldFor,horizon=2.5,maxLead=24}={}){
+ const fallback=()=>pursuitObjective(road,enemy,player,{margin});
+ const speed=Math.max(0,player.velocity||0),enemySpeed=enemy.speed||0;
+ if(speed<3||enemySpeed<=0||dist(enemy,player)<12||dist(enemy,player)>45||!fieldFor)return fallback();
+ const prediction=predictRoadPosition(road.map.graph,player,Math.min(maxLead,speed*horizon));
+ if(!prediction||prediction.travel<8||!prediction.junctions.length||!road.contains(prediction.point,margin))return fallback();
+ const field=fieldFor(prediction.point);
+ // Require the exact forecast location; a nearby cached goal may be on another branch.
+ if(!field||dist(field.goal.point,prediction.point)>.01)return fallback();
+ const route=field.routeFrom(enemy);
+ if(!route)return fallback();
+ const eta=(route.length+route.origin.distance)/enemySpeed,playerEta=prediction.travel/speed;
+ if(eta>playerEta+.25)return fallback();
+ return {kind:'escape-pressure',goal:prediction.point,direct:false,eta,playerEta,prediction,route};
+}
