@@ -68,7 +68,7 @@ function sample(length,seed,policy,experiment=false){
  const r=newExpedition(seed,null,length);if(experiment)r.firstBossJob=1;else delete r.firstBossJob;const first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
  let unlocks=0,economy=0,range=0,damage=0,sets=0,jobs=0,unclassified=0,longestDrought=0,drought=0,terminalUnlocks=0,abilityExposure=0,capabilityStages=0,campAcquisitions=0;
  let apOffers=0,apClaims=0,firstAPOffer=null,firstAPClaim=null,apDeclined=0,conditionalGains=0,expandedDrought=0,expandedLongest=0,conditionalOnlyStages=0;const unresolved=new Map();
- const stageEvents=[],jobPaths=new Map(),setPaths=new Map();
+ const stageEvents=[],jobPaths=new Map(),setPaths=new Map();let preFinalBuild=[];
  const observeOffer=(mods,stage,source)=>{for(const id of mods){const job=rootJob(id),p=jobPaths.get(job);if(p&&p.firstOffer===null){p.firstOffer=stage;p.offerSource=source;}}};
  const abilityIntervals=[],activeUnlocks=new Map(),base=snapshot([]);let actualExposure=0,jobBossOpportunities=0,firstBossJobOffer=false;
  let stageConditional=0,stageAcquisitions=0;
@@ -93,7 +93,7 @@ function sample(length,seed,policy,experiment=false){
   return capability(d)>0;
  }
  for(let i=0;i<length;i++){
-  const stage=i+1;let changed=false;stageConditional=0;stageAcquisitions=0;const start=[...r.modifiers];
+  const stage=i+1;let changed=false;stageConditional=0;stageAcquisitions=0;const start=[...r.modifiers];if(stage===length)preFinalBuild=[...start].sort();
   r.battle.outcome='victory';assert.ok(settleBattle(r));
   const offers=rewardOptions(r).filter(id=>MODIFIERS[id]);const candidates=offers.map(id=>({id,d:delta(r.modifiers,[...r.modifiers,id])}));
   for(const x of candidates)offered(x.d,stage);observeOffer(offers,stage,'reward');
@@ -127,7 +127,7 @@ function sample(length,seed,policy,experiment=false){
  for(const [offer,claim] of [['abilityOffer','ability'],['jobOffer','job']])if(first[claim]!==null)assert.ok(first[offer]!==null&&first[offer]<=first[claim]);
  for(const [action,from] of activeUnlocks)abilityIntervals.push({action,from,to:length});
  assert.equal(actualExposure,abilityIntervals.reduce((n,x)=>n+x.to-x.from,0));
- return {length,seed,policy,first,perHero,apOffers,apClaims,firstAPOffer,firstAPClaim,apDeclined,conditionalGains,conditionalOnlyStages,expandedLongest,unresolved:[...unresolved],jobPaths:[...jobPaths.values()],setPaths:[...setPaths.values()].map(p=>({...p,remaining:STONE_SETS[p.id].requires.filter(m=>!r.modifiers.includes(m)).length})),actualExposure,jobBossOpportunities,firstBossJobOffer,unlocks,economy,range,damage,sets,jobs,unclassified,longestDrought,terminalUnlocks,abilityExposure,capabilityStages,campAcquisitions,finalBuild:[...r.modifiers].sort(),stageEvents};
+ return {length,seed,policy,first,perHero,apOffers,apClaims,firstAPOffer,firstAPClaim,apDeclined,conditionalGains,conditionalOnlyStages,expandedLongest,unresolved:[...unresolved],jobPaths:[...jobPaths.values()],setPaths:[...setPaths.values()].map(p=>({...p,remaining:STONE_SETS[p.id].requires.filter(m=>!r.modifiers.includes(m)).length})),actualExposure,jobBossOpportunities,firstBossJobOffer,unlocks,economy,range,damage,sets,jobs,unclassified,longestDrought,terminalUnlocks,abilityExposure,capabilityStages,campAcquisitions,finalBuild:[...r.modifiers].sort(),preFinalBuild,stageEvents};
 }
 test('E5A capability classification distinguishes unlocks, numeric changes and unresolved effects',()=>{
  assert.ok(delta([],['whirlwind']).unlocks.includes('v:cleave'));
@@ -275,4 +275,26 @@ test('E5G build diversity diagnostic across acquisition policies and seeds',()=>
   }
  }
  console.log('S05_E5G '+JSON.stringify(rows));cache.clear();
+});
+
+test('E5G2 acquired-only playable build diversity excludes shared base and terminal rewards',()=>{
+ const base=buildSignature([]),baseActions=new Set(base.actions),baseTokens=new Set(functionalTokens(base));
+ const earned=mods=>{const sig=buildSignature(mods);return {actions:sig.actions.filter(a=>!baseActions.has(a)),tokens:functionalTokens(sig).filter(a=>!baseTokens.has(a))};};
+ assert.deepEqual(earned([]),{actions:[],tokens:[]});
+ assert.deepEqual(earned(['tempo-v']).actions,[]);
+ assert.ok(earned(['tempo-v']).tokens.includes('v:ap:3'));
+ const rows=[];
+ for(const length of [12,24,36])for(const policy of ['general','ability','specialize','economy']){
+  const g=[7,17,43,79].map(seed=>sample(length,seed,policy,true));
+  const pairs=g.flatMap((a,i)=>g.slice(i+1).map(b=>[a,b]));
+  const signed=g.map(r=>earned(r.preFinalBuild));
+  const similarities=fn=>mean(pairs.map(([a,b])=>fn(a,b)));
+  rows.push({length,policy,uniquePlayableSignatures:new Set(signed.map(x=>JSON.stringify(x))).size,
+   playableAcquiredActionSimilarity:similarities((a,b)=>jaccard(earned(a.preFinalBuild).actions,earned(b.preFinalBuild).actions)),
+   playableAcquiredFunctionalSimilarity:similarities((a,b)=>jaccard(earned(a.preFinalBuild).tokens,earned(b.preFinalBuild).tokens)),
+   terminalAcquiredFunctionalSimilarity:similarities((a,b)=>jaccard(earned(a.finalBuild).tokens,earned(b.finalBuild).tokens)),
+   acquiredActions:mean(signed.map(x=>x.actions.length)),
+   terminalOnlyDistinctions:g.filter(r=>JSON.stringify(earned(r.preFinalBuild))!==JSON.stringify(earned(r.finalBuild))).length});
+ }
+ console.log('S05_E5G2 '+JSON.stringify(rows));cache.clear();
 });
