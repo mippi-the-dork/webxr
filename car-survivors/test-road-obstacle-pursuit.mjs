@@ -28,14 +28,14 @@ for(const id of ['gridlock','final']){
   assert.ok(pair,id+'/'+kind+' obstacle fixture');
   const player={...pair.to,velocity:0,yaw:0},e={...spec,...pair.from},cam=createRoadCamera(player);
   const nav=createRoadFlowNavigation(road,roster,{viewFor:()=>roadSpawnView(cam,1280,720,'2d'),trafficEnabled:false});
-  let reached=false,waiting=0;
+  let reached=false,waiting=0,travel=0,minGap=Infinity;const tail=[];
   for(let i=0;i<1800;i++){
-   const q=nav.update([e],player,i/60,1/60);waiting+=q.waiting;
+   const x=e.x,z=e.z,q=nav.update([e],player,i/60,1/60);waiting+=q.waiting;travel+=Math.hypot(e.x-x,e.z-z);minGap=Math.min(minGap,Math.hypot(e.x-player.x,e.z-player.z));if(i%120===0){tail.push({i,x:e.x,z:e.z,local:q.local,direct:q.direct,waiting:q.waiting});if(tail.length>5)tail.shift()}
    assert.ok(road.contains(e,margin),id+'/'+kind+'/'+i);
    if(Math.hypot(e.x-player.x,e.z-player.z)<margin+1){reached=true;break}
   }
-  assert.ok(reached,id+'/'+kind+' did not bypass obstacle');
-  rows.push({id,kind,waiting,activeCells:nav.stats().activeCells});
+  assert.ok(reached,id+'/'+kind+' did not bypass obstacle '+JSON.stringify({center,pair,margin,travel,minGap,tail,stats:nav.stats()}));
+  rows.push({id,kind,waiting,travel,minGap,activeCells:nav.stats().activeCells});
  }
  // A remote boss must have a reachable full-map field instead of a coarse route
  // that may intersect a solid obstacle.

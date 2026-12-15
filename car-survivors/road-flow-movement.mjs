@@ -14,7 +14,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
  const records=new Map();let fields=null,hybrid=null,goal=null,revision=0;
  const timings={direct:0,local:0,movement:0,fallback:0,bookkeeping:0};let updates=0,certified=0,exactChecks=0;
  function setFields(next,player){fields=next;goal={x:player.x,z:player.z};hybrid=createHybridFlowGuidance(road,goal,fields);revision++}
- function localTarget(e,f,margin,player){
+ function localTarget(e,f,margin,player,record){
   const g=f.layer.grid,cell=g.cellAt(e);
   let i=cell,target=null;
   // Distance to the boundary is 1-Lipschitz. A conservative lower bound
@@ -24,6 +24,13 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
   const center=cell>=0&&f.layer.clearance&&clearanceShortcut&&g.isOpen(cell)?g.center(cell):null;
   const lower=center?f.layer.clearance(cell)-dist(e,center):0;
   function safe(p){if(lower>margin+dist(e,p)+1e-6){certified++;return true}exactChecks++;return clear(road,e,p,margin)}
+  const obstacleMode=!!road.solidObstacles?.length;
+  if(obstacleMode&&record.waypoint&&record.waypointField===f){
+   const p=record.waypoint;
+   if(dist(e,p)>.08&&safe(p))return {target:p,terminal:false};
+   record.waypoint=null;
+  }
+  function retain(p){if(obstacleMode){record.waypoint=p;record.waypointField=f}return {target:p,terminal:false}}
   if(!Number.isFinite(f.distance(i))){
    // Exact vehicle may fit where its conservative category does not.
    // Rejoin a nearby reachable cell through a verified continuous segment.
@@ -35,13 +42,14 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
     if(d<best&&safe(p)){best=d;i=j;target=p}
    }
    if(!target)return null;
-   return {target,terminal:false};
+   return retain(target);
   }
   if(f.status(i)==='destination'){
    const p=reachablePursuitTarget(road,e,player,margin);
-   if(p&&dist(p,player)<=margin+g.cellSize)return {target:p,terminal:true};
+   if(p&&dist(p,player)<=(obstacleMode?margin+.25:margin+g.cellSize))return {target:p,terminal:true};
    const center=g.center(i);
-   if(safe(center))return {target:center,terminal:false};
+   if(safe(center)&&(!obstacleMode||dist(e,center)>.08))return retain(center);
+   if(obstacleMode&&p&&dist(p,player)<=margin+g.cellSize)return {target:p,terminal:true};
    return null;
   }
   for(let step=0;step<lookAhead;step++){
@@ -50,7 +58,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    target=p;i=j;
   }
   if(!target){const p=g.center(cell);if(dist(e,p)>arrival&&safe(p))target=p}
-  return target?{target,terminal:false}:null;
+  return target?retain(target):null;
  }
  function move(e,target,terminal,dt,margin){
   const h=e.handling||handling(null,e.kind),oil=oilHandling(e),length=dist(e,target);
@@ -80,10 +88,10 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    if(profile){timings.bookkeeping+=performance.now()-mark;mark=performance.now()}
    if(dist(e,player)<=directRange){
     const target=reachablePursuitTarget(road,e,player,margin);
-    if(target&&dist(target,player)<=margin+.25){q={target,terminal:true};stats.direct++}
+    if(target&&dist(target,player)<=margin+.25){q={target,terminal:true};r.waypoint=null;stats.direct++}
    }
    if(profile){timings.direct+=performance.now()-mark;mark=performance.now()}
-   if(!q&&f){q=localTarget(e,f,margin,player);if(q)stats.local++}
+   if(!q&&f){q=localTarget(e,f,margin,player,r);if(q)stats.local++}
    if(profile){timings.local+=performance.now()-mark;mark=performance.now()}
    if(q){r.follower=null;r.retryAt=-Infinity;move(e,q.target,q.terminal,dt,margin);if(profile)timings.movement+=performance.now()-mark;continue}
    if(r.revision!==revision){r.revision=revision;if(!r.follower)r.retryAt=-Infinity}
