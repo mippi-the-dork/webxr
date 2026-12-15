@@ -1488,3 +1488,29 @@ test('base squad preserves distinct combat tools alongside universal Climb',()=>
  assert.ok(unitActions(solo,'g').includes('pebble'));
  assert.ok(!unitActions(s,'g').includes('pebble'));
 });
+
+
+// S05-B3: Lunge is reach, Strike is close-range exploitation. Keep both
+// available even when their unmodified damage matches.
+test('Lancer retains distinct reach, terrain cooperation and lethal Strike refund',()=>{
+ const base=encounterState('ridge',null,['lancer']);
+ for(const t of base.tiles){t.h=0;t.wall=false;t.immutable=false;t.surface='grass';}
+ const at=(q,r)=>base.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+ const v=unit(base,'v'),foe=alive(base).find(u=>u.team==='enemy');
+ for(const u of base.units)if(u.id!==v.id&&u.id!==foe.id&&u.id!=='g'){u.hp=0;u.ap=0;}
+ v.pos=at(-1,0);v.ap=2;foe.pos=at(1,0);foe.hp=6;unit(base,'g').pos=at(-1,1);
+ assert.ok(targets(base,'v','lunge').includes(foe.pos));
+ assert.ok(!targets(base,'v','strike').includes(foe.pos));
+ foe.pos=at(0,0);
+ const damageWith=(state,action)=>{const n=checkpoint(state),before=unit(n,foe.id).hp;assert.ok(act(n,'v',action,foe.pos).ok);return before-unit(n,foe.id).hp;};
+ assert.equal(damageWith(base,'strike'),damageWith(base,'lunge'));
+ const lowered=checkpoint(base);assert.ok(act(lowered,'g','lower',foe.pos).ok);
+ assert.equal(damageWith(lowered,'strike'),damageWith(lowered,'lunge')+1);
+ lowered.modifiers.push('faultstrike');
+ assert.equal(damageWith(lowered,'strike'),damageWith(lowered,'lunge')+2);
+ const lethal=checkpoint(base);lethal.modifiers.push('pursuit');unit(lethal,foe.id).hp=1;
+ const strike=checkpoint(lethal),lunge=checkpoint(lethal);
+ assert.ok(act(strike,'v','strike',foe.pos).ok);assert.ok(act(lunge,'v','lunge',foe.pos).ok);
+ assert.equal(unit(strike,'v').ap,2);assert.equal(unit(lunge,'v').ap,1);
+ assert.ok(unitActions(base,'v').includes('strike')&&unitActions(base,'v').includes('lunge'));
+});
