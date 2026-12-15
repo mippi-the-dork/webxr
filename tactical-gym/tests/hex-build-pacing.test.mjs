@@ -71,7 +71,7 @@ function sample(length,seed,policy,experiment=false){
  const stageEvents=[],jobPaths=new Map(),setPaths=new Map();
  const observeOffer=(mods,stage,source)=>{for(const id of mods){const job=rootJob(id),p=jobPaths.get(job);if(p&&p.firstOffer===null){p.firstOffer=stage;p.offerSource=source;}}};
  const abilityIntervals=[],activeUnlocks=new Map(),base=snapshot([]);let actualExposure=0,jobBossOpportunities=0,firstBossJobOffer=false;
- let stageConditional=0;
+ let stageConditional=0,stageAcquisitions=0;
  const mark=(key,stage)=>{if(first[key]===null)first[key]=stage;};
  function offered(d,stage){
   if(d.unlocks.length)mark('abilityOffer',stage);
@@ -79,7 +79,7 @@ function sample(length,seed,policy,experiment=false){
   for(const id of heroes)if(d.unlocks.some(a=>a.startsWith(id+':'))&&perHero[id].firstAbilityOffer===null)perHero[id].firstAbilityOffer=stage;
  }
  function acquired(before,after,stage){
-  const gained=after.filter(id=>!before.includes(id));
+  const gained=after.filter(id=>!before.includes(id));stageAcquisitions+=gained.length;
   const newConditional=conditionalDelta(before,after);conditionalGains+=newConditional.length;stageConditional+=newConditional.length;
   for(const id of gained.filter(id=>AP_STONES[id])){apClaims++;if(firstAPClaim===null)firstAPClaim=stage;}
   for(const id of gained){if(MODIFIERS[id]?.job&&!jobPaths.has(id))jobPaths.set(id,{id,acquired:stage,firstOffer:null,firstClaim:null,offerSource:null,branches:[]});const p=jobPaths.get(rootJob(id));if(p){if(p.firstClaim===null)p.firstClaim=stage;p.branches.push(id);}}
@@ -93,7 +93,7 @@ function sample(length,seed,policy,experiment=false){
   return capability(d)>0;
  }
  for(let i=0;i<length;i++){
-  const stage=i+1;let changed=false;stageConditional=0;
+  const stage=i+1;let changed=false;stageConditional=0;stageAcquisitions=0;const start=[...r.modifiers];
   r.battle.outcome='victory';assert.ok(settleBattle(r));
   const offers=rewardOptions(r).filter(id=>MODIFIERS[id]);const candidates=offers.map(id=>({id,d:delta(r.modifiers,[...r.modifiers,id])}));
   for(const x of candidates)offered(x.d,stage);observeOffer(offers,stage,'reward');
@@ -117,7 +117,11 @@ function sample(length,seed,policy,experiment=false){
   if(changed){capabilityStages++;drought=0;}else if(stage<length){drought++;longestDrought=Math.max(longestDrought,drought);}
   if(!changed&&stageConditional>0)conditionalOnlyStages++;if(changed||stageConditional>0)expandedDrought=0;else if(stage<length){expandedDrought++;expandedLongest=Math.max(expandedLongest,expandedDrought);}
   if(stage<length)actualExposure+=activeUnlocks.size;
-  stageEvents.push({stage,changed});
+  // Compare the build at the beginning and end of the entire interbattle
+  // sequence: a transient gain subsequently traded away is not a net gain.
+  const net=delta(start,r.modifiers),conditional=conditionalDelta(start,r.modifiers);
+  stageEvents.push({stage,changed,acquisitions:stageAcquisitions,unlocks:net.unlocks.length,economy:net.economy,range:net.range,damage:net.damage,sets:net.sets.length,conditional:conditional.length,lostActions:net.lostActions.length,lostSets:net.lostSets.length,capability:capability(net)+conditional.length>0});
+
  }
  assert.equal(r.status,'victory');
  for(const [offer,claim] of [['abilityOffer','ability'],['jobOffer','job']])if(first[claim]!==null)assert.ok(first[offer]!==null&&first[offer]<=first[claim]);
@@ -215,4 +219,27 @@ test('E5E action economy opportunity and conditional capability audit',()=>{
   rows.push({length,policy,...Object.fromEntries(['apOffers','apClaims','apDeclined','conditionalGains','conditionalOnlyStages','longestDrought','expandedLongest'].map(k=>[k,mean(g.map(r=>r[k]))])),firstAPClaim:mean(g.map(r=>r.firstAPClaim).filter(x=>x!==null))});
  }
  console.log('S05_E5E '+JSON.stringify({rows,unresolved:[...unknown].sort((a,b)=>b[1]-a[1])}));cache.clear();
+});
+
+test('E5F progression concentration and interbattle drought diagnostic',()=>{
+ const rows=[];
+ for(const length of [12,24,36])for(const policy of ['general','ability','specialize','economy']){
+  const runs=[7,17,43,79].map(seed=>sample(length,seed,policy,true));
+  const summaries=runs.map(r=>{
+   // Terminal rewards can affect collections, but not subsequent combat.
+   const playable=r.stageEvents.filter(e=>e.stage<length);
+   let longest=0,current=0,opportunityStages=0;
+   for(const e of playable){if(e.capability){opportunityStages++;current=0;}else{current++;longest=Math.max(longest,current);}}
+   const unlockTotal=playable.reduce((n,e)=>n+e.unlocks,0);
+   const bossUnlocks=playable.filter(e=>e.stage%4===0).reduce((n,e)=>n+e.unlocks,0);
+   const bossStages=playable.filter(e=>e.stage%4===0).length;
+   const third=t=>playable.filter(e=>Math.floor(3*(e.stage-1)/length)===t);
+   const phaseRates=[0,1,2].map(t=>{const a=third(t);return a.filter(e=>e.capability).length/a.length;});
+   assert.equal(playable.length,length-1);assert.ok(longest<=length-1);
+   return {longest,opportunityStages,unlockTotal,bossUnlocks,bossStages,phaseRates,multiUnlock:playable.filter(e=>e.unlocks>=2).length,maxUnlocks:Math.max(...playable.map(e=>e.unlocks)),multiAcquisitions:playable.filter(e=>e.acquisitions>=2).length,netLossStages:playable.filter(e=>e.lostActions||e.lostSets).length,terminalUnlocks:r.stageEvents.at(-1).unlocks};
+  });
+  const sum=k=>summaries.reduce((n,r)=>n+r[k],0);
+  rows.push({length,policy,...Object.fromEntries(['longest','opportunityStages','multiUnlock','maxUnlocks','multiAcquisitions','netLossStages','terminalUnlocks'].map(k=>[k,mean(summaries.map(r=>r[k]))])),worstDrought:Math.max(...summaries.map(r=>r.longest)),phaseRates:[0,1,2].map(i=>mean(summaries.map(r=>r.phaseRates[i]))),bossUnlockShare:sum('unlockTotal')?Math.round(1000*sum('bossUnlocks')/sum('unlockTotal'))/10:null,bossStageShare:Math.round(1000*sum('bossStages')/(runs.length*(length-1)))/10});
+ }
+ console.log('S05_E5F '+JSON.stringify(rows));cache.clear();
 });
