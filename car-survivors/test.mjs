@@ -26,6 +26,7 @@ await import('./test-road-environment.mjs');
 await import('./test-road-solid-obstacles.mjs');
 await import('./test-road-obstacle-pursuit.mjs');
 await import('./test-road-campaign-presentation.mjs');
+await import('./test-road-scenery.mjs');
 await import('./test-road-flow-objective.mjs');
 await import('./test-road-flow-visual-yaw.mjs');
 await import('./test-driving-sandbox-controls.mjs');
