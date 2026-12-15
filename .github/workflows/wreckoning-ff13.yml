@@ -1,0 +1,27 @@
+name: Wreckoning flow field comparative performance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wreckoning-ff13.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        map: ${{ fromJSON(github.event_name == 'push' && '["final"]' || '["scrap-city","terminal","gridlock","training","final"]') }}
+        count: ${{ fromJSON(github.event_name == 'push' && '[362]' || '[200,362]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare navigation modes under gameplay deployment
+        env:
+          WRECKONING_FF13_MAP: ${{ matrix.map }}
+          WRECKONING_FF13_COUNT: ${{ matrix.count }}
+        run: node car-survivors/test-road-ff13-performance.mjs
