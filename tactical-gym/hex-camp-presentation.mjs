@@ -1,5 +1,5 @@
 // Field camp presentation uses the actual transaction preview, never duplicates its rules.
-import {campOptions,campPreview} from './hex-expedition.mjs';
+import {campOptions,campPreview,chooseCamp} from './hex-expedition.mjs';
 import {MODIFIERS,CLASSES} from './hex-combat.mjs';
 import {setProgress,buildDelta} from './hex-progression.mjs';
 export const CAMP_LOCATIONS={
@@ -26,4 +26,10 @@ export function campCardData(run,id){
 export function campGroups(run){
  const groups=new Map();for(const option of campOptions(run)){const data=campCardData(run,option.id);if(!data)continue;if(!groups.has(data.location))groups.set(data.location,[]);groups.get(data.location).push(data);}
  return Object.keys(CAMP_LOCATIONS).filter(id=>groups.has(id)).map(id=>({id,...CAMP_LOCATIONS[id],options:groups.get(id)}));
+}
+
+// Record the same departure as a manual Leave only if there is no other option.
+export function departEmptyCamp(run){
+ const offers=campOptions(run);
+ return offers.length===1&&offers[0].id==='leave'&&chooseCamp(run,'leave');
 }
