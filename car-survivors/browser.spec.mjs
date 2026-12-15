@@ -43,9 +43,24 @@ test('authored campaign preview: training, shared camera, combat and view switch
  await expect.poll(async()=>(await state()).enemies,{timeout:10000}).toBeGreaterThan(0);
  await expect.poll(async()=>(await state()).fields,{timeout:10000}).toBeGreaterThan(0);
  const moved=await state();expect(Math.hypot(moved.cameraX-moved.x,moved.cameraZ-moved.z)).toBeLessThan(15);
+ // Use the existing opt-in CPU diagnostics; reset samples on each mode switch.
+ const sample=async mode=>{
+  await page.locator('#diagnostics-toggle').click();
+  try{
+   const panel=page.locator('#diagnostics');
+   await expect.poll(async()=>{const text=await panel.textContent(),match=text.match(/CPU timings only · (\d+) frames/);return text.startsWith(mode.toUpperCase()+' ·')&&match?Number(match[1]):0},{timeout:20000}).toBeGreaterThanOrEqual(20);
+   const text=await panel.textContent();
+   for(const label of ['Frame','Simulation','Render CPU','HUD / audio / weather'])expect(text).toContain(label);
+   expect(text).not.toMatch(/NaN|Infinity/);
+   if(mode==='3d')expect(text).toContain('Draw calls');
+   console.log('FF15.7i browser rendering '+JSON.stringify({mode,state:await state(),diagnostics:text}));
+  }finally{await page.locator('#diagnostics-toggle').click()}
+ };
+ await sample('2d');
  await page.screenshot({path:'browser-artifacts/authored-training-2d.png'});
  await page.locator('#view').click();await expect(page.locator('#world canvas')).toBeVisible();
  await expect.poll(async()=>(await state()).mode).toBe('3d');expect((await state()).contained).toBe(true);
+ await sample('3d');
  await page.screenshot({path:'browser-artifacts/authored-training-3d.png'});
  await page.locator('#pause').click();const time=(await state()).time;await page.waitForTimeout(350);expect((await state()).time).toBe(time);
  await page.locator('#resume-overlay').click();await page.locator('#pause').click();await page.locator('#menu').click();
