@@ -1,0 +1,28 @@
+name: Wreckoning endurance tests
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'car-survivors/test-road-endurance.mjs'
+      - '.github/workflows/wreckoning-endurance.yml'
+permissions:
+  contents: read
+jobs:
+  endurance:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [scrap-city, terminal, gridlock, training, final]
+        population: [200, 362]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run authored-road endurance scenario
+        env:
+          WRECKONING_ENDURANCE_MAP: ${{ matrix.map }}
+          WRECKONING_ENDURANCE_COUNT: ${{ matrix.population }}
+        run: node car-survivors/test-road-endurance.mjs
