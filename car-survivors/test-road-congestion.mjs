@@ -207,10 +207,10 @@ console.log('Traffic cadence invalidation and thaw fixtures passed');
 // L10.5: distinguish visual overlap from policy-specific collision spacing.
 // Use the same reference footprint for all modes and measure severe overlap.
 const softRuns=[];
-for(const mode of ['predictive','soft','soft-directional','none']){
+for(const mode of ['predictive','soft','soft-directional','soft-firm','soft-firm-directional','none']){
  const p={x:90,z:0,velocity:8,yaw:-Math.PI/2};
  const group=Array.from({length:64},(_,i)=>({x:55+(i%8)*1.7,z:(Math.floor(i/8)-3.5)*1.8,kind:i%4===0?'bike':'car',size:.72,speed:i%4===0?9:5,hp:10,mass:1,velocity:0,yaw:Math.PI/2,trafficId:i}));
- const nav=createNavigationScheduler(road,{trafficEnabled:mode!=='none',trafficPolicy:mode.startsWith('soft')?'soft':'predictive',simpleMovement:mode==='soft-directional'});
+ const nav=createNavigationScheduler(road,{trafficEnabled:mode!=='none',trafficPolicy:mode.startsWith('soft')?'soft':'predictive',simpleMovement:mode.endsWith('directional'),softSpacing:mode.includes('firm')?1.05:.9,softCorrectionSpeed:mode.includes('firm')?8:3});
  const radii=group.map(vehicleClearance),contacted=new Set();let severe=0,overlaps=0,slow=0,samples=0,pairSamples=0,turnPositions;
  const times=[];
  for(let step=0;step<1200;step++){
@@ -235,3 +235,23 @@ for(const mode of ['predictive','soft','soft-directional','none']){
  softRuns.push({mode,contacts:contacted.size,advanced:group.filter((e,i)=>e.x-turnPositions[i]>12).length,meanOverlaps:overlaps/pairSamples,meanSevereOverlaps:severe/pairSamples,slowFraction:slow/Math.max(1,samples),meanMs:times.reduce((a,b)=>a+b,0)/times.length,failed:stats.failed});
 }
 console.log('Soft separation policy comparison '+JSON.stringify(softRuns));
+
+// Distant separation culling must not change the near population or road containment.
+const cullRuns=[];
+for(const distantSeparation of [false,true]){
+ const p={x:10,z:0,velocity:0,yaw:Math.PI/2};
+ const group=Array.from({length:64},(_,i)=>({x:15+Math.floor(i/8)*25,z:(i%8-3.5)*2,kind:'car',size:.72,speed:5,hp:10,mass:1,velocity:0,yaw:-Math.PI/2,trafficId:i}));
+ const nav=createNavigationScheduler(road,{trafficEnabled:true,trafficPolicy:'soft',softSpacing:1.05,softCorrectionSpeed:8,simulationLOD:true,distantSeparation,simpleMovement:true});
+ let separationSamples=0,contacts=0,culledSteps=0;
+ for(let step=0;step<720;step++){
+  p.x+=step<360?2/60:-2/60;
+  const q=nav.update(group,p,step/60,1/60),population=q.traffic.separationPopulation??group.length;
+  separationSamples+=population;culledSteps+=Number(population<group.length);
+  assert.ok(population>=q.lodCounts[0]+q.lodCounts[1]+q.lodCounts[2]);
+  for(const e of group){assert.ok(road.contains(e,vehicleClearance(e))&&Number.isFinite(e.velocity));contacts+=Number(Math.hypot(e.x-p.x,e.z-p.z)<3)}
+ }
+ if(distantSeparation)assert.ok(culledSteps>0&&separationSamples<64*720);
+ else assert.equal(separationSamples,64*720);
+ cullRuns.push({distantSeparation,separationSamples,culledSteps,contacts,failed:nav.stats().failed});
+}
+console.log('Distant soft separation comparison '+JSON.stringify(cullRuns));
