@@ -45,9 +45,15 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
  const limit=eligible[0].d+24;
  const nearby=eligible.filter(q=>q.d<=limit);
  const start=Math.min(nearby.length-1,Math.floor(random()*nearby.length));
+ const free=p=>occupied.every(e=>Math.hypot(e.x-p.x,e.z-p.z)>margin+(e.margin??margin));
  for(let i=0;i<nearby.length;i++){
   const p=nearby[(start+i)%nearby.length].p;
-  if(occupied.every(e=>Math.hypot(e.x-p.x,e.z-p.z)>margin+(e.margin??margin)))return {...p};
+  if(free(p))return {...p};
+ }
+ // Expand only after exhausting the preferred band. All candidates already
+ // passed visibility, distance and road-clearance checks.
+ for(let i=nearby.length;i<eligible.length;i++){
+  const p=eligible[i].p;if(free(p))return {...p};
  }
  return null;
 }
