@@ -948,3 +948,24 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 #dialog .route-keywords{display:flex;flex-wrap:wrap;gap:4px;}
 #dialog .route-keywords span{font-size:11px;padding:2px 6px;border:1px solid #9ebdb0;background:#e2eee5;color:#244e50;border-radius:4px;}
 #dialog .journey-route[data-concealed=true] .route-map{background:#244344;}
+
+/* M09-D: sibling controls keep inspection separate from route commitment. */
+#dialog .progression-menu:has(>.route-choice){grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:stretch;}
+#dialog .progression-menu>.route-choice{grid-column:auto;min-width:0;display:flex;flex-direction:column;gap:6px;}
+#dialog .route-choice>.journey-route{width:100%;flex:1;grid-template-columns:44px minmax(0,1fr);align-content:start;}
+#dialog .route-choice>.journey-route>.route-map,#dialog .route-choice>.journey-route>.route-keywords{grid-column:1/-1;}
+#dialog .route-inspect-button{width:100%;min-height:40px;font-weight:400;}
+#dialog .route-inspection{display:grid;gap:10px;min-width:0;}
+#dialog .route-map-detail{height:clamp(210px,48vh,420px);padding:10px;}
+#dialog .route-map-detail .route-miniature{max-height:none;}
+#dialog .route-legend{display:flex;flex-wrap:wrap;gap:8px 14px;}
+#dialog .route-legend>span{display:flex;align-items:center;gap:5px;font-size:12px;}
+#dialog .route-legend i{display:block;width:12px;height:12px;border:1px solid #244e50;border-radius:2px;background:#728583;}
+#dialog .route-legend i[data-symbol=hero]{background:#286f92;border-radius:50%;}
+#dialog .route-legend i[data-symbol=enemy]{background:#986a4d;border-color:#a44239;}
+#dialog .route-legend i[data-symbol=objective]{background:transparent;border:2px solid #b18a38;}
+#dialog .route-legend i[data-symbol=mud]{background:#b88b65;}
+#dialog .route-legend i[data-symbol=water]{background:#438f9f;}
+#dialog .route-inspection-roster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:6px;}
+#dialog .route-inspection-roster>div{display:flex;align-items:center;gap:8px;font-size:12px;}
+#dialog .route-inspection-roster img{width:30px;height:30px;object-fit:contain;}
