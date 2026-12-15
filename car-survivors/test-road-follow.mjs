@@ -44,3 +44,31 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  results.push({id,arrived,frames,contacts});
 }
 console.log('Road follower and enemy steering fixtures passed '+JSON.stringify(results));
+
+// L10.4: direction-driven movement retains acceleration and swept clearance.
+// Start facing away: a normal agent should advance without waiting to turn.
+const directAgent={x:0,z:0,kind:'car',hp:10,size:.72,speed:5,velocity:5,yaw:-Math.PI/2,headingReady:true};
+const directFollower=createRouteFollower({points:[P(0,0),P(30,0)]});
+const directResult=steerRoadEnemy(directAgent,directFollower,open,1/60,{simpleMovement:true});
+assert.ok(directAgent.x>0&&Math.abs(directAgent.z)<1e-9);
+assert.ok(Math.abs(directAgent.yaw-Math.PI/2)<1e-9);
+assert.ok(!directResult.blocked);
+const simpleResults=[];
+for(const id of ['scrap-city','terminal','gridlock','training','final']){
+ const road=roadRuntimeCache.get(id),nodes=road.map.graph.nodes,goal=nodes[Math.floor(nodes.length/2)],field=createDestinationField(road.map.graph,goal);
+ let frames=0,arrived=0;
+ for(const kind of ['car','bike','truck']){
+  const d=enemyTypes[kind],origin=nodes.find(n=>Math.hypot(n.x-goal.x,n.z-goal.z)>20),route=field.routeFrom(origin),f=createRouteFollower(route);
+  const e={x:origin.x,z:origin.z,kind,speed:d.speed,size:d.size*VEHICLE_SCALE,hp:100,velocity:0};
+  const margin=vehicleClearance(e),limit=Math.ceil((route.length/Math.max(1,d.speed)*3+20)*60);
+  for(let i=0;i<limit;i++){
+   const x=e.x,z=e.z,q=steerRoadEnemy(e,f,road,1/60,{simpleMovement:true,decisionInterval:.1});
+   frames++;assert.ok(road.contains(e,margin)&&Number.isFinite(e.velocity),id+'/'+kind);
+   if(Math.hypot(e.x-x,e.z-z)>1e-8)assert.ok(Math.abs(e.yaw-Math.atan2(e.x-x,e.z-z))<1e-9);
+   if(q.arrived){arrived++;break}
+  }
+  assert.ok(f.arrived,id+'/'+kind+' simple follower failed');
+ }
+ simpleResults.push({id,arrived,frames});
+}
+console.log('Directional movement and automatic facing fixtures '+JSON.stringify(simpleResults));
