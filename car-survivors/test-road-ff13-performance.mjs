@@ -26,6 +26,7 @@ function run(id,count,mode){
  const enemies=[],margins=[],navTimes=[],populationTimes=[],totalTimes=[],population=[],lod=[0,0,0,0];
  let recycled=0,spawnMisses=0,recycleMisses=0,near=0,slow=0,eligible=0,overlap=0,severe=0,pairFrames=0,travel=0,peakQueue=0,peakPopulation=0,populationUpdates=0;
  let direct=0,local=0,graph=0,waiting=0,intercept=0,buildSliceMs=0,densityMs=0,separationMs=0;
+ let visibleOverlap=0,visibleSevere=0,offscreenSevere=0,visibleSamples=0,farSamples=0,farStalled=0,largeFarSamples=0,largeFarStalled=0;const progress=new Map();
  const contacts=new Set(),make=i=>{const kind=kinds[i%kinds.length],d=enemyTypes[kind];return {kind,size:d.size*VEHICLE_SCALE,hp:d.hp,crate:!!d.crate,speed:d.speed,mass:traits(null,kind).mass,velocity:0,yaw:0,trafficId:i}};
  function fill(limit,v){
   const occupied=enemies.map((e,i)=>({x:e.x,z:e.z,margin:margins[i]}));
@@ -85,18 +86,23 @@ function run(id,count,mode){
   for(const e of enemies){const d=Math.hypot(e.x-player.x,e.z-player.z);if(d<3){contacts.add(e);near++}if(d>8){eligible++;slow+=Number(e.velocity<1)}}
   if(i%30===0){
    pairFrames++;
+   const v=roadSpawnView(cam,1280,720,'2d'),visible=enemies.map((e,j)=>roadSpawnVisible(v,e,margins[j],0));
+   for(let j=0;j<enemies.length;j++){const e=enemies[j],old=progress.get(e);visibleSamples+=Number(visible[j]);
+    if(!visible[j]&&Math.hypot(e.x-player.x,e.z-player.z)>55&&old&&!old.visible&&old.recycledAt===e.recycledAt){const stalled=Math.hypot(e.x-old.x,e.z-old.z)<.25;farSamples++;farStalled+=Number(stalled);if(margins[j]>=2){largeFarSamples++;largeFarStalled+=Number(stalled)}}
+    progress.set(e,{x:e.x,z:e.z,visible:visible[j],recycledAt:e.recycledAt});
+   }
    for(let j=0;j<enemies.length;j++)for(let k=j+1;k<enemies.length;k++){
-    const e=enemies[j],f=enemies[k],d=Math.hypot(e.x-f.x,e.z-f.z),r=margins[j]+margins[k];overlap+=Number(d<r);severe+=Number(d<r*.5);
+    const e=enemies[j],f=enemies[k],d=Math.hypot(e.x-f.x,e.z-f.z),r=margins[j]+margins[k];overlap+=Number(d<r);severe+=Number(d<r*.5);if(visible[j]||visible[k]){visibleOverlap+=Number(d<r);visibleSevere+=Number(d<r*.5)}else offscreenSevere+=Number(d<r*.5);
    }
   }
  }
  assert.ok(travel>1&&enemies.length>0);assert.equal(navTimes.length,measuredSteps);
  const stats=nav.stats();
  const phaseMeans=profiling?Object.fromEntries(Object.entries(flow?nav.profile().pursuit.totalMs:nav.profile().totalMs).map(([k,v])=>[k,(v-profileStart[k])/measuredSteps])):null;
- return {id,count,mode,setupMs,measuredSteps,...(flow?{direct,local,graph,waiting,intercept,meanBuildSliceMs:buildSliceMs/measuredSteps,peakDensitySnapshotMs:densityMs,meanSeparationMs:separationMs/measuredSteps,builds:stats.builds,peakSliceMs:stats.peakSliceMs,certified:stats.certified,exactChecks:stats.exactChecks}:{}),...(profiling?{phaseMeans,visualMeanMs:visualMs/measuredSteps,spikes}:{}),maxRecords,maxFields,windows,meanPopulation:mean(population),finalPopulation:enemies.length,peakPopulation,meanMs:mean(navTimes),p95Ms:quantile(navTimes,.95),totalMeanMs:mean(totalTimes),totalP95Ms:quantile(totalTimes,.95),totalMaxMs:Math.max(...totalTimes),populationUpdateMeanMs:mean(populationTimes),populationUpdateMaxMs:Math.max(0,...populationTimes),populationUpdates,recycled,spawnMisses,recycleMisses,contacts:contacts.size,near,slowFraction:slow/Math.max(1,eligible),meanOverlap:overlap/pairFrames,meanSevere:severe/pairFrames,lod,peakQueue,failed:stats.failed??null,plans:stats.plans};
+ return {id,count,mode,setupMs,measuredSteps,...(flow?{direct,local,graph,waiting,intercept,meanBuildSliceMs:buildSliceMs/measuredSteps,peakDensitySnapshotMs:densityMs,meanSeparationMs:separationMs/measuredSteps,builds:stats.builds,peakSliceMs:stats.peakSliceMs,certified:stats.certified,exactChecks:stats.exactChecks}:{}),...(profiling?{phaseMeans,visualMeanMs:visualMs/measuredSteps,spikes}:{}),maxRecords,maxFields,windows,meanPopulation:mean(population),finalPopulation:enemies.length,peakPopulation,meanMs:mean(navTimes),p95Ms:quantile(navTimes,.95),totalMeanMs:mean(totalTimes),totalP95Ms:quantile(totalTimes,.95),totalMaxMs:Math.max(...totalTimes),populationUpdateMeanMs:mean(populationTimes),populationUpdateMaxMs:Math.max(0,...populationTimes),populationUpdates,recycled,spawnMisses,recycleMisses,contacts:contacts.size,near,slowFraction:slow/Math.max(1,eligible),meanOverlap:overlap/pairFrames,meanSevere:severe/pairFrames,meanVisibleOverlap:visibleOverlap/pairFrames,meanVisibleSevere:visibleSevere/pairFrames,meanOffscreenSevere:offscreenSevere/pairFrames,meanVisiblePopulation:visibleSamples/pairFrames,farSamples,farStalled,largeFarSamples,largeFarStalled,lod,peakQueue,failed:stats.failed??null,plans:stats.plans};
 }
 // Identical player trajectory, deployment policy, random seed and role assignment.
-const modes=process.env.WRECKONING_FF13_TRAFFIC==='1'?['flow-fixed-traffic','flow-unweighted']:process.env.WRECKONING_FF13_SHORTCUT==='1'?['flow-baseline','flow-unweighted']:process.env.WRECKONING_FF13_PROFILE==='1'?['flow-unweighted']:['reference','optimized','flow','flow-unweighted'];
+const modes=process.env.WRECKONING_FF13_FINAL==='1'?['reference','optimized','flow-fixed-traffic','flow-unweighted']:process.env.WRECKONING_FF13_TRAFFIC==='1'?['flow-fixed-traffic','flow-unweighted']:process.env.WRECKONING_FF13_SHORTCUT==='1'?['flow-baseline','flow-unweighted']:process.env.WRECKONING_FF13_PROFILE==='1'?['flow-unweighted']:['reference','optimized','flow','flow-unweighted'];
 for(const [index,id] of ids.entries())for(const count of counts){
  const order=(index+(count===362?1:0))%2?modes.slice().reverse():modes;
  for(const mode of order){const r=run(id,count,mode);results.push(r);console.log('FF13 comparative '+JSON.stringify(r))}

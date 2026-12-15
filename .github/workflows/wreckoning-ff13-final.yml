@@ -1,0 +1,27 @@
+name: Wreckoning final navigation regression
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wreckoning-ff13-final.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        map: ${{ fromJSON(github.event_name == 'push' && '["gridlock","final"]' || '["scrap-city","terminal","gridlock","training","final"]') }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare current navigation modes
+        env:
+          WRECKONING_FF13_MAP: ${{ matrix.map }}
+          WRECKONING_FF13_COUNT: '362'
+          WRECKONING_FF13_FINAL: '1'
+        run: node car-survivors/test-road-ff13-performance.mjs
