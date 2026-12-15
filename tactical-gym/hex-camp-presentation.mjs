@@ -33,3 +33,14 @@ export function departEmptyCamp(run){
  const offers=campOptions(run);
  return offers.length===1&&offers[0].id==='leave'&&chooseCamp(run,'leave');
 }
+
+// Authored Stone effects are rendered in the gain/loss rows. Remove only an
+// exact repeated effect from the general activity copy, retaining all costs.
+export function campActivityCopy(data){
+ let copy=data.description;
+ for(const id of data.gained){
+  const effect=MODIFIERS[id]?.description;
+  if(effect&&copy.includes(effect))copy=copy.replace(effect,'').trim();
+ }
+ return copy;
+}

@@ -24,7 +24,7 @@ import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=he
 import {journalOverview,setCollection,masteryEntries,buildShowcase} from './hex-journal-presentation.mjs?v=hex-48';
 import {ACTION_GROUPS,abilityHUD,actionEconomy,rotationHUD,rosterReadiness,abilityAvailability} from './hex-hud-presentation.mjs?v=hex-134';
 import {EXPEDITION_LENGTHS,expeditionTitlePreview} from './hex-title-presentation.mjs?v=hex-46';
-import {campGroups,campCardData,departEmptyCamp} from './hex-camp-presentation.mjs?v=hex-146';
+import {campGroups,campCardData,departEmptyCamp,campActivityCopy} from './hex-camp-presentation.mjs?v=hex-147';
 import {campScene} from './hex-camp-art.mjs?v=hex-45';
 import {rewardCardData,visibleRewardOptions} from './hex-reward-presentation.mjs?v=hex-145';
 import {stoneArtwork} from './hex-stone-art.mjs?v=hex-116';
@@ -395,7 +395,7 @@ function renderRewards(c){
    if(id==='recover'){const extra=Object.entries(data.hp??{}).filter(([k,v])=>v>baseline[k]);rewardText(b,'small','',extra.length?extra.map(([k,v])=>({v:'Vanguard',r:'Ranger',g:'Geomancer'})[k]+' +'+(v-baseline[k])+' HP').join(' · '):'No additional recovery beyond normal transition');}
   }
  }
- const health=document.createElement('div');health.className='reward-transition';rewardText(health,'strong','','Normal transition health');for(const [id,hp] of Object.entries(baseline)){const row=document.createElement('span');row.append(rewardPortrait(id));rewardText(row,'span','',expedition.hp[id]+' → '+hp+' HP');health.append(row);}c.append(health);
+ const health=document.createElement('div');health.className='reward-transition';const changedHealth=Object.entries(baseline).filter(([id,hp])=>expedition.hp[id]!==hp);rewardText(health,'strong','',changedHealth.length?'Automatic transition healing':'No automatic health changes');for(const [id,hp] of changedHealth){const row=document.createElement('span');row.append(rewardPortrait(id));rewardText(row,'span','',expedition.hp[id]+' → '+hp+' HP');health.append(row);}c.append(health);
 }
 
 let campReceipt=null;
@@ -403,7 +403,7 @@ function campIllustration(id){const t=document.createElement('template');t.inner
 function campStone(id,role){const m=MODIFIERS[id],item=document.createElement('span');item.className='camp-stone';item.dataset.role=role;item.append(stoneIcon(id,m));rewardText(item,'span','',m.name);return item;}
 function showCampReceipt(c){if(!campReceipt)return;const data=campReceipt;campReceipt=null;const banner=document.createElement('div');banner.className='reward-acquired camp-receipt';banner.setAttribute('role','status');banner.append(data.gained.length?stoneIcon(data.gained[0],MODIFIERS[data.gained[0]]):menuArt(data.health.length?'heal':'continue'));rewardText(banner,'strong','',data.name==='Continue journey'?'Journey continues':data.name+' complete');c.append(banner);}
 function renderCamp(c){
- c.classList.add('camp-screen');const header=document.createElement('header');header.className='camp-heading';rewardText(header,'h3','','Field Camp');rewardText(header,'p','',expedition.independentMerchant===1?'Choose one camp activity. When available, make one paid purchase before choosing your activity.':'Choose one activity before continuing.');if(expedition.independentMerchant===1&&expedition.merchantHistory?.some(x=>x.stage===expedition.stage))rewardText(header,'p','','Paid purchase complete. Your camp activity is still available.');c.append(header);
+ c.classList.add('camp-screen');const header=document.createElement('header');header.className='camp-heading';rewardText(header,'h3','','Field Camp');const purchaseAvailable=expedition.independentMerchant===1&&campOptions(expedition).some(o=>/^(buy|medic)-/.test(o.id));const purchased=expedition.independentMerchant===1&&expedition.merchantHistory?.some(x=>x.stage===expedition.stage);rewardText(header,'p','',purchaseAvailable?'Optional: make one purchase before choosing a camp activity.':purchased?'Purchase complete. Choose a camp activity or continue.':'Choose one activity or continue.');c.append(header);
  const locations=document.createElement('div');locations.className='camp-locations';c.append(locations);
  let chosen=false;
  function commit(id){if(chosen)return;const data=campCardData(expedition,id);if(!data)return;chosen=true;if(!chooseCamp(expedition,id)){chosen=false;return;}persistExpedition();campReceipt=data;expeditionMenu();}
@@ -416,7 +416,7 @@ function renderCamp(c){
    if(data.lost.length||data.gained.length){const flow=document.createElement('div');flow.className='camp-stone-flow';for(const id of data.lost)flow.append(campStone(id,'lost'));if(data.lost.length&&data.gained.length)rewardText(flow,'span','camp-flow-arrow','→');for(const id of data.gained)flow.append(campStone(id,'gained'));b.append(flow);}
    for(const health of data.health){const line=document.createElement('div');line.className='camp-health';line.dataset.loss=String(health.after<health.before);rewardText(line,'span','',health.name+' HP');rewardText(line,'strong','',health.before+' → '+health.after+' / '+health.max);const track=document.createElement('div');track.className='camp-health-track';const fill=document.createElement('span');fill.style.width=100*health.after/health.max+'%';track.append(fill);line.append(track);b.append(line);}
    if(data.salvage.before!==data.salvage.after){const line=document.createElement('div');line.className='camp-salvage';line.append(menuArt('vault'));rewardText(line,'span','', 'Salvage '+data.salvage.before+' → '+data.salvage.after);rewardText(line,'strong','', (data.salvage.after>data.salvage.before?'+':'')+(data.salvage.after-data.salvage.before));b.append(line);}
-   rewardText(b,'span','camp-effect',data.description);
+   const activityCopy=campActivityCopy(data);if(activityCopy)rewardText(b,'span','camp-effect',activityCopy);
    // Numerical deltas cannot describe conditional passives, curse vulnerabilities,
    // or every prerequisite consequence. Show the authored effects of each changed Stone.
    for(const [role,ids] of [['Gain',data.gained],['Lose',data.lost]]){
