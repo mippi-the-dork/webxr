@@ -1410,3 +1410,27 @@ test('Glass Oracle and Colossus stalled squads retain verified same-turn recover
   console.log('HEX_RECOVERY_CONTRACT '+JSON.stringify({id,expected,actual:result.steps.map(c=>c.action??c.kind)}));
  }
 });
+
+// S04-O: mobile ranged roles can seek a firing lane via a lateral route.
+test('mobile ranged enemies pursue legal firing lanes around obstructions',()=>{
+ for(const [kind,role,attack] of [['marksman','marksman','shoot'],['marksman','glassoracle','shoot'],['saboteur','saboteur','pinning']]){
+  const s=encounterState('worldbreaker',null,[]),at=(q,r)=>s.coordinates.findIndex(c=>c[0]===q&&c[1]===r);
+  for(const t of s.tiles){t.h=0;t.wall=true;t.immutable=true;t.surface='grass';}
+  for(const u of s.units)if(!['b','v'].includes(u.id)){u.hp=0;u.ap=0;}
+  const b=unit(s,'b'),v=unit(s,'v');b.kind=kind;b.role=role;b.hp=5;b.pos=at(-2,0);v.pos=at(2,0);
+  for(const [q,r] of [[-2,0],[-2,1],[-2,2],[-1,2],[0,2],[1,1],[2,0]])s.tiles[at(q,r)].wall=false;
+  s.phase='enemy';b.ap=2;
+  assert.equal(targets(s,b.id,attack).length,0,role);
+  const sealed=checkpoint(s);sealed.tiles[at(-2,1)].wall=true;
+  assert.equal(enemyAction(sealed).action,'wait',role);
+  const stationary=checkpoint(s);unit(stationary,b.id).role='sentinel';
+  assert.equal(enemyAction(stationary).action,'wait',role+' stationary');
+  let fired=false;
+  for(let i=0;i<8&&!s.outcome;i++){
+   b.ap=2;const choice=enemyAction(s);
+   if(choice.action===attack){fired=true;break;}
+   assert.ok(['reposition','climb'].includes(choice.action),role+' '+choice.action);
+  }
+  assert.ok(fired,role+' should establish a firing lane');
+ }
+});
