@@ -83,11 +83,22 @@ const PRESSURE_LAYOUTS={
  triad:{...EXPANSION_LAYOUTS.triad,h:[[0,-1,1],[0,0,1],[0,1,1]],walls:[[1,0],[2,0]],enemies:[['b',1,-1,7,'breaker'],['m',3,-2,6,'hunter'],['me',1,1,6,null]]},
  threepaths:{...ACCESS_LAYOUTS.threepaths,enemies:[['pk',1,-2,6,null],['sb',2,-2,5,null]],walls:[[2,0],[1,0]]}
 };
-export function encounterState(id,hp=null,mods=[],layoutVersion=9){
+// Version 10 accepts only the demonstrated version-nine objectives.
+// Boss ledges retain their drops, but gain intermediate escape steps.
+const ACCEPTED_LAYOUTS={
+ citadelgate:EXPANSION_LAYOUTS.citadelgate,
+ oraclehunt:EXPANSION_LAYOUTS.oraclehunt,
+ gravelord:{...EXPANSION_LAYOUTS.gravelord,h:[...EXPANSION_LAYOUTS.gravelord.h,[0,-1,-1],[0,1,-1]]},
+ lasttitan:{...EXPANSION_LAYOUTS.lasttitan,h:[...EXPANSION_LAYOUTS.lasttitan.h,[-1,1,1],[1,0,-1],[1,-1,1]]},
+ riftwarden:{...EXPANSION_LAYOUTS.riftwarden,h:[...EXPANSION_LAYOUTS.riftwarden.h,[-1,1,1],[1,0,-1],[0,-1,1]]},
+ obsidian:{...EXPANSION_LAYOUTS.obsidian,h:[...EXPANSION_LAYOUTS.obsidian.h,[-1,-1,1],[0,-2,1],[1,-1,1]]},
+ worldbreaker:{...EXPANSION_LAYOUTS.worldbreaker,h:[...EXPANSION_LAYOUTS.worldbreaker.h,[-1,1,1],[1,0,-1],[0,-1,1]]}
+};
+export function encounterState(id,hp=null,mods=[],layoutVersion=10){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'){s=practice();s.encounter=id;}else{
- const layout=(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
+ const layout=(layoutVersion>=10?ACCEPTED_LAYOUTS[id]:null)??(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const cells=hexDisk(layout?.radius??3).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
