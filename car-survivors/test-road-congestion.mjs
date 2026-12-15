@@ -149,7 +149,7 @@ for(const hz of [60,30,15,5]){
  assert.equal(stats.trafficDecisions+stats.trafficReuse,64*720);
  if(hz===60)assert.equal(stats.trafficDecisions,64*720);
  else assert.ok(stats.trafficDecisions<=64*(12*hz+2),'Cadence exceeded expected query budget');
- if(hz<60)assert.ok(peakAfterWarmup<64,'Traffic updates synchronized after warmup');
+ if(hz<60)assert.ok(peakAfterWarmup<=Math.ceil(64*hz/60)+4,'Traffic updates excessively synchronized after warmup');
  cadenceRuns.push({hz,decisions:stats.trafficDecisions,reused:stats.trafficReuse,peakQueries,peakAfterWarmup,contacts:contacted.size,meanOverlaps:overlaps/720,slowFraction:slow/Math.max(1,samples)});
 }
 console.log('Independent traffic cadence comparison '+JSON.stringify(cadenceRuns));
