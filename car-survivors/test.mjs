@@ -15,6 +15,7 @@ await import('./test-road-flow-hybrid.mjs');
 await import('./test-road-flow-movement.mjs');
 await import('./test-road-flow-scheduling.mjs');
 await import('./test-road-flow-density.mjs');
+await import('./test-road-flow-separation.mjs');
 await import('./test-road-collision.mjs');
 await import('./test-road-sweep.mjs');
 await import('./test-road-camera.mjs');
