@@ -117,3 +117,12 @@ M07: versioned encounter candidates; use matched bounded policies and human play
 M08: expedition size/shape/deployment distribution, performance and compatibility validation.
 
 Start with connected maps, not disconnected islands that require an optional Stone or a specialist ability to reach. Avoid adding new mechanics solely to justify map shapes. A missing tile should create a decision, not an unavoidable stall. No broad layout replacements before validation.
+
+
+### M09 — Route intelligence and concealed encounters
+
+Provide a compact, accurate 2D battlefield preview on ordinary route cards, with optional enlarged inspection. Derive from the actual conditioned routePreview battle, not a separately authored approximation: playable coordinates, omitted cells, elevation, walls/surfaces, hero and enemy starting positions, objective sites. Use existing game visual language and readable symbols, not color alone. Summarize objective, footprint size, topology, deployment, traversal and enemy pressure using short mechanically grounded keywords. Keep reward and condition information already present. Prefer a small number of differentiating tags over exhaustive tags. Show actual tile count separately from footprint radius where useful.
+
+Bosses and explicitly designated mystery/special encounters conceal spatial preview and deployment details. Use a generic silhouette/question mark independent of actual geometry. Do not leak hidden map size, shape, starting positions, enemy composition or terrain via tags, tooltips, accessible labels, enlarged preview, or existing route intelligence panels. Preserve public boss name, objective where known, encounter classification and reward stakes. Distinguish unscouted information from missing data; no requirement to conceal the entire encounter identity. Ordinary elites remain scouted unless explicitly designated otherwise.
+
+Audit current route UI before implementation; reuse routePreview and existing battle preview rendering where possible. Add a presentation-level visibility contract and regression coverage for normal, conditioned, sparse, and concealed encounters. No changes to actual route RNG, combat state, reward eligibility or save formats solely for preview. Integrate with M02/M03 as soon as sparse geometry is available; polish at M09.
