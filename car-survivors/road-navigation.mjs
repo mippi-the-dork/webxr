@@ -38,6 +38,15 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   if(age<commitTime)return null;
   if(r.follower.arrived&&(r.follower.truncated||dist(e,p)>1.25))return 'arrival';
   if(r.follower.truncated&&dist(e,r.follower.points.at(-1))<10)return 'extend';
+  // Forecast objectives already account for expected player displacement.
+  // Keep a feasible intercept until its deadline unless the forecast diverges,
+  // the player slows, or normal recovery/arrival/extension takes precedence.
+  if(r.objective?.kind==='escape-pressure'){
+   const deadline=r.objective.playerEta+.25;
+   const expected={x:r.playerAt.x+Math.sin(r.playerAt.yaw)*r.playerAt.velocity*age,z:r.playerAt.z+Math.cos(r.playerAt.yaw)*r.playerAt.velocity*age};
+   if(age>=deadline||p.velocity<3||dist(p,expected)>goalShift)return 'intercept-expired';
+   return null;
+  }
   if(dist(p,r.playerAt)>goalShift)return 'goal-shift';
   if(age>=refreshTime&&dist(p,r.playerAt)>.75)return 'refresh';
   return null;
@@ -66,7 +75,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   }
   if(lateralEnabled&&route&&!objective.direct)route=spreadRoadRoute(road,route,r.lateral,margin,{start:e,horizon:lateralHorizon});
   const f=createRouteFollower(route);
-  r.plannedAt=now;r.retryAt=now+retryTime;r.requestedAt=null;r.stall=0;r.blocked=false;r.playerAt={x:p.x,z:p.z};stats.plans++;
+  r.plannedAt=now;r.retryAt=now+retryTime;r.requestedAt=null;r.stall=0;r.blocked=false;r.playerAt={x:p.x,z:p.z,yaw:p.yaw||0,velocity:p.velocity||0};stats.plans++;
   if(f){f.truncated=!!route.truncated;r.follower=f;r.objective=objective;return true}
   stats.failed++;return false;
  }
