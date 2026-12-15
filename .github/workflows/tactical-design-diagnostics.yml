@@ -1,9 +1,9 @@
 name: Tactical Gym design diagnostics
 on:
-  push:
-    branches: [main]
-    paths: ['tactical-gym/hex-*.mjs', 'tactical-gym/tools/audit-hex-*.mjs', '.github/workflows/tactical-design-diagnostics.yml']
   workflow_dispatch:
+concurrency:
+  group: tactical-design-diagnostics-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
