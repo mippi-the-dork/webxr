@@ -25,3 +25,38 @@ test('terrain limits, occupied tile follows elevation, terraform six neighbors',
 test('invalid action does not consume AP or mutate state',()=>{const s=practice(),before=structuredClone(s);assert.equal(act(s,'v','strike',-1).ok,false);assert.deepEqual(s,before);});
 test('enemy phase resolves and replenishes living hero AP',()=>{const s=practice();unit(s,'v').ap=0;assert.ok(endRound(s));assert.equal(s.phase,'player');assert.equal(s.round,2);assert.equal(unit(s,'v').ap,2);});
 test('checkpoint isolates square data and strips undo',()=>{const s=practice();assert.ok(validState(checkpoint(s)));assert.equal(validState({version:1,tiles:Array(49)}),false);const p=targets(s,'v','move')[0];act(s,'v','move',p);assert.equal(checkpoint(s).undo,null);assert.ok(s.undo);});
+
+
+// S05-B4: compare conditional abilities against the ordinary attack budget.
+test('Cleave rewards three reachable adjacent enemies, not isolated targets',()=>{
+ const positions={v:[0,0],r:[-2,1],g:[-1,0],b:[1,0],m:[0,1]};
+ const s=setup({},positions,['berserker','frenzy','whirlwind']);
+ const third={...unit(s,'m'),id:'m2',pos:at(s,1,-1)};s.units.push(third);
+ unit(s,'b').face=0;
+ const total=n=>n.units.filter(u=>u.team==='enemy').reduce((sum,u)=>sum+u.hp,0);
+ const cleave=checkpoint(s);assert.ok(act(cleave,'v','cleave',unit(s,'b').pos).ok);
+ const two=checkpoint(s);assert.ok(act(two,'v','strike',unit(s,'b').pos).ok);assert.ok(act(two,'v','strike',unit(s,'b').pos).ok);
+ assert.ok(total(s)-total(cleave)>total(s)-total(two));
+ assert.equal(unit(cleave,'v').ap,0);
+ const isolated=checkpoint(s);unit(isolated,'m').hp=0;unit(isolated,'m2').hp=0;
+ const one=checkpoint(isolated),basic=checkpoint(isolated);
+ assert.ok(act(one,'v','cleave',unit(one,'b').pos).ok);assert.ok(act(basic,'v','strike',unit(basic,'b').pos).ok);
+ assert.ok(total(isolated)-total(one)<=total(isolated)-total(basic));assert.ok(unit(basic,'v').ap>unit(one,'v').ap);
+});
+
+test('Pinning Shot exchanges direct damage for persistent mutable terrain disruption',()=>{
+ const s=setup({}, {v:[-1,0],r:[0,0],g:[-1,1],b:[2,0],m:[2,-1]},['disruptor']);
+ const p=unit(s,'b').pos,shot=checkpoint(s),pin=checkpoint(s);unit(s,'b').face=0;unit(shot,'b').face=0;unit(pin,'b').face=0;
+ assert.ok(act(shot,'r','shoot',p).ok);assert.ok(act(pin,'r','pinning',p).ok);
+ assert.equal(unit(pin,'b').hp,unit(shot,'b').hp+1);assert.equal(pin.tiles[p].surface,'mud');assert.equal(shot.tiles[p].surface,'grass');assert.equal(unit(pin,'r').ap,unit(shot,'r').ap);
+ const fixed=checkpoint(s);fixed.tiles[p].immutable=true;assert.ok(act(fixed,'r','pinning',p).ok);assert.equal(fixed.tiles[p].surface,'grass');
+});
+
+test('Guard protects one adjacent ally hit, without becoming permanent armor',()=>{
+ const s=setup({}, {v:[0,0],r:[0,1],g:[-1,0],b:[1,1],m:[2,-1]},['sentineljob']);
+ const p=unit(s,'r').pos;assert.ok(act(s,'v','guard',p).ok);
+ const unguarded=checkpoint(s);unguarded.guard=null;
+ for(const n of [s,unguarded]){n.phase='enemy';unit(n,'b').ap=2;assert.ok(act(n,'b','strike',p).ok);}
+ assert.equal(unit(s,'r').hp,unit(unguarded,'r').hp+2);assert.equal(s.guard,null);
+ const before=unit(s,'r').hp;assert.ok(act(s,'b','strike',p).ok);assert.equal(before-unit(s,'r').hp,3);
+});
