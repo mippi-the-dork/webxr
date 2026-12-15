@@ -8,7 +8,7 @@ import {enemyTypes} from './director.mjs';
 import {traits} from './traits.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
 import {cameraDistance} from './engine-state.mjs';
-const ids=['scrap-city','terminal','gridlock','training','final'],kinds=Object.keys(enemyTypes),results=[];
+const ids=process.env.WRECKONING_L10_MAP?[process.env.WRECKONING_L10_MAP]:['scrap-city','terminal','gridlock','training','final'],counts=process.env.WRECKONING_L10_COUNT?[Number(process.env.WRECKONING_L10_COUNT)]:[200,362],kinds=Object.keys(enemyTypes),results=[];
 const mean=a=>a.reduce((s,v)=>s+v,0)/Math.max(1,a.length);
 const quantile=(a,p)=>a.slice().sort((x,y)=>x-y)[Math.min(a.length-1,Math.floor(a.length*p))]??0;
 function run(id,count,gameplay,optimized){
@@ -68,12 +68,12 @@ function run(id,count,gameplay,optimized){
  return {id,count,gameplay,optimized,meanPopulation:mean(population),finalPopulation:enemies.length,peakPopulation,meanMs:mean(navTimes),p95Ms:quantile(navTimes,.95),totalMeanMs:mean(totalTimes),totalP95Ms:quantile(totalTimes,.95),totalMaxMs:Math.max(...totalTimes),populationUpdateMeanMs:mean(populationTimes),populationUpdateMaxMs:Math.max(0,...populationTimes),populationUpdates,recycled,spawnMisses,recycleMisses,contacts:contacts.size,near,slowFraction:slow/Math.max(1,eligible),meanOverlap:overlap/pairFrames,meanSevere:severe/pairFrames,lod,peakQueue,failed:stats.failed,plans:stats.plans};
 }
 // Alternate reference/optimized order by map and population to reduce order bias.
-for(const [index,id] of ids.entries())for(const count of [200,362])for(const gameplay of [false,true]){
+for(const [index,id] of ids.entries())for(const count of counts)for(const gameplay of [false,true]){
  for(const optimized of ((index+(count===362?1:0))%2?[true,false]:[false,true])){
   const r=run(id,count,gameplay,optimized);results.push(r);console.log('L10 combined map '+JSON.stringify(r));
  }
 }
-for(const count of [200,362])for(const gameplay of [false,true]){
+for(const count of counts)for(const gameplay of [false,true]){
  const group=results.filter(r=>r.count===count&&r.gameplay===gameplay),summary={count,gameplay};
  for(const optimized of [false,true]){
   const rows=group.filter(r=>r.optimized===optimized);
