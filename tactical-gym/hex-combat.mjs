@@ -698,18 +698,24 @@ export function enemyAction(s){
  // Prefer reachable attack positions over geometric distance for selected bosses.
  const engagement=engagementStep(s,u,attack,moveAction);
  if(engagement!==null){const result=act(s,u.id,engagement.action,engagement.target);if(result.ok)return {id:u.id,action:engagement.action};}
- // A mobile ranged enemy may accept a minor, survivable descent only when
- // no safe engagement route exists and it can attack immediately afterward.
+ // A minor descent must lead to a legal shot within the current AP budget.
  if(['marksman','saboteur'].includes(u.kind)&&u.role!=='sentinel'&&u.ap>=actionSpec(s,u.id,moveAction).cost+actionSpec(s,u.id,attack).cost){
   const risky=[];
   for(const [p,r] of routes(s,u,moveAction)){
    if(!r.damage||r.damage>1||u.hp-r.damage<2)continue;
    const probe=checkpoint(s);if(!act(probe,u.id,moveAction,p).ok||probe.outcome)continue;
    const actor=unit(probe,u.id);if(actor.hp<2)continue;
-   const shots=alive(probe).filter(v=>v.team==='player'&&!reason(probe,u.id,attack,v.pos));
-   if(shots.length)risky.push({p,damage:r.damage,height:tile(probe,p).h,range:Math.max(...shots.map(v=>distance(probe,p,v.pos)))});
+   const shots=state=>alive(state).filter(v=>v.team==='player'&&!reason(state,u.id,attack,v.pos));
+   const immediate=shots(probe);
+   if(immediate.length){risky.push({p,steps:1,height:tile(probe,p).h,range:Math.max(...immediate.map(v=>distance(probe,p,v.pos)))});continue;}
+   if(actor.ap<actionSpec(probe,u.id,moveAction).cost+actionSpec(probe,u.id,attack).cost)continue;
+   for(const [q,route] of routes(probe,actor,moveAction)){
+    if(route.damage)continue;
+    const next=checkpoint(probe);if(!act(next,u.id,moveAction,q).ok||next.outcome)continue;
+    const firing=shots(next);if(firing.length)risky.push({p,steps:2,height:tile(next,q).h,range:Math.max(...firing.map(v=>distance(next,q,v.pos)))});
+   }
   }
-  risky.sort((a,b)=>a.damage-b.damage||b.height-a.height||b.range-a.range||a.p-b.p);
+  risky.sort((a,b)=>a.steps-b.steps||b.height-a.height||b.range-a.range||a.p-b.p);
   if(risky.length&&act(s,u.id,moveAction,risky[0].p).ok)return {id:u.id,action:moveAction};
  }
  if(u.role!=='sentinel'&&moves.length&&nearest(moves[0][0])<nearest(u.pos)){act(s,u.id,moveAction,moves[0][0]);return {id:u.id,action:moveAction};}
