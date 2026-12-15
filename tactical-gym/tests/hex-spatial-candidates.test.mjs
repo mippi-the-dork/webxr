@@ -20,3 +20,24 @@ test('M04 compact alley permits immediate Vanguard engagement and Ranger follow-
  assert.ok(act(s,'v','strike',enemy.pos).ok);assert.ok(enemy.hp<hp);
  assert.ok(targets(s,'r','shoot').length>0);
 });
+
+import {plan,replay} from '../hex-planner.mjs';
+import {openingProbe} from '../hex-encounter-identity.mjs';
+import {beginEnemy,enemyAction} from '../hex-combat.mjs';
+test('M04 compact matched opening pressure and bounded replay diagnostic',()=>{
+ const rows=[];
+ for(const [id,c] of Object.entries(COMPACT_CANDIDATES))for(const variant of ['original','compact']){
+  const s=variant==='original'?encounterState(c.base):compactCandidate(id);
+  const opening=openingProbe(s),idle=checkpoint(s),startHP=s.units.filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+  assert.ok(beginEnemy(idle));let actions=0;
+  while(idle.phase==='enemy'&&!idle.outcome&&actions++<30)enemyAction(idle);
+  assert.ok(actions<30);
+  const idleHP=idle.units.filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+  const result=plan(s,{width:5,maxNodes:2400,maxDepth:32}),final=replay(s,result.steps);
+  assert.ok(validState(final));assert.equal(final.outcome,result.outcome);
+  assert.deepEqual(Object.fromEntries(final.units.map(u=>[u.id,u.hp])),result.hp);
+  const usage=Object.fromEntries(['v','r','g'].map(id=>[id,result.steps.filter(c=>c.kind==='act'&&c.id===id).length]));
+  rows.push({id,variant,tiles:s.tiles.length,enemyHP:s.units.filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0),openingAttacks:opening.directAttacks,terrainSetups:opening.improvedSetups,idleLoss:startHP-idleHP,outcome:final.outcome,round:final.round,remainingHP:final.units.filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0),fallen:final.units.filter(u=>u.team==='player'&&!u.hp).length,usage,nodes:result.nodes});
+ }
+ console.log('M04_COMPACT '+JSON.stringify(rows));
+});
