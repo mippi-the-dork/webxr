@@ -10,7 +10,7 @@ import {flowTrafficPolicy} from './road-flow-traffic-policy.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
 export function createRoadFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false,clearanceShortcut=true,adaptiveTraffic=true}={}){
  if(typeof viewFor!=='function'||!Number.isInteger(workBudget)||workBudget<1||!Number.isFinite(refreshInterval)||refreshInterval<0||!Number.isFinite(goalShift)||goalShift<=0||!Number.isFinite(densityStrength)||densityStrength<0||densityStrength>1||!Number.isFinite(densityInterval)||densityInterval<=0||![20,30,60].includes(separationHz))throw Error('Invalid flow scheduling settings');
- const clearance=getRoadClearanceMap(road),categories=createVehicleClearanceCategories(roster),chunks=createRoadChunkWindow(clearance.grid);
+ const clearance=getRoadClearanceMap(road),categories=createVehicleClearanceCategories(roster),chunks=createRoadChunkWindow(clearance.grid,road.solidObstacles?.length?{fullMap:true,maxActiveCells:clearance.grid.count}:{});
  const layers=categories.radii.map(r=>clearance.forRadius(r));
  const movement=createFlowMovement(road,{radiusFor:categories.radiusFor,profile,clearanceShortcut}),interceptors=createFlowMovement(road,{radiusFor:categories.radiusFor,profile,clearanceShortcut}),traffic=trafficEnabled?createRoadTraffic(road,{spacing:1.05,correctionSpeed:8,deepOverlapBoost:1}):null;
  let interceptFields=new Map(),forecast=null,lastRoleKey='',interceptCount=0;

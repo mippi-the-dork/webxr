@@ -19,7 +19,7 @@ export function roadCameraGroundBounds(view){
  }
  return {x0:Math.min(...points.map(p=>p.x)),x1:Math.max(...points.map(p=>p.x)),z0:Math.min(...points.map(p=>p.z)),z1:Math.max(...points.map(p=>p.z))};
 }
-export function createRoadChunkWindow(grid,{chunkCells=16,buffer=40,minRadius=100,maxActiveCells=65536,hysteresis=8}={}){
+export function createRoadChunkWindow(grid,{chunkCells=16,buffer=40,minRadius=100,maxActiveCells=65536,hysteresis=8,fullMap=false}={}){
  if(!grid||!Number.isInteger(chunkCells)||chunkCells<1||!Number.isInteger(maxActiveCells)||maxActiveCells<1||![buffer,minRadius,hysteresis].every(v=>Number.isFinite(v)&&v>=0))throw Error('Invalid chunk window settings');
  const size=grid.cellSize,columns=Math.ceil(grid.width/chunkCells),rows=Math.ceil(grid.depth/chunkCells);
  let current=null,revision=0;
@@ -38,7 +38,8 @@ export function createRoadChunkWindow(grid,{chunkCells=16,buffer=40,minRadius=10
     cz1:clamp(Math.floor(((required.z1+pad)/size-grid.minZ)/chunkCells),0,rows-1)
    };
   }
-  const inner=rect(0),outer=rect(hysteresis);
+  const whole={cx0:0,cx1:columns-1,cz0:0,cz1:rows-1};
+  const inner=fullMap?whole:rect(0),outer=fullMap?whole:rect(hysteresis);
   const covers=(a,b)=>a.cx0<=b.cx0&&a.cx1>=b.cx1&&a.cz0<=b.cz0&&a.cz1>=b.cz1;
   // Retain the previous window while it covers the required region, but
   // release obsolete chunks rather than growing without bound.
