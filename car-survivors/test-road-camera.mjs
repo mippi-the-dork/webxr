@@ -65,7 +65,7 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
  const marginFor=e=>vehicleClearance(e);
  const far=nodes.filter(n=>Math.hypot(n.x-player.x,n.z-player.z)>110&&!roadSpawnVisible(view,n,2,100)&&road.contains(n,2));
  assert.ok(far.length>0,id+' missing distant fixture');
- const enemies=Array.from({length:20},(_,i)=>({...far[i%far.length],kind:'car',size:.72,hp:7,maxHP:10,speed:5,velocity:4,trafficId:i,xp:3,headingReady:true}));
+ const enemies=Array.from({length:20},(_,i)=>({...far[i%far.length],kind:'car',size:.72,hp:7,maxHP:10,speed:5,velocity:4,trafficId:i,xp:3,yaw:0,headingReady:true}));
  enemies[0].kind='boss';enemies[1].frozen=2;enemies[2].crate=true;enemies[3].entry={};enemies[4].recycledAt=9;
  const originals=enemies.map(e=>({...e})),nav=createNavigationScheduler(road);
  nav.update(enemies,player,0,0);
