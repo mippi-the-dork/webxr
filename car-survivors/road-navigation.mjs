@@ -8,7 +8,8 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 import {handling,approach} from './handling.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required'}={}){
+ if(!['required','opportunistic'].includes(closeApproachPolicy))throw Error('Invalid close approach policy');
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(decisionInterval)||decisionInterval<0)throw Error('Invalid decision interval');
  if(!Number.isInteger(budget)||budget<1||!Number.isInteger(fieldLimit)||fieldLimit<1||![commitTime,goalShift,refreshTime,stallTime,fieldShift,fieldAge,retryTime].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid navigation scheduler settings');
@@ -48,7 +49,7 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   if(objective.direct&&road.contains(objective.goal,margin)&&!sweepRoadBoundary(road.boundary,e,objective.goal,margin,road.boundaryIndex))route={points:[{x:e.x,z:e.z},objective.goal]};
   if(closeApproaches&&trafficEnabled&&objective.kind==='pursuit'&&objective.direct&&route){
    const shoulder=closeApproachPoint(road,e,objective.goal,r.lateral,{margin});
-   if(shoulder)route={points:[{x:e.x,z:e.z},shoulder,objective.goal],requiredWaypoint:1};
+   if(shoulder)route={points:[{x:e.x,z:e.z},shoulder,objective.goal],requiredWaypoint:closeApproachPolicy==='required'?1:-1};
   }
   if(!route){
    const shared=field(objective.goal,now);
