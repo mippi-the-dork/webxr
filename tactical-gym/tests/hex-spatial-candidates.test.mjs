@@ -41,3 +41,30 @@ test('M04 compact matched opening pressure and bounded replay diagnostic',()=>{
  }
  console.log('M04_COMPACT '+JSON.stringify(rows));
 });
+
+import {IRREGULAR_CANDIDATES,irregularCandidate} from '../hex-spatial-candidates.mjs';
+import {makeHexBoard,hexDistance} from '../hex.mjs';
+test('M05 irregular candidates preserve connected traversable topology and baseline melee access',()=>{
+ for(const [id,c] of Object.entries(IRREGULAR_CANDIDATES)){
+  const s=irregularCandidate(id),p=spatialProfile(s),original=encounterState(c.base),board=makeHexBoard(s.coordinates);
+  assert.ok(validState(s));assert.equal(p.components,1);assert.equal(p.missing,c.layout.omit.length);
+  assert.equal(s.objective?.kind,original.objective?.kind);
+  for(const coord of c.layout.omit)assert.equal(board.index(coord),-1);
+  // Structural conventional access: ignore temporary unit occupancy, use the actual
+  // tile adjacency graph; Climb makes any upward elevation delta legal.
+  const seen=new Set([unit(s,'v').pos]),queue=[...seen];
+  for(let i=0;i<queue.length;i++)for(const n of board.neighbors(queue[i]))if(!s.tiles[n].wall&&!seen.has(n)){seen.add(n);queue.push(n);}
+  for(const enemy of s.units.filter(u=>u.team==='enemy'))assert.ok([...seen].some(i=>hexDistance(s.coordinates[i],s.coordinates[enemy.pos])===1),'Vanguard can reach adjacent terrain: '+id);
+  for(const site of s.objective?.zone??[])assert.ok(seen.has(site));
+  for(const hero of ['v','r','g'])assert.ok(targets(s,hero,'move').length>0);
+ }
+});
+test('M05 bridge retains two separate conventional crossings',()=>{
+ const s=irregularCandidate('bridge'),board=makeHexBoard(s.coordinates);
+ for(const r of [0,3])assert.ok(board.index([0,r])>=0);
+ for(const closed of [0,3]){
+  const blocked=board.index([0,closed]),seen=new Set([unit(s,'v').pos]),queue=[...seen];
+  for(let i=0;i<queue.length;i++)for(const n of board.neighbors(queue[i]))if(n!==blocked&&!s.tiles[n].wall&&!seen.has(n)){seen.add(n);queue.push(n);}
+  assert.ok(seen.has(unit(s,'m').pos));
+ }
+});
