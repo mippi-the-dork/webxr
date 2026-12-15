@@ -105,5 +105,51 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  await sparse.locator('#view-mode').click();await sparse.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d');
  assert.equal(Object.keys(JSON.parse(await sparse.locator('#view').getAttribute('data-tile-centers'))).length,35);
  assert.deepEqual(sparseErrors,[]);await sparse.close();console.log('HEX SPARSE PRESENTATION PASS');
+
+ // M10: inspect real route cards, not merely isolated SVG fixtures.
+ for(const width of [390,1280]){
+  const routePage=await browser.newPage({viewport:{width,height:844}}),errors=[];
+  routePage.on('pageerror',e=>errors.push(e.message));
+  await routePage.goto('http://localhost:8765/tactical-gym/');
+  async function fixture(boss){
+   return routePage.evaluate(async boss=>{
+    const e=await import('/tactical-gym/hex-expedition.mjs');
+    const r=e.newExpedition(17,null,36);
+    for(let i=0;i<=(boss?2:0);i++){
+     r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('fixture reward');
+     if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('fixture camp');
+     if(i<(boss?2:0)&&!e.enterNode(r,e.routeOptions(r)[0]))throw Error('fixture entry');
+    }
+    const saved=JSON.stringify(e.expeditionCheckpoint(r));localStorage.setItem(e.EXPEDITION_KEY,saved);
+    return {key:e.EXPEDITION_KEY,saved,options:e.routeOptions(r),counts:Object.fromEntries(e.routeOptions(r).map(id=>[id,e.routePreview(r,id).battle.coordinates.length]))};
+   },boss);
+  }
+  const scouted=await fixture(false);await routePage.reload();await routePage.locator('#title-continue').click();await routePage.locator('.route-choice').first().waitFor();
+  assert.equal(await routePage.locator('[data-inspect-route]').count(),scouted.options.length);
+  const id=scouted.options[0],card=routePage.locator('[data-route="'+id+'"]');
+  assert.equal(await card.locator('svg.route-miniature [data-coordinate]').count(),scouted.counts[id]);
+  assert.equal(await routePage.locator('.route-choice button button').count(),0);
+  await routePage.screenshot({path:'/tmp/tectonic-visual-review/routes-'+width+'.png'});
+  await routePage.locator('[data-inspect-route="'+id+'"]').click();await routePage.locator('.route-inspection').waitFor();
+  assert.equal(await routePage.locator('.route-inspection [data-coordinate]').count(),scouted.counts[id]);
+  assert.equal(await routePage.locator('.route-legend span').count(),6);
+  assert.equal(await routePage.evaluate(key=>localStorage.getItem(key),scouted.key),scouted.saved);
+  await routePage.screenshot({path:'/tmp/tectonic-visual-review/route-inspection-'+width+'.png'});
+  await routePage.getByRole('button',{name:'Back to routes',exact:true}).click();
+  assert.equal(await routePage.evaluate(()=>document.activeElement.dataset.inspectRoute),id);
+  const hidden=await fixture(true);await routePage.reload();await routePage.locator('#title-continue').click();await routePage.locator('.journey-route').first().waitFor();
+  assert.equal(await routePage.locator('.journey-route[data-concealed=true]').count(),hidden.options.length);
+  assert.equal(await routePage.locator('[data-inspect-route],.journey-route .route-enemies,.journey-route .route-facts,.journey-route .route-keywords,.journey-route [data-coordinate],.journey-route [data-team],.journey-route [data-condition]').count(),0);
+  const concealed=await routePage.locator('.journey-route .route-miniature').evaluateAll(ns=>ns.map(n=>n.outerHTML));
+  assert.ok(concealed.length>0&&concealed.every(x=>x===concealed[0]));
+  for(const b of await routePage.locator('.journey-route').all()){
+   assert.doesNotMatch(await b.innerText(),/playable tiles|Enemy HP|Enemy AP|Counterplay:/i);
+   assert.match(await b.innerText(),/Salvage on victory/);
+   assert.equal(await b.locator('[title],img').count(),0);
+  }
+  await routePage.screenshot({path:'/tmp/tectonic-visual-review/routes-concealed-'+width+'.png'});
+  assert.deepEqual(errors,[]);await routePage.close();
+ }
+ console.log('HEX ROUTE INTELLIGENCE PASS');
  const fallback=await browser.newPage({viewport:{width:390,height:844}});await fallback.route('**/hex-view.mjs*',route=>route.abort());await fallback.goto('http://localhost:8765/tactical-gym/');await fallback.locator('#title-practice').click();await fallback.waitForFunction(()=>document.querySelector('#stage').dataset.view==='2d'&&!document.querySelector('#view-mode').disabled&&document.querySelector('#stage').dataset.rendererError==='true');assert.equal(await fallback.locator('#board').isVisible(),true);assert.equal(await fallback.locator('#view').isVisible(),false);await openMovement(fallback);await fallback.getByRole('button',{name:'Move 1 AP',exact:true}).click();await fallback.locator('.tile[data-valid=true]').first().click();await fallback.locator('#combat-feedback').waitFor({state:'visible',timeout:3000});console.log('HEX STARTUP FALLBACK PASS');await fallback.close();
 }finally{await browser.close();}
