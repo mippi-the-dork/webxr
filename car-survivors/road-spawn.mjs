@@ -9,6 +9,11 @@ export function roadSpawnVisible(view,p,margin=0,padding=48){
  if(view.mode==='2d')return Math.abs(u)*view.scale<=view.width/2+padding+margin*view.scale&&Math.abs(v)*view.scale<=view.height/2+padding+margin*view.scale;
  // Conservative projection of the vehicle's enclosing box, including tall mounts.
  const tan=Math.tan(Math.PI/8),aspect=view.width/view.height;
+ // A box entirely behind the near plane is not visible. A box crossing
+ // the near plane remains conservatively visible.
+ const maxDepth=(2*view.distance+v+margin)/Math.SQRT2,minDepth=(2*view.distance+v-margin-5)/Math.SQRT2;
+ if(maxDepth<=.1)return false;
+ if(minDepth<=.1)return true;
  let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
  for(const x of [u-margin,u+margin])for(const z of [v-margin,v+margin])for(const y of [0,5]){
   const depth=(2*view.distance+z-y)/Math.SQRT2;
@@ -60,15 +65,17 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
 
 // A camera-relative recycle is a relocation, not a new enemy. Preserve health,
 // identity and stats. Never relocate an enemy that may still be visible.
-export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=Math.random,budget=8,cooldown=2,recycleDistance=100,padding=100,spawnPadding=48,marginFor,onRecycle=()=>{},eligible=e=>!e.crate&&!e.entry&&e.hp>0&&!(e.frozen>0)&&!['boss','overlord'].includes(e.kind)}={}){
+export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=Math.random,budget=8,attemptBudget=budget*2,cooldown=2,recycleDistance=100,padding=100,spawnPadding=48,marginFor,onRecycle=()=>{},eligible=e=>!e.crate&&!e.entry&&e.hp>0&&!(e.frozen>0)&&!['boss','overlord'].includes(e.kind)}={}){
  if(typeof marginFor!=='function')throw Error('Recycling requires vehicle clearance');
- if(!Number.isInteger(budget)||budget<0||![now,cooldown,recycleDistance,padding,spawnPadding].every(Number.isFinite)||cooldown<0||recycleDistance<0||padding<0||spawnPadding<0)throw Error('Invalid recycle settings');
+ if(!Number.isInteger(budget)||budget<0||!Number.isInteger(attemptBudget)||attemptBudget<0||![now,cooldown,recycleDistance,padding,spawnPadding].every(Number.isFinite)||cooldown<0||recycleDistance<0||padding<0||spawnPadding<0)throw Error('Invalid recycle settings');
  const live=enemies.filter(e=>e.hp>0),occupied=live.map(e=>({enemy:e,x:e.x,z:e.z,margin:marginFor(e)}));
- let moved=0,unavailable=0;
+ let moved=0,unavailable=0,attempted=0,deferred=0;
  for(const slot of occupied){
   if(moved>=budget)break;
   const e=slot.enemy;
   if(!eligible(e)||(e.recycledAt??-Infinity)+cooldown>now||Math.hypot(e.x-player.x,e.z-player.z)<=recycleDistance||roadSpawnVisible(view,e,slot.margin,padding))continue;
+  if(attempted>=attemptBudget){deferred++;continue}
+  attempted++;
   const p=roadSpawnPosition(road,points,view,player,slot.margin,{random,occupied:occupied.filter(q=>q!==slot),padding:spawnPadding,maxDistance:Math.min(150,recycleDistance-8)});
   if(!p){unavailable++;continue}
   Object.assign(e,p,{velocity:0,kx:0,kz:0,headingReady:false,formation:null,roadBypass:null,warning:0,chargeTime:0,abilityCooldown:2,recycledAt:now});
@@ -76,5 +83,5 @@ export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=M
   slot.x=e.x;slot.z=e.z;moved++;
   onRecycle(e);
  }
- return {moved,unavailable};
+ return {moved,unavailable,attempted,deferred};
 }

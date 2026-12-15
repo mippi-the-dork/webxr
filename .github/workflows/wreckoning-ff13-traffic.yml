@@ -1,0 +1,23 @@
+name: Wreckoning adaptive traffic comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wreckoning-ff13-traffic.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare fixed and adaptive separation on Gridlock
+        env:
+          WRECKONING_FF13_MAP: gridlock
+          WRECKONING_FF13_COUNT: '362'
+          WRECKONING_FF13_TRAFFIC: '1'
+        run: node car-survivors/test-road-ff13-performance.mjs

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import {flowTrafficPolicy} from './road-flow-traffic-policy.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
-import {createRoadCamera} from './road-camera.mjs';
-import {roadSpawnView} from './road-spawn.mjs';
+import {createRoadCamera,roadCameraWorld} from './road-camera.mjs';
+import {roadSpawnView,roadSpawnVisible,recycleRoadEnemies} from './road-spawn.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {enemyTypes} from './director.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
@@ -24,3 +24,15 @@ for(const adaptive of [false,true]){
 }
 assert.ok(rows[1].correction<rows[0].correction*.5);
 console.log('Flow offscreen traffic policy '+JSON.stringify(rows));
+
+// Near-plane regression: behind-camera traffic must not remain full-strength.
+const view3=roadSpawnView(cam,1280,720,'3d');
+const behind=roadCameraWorld(cam,0,-150),crossing=roadCameraWorld(cam,0,-2*cam.distance);
+assert.equal(roadSpawnVisible(view3,behind,3,160),false);
+assert.equal(roadSpawnVisible(view3,crossing,3,160),true);
+assert.equal(flowTrafficPolicy(view3,player,{...spec,...behind}).strength,.12);
+// Failed spawn searches must count against a separate work budget.
+const group=Array.from({length:20},()=>({...spec,...far,kind:'truck'}));
+const result=recycleRoadEnemies(road,[],view,player,group,0,{marginFor:vehicleClearance,budget:4,attemptBudget:8});
+assert.equal(result.attempted,8);assert.equal(result.unavailable,8);assert.equal(result.deferred,12);assert.equal(result.moved,0);
+console.log('Flow offscreen visibility and recycle work budget '+JSON.stringify(result));
