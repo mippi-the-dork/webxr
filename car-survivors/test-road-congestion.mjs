@@ -122,3 +122,50 @@ assert.ok(groupRuns[2].shoulderSamples>0,'Opportunistic policy did not generate 
 for(const run of groupRuns){
  console.log('Close pursuit acceptance '+JSON.stringify({mode:run.mode,absoluteContactTarget:18,absolutePassed:run.reached>=18,relativeContactPassed:run.reached>=groupRuns[0].reached-2,slowPassed:run.slowFraction<=groupRuns[0].slowFraction+.1,overlapImproved:run.meanOverlaps<groupRuns[0].meanOverlaps}));
 }
+
+// L10.1: independent traffic query cadence; physical simulation stays at 60Hz.
+const cadenceRuns=[];
+for(const hz of [60,30,15,5]){
+ const p={x:60,z:0,velocity:3,yaw:Math.PI/2};
+ const group=Array.from({length:64},(_,i)=>({x:30+(i%8)*1.7,z:(Math.floor(i/8)-3.5)*1.8,kind:i%4===0?'bike':'car',size:.72,speed:i%4===0?9:5,hp:10,mass:1,velocity:0,yaw:Math.PI/2,trafficId:i}));
+ const nav=createNavigationScheduler(road,{trafficEnabled:true,trafficDecisionInterval:hz===60?0:1/hz});
+ const contacted=new Set();let slow=0,samples=0,overlaps=0,peakQueries=0,priorQueries=0,peakAfterWarmup=0;
+ for(let step=0;step<720;step++){
+  if(step===360){p.yaw=-Math.PI/2;p.velocity=3}
+  p.x+=Math.sin(p.yaw)*p.velocity/60;
+  const q=nav.update(group,p,step/60,1/60),stats=nav.stats(),queries=stats.trafficDecisions-priorQueries;
+  priorQueries=stats.trafficDecisions;peakQueries=Math.max(peakQueries,queries);
+  if(step>=60)peakAfterWarmup=Math.max(peakAfterWarmup,queries);
+  assert.ok(q.planned<=8&&stats.fields<=8);
+  overlaps+=q.traffic.overlaps;
+  for(const e of group){
+   assert.ok(road.contains(e,vehicleClearance(e))&&Number.isFinite(e.velocity));
+   const d=Math.hypot(e.x-p.x,e.z-p.z);
+   if(d<3)contacted.add(e);
+   if(step>=120&&d>8){samples++;slow+=Number(e.velocity<1)}
+  }
+ }
+ const stats=nav.stats();
+ assert.equal(stats.trafficDecisions+stats.trafficReuse,64*720);
+ if(hz===60)assert.equal(stats.trafficDecisions,64*720);
+ else assert.ok(stats.trafficDecisions<=64*(12*hz+2),'Cadence exceeded expected query budget');
+ if(hz<60)assert.ok(peakAfterWarmup<64,'Traffic updates synchronized after warmup');
+ cadenceRuns.push({hz,decisions:stats.trafficDecisions,reused:stats.trafficReuse,peakQueries,peakAfterWarmup,contacts:contacted.size,meanOverlaps:overlaps/720,slowFraction:slow/Math.max(1,samples)});
+}
+console.log('Independent traffic cadence comparison '+JSON.stringify(cadenceRuns));
+// Explicit invalidation and thaw must refresh cached decisions immediately.
+const refreshNav=createNavigationScheduler(road,{trafficEnabled:true,trafficDecisionInterval:1});
+const refreshEnemy={x:30,z:0,kind:'car',size:.72,speed:5,hp:10,velocity:0,trafficId:1};
+const refreshPlayer={x:40,z:0,velocity:0,yaw:0};
+refreshNav.update([refreshEnemy],refreshPlayer,0,1/60);
+refreshNav.update([refreshEnemy],refreshPlayer,1/60,1/60);
+assert.equal(refreshNav.stats().trafficDecisions,1);
+refreshNav.invalidate(refreshEnemy);
+refreshNav.update([refreshEnemy],refreshPlayer,2/60,1/60);
+assert.equal(refreshNav.stats().trafficDecisions,2);
+refreshEnemy.frozen=1;
+refreshNav.update([refreshEnemy],refreshPlayer,3/60,1/60);
+refreshEnemy.frozen=0;
+refreshNav.update([refreshEnemy],refreshPlayer,4/60,1/60);
+assert.equal(refreshNav.stats().trafficDecisions,3);
+console.log('Traffic cadence invalidation and thaw fixtures passed');
