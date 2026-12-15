@@ -19,7 +19,8 @@ export function enemySimulationLOD(e,p,previous=null,forceHigh=false){
  while(tier>0&&d<lodRanges[tier-1]-(previous===null?0:4))tier--;
  return tier;
 }
-export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0,simulationLOD=false,simpleMovement=false}={}){
+export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShift=6,refreshTime=1.5,stallTime=1.25,fieldLimit=8,fieldShift=2,fieldAge=.25,retryTime=.5,trafficEnabled=false,decisionInterval=.1,profile=false,lateralEnabled=true,lateralHorizon=48,alternateApproaches=false,branchApproaches=false,closeApproaches=false,closeApproachPolicy='required',escapePressure=false,cacheSteeringClearance=true,trafficDecisionInterval=0,simulationLOD=false,simpleMovement=false,trafficPolicy='predictive',softSpacing=.9}={}){
+ if(!['predictive','soft'].includes(trafficPolicy)||!Number.isFinite(softSpacing)||softSpacing<=0||softSpacing>1.15)throw Error('Invalid traffic policy');
  if(!['required','opportunistic'].includes(closeApproachPolicy))throw Error('Invalid close approach policy');
  if(!(lateralHorizon>=24))throw Error('Invalid lateral horizon');
  if(!Number.isFinite(trafficDecisionInterval)||trafficDecisionInterval<0)throw Error('Invalid traffic decision interval');
@@ -30,7 +31,8 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
  const totals=Object.fromEntries(timingKeys.map(k=>[k,0]));let samples=0;
  const detail=profile?{waypoints:0,movementCollision:0}:null;
  const clock=()=>profile?performance.now():0;
- const traffic=trafficEnabled?createRoadTraffic(road):null;
+ const traffic=trafficEnabled?createRoadTraffic(road,trafficPolicy==='soft'?{spacing:softSpacing}:{}):null;
+ const predictive=!!traffic&&trafficPolicy==='predictive';
  let trafficStats={overlaps:0,corrected:0,blocked:0};
  let trafficDecisions=0,trafficReuse=0,nextTrafficPhase=0,nextEnemyId=0,serial=0,lastTime=-Infinity,stats={plans:0,fieldBuilds:0,fieldHits:0,deferred:0,failed:0,peakPlans:0};
  function field(goal,now,variant=0,exact=false){
@@ -120,10 +122,10 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
   const n=Math.min(budget,queue.length);stats.peakPlans=Math.max(stats.peakPlans,n);stats.deferred+=queue.length-n;
   for(let i=0;i<n;i++){const {e,r}=queue[i];plan(e,r,player,now,role(e))}
   if(profile){totals.planning+=clock()-mark;mark=clock()}
-  if(traffic)traffic.prepare(active);
+  if(predictive)traffic.prepare(active);
   // Keep physical movement and swept collision at the caller's full rate.
   // Refresh traffic decisions separately; spread subsequent queries over time.
-  const scales=traffic?new Map(active.map(e=>{
+  const scales=predictive?new Map(active.map(e=>{
    const r=records.get(e);
    if(e.frozen>0){r.trafficDue=-Infinity;r.trafficScale=1;return [e,1]}
    const interval=simulationLOD?lodTraffic[r.lod]:trafficDecisionInterval;
@@ -134,12 +136,12 @@ export function createNavigationScheduler(road,{budget=8,commitTime=.75,goalShif
    }else trafficReuse++;
    return [e,r.trafficScale];
   })):null;
-  if(traffic)for(const e of active){const r=records.get(e);if(e.frozen>0||scales.get(e)>=.9){r.passSide=0;continue}if(now>=r.passCheck&&now>=r.passUntil){r.passSide=traffic.passingSide(e,r.lateral);r.passCheck=now+.2;r.passUntil=now+(r.passSide?.65:0)}}
+  if(predictive)for(const e of active){const r=records.get(e);if(e.frozen>0||scales.get(e)>=.9){r.passSide=0;continue}if(now>=r.passCheck&&now>=r.passUntil){r.passSide=traffic.passingSide(e,r.lateral);r.passCheck=now+.2;r.passUntil=now+(r.passSide?.65:0)}}
   if(profile){totals.trafficDetection+=clock()-mark;mark=clock()}
   for(const e of active){
    const r=records.get(e);if(e.frozen>0)continue;
    const before={x:e.x,z:e.z};
-   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{margin:steeringClearance(e,r),speedScale:scales?.get(e)??1,decisionInterval:simulationLOD?lodWaypoint[r.lod]:decisionInterval,profile:detail,simpleMovement:simpleMovement&&['car','bike','truck'].includes(e.kind),trafficSide:traffic?(r.passSide||(r.lateral<0?-1:1)):0});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
+   if(r.follower){const q=steerRoadEnemy(e,r.follower,road,dt,{margin:steeringClearance(e,r),speedScale:scales?.get(e)??1,decisionInterval:simulationLOD?lodWaypoint[r.lod]:decisionInterval,profile:detail,simpleMovement:simpleMovement&&['car','bike','truck'].includes(e.kind),trafficSide:predictive?(r.passSide||(r.lateral<0?-1:1)):0});r.blocked=!!q.blocked&&!q.contact&&!q.arrived;
     r.stall=!q.arrived&&dist(before,e)<.01&&dt>0?r.stall+dt:0;
    }else{const h=e.handling||handling(null,e.kind);e.velocity=approach(e.velocity||0,0,30*h.braking,dt)}
    r.last={x:e.x,z:e.z};
