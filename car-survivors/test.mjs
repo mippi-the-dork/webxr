@@ -6,6 +6,7 @@ await import('./test-road-mesh.mjs');
 await import('./test-authored-roads.mjs');
 await import('./test-road-dressing.mjs');
 await import('./test-road-runtime.mjs');
+await import('./test-road-surface-grid.mjs');
 await import('./test-road-collision.mjs');
 await import('./test-road-sweep.mjs');
 await import('./test-road-camera.mjs');
