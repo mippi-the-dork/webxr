@@ -977,3 +977,7 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 #dialog .route-choice>.journey-route .route-miniature{max-height:174px;}
 #dialog .route-inspection-back{min-height:40px;}
 @media(max-width:520px){#dialog .route-map-detail{height:clamp(210px,36vh,320px);padding:6px;}}
+
+/* E4F: explicit encounter commitment, including a single available route. */
+#dialog .route-heading{margin:0;font-size:16px;color:#244e50;}
+#dialog .journey-route .route-enter{grid-column:1/-1;display:grid;place-items:center;min-height:34px;padding:6px;background:#174f53;color:#fff1e6;border-radius:6px;font-size:12px;margin-top:4px;}
