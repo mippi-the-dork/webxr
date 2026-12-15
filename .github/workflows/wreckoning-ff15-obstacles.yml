@@ -1,0 +1,29 @@
+name: Wreckoning solid obstacle performance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/wreckoning-ff15-obstacles.yml'
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [gridlock, final]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare obstacle-free and obstacle-aware navigation
+        env:
+          WRECKONING_FF13_MAP: ${{ matrix.map }}
+          WRECKONING_FF13_COUNT: '362'
+          WRECKONING_FF13_ENDURANCE: '1'
+          WRECKONING_FF15_OBSTACLES: '1'
+          WRECKONING_FF14_CAMERA: '3d'
+        run: node car-survivors/test-road-ff13-performance.mjs
