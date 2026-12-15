@@ -17,7 +17,7 @@ export function actionOverlay(s,id,mode,target){
  if(!mode||target===null)return null;
  const p=previewAction(s,id,mode,target);if(!p.ok)return null;
  const u=unit(s,id);
- const path=['move','reposition'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap','volley','pinning','lunge','dash','hook','tether','flare','scatter','siphon','transpose','exchange','strike','cleave','bulwark','shove','riposte','sweep'].includes(mode)?[u.pos,target]:[];
+ const path=['move','reposition','climb'].includes(mode)?[u.pos,...reachable(s,u,mode).get(target)]:['shoot','snipe','pebble','leap','volley','pinning','lunge','dash','hook','tether','flare','scatter','siphon','transpose','exchange','strike','cleave','bulwark','shove','riposte','sweep'].includes(mode)?[u.pos,target]:[];
  const overlay={path,moves:p.moves??[],terrain:p.terrainChanges??[],impacts:p.impacts??[],damage:p.damage,details:p.damageDetails??[],laneChanges:p.laneChanges??[],cooperation:p.cooperation??[]};return {...overlay,tactical:tacticalPreview(s,id,mode,target,overlay)};
 }
 
@@ -38,7 +38,7 @@ export function combatCues(before,after){
  const fresh=start>=0?after.events.slice(start):events;
  const action=fresh.find(e=>e.type==='action'),actor=action?unit(before,action.id):null;
  const moves=before.units.filter(u=>u.hp>0&&unit(after,u.id).pos!==u.pos).map(u=>{
-  const v=unit(after,u.id),path=actor?.id===u.id&&['move','reposition'].includes(action?.action)?reachable(before,u,action.action).get(v.pos):null;
+  const v=unit(after,u.id),path=actor?.id===u.id&&['move','reposition','climb'].includes(action?.action)?reachable(before,u,action.action).get(v.pos):null;
   return {id:u.id,from:u.pos,to:v.pos,pushed:fresh.some(e=>e.type==='push'&&e.id===u.id),path:[u.pos,...(path??[v.pos])]};
  });
  const terrain=after.tiles.flatMap((t,i)=>t.h!==before.tiles[i].h||t.surface!==before.tiles[i].surface||t.wall!==before.tiles[i].wall||t.immutable!==before.tiles[i].immutable?[{pos:i,from:before.tiles[i].h,to:t.h,fromSurface:before.tiles[i].surface,toSurface:t.surface,fromWall:before.tiles[i].wall,toWall:t.wall,fromImmutable:before.tiles[i].immutable,toImmutable:t.immutable}]:[]);
