@@ -65,3 +65,35 @@ for(const branchApproaches of [false,true]){
 }
 assert.ok((runs[0].north>20&&runs[1].south<-20)||(runs[0].south<-20&&runs[1].north>20),'Vehicles did not physically traverse opposite branches');
 console.log('Physical opposite branch traversal '+JSON.stringify(runs));
+
+// Moving-target interception on a real T junction. Compare with ordinary pursuit.
+const junctionGraph=buildRoadGraph([{id:'main',points:[P(0,0),P(50,0),P(120,0)]},{id:'side',points:[P(50,0),P(50,50)]}],{width:36});
+const js=buildRoadSurface(junctionGraph),jb=extractRoadBoundaries(js),ji=createBoundaryIndex(jb);
+const junctionRoad={map:{graph:junctionGraph},boundary:jb,boundaryIndex:ji,contains:(p,m=0)=>surfaceContains(js,p)&&(m===0||nearestRoadBoundary(jb,p).distance>=m)};
+const interceptRuns=[];
+for(const escapePressure of [false,true]){
+ const player={x:40,z:0,velocity:10,yaw:Math.PI/2};
+ const enemy={x:64,z:10,kind:'car',size:.72,speed:9,hp:10,velocity:0,yaw:Math.PI,trafficId:4};
+ const scheduler=createNavigationScheduler(junctionRoad,{trafficEnabled:true,escapePressure,lateralEnabled:false});
+ let initialKind=null,minDistance=Infinity,contactAt=null,interceptFrames=0,returnedToPursuit=false;
+ for(let step=0;step<360;step++){
+  const q=scheduler.update([enemy],player,step/60,1/60);
+  const kind=scheduler.recordFor(enemy).objective.kind;
+  if(step===0)initialKind=kind;
+  if(kind==='escape-pressure')interceptFrames++;
+  if(interceptFrames&&kind==='pursuit')returnedToPursuit=true;
+  assert.ok(q.planned<=8&&scheduler.stats().fields<=8);
+  assert.ok(junctionRoad.contains(enemy,vehicleClearance(enemy)));
+  const d=Math.hypot(enemy.x-player.x,enemy.z-player.z);
+  minDistance=Math.min(minDistance,d);
+  if(d<3&&contactAt===null)contactAt=step/60;
+  player.x+=player.velocity/60;
+ }
+ interceptRuns.push({escapePressure,initialKind,minDistance,contactAt,interceptFrames,returnedToPursuit,fieldBuilds:scheduler.stats().fieldBuilds});
+}
+console.log('Physical escape pressure comparison '+JSON.stringify(interceptRuns));
+assert.equal(interceptRuns[0].initialKind,'pursuit');
+assert.equal(interceptRuns[1].initialKind,'escape-pressure');
+assert.ok(interceptRuns[1].returnedToPursuit,'Escape pressure did not resume pursuit');
+// Contact rate is experimental gameplay acceptance, not a structural invariant.
+console.log('Escape pressure physical acceptance '+JSON.stringify({contactAchieved:interceptRuns[1].contactAt!==null,improvedClosestApproach:interceptRuns[1].minDistance<=interceptRuns[0].minDistance,earlierContact:interceptRuns[1].contactAt!==null&&(interceptRuns[0].contactAt===null||interceptRuns[1].contactAt<=interceptRuns[0].contactAt)}));
