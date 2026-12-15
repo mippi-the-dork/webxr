@@ -99,3 +99,21 @@ Climb is shared recovery, not a fourth combat identity. Keep its two-AP cost and
 S05-A acceptance: verify each base kit retains its exclusive tools, common traversal does not replace specialist traversal, and a solo Geomancer retains the existing emergency attack under current rules. No stat changes justified by this contract alone.
 
 S05-B: review Move/Reposition in light of universal Climb and existing Scout/Pathfinder hooks; measure route outcomes (destination, damage and AP), not just target overlap. Prefer avoiding redundant presentation over removing mechanical choices. S05-C: deliberate cooperation fixtures, including elevation access and friendly Shove, before any numerical buffs.
+
+
+## M — Battlefield spatial diversity initiative
+
+Requested direction: use board size, irregular silhouettes, interior missing cells, and independently authored player/enemy deployments to create distinct tactical problems. Pause S05-E4 until foundational spatial work is validated.
+
+Dead tiles are absent axial coordinates, not walls, mud, water, or height -2. Existing makeHexBoard and movementRoutes already support sparse geometry. Ordinary movement and Climb cannot traverse a missing cell; Raise/Lower cannot target it. Existing ranged line checks may cross empty space and Leap can cross gaps to a legal landing. Existing shoveLanding treats any absent destination as an edge; preserve its current damage/non-displacement semantics initially, and verify that previews explain both internal and external edges. Do not introduce falling into the void or construction of new tiles without a separate design decision.
+
+M01: audit current spatial utilization, ring occupancy, deployment separation, objectives, and existing sparse geometry tests.
+M02: authoring contract for optional omitted coordinates and per-hero spawn/facing; validate duplicate/out-of-bounds/missing coordinates, walls, occupancy, objective and deployment validity, connected conventional traversable topology. Preserve old coordinate ordering and saved layout versions.
+M03: renderer, hit testing, overlays, camera framing, edge effects, AI pathfinding, LOS and displacement regressions on sparse boards in both 2D and 3D.
+M04: compact maps and asymmetric close-range deployments.
+M05: irregular silhouettes, internal voids, chokepoints and alternate routes.
+M06: large maps with separated threats, distributed objectives and split squad deployments.
+M07: versioned encounter candidates; use matched bounded policies and human playtest before replacing existing layouts.
+M08: expedition size/shape/deployment distribution, performance and compatibility validation.
+
+Start with connected maps, not disconnected islands that require an optional Stone or a specialist ability to reach. Avoid adding new mechanics solely to justify map shapes. A missing tile should create a decision, not an unavoidable stall. No broad layout replacements before validation.
