@@ -1,0 +1,28 @@
+name: Wreckoning L10 combined performance
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'car-survivors/test-road-l10-performance.mjs'
+      - '.github/workflows/wreckoning-l10-performance.yml'
+permissions:
+  contents: read
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        map: [scrap-city, terminal, gridlock, training, final]
+        population: [200, 362]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Compare reference and optimized simulation
+        env:
+          WRECKONING_L10_MAP: ${{ matrix.map }}
+          WRECKONING_L10_COUNT: ${{ matrix.population }}
+        run: node car-survivors/test-road-l10-performance.mjs
