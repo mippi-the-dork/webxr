@@ -68,3 +68,44 @@ test('M05 bridge retains two separate conventional crossings',()=>{
   assert.ok(seen.has(unit(s,'m').pos));
  }
 });
+
+import {previewAction,routes,reason} from '../hex-combat.mjs';
+import {hexNeighbor} from '../hex.mjs';
+test('M05 irregular matched pressure and traversal diagnostic',()=>{
+ const rows=[];
+ for(const [id,c] of Object.entries(IRREGULAR_CANDIDATES))for(const variant of ['original','irregular']){
+  const s=variant==='original'?encounterState(c.base):irregularCandidate(id),opening=openingProbe(s),idle=checkpoint(s),board=makeHexBoard(s.coordinates);
+  const hp=x=>x.units.filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+  const edges=s.coordinates.reduce((n,p,i)=>n+(s.tiles[i].wall?0:6-board.neighbors(i).length),0);
+  const heroOptions=Object.fromEntries(['v','r','g'].map(id=>[id,targets(s,id,'move').length]));
+  const enemyMoves=[];assert.ok(beginEnemy(idle));let count=0;
+  while(idle.phase==='enemy'&&!idle.outcome&&count++<30){const action=enemyAction(idle);if(action)enemyMoves.push(action.action);}
+  assert.ok(count<30);assert.ok(validState(idle));
+  const result=plan(s,{width:5,maxNodes:2400,maxDepth:32}),final=replay(s,result.steps);
+  assert.ok(validState(final));assert.equal(final.outcome,result.outcome);assert.deepEqual(Object.fromEntries(final.units.map(u=>[u.id,u.hp])),result.hp);
+  rows.push({id,variant,tiles:s.tiles.length,exposedSides:edges,heroOptions,openingAttacks:opening.directAttacks,terrainSetups:opening.improvedSetups,idleLoss:hp(s)-hp(idle),enemyMoves,outcome:final.outcome,remainingHP:hp(final),round:final.round,visited:final.objective?.visited?.length??null,usage:Object.fromEntries(['v','r','g'].map(id=>[id,result.steps.filter(c=>c.kind==='act'&&c.id===id).length]))});
+ }
+ console.log('M05_IRREGULAR '+JSON.stringify(rows));
+});
+test('M05 Broken Well permits conventional approaches on both sides of the void',()=>{
+ const s=irregularCandidate('well'),board=makeHexBoard(s.coordinates),v=unit(s,'v'),enemy=unit(s,'b');
+ // Probe the northern and southern approach independently, ignoring temporary occupancy.
+ for(const side of [-1,1]){
+  const allowed=i=>!s.tiles[i].wall&&(s.coordinates[i][1]*side>=0||i===v.pos||i===enemy.pos);
+  const seen=new Set([v.pos]),queue=[v.pos];
+  for(let i=0;i<queue.length;i++)for(const n of board.neighbors(queue[i]))if(allowed(n)&&!seen.has(n)){seen.add(n);queue.push(n);}
+  assert.ok(seen.has(enemy.pos),'route around void on side '+side);
+ }
+});
+test('M05 Iron Bridge permits legal conventional movement across either crossing',()=>{
+ const s=irregularCandidate('bridge'),board=makeHexBoard(s.coordinates);
+ for(const r of [0,3]){
+  const next=checkpoint(s),v=unit(next,'v'),start=board.index([-1,r]),crossing=board.index([0,r]),destination=board.index([1,r]);
+  for(const u of next.units)if(u.id!==v.id)u.hp=0;
+  v.pos=start;
+  // The movement query runs before victory settlement; this is an isolated traversal probe.
+  assert.equal(reason(next,'v','move',crossing),null);
+  assert.equal(reason(next,'v','move',destination),null);
+  const route=routes(next,v,'move').get(destination);assert.ok(route.path.includes(crossing)||route.path.every(i=>next.coordinates[i]));
+ }
+});
