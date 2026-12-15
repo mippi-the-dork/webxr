@@ -31,11 +31,14 @@ test('authored campaign preview: training, shared camera, combat and view switch
  await expect.poll(async()=>(await state()).contained).toBe(true);
  const start=await state();
  await page.locator('#view').click();await expect(page.locator('#flat')).toBeVisible();
- // Use all cardinal directions so a start near a road shoulder cannot prevent movement.
- for(const key of ['d','w','a','s']){
-  await page.keyboard.down(key);await page.waitForTimeout(950);await page.keyboard.up(key);
-  expect((await state()).contained).toBe(true);
- }
+ // Follow the actual starting road heading using the same screen-space
+ // steering convention as the player. Do not repeatedly reverse steering
+ // before the acceleration/turning model can leave the six-unit start gate.
+ const dx=Math.sin(start.yaw),dz=Math.cos(start.yaw);
+ const length=120,px=640+dx*length,py=360+dz*length;
+ await page.mouse.move(px,py);await page.mouse.down();
+ try{await expect.poll(async()=>{const q=await state();return q.started},{timeout:15000,message:'Drive beyond the starting area using the road-aligned heading'}).toBe(true)}finally{await page.mouse.up()}
+ expect((await state()).contained).toBe(true);
  await expect.poll(async()=>(await state()).time,{timeout:10000}).toBeGreaterThan(0);
  await expect.poll(async()=>(await state()).enemies,{timeout:10000}).toBeGreaterThan(0);
  await expect.poll(async()=>(await state()).fields,{timeout:10000}).toBeGreaterThan(0);
