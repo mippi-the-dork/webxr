@@ -108,3 +108,40 @@ for(const count of [200,362]){
  gridTimings.push({count,originalMs:median(timings.original),numericMs:median(timings.numeric),checksum:expected});
 }
 console.log('Paired numeric spatial grid benchmark '+JSON.stringify(gridTimings));
+
+// Isolate projection pruning from the spatial-grid optimization. Compare exact
+// decisions in sparse and dense populations, including stopped/frozen vehicles.
+const unpruned=createRoadTraffic(flat,{pruneTrafficMath:false}),pruned=createRoadTraffic(flat,{pruneTrafficMath:true});
+let mathDecisions=0;
+for(let trial=0;trial<120;trial++){
+ const count=[2,32,200,362][trial%4],width=[6,20,80][trial%3];
+ const items=Array.from({length:count},(_,i)=>make((rand()-.5)*width,(rand()-.5)*Math.min(width,24),{yaw:i%4===0?Math.PI/2:rand()*Math.PI*2,velocity:i%5===0?0:rand()*12,speed:3+rand()*6,frozen:i%11===0?2:0,hp:i%17===0?0:10,entry:i%19===0?{}:null}));
+ unpruned.prepare(items);pruned.prepare(items);
+ for(const e of items){
+  assert.equal(pruned.speedScale(e),unpruned.speedScale(e));
+  for(const preference of [-1,1])assert.equal(pruned.passingSide(e,preference),unpruned.passingSide(e,preference));
+  mathDecisions+=3;
+ }
+}
+console.log('Traffic projection pruning equivalence passed '+mathDecisions+' decisions');
+// Same grid, same population and same evaluation order. Time only queries;
+// report both dense and dispersed traffic rather than assume uniform benefits.
+const mathTimings=[];
+for(const count of [200,362])for(const width of [12,60]){
+ const items=Array.from({length:count},(_,i)=>make((rand()-.5)*width,(rand()-.5)*Math.min(width,24),{yaw:rand()*Math.PI*2,velocity:rand()*9,speed:3+rand()*6,frozen:i%13===0?2:0}));
+ unpruned.prepare(items);pruned.prepare(items);
+ const timings={original:[],pruned:[]};let expected=null;
+ for(let round=0;round<24;round++)for(const mode of round%2?['pruned','original']:['original','pruned']){
+  const t=mode==='original'?unpruned:pruned,start=performance.now();let checksum=0;
+  for(let frame=0;frame<10;frame++)for(const e of items){
+   const scale=t.speedScale(e);checksum+=scale;
+   if(scale<.9)checksum+=t.passingSide(e,1);
+  }
+  const elapsed=performance.now()-start;
+  if(expected===null)expected=checksum;else assert.equal(checksum,expected);
+  if(round>=4)timings[mode].push(elapsed/10);
+ }
+ const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+ mathTimings.push({count,width,originalMs:median(timings.original),prunedMs:median(timings.pruned),checksum:expected});
+}
+console.log('Paired traffic projection benchmark '+JSON.stringify(mathTimings));
