@@ -150,7 +150,7 @@ test('E6D9 Iron Bridge stalled-state approach diagnostic',async()=>{
  const approach=s=>s.units.filter(u=>u.team==='player'&&u.hp>0).reduce((n,u)=>{const foes=s.units.filter(e=>e.team==='enemy'&&e.hp>0);return n+(foes.length?Math.min(...foes.map(e=>distance(s,u,e))):0);},0);
  for(const f of fixtures){
   const layout=structuredClone(IRREGULAR_CANDIDATES.bridge.layout);layout.h.push([3,0,1]);
-  const s=encounterState('ironbridge',profiles.find(([p])=>p===f.profile)[1],builds[f.build],12,layout);
+  let s=encounterState('ironbridge',profiles.find(([p])=>p===f.profile)[1],builds[f.build],12,layout);
   for(let round=1;round<=10;round++){for(const a of f.trace.filter(t=>t.round===round))assert.ok(act(s,a.id,a.action,a.target).ok);end(s);}
   assert.deepEqual(hp(s),f.hp);assert.equal(enemyHP(s),f.enemyHP);assert.ok(!s.outcome);
   const start=copy(s),trace=[],phases=[];
