@@ -312,6 +312,23 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   const id=scouted.options[0],card=routePage.locator('[data-route="'+id+'"]');
   assert.equal(await card.locator('svg.route-miniature [data-coordinate]').count(),scouted.counts[id]);
   assert.equal(await routePage.locator('.route-choice button button').count(),0);
+
+  // S06 UI-B3: real route inspection must not commit or change persistence.
+  const tip=routePage.locator('#hex-context-inspector');
+  await card.hover();await tip.waitFor({state:'visible'});
+  assert.match(await tip.innerText(),/Counterplay:/);
+  const bounds=await tip.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=845);
+  await routePage.keyboard.press('Escape');await tip.waitFor({state:'hidden'});assert.equal(await routePage.locator('#dialog').isVisible(),true);
+  await routePage.keyboard.press('Tab');await card.focus();await tip.waitFor({state:'visible'});await routePage.keyboard.press('Escape');
+  // Synthetic touch pointer sequence tests the hold timer and release-click guard.
+  await card.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:7,clientX:50,clientY:50});
+  await tip.waitFor({state:'visible'});await card.dispatchEvent('pointerup',{pointerType:'touch',pointerId:7});await card.dispatchEvent('click');
+  assert.equal(await tip.isVisible(),true);assert.equal(await routePage.evaluate(key=>localStorage.getItem(key),scouted.key),scouted.saved);
+  await routePage.keyboard.press('Escape');
+  await card.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:8,clientX:50,clientY:50});
+  await card.dispatchEvent('pointermove',{pointerType:'touch',pointerId:8,clientX:80,clientY:50});
+  await routePage.waitForTimeout(500);assert.equal(await tip.isVisible(),false);await card.dispatchEvent('pointerup',{pointerType:'touch',pointerId:8});
+  console.log('HEX CONTEXT INSPECTION PASS',width);
   await routePage.screenshot({path:'/tmp/tectonic-visual-review/routes-'+width+'.png'});
   await routePage.locator('[data-inspect-route="'+id+'"]').click();await routePage.locator('.route-inspection').waitFor();
   assert.equal(await routePage.locator('.route-inspection [data-coordinate]').count(),scouted.counts[id]);
