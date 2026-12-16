@@ -1,12 +1,12 @@
 // Shared visual-only placement, independent of gameplay RNG.
 // A boundary distance certificate keeps entire decorative footprints off the road.
-import {scenery} from './scenery.mjs';
-import {surfaceLayout} from './surface.mjs';
+import {sceneryDefinitions} from './scenery.mjs';
+import {surfaceDefinitions} from './surface.mjs';
 import {createRoadSpawnCandidates} from './road-spawn.mjs';
 const cache=new WeakMap();
 export function authoredScenery(road){
  if(cache.has(road))return cache.get(road);
- const source=scenery(road.id),buildings=[],trees=[],lamps=[],benches=[],patches=[],used=[];
+ const source=sceneryDefinitions(road.id),buildings=[],trees=[],lamps=[],benches=[],patches=[],used=[];
  const segments=road.boundary.segments.filter(s=>!road.solidObstacles?.some(o=>Math.hypot(s.a.x-o.x,s.a.z-o.z)<=o.radius+.01));
  const length=segments.map(s=>Math.hypot(s.b.x-s.a.x,s.b.z-s.a.z)),total=length.reduce((a,b)=>a+b,0);
  function at(distance){let i=0;while(i<segments.length-1&&distance>length[i])distance-=length[i++];const s=segments[i],l=length[i],t=distance/l;return {x:s.a.x+(s.b.x-s.a.x)*t,z:s.a.z+(s.b.z-s.a.z)*t,nx:(s.b.z-s.a.z)/l,nz:-(s.b.x-s.a.x)/l}}
@@ -25,7 +25,7 @@ export function authoredScenery(road){
  place(source.trees,trees,t=>t.width*.65,2);
  place(source.lamps,lamps,()=>1,1.5);
  place(source.benches,benches,()=>1,2);
- const candidates=createRoadSpawnCandidates(road,{step:4,layout:'regular'}),surface=surfaceLayout(road.id);
+ const candidates=createRoadSpawnCandidates(road,{step:4,layout:'regular'}),surface=surfaceDefinitions(road.id);
  for(let i=0;i<surface.length;i++){const q=surface[i],p=candidates[Math.floor((i+.5)*candidates.length/surface.length)];if(p&&road.contains(p,Math.hypot(q.w,q.l)/2))patches.push({...q,...p})}
  const result={buildings,trees,lamps,benches,patches};cache.set(road,result);return result;
 }

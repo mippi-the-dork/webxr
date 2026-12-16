@@ -12,3 +12,12 @@ for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final
  rows.push({id,buildings:q.buildings.length,trees:q.trees.length,lamps:q.lamps.length,benches:q.benches.length,patches:q.patches.length});
 }
 console.log('FF15.5b authored scenery '+JSON.stringify(rows));
+
+import {sceneryDefinitions} from './scenery.mjs';
+import {surfaceDefinitions} from './surface.mjs';
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
+ const source=sceneryDefinitions(id),surface=surfaceDefinitions(id);
+ for(const item of [...source.buildings,...source.trees,...source.lamps,...source.benches,...surface])for(const key of ['x','z','angle','radius'])assert.ok(!(key in item),id+' obsolete '+key);
+ assert.deepEqual(source,sceneryDefinitions(id));assert.deepEqual(surface,surfaceDefinitions(id));
+}
+console.log('Position-independent scenery and surface definitions passed');
