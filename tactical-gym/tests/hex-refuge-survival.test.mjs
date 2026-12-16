@@ -94,3 +94,18 @@ test('E6C7 Refuge bounded defensive turn search',()=>{
   console.log('S05_E6C7 '+JSON.stringify({variant,profile,hp:hp(s),enemyHP:enemyHP(s),outcome:s.outcome,phases,trace}));
  }
 });
+
+test('E6C8 Refuge matched job and synergy build sensitivity',async()=>{
+ const {MODIFIERS}=await import('../hex-combat.mjs');
+ // Synthetic legal Stone combinations, not claims about acquisition frequency.
+ const builds={control:[],defensive:['sentineljob','pathfinder','lifebinder'],offensive:['lancer','volleyjob','geomagus'],coordination:['faultstrike','followthrough','markedearth']};
+ for(const [build,mods] of Object.entries(builds)){
+  assert.ok(mods.every(m=>MODIFIERS[m]));
+  for(const variant of ['control','vanguard-open-center'])for(const [profile,health] of profiles){
+   const start=refugeExperiment(variant,health,mods),before=JSON.stringify(start);
+   assert.deepEqual(start.modifiers,mods);
+   const result=play(start,'survival');assert.equal(JSON.stringify(start),before);
+   console.log('S05_E6C8 '+JSON.stringify({build,mods,variant,profile,...result}));
+  }
+ }
+});
