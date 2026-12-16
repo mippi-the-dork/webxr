@@ -373,3 +373,27 @@ test('E5I3 matched Classic recovery opportunity experiment',()=>{
  }
  console.log('S05_E5I3 '+JSON.stringify(rows));cache.clear();
 });
+
+test('E5I4 Classic recovery camp presentation and checkpoint round trip',async()=>{
+ const {expeditionCheckpoint}=await import('../hex-expedition.mjs');
+ const {campGroups,campCardData,departEmptyCamp}=await import('../hex-camp-presentation.mjs');
+ const r=newExpedition(17,null,12);r.classicRecoveryCamp=1;
+ r.battle.units.find(u=>u.id==='v').hp=0;
+ r.battle.units.find(u=>u.id==='r').hp=1;
+ r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
+ const restored=JSON.parse(JSON.stringify(expeditionCheckpoint(r)));
+ assert.ok(validExpedition(restored));assert.equal(restored.classicRecoveryCamp,1);
+ assert.deepEqual(campOptions(restored),campOptions(r));
+ assert.deepEqual(campGroups(restored).map(g=>g.id),['hearth','departure']);
+ assert.equal(departEmptyCamp(restored),false);
+ const rescue=campCardData(restored,'rescue-v'),treat=campCardData(restored,'rest-r');
+ assert.deepEqual(rescue.health.map(h=>[h.id,h.before,h.after]),[['v',0,6]]);
+ assert.deepEqual(treat.health.map(h=>[h.id,h.before,h.after]),[['r',4,8]]);
+ for(const card of [rescue,treat]){assert.deepEqual(card.gained,[]);assert.deepEqual(card.lost,[]);assert.equal(card.salvage.before,card.salvage.after);}
+ const legacy=structuredClone(restored);delete legacy.classicRecoveryCamp;assert.ok(validExpedition(legacy));assert.deepEqual(campOptions(legacy),[]);
+ const declined=structuredClone(restored);assert.ok(chooseCamp(declined,'leave'));assert.equal(declined.hp.v,0);assert.deepEqual(campOptions(declined),[]);
+ const treated=structuredClone(restored);assert.ok(chooseCamp(treated,'rest-r'));assert.equal(treated.hp.r,8);assert.equal(treated.hp.v,0);assert.deepEqual(campOptions(treated),[]);
+ assert.ok(chooseCamp(restored,'rescue-v'));const resumed=JSON.parse(JSON.stringify(expeditionCheckpoint(restored)));
+ assert.ok(validExpedition(resumed));assert.equal(resumed.hp.v,6);assert.deepEqual(campOptions(resumed),[]);assert.equal(chooseCamp(resumed,'rescue-v'),false);
+ assert.ok(enterNode(resumed,routeOptions(resumed)[0]));assert.ok(validExpedition(resumed));
+});
