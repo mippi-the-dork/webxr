@@ -69,7 +69,7 @@ test('authored campaign preview: training, shared camera, combat and view switch
  await expect(page.locator('html')).toHaveAttribute('data-road-mode','authored');expect(errors).toEqual([]);
 });
 
-for(const [suffix,expected] of [['','authored'],['?authored=0','legacy']])test('training campaign road selection: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
+for(const [suffix,expected] of [['','authored'],['?authored=0','authored'],['?authored=1','authored']])test('training campaign authored road compatibility: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
 
 test('authored rendering scales across fixed population tiers without progression',async({page})=>{
  test.setTimeout(420000);
