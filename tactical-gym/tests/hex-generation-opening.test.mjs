@@ -121,3 +121,50 @@ test('E7D1 bounded opening quality screen for curated encounters',()=>{
  // from candidate IDs and the batch seed; avoid dumping every combat state.
  console.log('S05_E7D1_REVIEW '+JSON.stringify(rows.filter(r=>r.flags.some(f=>['idle-defeat','best-response-defeat','no-improving-single-action','one-action-victory'].includes(f))).map(({id,objective,opening,flags})=>({id,objective,opening,flags}))));
 });
+
+
+// E7D2 checkpoint: E7D1 CI 609/609. Sample twelve objective families,
+// excluding six weak opening responses. Two health profiles, at most eight
+// rounds and eight actions per round. Greedy policy, not a solvability proof.
+function playSample(start,injured){
+ let s=copy(start);
+ if(injured)for(const u of living(s,'player'))u.hp=Math.max(1,Math.floor(u.hp*.65));
+ let rounds=0,actions=0;
+ while(!s.outcome&&rounds<8){
+  for(let step=0;step<8&&!s.outcome;step++){
+   let best=null,rank=value(s);
+   for(const u of living(s,'player'))for(const action of unitActions(s,u.id)){
+    for(const target of targets(s,u.id,action)){
+     const next=copy(s);
+     if(!act(next,u.id,action,target).ok)continue;
+     const v=value(next);
+     if(v>rank+1e-9){rank=v;best=next;}
+    }
+   }
+   if(!best)break;
+   s=best;actions++;
+  }
+  if(!s.outcome)s=enemyPhase(s);
+  rounds++;
+ }
+ assert.ok(validState(s));
+ return {...summary(s),rounds,actions};
+}
+test('E7D2 bounded objective-aware full battle sample',()=>{
+ const {selected}=curateCandidates(generateEncounterBatch().candidates,{limit:64});
+ const excluded=new Set(['crossing-4-25-17','corridor-5-14-17','terrace-5-32-17','terrace-5-23-17','branching-5-41-17','basin-5-17-17']);
+ const sample=new Map();
+ for(const c of selected)if(!excluded.has(c.id)&&!sample.has(c.objective))sample.set(c.objective,c);
+ assert.equal(sample.size,12);
+ const rows=[];
+ for(const c of sample.values()){
+  const before=JSON.stringify(c.state);
+  for(const injured of [false,true]){
+   const r=playSample(c.state,injured);
+   assert.ok(r.rounds<=8&&r.actions<=64);
+   rows.push({id:c.id,objective:c.objective,archetype:c.archetype,injured,...r});
+  }
+  assert.equal(JSON.stringify(c.state),before);
+ }
+ console.log('S05_E7D2_COMBAT '+JSON.stringify({total:rows.length,wins:rows.filter(r=>r.outcome==='victory').length,defeats:rows.filter(r=>r.outcome==='defeat').length,unresolved:rows.filter(r=>!r.outcome).length,rows}));
+});
