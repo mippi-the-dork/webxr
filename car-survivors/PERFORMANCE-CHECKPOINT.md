@@ -1,6 +1,6 @@
 # Wreckoning performance checkpoint
 
-## Current state: P2.4a
+## Current state: P3.1
 - P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
 - Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
 - P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
@@ -16,13 +16,34 @@
 
 - P2.2b avoids distance calculations when the clearance bound cannot possibly certify a segment; preserves exact fallback and comparison order. Regression 49887416394 and browser 49887416269 passed. Do not pursue further micro-optimizations without matched evidence.
 
-- P2.3a frozen flow builder reference and matched six-map benchmark, three radii, uniform/weighted costs, 1024-cell slices; exact distances, next cells, status and relaxation counts. Baseline CI pending; no production change.
+- P2.3a frozen flow builder reference and matched six-map benchmark, three radii, uniform/weighted costs, 1024-cell slices; exact distances, next cells, status and relaxation counts. Baseline CI passed; no production change.
 
 - P2.3a matched 36 cases passed (49895311198); typical slices 0.35–0.70 ms, connectivity cache deferred pending evidence.
-- P2.4a traffic policy shares one visibility projection for nested padding bands, preserves original spawn visibility function and policy thresholds. Matched test 26,896 cases; regression pending.
+- P2.4a traffic policy shares one visibility projection for nested padding bands, preserves original spawn visibility function and policy thresholds. Matched test 26,896 cases passed; regression 49897338608 and browser 49897338531 passed.
+
+## P3.1 acceptance baseline
+Latest production profile: 30 seconds per map, 60 Hz simulation, late-wave director combat.
+| Map | Peak enemies | Worst window mean ms | Worst window P95 ms | Maximum step ms |
+| --- | ---: | ---: | ---: | ---: |
+| Dead End | 362 | 5.791 | 7.686 | 15.479 |
+| Scrap City | 359 | 5.183 | 7.332 | 13.507 |
+| Terminal | 359 | 6.072 | 8.309 | 19.954 |
+| Gridlock | 361 | 5.552 | 7.440 | 13.278 |
+| Training | 30 | 1.589 | 3.090 | 10.838 |
+| Gulag | 362 | 5.657 | 7.831 | 20.911 |
+
+Separate CI runs are not controlled speed comparisons. Training is not a high-population stress case. Do not claim hardware FPS from simulation results.
+
+## Acceptance protocol
+- Simulation: provisional worst-window mean <=5 ms and P95 <=8 ms; report P99 and maximum separately. Investigate recurring spikes rather than isolated scheduler interruptions.
+- Browser: real requestAnimationFrame intervals, simulation CPU time, render submission CPU time, long frames, actual elapsed time, viewport, mode, device pixel ratio and population. Render submission is not GPU execution time.
+- Hardware: record browser, CPU/GPU, resolution, refresh rate and power mode; foreground tab, no debug overview, warm-up before sampling. Test both 2D and 3D on representative hardware.
+- Sustained play: 30-minute normal campaign stress, with late-wave population and actual combat; record frame pacing, peak population, resource counts and memory where supported. No unbounded resource growth or gameplay degradation. Browser heap measurements are optional and not equivalent to GPU memory.
+- 60 FPS acceptance: on a 60 Hz target, assess sustained frame rate and missed refreshes, with P99 total frame work <=16.67 ms where measurable. Higher-refresh displays require separate interpretation of RAF intervals.
+- Keep automated smoke tests distinct from hardware acceptance. No new recurring expensive CI workflow.
 
 ## Next
-P2.1d: combined production spawn acceptance and profiling; matched parity verified; measure production director and relocation phases. Then P2.2 pursuit local guidance, P2.3 flow fields, P2.4 traffic/movement, P3 final performance acceptance.
+P3.2: inspect existing browser diagnostics and extend them with a repeatable foreground frame-pacing capture, without changing gameplay. P3.3: run sustained acceptance on representative hardware; only reopen optimization for measured bottlenecks.
 
 ## Working practice
 Inspect relevant files only. Use matched reference and targeted tests; trigger broader profiling at acceptance milestones. Keep one compact checkpoint. Avoid duplicate audits. Shared main: use a current base and expected ref SHA; never force.
