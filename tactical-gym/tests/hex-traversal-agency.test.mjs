@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {encounterState} from '../hex-encounters.mjs';
+import {compactCandidate,tunedCompactCandidate,irregularCandidate,tunedIrregularCandidate,largeCandidate,tunedLargeCandidate} from '../hex-spatial-candidates.mjs';
+import {routes,actionSpec,unitActions,reason,copy,unit,MAX_AP,validState} from '../hex-combat.mjs';
+
+const cases=[
+ ['ironbridge','bridge',irregularCandidate,tunedIrregularCandidate],
+ ['stormcourt','court',largeCandidate,tunedLargeCandidate],
+ ['outerwatch','watch',largeCandidate,tunedLargeCandidate],
+ ['farhaven','haven',largeCandidate,tunedLargeCandidate],
+ ['refuge','refuge',compactCandidate,tunedCompactCandidate],
+ ['threepaths','paths',irregularCandidate,tunedIrregularCandidate]
+];
+const heroes=['v','r','g'];
+const key=(p,ap)=>p+':'+ap;
+// Static terrain lower bound. Other units either remain fixed or allies vacate;
+// enemies never move. No damaging drops, terrain manipulation, AP reserves or Stones.
+// AP refresh is an abstract next round, not a simulated enemy phase.
+function traverse(source,id,vacateAllies=false){
+ const s=copy(source),u=unit(s,id),start=u.pos;
+ if(vacateAllies)for(const w of s.units)if(w.team==='player'&&w.id!==id)w.hp=0;
+ const dist=new Map([[key(start,MAX_AP),0]]),queue=[{p:start,ap:MAX_AP,cost:0}],byTile=new Map(),attack=new Map();
+ const moves=unitActions(s,id).filter(a=>['move','reposition','climb'].includes(a));
+ const push=(p,ap,cost)=>{const k=key(p,ap);if(cost>=(dist.get(k)??Infinity))return;dist.set(k,cost);queue.push({p,ap,cost});};
+ while(queue.length){
+  queue.sort((a,b)=>a.cost-b.cost);const cur=queue.shift();
+  if(cur.cost!==dist.get(key(cur.p,cur.ap)))continue;
+  u.pos=cur.p;u.ap=cur.ap;
+  byTile.set(cur.p,Math.min(byTile.get(cur.p)??Infinity,cur.cost));
+  if(id==='v')for(const e of s.units.filter(w=>w.team==='enemy'&&w.hp>0))if(reason(s,id,'strike',e.pos)===null)attack.set(e.id,Math.min(attack.get(e.id)??Infinity,cur.cost));
+  if(cur.ap<MAX_AP)push(cur.p,MAX_AP,cur.cost+cur.ap);
+  for(const a of moves){const cost=actionSpec(s,id,a).cost;if(cost>cur.ap)continue;
+   for(const [p,r] of routes(s,u,a))if(!r.damage)push(p,cur.ap-cost,cur.cost+cost);
+  }
+ }
+ return {reachable:byTile.size,tiles:byTile,attack};
+}
+function audit(s){
+ assert.ok(validState(s));const before=JSON.stringify(s);
+ const objectives=s.objective?.zone??[];
+ const rows=Object.fromEntries(heroes.map(id=>{
+  const fixed=traverse(s,id),vacated=traverse(s,id,true);
+  const strikes=t=>Object.fromEntries(s.units.filter(w=>w.team==='enemy').map(w=>[w.id,t.attack.has(w.id)?Math.floor(t.attack.get(w.id)/MAX_AP)+1:null]));
+  const sites=t=>objectives.map(p=>({coord:s.coordinates[p],round:t.tiles.has(p)?Math.max(1,Math.ceil(t.tiles.get(p)/MAX_AP)):null}));
+  return [id,{fixed:fixed.reachable,vacated:vacated.reachable,sitesFixed:sites(fixed),sitesVacated:sites(vacated),...(id==='v'?{strikeFixed:strikes(fixed),strikeVacated:strikes(vacated)}:{})}];
+ }));
+ assert.equal(JSON.stringify(s),before);
+ return {tiles:s.tiles.length,open:s.tiles.filter(t=>!t.wall).length,objective:s.objective?.kind??'elimination',limit:s.objective?.limit??null,heroes:rows};
+}
+test('E6C static conventional traversal and objective access diagnostic',()=>{
+ let count=0;
+ for(const [id,k,initial,tuned] of cases)for(const [variant,make] of Object.entries({production:()=>encounterState(id,null,[],11),historical:()=>encounterState(id,null,[],10),initial:()=>initial(k),tuned:()=>tuned(k)})){
+  console.log('S05_E6C '+JSON.stringify({id,variant,...audit(make())}));count++;
+ }
+ assert.equal(count,24);
+});
