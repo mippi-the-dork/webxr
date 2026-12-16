@@ -23,7 +23,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
   // Otherwise retain exactly the existing geometric checks.
   const center=cell>=0&&f.layer.clearance&&clearanceShortcut&&g.isOpen(cell)?g.center(cell):null;
   const lower=center?f.layer.clearance(cell)-dist(e,center):0;
-  function safe(p){if(lower>margin+dist(e,p)+1e-6){certified++;return true}exactChecks++;return clear(road,e,p,margin)}
+  function safe(p){if(lower>margin+1e-6&&lower>margin+dist(e,p)+1e-6){certified++;return true}exactChecks++;return clear(road,e,p,margin)}
   const obstacleMode=!!road.solidObstacles?.length;
   if(obstacleMode&&record.waypoint&&record.waypointField===f){
    const p=record.waypoint;
@@ -69,7 +69,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
   const travel=Math.min(length,e.velocity*dt),x=e.x,z=e.z;
   const end={x:x+(target.x-x)/length*travel,z:z+(target.z-z)/length*travel};
   // The same conservative cell certificate covers the shorter movement segment.
-  const q=lower>margin+dist(e,end)+1e-6?{point:end,retention:1}:resolveSweptRoadDisplacement(road,e,end,{margin,impactRetention:.2});
+  const q=lower>margin+1e-6&&lower>margin+dist(e,end)+1e-6?{point:end,retention:1}:resolveSweptRoadDisplacement(road,e,end,{margin,impactRetention:.2});
   e.x=q.point.x;e.z=q.point.z;e.velocity*=q.retention;
   if(dist(e,{x,z})>1e-8){e.yaw=Math.atan2(e.x-x,e.z-z);e.headingReady=true}
  }
