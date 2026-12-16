@@ -218,6 +218,27 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  const v15Saved=await v15Page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});
  assert.equal(v15Saved.node,v15Fixture.id);assert.equal(v15Saved.layoutVersion,15);
  for(const key of ['tiles','units','objective','coordinates'])assert.deepEqual(v15Saved.battle[key],v15Fixture.battle[key]);
+ // Settle the actual entered V15 encounter through the production save path.
+ await v15Page.evaluate(async()=>{
+  const e=await import('/tactical-gym/hex-expedition.mjs');
+  const r=JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));
+  r.battle.outcome='victory';if(!e.settleBattle(r))throw Error('V15 settlement');
+  localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));
+ });
+ await v15Page.reload();await v15Page.locator('#title-continue').click();
+ await v15Page.locator('.reward-collectible').first().waitFor();
+ const v15Reward=await v15Page.locator('.reward-collectible').first().getAttribute('data-reward');
+ await v15Page.screenshot({path:'/tmp/tectonic-visual-review/v15-reward.png'});
+ await v15Page.locator('.reward-collectible').first().click();
+ await v15Page.waitForFunction(()=>document.querySelector('[data-camp],[data-route]'));
+ const v15After=await v15Page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});
+ assert.equal(v15After.layoutVersion,15);assert.equal(v15After.rewards.filter(x=>x===v15Reward).length,1);
+ if(await v15Page.locator('[data-camp=leave]').count()){
+  await v15Page.screenshot({path:'/tmp/tectonic-visual-review/v15-camp.png'});
+  await v15Page.locator('[data-camp=leave]').click();
+ }
+ await v15Page.locator('[data-route]').first().waitFor();
+ console.log('HEX V15 POST BATTLE PASS');
  assert.deepEqual(v15Errors,[]);await v15Page.close();console.log('HEX V15 ROUTE AND SAVE PASS');
  
  const journalPage=await browser.newPage({viewport:{width:390,height:844}});await journalPage.goto('http://localhost:8765/tactical-gym/');await journalPage.locator('#title-journal').click();await journalPage.locator('.journal-navigation').waitFor();assert.equal(await journalPage.locator('.journal-nav').count(),5);await journalPage.screenshot({path:'/tmp/tectonic-visual-review/journal-mobile.png'});await journalPage.locator('.journal-nav').filter({hasText:'Stone Compendium'}).click();await journalPage.locator('.collection-heroes [data-hero=v]').click();await journalPage.locator('.stone-tile[data-stone=edge]').click();assert.match(await journalPage.locator('.collection-inspect').textContent(),/Keen Edge/);await journalPage.getByRole('button',{name:'Back to Journal',exact:true}).click();await journalPage.locator('.journal-nav').filter({hasText:'Stone sets'}).click();assert.ok(await journalPage.locator('.journal-set').count()>0);await journalPage.getByRole('button',{name:'Back to Journal',exact:true}).click();await journalPage.locator('.journal-nav').filter({hasText:'Encounter mastery'}).click();await journalPage.getByLabel('Filter mastery').selectOption('Flawless');assert.equal(await journalPage.locator('.mastery-card').count(),0);await journalPage.close();
