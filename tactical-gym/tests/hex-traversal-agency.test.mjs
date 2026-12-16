@@ -68,3 +68,25 @@ test('E6C2 Refuge isolated deployment traversal experiment',async()=>{
   console.log('S05_E6C2 '+JSON.stringify({variant,...audit(s)}));
  }
 });
+
+// Isolate melee height and enemy composition from the crossing footprint.
+test('E6D6 Iron Bridge isolated melee access diagnostic',async()=>{
+ const {IRREGULAR_CANDIDATES}=await import('../hex-spatial-candidates.mjs');
+ const base=IRREGULAR_CANDIDATES.bridge.layout;
+ const prod=encounterState('ironbridge',null,[],12);
+ const initial=irregularCandidate('bridge');
+ const make=(change)=>{const layout=structuredClone(base);change(layout);return encounterState('ironbridge',null,[],12,layout);};
+ const variants={
+  production:prod,initial,
+  'hunter-height-one':make(l=>{l.h=l.h.map(([q,r,h])=>[q,r,q===3&&r===-1?1:h]);}),
+  'hunter-adjacent-step':make(l=>{l.h.push([3,0,1]);}),
+  'production-composition':make(l=>{l.enemies=l.enemies.map(e=>e[0]==='b2'?['pk',e[1],e[2],8,'pikeman',e[5]]:e);}),
+  'step-and-composition':make(l=>{l.h.push([3,0,1]);l.enemies=l.enemies.map(e=>e[0]==='b2'?['pk',e[1],e[2],8,'pikeman',e[5]]:e);})
+ };
+ for(const [variant,s] of Object.entries(variants)){
+  assert.ok(validState(s));
+  if(variant!=='production')assert.deepEqual(s.coordinates,initial.coordinates);
+  const hunter=unit(s,'m');
+  console.log('S05_E6D6 '+JSON.stringify({variant,hunter:{coord:s.coordinates[hunter.pos],height:s.tiles[hunter.pos].h},...audit(s)}));
+ }
+});
