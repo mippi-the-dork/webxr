@@ -1,6 +1,6 @@
 # Wreckoning performance checkpoint
 
-## Current state: P2.1d (production profiling pending)
+## Current state: P2.2a
 - P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
 - Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
 - P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
@@ -9,6 +9,10 @@
 - Local matched benchmark: original reference 0.460 ms/request, optimized 0.254 ms/request. Not directly comparable to CI machine. Warm identical empty-occupancy query microbenchmark: 0.116 ms without eligibility reuse vs 0.00144 ms with reuse; not representative of entire simulation.
 - P2.1b regression and browser smoke passed (49867459327, 49867459153).
 - P2.1c skips exact distance calculations for occupancy probes with conservative axis separation beyond the capped score. Exact near distances, fallback checks and RNG unchanged. Regression 49874691009 and browser 49874691024 passed. Matched 4608 requests, 4592 successes, exact parity; reference mean 0.9718875 ms, production 0.2938542 ms (69.8% reduction).
+
+- P2.1d production profile passed (49878295449): worst window mean 7.68 ms, P95 10.46 ms; Dead End final window pursuit 4.236 ms of 6.253 ms navigation. Spawn optimization closed.
+- P2.2a reuses conservative local cell clearance for actual short movement segment; exact swept fallback retained. Regression and profiling pending.
+- Provisional acceptance: mean simulation <=5 ms, P95 <=8 ms, hardware 60 FPS; remaining optimizations conditional on measurements.
 
 ## Next
 P2.1d: combined production spawn acceptance and profiling; matched parity verified; measure production director and relocation phases. Then P2.2 pursuit local guidance, P2.3 flow fields, P2.4 traffic/movement, P3 final performance acceptance.

@@ -58,16 +58,18 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    target=p;i=j;
   }
   if(!target){const p=g.center(cell);if(dist(e,p)>arrival&&safe(p))target=p}
-  return target?retain(target):null;
+  return target?{...retain(target),lower}:null;
  }
- function move(e,target,terminal,dt,margin){
+ function move(e,target,terminal,dt,margin,lower=0){
   const h=e.handling||handling(null,e.kind),oil=oilHandling(e),length=dist(e,target);
   const speed=(e.speed||5)*abilitySpeed(e)*oil.speed;
   const desired=terminal?Math.min(speed,Math.sqrt(60*h.braking*Math.max(0,length-arrival*.5))):speed;
   e.velocity=approach(e.velocity||0,desired,desired>(e.velocity||0)?20*h.acceleration:30*h.braking,dt);
   if(length<=1e-9)return;
   const travel=Math.min(length,e.velocity*dt),x=e.x,z=e.z;
-  const q=resolveSweptRoadDisplacement(road,e,{x:x+(target.x-x)/length*travel,z:z+(target.z-z)/length*travel},{margin,impactRetention:.2});
+  const end={x:x+(target.x-x)/length*travel,z:z+(target.z-z)/length*travel};
+  // The same conservative cell certificate covers the shorter movement segment.
+  const q=lower>margin+dist(e,end)+1e-6?{point:end,retention:1}:resolveSweptRoadDisplacement(road,e,end,{margin,impactRetention:.2});
   e.x=q.point.x;e.z=q.point.z;e.velocity*=q.retention;
   if(dist(e,{x,z})>1e-8){e.yaw=Math.atan2(e.x-x,e.z-z);e.headingReady=true}
  }
@@ -93,7 +95,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    if(profile){timings.direct+=performance.now()-mark;mark=performance.now()}
    if(!q&&f){q=localTarget(e,f,margin,player,r);if(q)stats.local++}
    if(profile){timings.local+=performance.now()-mark;mark=performance.now()}
-   if(q){r.follower=null;r.retryAt=-Infinity;move(e,q.target,q.terminal,dt,margin);if(profile)timings.movement+=performance.now()-mark;continue}
+   if(q){r.follower=null;r.retryAt=-Infinity;move(e,q.target,q.terminal,dt,margin,q.lower);if(profile)timings.movement+=performance.now()-mark;continue}
    if(r.revision!==revision){r.revision=revision;if(!r.follower)r.retryAt=-Infinity}
    if(!road.solidObstacles?.length&&!r.follower&&now>=r.retryAt&&stats.planned<fallbackBudget){
     const route=hybrid.fallbackRoute(e,radius);stats.planned++;
