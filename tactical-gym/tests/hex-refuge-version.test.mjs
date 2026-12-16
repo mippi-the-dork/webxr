@@ -17,12 +17,12 @@ test('E6D1 V12 Refuge matches accepted experiment and preserves V11',()=>{
  assert.equal(old.tiles[center].wall,true);assert.equal(next.tiles[center].wall,false);
  for(const id of Object.keys(ENCOUNTERS).filter(id=>id!=='refuge'))assert.deepEqual(encounterState(id,null,[],12),encounterState(id,null,[],11),id);
 });
-test('E6D1 new expeditions use V12 and saved V11 encounter entry remains stable',()=>{
+test('E6D1 new expeditions use V13 and saved V11 encounter entry remains stable',()=>{
  for(const length of [12,24,36]){
   const fresh=newExpedition(42,null,length);
-  assert.equal(fresh.layoutVersion,12);assert.ok(validExpedition(fresh));
+  assert.equal(fresh.layoutVersion,13);assert.ok(validExpedition(fresh));
   const old=JSON.parse(JSON.stringify({...fresh,layoutVersion:11}));assert.ok(validExpedition(old));
-  for(const [run,version] of [[fresh,12],[old,11]]){
+  for(const [run,version] of [[fresh,13],[old,11]]){
    const entry=encounterEntry({...run,node:'refuge'});
    const expected=encounterState('refuge',run.hp,run.modifiers,version);
    assert.deepEqual(entry.tiles,expected.tiles);
@@ -52,4 +52,25 @@ test('E6D3 V12 Refuge route preview and saved entry agree under real campaign co
   }
  }
  assert.deepEqual([...observed].sort(),[11,12]);
+});
+
+test('E6D18 V13 changes only accepted Storm Court elevation',()=>{
+ for(const id of Object.keys(ENCOUNTERS)){
+  const expected=encounterState(id,null,[],12);
+  if(id==='stormcourt'){
+   const p=expected.coordinates.findIndex(([q,r])=>q===3&&r===0);
+   assert.ok(p>=0);assert.equal(expected.tiles[p].h,0);expected.tiles[p].h=1;
+  }
+  assert.deepEqual(encounterState(id,null,[],13),expected,id);
+ }
+ for(const length of [12,24,36]){
+  const fresh=newExpedition(42,null,length);
+  assert.equal(fresh.layoutVersion,13);assert.ok(validExpedition(fresh));
+  for(const version of [11,12,13]){
+   const run={...fresh,layoutVersion:version,node:'stormcourt'};
+   const expected=encounterState('stormcourt',run.hp,run.modifiers,version);
+   const entry=encounterEntry(run);
+   assert.deepEqual(entry.tiles,expected.tiles);assert.deepEqual(entry.units,expected.units);
+  }
+ }
 });
