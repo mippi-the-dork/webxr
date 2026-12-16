@@ -4,7 +4,7 @@ import {vehicleClearance,directionToFrame} from './vehicle-drive.mjs';
 import {roadCameraScreen,roadCameraPick} from './road-camera.mjs';
 import {rulesFor} from './stages.mjs';
 import {campaignRoad,campaignCamera,drawAuthoredRoad2D} from './road-campaign-presentation.mjs';
-const legacy=create();assert.equal(campaignRoad(legacy),null);assert.equal(campaignCamera(legacy),null);
+const defaultCampaign=create();assert.equal(campaignRoad(defaultCampaign),defaultCampaign.roadSession.road);assert.equal(campaignCamera(defaultCampaign),defaultCampaign.roadSession.camera);
 for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(id),{authoredRoad:true,manualEncounters:true});
  assert.equal(campaignRoad(s),s.roadSession.road);assert.equal(campaignCamera(s),s.roadSession.camera);
@@ -45,3 +45,13 @@ for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final
  for(let i=0;i<720;i++)for(const lane of [-7,0,7]){const q=route.pose(i/720*route.length,lane);assert.ok(road.contains(q,2),id+' title vehicle containment');assert.ok(Number.isFinite(q.yaw));}
  assert.deepEqual(route.pose(0),route.pose(route.length));console.log('FF15.8d title route '+id+' '+route.length.toFixed(2));
 }
+
+// Retired opt-out flags must not restore the legacy simulation.
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
+ const implicit=create(123,null,{},rulesFor(id),{manualEncounters:true});
+ const optOut=create(123,null,{},rulesFor(id),{authoredRoad:false,manualEncounters:true});
+ assert.equal(implicit.roadSession.road.id,id);assert.equal(optOut.roadSession.road,implicit.roadSession.road);
+ assert.deepEqual(optOut.startPoint,implicit.startPoint);
+ assert.ok(implicit.roadSession.road.contains(implicit.p,vehicleClearance(implicit.p)));
+}
+console.log('Authored-only initialization and retired opt-out contract passed');

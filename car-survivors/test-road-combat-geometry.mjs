@@ -7,7 +7,7 @@ import {activateSpecial,tickZones,tickShield} from './combat-effects.mjs';
 import {layFuelTrail,selectFuelVisualTrails,fuelVisuals,fuelFootprints,trailLights,FUEL_CAP,FUEL_VISUAL_CAP} from './fuel-trail.mjs';
 import {tickBossAttack,tickBossProjectiles} from './boss-attacks.mjs';
 import {tickShots} from './weapons.mjs';
-assert.throws(()=>create(123,null,{},rulesFor('dead-end')&&{...rulesFor('dead-end'),stage:'unknown-stage'}),/Unknown authored campaign stage/);
+assert.throws(()=>create(123,null,{},{...rulesFor('dead-end'),stage:'unknown-stage'}),/Unknown authored campaign stage/);
 for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(stage),{authoredRoad:true}),road=s.roadSession.road,p=s.p;
  const outside={x:road.bounds.x0-20,z:road.bounds.z0-20};
