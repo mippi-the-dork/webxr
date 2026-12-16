@@ -154,6 +154,8 @@ test('E6D9 Iron Bridge stalled-state approach diagnostic',async()=>{
   for(let round=1;round<=10;round++){for(const a of f.trace.filter(t=>t.round===round))assert.ok(act(s,a.id,a.action,a.target).ok);end(s);}
   assert.deepEqual(hp(s),f.hp);assert.equal(enemyHP(s),f.enemyHP);assert.ok(!s.outcome);
   const start=copy(s),trace=[],phases=[];
+  // Capture the actual post-manipulation crossing geometry, not the original layout.
+  console.log('S05_E6D10_START '+JSON.stringify({build:f.build,profile:f.profile,policy:f.policy,tiles:s.coordinates.map((coord,i)=>({coord,h:s.tiles[i].h,wall:s.tiles[i].wall,surface:s.tiles[i].surface})),units:s.units.filter(u=>u.hp>0).map(u=>({id:u.id,coord:s.coordinates[u.pos],hp:u.hp}))}));
   for(let round=1;round<=6&&!s.outcome;round++){
    for(let i=0;i<8&&!s.outcome;i++){
     const options=candidates(s,'damage').map(x=>({...x,rank:x.value-2*approach(x.next)})).sort((a,b)=>b.rank-a.rank);
@@ -162,6 +164,49 @@ test('E6D9 Iron Bridge stalled-state approach diagnostic',async()=>{
     assert.ok(act(s,best.id,best.action,best.target).ok);trace.push({round,id:best.id,action:best.action,target:best.target});
    }
    end(s);phases.push({round,hp:hp(s),enemyHP:enemyHP(s),approach:approach(s)});
+  }
+  // A bounded full-turn beam can accept temporary exposure to cross a bottleneck.
+  if(!s.outcome){
+   const initial=copy(s),routeTrace=[],rounds=[];
+   const {reason,routes}=await import('../hex-combat.mjs');
+   // Prefer actual movement distance to a legal Strike position over raw hex distance.
+   function access(state){
+    const v=unit(state,'v'),foes=state.units.filter(u=>u.team==='enemy'&&u.hp>0);
+    if(!v?.hp||!foes.length)return 0;
+    const probe=copy(state),p=unit(probe,'v');p.ap=99;
+    let best=20;
+    const queue=[{pos:p.pos,depth:0}],seen=new Set([p.pos]);
+    for(let i=0;i<queue.length;i++){
+     const cur=queue[i];p.pos=cur.pos;
+     if(foes.some(e=>reason(probe,'v','strike',e.pos)===null)){best=cur.depth;break;}
+     if(cur.depth>=6)continue;
+     for(const action of ['move','climb'])for(const [pos,route] of routes(probe,p,action))if(!route.damage&&!seen.has(pos)){seen.add(pos);queue.push({pos,depth:cur.depth+1});}
+    }
+    return best;
+   }
+   const value=(state)=>score(state,'damage')-8*access(state)-approach(state);
+   for(let round=1;round<=6&&!s.outcome;round++){
+    let beam=[{state:copy(s),trace:[]}],best={state:end(copy(s)),trace:[]};let bestValue=value(best.state);
+    for(let depth=0;depth<6;depth++){
+     const pool=[],seen=new Set();
+     for(const parent of beam)if(!parent.state.outcome)for(const id of heroes)for(const action of unitActions(parent.state,id))for(const target of targets(parent.state,id,action)){
+      const next=copy(parent.state);assert.ok(act(next,id,action,target).ok);
+      const key=JSON.stringify([next.units,next.tiles,next.combo,next.guard,next.braced,next.slowed,next.outcome]);if(seen.has(key))continue;seen.add(key);
+      const projected=end(copy(next)),steps=[...parent.trace,{round,id,action,target}];
+      // Cheap ranking first; evaluate route access for the short list only.
+      pool.push({state:next,projected,trace:steps,rank:score(projected,'damage')-2*approach(next)});
+     }
+     beam=pool.sort((a,b)=>b.rank-a.rank).slice(0,24).map(x=>({...x,rank:value(x.projected)})).sort((a,b)=>b.rank-a.rank).slice(0,4);
+     for(const x of beam)if(x.rank>bestValue){bestValue=x.rank;best={state:x.projected,trace:x.trace};}
+     if(!beam.length)break;
+    }
+    routeTrace.push(...best.trace);s=best.state;rounds.push({round,hp:hp(s),enemyHP:enemyHP(s),access:access(s)});
+   }
+   const check=copy(initial);for(let round=1;round<=rounds.length&&!check.outcome;round++){for(const a of routeTrace.filter(t=>t.round===round))assert.ok(act(check,a.id,a.action,a.target).ok);end(check);}
+   assert.deepEqual(hp(check),hp(s));assert.equal(enemyHP(check),enemyHP(s));assert.equal(check.outcome,s.outcome);
+   console.log('S05_E6D10 '+JSON.stringify({build:f.build,profile:f.profile,policy:f.policy,outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),rounds,trace:routeTrace}));
+   // Restore the earlier diagnostic result for its independent replay check.
+   s=initial;
   }
   const replay=copy(start);for(let round=1;round<=phases.length;round++){for(const a of trace.filter(t=>t.round===round))assert.ok(act(replay,a.id,a.action,a.target).ok);end(replay);}
   assert.deepEqual(hp(replay),hp(s));assert.equal(enemyHP(replay),enemyHP(s));assert.equal(replay.outcome,s.outcome);
