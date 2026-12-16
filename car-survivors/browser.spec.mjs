@@ -72,7 +72,7 @@ test('authored campaign preview: training, shared camera, combat and view switch
 for(const [suffix,expected] of [['','authored'],['?authored=0','authored'],['?authored=1','authored']])test('training campaign authored road compatibility: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
 
 test('authored rendering scales across fixed population tiers without progression',async({page})=>{
- test.setTimeout(720000);
+ test.setTimeout(process.env.WRECKONING_RENDER_ACCEPTANCE==='1'?1080000:420000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});
  // Inject only into the test browser's module response. Nothing is exposed in the published game.
  let injected=false;
@@ -117,6 +117,7 @@ test('authored rendering scales across fixed population tiers without progressio
   }
  }
 
+ if(process.env.WRECKONING_RENDER_ACCEPTANCE==='1'){
  // Final acceptance: same dense combat scene on every authored map and viewport.
  // Keep the frame count small; this is a submission/resource contract, not a hardware FPS gate.
  for(const viewport of [{width:1280,height:720},{width:390,height:844}]){
@@ -137,6 +138,7 @@ test('authored rendering scales across fixed population tiers without progressio
   }
  }
  await page.setViewportSize({width:1280,height:720});
+ }
  await page.evaluate(()=>window.__wreckoningResourceProbe());
  const baselines=new Map();
  for(let cycle=0;cycle<3;cycle++){
@@ -150,12 +152,28 @@ test('authored rendering scales across fixed population tiers without progressio
    console.log('FF15.7s resource lifecycle '+JSON.stringify({cycle,stage,...q}));
   }
  }
+ // Capture each environment in both views, with the real authored scenery and HUD.
+ if(process.env.WRECKONING_RENDER_ACCEPTANCE==='1'){
+  for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
+   await page.evaluate(stage=>window.__wreckoningResourceStage(stage),stage);
+   for(const mode of ['3d','2d']){
+    await page.evaluate(mode=>window.__wreckoningFixtureMode(mode),mode);
+    await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(3);
+    const q=await page.evaluate(()=>window.__wreckoningPresentationSnapshot());
+    expect(q.stage).toBe(stage);expect(q.mode).toBe(mode);expect(q.contained).toBe(true);
+    expect(q.buildings).toBeGreaterThan(0);expect(q.lamps).toBeGreaterThan(0);expect(q.patches).toBeGreaterThan(0);
+    expect(q.hazards).toBeGreaterThanOrEqual(0);expect(q.visibleMist).toBeGreaterThan(0);expect(q.visibleMist).toBeLessThanOrEqual(96);
+    await page.screenshot({path:'browser-artifacts/acceptance-'+stage+'-'+mode+'.png'});
+    console.log('FF15.8h.6 presentation '+JSON.stringify(q));
+   }
+  }
+ }
  const resources=await page.evaluate(()=>window.__wreckoningResourceSnapshot());
  expect(resources.disposedInstances).toBeGreaterThanOrEqual(15*7);
  expect(errors).toEqual([]);
 });
 const fixtureHook = [
- 'window.__wreckoningFixtureMode=async requested=>{await setMode(requested)};',
+ 'window.__wreckoningFixtureMode=async requested=>{await setMode(requested);sampler.reset();diagnosticsLast=0};',
  'window.__wreckoningRenderFixture=async (count,stage="gridlock")=>{',
  ' const {createRoadSpawnCandidates,roadSpawnView,roadSpawnVisible}=await import("./road-spawn.mjs");',
  ' const {vehicleClearance}=await import("./vehicle-drive.mjs");',
@@ -216,5 +234,10 @@ const fixtureHook = [
  ' await setMode("2d");await setMode("3d");sampler.reset();diagnosticsLast=0;',
  '};',
  'window.__wreckoningResourceSnapshot=()=>({...three.diagnostics(),mode,canvases:world.querySelectorAll("canvas").length,disposedInstances:window.__wreckoningDisposedInstances,titleAuthored:!!titleDemo?.roadSession});',
+ 'window.__wreckoningPresentationSnapshot=async()=>{',
+ ' const {authoredScenery}=await import("./road-scenery.mjs");const {groundMist}=await import("./night.mjs");const {vehicleClearance}=await import("./vehicle-drive.mjs");',
+ ' const road=s.roadSession.road,q=authoredScenery(road),p=s.p;',
+ ' return {stage:s.rules.stage,mode,contained:road.contains(p,vehicleClearance(p)),buildings:q.buildings.length,trees:q.trees.length,lamps:q.lamps.length,benches:q.benches.length,patches:q.patches.length,hazards:s.hazards.length,potholes:s.roadObstacles.length,props:s.props.length,visibleMist:groundMist(s.rules.stage,s.time,p.x,p.z).filter(q=>q.alpha>=.03).length};',
+ '};',
  'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
 ].join('\n');
