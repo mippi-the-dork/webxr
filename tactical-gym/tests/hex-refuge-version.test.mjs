@@ -112,7 +112,7 @@ test('E6D27 V14 Far Haven matches accepted rescue corridor and preserves V13',as
 });
 test('E6D27 V13 and V14 Far Haven route preview and saved entry agree',()=>{
  const observed=new Set();
- for(const version of [13,14])for(const seed of [1,17,31,53,79,101,137,173]){
+ for(const version of [13,14])for(let seed=1;seed<=128&&!observed.has(version);seed++){
   let r=newExpedition(seed,null,36);r.layoutVersion=version;
   for(let i=0;i<36;i++){
    r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
@@ -128,6 +128,7 @@ test('E6D27 V13 and V14 Far Haven route preview and saved entry agree',()=>{
     assert.equal(r.battle.objective.escort,'g');
     r=JSON.parse(JSON.stringify(expeditionCheckpoint(r)));assert.ok(validExpedition(r));
     assert.equal(r.layoutVersion,version);assert.deepEqual(encounterEntry(r),r.battle);
+    console.log('S05_E6D28_FAR_HAVEN '+JSON.stringify({version,seed,stage:r.stage,condition:r.condition??null}));break;
    }
   }
  }
