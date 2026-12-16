@@ -21,3 +21,4 @@ jobs:
         env:
           WRECKONING_QUICK: ${{ github.event_name == 'push' && !contains(github.event.head_commit.message, '[full-regression]') && '1' || '0' }}
           WRECKONING_SIM_PROFILE: ${{ contains(github.event.head_commit.message, '[sim-profile]') && '1' || '0' }}
+          WRECKONING_SPAWN_COMPARE: ${{ (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[spawn-compare]')) && '1' || '0' }}

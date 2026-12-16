@@ -24,6 +24,7 @@ await import('./test-road-flow-separation.mjs');
 await import('./test-road-flow-traffic-policy.mjs');
 await import('./test-road-sandbox-recycling.mjs');
 await import('./test-road-spawn-distribution.mjs');
+if(process.env.WRECKONING_SPAWN_COMPARE==='1')await import('./test-spawn-comparison.mjs');
 await import('./test-road-campaign-session.mjs');
 await import('./test-campaign-population.mjs');
 await import('./test-simulation-profiler.mjs');
