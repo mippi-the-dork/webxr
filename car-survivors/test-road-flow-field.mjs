@@ -5,8 +5,10 @@ import {createRoadChunkWindow} from './road-chunk-window.mjs';
 import {createRoadCamera} from './road-camera.mjs';
 import {roadSpawnView} from './road-spawn.mjs';
 import {createRoadFlowField,createRoadFlowFieldBuilder} from './road-flow-field.mjs';
+import {createRoadFlowFieldBuilder as referenceBuilder} from './test-flow-field-reference.mjs';
 const results=[];
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+const comparisons=[];
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),map=getRoadClearanceMap(road),g=map.grid,p=road.map.graph.nodes[0],window=createRoadChunkWindow(g).update(roadSpawnView(createRoadCamera(p),1280,720,'2d'),p);
  const rows=[];
  for(const radius of [1.5,2,3.25]){
@@ -33,6 +35,19 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
   assert.equal(reachable,f.settledCount);assert.equal(unreachable,f.unreachableCount);assert.equal(reachable+blocked+unreachable,window.count);
   const limited=createRoadFlowField(layer,window,[{cell:seed}],{maxSettled:1});assert.equal(limited.settledCount,1);assert.equal(limited.status(seed),'destination');assert.equal(limited.complete,false);
   assert.throws(()=>createRoadFlowField(layer,window,[{cell:-1}]),/seed/);
+  for(const weighted of [false,true]){
+   const seeds=[{cell:seed}],options={cellCost:i=>weighted?1+(i%7)*.125:1};
+   const times=[],fields=[];
+   for(const build of [referenceBuilder,createRoadFlowFieldBuilder]){
+    const start=performance.now(),b=build(layer,window,seeds,options);
+    let peak=0,slices=0;
+    while(!b.complete()){const t=performance.now();assert.ok(b.advance(1024)<=1024);peak=Math.max(peak,performance.now()-t);slices++}
+    const field=b.finish();times.push({ms:performance.now()-start,peak,slices,bytes:field.bytes});fields.push(field);
+   }
+   for(let i=0;i<window.count;i++){const j=window.globalIndex(i);assert.equal(fields[0].distance(j),fields[1].distance(j));assert.equal(fields[0].nextCell(j),fields[1].nextCell(j));assert.equal(fields[0].status(j),fields[1].status(j))}
+   assert.equal(fields[0].relaxations,fields[1].relaxations);
+   comparisons.push({id,radius,weighted,cells:window.count,reference:times[0],production:times[1]});
+  }
   rows.push({radius,reachable,unreachable,blocked,buildMs:+buildMs.toFixed(3),bytes:f.bytes});
  }
  results.push({id,activeCells:window.count,classes:rows});
@@ -46,6 +61,7 @@ const f=createRoadFlowField(layer,window,[{cell:0}]);assert.equal(f.distance(5),
 const weighted=createRoadFlowField(layer,window,[{cell:0}],{cellCost:i=>i===5?20:1});assert.ok(weighted.distance(10)>f.distance(10));
 const multi=createRoadFlowField(layer,window,[{cell:0},{cell:24,cost:2}]);assert.equal(multi.distance(24),2);assert.equal(multi.status(24),'destination');
 const isolated={...layer,isOpen:i=>i===0||i===24,neighbor:()=>-1};const disconnected=createRoadFlowField(isolated,window,[{cell:0}]);assert.equal(disconnected.status(24),'unreachable');assert.equal(disconnected.status(25),'outside');
+console.log('P2.3 matched flow fields '+JSON.stringify(comparisons));
 console.log('FF4 local flow fields '+JSON.stringify(results));
 
 const builder=createRoadFlowFieldBuilder(layer,window,[{cell:0}]);assert.throws(()=>builder.finish(),/unfinished/);
