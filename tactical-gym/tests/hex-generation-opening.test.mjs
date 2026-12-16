@@ -4,6 +4,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generateEncounterBatch} from '../hex-generation-batch.mjs';
+import {ENCOUNTERS,encounterState} from '../hex-encounters.mjs';
+import {canonicalGeometry} from '../hex-generation-library.mjs';
 import {curateCandidates} from '../hex-generation-curation.mjs';
 import {act,targets,unitActions,beginEnemy,enemyAction,copy,validState,distance,routes} from '../hex-combat.mjs';
 
@@ -219,4 +221,34 @@ test('E7D4 diversity-first remaining candidate sample',()=>{
  }
  assert.ok(rows.length>0&&rows.length<=24);
  console.log('S05_E7D4_DIVERSITY '+JSON.stringify({attempts:rows.length,simulations:rows.length+rows.filter(r=>r.injured).length,promising:rows.filter(r=>r.promising).length,combined:{player:players.size,enemy:enemies.size,terrain:terrain.size,archetypes:counts},rows}));
+});
+
+
+// E7D5 checkpoint: 612/612 CI; 49 candidates, 90 battles, 21 provisional
+// winners. Exhaust remaining shortlist only as needed for player diversity.
+test('E7D5 production overlap and remaining diversity budget',()=>{
+ const {selected}=curateCandidates(generateEncounterBatch().candidates,{limit:64});
+ const ids=['branching-4-10-17','asymmetric-5-8-17','terrace-5-8-17','compact-3-27-17','asymmetric-5-20-17','compact-3-15-17','corridor-5-23-17','basin-4-19-17','terrace-3-39-17','crossing-3-3-17','void-5-32-17','basin-3-3-17','branching-3-21-17','crossing-3-39-17','void-5-8-17','asymmetric-5-35-17','compact-3-23-17','terrace-3-45-17','compact-3-3-17','terrace-5-41-17','compact-3-39-17'];
+ const tested=new Set([...ids,'asymmetric-3-15-17','basin-5-32-17','void-5-17-17','corridor-4-31-17','branching-5-8-17','crossing-3-18-17','corridor-5-11-17','void-4-16-17','branching-3-39-17','void-3-21-17','void-4-10-17','crossing-5-32-17','asymmetric-4-16-17','basin-3-21-17','crossing-3-21-17','asymmetric-4-10-17','crossing-3-15-17','basin-3-15-17','basin-3-27-17','corridor-3-12-17','void-5-41-17','asymmetric-5-11-17','branching-3-45-17','branching-5-17-17','compact-3-21-17','terrace-3-15-17','terrace-3-21-17','terrace-3-3-17','crossing-4-25-17','corridor-5-14-17','terrace-5-32-17','terrace-5-23-17','branching-5-41-17','basin-5-17-17']);
+ const sets={player:new Set(),enemy:new Set(),footprint:new Set()};
+ for(const id of Object.keys(ENCOUNTERS)){
+  const s=encounterState(id,null,[],14);
+  for(const team of ['player','enemy'])sets[team].add(canonicalGeometry(s.units.filter(u=>u.team===team).map(u=>s.coordinates[u.pos])));
+  sets.footprint.add(canonicalGeometry(s.coordinates));
+ }
+ const counts=()=>Object.fromEntries(Object.entries(sets).map(([k,v])=>[k,v.size]));
+ const baseline=counts();
+ const add=c=>{sets.player.add(c.playerKey);sets.enemy.add(c.enemyKey);sets.footprint.add(canonicalGeometry(c.state.coordinates));};
+ const retained=selected.filter(c=>ids.includes(c.id));assert.equal(retained.length,21);
+ retained.forEach(add);const provisional=counts(),rows=[];
+ for(const c of selected.filter(c=>!tested.has(c.id))){
+  if(sets.player.size>=30&&sets.enemy.size>=30)break;
+  if(sets.player.has(c.playerKey)&&sets.enemy.has(c.enemyKey))continue;
+  const healthy=playSample(c.state,false),injured=healthy.outcome==='victory'?playSample(c.state,true):null;
+  const promising=healthy.outcome==='victory'&&injured?.outcome==='victory'&&healthy.rounds>1&&injured.rounds>1;
+  if(promising){add(c);ids.push(c.id);}
+  rows.push({id:c.id,objective:c.objective,healthy,injured,promising});
+ }
+ assert.ok(rows.length<=15);
+ console.log('S05_E7D5_OVERLAP '+JSON.stringify({baseline,provisional,combined:counts(),ids,simulations:rows.length+rows.filter(r=>r.injured).length,rows}));
 });
