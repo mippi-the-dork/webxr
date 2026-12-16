@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {newExpedition,routeOptions,routePreview,objectiveEligible} from '../hex-expedition.mjs';
+import {newExpedition,routeOptions,routePreview,objectiveEligible,settleBattle,chooseReward,rewardOptions,campOptions,chooseCamp,enterNode,validExpedition,encounterEntry} from '../hex-expedition.mjs';
 import {encounterState,V15_ENCOUNTER_IDS} from '../hex-encounters.mjs';
 import {PRODUCTION_LAYOUTS_V15} from '../hex-production-layouts-v15.mjs';
 import {validState} from '../hex-combat.mjs';
@@ -42,4 +42,40 @@ test('V15 seeded route pool coverage, eligibility and previews',()=>{
  }
  console.log('S05_E7E5_COVERAGE '+JSON.stringify({offered:offered.size,total:V15_ENCOUNTER_IDS.length,counts,missing:V15_ENCOUNTER_IDS.filter(id=>!offered.has(id))}));
  assert.ok(counts.mission>0&&counts.combat>0);
+});
+
+test('V15 full expedition progression and JSON save round trips',()=>{
+ const entered=new Set();let transitions=0;
+ for(let seed=1;seed<=8;seed++){
+  let r=newExpedition(seed,null,36);r.layoutVersion=15;
+  for(let stage=0;stage<36;stage++){
+   assert.equal(r.stage,stage);
+   assert.ok(validExpedition(r));
+   r.battle.outcome='victory';
+   assert.ok(settleBattle(r));
+   const rewards=rewardOptions(r);
+   assert.ok(chooseReward(r,rewards.includes('recover')?'recover':rewards[0]));
+   if(stage===35){assert.equal(r.status,'victory');break;}
+   for(let i=0;campOptions(r).length&&i<4;i++){
+    const offers=campOptions(r);
+    assert.ok(chooseCamp(r,offers.find(o=>o.id==='leave')?.id??offers[0].id));
+   }
+   assert.equal(campOptions(r).length,0);
+   const options=routeOptions(r);
+   assert.ok(options.length);
+   const fresh=options.filter(id=>V15_ENCOUNTER_IDS.includes(id)&&!entered.has(id));
+   const id=fresh[0]??options[(seed+stage)%options.length];
+   const preview=routePreview(r,id);
+   assert.ok(enterNode(r,id));
+   assert.deepEqual(r.battle,preview.battle);
+   if(V15_ENCOUNTER_IDS.includes(id))entered.add(id);
+   const restored=JSON.parse(JSON.stringify(r));
+   assert.ok(validExpedition(restored));
+   assert.deepEqual(restored.battle,encounterEntry(restored));
+   r=restored;transitions++;
+  }
+ }
+ assert.equal(transitions,280);
+ assert.ok(entered.size>0);
+ console.log('S05_E7E8_PROGRESSION '+JSON.stringify({transitions,entered:entered.size,missing:V15_ENCOUNTER_IDS.filter(id=>!entered.has(id))}));
 });
