@@ -1,4 +1,7 @@
 // Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
+import {PRODUCTION_LAYOUTS_V15} from './hex-production-layouts-v15.mjs';
+const V15_BY_ID=new Map(PRODUCTION_LAYOUTS_V15.map(row=>['v15-'+row.id,row]));
+export const V15_ENCOUNTER_IDS=Object.freeze([...V15_BY_ID.keys()]);
 import {SPATIAL_LAYOUTS_V11} from './hex-layout-v11.mjs';
 // V12 changes only Refuge. Earlier expedition layouts remain frozen.
 const SPATIAL_LAYOUTS_V12={refuge:{...structuredClone(SPATIAL_LAYOUTS_V11.refuge),players:[['v',-1,-1,0],['r',-1,1,0],['g',-2,2,0]],walls:[[2,-1]]}};
@@ -101,6 +104,12 @@ const ACCEPTED_LAYOUTS={
 // V14 freezes the accepted Far Haven rescue corridor without importing experimental data.
 const SPATIAL_LAYOUTS_V14={farhaven:{radius:4,players:[['v',-2,1,0],['r',-2,-1,0],['g',-1,3,5]],enemies:[['sg',0,-1,7,null,3],['b',2,0,5,'breaker',3],['me',3,-2,5,null,3]],h:[[4,-2,1],[3,-2,1],[0,3,1],[-3,1,1],[-1,3,1]],walls:[[1,0],[2,-1]],mud:[[1,1]],objective:['rescue',[[4,-2]],7,null]}};
 export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverride=null){
+ const variant=V15_BY_ID.get(id);
+ if(variant){
+  if(layoutVersion<15)throw Error('Encounter requires layout version 15');
+  const state=encounterState(variant.base,hp,mods,layoutVersion,layoutOverride??variant.layout);
+  state.encounter=id;return state;
+ }
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'&&!layoutOverride){s=practice();s.encounter=id;}else{
@@ -139,7 +148,7 @@ export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverrid
  s.modifiers=[...mods];for(const u of s.units.filter(u=>u.team==='player')){if(mods.includes('tempo-'+u.id)){u.baseAP=3;u.ap=3;}if(mods.includes('reserve-'+u.id))u.reserveCapacity=2;}return s;
 }
 export function objectiveInfo(s){
- const e=ENCOUNTERS[s.encounter],o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
+ const e=ENCOUNTERS[s.encounter]??ENCOUNTERS[V15_BY_ID.get(s.encounter)?.base],o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
  const completed=s.phase==='player'?s.round-1:s.round-1;const progress=o.kind==='patrol'?'Visited '+(o.visited?.length??0)+'/'+o.zone.length+' · Round '+s.round+'/'+o.limit:['construct','demolish'].includes(o.kind)?'Completed '+o.zone.filter(p=>o.kind==='construct'?s.tiles[p].h>=o.height:s.tiles[p].h<=o.height).length+'/'+o.zone.length+' · Round '+s.round+'/'+o.limit:o.kind==='rescue'?'Round '+s.round+'/'+o.limit:['capture','dominion'].includes(o.kind)?'Held '+o.held+'/2 · Round '+s.round+'/'+o.limit:['escort','assassinate','rallypoint'].includes(o.kind)?'Round '+s.round+'/'+o.limit:o.kind==='defend'||o.kind==='survive'?'Enemy phases '+Math.min(o.limit,completed)+'/'+o.limit:'';
  return {goal:e?.goal??(o.kind==='construct'?'Raise all marked earthworks to height '+o.height:o.kind==='demolish'?'Lower all marked foundations to height '+o.height:o.kind==='escort'?'Deliver the Geomancer to the exit':o.kind==='rallypoint'?'Extract all surviving heroes':o.kind==='rescue'?'Extract the Geomancer and defeat all enemies':'Complete the marked objective'),progress:s.outcome?s.resultReason:progress};
 }
