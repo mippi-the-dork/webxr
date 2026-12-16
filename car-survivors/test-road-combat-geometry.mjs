@@ -4,7 +4,7 @@ import {rulesFor} from './stages.mjs';
 import {combatPoint,combatInside} from './road-combat-geometry.mjs';
 import {activateNew,tickSentries} from './new-combat.mjs';
 import {activateSpecial,tickZones,tickShield} from './combat-effects.mjs';
-import {layFuelTrail} from './fuel-trail.mjs';
+import {layFuelTrail,selectFuelVisualTrails,fuelVisuals,fuelFootprints,trailLights,FUEL_CAP,FUEL_VISUAL_CAP} from './fuel-trail.mjs';
 import {tickBossAttack,tickBossProjectiles} from './boss-attacks.mjs';
 import {tickShots} from './weapons.mjs';
 import {constrain} from './track.mjs';
@@ -31,3 +31,18 @@ for(const stage of ['scrap-city','terminal','gridlock','training','final']){
  tickShots(s,s.grid,.1,82,118);assert.equal(s.shots.length,1);assert.ok(road.contains(s.shots[0],.01));assert.ok(s.shots[0].vx*nx+s.shots[0].vz*nz>0);
 }
 console.log('FF15.2b authored road combat geometry passed');
+
+ // Shared selection must preserve the prior independently selected rendering outputs.
+ {
+ const s=create(123,null,{},rulesFor('gridlock'),{authoredRoad:true}),p=s.p;
+ s.fuelTrails=Array.from({length:FUEL_CAP},(_,i)=>({x:p.x+(i%90)-45,z:p.z+Math.floor(i/90)-40,life:i%11===0?0:3,total:6,radius:1.5,source:'fuel',id:i}));
+ s.enemies=[{x:p.x,z:p.z,hp:10,size:1,burning:{life:2}}];
+ const reference=[];for(let i=s.fuelTrails.length-1;i>=0&&reference.length<FUEL_VISUAL_CAP;i--){const q=s.fuelTrails[i];if(q.life>0&&(q.x-p.x)**2+(q.z-p.z)**2<65**2)reference.push(q)}
+ const selected=selectFuelVisualTrails(s);assert.equal(selected.length,FUEL_VISUAL_CAP);assert.deepEqual(selected,reference);
+ const original=s.fuelTrails.slice();
+ assert.deepEqual(fuelVisuals(s,selected),fuelVisuals(s));assert.deepEqual(fuelFootprints(s,selected),fuelFootprints(s));assert.deepEqual(trailLights(s,3,selected),trailLights(s));
+ assert.deepEqual(s.fuelTrails,original);assert.equal(fuelVisuals(s,selected).length,selected.length+2);
+ p.x+=200;assert.equal(selectFuelVisualTrails(s).length,0);
+ p.x-=200;for(const q of s.fuelTrails)q.life=0;assert.equal(selectFuelVisualTrails(s).length,0);
+ console.log('FF15.7r shared fuel rendering selection, ordering, cap and fresh visibility passed');
+ }
