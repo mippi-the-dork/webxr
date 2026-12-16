@@ -3,8 +3,8 @@ import {hexDisk,hexDistance,hexKey,hexNeighbors} from './hex.mjs';
 
 export const BATTLEFIELD_ARCHETYPES=Object.freeze({
  compact:{radii:[2,3],min:19,max:37,objectives:['elimination','survive','defend','capture'],purpose:'Immediate contact; limited retreat.',keep:()=>true},
- corridor:{radii:[3,4,5],min:21,max:45,objectives:['elimination','escort','rescue','rallypoint'],purpose:'Depth and pursuit; multiple lateral lanes.',keep:([q,r])=>Math.abs(r)<=1},
- crossing:{radii:[3,4,5],min:23,max:71,objectives:['elimination','defend','capture','rescue'],purpose:'Contest two approaches between broad fronts.',keep:([q,r])=>q!==0||r===-1||r===0||r===1||r===3},
+ corridor:{radii:[3,4,5],min:19,max:45,objectives:['elimination','escort','rescue','rallypoint'],purpose:'Depth and pursuit; multiple lateral lanes.',keep:([q,r])=>Math.abs(r)<=1},
+ crossing:{radii:[3,4,5],min:23,max:84,objectives:['elimination','defend','capture','rescue'],purpose:'Contest two approaches between broad fronts.',keep:([q,r])=>q!==0||r===-1||r===0||r===1||r===3},
  void:{radii:[3,4,5],min:30,max:84,objectives:['elimination','patrol','capture','dominion'],purpose:'Alternative approaches around missing central terrain.',keep:p=>hexDistance(p,[0,0])>=2},
  branching:{radii:[3,4,5],min:25,max:80,objectives:['elimination','patrol','dominion','defend'],purpose:'Connected fronts and allocation decisions.',keep:([q,r])=>Math.abs(q)<=1||Math.abs(r)<=1||Math.abs(q+r)<=1},
  asymmetric:{radii:[3,4,5],min:24,max:85,objectives:['elimination','patrol','escort','rescue','construct','demolish'],purpose:'Unequal fronts and approach space.',keep:([q,r],radius)=>q>=-radius+1&&r<=radius-1&&!(q>=2&&r>=1)},
