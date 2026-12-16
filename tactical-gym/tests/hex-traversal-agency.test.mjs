@@ -90,3 +90,27 @@ test('E6D6 Iron Bridge isolated melee access diagnostic',async()=>{
   console.log('S05_E6D6 '+JSON.stringify({variant,hunter:{coord:s.coordinates[hunter.pos],height:s.tiles[hunter.pos].h},...audit(s)}));
  }
 });
+
+test('E6D12 Storm Court isolated production elevation diagnostic',()=>{
+ const control=encounterState('stormcourt',null,[],12);
+ const baseline=audit(control);
+ const inaccessible=Object.entries(baseline.heroes.v.strikeVacated).filter(([,round])=>round===null).map(([id])=>id);
+ const variants=[['production',control],['initial',largeCandidate('court')],['tuned',tunedLargeCandidate('court')]];
+ // Change only one existing unoccupied adjacent tile per inaccessible enemy.
+ // Preserve all unit positions, enemy composition, footprint and walls.
+ const neighbors=(s,p)=>{const [q,r]=s.coordinates[p];return s.coordinates.map(([x,y],i)=>({i,d:Math.max(Math.abs(x-q),Math.abs(y-r),Math.abs(x+y-q-r))})).filter(x=>x.d===1).map(x=>x.i);};
+ for(const id of inaccessible){
+  const enemy=unit(control,id),h=control.tiles[enemy.pos].h;
+  for(const p of neighbors(control,enemy.pos)){
+   const tile=control.tiles[p];
+   if(tile.wall||control.units.some(u=>u.hp>0&&u.pos===p)||Math.abs(tile.h-h)<=1)continue;
+   const s=copy(control);s.tiles[p].h=h>tile.h?h-1:h+1;
+   assert.ok(validState(s));
+   variants.push(['step:'+id+':'+control.coordinates[p].join(','),s]);
+  }
+ }
+ for(const [variant,s] of variants){
+  assert.deepEqual(s.coordinates,control.coordinates);
+  console.log('S05_E6D12 '+JSON.stringify({variant,units:s.units.map(u=>({id:u.id,coord:s.coordinates[u.pos],height:s.tiles[u.pos].h,hp:u.hp})),...audit(s)}));
+ }
+});
