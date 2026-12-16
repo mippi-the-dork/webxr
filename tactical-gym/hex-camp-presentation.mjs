@@ -21,7 +21,7 @@ export function campCardData(run,id){
  const next=campPreview(run,id);if(!next)return null;
  const kind=id.split('-')[0],location=LOCATION[kind],lost=run.modifiers.filter(m=>!next.modifiers.includes(m)),gained=next.modifiers.filter(m=>!run.modifiers.includes(m));
  const health=Object.keys(HERO).filter(k=>run.hp[k]!==next.hp[k]).map(k=>({id:k,name:CLASSES[HERO[k]].name,max:CLASSES[HERO[k]].hp,before:run.hp[k],after:next.hp[k]}));
- return {...option,kind,location,lost,gained,health,salvage:{before:run.salvage??0,after:next.salvage},sets:setProgress(run.modifiers,next.modifiers),changes:lost.length||gained.length?buildDelta(run.node,run.hp,run.modifiers,next.modifiers):[],hero:health[0]?.id??MODIFIERS[gained[0]??lost[0]]?.unit??null};
+ return {...option,kind,location,lost,gained,health,salvage:{before:run.salvage??0,after:next.salvage},sets:setProgress(run.modifiers,next.modifiers),changes:lost.length||gained.length?buildDelta(run.node,run.hp,run.modifiers,next.modifiers,run.layoutVersion??1):[],hero:health[0]?.id??MODIFIERS[gained[0]??lost[0]]?.unit??null};
 }
 export function campGroups(run){
  const groups=new Map();for(const option of campOptions(run)){const data=campCardData(run,option.id);if(!data)continue;if(!groups.has(data.location))groups.set(data.location,[]);groups.get(data.location).push(data);}
