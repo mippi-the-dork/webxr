@@ -68,3 +68,38 @@ test('E6B matched opening threat and tactical agency diagnostic',()=>{
  }
  assert.equal(count,48);
 });
+
+ // Bounded two-action search: retain diverse first actions by actor and action family.
+ // Survival takes precedence over aggregate HP; this is not an exhaustive turn solver.
+function openingChoices(s){
+ const choices=[];
+ for(const id of heroes)for(const action of unitActions(s,id))for(const target of targets(s,id,action)){
+  const next=copy(s);assert.ok(act(next,id,action,target).ok);
+  const result=phase(next);
+  choices.push({next,result,trace:[{id,action,target}]});
+ }
+ return choices;
+}
+const living=r=>r.hp.filter(h=>h>0).length;
+const compare=(a,b)=>Number(a.result.outcome==='defeat')-Number(b.result.outcome==='defeat')||living(b.result)-living(a.result)||sum(b.result.hp)-sum(a.result.hp)||a.result.enemyHP-b.result.enemyHP;
+test('E6B4 bounded cooperative opening diagnostic',()=>{
+ for(const [id,key,initial,tuned] of cases.filter(c=>['ironbridge','stormcourt','refuge','threepaths'].includes(c[0])))for(const p of profiles){
+  for(const [variant,make] of Object.entries({production:()=>encounterState(id,p.hp,[],11),tuned:()=>tuned(key,p.hp,[])})){
+   const s=make(),original=JSON.stringify(s),idle=phase(s),first=openingChoices(s).sort(compare);
+   assert.ok(first.length);
+   const groups=new Map(),selected=[];
+   for(const x of first){const a=x.trace[0],k=a.id+':'+a.action,n=groups.get(k)??0;if(n>=2)continue;groups.set(k,n+1);selected.push(x);if(selected.length===18)break;}
+   const second=[];
+   for(const x of selected)if(!x.next.outcome){
+    for(const y of openingChoices(x.next))second.push({...y,trace:[...x.trace,...y.trace]});
+   }
+   const results=[...first,...second].sort(compare);
+   const allAlive=results.filter(x=>living(x.result)===3&&x.result.outcome!=='defeat');
+   const best=results[0];
+   const replay=copy(s);for(const a of best.trace)assert.ok(act(replay,a.id,a.action,a.target).ok);
+   assert.deepEqual(phase(replay),best.result);
+   assert.equal(JSON.stringify(s),original);
+   console.log('S05_E6B4 '+JSON.stringify({id,profile:p.name,variant,idle,first: {count:first.length,best:first[0].result,allAlive:first.filter(x=>living(x.result)===3&&x.result.outcome!=='defeat').length},secondCount:second.length,expandedFirst:selected.length,allAlive:allAlive.length,best:{result:best.result,trace:best.trace}}));
+  }
+ }
+});
