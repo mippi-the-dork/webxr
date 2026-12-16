@@ -79,3 +79,13 @@ test('V15 full expedition progression and JSON save round trips',()=>{
  assert.ok(entered.size>0);
  console.log('S05_E7E8_PROGRESSION '+JSON.stringify({transitions,entered:entered.size,missing:V15_ENCOUNTER_IDS.filter(id=>!entered.has(id))}));
 });
+
+test('V15 production activation is limited to new Grand Expeditions',()=>{
+ for(const length of [12,24,36]){
+  const r=newExpedition(17,null,length);
+  assert.equal(r.layoutVersion,length===36?15:14);
+  assert.ok(validExpedition(r));
+  assert.deepEqual(r.battle,encounterEntry(r));
+  assert.deepEqual(r.battle.tiles,encounterState('ridge',null,[],14).tiles);
+ }
+});
