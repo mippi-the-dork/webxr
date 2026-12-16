@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {refugeExperiment} from '../hex-refuge-experiments.mjs';
+import {act,targets,unitActions,beginEnemy,enemyAction,copy,unit,validState} from '../hex-combat.mjs';
+
+const heroes=['v','r','g'],profiles=[['healthy',{v:12,r:8,g:9}],['injured',{v:8,r:5,g:6}]];
+const variants=['control','vanguard-shift','open-center','vanguard-open-center'];
+const policies=['survival','damage','terrain'];
+const hp=s=>heroes.map(id=>unit(s,id).hp),sum=a=>a.reduce((n,x)=>n+x,0),living=s=>hp(s).filter(x=>x>0).length;
+const enemyHP=s=>sum(s.units.filter(u=>u.team==='enemy').map(u=>u.hp));
+function end(s){if(s.outcome)return s;assert.ok(beginEnemy(s));for(let i=0;s.phase==='enemy'&&!s.outcome;i++){assert.ok(i<100);enemyAction(s);}assert.ok(validState(s));return s;}
+function score(s,policy){
+ const status=s.outcome==='defeat'?-100000:s.outcome==='victory'?100000:0;
+ if(policy==='damage')return status+living(s)*25+sum(hp(s))*3-enemyHP(s)*15;
+ return status+living(s)*100+sum(hp(s))*5-enemyHP(s)*2;
+}
+function candidates(s,policy){
+ const out=[];
+ for(const id of heroes)for(const action of unitActions(s,id))for(const target of targets(s,id,action)){
+  const next=copy(s);assert.ok(act(next,id,action,target).ok);const projected=end(copy(next));
+  const terrain=action==='raise'||action==='lower';
+  out.push({next,id,action,target,value:score(projected,policy)+(policy==='terrain'&&terrain?2:0)});
+ }
+ return out.sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)||a.action.localeCompare(b.action)||a.target-b.target);
+}
+function play(start,policy){
+ let s=copy(start);const trace=[],phases=[];
+ for(let round=1;round<=3&&!s.outcome;round++){
+  for(let i=0;i<8&&!s.outcome;i++){
+   const options=candidates(s,policy),idle=score(end(copy(s)),policy),best=options[0];
+   if(!best||best.value<idle)break;
+   trace.push({round,id:best.id,action:best.action,target:best.target});s=best.next;
+  }
+  s=end(s);phases.push({round,hp:hp(s),enemyHP:enemyHP(s),outcome:s.outcome});
+ }
+ assert.ok(s.outcome,'survival encounter must terminate by round three');
+ const replay=copy(start);
+ for(let round=1;round<=3&&!replay.outcome;round++){
+  for(const a of trace.filter(t=>t.round===round))assert.ok(act(replay,a.id,a.action,a.target).ok);
+  end(replay);
+ }
+ assert.deepEqual(hp(replay),hp(s));assert.equal(enemyHP(replay),enemyHP(s));assert.equal(replay.outcome,s.outcome);
+ return {outcome:s.outcome,hp:hp(s),enemyHP:enemyHP(s),phases,trace};
+}
+test('E6C5 matched Refuge full survival diagnostic',()=>{
+ let count=0;
+ for(const variant of variants)for(const [profile,health] of profiles)for(const policy of policies){
+  const start=refugeExperiment(variant,health),original=JSON.stringify(start);
+  const result=play(start,policy);assert.equal(JSON.stringify(start),original);
+  console.log('S05_E6C5 '+JSON.stringify({variant,profile,policy,...result}));count++;
+ }
+ assert.equal(count,24);
+});
