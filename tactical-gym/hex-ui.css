@@ -1007,3 +1007,23 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 @media(max-width:520px){#dialog .route-choice>.journey-route>.route-map{height:112px}#dialog .route-choice>.journey-route .route-miniature{max-height:112px}}
 
 .hex-inspector[data-touch=false]{pointer-events:none}
+
+/* S06 UI-D2: collectible identity above mechanical comparison. */
+#dialog .reward-deck{align-items:stretch;gap:10px}
+#dialog #dialog-content .reward-collectible{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;align-content:start;gap:7px;padding:10px;border-top:4px solid var(--rarity,#56756a);border-radius:8px}
+#dialog .reward-collectible>*{grid-column:1/-1;min-width:0}
+#dialog .reward-collectible>.reward-card-top{font-size:11px;letter-spacing:.03em}
+#dialog .reward-collectible>.reward-art-stage{grid-row:2;min-height:96px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#fff1e6 0%,#d5e6de 72%);border-radius:5px}
+#dialog .reward-collectible>.reward-name{grid-row:3;font-size:16px;line-height:1.2}
+#dialog .reward-collectible>.reward-owner{grid-row:4;gap:5px;font-size:12px}
+#dialog .reward-collectible>.reward-effect{grid-row:5;align-self:start;font-size:13px;line-height:1.4}
+#dialog .reward-collectible>.reward-changes{gap:2px;padding-top:5px}
+#dialog .reward-collectible>.reward-set{padding:5px 6px;gap:4px}
+#dialog .reward-collectible>.reward-claim{min-height:40px;display:grid;place-items:center;align-self:end;font-weight:400}
+@media(max-width:520px){
+ #dialog #dialog-content .reward-collectible{grid-template-columns:76px minmax(0,1fr);grid-template-rows:auto auto auto auto;gap:5px 9px}
+ #dialog .reward-collectible>.reward-art-stage{grid-column:1;grid-row:2/4;min-height:76px}
+ #dialog .reward-collectible>.reward-name{grid-column:2;grid-row:2;align-self:end}
+ #dialog .reward-collectible>.reward-owner{grid-column:2;grid-row:3;align-self:start}
+ #dialog .reward-collectible>.reward-effect{grid-column:1/-1;grid-row:4}
+}
