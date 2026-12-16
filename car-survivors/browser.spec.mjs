@@ -72,7 +72,7 @@ test('authored campaign preview: training, shared camera, combat and view switch
 for(const [suffix,expected] of [['','authored'],['?authored=0','authored'],['?authored=1','authored']])test('training campaign authored road compatibility: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
 
 test('authored rendering scales across fixed population tiers without progression',async({page})=>{
- test.setTimeout(420000);
+ test.setTimeout(720000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});
  // Inject only into the test browser's module response. Nothing is exposed in the published game.
  let injected=false;
@@ -117,6 +117,26 @@ test('authored rendering scales across fixed population tiers without progressio
   }
  }
 
+ // Final acceptance: same dense combat scene on every authored map and viewport.
+ // Keep the frame count small; this is a submission/resource contract, not a hardware FPS gate.
+ for(const viewport of [{width:1280,height:720},{width:390,height:844}]){
+  await page.setViewportSize(viewport);
+  for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
+   for(const mode of ['2d','3d']){
+    const fixture=await page.evaluate(async ({stage,mode})=>{await window.__wreckoningFixtureMode(mode);return window.__wreckoningRenderFixture(362,stage)}, {stage,mode});
+    expect(fixture.total).toBe(362);
+    const effects=await page.evaluate(()=>window.__wreckoningRenderEffects());
+    await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(3);
+    const q=await page.evaluate(()=>window.__wreckoningRenderSample());
+    expect(q.mode).toBe(mode);expect(q.steps).toBe(0);expect(q.graphics.vehicleInstances).toBeGreaterThan(0);expect(q.graphics.vehicleInstances).toBeLessThanOrEqual(362);
+    for(const [key,limit] of [['shotInstances',effects.shots],['xpInstances',effects.drops],['pyroInstances',effects.pyro]]){expect(q.graphics[key]).toBeGreaterThan(0);expect(q.graphics[key]).toBeLessThanOrEqual(limit)}
+    for(const key of ['frame','render','simulation','interface'])expect(Number.isFinite(q[key])).toBe(true);
+    if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0)}
+    console.log('FF15.8h.5 all-map rendering '+JSON.stringify({stage,viewport,...fixture,...effects,...q}));
+   }
+  }
+ }
+ await page.setViewportSize({width:1280,height:720});
  await page.evaluate(()=>window.__wreckoningResourceProbe());
  const baselines=new Map();
  for(let cycle=0;cycle<3;cycle++){
@@ -135,12 +155,13 @@ test('authored rendering scales across fixed population tiers without progressio
  expect(errors).toEqual([]);
 });
 const fixtureHook = [
- 'window.__wreckoningRenderFixture=async count=>{',
+ 'window.__wreckoningFixtureMode=async requested=>{await setMode(requested)};',
+ 'window.__wreckoningRenderFixture=async (count,stage="gridlock")=>{',
  ' const {createRoadSpawnCandidates,roadSpawnView,roadSpawnVisible}=await import("./road-spawn.mjs");',
  ' const {vehicleClearance}=await import("./vehicle-drive.mjs");',
  ' const {enemyTypes}=await import("./director.mjs");',
  ' const {VEHICLE_SCALE}=await import("./driving.mjs");',
- ' s=create(123,null,{},rulesFor("gridlock"),{authoredRoad:true,manualEncounters:true,environment:true});',
+ ' s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true});',
  ' activeRun=false;paused=true;tutorial=null;s.started=true;s.time=1440;',
  ' authoredCamera=campaignCamera(s);authoredCameraRun=s;',
  ' const road=s.roadSession.road,p=s.p,points=createRoadSpawnCandidates(road),kinds=["car","bike","truck","interceptor"];',
