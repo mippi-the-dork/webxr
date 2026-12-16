@@ -23,6 +23,31 @@ export function roadSpawnVisible(view,p,margin=0,padding=48){
  }
  return minX<=view.width/2+padding&&maxX>=-view.width/2-padding&&minY<=view.height/2+padding&&maxY>=-view.height/2-padding;
 }
+// Classify nested visibility bands from one projection.
+export function roadSpawnVisibilityBand(view,p,margin=0,inner=48,outer=160){
+ const [u,v]=roadCameraLocal(view,p.x,p.z);
+ if(view.mode==='2d'){
+  const x=Math.abs(u)*view.scale,y=Math.abs(v)*view.scale,m=margin*view.scale;
+  const visible=padding=>x<=view.width/2+padding+m&&y<=view.height/2+padding+m;
+  return visible(inner)?2:visible(outer)?1:0;
+ }
+ // Conservative projection of the vehicle's enclosing box, including tall mounts.
+ const tan=Math.tan(Math.PI/8),aspect=view.width/view.height;
+ // A box entirely behind the near plane is not visible. A box crossing
+ // the near plane remains conservatively visible.
+ const maxDepth=(2*view.distance+v+margin)/Math.SQRT2,minDepth=(2*view.distance+v-margin-5)/Math.SQRT2;
+ if(maxDepth<=.1)return 0;
+ if(minDepth<=.1)return 2;
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;
+ for(const x of [u-margin,u+margin])for(const z of [v-margin,v+margin])for(const y of [0,5]){
+  const depth=(2*view.distance+z-y)/Math.SQRT2;
+  if(depth<=.1)return 2; // conservative near-plane rejection
+  const px=x/(depth*tan*aspect)*view.width/2,py=(z+y)/Math.SQRT2/(depth*tan)*view.height/2;
+  minX=Math.min(minX,px);maxX=Math.max(maxX,px);minY=Math.min(minY,py);maxY=Math.max(maxY,py);
+ }
+ const visible=padding=>minX<=view.width/2+padding&&maxX>=-view.width/2-padding&&minY<=view.height/2+padding&&maxY>=-view.height/2-padding;
+ return visible(inner)?2:visible(outer)?1:0;
+}
 const staticPoints=new WeakSet(),clearanceCache=new WeakMap();
 const MAX_CACHED_MARGINS=16;
 // Only explicitly immutable candidate lists participate in view-dependent reuse.

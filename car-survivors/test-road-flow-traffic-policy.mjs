@@ -36,3 +36,15 @@ const group=Array.from({length:20},()=>({...spec,...far,kind:'truck'}));
 const result=recycleRoadEnemies(road,[],view,player,group,0,{marginFor:vehicleClearance,budget:4,attemptBudget:8});
 assert.equal(result.attempted,8);assert.equal(result.unavailable,8);assert.equal(result.deferred,12);assert.equal(result.moved,0);
 console.log('Flow offscreen visibility and recycle work budget '+JSON.stringify(result));
+
+// Matched original policy over camera angles, viewport sizes and near-plane crossings.
+let parity=0;
+for(const mode of ['2d','3d'])for(const angle of [0,.7,2.1,-1.4])for(const [width,height] of [[1280,720],[390,844]]){
+ const v={...roadSpawnView(cam,width,height,mode),angle};
+ for(let x=-180;x<=180;x+=9)for(let z=-180;z<=180;z+=9){
+  const e={...spec,x:player.x+x,z:player.z+z},m=vehicleClearance(e),d=Math.hypot(x,z);
+  const expected=d<=30||roadSpawnVisible(v,e,m,48)?1:d<=55||roadSpawnVisible(v,e,m,160)?.45:.12;
+  assert.equal(flowTrafficPolicy(v,player,e).strength,expected);parity++;
+ }
+}
+console.log('P2.4 traffic visibility parity '+parity);

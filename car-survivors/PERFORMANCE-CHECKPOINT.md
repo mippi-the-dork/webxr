@@ -1,6 +1,6 @@
 # Wreckoning performance checkpoint
 
-## Current state: P2.3a
+## Current state: P2.4a
 - P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
 - Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
 - P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
@@ -17,6 +17,9 @@
 - P2.2b avoids distance calculations when the clearance bound cannot possibly certify a segment; preserves exact fallback and comparison order. Regression 49887416394 and browser 49887416269 passed. Do not pursue further micro-optimizations without matched evidence.
 
 - P2.3a frozen flow builder reference and matched six-map benchmark, three radii, uniform/weighted costs, 1024-cell slices; exact distances, next cells, status and relaxation counts. Baseline CI pending; no production change.
+
+- P2.3a matched 36 cases passed (49895311198); typical slices 0.35–0.70 ms, connectivity cache deferred pending evidence.
+- P2.4a traffic policy shares one visibility projection for nested padding bands, preserves original spawn visibility function and policy thresholds. Matched test 26,896 cases; regression pending.
 
 ## Next
 P2.1d: combined production spawn acceptance and profiling; matched parity verified; measure production director and relocation phases. Then P2.2 pursuit local guidance, P2.3 flow fields, P2.4 traffic/movement, P3 final performance acceptance.
