@@ -239,7 +239,7 @@ assert.equal(sanitizeAudio({music:.25}).music,.25);
 assert.equal(sanitizeAudio({music:0}).music,0);
 
 import {rainCount} from './night.mjs';
-assert.ok(rainCount('dead-end',1920,1080)>1000);assert.ok(rainCount('training',1920,1080)<rainCount('final',1920,1080));{const p=trackPoint(0),a=groundMist('dead-end',0,p.x,p.z),b=groundMist('dead-end',5,p.x,p.z);assert.ok(a.some(q=>q.alpha>.1));assert.notDeepEqual(a,b);assert.ok(a.some(q=>q.alpha===0));}
+assert.ok(rainCount('dead-end',1920,1080)>1000);assert.ok(rainCount('training',1920,1080)<rainCount('final',1920,1080));{for(const st of stages){const s=createCampaignFixture(123,null,{},rulesFor(st.id)),road=s.roadSession.road,route=createTitleRoute(road);for(let i=0;i<24;i++){const p=route.pose(i*route.length/24),a=groundMist(st.id,20,p.x,p.z),b=groundMist(st.id,25,p.x,p.z),near=groundMist(st.id,20,p.x+.1,p.z);assert.equal(a.length,FOG_CAP);assert.ok(a.some(q=>q.alpha>.1),st.id+' visible mist');assert.notDeepEqual(a,b);assert.ok(a.some(q=>q.alpha===0));assert.ok(a.every(q=>[q.x,q.z,q.alpha,q.yaw].every(Number.isFinite)));assert.ok(a.filter(q=>Math.hypot(q.x-p.x,q.z-p.z)<=9).every(q=>q.alpha===0));const visible=a.filter(q=>q.alpha>.03);assert.ok(visible.filter(q=>near.some(n=>n.x===q.x&&n.z===q.z)).length>=visible.length-2,st.id+' stable world-space banks')}}}
 
 // Road avoidance must retain its chosen lane even when pursuit changes sides.
 
