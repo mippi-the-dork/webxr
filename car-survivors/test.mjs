@@ -129,9 +129,9 @@ import {bodyKit,KIT_CAP,damageLook,damagePanels} from './combat-body.mjs';{for(c
 
 import {burstParticles,tickPyro,pyroLook,projectileTrail,PYRO_CAP} from './pyro.mjs';{const q=create(),seed=q.seed;burstParticles(q,q.p.x,q.p.z,4);assert.equal(q.pyro.length,18);assert.ok(q.pyro.some(p=>p.type==='fire')&&q.pyro.some(p=>p.type==='smoke')&&q.pyro.some(p=>p.type==='debris'));for(let i=0;i<80;i++)burstParticles(q,0,0,3);assert.equal(q.pyro.length,PYRO_CAP);assert.equal(q.seed,seed);tickPyro(q,.2);assert.ok(q.pyro.every(p=>Number.isFinite(p.y)&&pyroLook(p).alpha>=0));tickPyro(q,4);assert.equal(q.pyro.length,0);const t=projectileTrail({kind:'rocket',x:5,z:1,vx:20,vz:0,totalLife:2,life:1});assert.ok(t.length>0&&t.x<5);assert.equal(projectileTrail({kind:'saw',vx:2,vz:0}),null)}console.log('Pyrotechnic particle budgets, lifetimes and projectile trails passed');
 
-import {ruins,flamePoints} from './ruins.mjs';{for(const st of stages){const p=ruins(st.id);assert.deepEqual(p,ruins(st.id));assert.ok(p.length<900);assert.ok(p.every(q=>q.radius<82||q.radius>118));}const z={x:3,z:4,radius:5},p=flamePoints(z,1);assert.equal(p.length,7);assert.ok(p.every(q=>Math.hypot(q.x-z.x,q.z-z.z)<z.radius&&q.alpha>=0))}console.log('Roadside ruin and fuel flame layouts passed');
+import {flamePoints} from './ruins.mjs';{const z={x:3,z:4,radius:5},p=flamePoints(z,1);assert.equal(p.length,7);assert.ok(p.every(q=>Math.hypot(q.x-z.x,q.z-z.z)<z.radius&&q.alpha>=0))}console.log('Fuel flame layout passed');
 
-import {lootParts,lootGlyphs,titlePose} from './loot-art.mjs';{for(const id of [...Object.keys(lootGlyphs),'barrel','crate','salvage','mine']){const p=lootParts(id);assert.ok(p.length>=2&&p.length<=6);assert.ok(p.every(q=>q.w>0&&q.h>0&&q.l>0))}for(const t of [0,10,100]){const p=titlePose(t);assert.ok(inside(p.x,p.z));assert.ok(Number.isFinite(p.yaw))}assert.notDeepEqual(titlePose(0),titlePose(10))}console.log('Loot geometry and title road poses passed');
+import {lootParts,lootGlyphs} from './loot-art.mjs';{for(const id of [...Object.keys(lootGlyphs),'barrel','crate','salvage','mine']){const p=lootParts(id);assert.ok(p.length>=2&&p.length<=6);assert.ok(p.every(q=>q.w>0&&q.h>0&&q.l>0))}}console.log('Loot geometry passed');
 
 import {playerMarker,weaponYaw,fuelLights} from './readability.mjs';{assert.ok(playerMarker({size:.7})>=1.15);assert.equal(weaponYaw('gun',0,[{kind:'gun',shape:'line',angle:0}]),Math.PI/2);assert.equal(weaponYaw('fuel',.3,[{kind:'gun',shape:'line',angle:0}]),.3);const q={x:0,z:0},zones=[{kind:'fuel',x:4,z:0,life:1},{kind:'fuel',x:1,z:0,life:1},{kind:'mortar',x:0,z:0,life:1}];assert.equal(fuelLights(zones,q,1)[0],zones[1])}console.log('Player identity, mount direction and fuel light selection passed');
 
@@ -178,8 +178,6 @@ import {extraTones,prioritizeSounds} from './audio-events.mjs';
 import {weaponAssembly,ATTACHMENT_PART_CAP} from './weapon-art.mjs';
 {for(const w of allWeapons){const assembly=weaponAssembly(w.id);assert.equal(assembly.length,w.components?.length||1);assert.equal(assembly,weaponAssembly(w.id));assert.ok(assembly.every(m=>m.scale>0&&m.scale<=1&&m.parts.length>=3));assert.ok(assembly.reduce((n,m)=>n+m.parts.length,0)*6<=ATTACHMENT_PART_CAP);if(w.components){assert.deepEqual(assembly.map(m=>m.id),w.components);assert.equal(new Set(assembly.map(m=>m.x+','+m.z)).size,assembly.length)}}assert.equal(weaponAssembly('final-verdict').length,4);assert.ok(weaponAssembly('afterburn').some(m=>m.behavior==='rear'));assert.deepEqual(weaponAssembly('missing'),[])}
 
-import {landmarks} from './landmarks.mjs';
-{for(const stage of stages){const parts=landmarks(stage.id);assert.ok(parts.length>0&&parts.length<=96);assert.equal(parts,landmarks(stage.id));assert.ok(parts.every(p=>p.radius+Math.hypot(p.w,p.d)/2+Math.abs(p.t)<82&&p.w>0&&p.h>0&&p.d>0));assert.ok(parts.filter(p=>p.kind==='tank').length<=32)}assert.notDeepEqual(landmarks('terminal'),landmarks('training'))}
 
 import {itemDescription,itemContext} from './item-help.mjs';
 {const q=create();assert.ok(itemDescription('magnetic-core').includes('Does not increase XP'));assert.ok(itemContext('magnetic-core',q).includes('No compatible'));q.weapons=[{id:'event-horizon',rank:1}];assert.ok(itemContext('magnetic-core',q).includes('Event Horizon'));assert.notEqual(iconPath('magnetic-core'),iconPath('magnet'));for(const e of feedbackEquipment)assert.ok(itemDescription(e.id).length>10)}
@@ -223,8 +221,8 @@ import {frameSampler,diagnosticText} from './diagnostics.mjs';
 
 {const q=benchmarkRun({driver:'avoid',seconds:8,seed:123});assert.ok(q.final.distance>0);for(const key of ['bossWarnings','bossArtillery','bossHits','bossDamage','potholeHits','roadCollisions'])assert.ok(Number.isFinite(q.final[key])&&q.final[key]>=0);assert.equal(q.final.rawDropped,q.final.rawCollected+q.final.groundXP)}
 
-import {decayLayout,DECAY_CAP,lampFlicker} from './decay.mjs';
-{for(const st of stages){const p=decayLayout(st.id);assert.ok(p.length>0&&p.length<=DECAY_CAP);assert.equal(p,decayLayout(st.id));assert.ok(p.every(q=>q.radius<82||q.radius>118));assert.ok(p.every(q=>[q.x,q.z,q.w,q.h,q.d].every(Number.isFinite)))}assert.equal(lampFlicker(0,0),1);assert.ok(lampFlicker(2,5.258)<1)}
+import {lampFlicker} from './decay.mjs';
+{assert.equal(lampFlicker(0,0),1);assert.ok(lampFlicker(2,5.258)<1)}
 
 import {volleyWarnings,VOLLEY_OFFSETS,VOLLEY_SPEED,VOLLEY_LIFE,VOLLEY_LINE_CAP} from './combat-vfx.mjs';
 {const q=create(),e={kind:'overlord',hp:100,x:q.p.x+10,z:q.p.z,bossCooldown:0};tickBossAttack(q,e,.1);assert.equal(warningShapes(q).length,0);assert.equal(volleyWarnings(q).length,3);e.z+=2;const lines=volleyWarnings(q);assert.ok(lines.every(l=>l.x1===e.x&&l.z1===e.z&&Math.abs(Math.hypot(l.x2-l.x1,l.z2-l.z1)-VOLLEY_SPEED*VOLLEY_LIFE)<1e-8));const shotAngle=q.bossWarnings[0].angle;tickBossProjectiles(q,.85);assert.ok(q.bossShots.every(shot=>VOLLEY_OFFSETS.some(o=>Math.abs(Math.cos(shotAngle+o)*VOLLEY_SPEED-shot.vx)<1e-8)));assert.equal(volleyWarnings(q).length,0);const blast=effectSegments({kind:'wreck',shape:'burst',x:0,z:0,radius:4,life:.1,total:.5});assert.equal(blast.length,16);assert.ok(blast.every(l=>Number.isFinite(l.x1)))}

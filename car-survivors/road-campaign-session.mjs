@@ -1,7 +1,7 @@
 import {withSolidRoadObstacles,connectedObstacleRoad} from './road-solid-obstacles.mjs';
 import {makeAuthoredEnvironment} from './road-environment.mjs';
 // Authored road session: shared navigation, camera and population services.
-// Kept opt-in until combat and rendering migration are complete.
+// Used by all browser campaign and title scenes.
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {createRoadFlowNavigation} from './road-flow-sandbox.mjs';
 import {createRoadCamera,updateRoadCamera} from './road-camera.mjs';
