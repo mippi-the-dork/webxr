@@ -124,6 +124,8 @@ import {COMBAT_FX_CAP} from './combat-vfx.mjs';
    const hp=hpOverride??d.hp,e={...q,kind,size,hp,maxHP:hp,crate:!!d.crate,xp:d.xp,speed:d.speed,contact:d.contact,velocity:0,yaw:0,trafficId:++serial};s.enemies.push(e);spawned++;return e;
   }
   const boss=add('boss',1e8);assert.ok(boss,stage+' persistent boss fixture');
+  const far=session.road.map.graph.nodes.filter(n=>session.road.contains(n,vehicleClearance(boss))&&session.isDistant({...boss,x:n.x,z:n.z})).sort((a,b)=>Math.hypot(b.x-p.x,b.z-p.z)-Math.hypot(a.x-p.x,a.z-p.z))[0];
+  assert.ok(far,stage+' distant persistent boss fixture');Object.assign(boss,{x:far.x,z:far.z});const bossIdentity=boss.trafficId,bossXP=boss.xp,bossCrate=boss.crate;
   for(let i=0;i<99;i++)assert.ok(add(kinds[i%4]),stage+' initial population');
   const dt=1/60,steps=1800,forward=directionToFrame(Math.sin(p.yaw),Math.cos(p.yaw),session.camera.angle),start=s.time;
   const peak={enemies:0,shots:0,xp:0,fuel:0,sentries:0,pyro:0,combat:0,zones:0},windows=[];let times=[],travel=0,upgrades=0,rewards=0,relocations=0;
@@ -133,7 +135,7 @@ import {COMBAT_FX_CAP} from './combat-vfx.mjs';
    const a=Math.floor(i/180)*Math.PI/2,x=p.x,z=p.z,old=boss.recycledAt;
    const t=performance.now();step(s,{x:forward.x*Math.cos(a)-forward.y*Math.sin(a),y:forward.y*Math.cos(a)+forward.x*Math.sin(a),boost:i%180<90},dt);times.push(performance.now()-t);
    travel+=Math.hypot(p.x-x,p.z-z);if(boss.recycledAt!==old)relocations++;
-   assert.ok(s.enemies.includes(boss),stage+' boss persistence');
+   assert.ok(s.enemies.includes(boss),stage+' boss persistence');assert.equal(boss.trafficId,bossIdentity);assert.equal(boss.xp,bossXP);assert.equal(boss.crate,bossCrate);
    assert.ok(session.road.contains(p,vehicleClearance(p)),stage+' containment');
    assert.ok(s.enemies.length<=100&&s.enemies.every(e=>Number.isFinite(e.hp)&&Number.isFinite(e.x)&&Number.isFinite(e.z)),stage+' finite population');
    const counts={enemies:s.enemies.length,shots:s.shots.length,xp:s.drops.length,fuel:s.fuelTrails?.length||0,sentries:s.sentries?.length||0,pyro:s.pyro?.length||0,combat:s.combatFX?.length||0,zones:s.zones.length};
@@ -142,6 +144,7 @@ import {COMBAT_FX_CAP} from './combat-vfx.mjs';
    if((i+1)%600===0){times.sort((a,b)=>a-b);windows.push({endSeconds:(i+1)/60,meanMs:+(times.reduce((n,v)=>n+v,0)/times.length).toFixed(3),p95Ms:+times[Math.floor(times.length*.95)].toFixed(3),maxMs:+times.at(-1).toFixed(3)});times=[]}
   }
   assert.ok(s.time>start+29*s.rules.clock&&travel>10,stage+' sustained progression');
+  assert.ok(relocations>0,stage+' boss relocation through actual campaign step');
   assert.ok(s.kills>0&&s.metrics.rawDropped>0&&peak.fuel>0&&peak.sentries>0,stage+' actual combat');
   rows.push({stage,steps,spawned,kills:s.kills,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,upgrades,rewards,bossRelocations:relocations,travel:+travel.toFixed(2),peak,windows});
  }
