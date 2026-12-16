@@ -193,3 +193,30 @@ test('E7D3 alternative objective candidate sample',()=>{
  assert.ok(rows.length>0&&rows.length<=14);
  console.log('S05_E7D3_ALTERNATIVES '+JSON.stringify({coverage,simulations:rows.length+rows.filter(r=>r.injured).length,dualWins:rows.filter(r=>r.healthy.outcome==='victory'&&r.injured?.outcome==='victory').length,rows}));
 });
+
+
+// E7D4 checkpoint: 611/611 CI. 25 candidates, 47 simulations, 12 dual
+// winners (3 round-one completions flagged). Keep existing production
+// objectives where generated replacements are weak. Expand diversity now.
+test('E7D4 diversity-first remaining candidate sample',()=>{
+ const {selected}=curateCandidates(generateEncounterBatch().candidates,{limit:64});
+ const retainedIds=new Set(['branching-4-10-17','asymmetric-5-8-17','terrace-5-8-17','compact-3-27-17','asymmetric-5-20-17','compact-3-15-17','corridor-5-23-17','basin-4-19-17','terrace-3-39-17']);
+ const excluded=new Set([...retainedIds,'asymmetric-3-15-17','basin-5-32-17','void-5-17-17','corridor-4-31-17','branching-5-8-17','crossing-3-18-17','corridor-5-11-17','void-4-16-17','branching-3-39-17','void-3-21-17','void-4-10-17','crossing-5-32-17','asymmetric-4-16-17','basin-3-21-17','crossing-3-21-17','asymmetric-4-10-17','crossing-4-25-17','corridor-5-14-17','terrace-5-32-17','terrace-5-23-17','branching-5-41-17','basin-5-17-17']);
+ const retained=selected.filter(c=>retainedIds.has(c.id));
+ assert.equal(retained.length,9);
+ const pool=selected.filter(c=>!excluded.has(c.id)),rows=[];
+ const players=new Set(retained.map(c=>c.playerKey)),enemies=new Set(retained.map(c=>c.enemyKey)),terrain=new Set(retained.map(c=>c.terrainKey));
+ const counts={};for(const c of retained)counts[c.archetype]=(counts[c.archetype]??0)+1;
+ const score=c=>(players.has(c.playerKey)?0:12)+(enemies.has(c.enemyKey)?0:8)+(terrain.has(c.terrainKey)?0:4)+8/(1+(counts[c.archetype]??0));
+ while(pool.length&&rows.length<24){
+  pool.sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));
+  const c=pool.shift(),before=JSON.stringify(c.state),healthy=playSample(c.state,false);
+  const injured=healthy.outcome==='victory'?playSample(c.state,true):null;
+  const promising=healthy.outcome==='victory'&&injured?.outcome==='victory'&&healthy.rounds>1&&injured.rounds>1;
+  if(promising){players.add(c.playerKey);enemies.add(c.enemyKey);terrain.add(c.terrainKey);counts[c.archetype]=(counts[c.archetype]??0)+1;}
+  assert.equal(JSON.stringify(c.state),before);
+  rows.push({id:c.id,objective:c.objective,archetype:c.archetype,healthy,injured,promising});
+ }
+ assert.ok(rows.length>0&&rows.length<=24);
+ console.log('S05_E7D4_DIVERSITY '+JSON.stringify({attempts:rows.length,simulations:rows.length+rows.filter(r=>r.injured).length,promising:rows.filter(r=>r.promising).length,combined:{player:players.size,enemy:enemies.size,terrain:terrain.size,archetypes:counts},rows}));
+});
