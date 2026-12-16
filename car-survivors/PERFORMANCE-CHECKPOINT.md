@@ -1,6 +1,6 @@
 # Wreckoning performance checkpoint
 
-## Current state: P3.2b
+## Current state: P3.3 hardware baseline accepted; optimization deferred
 - P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
 - Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
 - P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
@@ -48,8 +48,10 @@ F3 overlay now includes bounded cumulative active gameplay capture, frame interv
 ## P3.2b
 F3 enables diagnostics; Shift+F3 resets cumulative capture after warm-up; F4 exports JSON while diagnostics are enabled. Capture resets on run object identity as well as configuration changes. Export includes browser, capture configuration, summary and sampled geometry/texture first/last/peak counts. Resource counts are not GPU bytes. Browser validation pending.
 
+## P3.3 hardware baseline (2026-12-16)
+User-supplied F4 report, Dead End normal 3D, Edge Windows, 1711x1300 DPR 1. Capture starts at game second 56.833; 1736.942 seconds, 104184 frames, 59.981 FPS, P95/P99 17 ms (0.25 ms histogram), max 33.4 ms, 29 frames over 25 ms, zero over 50 ms. Mean simulation 4.372 ms, render CPU 3.758 ms, interface 0.810 ms; peak enemies 351. Geometry 31 and textures 8 at first/last/sampled peak. Practical acceptance on this configuration only; simulation percentiles, GPU timing, full memory, hardware specs and other maps/modes unverified.
 ## Next
-P3.2: inspect existing browser diagnostics and extend them with a repeatable foreground frame-pacing capture, without changing gameplay. P3.3: run sustained acceptance on representative hardware; only reopen optimization for measured bottlenecks.
+P3.4 optimization deferred unless measured regression. P3.5 broader hardware acceptance later. Gameplay roadmap is DEVELOPMENT-ROADMAP.md; retain F3 capture and compare after major gameplay changes.
 
 ## Working practice
 Inspect relevant files only. Use matched reference and targeted tests; trigger broader profiling at acceptance milestones. Keep one compact checkpoint. Avoid duplicate audits. Shared main: use a current base and expected ref SHA; never force.

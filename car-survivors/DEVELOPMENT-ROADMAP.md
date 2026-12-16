@@ -1,0 +1,91 @@
+# Wreckoning development roadmap
+
+Updated 2026-12-16. Current: G1, roadmap recorded; implementation next. All other listed passes planned. 46 passes; combine related work where practical. Update status and validation in the same commit as changes. Main/live game only; no alternate builds. Preserve progression, use targeted tests, avoid unnecessary Actions usage. Performance baseline accepted on user's configuration; see PERFORMANCE-CHECKPOINT.md.
+
+## Agreed design constraints
+- Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
+- Upgrade states may coexist; use labels/icons as well as color. Stats rounded for display only, max three decimals.
+- XP always awarded on eligible kills; preserve value exactly, relocate outside view, keep crates independent. Salvage Magnet and global XP Magnet affect XP exclusively.
+- Bosses remain persistent, may relocate but never retire due to distance. Mark boss and reward direction.
+- Authored time-based challenge first. Player power telemetry measures actual capabilities, not automatic proportional counter-scaling. Selective bounded scaling on major threats; no punishment for skill or immediate cancellation of evolution spikes. No automatic weakening after player damage. Respect population caps and XP feedback loops.
+- Voluntary Threat Level modifiers provide endgame challenge; names, weights, rewards provisional. Allow late-game domination through mastery and investment.
+- Retain previous enemy roadmap within M7/M8/M6/D4/V2/V6; visual/audio identity, telegraphs, formations, composition and regression remain required.
+
+## Phase 1 Readability
+
+| Pass | Status | Scope |
+|---|---|---|
+| G1 | In progress | Upgrade selection: ranks, new/upgrade, compatibility, requirement and recipe completion, evolved/overclock states, descriptions, three-decimal display; reusable presentation |
+| G2 | Planned | Enemy brightness and player red flash/peripheral vignette |
+| G3 | Planned | Distinct pickups, smaller dense-glow XP, unique boss crates |
+| G4 | Planned | HUD activation/cooldown and evolved/overclock colors |
+| G5 | Planned | Boss/crate floating and offscreen markers |
+| G6 | Planned | Interface consistency and no accidental text selection (editable inputs exempt) |
+
+## Phase 2 Experience
+
+| Pass | Status | Scope |
+|---|---|---|
+| X1 | Planned | Audit missing visible XP drops |
+| X2 | Planned | Guarantee eligible enemy XP and exact conservation |
+| X3 | Planned | Spatial consolidation, tiers, offscreen relocation |
+| X4 | Planned | Salvage Magnet radius XP only; ordinary pickups/crates unaffected |
+| X5 | Planned | Rare global XP Magnet pickup, XP only |
+| X6 | Planned | Economy validation |
+
+## Phase 3 Mechanical identity
+
+| Pass | Status | Scope |
+|---|---|---|
+| M1 | Planned | Weapon audit |
+| M2 | Planned | Firing cycles: machine gun ten volleys then reload, tune capacity/interval/reload; other weapons as appropriate |
+| M3 | Planned | Meaningful firing-cycle upgrades |
+| M4 | Planned | Evolution recipe audit |
+| M5 | Planned | Distinct evolved behavior |
+| M6 | Planned | Evolution descriptions, effects, audio, overclock progression |
+| M7 | Planned | Enemy silhouettes, specialists, pursuit/interception, formations |
+| M8 | Planned | Boss identities, staggered missile volleys, telegraphs |
+| M9 | Planned | Longer acceleration, handling, nitro |
+| M10 | Planned | Engine audio communicates speed/load/acceleration |
+| M11 | Planned | Rain parallax, far/mid/near camera response |
+
+## Phase 4 Difficulty
+
+| Pass | Status | Scope |
+|---|---|---|
+| D1 | Planned | Audit authored encounters and existing scaling |
+| D2 | Planned | Player Power Rating as balancing telemetry first |
+| D3 | Planned | Combat pressure telemetry |
+| D4 | Planned | Authored map difficulty curves with relief periods |
+| D5 | Planned | Selective bounded level scaling for major threats, not common fodder |
+| D6 | Planned | Bounded population replenishment |
+| D7 | Planned | XP feedback loop balance |
+| D8 | Planned | Fresh/mid/full meta profile balance |
+| D9 | Planned | Integrated difficulty testing |
+
+## Phase 5 Endgame
+
+| Pass | Status | Scope |
+|---|---|---|
+| T1 | Planned | Threat Level framework |
+| T2 | Planned | Numerical modifiers |
+| T3 | Planned | Mechanical modifiers |
+| T4 | Planned | Run configuration UI |
+| T5 | Planned | Unlocks and achievements |
+| T6 | Planned | Rewards and milestones |
+| T7 | Planned | Endgame balance |
+
+## Phase 6 Validation
+
+| Pass | Status | Scope |
+|---|---|---|
+| V1 | Planned | Weapon/evolution balance |
+| V2 | Planned | Enemy/boss balance |
+| V3 | Planned | XP progression pacing |
+| V4 | Planned | Vehicle differentiation |
+| V5 | Planned | Interface/accessibility |
+| V6 | Planned | Performance regression |
+| V7 | Planned | Campaign/persistence regression |
+
+## Next actionable task
+Inspect current upgrade selection, rank/recipe/overclock data and styles. Implement shared presentation without changing balance, add targeted tests, update G1 status. D1–D3 may begin early; final difficulty balance follows mechanical redesign. No gameplay implementation or validation claimed in this checkpoint.
