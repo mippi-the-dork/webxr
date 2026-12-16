@@ -54,3 +54,16 @@ for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','fi
  assert.deepEqual(q.point,{x:b.x+1000,z:b.z+500});assert.equal(q.contacts.length,0);assert.ok(!s.roadSession.road.contains(q.point));
 }
 console.log('FF15.8g.3 shared projectile geometry preserves ordinary projectile travel');
+
+// Geometry-dependent combat must not silently reactivate a retired ring.
+{
+ const s=create(123,null,{},rulesFor('gridlock'),{manualEncounters:true}),road=s.roadSession.road,p=s.p;
+ const standalone={roadRuntime:road,p};
+ assert.deepEqual(combatPoint(standalone,p.x,p.z),combatPoint(s,p.x,p.z));
+ assert.equal(combatInside(standalone,p.x,p.z),true);
+ assert.throws(()=>combatPoint({p},p.x,p.z),/Combat requires authored road geometry/);
+ assert.throws(()=>combatInside({},0,0),/Combat requires authored road geometry/);
+ assert.throws(()=>advanceCombatProjectile({}, {kind:'ricochet',x:0,z:0,vx:1,vz:1},1),/Combat requires authored road geometry/);
+ assert.deepEqual(advanceCombatProjectile({}, {kind:'gun',x:0,z:0,vx:1,vz:2},1).point,{x:1,z:2});
+}
+console.log('Authored combat context, standalone runtime and missing geometry contracts passed');
