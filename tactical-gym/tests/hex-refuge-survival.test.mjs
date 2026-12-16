@@ -213,3 +213,34 @@ test('E6D9 Iron Bridge stalled-state approach diagnostic',async()=>{
   console.log('S05_E6D9 '+JSON.stringify({build:f.build,profile:f.profile,policy:f.policy,startUnits:start.units.filter(u=>u.hp>0).map(u=>({id:u.id,hp:u.hp,coord:start.coordinates[u.pos],height:start.tiles[u.pos].h})),outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),phases,trace}));
  }
 });
+
+test('E6D14 Storm Court matched full encounter diagnostic',async()=>{
+ const {encounterState}=await import('../hex-encounters.mjs');
+ const builds={base:[],coordination:['faultstrike','followthrough','markedearth']};
+ for(const [build,mods] of Object.entries(builds))for(const [profile,health] of profiles)for(const variant of ['production','step-2-0','step-3-0'])for(const policy of ['survival','damage']){
+  const start=encounterState('stormcourt',health,mods,12);
+  if(variant!=='production'){
+   const q=variant==='step-2-0'?2:3,p=start.coordinates.findIndex(([x,y])=>x===q&&y===0);
+   assert.ok(p>=0&&!start.tiles[p].wall&&!start.units.some(u=>u.hp>0&&u.pos===p));
+   start.tiles[p].h=1;
+  }
+  assert.ok(validState(start));const original=JSON.stringify(start);
+  let s=copy(start);const trace=[],phases=[];
+  for(let round=1;round<=8&&!s.outcome;round++){
+   for(let i=0;i<8&&!s.outcome;i++){
+    const options=candidates(s,policy),idle=score(end(copy(s)),policy),best=options[0];
+    if(!best||best.value<idle)break;
+    trace.push({round,id:best.id,action:best.action,target:best.target});s=best.next;
+   }
+   s=end(s);phases.push({round,hp:hp(s),enemyHP:enemyHP(s),outcome:s.outcome});
+  }
+  const replay=copy(start);
+  for(let round=1;round<=phases.length&&!replay.outcome;round++){
+   for(const a of trace.filter(t=>t.round===round))assert.ok(act(replay,a.id,a.action,a.target).ok);
+   end(replay);
+  }
+  assert.deepEqual(hp(replay),hp(s));assert.equal(enemyHP(replay),enemyHP(s));assert.equal(replay.outcome,s.outcome);
+  assert.equal(JSON.stringify(start),original);
+  console.log('S05_E6D14 '+JSON.stringify({variant,build,profile,policy,outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),phases,trace}));
+ }
+});
