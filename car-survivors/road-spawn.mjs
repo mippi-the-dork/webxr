@@ -23,6 +23,20 @@ export function roadSpawnVisible(view,p,margin=0,padding=48){
  }
  return minX<=view.width/2+padding&&maxX>=-view.width/2-padding&&minY<=view.height/2+padding&&maxY>=-view.height/2-padding;
 }
+const staticPoints=new WeakSet(),clearanceCache=new WeakMap();
+const MAX_CACHED_MARGINS=16;
+function candidateClearance(road,margin){
+ if(!Object.isFrozen(road)||!Number.isFinite(margin)||margin<0)return null;
+ let margins=clearanceCache.get(road);if(!margins){margins=new Map();clearanceCache.set(road,margins)}
+ if(margins.has(margin))return margins.get(margin);
+ if(margins.size>=MAX_CACHED_MARGINS)return null;
+ const result=new WeakMap();margins.set(margin,result);return result;
+}
+function containsCandidate(road,p,margin,cache){
+ if(!cache||!staticPoints.has(p))return road.contains(p,margin);
+ const known=cache.get(p);if(known&&known.x===p.x&&known.z===p.z)return known.valid;
+ const valid=road.contains(p,margin);cache.set(p,{x:p.x,z:p.z,valid});return valid;
+}
 export function createRoadSpawnCandidates(road,{step=6,layout='scattered'}={}){
  if(!['scattered','regular'].includes(layout))throw Error('Invalid spawn layout');
  if(!Number.isFinite(step)||step<=0)throw Error('Invalid spawn sample step');
@@ -37,15 +51,16 @@ export function createRoadSpawnCandidates(road,{step=6,layout='scattered'}={}){
    points.push({x:a.x+dx*t-dz/len*offset,z:a.z+dz*t+dx/len*offset});
   }
  }
+ for(const p of points)staticPoints.add(p);
  return points;
 }
 export function roadSpawnPosition(road,points,view,player,margin,{random=Math.random,occupied=[],minDistance=18,maxDistance=150,padding=48,profile=null}={}){
  let mark=profile?profile.begin():0;
  const finish=value=>{if(profile){profile.phase('occupancySelection',mark);profile.end()}return value};
- const eligible=[];
+ const eligible=[],cache=candidateClearance(road,margin);
  for(const p of points){
   const d=Math.hypot(p.x-player.x,p.z-player.z);
-  if(d<minDistance||d>maxDistance||roadSpawnVisible(view,p,margin,padding)||!road.contains(p,margin))continue;
+  if(d<minDistance||d>maxDistance||roadSpawnVisible(view,p,margin,padding)||!containsCandidate(road,p,margin,cache))continue;
   eligible.push({p,d});
  }
  if(profile)mark=profile.phase('candidateFilter',mark);

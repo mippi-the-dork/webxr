@@ -34,3 +34,15 @@ for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final
  }
 }
 console.log('FF15.7c all-map desktop/mobile 2D/3D spawn safety passed');
+
+{
+ const base=roadRuntimeCache.get('dead-end'),player=base.map.graph.nodes[0],view=roadSpawnView(createRoadCamera(player),1280,720,'2d'),points=createRoadSpawnCandidates(base);
+ let calls=0;const road=Object.freeze({...base,contains(p,m){calls++;return base.contains(p,m)}});
+ const first=roadSpawnPosition(road,points,view,player,1.5,{random:()=>.5}),cold=calls;assert.ok(first&&cold>0);
+ calls=0;assert.deepEqual(roadSpawnPosition(road,points,view,player,1.5,{random:()=>.5}),first);assert.equal(calls,0);
+ calls=0;roadSpawnPosition(road,points,view,player,3.25,{random:()=>.5});assert.ok(calls>0,'distinct clearance must be evaluated');
+ const changed=points.find(p=>Math.hypot(p.x-player.x,p.z-player.z)>=18&&Math.hypot(p.x-player.x,p.z-player.z)<=150&&!roadSpawnVisible(view,p,1.5,48));
+ assert.ok(changed);changed.x+=.001;calls=0;roadSpawnPosition(road,points,view,player,1.5,{random:()=>.5});assert.ok(calls>0,'changed candidate must be evaluated');
+ const other=Object.freeze({...road,contains:()=>false});assert.equal(roadSpawnPosition(other,points,view,player,1.5,{random:()=>.5}),null,'road identity isolates clearance caches');
+ console.log('P2.1a static candidate clearance cache reuse and isolation passed; cold checks '+cold);
+}
