@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {createSimulationProfiler,SIMULATION_PHASES,NAVIGATION_PHASES,DIRECTOR_PHASES,SPAWN_PHASES} from './simulation-profiler.mjs';
+import {createSimulationProfiler,SIMULATION_PHASES,NAVIGATION_PHASES,DIRECTOR_PHASES,SPAWN_PHASES,RELOCATION_PHASES} from './simulation-profiler.mjs';
 import {create,step} from './sim.mjs';
 import {rulesFor} from './stages.mjs';
 let now=0;const clock=()=>++now,probe=createSimulationProfiler({clock,windowSize:2,spikeLimit:1});
@@ -15,3 +15,15 @@ const nav=b.roadSession.navigationProfile();assert.equal(a.roadSession.navigatio
 console.log('P1.3a production navigation profiling and gameplay parity passed');
 
 const ds=director.summary(),sp=b.roadSession.spawnProfile();assert.equal(ds.frames,120);assert.equal(a.roadSession.spawnProfile(),null);assert.ok(sp.frames>0);for(const [q,keys] of [[ds,DIRECTOR_PHASES],[sp,SPAWN_PHASES]])assert.ok(keys.every(k=>Number.isFinite(q.windows[0].phases[k])&&q.windows[0].phases[k]>=0));console.log('P1.3b director and spawn profiling gameplay parity passed');
+
+// Force a distant persistent enemy to exercise the relocation search, not just idle passes.
+import {enemyTypes} from './director.mjs';
+import {VEHICLE_SCALE} from './driving.mjs';
+import {vehicleClearance} from './vehicle-drive.mjs';
+const c=create(913,null,{},rulesFor('dead-end'),{populationProfile:true,manualEncounters:true}),session=c.roadSession,d=enemyTypes.boss;
+const boss={kind:'boss',size:d.size*VEHICLE_SCALE,hp:d.hp,xp:d.xp,crate:true,trafficId:1};
+const far=session.road.map.graph.nodes.find(n=>session.road.contains(n,vehicleClearance(boss))&&session.isDistant({...boss,x:n.x,z:n.z}));
+assert.ok(far);Object.assign(boss,{x:far.x,z:far.z});c.enemies.push(boss);
+assert.equal(session.recycle(c.enemies).moved,1);assert.equal(c.enemies[0],boss);assert.equal(boss.hp,d.hp);assert.equal(boss.xp,d.xp);assert.equal(boss.crate,true);
+const rp=session.relocationProfile();assert.equal(rp.frames,1);assert.equal(rp.search.frames,1);assert.ok(RELOCATION_PHASES.every(k=>Number.isFinite(rp.windows[0].phases[k])&&rp.windows[0].phases[k]>=0));assert.equal(a.roadSession.relocationProfile(),null);
+console.log('P1.3c relocation and independent candidate search profiling passed');

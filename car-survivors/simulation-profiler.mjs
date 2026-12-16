@@ -3,6 +3,7 @@ export const SIMULATION_PHASES=Object.freeze(['player','director','relocation','
 export const NAVIGATION_PHASES=Object.freeze(['windowAndRoles','generationSetup','fieldBuildAndPublish','objectiveAssignment','pursuitMovement','interceptionMovement','trafficSeparation','visualYaw']);
 export const DIRECTOR_PHASES=Object.freeze(['waveSetup','populationAccounting','reliefRetirement','ordinarySpawn','scheduledSpawn']);
 export const SPAWN_PHASES=Object.freeze(['candidateFilter','candidateOrdering','occupancySelection']);
+export const RELOCATION_PHASES=Object.freeze(['occupancyPreparation','eligibility','ordering','dispatch','positionSearch','applyRelocation']);
 export function createSimulationProfiler({clock=()=>performance.now(),windowSize=600,spikeLimit=10,phases=SIMULATION_PHASES}={}){
  if(!Number.isInteger(windowSize)||windowSize<1||!Number.isInteger(spikeLimit)||spikeLimit<0)throw Error('Invalid simulation profiling settings');
  const windows=[],spikes=[];let samples=[],current=null,start=0,frames=0;

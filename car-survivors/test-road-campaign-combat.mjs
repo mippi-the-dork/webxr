@@ -202,7 +202,7 @@ import {createSimulationProfiler,DIRECTOR_PHASES} from './simulation-profiler.mj
   }
   assert.ok(s.time>start+29&&travel>10,stage+' director workload advances');
   assert.ok((s.nextTrafficId||0)>0&&persistent.size>0&&peak>0,stage+' director and scheduled encounters active');
-  rows.push({stage,steps,spawned:s.nextTrafficId,kills:s.kills,retired:s.retired||0,remaining:s.enemies.length,persistent:persistent.size,peak,peakOrdinary,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),upgrades,rewards,travel:+travel.toFixed(2),windows,...(profile?{profile:profile.summary(),navigationProfile:session.navigationProfile(),directorProfile:directorProfile.summary(),spawnProfile:session.spawnProfile()}:{})});
+  rows.push({stage,steps,spawned:s.nextTrafficId,kills:s.kills,retired:s.retired||0,remaining:s.enemies.length,persistent:persistent.size,peak,peakOrdinary,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),upgrades,rewards,travel:+travel.toFixed(2),windows,...(profile?{profile:profile.summary(),navigationProfile:session.navigationProfile(),directorProfile:directorProfile.summary(),spawnProfile:session.spawnProfile(),relocationProfile:session.relocationProfile()}:{})});
  }
  console.log('FF15.8h.4 late-wave director combat '+JSON.stringify(rows));
 }
