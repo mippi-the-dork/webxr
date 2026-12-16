@@ -120,11 +120,11 @@ test('authored rendering scales across fixed population tiers without progressio
  await page.evaluate(()=>window.__wreckoningResourceProbe());
  const baselines=new Map();
  for(let cycle=0;cycle<3;cycle++){
-  for(const stage of ['scrap-city','terminal','gridlock','training','final','title']){
+  for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final','title']){
    await page.evaluate(stage=>window.__wreckoningResourceStage(stage),stage);
    await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(3);
    const q=await page.evaluate(()=>window.__wreckoningResourceSnapshot());
-   expect(q.canvases).toBe(1);expect(q.mode).toBe('3d');expect(q.geometries).toBeGreaterThan(0);expect(q.textures).toBeGreaterThan(0);
+   expect(q.canvases).toBe(1);expect(q.mode).toBe('3d');if(stage==='title')expect(q.titleAuthored).toBe(true);expect(q.geometries).toBeGreaterThan(0);expect(q.textures).toBeGreaterThan(0);
    if(cycle===1)baselines.set(stage,q);
    if(cycle===2){expect(q.geometries).toBeLessThanOrEqual(baselines.get(stage).geometries);expect(q.textures).toBeLessThanOrEqual(baselines.get(stage).textures)}
    console.log('FF15.7s resource lifecycle '+JSON.stringify({cycle,stage,...q}));
@@ -194,6 +194,6 @@ const fixtureHook = [
  ' }',
  ' await setMode("2d");await setMode("3d");sampler.reset();diagnosticsLast=0;',
  '};',
- 'window.__wreckoningResourceSnapshot=()=>({...three.diagnostics(),mode,canvases:world.querySelectorAll("canvas").length,disposedInstances:window.__wreckoningDisposedInstances});',
+ 'window.__wreckoningResourceSnapshot=()=>({...three.diagnostics(),mode,canvases:world.querySelectorAll("canvas").length,disposedInstances:window.__wreckoningDisposedInstances,titleAuthored:!!titleDemo?.roadSession});',
  'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
 ].join('\n');

@@ -38,3 +38,10 @@ for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final
  assert.ok(travel>6,id+' player travel');assert.ok(s.started,id+' start gate');
  console.log('FF15.7a campaign movement/camera',id,JSON.stringify({travel,displacement:Math.hypot(p.x-start.x,p.z-start.z),time:s.time}));
 }
+
+import {createTitleRoute} from './road-title-route.mjs';
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
+ const s=create(813,null,{},rulesFor(id),{authoredRoad:true,manualEncounters:true}),road=s.roadSession.road,route=createTitleRoute(road);
+ for(let i=0;i<720;i++)for(const lane of [-7,0,7]){const q=route.pose(i/720*route.length,lane);assert.ok(road.contains(q,2),id+' title vehicle containment');assert.ok(Number.isFinite(q.yaw));}
+ assert.deepEqual(route.pose(0),route.pose(route.length));console.log('FF15.8d title route '+id+' '+route.length.toFixed(2));
+}
