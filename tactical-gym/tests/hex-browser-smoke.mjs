@@ -140,6 +140,49 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   assert.deepEqual(errors,[]);await page.close();console.log('HEX STORM COURT VERSION PASS',version);
  }
  
+ // Versioned Far Haven route entry, both renderers and browser save restoration.
+ for(const version of [13,14]){
+  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto('http://localhost:8765/tactical-gym/');
+  await page.evaluate(async version=>{
+   const e=await import('/tactical-gym/hex-expedition.mjs');
+   // Match the seed and routing policy already verified by E6D28.
+   for(const seed of [5]){
+    const r=e.newExpedition(seed,null,36);r.layoutVersion=version;
+    for(let i=0;i<35;i++){
+     r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('Far Haven route fixture');
+     if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('Far Haven camp fixture');
+     const options=e.routeOptions(r);
+     if(options.includes('farhaven')){if(r.stage!==20)throw Error('Unexpected Far Haven fixture stage');localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));return;}
+     if(!e.enterNode(r,options[seed%options.length]))throw Error('Far Haven entry fixture');
+    }
+   }
+   throw Error('Far Haven not encountered');
+  },version);
+  await page.reload();await page.locator('#title-continue').click();
+  await page.locator('[data-route=farhaven]').waitFor();
+  await page.screenshot({path:'/tmp/tectonic-visual-review/farhaven-route-v'+version+'.png'});
+  await page.locator('[data-route=farhaven]').click();
+  await page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&Number(document.querySelector('#view').dataset.renderTriangles)>0);
+  assert.equal(await page.locator('.hex-world-unit').count(),6);
+  await page.screenshot({path:'/tmp/tectonic-visual-review/farhaven-3d-v'+version+'.png'});
+  await page.locator('#view-mode').click();await page.locator('.tile').first().waitFor();assert.equal(await page.locator('.tile').count(),61);
+  await page.screenshot({path:'/tmp/tectonic-visual-review/farhaven-2d-v'+version+'.png'});
+  await page.reload();await page.locator('#title-continue').click();
+  const saved=await page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});
+  assert.equal(saved.layoutVersion,version);assert.equal(saved.node,'farhaven');
+  const expected=await page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return e.encounterEntry(JSON.parse(localStorage.getItem(e.EXPEDITION_KEY)));});
+  assert.deepEqual(saved.battle.tiles,expected.tiles);
+  assert.deepEqual(saved.battle.units,expected.units);
+  assert.deepEqual(saved.battle.objective,expected.objective);
+  assert.equal(saved.battle.objective.kind,'rescue');
+  assert.equal(saved.battle.objective.escort,'g');
+  assert.equal(saved.battle.objective.limit,7);
+  if(version===14)assert.deepEqual(saved.battle.objective.zone.map(p=>saved.battle.coordinates[p]),[[4,-2]]);
+  assert.deepEqual(errors,[]);await page.close();console.log('HEX FAR HAVEN VERSION PASS',version);
+ }
+ 
  const journalPage=await browser.newPage({viewport:{width:390,height:844}});await journalPage.goto('http://localhost:8765/tactical-gym/');await journalPage.locator('#title-journal').click();await journalPage.locator('.journal-navigation').waitFor();assert.equal(await journalPage.locator('.journal-nav').count(),5);await journalPage.screenshot({path:'/tmp/tectonic-visual-review/journal-mobile.png'});await journalPage.locator('.journal-nav').filter({hasText:'Stone Compendium'}).click();await journalPage.locator('.collection-heroes [data-hero=v]').click();await journalPage.locator('.stone-tile[data-stone=edge]').click();assert.match(await journalPage.locator('.collection-inspect').textContent(),/Keen Edge/);await journalPage.getByRole('button',{name:'Back to Journal',exact:true}).click();await journalPage.locator('.journal-nav').filter({hasText:'Stone sets'}).click();assert.ok(await journalPage.locator('.journal-set').count()>0);await journalPage.getByRole('button',{name:'Back to Journal',exact:true}).click();await journalPage.locator('.journal-nav').filter({hasText:'Encounter mastery'}).click();await journalPage.getByLabel('Filter mastery').selectOption('Flawless');assert.equal(await journalPage.locator('.mastery-card').count(),0);await journalPage.close();
 
 
