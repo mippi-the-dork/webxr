@@ -2,7 +2,7 @@ import {expeditionLength} from './hex-expedition.mjs';
 import {ENCOUNTERS} from './hex-encounters.mjs';
 import {CLASSES} from './hex-combat.mjs';
 export const EXPEDITION_LENGTHS=[
- {length:12,name:'Classic',subtitle:'A focused journey',description:'Three acts with the classic campaign structure.'},
+ {length:12,name:'Classic',subtitle:'A focused journey',description:'Three acts with a focused campaign structure and recovery camps between battles when needed.'},
  {length:24,name:'Extended',subtitle:'A longer adventure',description:'Six acts with field camps and optional battlefield conditions.'},
  {length:36,name:'Grand',subtitle:'The full expedition',description:'Nine acts with alternate bosses and the expanded route catalog.'}
 ];
