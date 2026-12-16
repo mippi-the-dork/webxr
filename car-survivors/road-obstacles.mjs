@@ -1,8 +1,7 @@
-import {trackPoint} from './track.mjs';
 import {sound} from './audio-events.mjs';
 export const ROAD_CAP=12,ROAD_PART_CAP=192;
 const plans={'dead-end':['pothole','pothole','construction'],training:['pothole'],terminal:['pothole','construction','pothole','collapse'],'scrap-city':['construction','pothole','collapse','pothole'],gridlock:['collapse','construction','pothole','construction','pothole'],final:['collapse','pothole','construction','collapse','pothole','construction']};
-export function makeRoadObstacles(stage){const plan=plans[stage]||plans['dead-end'];return plan.map((kind,i)=>{const a=(i+.55)*Math.PI*2/plan.length,lane=kind==='pothole'?94+(i%3)*6:i%2?109:91,radius=kind==='pothole'?1.6:kind==='collapse'?6:4.6;return {id:i,kind,a,lane,radius,...trackPoint(a,lane)}})}
+export function obstacleDefinitions(stage){return (plans[stage]||plans['dead-end']).map((kind,i)=>({id:i,kind,radius:kind==='pothole'?1.6:kind==='collapse'?6:4.6}))}
 // Collision is circular, with a continuous open lane on the opposite side.
 export function roadBlocked(p,obstacles,margin=.7){return (obstacles||[]).find(o=>o.kind!=='pothole'&&Math.hypot(p.x-o.x,p.z-o.z)<o.radius+margin)}
 export function resolveRoadMotion(s,p,previous,dt,player=false){const obstacles=s.roadObstacles||[];p.potholeTimer=Math.max(0,(p.potholeTimer||0)-dt);const hole=obstacles.find(o=>o.kind==='pothole'&&Math.hypot(p.x-o.x,p.z-o.z)<o.radius+.45);if(hole&&p.lastPothole!==hole.id){p.lastPothole=hole.id;p.potholeTimer=.65;p.velocity*=.22;if(player){s.metrics.potholeHits=(s.metrics.potholeHits||0)+1;sound(s,'pothole',p.x,p.z)}}else if(!hole)p.lastPothole=null;if(player&&p.potholeTimer>0)s.hazardNotice='POTHOLE · TRACTION RECOVERING'}
