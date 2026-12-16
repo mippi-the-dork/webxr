@@ -141,12 +141,14 @@ import {COMBAT_FX_CAP} from './combat-vfx.mjs';
    const counts={enemies:s.enemies.length,shots:s.shots.length,xp:s.drops.length,fuel:s.fuelTrails?.length||0,sentries:s.sentries?.length||0,pyro:s.pyro?.length||0,combat:s.combatFX?.length||0,zones:s.zones.length};
    for(const k of Object.keys(peak))peak[k]=Math.max(peak[k],counts[k]);
    assert.ok(counts.xp<=XP_CAP&&counts.fuel<=FUEL_CAP&&counts.sentries<=SENTRY_CAP&&counts.pyro<=PYRO_CAP&&counts.combat<=COMBAT_FX_CAP&&counts.zones<=150,stage+' effect budgets');
+   assert.equal(s.metrics.rawDropped,s.metrics.rawCollected+s.drops.reduce((n,d)=>n+d.value,0),stage+' sustained XP conservation');
+   assert.equal(spawned,s.kills+s.enemies.length,stage+' sustained population conservation');
    if((i+1)%600===0){times.sort((a,b)=>a-b);windows.push({endSeconds:(i+1)/60,meanMs:+(times.reduce((n,v)=>n+v,0)/times.length).toFixed(3),p95Ms:+times[Math.floor(times.length*.95)].toFixed(3),maxMs:+times.at(-1).toFixed(3)});times=[]}
   }
   assert.ok(s.time>start+29*s.rules.clock&&travel>10,stage+' sustained progression');
   assert.ok(relocations>0,stage+' boss relocation through actual campaign step');
   assert.ok(s.kills>0&&s.metrics.rawDropped>0&&peak.fuel>0&&peak.sentries>0,stage+' actual combat');
-  rows.push({stage,steps,spawned,kills:s.kills,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,upgrades,rewards,bossRelocations:relocations,travel:+travel.toFixed(2),peak,windows});
+  rows.push({stage,steps,spawned,kills:s.kills,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),remainingEnemies:s.enemies.length,upgrades,rewards,bossRelocations:relocations,travel:+travel.toFixed(2),peak,windows});
  }
  console.log('FF15.7t sustained campaign combat '+JSON.stringify(rows));
 }
@@ -162,4 +164,42 @@ for(const mode of modes){
  if(mode.id==='solo')assert.equal(s.rules.slots,1);
  s.time=rules.duration-1/120;step(s,{...forward,boost:false},1/60);assert.equal(s.victory,!rules.endless,mode.id+' duration');
  console.log('FF15.8c Dead End Drive mode '+JSON.stringify({mode:mode.id,clock:rules.clock,speed:rules.speed,enemies:s.enemies.length,victory:s.victory}));
+}
+
+import {createTitleRoute} from './road-title-route.mjs';
+import {roadCameraIntent} from './road-camera.mjs';
+import {persistentRoadEnemy} from './road-spawn.mjs';
+// Exercise the real director during a late-game wave, with an established build.
+// No manual replenishment, enemy health override or time jumps during measurement.
+{
+ const rows=[];
+ for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
+  const s=create(913,null,{},rulesFor(stage)),session=s.roadSession,p=s.p;
+  s.started=true;s.invuln=1000;s.time=s.rules.duration-40;s.level=40;
+  s.weapons=['gun','fuel','sentry','mortar','oil-slick','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));refresh(s);
+  const route=createTitleRoute(session.road);let progress=0,best=Infinity;
+  for(let i=0;i<route.length;i+=4){const q=route.pose(i),d=Math.hypot(q.x-p.x,q.z-p.z);if(d<best){best=d;progress=i}}
+  const steps=1800,dt=1/60,start=s.time,times=[],windows=[],persistent=new Set();let peak=0,travel=0,upgrades=0,rewards=0,peakOrdinary=0;
+  for(let i=0;i<steps;i++){
+   while(s.pending.length){assert.ok(choose(s,s.pending[0]));upgrades++}
+   if(s.reward){assert.ok(dismissReward(s));rewards++}
+   let target=route.pose(progress+8);if(Math.hypot(target.x-p.x,target.z-p.z)<5){progress+=8;target=route.pose(progress+8)}
+   const input={...roadCameraIntent(session.camera,p,target),boost:i%180<60},x=p.x,z=p.z,t=performance.now();
+   step(s,input,dt);times.push(performance.now()-t);travel+=Math.hypot(p.x-x,p.z-z);
+   assert.ok(session.road.contains(p,vehicleClearance(p)),stage+' director player containment');
+   assert.ok(s.enemies.length<=362,stage+' director population cap');
+   const ordinary=s.enemies.filter(e=>!persistentRoadEnemy(e)).length;assert.ok(ordinary<=350,stage+' ordinary cap');peakOrdinary=Math.max(peakOrdinary,ordinary);peak=Math.max(peak,s.enemies.length);
+   for(const e of persistent)if(e.hp>0)assert.ok(s.enemies.includes(e),stage+' live persistent enemy retained');
+   for(const e of s.enemies){assert.ok(session.road.contains(e,vehicleClearance(e)),stage+' director enemy containment');assert.ok(Number.isFinite(e.hp)&&Number.isFinite(e.velocity));if(persistentRoadEnemy(e))persistent.add(e)}
+   assert.equal(new Set(s.enemies.map(e=>e.trafficId)).size,s.enemies.length,stage+' unique director identity');
+   assert.equal(s.metrics.rawDropped,s.metrics.rawCollected+s.drops.reduce((n,d)=>n+d.value,0),stage+' director XP conservation');
+   assert.equal(s.nextTrafficId||0,s.kills+s.enemies.length+(s.retired||0),stage+' director population ledger');
+   assert.ok(s.drops.length<=XP_CAP&&(s.fuelTrails?.length||0)<=FUEL_CAP&&(s.sentries?.length||0)<=SENTRY_CAP&&(s.pyro?.length||0)<=PYRO_CAP&&(s.combatFX?.length||0)<=COMBAT_FX_CAP&&s.zones.length<=150);
+   if((i+1)%600===0){times.sort((a,b)=>a-b);windows.push({endSeconds:(i+1)/60,meanMs:+(times.reduce((n,v)=>n+v,0)/times.length).toFixed(3),p95Ms:+times[Math.floor(times.length*.95)].toFixed(3),maxMs:+times.at(-1).toFixed(3)});times.length=0}
+  }
+  assert.ok(s.time>start+29&&travel>10,stage+' director workload advances');
+  assert.ok((s.nextTrafficId||0)>0&&persistent.size>0&&peak>0,stage+' director and scheduled encounters active');
+  rows.push({stage,steps,spawned:s.nextTrafficId,kills:s.kills,retired:s.retired||0,remaining:s.enemies.length,persistent:persistent.size,peak,peakOrdinary,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),upgrades,rewards,travel:+travel.toFixed(2),windows});
+ }
+ console.log('FF15.8h.4 late-wave director combat '+JSON.stringify(rows));
 }
