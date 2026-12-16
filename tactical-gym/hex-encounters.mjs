@@ -98,11 +98,13 @@ const ACCEPTED_LAYOUTS={
  obsidian:{...EXPANSION_LAYOUTS.obsidian,h:[...EXPANSION_LAYOUTS.obsidian.h,[-1,-1,1],[0,-2,1],[1,-1,1]]},
  worldbreaker:{...EXPANSION_LAYOUTS.worldbreaker,h:[...EXPANSION_LAYOUTS.worldbreaker.h,[-1,1,1],[1,0,-1],[0,-1,1]]}
 };
+// V14 freezes the accepted Far Haven rescue corridor without importing experimental data.
+const SPATIAL_LAYOUTS_V14={farhaven:{radius:4,players:[['v',-2,1,0],['r',-2,-1,0],['g',-1,3,5]],enemies:[['sg',0,-1,7,null,3],['b',2,0,5,'breaker',3],['me',3,-2,5,null,3]],h:[[4,-2,1],[3,-2,1],[0,3,1],[-3,1,1],[-1,3,1]],walls:[[1,0],[2,-1]],mud:[[1,1]],objective:['rescue',[[4,-2]],7,null]}};
 export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverride=null){
  if(!ENCOUNTERS[id])throw Error('Unknown encounter');
  let s;
  if(id==='ridge'&&!layoutOverride){s=practice();s.encounter=id;}else{
- const layout=layoutOverride??(layoutVersion>=12?SPATIAL_LAYOUTS_V12[id]:null)??(layoutVersion>=11?SPATIAL_LAYOUTS_V11[id]:null)??(layoutVersion>=10?ACCEPTED_LAYOUTS[id]:null)??(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const custom=layout&&(layoutOverride||layout.omit||layout.players||layout.enemies?.some(e=>e.length>5));const cells=(custom?authoredFootprint(layout):hexDisk(layout?.radius??3)).map(coord=>({coord,h:0}));
+ const layout=layoutOverride??(layoutVersion>=14?SPATIAL_LAYOUTS_V14[id]:null)??(layoutVersion>=12?SPATIAL_LAYOUTS_V12[id]:null)??(layoutVersion>=11?SPATIAL_LAYOUTS_V11[id]:null)??(layoutVersion>=10?ACCEPTED_LAYOUTS[id]:null)??(layoutVersion>=9?PRESSURE_LAYOUTS[id]:null)??(layoutVersion>=8?ACCESS_LAYOUTS[id]:null)??(layoutVersion>=7?TRAVERSAL_LAYOUTS[id]:null)??(layoutVersion>=6?TERRAIN_WORK_LAYOUTS[id]:null)??(layoutVersion>=5?COMPOSITION_LAYOUTS[id]:null)??(layoutVersion>=4?OBJECTIVE_LAYOUTS[id]:null)??(layoutVersion>=3?VARIETY_LAYOUTS[id]:null)??(layoutVersion>=2?REVISED_LAYOUTS[id]:null)??EXPANSION_LAYOUTS[id];const custom=layout&&(layoutOverride||layout.omit||layout.players||layout.enemies?.some(e=>e.length>5));const cells=(custom?authoredFootprint(layout):hexDisk(layout?.radius??3)).map(coord=>({coord,h:0}));
  const at=(q,r)=>cells.findIndex(c=>c.coord[0]===q&&c.coord[1]===r);
  const set=(entries,fn)=>entries.forEach(([q,r,h])=>fn(cells[at(q,r)],h));
  const heights=e=>set(e,(c,h)=>c.h=h),walls=e=>set(e,c=>{c.wall=true;c.immutable=true;}),mud=e=>set(e,c=>c.surface='mud');
