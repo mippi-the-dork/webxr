@@ -1,0 +1,70 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {encounterState} from '../hex-encounters.mjs';
+import {compactCandidate,tunedCompactCandidate,irregularCandidate,tunedIrregularCandidate,largeCandidate,tunedLargeCandidate} from '../hex-spatial-candidates.mjs';
+import {act,targets,unitActions,beginEnemy,enemyAction,unit,copy,validState} from '../hex-combat.mjs';
+
+const heroes=['v','r','g'];
+const cases=[
+ ['ironbridge','bridge',irregularCandidate,tunedIrregularCandidate],
+ ['stormcourt','court',largeCandidate,tunedLargeCandidate],
+ ['outerwatch','watch',largeCandidate,tunedLargeCandidate],
+ ['farhaven','haven',largeCandidate,tunedLargeCandidate],
+ ['refuge','refuge',compactCandidate,tunedCompactCandidate],
+ ['threepaths','paths',irregularCandidate,tunedIrregularCandidate]
+];
+const profiles=[{name:'full-base',hp:{v:12,r:8,g:9}},{name:'injured-base',hp:{v:8,r:5,g:6}}];
+const health=s=>heroes.map(id=>unit(s,id).hp);
+const sum=a=>a.reduce((n,x)=>n+x,0);
+const enemyHP=s=>sum(s.units.filter(u=>u.team==='enemy').map(u=>u.hp));
+function phase(s){
+ const next=copy(s);
+ if(!next.outcome){
+  assert.ok(beginEnemy(next));
+  for(let i=0;next.phase==='enemy'&&!next.outcome;i++){assert.ok(i<100,'enemy phase must terminate');enemyAction(next);}
+ }
+ assert.ok(validState(next));
+ return {hp:health(next),enemyHP:enemyHP(next),outcome:next.outcome??null};
+}
+// Exclude presentation and undo history, but retain combat state for outcome deduplication.
+function signature(s){const {events,undo,stats,...mechanical}=s;return JSON.stringify(mechanical);}
+function inspect(s){
+ assert.ok(validState(s));
+ const original=JSON.stringify(s),startHP=health(s),startEnemy=enemyHP(s),idle=phase(s),seen=new Set();
+ const idleLoss=sum(startHP)-sum(idle.hp);
+ const rows=Object.fromEntries(heroes.map(id=>[id,{legal:0,distinct:0,movement:new Set(),terrain:new Set(),damage:0,objective:new Set(),safer:0,protects:0,casualtyAvoidance:0,bestHP:sum(idle.hp)}]));
+ let distinct=0,safer=0,casualtyAvoidance=0,terminalWins=0,terminalLosses=0;
+ const best=[];
+ for(const id of heroes){
+  const row=rows[id],idx=heroes.indexOf(id);
+  for(const action of unitActions(s,id))for(const target of targets(s,id,action)){
+   row.legal++;
+   const next=copy(s);assert.ok(act(next,id,action,target).ok);
+   if(['move','reposition','climb','leap','dash'].includes(action))row.movement.add(unit(next,id).pos);
+   if(next.tiles.some((t,i)=>t.h!==s.tiles[i].h||t.surface!==s.tiles[i].surface||t.wall!==s.tiles[i].wall))row.terrain.add(target);
+   if(enemyHP(next)<startEnemy)row.damage++;
+   if(s.objective?.zone?.includes(unit(next,id).pos)&&unit(next,id).pos!==unit(s,id).pos)row.objective.add(unit(next,id).pos);
+   const key=id+':'+signature(next);if(seen.has(key))continue;seen.add(key);row.distinct++;distinct++;
+   const result=phase(next),hp=sum(result.hp);
+   if(result.outcome==='victory')terminalWins++;if(result.outcome==='defeat')terminalLosses++;
+   if(result.outcome==='defeat')continue;
+   if(hp>sum(idle.hp)){row.safer++;safer++;}
+   if(result.hp[idx]>idle.hp[idx]&&hp>=sum(idle.hp))row.protects++;
+   if(idle.hp.some((h,i)=>startHP[i]>0&&h===0&&result.hp[i]>0)){row.casualtyAvoidance++;casualtyAvoidance++;}
+   row.bestHP=Math.max(row.bestHP,hp);best.push({id,action,target:s.tiles[target].coord,hp:result.hp,enemyHP:result.enemyHP,outcome:result.outcome});
+  }
+ }
+ assert.equal(JSON.stringify(s),original,'diagnostic must not mutate opening state');
+ return {tiles:s.tiles.length,objective:s.objective?.kind??'elimination',limit:s.objective?.limit??null,composition:s.units.filter(u=>u.team==='enemy').map(u=>[u.kind,u.role??null,u.hp]),startHP,idleHP:idle.hp,idleLoss,idleOutcome:idle.outcome,distinct,safer,casualtyAvoidance,terminalWins,terminalLosses,heroes:Object.fromEntries(Object.entries(rows).map(([id,r])=>[id,{...r,movement:r.movement.size,terrain:r.terrain.size,objective:r.objective.size}])),best:best.sort((a,b)=>sum(b.hp)-sum(a.hp)||a.enemyHP-b.enemyHP).slice(0,3)};
+}
+test('E6B matched opening threat and tactical agency diagnostic',()=>{
+ let count=0;
+ for(const [id,key,initial,tuned] of cases)for(const p of profiles){
+  const variants={production:()=>encounterState(id,p.hp,[],11),historical:()=>encounterState(id,p.hp,[],10),initial:()=>initial(key,p.hp,[]),tuned:()=>tuned(key,p.hp,[])};
+  for(const [variant,make] of Object.entries(variants)){
+   const row={id,profile:p.name,variant,...inspect(make())};
+   console.log('S05_E6B '+JSON.stringify(row));count++;
+  }
+ }
+ assert.equal(count,48);
+});
