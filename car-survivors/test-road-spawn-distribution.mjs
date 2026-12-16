@@ -73,3 +73,17 @@ console.log('FF15.7c all-map desktop/mobile 2D/3D spawn safety passed');
  const mutable=createRoadSpawnCandidates(road);assert.ok(run({},view,player,road,mutable).examined>10);assert.ok(run({},view,player,road,mutable).examined>10,'mutable lists never reuse eligibility');
  console.log('P2.1b eligibility cache reuse and invalidation passed; angle reads '+cold.examined+' -> '+hot.examined);
 }
+
+{
+ const road=roadRuntimeCache.get('dead-end'),player=road.map.graph.nodes[0],view=roadSpawnView(createRoadCamera(player),1280,720,'2d'),points=createRoadSpawnCandidates(road,{immutable:true});
+ const occupied=Array.from({length:350},(_,i)=>({x:player.x+1000+i,z:player.z+1000,margin:2}));
+ const original=Math.hypot;let calls=0;
+ try{
+  Math.hypot=(...args)=>{calls++;return original(...args)};
+  roadSpawnPosition(road,points,view,player,1.5,{random:()=>.5,occupied:[]});
+  calls=0;const actual=roadSpawnPosition(road,points,view,player,1.5,{random:()=>.5,occupied});const optimized=calls;
+  calls=0;const expected=referenceSpawnPosition(road,points,view,player,1.5,{random:()=>.5,occupied});
+  assert.deepEqual(actual,expected);assert.equal(optimized,0);
+ }finally{Math.hypot=original}
+ console.log('P2.1c distant occupancy probe rejection passed');
+}

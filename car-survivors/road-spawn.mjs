@@ -98,7 +98,14 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
  let best=null,bestScore=-Infinity;
  for(let i=0;i<Math.min(12,nearby.length);i++){
   const p=nearby[i===0?start:Math.min(nearby.length-1,Math.floor(random()*nearby.length))].p;
-  let gap=Infinity;for(const e of occupied)gap=Math.min(gap,Math.hypot(e.x-p.x,e.z-p.z)-margin-(e.margin??margin));
+  let gap=Infinity;
+  for(const e of occupied){
+   const dx=e.x-p.x,dz=e.z-p.z,m=e.margin??margin;
+   // A conservative axis bound avoids expensive hypot for distant vehicles.
+   // Keep a full unit of slack to preserve floating-point boundary behavior.
+   if(Number.isFinite(m)&&m>=0&&Number.isFinite(margin)&&margin>=0&&Math.max(Math.abs(dx),Math.abs(dz))>margin+m+4)continue;
+   gap=Math.min(gap,Math.hypot(dx,dz)-margin-m);
+  }
   if(gap<=0)continue;
   const score=Math.min(3,gap);if(score>bestScore){best=p;bestScore=score}if(score>=3)break;
  }
