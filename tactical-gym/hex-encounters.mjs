@@ -129,6 +129,8 @@ export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverrid
  else if(id==='crownpath'){add('b',-1,0,3,9,'breaker');add('m',2,-1,3,6,'skirmisher');add('b2',1,1,3,8,'breaker');heights([[-2,0,1],[-1,0,1],[0,0,1],[2,-1,2],[1,1,1],[0,1,-1]]);walls([[1,-2]]);mud([]);}
  else if(id==='oracle'){add('b',0,-1,3,7,'breaker');add('m',2,-1,3,6,'oracle');add('b2',1,1,3,5,'sentinel');heights([[0,-1,1],[2,-1,2],[1,-1,1],[1,1,1]]);walls([[0,0]]);mud([]);}
  else if(id==='titan'){add('b',-1,0,3,9,'titan');add('m',2,-1,3,6,'hunter');add('b2',1,1,3,5,'sentinel');heights([[-2,0,1],[-1,0,1],[0,0,-2],...(layoutVersion>=3?[[1,0,-1]]:[]),[2,-1,2],[1,1,1]]);walls([[0,-2]]);mud([]);}
+ // V13 changes only the production Storm Court elevation; explicit experiments remain untouched.
+ if(id==='stormcourt'&&layoutVersion>=13&&!layoutOverride)heights([[3,0,1]]);
  s=createState(cells,units,{encounter:id,objective});
  }
  if(hp)for(const u of s.units)if(u.team==='player')u.hp=hp[u.id];
