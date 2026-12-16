@@ -5,8 +5,8 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {enemyTypes} from './director.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
 const rows=[];
-assert.equal(createAuthoredRoadSession('dead-end',{size:.72}),null);
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+assert.equal(createAuthoredRoadSession('unknown-stage',{size:.72}),null);
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const player={size:.72,chassisId:'outlaw',hp:100},session=createAuthoredRoadSession(id,player,{random:()=>.5});
  session.initialize();assert.ok(session.road.contains(player,vehicleClearance(player)));
  const enemies=[];
@@ -27,7 +27,7 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
 console.log('FF15 authored road session '+JSON.stringify(rows));
 
  // Exercise the campaign relocation service itself, retaining identity and reward state.
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const player={size:.72,chassisId:'outlaw',hp:100},session=createAuthoredRoadSession(id,player,{random:()=>.5});
  session.initialize();
  const far=session.road.map.graph.nodes.filter(n=>session.road.contains(n,4)).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z))[0];

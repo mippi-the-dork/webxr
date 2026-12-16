@@ -4,7 +4,7 @@ import {buildRoadSurface,surfaceContains} from './road-surface.mjs';
 import {extractRoadBoundaries,nearestRoadBoundary} from './road-boundary.mjs';
 import {refineCurvedJunctions} from './road-contour-fillet.mjs';
 import {triangulateRoadBoundary,roadMeshBuffers} from './road-mesh.mjs';
-const expected={'scrap-city':[1664,1],terminal:[1661,3],gridlock:[1633,4],training:[1008,3],final:[2933,4]};
+const expected={'dead-end':[1305,1],'scrap-city':[1664,1],terminal:[1661,3],gridlock:[1633,4],training:[1008,3],final:[2933,4]};
 const results=[];
 for(const [id,[length,islands]] of Object.entries(expected)){
  const start=performance.now(),m=authoredRoadMap(id),base=buildRoadSurface(m.graph),refinement=refineCurvedJunctions(m.graph,base),surface=refinement.surface,b=refinement.boundary;
@@ -27,5 +27,5 @@ for(const [id,[length,islands]] of Object.entries(expected)){
 console.log('Authored road diagnostics '+JSON.stringify(results));
 assert.equal(Object.keys(authoredRoadPaths).length,5);
 assert.equal(AUTHORED_LAYOUT_OPTIONS.layoutScale,.5);
-assert.equal(authoredRoadMap('dead-end'),null);
+const intro=authoredRoadMap('dead-end');assert.equal(intro.junctions.length,0);assert.equal(intro.deadEnds.length,0);assert.equal(intro.graph.nodes.length,120);assert.equal(intro.graph.edges.length,120);assert.equal(authoredRoadMap('unknown-stage'),null);
 assert.deepEqual(results.flatMap(r=>r.issues.map(i=>r.id+': '+i)),[],'Authored road geometry acceptance');

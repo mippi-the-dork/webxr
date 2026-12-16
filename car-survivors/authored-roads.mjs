@@ -30,7 +30,12 @@ export const authoredRoadPaths={
     "m6100.35,201.48v378.96c0,27.16-16.05,51.76-40.92,62.7l-166.05,73.03c-24.87,10.94-40.92,35.53-40.92,62.7v376.67"
   ]
 };
+// Dead End Drive retains its original world-space centerline and 36-unit width.
 export function authoredRoadMap(stageId){
+ if(stageId==='dead-end'){
+  const points=Array.from({length:120},(_,i)=>{const a=i*Math.PI/60,r=190+24*Math.sin(5*a);return {x:r*Math.cos(a),z:r*Math.sin(a)}});
+  return inspectRoadPaths([{id:'dead-end-loop',points,closed:true}],36,{worldWidth:36,layoutScale:1,center:false,tolerance:.1});
+ }
  const source=authoredRoadPaths[stageId];
  if(!Array.isArray(source))return null;
  return inspectRoadPaths(source.flatMap((d,i)=>samplePath(d).map((p,j)=>({...p,id:stageId+'-'+i+'-'+j}))),AUTHORED_STROKE_WIDTH,AUTHORED_LAYOUT_OPTIONS);

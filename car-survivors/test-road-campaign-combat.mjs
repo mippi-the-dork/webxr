@@ -5,8 +5,8 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {enemyTypes} from './director.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
 const legacy=create(123,null,{},rulesFor('gridlock'));assert.equal(legacy.roadSession,undefined);
-const dead=create(123,null,{},rulesFor('dead-end'),{authoredRoad:true,manualEncounters:true});assert.equal(dead.roadSession,undefined);
-for(const stage of ['scrap-city','terminal','gridlock','training','final']){
+const dead=create(123,null,{},rulesFor('dead-end'),{authoredRoad:true,manualEncounters:true});assert.ok(dead.roadSession);
+for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true}),session=s.roadSession;assert.ok(session);
  assert.equal(s.props.length,0);assert.equal(s.roadObstacles.length,0);
  s.started=true;s.invuln=100;s.weapons=[];s.ranks={};
