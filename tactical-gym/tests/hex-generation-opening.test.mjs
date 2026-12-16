@@ -168,3 +168,28 @@ test('E7D2 bounded objective-aware full battle sample',()=>{
  }
  console.log('S05_E7D2_COMBAT '+JSON.stringify({total:rows.length,wins:rows.filter(r=>r.outcome==='victory').length,defeats:rows.filter(r=>r.outcome==='defeat').length,unresolved:rows.filter(r=>!r.outcome).length,rows}));
 });
+
+
+// E7D3 checkpoint: 610/610 CI, initial 24 battles: 14 wins, 10 defeats.
+// Retain six dual-profile winners provisionally; construct completed in round 1.
+// Sample alternatives rather than repair weak candidates individually.
+test('E7D3 alternative objective candidate sample',()=>{
+ const {selected}=curateCandidates(generateEncounterBatch().candidates,{limit:64});
+ const previous=new Set(['asymmetric-3-15-17','basin-5-32-17','branching-4-10-17','void-5-17-17','corridor-4-31-17','asymmetric-5-8-17','branching-5-8-17','crossing-3-18-17','terrace-5-8-17','compact-3-27-17','corridor-5-11-17','asymmetric-5-20-17','crossing-4-25-17','corridor-5-14-17','terrace-5-32-17','terrace-5-23-17','branching-5-41-17','basin-5-17-17']);
+ const objectives=['patrol','dominion','capture','rallypoint','demolish','rescue','construct'];
+ const rows=[],coverage={};
+ for(const objective of objectives){
+  const pool=selected.filter(c=>c.objective===objective&&!previous.has(c.id));
+  coverage[objective]=Math.min(2,pool.length);
+  for(const c of pool.slice(0,2)){
+   const before=JSON.stringify(c.state);
+   const healthy=playSample(c.state,false);
+   // Avoid spending another simulation on a failed healthy run.
+   const injured=healthy.outcome==='victory'?playSample(c.state,true):null;
+   assert.equal(JSON.stringify(c.state),before);
+   rows.push({id:c.id,objective,archetype:c.archetype,healthy,injured});
+  }
+ }
+ assert.ok(rows.length>0&&rows.length<=14);
+ console.log('S05_E7D3_ALTERNATIVES '+JSON.stringify({coverage,simulations:rows.length+rows.filter(r=>r.injured).length,dualWins:rows.filter(r=>r.healthy.outcome==='victory'&&r.injured?.outcome==='victory').length,rows}));
+});
