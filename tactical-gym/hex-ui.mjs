@@ -23,7 +23,7 @@ import {fxTargets} from './hex-attack-effects.mjs';
 import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=hex-137';
 import {journalOverview,setCollection,masteryEntries,buildShowcase} from './hex-journal-presentation.mjs?v=hex-48';
 import {ACTION_GROUPS,abilityHUD,actionEconomy,rotationHUD,rosterReadiness,abilityAvailability} from './hex-hud-presentation.mjs?v=hex-134';
-import {EXPEDITION_LENGTHS,expeditionTitlePreview} from './hex-title-presentation.mjs?v=hex-46';
+import {EXPEDITION_LENGTHS,expeditionTitlePreview} from './hex-title-presentation.mjs?v=hex-47';
 import {campGroups,campCardData,departEmptyCamp,campActivityCopy} from './hex-camp-presentation.mjs?v=hex-147';
 import {campScene} from './hex-camp-art.mjs?v=hex-45';
 import {rewardCardData,visibleRewardOptions} from './hex-reward-presentation.mjs?v=hex-145';
@@ -35,7 +35,7 @@ import {forecast,actionOverlay,combatCues,unitMarkers,bossProtection,objectiveMa
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo} from './hex-encounters.mjs?v=hex-140';
-import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp,encounterEntry as routeEntryForCheat} from './hex-expedition.mjs?v=hex-149';
+import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp,encounterEntry as routeEntryForCheat} from './hex-expedition.mjs?v=hex-150';
 import {MODIFIERS,STONE_SETS,activeStoneSets} from './hex-combat.mjs?v=hex-130';
 import {CONDITIONS} from './hex-conditions.mjs';
 import {PROFILE_KEY,newProfile,validProfile,recordExpedition,accomplishments,mastery,collectionProgress} from './hex-profile.mjs?v=hex-42';
