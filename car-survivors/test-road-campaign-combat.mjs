@@ -175,7 +175,7 @@ import {createSimulationProfiler} from './simulation-profiler.mjs';
 {
  const rows=[];
  for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
-  const s=create(913,null,{},rulesFor(stage)),session=s.roadSession,p=s.p;
+  const s=create(913,null,{},rulesFor(stage),{navigationProfile:process.env.WRECKONING_SIM_PROFILE==='1'}),session=s.roadSession,p=s.p;
   s.started=true;s.invuln=1000;s.time=s.rules.duration-40;s.level=40;
   s.weapons=['gun','fuel','sentry','mortar','oil-slick','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));refresh(s);
   const route=createTitleRoute(session.road);let progress=0,best=Infinity;
@@ -201,7 +201,7 @@ import {createSimulationProfiler} from './simulation-profiler.mjs';
   }
   assert.ok(s.time>start+29&&travel>10,stage+' director workload advances');
   assert.ok((s.nextTrafficId||0)>0&&persistent.size>0&&peak>0,stage+' director and scheduled encounters active');
-  rows.push({stage,steps,spawned:s.nextTrafficId,kills:s.kills,retired:s.retired||0,remaining:s.enemies.length,persistent:persistent.size,peak,peakOrdinary,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),upgrades,rewards,travel:+travel.toFixed(2),windows,...(profile?{profile:profile.summary()}:{})});
+  rows.push({stage,steps,spawned:s.nextTrafficId,kills:s.kills,retired:s.retired||0,remaining:s.enemies.length,persistent:persistent.size,peak,peakOrdinary,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),upgrades,rewards,travel:+travel.toFixed(2),windows,...(profile?{profile:profile.summary(),navigationProfile:session.navigationProfile()}:{})});
  }
  console.log('FF15.8h.4 late-wave director combat '+JSON.stringify(rows));
 }

@@ -1,13 +1,14 @@
 // Opt-in CPU instrumentation. No gameplay state, RNG or browser dependencies.
 export const SIMULATION_PHASES=Object.freeze(['player','director','relocation','enemyPreparation','navigation','contacts','spatialIndex','weaponEmission','combatResolution','deaths','effects','rewards']);
-export function createSimulationProfiler({clock=()=>performance.now(),windowSize=600,spikeLimit=10}={}){
+export const NAVIGATION_PHASES=Object.freeze(['windowAndRoles','generationSetup','fieldBuildAndPublish','objectiveAssignment','pursuitMovement','interceptionMovement','trafficSeparation','visualYaw']);
+export function createSimulationProfiler({clock=()=>performance.now(),windowSize=600,spikeLimit=10,phases=SIMULATION_PHASES}={}){
  if(!Number.isInteger(windowSize)||windowSize<1||!Number.isInteger(spikeLimit)||spikeLimit<0)throw Error('Invalid simulation profiling settings');
  const windows=[],spikes=[];let samples=[],current=null,start=0,frames=0;
  const round=n=>+n.toFixed(4);
  function summarize(rows){
   const total=rows.map(r=>r.total).sort((a,b)=>a-b);
-  const phases=Object.fromEntries(SIMULATION_PHASES.map(k=>[k,round(rows.reduce((n,r)=>n+(r.phases[k]||0),0)/rows.length)]));
-  return {samples:rows.length,meanMs:round(total.reduce((a,b)=>a+b,0)/total.length),p95Ms:round(total[Math.ceil(total.length*.95)-1]),maxMs:round(total.at(-1)),phases};
+  const phaseMeans=Object.fromEntries(phases.map(k=>[k,round(rows.reduce((n,r)=>n+(r.phases[k]||0),0)/rows.length)]));
+  return {samples:rows.length,meanMs:round(total.reduce((a,b)=>a+b,0)/total.length),p95Ms:round(total[Math.ceil(total.length*.95)-1]),maxMs:round(total.at(-1)),phases:phaseMeans};
  }
  return Object.freeze({
   begin(){if(current)throw Error('Unfinished profiling sample');current={};start=clock();return start},

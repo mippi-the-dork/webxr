@@ -11,7 +11,8 @@ import {cameraDistance} from './engine-state.mjs';
 import {tickEnemyVisualYaw} from './road-visual-yaw.mjs';
 import {enemyTypes} from './director.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
-export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280,height:720,mode:'2d'}),random=Math.random,environment=false,solidObstacles=false}={}){
+import {createSimulationProfiler,NAVIGATION_PHASES} from './simulation-profiler.mjs';
+export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280,height:720,mode:'2d'}),random=Math.random,environment=false,solidObstacles=false,navigationProfile=false}={}){
  let road=roadRuntimeCache.get(stage);if(!road)return null;
  const margin=vehicleClearance(player),start=road.map.graph.nodes.find(n=>road.contains(n,margin+1));
  if(!start)throw Error('No valid authored road start');
@@ -25,13 +26,14 @@ export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280
  }
  const camera=createRoadCamera(initial),points=createRoadSpawnCandidates(road);
  const view=()=>{const v=viewFor();return roadSpawnView(camera,v.width,v.height,v.mode)};
- const nav=createRoadFlowNavigation(road,Object.entries(enemyTypes).map(([kind,d])=>({kind,size:d.size*VEHICLE_SCALE})),{viewFor:view});
+ const nav=createRoadFlowNavigation(road,Object.entries(enemyTypes).map(([kind,d])=>({kind,size:d.size*VEHICLE_SCALE})),{viewFor:view,profile:navigationProfile});
+ const navProfile=navigationProfile?createSimulationProfiler({phases:NAVIGATION_PHASES}):null;
  let elapsed=0,nextRecycle=0;
  function initialize(){Object.assign(player,initial,{velocity:0});Object.assign(camera,createRoadCamera(player));nav.reset();elapsed=nextRecycle=0}
  function drive(input,dt,speed){const result=driveOnRoad(player,input,dt,speed,road,{angle:camera.angle});updateRoadCamera(camera,player,dt,{distance:cameraDistance(player.velocity)});return result}
  function spawn(spec,enemies){return roadSpawnPosition(road,points,view(),player,vehicleClearance(spec),{random,occupied:enemies.filter(e=>e.hp>0).map(e=>({x:e.x,z:e.z,margin:vehicleClearance(e)}))})}
- function update(enemies,dt){elapsed+=dt;const q=nav.update(enemies,player,elapsed,dt,{role:e=>e.kind==='interceptor'?'interception':'pursuit'});for(const e of enemies)tickEnemyVisualYaw(e,dt);return q}
+ function update(enemies,dt){let mark=navProfile?navProfile.begin():0;elapsed+=dt;const q=nav.update(enemies,player,elapsed,dt,{role:e=>e.kind==='interceptor'?'interception':'pursuit',phaseProfile:navProfile,phaseMark:mark});if(navProfile)mark=q.phaseMark;for(const e of enemies)tickEnemyVisualYaw(e,dt);if(navProfile){navProfile.phase('visualYaw',mark);navProfile.end();delete q.phaseMark}return q}
  function isDistant(e){return Math.hypot(e.x-player.x,e.z-player.z)>(persistentRoadEnemy(e)?140:100)&&!roadSpawnVisible(view(),e,vehicleClearance(e),100)}
  function recycle(enemies,{persistentOnly=false}={}){if(elapsed<nextRecycle)return {moved:0,attempted:0};nextRecycle=elapsed+.25;return recycleRoadEnemies(road,points,view(),player,enemies,elapsed,{random,budget:4,marginFor:vehicleClearance,eligible:e=>sandboxRecycleEligible(e)&&(!persistentOnly||persistentRoadEnemy(e)),onRecycle:e=>{nav.forget(e);e.visualYaw=e.yaw}})}
- return Object.freeze({road,camera,initial,environment:placed,initialize,drive,spawn,update,recycle,view,isDistant,forget:nav.forget,stats:nav.stats,canRetire:e=>!persistentRoadEnemy(e)});
+ return Object.freeze({road,camera,initial,environment:placed,initialize,drive,spawn,update,recycle,view,isDistant,forget:nav.forget,stats:nav.stats,navigationProfile:()=>navProfile?{...navProfile.summary(),movement:nav.profile()}:null,canRetire:e=>!persistentRoadEnemy(e)});
 }
