@@ -183,6 +183,43 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   assert.deepEqual(errors,[]);await page.close();console.log('HEX FAR HAVEN VERSION PASS',version);
  }
  
+ const v15Page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'}),v15Errors=[];
+ v15Page.on('pageerror',e=>v15Errors.push(e.message));
+ await v15Page.goto('http://localhost:8765/tactical-gym/');
+ const v15Fixture=await v15Page.evaluate(async()=>{
+  const e=await import('/tactical-gym/hex-expedition.mjs');
+  const {encounterMetadata}=await import('/tactical-gym/hex-encounters.mjs');
+  const r=e.newExpedition(1,null,36);r.layoutVersion=15;
+  for(let i=0;i<35;i++){
+   r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('V15 fixture reward');
+   if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('V15 fixture camp');
+   const options=e.routeOptions(r),id=options.find(x=>x.startsWith('v15-'));
+   if(id){const p=e.routePreview(r,id);localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));return {id,name:encounterMetadata(id).name,count:p.battle.coordinates.length,battle:p.battle};}
+   if(!e.enterNode(r,options[0]))throw Error('V15 fixture entry');
+  }
+  throw Error('No V15 offer');
+ });
+ await v15Page.reload();await v15Page.locator('#title-continue').click();
+ const v15Card=v15Page.locator('[data-route="'+v15Fixture.id+'"]');
+ await v15Card.waitFor();assert.ok((await v15Card.textContent()).includes(v15Fixture.name));
+ assert.equal(await v15Card.locator('svg.route-miniature [data-coordinate]').count(),v15Fixture.count);
+ await v15Page.locator('[data-inspect-route="'+v15Fixture.id+'"]').click();
+ await v15Page.locator('.route-inspection').waitFor();
+ assert.equal(await v15Page.locator('.route-inspection [data-coordinate]').count(),v15Fixture.count);
+ await v15Page.getByRole('button',{name:'Back to routes',exact:true}).click();
+ await v15Card.click();
+ await v15Page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&Number(document.querySelector('#view').dataset.renderTriangles)>0);
+ assert.ok((await v15Page.locator('#encounter-name').textContent()).includes(v15Fixture.name));
+ await v15Page.screenshot({path:'/tmp/tectonic-visual-review/v15-3d.png'});
+ await v15Page.locator('#view-mode').click();await v15Page.locator('.tile').first().waitFor();
+ assert.equal(await v15Page.locator('.tile').count(),v15Fixture.count);
+ await v15Page.screenshot({path:'/tmp/tectonic-visual-review/v15-2d.png'});
+ await v15Page.reload();await v15Page.locator('#title-continue').click();
+ const v15Saved=await v15Page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});
+ assert.equal(v15Saved.node,v15Fixture.id);assert.equal(v15Saved.layoutVersion,15);
+ for(const key of ['tiles','units','objective','coordinates'])assert.deepEqual(v15Saved.battle[key],v15Fixture.battle[key]);
+ assert.deepEqual(v15Errors,[]);await v15Page.close();console.log('HEX V15 ROUTE AND SAVE PASS');
+ 
  const journalPage=await browser.newPage({viewport:{width:390,height:844}});await journalPage.goto('http://localhost:8765/tactical-gym/');await journalPage.locator('#title-journal').click();await journalPage.locator('.journal-navigation').waitFor();assert.equal(await journalPage.locator('.journal-nav').count(),5);await journalPage.screenshot({path:'/tmp/tectonic-visual-review/journal-mobile.png'});await journalPage.locator('.journal-nav').filter({hasText:'Stone Compendium'}).click();await journalPage.locator('.collection-heroes [data-hero=v]').click();await journalPage.locator('.stone-tile[data-stone=edge]').click();assert.match(await journalPage.locator('.collection-inspect').textContent(),/Keen Edge/);await journalPage.getByRole('button',{name:'Back to Journal',exact:true}).click();await journalPage.locator('.journal-nav').filter({hasText:'Stone sets'}).click();assert.ok(await journalPage.locator('.journal-set').count()>0);await journalPage.getByRole('button',{name:'Back to Journal',exact:true}).click();await journalPage.locator('.journal-nav').filter({hasText:'Encounter mastery'}).click();await journalPage.getByLabel('Filter mastery').selectOption('Flawless');assert.equal(await journalPage.locator('.mastery-card').count(),0);await journalPage.close();
 
 
