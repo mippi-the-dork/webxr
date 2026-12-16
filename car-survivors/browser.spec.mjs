@@ -72,7 +72,7 @@ test('authored campaign preview: training, shared camera, combat and view switch
 for(const [suffix,expected] of [['','authored'],['?authored=0','legacy']])test('training campaign road selection: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
 
 test('authored rendering scales across fixed population tiers without progression',async({page})=>{
- test.setTimeout(300000);
+ test.setTimeout(420000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});
  // Inject only into the test browser's module response. Nothing is exposed in the published game.
  let injected=false;
@@ -117,6 +117,21 @@ test('authored rendering scales across fixed population tiers without progressio
   }
  }
 
+ await page.evaluate(()=>window.__wreckoningResourceProbe());
+ const baselines=new Map();
+ for(let cycle=0;cycle<3;cycle++){
+  for(const stage of ['scrap-city','terminal','gridlock','training','final','title']){
+   await page.evaluate(stage=>window.__wreckoningResourceStage(stage),stage);
+   await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(3);
+   const q=await page.evaluate(()=>window.__wreckoningResourceSnapshot());
+   expect(q.canvases).toBe(1);expect(q.mode).toBe('3d');expect(q.geometries).toBeGreaterThan(0);expect(q.textures).toBeGreaterThan(0);
+   if(cycle===1)baselines.set(stage,q);
+   if(cycle===2){expect(q.geometries).toBeLessThanOrEqual(baselines.get(stage).geometries);expect(q.textures).toBeLessThanOrEqual(baselines.get(stage).textures)}
+   console.log('FF15.7s resource lifecycle '+JSON.stringify({cycle,stage,...q}));
+  }
+ }
+ const resources=await page.evaluate(()=>window.__wreckoningResourceSnapshot());
+ expect(resources.disposedInstances).toBeGreaterThanOrEqual(15*7);
  expect(errors).toEqual([]);
 });
 const fixtureHook = [
@@ -168,5 +183,17 @@ const fixtureHook = [
  ' s.fuelTrails=[];s.zones=[];s.sentries=[];sampler.reset();diagnosticsLast=0;',
  ' return {originOutside:!visible(hi+3),endInside:visible(0),beamLength:Math.hypot(end.x-origin.x,end.z-origin.z)};',
  '};',
+ 'window.__wreckoningResourceProbe=async()=>{',
+ ' const T=await import("three");const dispose=T.InstancedMesh.prototype.dispose;window.__wreckoningDisposedInstances=0;',
+ ' T.InstancedMesh.prototype.dispose=function(){window.__wreckoningDisposedInstances++;return dispose.call(this)};',
+ ' await setMode("3d");',
+ '};',
+ 'window.__wreckoningResourceStage=async stage=>{',
+ ' if(stage==="title"){showMenu()}else{',
+ ' s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true});activeRun=false;tutorial=null;hideMenu();paused=true;s.started=true;authoredCamera=campaignCamera(s);authoredCameraRun=s;',
+ ' }',
+ ' await setMode("2d");await setMode("3d");sampler.reset();diagnosticsLast=0;',
+ '};',
+ 'window.__wreckoningResourceSnapshot=()=>({...three.diagnostics(),mode,canvases:world.querySelectorAll("canvas").length,disposedInstances:window.__wreckoningDisposedInstances});',
  'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
 ].join('\n');
