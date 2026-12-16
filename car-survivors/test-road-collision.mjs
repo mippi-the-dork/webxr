@@ -10,7 +10,7 @@ q=resolveRoadDisplacement(strip,{x:34,z:0},{x:38,z:10});assert.ok(q.blocked);ass
 assert.ok(resolveRoadDisplacement(strip,{x:40,z:0},{x:18,z:0}).invalidStart);
 for(const a of [0,1,-Math.PI/2,Math.PI]){const d=directionFromFrame(.3,-.8,a),f=directionToFrame(d.x,d.z,a);assert.ok(Math.abs(f.x-.3)<1e-9&&Math.abs(f.y+.8)<1e-9)}
 assert.deepEqual(targetIntent({x:0,z:0},{x:0,z:0},0),{x:0,y:0});
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),n=road.map.graph.nodes[0],p={x:n.x,z:n.z,yaw:0,velocity:0,chassisId:'outlaw'};
  for(let i=0;i<60;i++){driveOnRoad(p,{x:1,y:0},1/60,12,road);assert.ok(road.contains(p,.7),id)}
  const edge=road.nearestBoundary(n),out={x:edge.point.x-edge.normal.x*3,z:edge.point.z-edge.normal.z*3};
