@@ -1027,3 +1027,6 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
  #dialog .reward-collectible>.reward-owner{grid-column:2;grid-row:3;align-self:start}
  #dialog .reward-collectible>.reward-effect{grid-column:1/-1;grid-row:4}
 }
+
+#dialog .reward-change.reward-delta{grid-template-columns:minmax(0,1fr) auto;gap:6px}
+#dialog .reward-delta .reward-after{font-variant-numeric:tabular-nums;color:#244e50}
