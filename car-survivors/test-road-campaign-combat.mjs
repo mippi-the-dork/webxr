@@ -103,3 +103,47 @@ import {allWeapons} from './weapon-data.mjs';
  }
  console.log('FF15.7e integrated campaign stress '+JSON.stringify(rows));
 }
+
+import {createRoadSpawnCandidates} from './road-spawn.mjs';
+import {PYRO_CAP} from './pyro.mjs';
+import {COMBAT_FX_CAP} from './combat-vfx.mjs';
+// A sustained combat workload in the actual campaign simulation, with controlled replenishment.
+{
+ const rows=[];
+ for(const stage of ['scrap-city','terminal','gridlock','training','final']){
+  const s=create(913,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true}),session=s.roadSession,p=s.p;
+  s.started=true;s.invuln=1000;s.time=s.rules.duration*.5;s.level=20;
+  s.weapons=['gun','fuel','sentry','mortar','oil-slick','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));refresh(s);
+  const points=createRoadSpawnCandidates(session.road),kinds=['car','bike','truck','interceptor'];
+  let serial=0,spawned=0;
+  function add(kind,hpOverride){
+   const d=enemyTypes[kind],size=d.size*VEHICLE_SCALE,margin=vehicleClearance({kind,size});
+   const offset=(serial*37)%points.length;
+   let q;for(let j=0;j<points.length;j++){const n=points[(offset+j)%points.length];if(Math.hypot(n.x-p.x,n.z-p.z)>18&&session.road.contains(n,margin)&&s.enemies.every(e=>Math.hypot(e.x-n.x,e.z-n.z)>margin+vehicleClearance(e))){q=n;break}}
+   if(!q)return null;
+   const hp=hpOverride??d.hp,e={...q,kind,size,hp,maxHP:hp,crate:!!d.crate,xp:d.xp,speed:d.speed,contact:d.contact,velocity:0,yaw:0,trafficId:++serial};s.enemies.push(e);spawned++;return e;
+  }
+  const boss=add('boss',1e8);assert.ok(boss,stage+' persistent boss fixture');
+  for(let i=0;i<99;i++)assert.ok(add(kinds[i%4]),stage+' initial population');
+  const dt=1/60,steps=1800,forward=directionToFrame(Math.sin(p.yaw),Math.cos(p.yaw),session.camera.angle),start=s.time;
+  const peak={enemies:0,shots:0,xp:0,fuel:0,sentries:0,pyro:0,combat:0,zones:0},windows=[];let times=[],travel=0,upgrades=0,rewards=0,relocations=0;
+  for(let i=0;i<steps;i++){
+   while(s.pending.length){assert.ok(choose(s,s.pending[0]));upgrades++}if(s.reward){assert.ok(dismissReward(s));rewards++}
+   if(i%60===0){for(let j=0;j<20&&s.enemies.length<100;j++)if(!add(kinds[serial%4]))break}
+   const a=Math.floor(i/180)*Math.PI/2,x=p.x,z=p.z,old=boss.recycledAt;
+   const t=performance.now();step(s,{x:forward.x*Math.cos(a)-forward.y*Math.sin(a),y:forward.y*Math.cos(a)+forward.x*Math.sin(a),boost:i%180<90},dt);times.push(performance.now()-t);
+   travel+=Math.hypot(p.x-x,p.z-z);if(boss.recycledAt!==old)relocations++;
+   assert.ok(s.enemies.includes(boss),stage+' boss persistence');
+   assert.ok(session.road.contains(p,vehicleClearance(p)),stage+' containment');
+   assert.ok(s.enemies.length<=100&&s.enemies.every(e=>Number.isFinite(e.hp)&&Number.isFinite(e.x)&&Number.isFinite(e.z)),stage+' finite population');
+   const counts={enemies:s.enemies.length,shots:s.shots.length,xp:s.drops.length,fuel:s.fuelTrails?.length||0,sentries:s.sentries?.length||0,pyro:s.pyro?.length||0,combat:s.combatFX?.length||0,zones:s.zones.length};
+   for(const k of Object.keys(peak))peak[k]=Math.max(peak[k],counts[k]);
+   assert.ok(counts.xp<=XP_CAP&&counts.fuel<=FUEL_CAP&&counts.sentries<=SENTRY_CAP&&counts.pyro<=PYRO_CAP&&counts.combat<=COMBAT_FX_CAP&&counts.zones<=150,stage+' effect budgets');
+   if((i+1)%600===0){times.sort((a,b)=>a-b);windows.push({endSeconds:(i+1)/60,meanMs:+(times.reduce((n,v)=>n+v,0)/times.length).toFixed(3),p95Ms:+times[Math.floor(times.length*.95)].toFixed(3),maxMs:+times.at(-1).toFixed(3)});times=[]}
+  }
+  assert.ok(s.time>start+29*s.rules.clock&&travel>10,stage+' sustained progression');
+  assert.ok(s.kills>0&&s.metrics.rawDropped>0&&peak.fuel>0&&peak.sentries>0,stage+' actual combat');
+  rows.push({stage,steps,spawned,kills:s.kills,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,upgrades,rewards,bossRelocations:relocations,travel:+travel.toFixed(2),peak,windows});
+ }
+ console.log('FF15.7t sustained campaign combat '+JSON.stringify(rows));
+}
