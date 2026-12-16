@@ -4,6 +4,7 @@ import {generateEncounterBatch} from '../hex-generation-batch.mjs';
 import {SELECTED_ENCOUNTER_IDS,SELECTION_SEED} from '../hex-generation-selection.mjs';
 import {canonicalGeometry} from '../hex-generation-library.mjs';
 import {ENCOUNTERS,encounterState} from '../hex-encounters.mjs';
+import {PRODUCTION_LAYOUTS_V15} from '../hex-production-layouts-v15.mjs';
 import {validState} from '../hex-combat.mjs';
 
 const terrainKey=s=>canonicalGeometry(s.coordinates.map(([q,r],i)=>[q,r,s.tiles[i].h,Boolean(s.tiles[i].wall),s.tiles[i].surface??'grass']));
@@ -23,6 +24,7 @@ test('E7E1 fixed layout export and production terrain diversity',()=>{
  });
  assert.equal(new Set(selected.map(c=>terrainKey(c.state))).size,26);
  console.log('S05_E7E1_TERRAIN '+JSON.stringify({baseline:baseline.size,combined:combined.size,target:30}));
- // One compact record per layout for the checked-in static snapshot.
- for(const row of snapshot)console.log('S05_E7E1_LAYOUT '+JSON.stringify(row));
+ assert.deepEqual(PRODUCTION_LAYOUTS_V15,snapshot);
+ assert.ok(combined.size>=30);
+ // Static snapshot is now checked in; no need to dump layouts into CI logs.
 });
