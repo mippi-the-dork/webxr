@@ -65,7 +65,7 @@ function score(d,policy){
  return 0;
 }
 function sample(length,seed,policy,experiment=false,attrition=false,classicRecoveryCamp=false){
- const r=newExpedition(seed,null,length);if(classicRecoveryCamp)r.classicRecoveryCamp=1;if(experiment)r.firstBossJob=1;else delete r.firstBossJob;const first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
+ const r=newExpedition(seed,null,length);if(classicRecoveryCamp)r.classicRecoveryCamp=1;else delete r.classicRecoveryCamp;if(experiment)r.firstBossJob=1;else delete r.firstBossJob;const first={abilityOffer:null,ability:null,jobOffer:null,job:null,set:null},perHero=Object.fromEntries(heroes.map(id=>[id,{firstAbilityOffer:null,firstAbility:null,investment:0}]));
  let unlocks=0,economy=0,range=0,damage=0,sets=0,jobs=0,unclassified=0,longestDrought=0,drought=0,terminalUnlocks=0,abilityExposure=0,capabilityStages=0,campAcquisitions=0;
  let apOffers=0,apClaims=0,firstAPOffer=null,firstAPClaim=null,apDeclined=0,conditionalGains=0,expandedDrought=0,expandedLongest=0,conditionalOnlyStages=0;const unresolved=new Map();
  const stageEvents=[],jobPaths=new Map(),setPaths=new Map();let preFinalBuild=[];
@@ -323,7 +323,7 @@ test('E5H matched attrition and survival-priority progression diagnostic',()=>{
 test('E5I2 recovery availability and casualty timing across expedition lengths',()=>{
  const rows=[];
  for(const length of [12,24,36])for(const lossStage of [1,2,3])for(const hero of heroes){
-  const r=newExpedition(17,null,length),trace=[];
+  const r=newExpedition(17,null,length),trace=[];delete r.classicRecoveryCamp;
   for(let stage=1;stage<=4;stage++){
    if(stage===lossStage)r.battle.units.find(u=>u.id===hero).hp=0;
    r.battle.outcome='victory';assert.ok(settleBattle(r));
@@ -343,7 +343,7 @@ test('E5I2 recovery availability and casualty timing across expedition lengths',
 
 test('E5I3 Classic recovery-only camp contracts',()=>{
  for(const hero of heroes)for(const lossStage of [1,2,3]){
-  const r=newExpedition(17,null,12);r.classicRecoveryCamp=1;
+  const r=newExpedition(17,null,12);assert.equal(r.classicRecoveryCamp,1);
   for(let stage=1;stage<=4;stage++){
    if(stage===lossStage)r.battle.units.find(u=>u.id===hero).hp=0;
    r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
@@ -361,7 +361,7 @@ test('E5I3 Classic recovery-only camp contracts',()=>{
   }
  }
  const healthy=newExpedition(17,null,12);healthy.classicRecoveryCamp=1;healthy.battle.outcome='victory';assert.ok(settleBattle(healthy));assert.ok(chooseReward(healthy,'skip'));assert.equal(campOptions(healthy).length,0);
- const ordinary=newExpedition(17,null,12);assert.equal(ordinary.classicRecoveryCamp,undefined);
+ const ordinary=newExpedition(17,null,12);assert.equal(ordinary.classicRecoveryCamp,1);for(const length of [24,36])assert.equal(newExpedition(17,null,length).classicRecoveryCamp,undefined);
 });
 test('E5I3 matched Classic recovery opportunity experiment',()=>{
  const rows=[];
