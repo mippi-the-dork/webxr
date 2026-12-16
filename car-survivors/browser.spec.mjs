@@ -72,7 +72,7 @@ test('authored campaign preview: training, shared camera, combat and view switch
 for(const [suffix,expected] of [['','authored'],['?authored=0','legacy']])test('training campaign road selection: '+(suffix||'default'),async({page})=>{const errors=monitor(page);await page.goto(url+suffix);await page.locator('#how-to').click();await page.getByRole('button',{name:'Start Training Circuit'}).click();await expect(page.locator('html')).toHaveAttribute('data-road-mode',expected);await expect(page.locator('#hud-stage')).toHaveText('Training Circuit');expect(errors).toEqual([])});
 
 test('authored rendering scales across fixed population tiers without progression',async({page})=>{
- test.setTimeout(240000);
+ test.setTimeout(300000);
  const errors=monitor(page);await page.setViewportSize({width:1280,height:720});
  // Inject only into the test browser's module response. Nothing is exposed in the published game.
  let injected=false;
@@ -107,6 +107,14 @@ test('authored rendering scales across fixed population tiers without progressio
   for(const [key,limit] of [['shotInstances',effects.shots],['xpInstances',effects.drops],['pyroInstances',effects.pyro]]){expect(q.graphics[key]).toBeGreaterThan(0);expect(q.graphics[key]).toBeLessThan(limit)}
   expect(q.graphics.combatSegments).toBeGreaterThan(0);
   console.log('FF15.7o fixed combat rendering '+JSON.stringify({...effects,...q}));
+  for(const edge of ['left','right']){
+   const fixture=await page.evaluate(edge=>window.__wreckoningRenderEdge(edge),edge);
+   expect(fixture.originOutside).toBe(true);expect(fixture.endInside).toBe(true);
+   await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(3);
+   const graphics=await page.evaluate(()=>window.__wreckoningRenderSample().graphics);
+   expect(graphics.shotInstances).toBe(1);expect(graphics.xpInstances).toBe(1);expect(graphics.pyroInstances).toBe(1);expect(graphics.combatSegments).toBeGreaterThan(0);
+   console.log('FF15.7q viewport edge '+JSON.stringify({mode,edge,...fixture,...graphics}));
+  }
  }
 
  expect(errors).toEqual([]);
@@ -143,6 +151,22 @@ const fixtureHook = [
  ' s.sentries=Array.from({length:12},(_,i)=>{const p=point(i*13);return {x:p.x,z:p.z,source:"sentry",life:4,radius:13,yaw:i, deployedAt:s.time-1}});',
  ' sampler.reset();diagnosticsLast=0;',
  ' return {shots:s.shots.length,drops:s.drops.length,fuel:s.fuelTrails.length,pyro:s.pyro.length,combat:s.combatFX.length,zones:s.zones.length,sentries:s.sentries.length,total:s.enemies.length};',
+ '};',
+ 'window.__wreckoningRenderEdge=async edge=>{',
+ ' const {roadCameraWorld}=await import("./road-camera.mjs");',
+ ' const {roadSpawnView,roadSpawnVisible}=await import("./road-spawn.mjs");',
+ ' const {emitFX}=await import("./combat-vfx.mjs");',
+ ' const view=roadSpawnView(authoredCamera,w,h,mode),sign=edge==="left"?-1:1;',
+ ' const at=u=>roadCameraWorld(authoredCamera,sign*u,0);',
+ ' const visible=u=>roadSpawnVisible(view,at(u),0,0);',
+ ' let lo=0,hi=200;for(let i=0;i<30;i++){const mid=(lo+hi)/2;if(visible(mid))lo=mid;else hi=mid}',
+ ' const origin=at(hi+3),end=at(0),far=at(hi+100),center=at(0);',
+ ' s.shots=[{...center,vx:10,vz:0,kind:"rocket",life:1,totalLife:2},{...far,vx:10,vz:0,kind:"rocket",life:1,totalLife:2}];',
+ ' s.drops=[{...center,value:20},{...far,value:20}];',
+ ' s.pyro=[{...center,y:.5,type:"smoke",size:1,life:1,total:2,yaw:0},{...far,y:.5,type:"smoke",size:1,life:1,total:2,yaw:0}];',
+ ' s.combatFX=[];emitFX(s,"tesla",origin.x,origin.z,{shape:"beam",angle:Math.atan2(end.z-origin.z,end.x-origin.x),radius:Math.hypot(end.x-origin.x,end.z-origin.z),life:.22,width:.2});',
+ ' s.fuelTrails=[];s.zones=[];s.sentries=[];sampler.reset();diagnosticsLast=0;',
+ ' return {originOutside:!visible(hi+3),endInside:visible(0),beamLength:Math.hypot(end.x-origin.x,end.z-origin.z)};',
  '};',
  'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
 ].join('\n');
