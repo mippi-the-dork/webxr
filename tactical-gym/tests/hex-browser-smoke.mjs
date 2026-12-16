@@ -70,13 +70,16 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   await page.goto('http://localhost:8765/tactical-gym/');
   await page.evaluate(async version=>{
    const e=await import('/tactical-gym/hex-expedition.mjs');
-   const r=e.newExpedition(17,null,36);r.layoutVersion=version;
-   for(let i=0;i<35;i++){
-    r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('Refuge route fixture');
-    if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('Refuge camp fixture');
-    const options=e.routeOptions(r);
-    if(options.includes('refuge')){localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));return;}
-    if(!e.enterNode(r,options[17%options.length]))throw Error('Refuge entry fixture');
+   // Match the seed and routing policy already verified by E6D3.
+   for(const seed of [1,17,31,53,79,101]){
+    const r=e.newExpedition(seed,null,36);r.layoutVersion=version;
+    for(let i=0;i<35;i++){
+     r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('Refuge route fixture');
+     if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('Refuge camp fixture');
+     const options=e.routeOptions(r);
+     if(options.includes('refuge')){localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));return;}
+     if(!e.enterNode(r,options[seed%options.length]))throw Error('Refuge entry fixture');
+    }
    }
    throw Error('Refuge not encountered');
   },version);
