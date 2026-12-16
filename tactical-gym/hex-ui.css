@@ -1005,3 +1005,5 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 #dialog .route-choice>.journey-route>.route-enter{align-self:end;background:var(--route,#174f53);font-weight:400;min-height:40px}
 #dialog .route-choice>.route-inspect-button{min-height:44px;background:transparent;border:1px solid #9ebdb0;color:#244e50}
 @media(max-width:520px){#dialog .route-choice>.journey-route>.route-map{height:112px}#dialog .route-choice>.journey-route .route-miniature{max-height:112px}}
+
+.hex-inspector[data-touch=false]{pointer-events:none}
