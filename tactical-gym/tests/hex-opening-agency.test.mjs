@@ -96,6 +96,12 @@ test('E6B4 bounded cooperative opening diagnostic',()=>{
    const results=[...first,...second].sort(compare);
    const allAlive=results.filter(x=>living(x.result)===3&&x.result.outcome!=='defeat');
    const best=results[0];
+   const family=x=>x.trace.map(a=>a.id+':'+a.action).sort().join('|');
+   const distinctFamilies=new Set(allAlive.map(family));
+   const alternatives={crossHero:allAlive.filter(x=>new Set(x.trace.map(a=>a.id)).size>1),terrain:allAlive.filter(x=>x.trace.some(a=>['raise','lower'].includes(a.action))),noShoot:allAlive.filter(x=>x.trace.every(a=>a.action!=='shoot')),noDoubleShoot:allAlive.filter(x=>!(x.trace.length===2&&x.trace.every(a=>a.id==='r'&&a.action==='shoot')))};
+   const report=Object.fromEntries(Object.entries(alternatives).map(([k,group])=>[k,{count:group.length,families:new Set(group.map(family)).size,best:group.length?{result:group[0].result,trace:group[0].trace}:null}]));
+   for(const group of Object.values(alternatives))if(group.length){const candidate=group[0],check=copy(s);for(const a of candidate.trace)assert.ok(act(check,a.id,a.action,a.target).ok);assert.deepEqual(phase(check),candidate.result);}
+   console.log('S05_E6B5 '+JSON.stringify({id,profile:p.name,variant,allAliveFamilies:distinctFamilies.size,alternatives:report}));
    const replay=copy(s);for(const a of best.trace)assert.ok(act(replay,a.id,a.action,a.target).ok);
    assert.deepEqual(phase(replay),best.result);
    assert.equal(JSON.stringify(s),original);
