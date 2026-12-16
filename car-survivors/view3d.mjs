@@ -40,7 +40,7 @@ let authoredGroup=null,authoredRuntime=null;
 function updateAuthoredGeometry(runtime,palette){
  road.visible=grass.visible=lines.visible=!runtime;for(const o of legacyCurbs)o.visible=!runtime;environment.setVisible(!runtime);
  if(runtime!==authoredRuntime){
-  if(authoredGroup){scene.remove(authoredGroup);authoredGroup.traverse(o=>{if(o.isMesh){o.geometry.dispose();if(o.material!==road.material)o.material.dispose()}});authoredGroup=null}
+  if(authoredGroup){scene.remove(authoredGroup);authoredGroup.traverse(o=>{if(o.isMesh){if(o.isInstancedMesh)o.dispose();o.geometry.dispose();if(o.material!==road.material)o.material.dispose()}});authoredGroup=null}
   authoredRuntime=runtime;
   if(runtime){
    authoredGroup=new T.Group();scene.add(authoredGroup);
