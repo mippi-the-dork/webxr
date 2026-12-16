@@ -109,3 +109,34 @@ test('E6C8 Refuge matched job and synergy build sensitivity',async()=>{
   }
  }
 });
+
+test('E6D8 Iron Bridge matched full encounter diagnostic',async()=>{
+ const {IRREGULAR_CANDIDATES}=await import('../hex-spatial-candidates.mjs');
+ const {encounterState}=await import('../hex-encounters.mjs');
+ const builds={base:[],defensive:['sentineljob','pathfinder','lifebinder'],coordination:['faultstrike','followthrough','markedearth']};
+ for(const [build,mods] of Object.entries(builds))for(const [profile,health] of profiles)for(const variant of ['production','step','step-composition'])for(const policy of ['survival','damage']){
+  const layout=structuredClone(IRREGULAR_CANDIDATES.bridge.layout);
+  layout.h.push([3,0,1]);
+  if(variant==='step-composition')layout.enemies=layout.enemies.map(e=>e[0]==='b2'?['pk',e[1],e[2],8,'pikeman',e[5]]:e);
+  const start=encounterState('ironbridge',health,mods,12,variant==='production'?null:layout);
+  assert.ok(validState(start));const original=JSON.stringify(start);
+  let s=copy(start);const trace=[],phases=[];
+  const limit=10;
+  for(let round=1;round<=limit&&!s.outcome;round++){
+   for(let i=0;i<8&&!s.outcome;i++){
+    const options=candidates(s,policy),idle=score(end(copy(s)),policy),best=options[0];
+    if(!best||best.value<idle)break;
+    trace.push({round,id:best.id,action:best.action,target:best.target});s=best.next;
+   }
+   s=end(s);phases.push({round,hp:hp(s),enemyHP:enemyHP(s),outcome:s.outcome});
+  }
+  const replay=copy(start);
+  for(let round=1;round<=phases.length&&!replay.outcome;round++){
+   for(const a of trace.filter(t=>t.round===round))assert.ok(act(replay,a.id,a.action,a.target).ok);
+   end(replay);
+  }
+  assert.deepEqual(hp(replay),hp(s));assert.equal(enemyHP(replay),enemyHP(s));assert.equal(replay.outcome,s.outcome);
+  assert.equal(JSON.stringify(start),original);
+  console.log('S05_E6D8 '+JSON.stringify({variant,build,profile,policy,outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),phases,trace}));
+ }
+});
