@@ -1,6 +1,6 @@
 # Wreckoning performance checkpoint
 
-## Current state: P3.2a
+## Current state: P3.2b
 - P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
 - Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
 - P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
@@ -43,7 +43,10 @@ Separate CI runs are not controlled speed comparisons. Training is not a high-po
 - Keep automated smoke tests distinct from hardware acceptance. No new recurring expensive CI workflow.
 
 ## P3.2a
-F3 overlay now includes bounded cumulative active gameplay capture, frame interval percentiles, long-frame counts, CPU means and peak population. Reset on toggle or stage/mode/viewport/DPR change; hidden and paused intervals excluded. Histogram uses 0.25 ms bins, overflow reported. Regression pending. Next: verify browser capture and add export/run identity handling.
+F3 overlay now includes bounded cumulative active gameplay capture, frame interval percentiles, long-frame counts, CPU means and peak population. Reset on toggle or stage/mode/viewport/DPR change; hidden and paused intervals excluded. Histogram uses 0.25 ms bins, overflow reported. Regression 49902250525 and browser 49902250503 passed.
+
+## P3.2b
+F3 enables diagnostics; Shift+F3 resets cumulative capture after warm-up; F4 exports JSON while diagnostics are enabled. Capture resets on run object identity as well as configuration changes. Export includes browser, capture configuration, summary and sampled geometry/texture first/last/peak counts. Resource counts are not GPU bytes. Browser validation pending.
 
 ## Next
 P3.2: inspect existing browser diagnostics and extend them with a repeatable foreground frame-pacing capture, without changing gameplay. P3.3: run sustained acceptance on representative hardware; only reopen optimization for measured bottlenecks.
