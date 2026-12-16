@@ -1,0 +1,4 @@
+// Pure display helpers; never modify gameplay ranks or statistics.
+export function displayNumber(value){return Number.isFinite(value)?String(Number(value.toFixed(3))):String(value)}
+export function upgradeIdentity(u,rank){const overclock=!!u.weapon&&rank>u.baseMax,evolved=!!u.advanced;return {kind:u.id==='repair'?'reward':evolved&&overclock?'evolved-overclock':overclock?'overclock':evolved?'evolved':rank===1?'new':'upgrade',label:u.id==='repair'?'Instant reward':evolved&&overclock?'Evolved overclock':overclock?'Overclock':evolved?'Evolved upgrade':rank===1?'New item':'Upgrade',rank:u.id==='repair'?'':overclock?'Overclock '+(rank-u.baseMax)+' · R'+(rank-1)+' → R'+rank:rank===1?'Rank 1':'Rank '+(rank-1)+' → '+rank}}
+export function recipeProgress(path){return path.ready?'Recipe complete':path.ingredients.some(k=>k.offered&&k.current<k.required&&k.next>=k.required)?'Requirement complete':'Evolution compatible'}

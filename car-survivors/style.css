@@ -82,3 +82,7 @@ body{background:#19171c;color:#efe3dc}#weather,#night-vignette{position:absolute
 
 /* Authored branding: preserve the intrinsic SVG aspect ratios. */
 .title-brand h1{margin:0;line-height:0;text-shadow:none;min-width:0}.brand-wordmark{display:block;width:min(100%,420px);height:auto;object-fit:contain}.title-card.home-screen .brand-mark{display:none}.title-card:not(.home-screen) .brand-mark{display:block;flex:0 0 64px;width:64px;height:auto;object-fit:contain}.title-card:not(.home-screen) .brand-wordmark{width:min(100%,260px)}@media(max-width:650px){.title-card:not(.home-screen) .brand-mark{display:none}.title-card:not(.home-screen) .brand-wordmark{width:min(100%,220px)}.title-card.home-screen .brand-wordmark{width:min(100%,340px)}}
+
+/* G1: shared item-state visual language; text remains the primary cue. */
+body{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable]:not([contenteditable=false]){user-select:text;-webkit-user-select:text}
+#upgrades .upgrade-card{--item-state:#b9c7d9;border-left:4px solid var(--item-state);text-align:left;align-items:flex-start}#upgrades .state-new{--item-state:#9bd2a9}#upgrades .state-overclock{--item-state:#e5ad65}#upgrades .state-evolved{--item-state:#bba0e6}#upgrades .state-evolved-overclock{--item-state:#ed91c7}#upgrades .state-reward{--item-state:#d6c4a3}.upgrade-copy>small:first-child{color:var(--item-state);letter-spacing:.06em}.upgrade-copy>.upgrade-rank{font-size:15px;font-weight:700;color:var(--item-state)}.upgrade-copy{min-width:0;overflow-wrap:anywhere}

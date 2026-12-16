@@ -1,6 +1,6 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-16. Current: G1, roadmap recorded; implementation next. All other listed passes planned. 55 passes; combine related work where practical. Update status and validation in the same commit as changes. Main/live game only; no alternate builds. Preserve progression, use targeted tests, avoid unnecessary Actions usage. Performance baseline accepted on user's configuration; see PERFORMANCE-CHECKPOINT.md.
+Updated 2026-12-16. Current: G1a, shared upgrade identity and numeric formatting implemented; CI and visual validation pending. All other listed passes planned. 55 passes; combine related work where practical. Update status and validation in the same commit as changes. Main/live game only; no alternate builds. Preserve progression, use targeted tests, avoid unnecessary Actions usage. Performance baseline accepted on user's configuration; see PERFORMANCE-CHECKPOINT.md.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -105,3 +105,6 @@ Primary information must be visible without a tooltip; secondary details on dema
 
 ## Next actionable task
 Inspect current upgrade selection, rank/recipe/overclock data and styles. Implement shared presentation without changing balance, add targeted tests, update G1 status. D1–D3 may begin early; final difficulty balance follows mechanical redesign. No gameplay implementation or validation claimed in this checkpoint.
+
+## G1a implementation checkpoint
+Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
