@@ -114,3 +114,58 @@ test('E6D12 Storm Court isolated production elevation diagnostic',()=>{
   console.log('S05_E6D12 '+JSON.stringify({variant,units:s.units.map(u=>({id:u.id,coord:s.coordinates[u.pos],height:s.tiles[u.pos].h,hp:u.hp})),...audit(s)}));
  }
 });
+
+ // Patrol sites only register at the end of a round. Enumerate reachable
+ // end-of-round positions and cumulative site masks, not independent arrivals.
+test('E6D21 patrol sequencing and casualty resilience diagnostic',()=>{
+ for(const [id,k,initial,tuned] of cases.filter(x=>['outerwatch','threepaths'].includes(x[0])))for(const [variant,make] of Object.entries({production:()=>encounterState(id,null,[],13),initial:()=>initial(k),tuned:()=>tuned(k)})){
+  const start=make(),zone=start.objective.zone,limit=start.objective.limit,full=(1<<zone.length)-1;
+  assert.equal(start.objective.kind,'patrol');assert.equal(zone.length,3);
+  const rows=[];
+  // Static enemies, no damage, no terrain changes. Allies vacated for solo
+  // routes. Parallel assignment below is optimistic: it ignores ally collisions.
+  for(const hero of heroes){
+   const s=copy(start),u=unit(s,hero);
+   for(const w of s.units)if(w.team==='player'&&w.id!==hero)w.hp=0;
+   const moves=unitActions(s,hero).filter(a=>['move','reposition','climb'].includes(a)),cache=new Map();
+   function destinations(pos){
+    if(cache.has(pos))return cache.get(pos);
+    const seen=new Set(),out=new Set(),queue=[{pos,ap:MAX_AP}];
+    for(let i=0;i<queue.length;i++){
+     const cur=queue[i],k=key(cur.pos,cur.ap);if(seen.has(k))continue;seen.add(k);out.add(cur.pos);
+     u.pos=cur.pos;u.ap=cur.ap;
+     for(const a of moves){const cost=actionSpec(s,hero,a).cost;if(cost>cur.ap)continue;
+      for(const [p,r] of routes(s,u,a))if(!r.damage)queue.push({pos:p,ap:cur.ap-cost});
+     }
+    }
+    cache.set(pos,out);return out;
+   }
+   const initialPos=unit(start,hero).pos,earliest=Array(full+1).fill(null),orders=new Map();
+   earliest[0]=0;
+   let frontier=[{pos:initialPos,mask:0,order:[]}];
+   for(let round=1;round<=limit;round++){
+    const next=new Map();
+    for(const cur of frontier)for(const pos of destinations(cur.pos)){
+     const i=zone.indexOf(pos),bit=i<0?0:1<<i,mask=cur.mask|bit;
+     const order=bit&&!(cur.mask&bit)?[...cur.order,i]:cur.order;
+     const k=pos+':'+mask+':'+order.join(',');
+     if(!next.has(k))next.set(k,{pos,mask,order});
+     if(earliest[mask]===null)earliest[mask]=round;
+     if(mask===full&&!orders.has(order.join(',')))orders.set(order.join(','),round);
+    }
+    frontier=[...next.values()];
+   }
+   rows.push({hero,earliest,orders:Object.fromEntries(orders)});
+  }
+  const groups=[];
+  for(const ids of [[0],[1],[2],[0,1],[0,2],[1,2],[0,1,2]]){
+   let best=null,assignments=0;
+   function assign(i,mask,time){
+    if(i===ids.length){if(mask===full){assignments++;best=best===null?time:Math.min(best,time);}return;}
+    for(let m=0;m<=full;m++){const t=rows[ids[i]].earliest[m];if(t!==null&&!(m&mask))assign(i+1,mask|m,Math.max(time,t));}
+   }
+   assign(0,0,0);groups.push({heroes:ids.map(i=>heroes[i]),earliest:best,assignments});
+  }
+  console.log('S05_E6D21 '+JSON.stringify({id,variant,limit,sites:zone.map(p=>start.coordinates[p]),rows,groups}));
+ }
+});
