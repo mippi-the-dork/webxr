@@ -319,3 +319,24 @@ test('E5H matched attrition and survival-priority progression diagnostic',()=>{
  }
  console.log('S05_E5H '+JSON.stringify(rows));cache.clear();
 });
+
+test('E5I2 recovery availability and casualty timing across expedition lengths',()=>{
+ const rows=[];
+ for(const length of [12,24,36])for(const lossStage of [1,2,3])for(const hero of heroes){
+  const r=newExpedition(17,null,length),trace=[];
+  for(let stage=1;stage<=4;stage++){
+   if(stage===lossStage)r.battle.units.find(u=>u.id===hero).hp=0;
+   r.battle.outcome='victory';assert.ok(settleBattle(r));
+   const before=r.hp[hero];assert.ok(chooseReward(r,'skip'));
+   const afterReward=r.hp[hero],offers=campOptions(r),rescue=offers.some(o=>o.id==='rescue-'+hero);
+   if(stage===lossStage){assert.equal(before,0);assert.equal(afterReward,0);assert.equal(rescue,length>=24);}
+   if(stage===4){assert.equal(afterReward,length===12?Math.ceil(full[hero]/2):full[hero]);assert.equal(offers.length,0);}
+   if(offers.length)assert.ok(chooseCamp(r,rescue?'rescue-'+hero:'leave'));
+   const afterCamp=r.hp[hero];if(stage===lossStage&&length>=24)assert.equal(afterCamp,Math.ceil(full[hero]/2));
+   trace.push({stage,before,afterReward,rescue,afterCamp});
+   assert.ok(enterNode(r,routeOptions(r)[0]));assert.ok(validExpedition(r));
+  }
+  rows.push({length,lossStage,hero,absentEncounters:trace.filter(x=>x.stage<4&&x.afterCamp===0).length,trace});
+ }
+ console.log('S05_E5I2 '+JSON.stringify(rows));
+});
