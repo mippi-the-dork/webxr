@@ -21,8 +21,8 @@ export function tickFuelTrails(s,grid,dt,damage){
  }s.fuelTrails=trails.filter(q=>q.life>0);
 }
 // Cull by distance and preserve the newest patches; rendering never removes simulation patches.
-function visibleTrails(s){const out=[],list=s.fuelTrails||[];for(let i=list.length-1;i>=0&&out.length<FUEL_VISUAL_CAP;i--){const q=list[i],dx=q.x-s.p.x,dz=q.z-s.p.z;if(q.life>0&&dx*dx+dz*dz<65*65)out.push(q)}return out}
-export function fuelVisuals(s){const out=[];for(const e of s.enemies||[])if(e.burning&&e.hp>0&&Math.hypot(e.x-s.p.x,e.z-s.p.z)<65){const r=(e.size||.72)*.8;for(const side of [-1,1])out.push({x:e.x+side*r*.35,z:e.z,y:.55+r*.25,size:r*(.85+.15*Math.sin(s.time*19+side)),alpha:.85,color:0xff782d})}for(const q of visibleTrails(s)){const r=trailRadius(q),age=1-q.life/q.total,t=.5+.5*Math.sin(s.time*17+q.x*3+q.z*4);out.push({x:q.x,z:q.z,y:.12+r*.3,size:r*(.85+.2*t),alpha:Math.min(1,q.life/.35)*(.75+.25*t),color:age>.7?0xff6427:0xffb052})}return out}
-export function trailLights(s,count=3){return visibleTrails(s).filter(q=>trailRadius(q)>.45).sort((a,b)=>(a.x-s.p.x)**2+(a.z-s.p.z)**2-((b.x-s.p.x)**2+(b.z-s.p.z)**2)).slice(0,count)}
+export function selectFuelVisualTrails(s){const out=[],list=s.fuelTrails||[];for(let i=list.length-1;i>=0&&out.length<FUEL_VISUAL_CAP;i--){const q=list[i],dx=q.x-s.p.x,dz=q.z-s.p.z;if(q.life>0&&dx*dx+dz*dz<65*65)out.push(q)}return out}
+export function fuelVisuals(s,selected=selectFuelVisualTrails(s)){const out=[];for(const e of s.enemies||[])if(e.burning&&e.hp>0&&Math.hypot(e.x-s.p.x,e.z-s.p.z)<65){const r=(e.size||.72)*.8;for(const side of [-1,1])out.push({x:e.x+side*r*.35,z:e.z,y:.55+r*.25,size:r*(.85+.15*Math.sin(s.time*19+side)),alpha:.85,color:0xff782d})}for(const q of selected){const r=trailRadius(q),age=1-q.life/q.total,t=.5+.5*Math.sin(s.time*17+q.x*3+q.z*4);out.push({x:q.x,z:q.z,y:.12+r*.3,size:r*(.85+.2*t),alpha:Math.min(1,q.life/.35)*(.75+.25*t),color:age>.7?0xff6427:0xffb052})}return out}
+export function trailLights(s,count=3,selected=selectFuelVisualTrails(s)){return selected.filter(q=>trailRadius(q)>.45).sort((a,b)=>(a.x-s.p.x)**2+(a.z-s.p.z)**2-((b.x-s.p.x)**2+(b.z-s.p.z)**2)).slice(0,count)}
 
-export function fuelFootprints(s){return visibleTrails(s).map(q=>({x:q.x,z:q.z,r:trailRadius(q),alpha:Math.min(1,q.life/.35)}))}
+export function fuelFootprints(s,selected=selectFuelVisualTrails(s)){return selected.map(q=>({x:q.x,z:q.z,r:trailRadius(q),alpha:Math.min(1,q.life/.35)}))}
