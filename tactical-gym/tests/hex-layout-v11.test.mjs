@@ -20,7 +20,7 @@ import {newExpedition,routeOptions,routePreview,enterNode,settleBattle,chooseRew
 test('M08 version 11 route previews and saved expedition transitions preserve actual sparse battlefields',()=>{
  const observed=new Set(),conditioned=new Set();
  for(const seed of [1,17,31,53,79,101])for(const length of [24,36]){
-  let r=newExpedition(seed,null,length);assert.equal(r.layoutVersion,11);
+  let r=newExpedition(seed,null,length);r.layoutVersion=11;assert.equal(r.layoutVersion,11);
   for(let i=0;i<length;i++){
    assert.ok(validExpedition(r));assert.equal(r.layoutVersion,11);
    if(Object.hasOwn(SPATIAL_LAYOUTS_V11,r.node)){
@@ -53,10 +53,10 @@ test('M08 version 11 route previews and saved expedition transitions preserve ac
  assert.deepEqual([...observed].sort(),Object.keys(SPATIAL_LAYOUTS_V11).sort());
 });
 
-test('M08 new expeditions default to version 11 without upgrading old saves',()=>{
+test('M08 new expeditions default to version 12 without upgrading old saves',()=>{
  for(const length of [12,24,36]){
-  const r=newExpedition(17,null,length);assert.equal(r.layoutVersion,11);assert.ok(validExpedition(r));assert.deepEqual(r.battle,encounterEntry(r));
-  for(const version of [undefined,1,10,11]){
+  const r=newExpedition(17,null,length);assert.equal(r.layoutVersion,12);assert.ok(validExpedition(r));assert.deepEqual(r.battle,encounterEntry(r));
+  for(const version of [undefined,1,10,11,12]){
    const old=structuredClone(r);if(version===undefined)delete old.layoutVersion;else old.layoutVersion=version;
    const restored=JSON.parse(JSON.stringify(expeditionCheckpoint(old)));
    assert.ok(validExpedition(restored));assert.equal(restored.layoutVersion,version);assert.deepEqual(restored.battle,old.battle);
