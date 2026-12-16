@@ -147,8 +147,31 @@ export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverrid
  if(hp)for(const u of s.units)if(u.team==='player')u.hp=hp[u.id];
  s.modifiers=[...mods];for(const u of s.units.filter(u=>u.team==='player')){if(mods.includes('tempo-'+u.id)){u.baseAP=3;u.ap=3;}if(mods.includes('reserve-'+u.id))u.reserveCapacity=2;}return s;
 }
+
+// Separate metadata from the historical catalog so legacy enumeration stays stable.
+const V15_NAMES=["Forked Watch","Broken Passage","Highland Hunt","Sheltered Stand","Crooked Crossing","Twin Rise","Narrow Retreat","Sunken Foundations","Terrace Works","Crossroad Guard","Hollow Stones","Basin Stand","Branching Gate","Split Watch","Broken Stones","Slanted Foundations","Lowland Stones","High Terrace","Last Stand","Upper Works","Central Stones","Lost Courier","Broken Foundations","Basin Ruins","Stone Shelter","Forked Patrol"];
+export function encounterMetadata(id){
+ const row=V15_BY_ID.get(id);
+ if(!row)return ENCOUNTERS[id];
+ const [kind,zone,limit,target]=row.layout.objective??['elimination',[],0,null];
+ const goals={
+ elimination:'Defeat the enemy squad',
+ survive:'Survive '+limit+' enemy phases',
+ defend:'Protect the gate for '+limit+' enemy phases',
+ capture:'Control the stones for 2 consecutive rounds',
+ escort:'Deliver the Geomancer to the exit within '+limit+' rounds',
+ rescue:'Extract the Geomancer and defeat all enemies within '+limit+' rounds',
+ patrol:'Visit all '+zone.length+' marked sites within '+limit+' rounds',
+ rallypoint:'Extract all surviving heroes within '+limit+' rounds',
+ construct:'Raise all marked earthworks to height '+target,
+ demolish:'Lower all marked foundations to height '+target,
+ assassinate:'Defeat the marked enemy within '+limit+' rounds'
+ };
+ return {name:V15_NAMES[V15_ENCOUNTER_IDS.indexOf(id)],goal:goals[kind],brief:goals[kind]+(kind==='elimination'||kind==='survive'||kind==='defend'||kind==='escort'||kind==='rescue'||kind==='patrol'||kind==='rallypoint'||kind==='assassinate'?'.':'. Round limit: '+limit+'.'),archetype:row.archetype,opening:row.opening};
+}
+
 export function objectiveInfo(s){
- const e=ENCOUNTERS[s.encounter]??ENCOUNTERS[V15_BY_ID.get(s.encounter)?.base],o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
+ const e=encounterMetadata(s.encounter),o=s.objective;if(!o)return {goal:e?.goal??'Defeat the enemy squad',progress:''};
  const completed=s.phase==='player'?s.round-1:s.round-1;const progress=o.kind==='patrol'?'Visited '+(o.visited?.length??0)+'/'+o.zone.length+' · Round '+s.round+'/'+o.limit:['construct','demolish'].includes(o.kind)?'Completed '+o.zone.filter(p=>o.kind==='construct'?s.tiles[p].h>=o.height:s.tiles[p].h<=o.height).length+'/'+o.zone.length+' · Round '+s.round+'/'+o.limit:o.kind==='rescue'?'Round '+s.round+'/'+o.limit:['capture','dominion'].includes(o.kind)?'Held '+o.held+'/2 · Round '+s.round+'/'+o.limit:['escort','assassinate','rallypoint'].includes(o.kind)?'Round '+s.round+'/'+o.limit:o.kind==='defend'||o.kind==='survive'?'Enemy phases '+Math.min(o.limit,completed)+'/'+o.limit:'';
  return {goal:e?.goal??(o.kind==='construct'?'Raise all marked earthworks to height '+o.height:o.kind==='demolish'?'Lower all marked foundations to height '+o.height:o.kind==='escort'?'Deliver the Geomancer to the exit':o.kind==='rallypoint'?'Extract all surviving heroes':o.kind==='rescue'?'Extract the Geomancer and defeat all enemies':'Complete the marked objective'),progress:s.outcome?s.resultReason:progress};
 }
