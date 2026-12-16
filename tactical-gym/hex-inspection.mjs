@@ -5,13 +5,13 @@ export function createInspector(doc=document){
  let anchor=null,timer=null,previousDescription=null;
  function close(){win.clearTimeout(timer);if(anchor){if(previousDescription===null)anchor.removeAttribute('aria-describedby');else anchor.setAttribute('aria-describedby',previousDescription);}anchor=null;panel.hidden=true;panel.replaceChildren();}
  function position(){if(!anchor?.isConnected){close();return;}const r=anchor.getBoundingClientRect(),p=panel.getBoundingClientRect(),margin=8;const x=Math.max(margin,Math.min(r.left,win.innerWidth-p.width-margin));const below=r.bottom+margin;const y=below+p.height<=win.innerHeight-margin?below:Math.max(margin,r.top-p.height-margin);panel.style.left=x+'px';panel.style.top=y+'px';}
- function show(target,content){close();anchor=target;previousDescription=target.getAttribute('aria-describedby');target.setAttribute('aria-describedby',[previousDescription,panel.id].filter(Boolean).join(' '));(target.closest('dialog[open]')??doc.body).append(panel);const value=content();if(typeof value==='string')panel.textContent=value;else if(value)panel.append(value);panel.hidden=false;position();}
+ function show(target,content,touch=false){close();anchor=target;previousDescription=target.getAttribute('aria-describedby');target.setAttribute('aria-describedby',[previousDescription,panel.id].filter(Boolean).join(' '));(target.closest('dialog[open]')??doc.body).append(panel);const value=content();if(typeof value==='string')panel.textContent=value;else if(value)panel.append(value);panel.dataset.touch=String(touch);panel.hidden=false;position();}
  function deferClose(){win.clearTimeout(timer);timer=win.setTimeout(close,180);}
  panel.addEventListener('pointerenter',()=>win.clearTimeout(timer));panel.addEventListener('pointerleave',deferClose);
  function attach(target,content){
   let hold=null,origin=null,suppress=false;
   const cancelHold=()=>{win.clearTimeout(hold);hold=null;origin=null;};
-  target.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;suppress=false;cancelHold();origin={x:e.clientX,y:e.clientY,id:e.pointerId};hold=win.setTimeout(()=>{hold=null;suppress=true;show(target,content);},450);});
+  target.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;suppress=false;cancelHold();origin={x:e.clientX,y:e.clientY,id:e.pointerId};hold=win.setTimeout(()=>{hold=null;suppress=true;show(target,content,true);},450);});
   target.addEventListener('pointermove',e=>{if(origin&&e.pointerId===origin.id&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>10)cancelHold();});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(type,cancelHold);
   target.addEventListener('contextmenu',e=>{if(origin||suppress)e.preventDefault();});
