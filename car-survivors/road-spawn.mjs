@@ -39,18 +39,22 @@ export function createRoadSpawnCandidates(road,{step=6,layout='scattered'}={}){
  }
  return points;
 }
-export function roadSpawnPosition(road,points,view,player,margin,{random=Math.random,occupied=[],minDistance=18,maxDistance=150,padding=48}={}){
+export function roadSpawnPosition(road,points,view,player,margin,{random=Math.random,occupied=[],minDistance=18,maxDistance=150,padding=48,profile=null}={}){
+ let mark=profile?profile.begin():0;
+ const finish=value=>{if(profile){profile.phase('occupancySelection',mark);profile.end()}return value};
  const eligible=[];
  for(const p of points){
   const d=Math.hypot(p.x-player.x,p.z-player.z);
   if(d<minDistance||d>maxDistance||roadSpawnVisible(view,p,margin,padding)||!road.contains(p,margin))continue;
   eligible.push({p,d});
  }
- if(!eligible.length)return null;
+ if(profile)mark=profile.phase('candidateFilter',mark);
+ if(!eligible.length)return finish(null);
  eligible.sort((a,b)=>a.d-b.d);
  // Select from the closest offscreen band, with modest distribution.
  const limit=eligible[0].d+24;
  const nearby=eligible.filter(q=>q.d<=limit);
+ if(profile)mark=profile.phase('candidateOrdering',mark);
  const start=Math.min(nearby.length-1,Math.floor(random()*nearby.length));
  const free=p=>occupied.every(e=>Math.hypot(e.x-p.x,e.z-p.z)>margin+(e.margin??margin));
  // Prefer a little breathing room, not a packed line of touching vehicles.
@@ -62,17 +66,17 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
   if(gap<=0)continue;
   const score=Math.min(3,gap);if(score>bestScore){best=p;bestScore=score}if(score>=3)break;
  }
- if(best)return {...best};
+ if(best)return finish({...best});
  for(let i=0;i<nearby.length;i++){
   const p=nearby[(start+i)%nearby.length].p;
-  if(free(p))return {...p};
+  if(free(p))return finish({...p});
  }
  // Expand only after exhausting the preferred band. All candidates already
  // passed visibility, distance and road-clearance checks.
  for(let i=nearby.length;i<eligible.length;i++){
-  const p=eligible[i].p;if(free(p))return {...p};
+  const p=eligible[i].p;if(free(p))return finish({...p});
  }
- return null;
+ return finish(null);
 }
 
 // Encounter enemies persist; a larger relocation radius lets them chase longer.
