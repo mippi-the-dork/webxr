@@ -127,3 +127,26 @@ test('E6C3 Refuge matched opening combat experiment',async()=>{
   console.log('S05_E6C3 '+JSON.stringify({variant,profile:p.name,idle,firstCount:first.length,secondCount:second.length,expandedFirst:selected.length,report}));
  }
 });
+
+test('E6D7 Iron Bridge matched opening composition and elevation diagnostic',async()=>{
+ const {IRREGULAR_CANDIDATES}=await import('../hex-spatial-candidates.mjs');
+ for(const p of profiles)for(const variant of ['production','initial','step','composition','step-composition']){
+  const layout=structuredClone(IRREGULAR_CANDIDATES.bridge.layout);
+  if(variant.includes('step'))layout.h.push([3,0,1]);
+  if(variant.includes('composition'))layout.enemies=layout.enemies.map(e=>e[0]==='b2'?['pk',e[1],e[2],8,'pikeman',e[5]]:e);
+  const s=variant==='production'?encounterState('ironbridge',p.hp,[],12):encounterState('ironbridge',p.hp,[],12,layout);
+  assert.ok(validState(s));const original=JSON.stringify(s);
+  const idle=phase(s),first=openingChoices(s).sort(compare),selected=[],groups=new Map();
+  for(const x of first){const a=x.trace[0],k=a.id+':'+a.action,n=groups.get(k)??0;if(n>=2)continue;groups.set(k,n+1);selected.push(x);if(selected.length===18)break;}
+  const results=[...first];
+  for(const x of selected)if(!x.next.outcome)for(const y of openingChoices(x.next))results.push({...y,trace:[...x.trace,...y.trace]});
+  results.sort(compare);
+  const allAlive=results.filter(x=>living(x.result)===3&&x.result.outcome!=='defeat');
+  const family=x=>x.trace.map(a=>a.id+':'+a.action).sort().join('|');
+  const subsets={allAlive,crossHero:allAlive.filter(x=>new Set(x.trace.map(a=>a.id)).size>1),terrain:allAlive.filter(x=>x.trace.some(a=>['raise','lower'].includes(a.action))),noShoot:allAlive.filter(x=>x.trace.every(a=>a.action!=='shoot'))};
+  const report=Object.fromEntries(Object.entries(subsets).map(([k,g])=>[k,{count:g.length,families:new Set(g.map(family)).size,best:g.length?{result:g[0].result,trace:g[0].trace}:null}]));
+  for(const g of Object.values(subsets))if(g.length){const check=copy(s);for(const a of g[0].trace)assert.ok(act(check,a.id,a.action,a.target).ok);assert.deepEqual(phase(check),g[0].result);}
+  assert.equal(JSON.stringify(s),original);
+  console.log('S05_E6D7 '+JSON.stringify({variant,profile:p.name,idle,firstCount:first.length,expandedFirst:selected.length,total:results.length,report}));
+ }
+});
