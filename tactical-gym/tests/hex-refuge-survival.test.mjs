@@ -244,3 +244,25 @@ test('E6D14 Storm Court matched full encounter diagnostic',async()=>{
   console.log('S05_E6D14 '+JSON.stringify({variant,build,profile,policy,outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),phases,trace}));
  }
 });
+
+test('E6D15 Storm Court preferred step defensive and offensive build diagnostic',async()=>{
+ const {encounterState}=await import('../hex-encounters.mjs');
+ const builds={defensive:['sentineljob','pathfinder','lifebinder'],offensive:['lancer','volleyjob','geomagus']};
+ for(const [build,mods] of Object.entries(builds))for(const [profile,health] of profiles)for(const variant of ['production','step-3-0']){
+  const start=encounterState('stormcourt',health,mods,12);
+  if(variant==='step-3-0')start.tiles[start.coordinates.findIndex(([q,r])=>q===3&&r===0)].h=1;
+  assert.ok(validState(start));const original=JSON.stringify(start);
+  let s=copy(start);const trace=[],phases=[];
+  for(let round=1;round<=8&&!s.outcome;round++){
+   for(let i=0;i<8&&!s.outcome;i++){
+    const options=candidates(s,'survival'),idle=score(end(copy(s)),'survival'),best=options[0];
+    if(!best||best.value<idle)break;
+    trace.push({round,id:best.id,action:best.action,target:best.target});s=best.next;
+   }
+   s=end(s);phases.push({round,hp:hp(s),enemyHP:enemyHP(s),outcome:s.outcome});
+  }
+  const replay=copy(start);for(let round=1;round<=phases.length&&!replay.outcome;round++){for(const a of trace.filter(t=>t.round===round))assert.ok(act(replay,a.id,a.action,a.target).ok);end(replay);}
+  assert.deepEqual(hp(replay),hp(s));assert.equal(enemyHP(replay),enemyHP(s));assert.equal(replay.outcome,s.outcome);assert.equal(JSON.stringify(start),original);
+  console.log('S05_E6D15 '+JSON.stringify({variant,build,profile,outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),phases,trace}));
+ }
+});
