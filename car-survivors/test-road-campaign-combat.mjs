@@ -169,6 +169,7 @@ for(const mode of modes){
 import {createTitleRoute} from './road-title-route.mjs';
 import {roadCameraIntent} from './road-camera.mjs';
 import {persistentRoadEnemy} from './road-spawn.mjs';
+import {createSimulationProfiler} from './simulation-profiler.mjs';
 // Exercise the real director during a late-game wave, with an established build.
 // No manual replenishment, enemy health override or time jumps during measurement.
 {
@@ -179,13 +180,14 @@ import {persistentRoadEnemy} from './road-spawn.mjs';
   s.weapons=['gun','fuel','sentry','mortar','oil-slick','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));refresh(s);
   const route=createTitleRoute(session.road);let progress=0,best=Infinity;
   for(let i=0;i<route.length;i+=4){const q=route.pose(i),d=Math.hypot(q.x-p.x,q.z-p.z);if(d<best){best=d;progress=i}}
+  const profile=process.env.WRECKONING_SIM_PROFILE==='1'?createSimulationProfiler():null;
   const steps=1800,dt=1/60,start=s.time,times=[],windows=[],persistent=new Set();let peak=0,travel=0,upgrades=0,rewards=0,peakOrdinary=0;
   for(let i=0;i<steps;i++){
    while(s.pending.length){assert.ok(choose(s,s.pending[0]));upgrades++}
    if(s.reward){assert.ok(dismissReward(s));rewards++}
    let target=route.pose(progress+8);if(Math.hypot(target.x-p.x,target.z-p.z)<5){progress+=8;target=route.pose(progress+8)}
    const input={...roadCameraIntent(session.camera,p,target),boost:i%180<60},x=p.x,z=p.z,t=performance.now();
-   step(s,input,dt);times.push(performance.now()-t);travel+=Math.hypot(p.x-x,p.z-z);
+   step(s,input,dt,profile);times.push(performance.now()-t);travel+=Math.hypot(p.x-x,p.z-z);
    assert.ok(session.road.contains(p,vehicleClearance(p)),stage+' director player containment');
    assert.ok(s.enemies.length<=362,stage+' director population cap');
    const ordinary=s.enemies.filter(e=>!persistentRoadEnemy(e)).length;assert.ok(ordinary<=350,stage+' ordinary cap');peakOrdinary=Math.max(peakOrdinary,ordinary);peak=Math.max(peak,s.enemies.length);
@@ -199,7 +201,7 @@ import {persistentRoadEnemy} from './road-spawn.mjs';
   }
   assert.ok(s.time>start+29&&travel>10,stage+' director workload advances');
   assert.ok((s.nextTrafficId||0)>0&&persistent.size>0&&peak>0,stage+' director and scheduled encounters active');
-  rows.push({stage,steps,spawned:s.nextTrafficId,kills:s.kills,retired:s.retired||0,remaining:s.enemies.length,persistent:persistent.size,peak,peakOrdinary,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),upgrades,rewards,travel:+travel.toFixed(2),windows});
+  rows.push({stage,steps,spawned:s.nextTrafficId,kills:s.kills,retired:s.retired||0,remaining:s.enemies.length,persistent:persistent.size,peak,peakOrdinary,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,groundXP:s.drops.reduce((n,d)=>n+d.value,0),upgrades,rewards,travel:+travel.toFixed(2),windows,...(profile?{profile:profile.summary()}:{})});
  }
  console.log('FF15.8h.4 late-wave director combat '+JSON.stringify(rows));
 }

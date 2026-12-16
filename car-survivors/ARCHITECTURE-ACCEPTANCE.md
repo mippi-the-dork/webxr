@@ -1,6 +1,6 @@
 # Wreckoning authored-road architecture acceptance
 
-Status: functional migration verified; final environmental capture and hardware performance acceptance remain open.
+Status: functional migration verified; automated environmental capture verified; subjective visual review and hardware performance acceptance remain open.
 
 ## Acceptance evidence
 
@@ -11,8 +11,8 @@ Status: functional migration verified; final environmental capture and hardware 
 | FF15.8h.3 | Production flow navigation | Passed: 12 scenarios, 200/362 enemies, all six stages | 49740527711 |
 | FF15.8h.4 | Sustained director combat and conservation | Functional pass; performance risks remain | 49742134599 |
 | FF15.8h.5 | Dense rendering and lifecycle | Passed: 24 additional scenarios, 18 browser tests | 49743394631 |
-| FF15.8h.6 | Environmental capture matrix | Gameplay regression passed; browser run in progress at assessment | 49745295582 |
-| FF15.8h.7 | Architecture handoff | Documented; final presentation review outstanding | This document |
+| FF15.8h.6 | Environmental capture matrix | Passed: 12 captures, 18 browser tests | 49745295582 |
+| FF15.8h.7 | Architecture handoff | Documented; subjective presentation review outstanding | This document |
 
 Workflow links: https://github.com/mippi-the-dork/webxr/actions/runs/ followed by the run ID.
 
