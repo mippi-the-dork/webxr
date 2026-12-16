@@ -46,3 +46,12 @@ console.log('FF15.2b authored road combat geometry passed');
  p.x-=200;for(const q of s.fuelTrails)q.life=0;assert.equal(selectFuelVisualTrails(s).length,0);
  console.log('FF15.7r shared fuel rendering selection, ordering, cap and fresh visibility passed');
  }
+
+import {advanceCombatProjectile} from './road-combat-geometry.mjs';
+// Non-ricochet shots retain free travel, including outside the road.
+for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
+ const s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true});
+ const b={kind:'gun',x:s.p.x,z:s.p.z,vx:100,vz:50};const q=advanceCombatProjectile(s,b,10);
+ assert.deepEqual(q.point,{x:b.x+1000,z:b.z+500});assert.equal(q.contacts.length,0);assert.ok(!s.roadSession.road.contains(q.point));
+}
+console.log('FF15.8g.3 shared projectile geometry preserves ordinary projectile travel');
