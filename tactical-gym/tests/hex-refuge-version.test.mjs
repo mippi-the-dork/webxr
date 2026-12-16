@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {ENCOUNTERS,encounterState} from '../hex-encounters.mjs';
-import {newExpedition,encounterEntry,validExpedition} from '../hex-expedition.mjs';
+import {newExpedition,encounterEntry,validExpedition,routeOptions,routePreview,enterNode,settleBattle,chooseReward,campOptions,chooseCamp,expeditionCheckpoint} from '../hex-expedition.mjs';
 import {refugeExperiment} from '../hex-refuge-experiments.mjs';
 import {unit} from '../hex-combat.mjs';
 test('E6D1 V12 Refuge matches accepted experiment and preserves V11',()=>{
@@ -29,4 +29,27 @@ test('E6D1 new expeditions use V12 and saved V11 encounter entry remains stable'
    assert.deepEqual(entry.units,expected.units);
   }
  }
+});
+
+test('E6D3 V12 Refuge route preview and saved entry agree under real campaign conditions',()=>{
+ const observed=new Set();
+ for(const version of [11,12])for(const seed of [1,17,31,53,79,101]){
+  let r=newExpedition(seed,null,36);r.layoutVersion=version;
+  for(let i=0;i<36;i++){
+   r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
+   if(i===35)break;
+   if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));
+   const options=routeOptions(r),id=options.includes('refuge')?'refuge':options[seed%options.length];
+   const before=JSON.stringify(r),preview=routePreview(r,id);
+   assert.equal(JSON.stringify(r),before);
+   assert.ok(enterNode(r,id));assert.deepEqual(r.battle,preview.battle);
+   if(id==='refuge'){
+    observed.add(version);
+    assert.deepEqual(r.battle.coordinates[unit(r.battle,'v').pos],version===12?[-1,-1]:[-1,0]);
+    r=JSON.parse(JSON.stringify(expeditionCheckpoint(r)));assert.ok(validExpedition(r));
+    assert.equal(r.layoutVersion,version);assert.deepEqual(encounterEntry(r),r.battle);
+   }
+  }
+ }
+ assert.deepEqual([...observed].sort(),[11,12]);
 });
