@@ -74,3 +74,28 @@ test('E6D18 V13 changes only accepted Storm Court elevation',()=>{
   }
  }
 });
+
+test('E6D19 V12 and V13 Storm Court route preview and saved entry agree',()=>{
+ const observed=new Set();
+ for(const version of [12,13])for(const seed of [1,17,31,53,79,101]){
+  let r=newExpedition(seed,null,36);r.layoutVersion=version;
+  for(let i=0;i<36;i++){
+   r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
+   if(i===35)break;
+   if(campOptions(r).length)assert.ok(chooseCamp(r,'leave'));
+   const options=routeOptions(r),id=options.includes('stormcourt')?'stormcourt':options[seed%options.length];
+   const before=JSON.stringify(r),preview=routePreview(r,id);
+   assert.equal(JSON.stringify(r),before);
+   assert.ok(enterNode(r,id));assert.deepEqual(r.battle,preview.battle);
+   if(id==='stormcourt'){
+    observed.add(version);
+    const p=r.battle.coordinates.findIndex(([q,r])=>q===3&&r===0);
+    // Encounter conditions may change elevations; compare the authoritative conditioned preview.
+    assert.ok(p>=0);assert.equal(r.battle.tiles[p].h,preview.battle.tiles[p].h);
+    r=JSON.parse(JSON.stringify(expeditionCheckpoint(r)));assert.ok(validExpedition(r));
+    assert.equal(r.layoutVersion,version);assert.deepEqual(encounterEntry(r),r.battle);
+   }
+  }
+ }
+ assert.deepEqual([...observed].sort(),[12,13]);
+});
