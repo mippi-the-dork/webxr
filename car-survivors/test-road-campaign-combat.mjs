@@ -31,7 +31,7 @@ import {dismissReward} from './rewards.mjs';
 import {freshProfile,settle,saveProfile,loadProfile} from './profile.mjs';
 import {dropXP} from './xp.mjs';
 // A controlled reward-to-persistence sequence through the actual campaign step.
-for(const stage of ['scrap-city','terminal','gridlock','training','final']){
+for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true});
  const input={x:0,y:0,boost:false},dt=1/60;
  s.started=true;s.invuln=100;
@@ -71,7 +71,7 @@ import {allWeapons} from './weapon-data.mjs';
 // Integrated campaign coverage is small enough to retain in the normal CI suite.
 {
  const rows=[];
- for(const stage of ['scrap-city','terminal','gridlock','training','final']){
+ for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
   const s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true}),session=s.roadSession,p=s.p;
   s.started=true;s.invuln=100;s.time=s.rules.duration*.8;s.level=40;
   s.weapons=['gun','fuel','sentry','mortar','oil-slick','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));for(const w of s.weapons)assert.ok(allWeapons.some(d=>d.id===w.id),stage+' invalid benchmark weapon '+w.id);refresh(s);
@@ -110,7 +110,7 @@ import {COMBAT_FX_CAP} from './combat-vfx.mjs';
 // A sustained combat workload in the actual campaign simulation, with controlled replenishment.
 {
  const rows=[];
- for(const stage of ['scrap-city','terminal','gridlock','training','final']){
+ for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
   const s=create(913,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true}),session=s.roadSession,p=s.p;
   s.started=true;s.invuln=1000;s.time=s.rules.duration*.5;s.level=20;
   s.weapons=['gun','fuel','sentry','mortar','oil-slick','shield'].map(id=>({id,rank:5,cooldown:0}));s.ranks=Object.fromEntries(s.weapons.map(w=>[w.id,w.rank]));refresh(s);
@@ -149,4 +149,17 @@ import {COMBAT_FX_CAP} from './combat-vfx.mjs';
   rows.push({stage,steps,spawned,kills:s.kills,rawDropped:s.metrics.rawDropped,rawCollected:s.metrics.rawCollected,upgrades,rewards,bossRelocations:relocations,travel:+travel.toFixed(2),peak,windows});
  }
  console.log('FF15.7t sustained campaign combat '+JSON.stringify(rows));
+}
+
+import {modes} from './stages.mjs';
+for(const mode of modes){
+ const rules=rulesFor('dead-end',mode.id),s=create(123,null,{},rules,{authoredRoad:true}),session=s.roadSession;
+ assert.ok(session);assert.deepEqual(s.rules,rules);
+ s.invuln=100;s.started=true;
+ const forward=directionToFrame(Math.sin(s.p.yaw),Math.cos(s.p.yaw),session.camera.angle);
+ for(let i=0;i<180;i++){while(s.pending.length)assert.ok(choose(s,s.pending[0]));if(s.reward)assert.ok(dismissReward(s));step(s,{...forward,boost:false},1/60);assert.ok(session.road.contains(s.p,vehicleClearance(s.p)))}
+ assert.ok(Math.abs(s.time-3*rules.clock)<1e-6,mode.id+' clock');assert.ok(s.enemies.length>0,mode.id+' director');
+ if(mode.id==='solo')assert.equal(s.rules.slots,1);
+ s.time=rules.duration-1/120;step(s,{...forward,boost:false},1/60);assert.equal(s.victory,!rules.endless,mode.id+' duration');
+ console.log('FF15.8c Dead End Drive mode '+JSON.stringify({mode:mode.id,clock:rules.clock,speed:rules.speed,enemies:s.enemies.length,victory:s.victory}));
 }

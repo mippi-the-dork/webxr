@@ -5,7 +5,7 @@ import {roadCameraScreen,roadCameraPick} from './road-camera.mjs';
 import {rulesFor} from './stages.mjs';
 import {campaignRoad,campaignCamera,drawAuthoredRoad2D} from './road-campaign-presentation.mjs';
 const legacy=create();assert.equal(campaignRoad(legacy),null);assert.equal(campaignCamera(legacy),null);
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(id),{authoredRoad:true,manualEncounters:true});
  assert.equal(campaignRoad(s),s.roadSession.road);assert.equal(campaignCamera(s),s.roadSession.camera);
  let fills=0,strokes=0,points=0;
@@ -16,7 +16,7 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
 console.log('FF15.5a authored campaign presentation passed');
 
  // Exercise the actual campaign step, not only the isolated road session.
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(id),{authoredRoad:true,manualEncounters:true}),session=s.roadSession,p=s.p,c=session.camera;
  s.invuln=100;s.weapons=[];s.ranks={};
  const start={x:p.x,z:p.z},forward=directionToFrame(Math.sin(p.yaw),Math.cos(p.yaw),c.angle);

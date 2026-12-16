@@ -10,7 +10,7 @@ const lanes=[0,0,0,0,0];
 for(const p of points){const lane=Math.round(p.z/(36*.18))+2;assert.ok(lane>=0&&lane<5);lanes[lane]++;assert.ok(Math.abs(p.z)<18)}
 assert.deepEqual(lanes,[20,20,20,20,20]);
 for(let i=0;i<points.length;i+=5)assert.equal(new Set(points.slice(i,i+5).map(p=>p.x)).size,5);
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),player=road.map.graph.nodes[0],view=roadSpawnView(createRoadCamera(player),1280,720,'2d'),candidates=createRoadSpawnCandidates(road);
  let seed=123;const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
  const occupied=[];
@@ -19,7 +19,7 @@ for(const id of ['scrap-city','terminal','gridlock','training','final']){
 console.log('Five-lane staggered spawn distribution passed');
 
  // Every viewport must reject visible spawn locations, including tall vehicles in 3D.
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),player=road.map.graph.nodes[0],camera=createRoadCamera(player),candidates=createRoadSpawnCandidates(road);
  for(const mode of ['2d','3d'])for(const [width,height] of [[1280,720],[390,844]]){
   const view=roadSpawnView(camera,width,height,mode),occupied=[];

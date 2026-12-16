@@ -9,7 +9,7 @@ import {tickBossAttack,tickBossProjectiles} from './boss-attacks.mjs';
 import {tickShots} from './weapons.mjs';
 import {constrain} from './track.mjs';
 const legacy=create();assert.deepEqual(combatPoint(legacy,0,0),constrain(0,0,.01));
-for(const stage of ['scrap-city','terminal','gridlock','training','final']){
+for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const s=create(123,null,{},rulesFor(stage),{authoredRoad:true}),road=s.roadSession.road,p=s.p;
  const outside={x:road.bounds.x0-20,z:road.bounds.z0-20};
  assert.equal(combatInside(s,outside.x,outside.z),false);

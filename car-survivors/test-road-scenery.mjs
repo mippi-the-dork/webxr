@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {roadRuntimeCache} from './road-runtime.mjs';
 import {authoredScenery} from './road-scenery.mjs';
 const rows=[];
-for(const id of ['scrap-city','terminal','gridlock','training','final']){
+for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final']){
  const road=roadRuntimeCache.get(id),q=authoredScenery(road);assert.equal(q,authoredScenery(road));
  assert.ok(q.buildings.length>0&&q.trees.length>0&&q.lamps.length>0&&q.patches.length>0);
  const all=[...q.buildings,...q.trees,...q.lamps,...q.benches];
