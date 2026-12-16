@@ -1,6 +1,6 @@
 # Wreckoning performance checkpoint
 
-## Current state: P2.1c
+## Current state: P2.1d (production profiling pending)
 - P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
 - Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
 - P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
@@ -8,10 +8,10 @@
 - Targeted local checks passed: distribution, all-map viewport safety, cache invalidation, authored campaign session and relocation persistence; matched 4,608 requests (4,592 successful, 16 unavailable on both), exact positions/RNG/occupancy.
 - Local matched benchmark: original reference 0.460 ms/request, optimized 0.254 ms/request. Not directly comparable to CI machine. Warm identical empty-occupancy query microbenchmark: 0.116 ms without eligibility reuse vs 0.00144 ms with reuse; not representative of entire simulation.
 - P2.1b regression and browser smoke passed (49867459327, 49867459153).
-- P2.1c skips exact distance calculations for occupancy probes with conservative axis separation beyond the capped score. Exact near distances, fallback checks and RNG unchanged. Matched benchmark and regression pending.
+- P2.1c skips exact distance calculations for occupancy probes with conservative axis separation beyond the capped score. Exact near distances, fallback checks and RNG unchanged. Regression 49874691009 and browser 49874691024 passed. Matched 4608 requests, 4592 successes, exact parity; reference mean 0.9718875 ms, production 0.2938542 ms (69.8% reduction).
 
 ## Next
-P2.1d: combined production spawn acceptance and profiling; verify P2.1c parity first. Then P2.2 pursuit local guidance, P2.3 flow fields, P2.4 traffic/movement, P3 final performance acceptance.
+P2.1d: combined production spawn acceptance and profiling; matched parity verified; measure production director and relocation phases. Then P2.2 pursuit local guidance, P2.3 flow fields, P2.4 traffic/movement, P3 final performance acceptance.
 
 ## Working practice
 Inspect relevant files only. Use matched reference and targeted tests; trigger broader profiling at acceptance milestones. Keep one compact checkpoint. Avoid duplicate audits. Shared main: use a current base and expected ref SHA; never force.
