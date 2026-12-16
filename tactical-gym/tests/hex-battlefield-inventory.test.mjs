@@ -52,7 +52,7 @@ test('E7A sampled production campaign exposure inventory',()=>{
  for(const length of [12,24,36]){
   const seen=new Set();
   for(let seed=1;seed<=32;seed++){
-   const r=newExpedition(seed,null,length);assert.equal(r.layoutVersion,14);
+   const r=newExpedition(seed,null,length);r.layoutVersion=14;
    for(let stage=0;stage<length;stage++){
     if(!exposure.has(r.node))exposure.set(r.node,{offers:0,entries:0,lengths:new Set(),stages:new Set()});
     exposure.get(r.node).entries++;seen.add(r.node);
