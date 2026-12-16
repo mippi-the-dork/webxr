@@ -1,0 +1,123 @@
+// E7D1 checkpoint: E7C6 validated 64/276 structural candidates (608 tests).
+// Bounded first-phase diagnostics only. Next: full objective-aware simulations
+// on a diverse subset; no campaign registration or automatic acceptance.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {generateEncounterBatch} from '../hex-generation-batch.mjs';
+import {curateCandidates} from '../hex-generation-curation.mjs';
+import {act,targets,unitActions,beginEnemy,enemyAction,copy,validState,distance,routes} from '../hex-combat.mjs';
+
+const living=(s,team)=>s.units.filter(u=>u.team===team&&u.hp>0);
+const hp=(s,team)=>living(s,team).reduce((n,u)=>n+u.hp,0);
+const min=(values,fallback=12)=>values.length?Math.min(...values):fallback;
+const proximity=(s,actors,sites)=>sites.reduce((n,p)=>n+min(actors.map(u=>distance(s,u.pos,p))),0);
+function progress(s){
+ const o=s.objective,p=living(s,'player'),e=living(s,'enemy');
+ if(!o)return 0;
+ const occupied=o.zone.filter(z=>p.some(u=>u.pos===z)).length;
+ switch(o.kind){
+ case 'construct':case 'demolish':
+  return -4*o.zone.reduce((n,z)=>n+Math.max(0,o.kind==='construct'?o.height-s.tiles[z].h:s.tiles[z].h-o.height),0);
+ case 'escort':case 'rescue':
+  return -3*proximity(s,p.filter(u=>u.id===o.escort),o.zone);
+ case 'rallypoint':
+  return -3*p.reduce((n,u)=>n+min(o.zone.map(z=>distance(s,u.pos,z))),0);
+ case 'patrol':
+  return 10*(o.visited?.length??0)+5*occupied-proximity(s,p,o.zone.filter(z=>!o.visited?.includes(z)));
+ case 'capture':case 'dominion':
+  return 8*occupied+12*o.held-proximity(s,p,o.zone);
+ case 'defend':
+  return 5*occupied-proximity(s,p,o.zone)+Math.min(4,proximity(s,e,o.zone));
+ case 'assassinate':
+  return -4*(s.units.find(u=>u.id===o.target)?.hp??0);
+ default:return 0;
+ }
+}
+function value(s){
+ const p=living(s,'player'),e=living(s,'enemy');
+ return (s.outcome==='victory'?100000:s.outcome==='defeat'?-100000:0)
+  +70*p.length+5*hp(s,'player')-8*hp(s,'enemy')+progress(s)
+  -(s.objective?.kind==='survive'?0:p.reduce((n,u)=>n+min(e.map(v=>distance(s,u.pos,v.pos)),0),0)*.35);
+}
+function enemyPhase(start){
+ const s=copy(start);
+ if(!s.outcome){
+  assert.ok(beginEnemy(s));
+  let steps=0;
+  while(s.phase==='enemy'&&!s.outcome){assert.ok(steps++<64,'enemy phase exceeded diagnostic budget');enemyAction(s);}
+ }
+ assert.ok(validState(s));
+ return s;
+}
+const summary=s=>({hp:hp(s,'player'),living:living(s,'player').length,enemyHP:hp(s,'enemy'),outcome:s.outcome,score:value(s)});
+
+// Exact legal opening actions. Only the highest immediate-value action per
+// hero is forecast through the enemy phase. This deliberately does not search
+// complete player turns, and is not a solvability or balance verdict.
+function screenOpening(start){
+ const idle=enemyPhase(start),p=living(start,'player');
+ const heroes=[],responses=[];
+ for(const u of p){
+  const actions={};let best=null;
+  for(const action of unitActions(start,u.id)){
+   const legal=targets(start,u.id,action);
+   const move=['move','reposition','climb'].includes(action);
+   const safe=move?routes(start,u,action):null;
+   let damaging=0,objectiveProgress=0;
+   for(const target of legal){
+    if(move&&safe.get(target)?.damage)continue;
+    const next=copy(start);
+    assert.ok(act(next,u.id,action,target).ok);
+    if(hp(next,'enemy')<hp(start,'enemy'))damaging++;
+    if(progress(next)>progress(start))objectiveProgress++;
+    const rank=value(next);
+    if(!best||rank>best.rank)best={id:u.id,action,target,rank,next};
+   }
+   actions[action]={legal:legal.length,safeMoves:move?legal.filter(t=>safe.has(t)&&!safe.get(t).damage).length:0,damaging,objectiveProgress};
+  }
+  heroes.push({id:u.id,actions});
+  if(best){
+   const projected=enemyPhase(best.next);
+   responses.push({id:best.id,action:best.action,target:best.target,...summary(projected)});
+  }
+ }
+ responses.sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+ const best=responses[0],flags=[];
+ if(idle.units.filter(u=>u.team==='player'&&u.hp>0).length<p.length)flags.push('idle-casualty');
+ if(idle.outcome==='defeat')flags.push('idle-defeat');
+ if(!heroes.some(h=>Object.values(h.actions).some(a=>a.damaging)))flags.push('no-immediate-damage');
+ if(heroes.some(h=>!Object.values(h.actions).some(a=>a.safeMoves)))flags.push('hero-no-safe-move');
+ if(!best||best.score<=value(idle))flags.push('no-improving-single-action');
+ if(best&&best.outcome==='victory')flags.push('one-action-victory');
+ if(best&&best.living<p.length)flags.push('best-response-casualty');
+ if(best?.outcome==='defeat')flags.push('best-response-defeat');
+ return {idle:summary(idle),best:best??null,heroes,flags,forecasts:1+responses.length};
+}
+test('E7D1 bounded opening quality screen for curated encounters',()=>{
+ const {selected}=curateCandidates(generateEncounterBatch().candidates,{limit:64});
+ assert.equal(selected.length,64);
+ const flags={},byObjective={},rows=[];
+ let forecasts=0;
+ for(const c of selected){
+  const before=JSON.stringify(c.state),r=screenOpening(c.state);
+  assert.equal(JSON.stringify(c.state),before,c.id);
+  assert.ok(r.forecasts<=4);
+  if(r.best){
+   const replay=copy(c.state);
+   assert.ok(act(replay,r.best.id,r.best.action,r.best.target).ok);
+   assert.deepEqual(summary(enemyPhase(replay)),{hp:r.best.hp,living:r.best.living,enemyHP:r.best.enemyHP,outcome:r.best.outcome,score:r.best.score});
+  }
+  forecasts+=r.forecasts;
+  for(const f of r.flags)flags[f]=(flags[f]??0)+1;
+  const group=byObjective[c.objective]??={count:0,idleCasualties:0,improved:0};
+  group.count++;
+  if(r.flags.includes('idle-casualty'))group.idleCasualties++;
+  if(r.best&&r.best.score>r.idle.score)group.improved++;
+  rows.push({id:c.id,archetype:c.archetype,objective:c.objective,opening:c.opening,idle:r.idle,best:r.best,flags:r.flags});
+ }
+ assert.ok(forecasts<=256);
+ console.log('S05_E7D1_OPENINGS '+JSON.stringify({total:rows.length,forecasts,flags,byObjective}));
+ // Compact evidence for subsequent passes. Full diagnostics are reproducible
+ // from candidate IDs and the batch seed; avoid dumping every combat state.
+ console.log('S05_E7D1_REVIEW '+JSON.stringify(rows.filter(r=>r.flags.some(f=>['idle-defeat','best-response-defeat','no-improving-single-action','one-action-victory'].includes(f))).map(({id,objective,opening,flags})=>({id,objective,opening,flags}))));
+});
