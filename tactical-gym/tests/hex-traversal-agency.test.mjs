@@ -55,3 +55,16 @@ test('E6C static conventional traversal and objective access diagnostic',()=>{
  }
  assert.equal(count,24);
 });
+
+test('E6C2 Refuge isolated deployment traversal experiment',async()=>{
+ const {REFUGE_EXPERIMENTS,refugeExperiment}=await import('../hex-refuge-experiments.mjs');
+ const control=refugeExperiment('control');
+ assert.deepEqual(control,encounterState('refuge',null,[],11));
+ for(const variant of REFUGE_EXPERIMENTS){
+  const s=refugeExperiment(variant);
+  assert.equal(s.tiles.length,19);
+  assert.deepEqual(s.objective,control.objective);
+  assert.deepEqual(s.units.filter(u=>u.team==='enemy'),control.units.filter(u=>u.team==='enemy'));
+  console.log('S05_E6C2 '+JSON.stringify({variant,...audit(s)}));
+ }
+});
