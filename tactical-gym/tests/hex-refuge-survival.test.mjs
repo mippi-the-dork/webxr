@@ -11,12 +11,14 @@ const enemyHP=s=>sum(s.units.filter(u=>u.team==='enemy').map(u=>u.hp));
 function end(s){if(s.outcome)return s;assert.ok(beginEnemy(s));for(let i=0;s.phase==='enemy'&&!s.outcome;i++){assert.ok(i<100);enemyAction(s);}assert.ok(validState(s));return s;}
 function score(s,policy){
  const status=s.outcome==='defeat'?-100000:s.outcome==='victory'?100000:0;
+ if(policy==='evasion')return status+living(s)*100+sum(hp(s))*5;
  if(policy==='damage')return status+living(s)*25+sum(hp(s))*3-enemyHP(s)*15;
  return status+living(s)*100+sum(hp(s))*5-enemyHP(s)*2;
 }
 function candidates(s,policy){
  const out=[];
  for(const id of heroes)for(const action of unitActions(s,id))for(const target of targets(s,id,action)){
+  if(policy==='evasion'&&!['move','reposition','climb','raise','lower'].includes(action))continue;
   const next=copy(s);assert.ok(act(next,id,action,target).ok);const projected=end(copy(next));
   const terrain=action==='raise'||action==='lower';
   out.push({next,id,action,target,value:score(projected,policy)+(policy==='terrain'&&terrain?2:0)});
@@ -50,4 +52,14 @@ test('E6C5 matched Refuge full survival diagnostic',()=>{
   console.log('S05_E6C5 '+JSON.stringify({variant,profile,policy,...result}));count++;
  }
  assert.equal(count,24);
+});
+
+test('E6C6 Refuge non-offensive survival diagnostic',()=>{
+ for(const variant of ['control','vanguard-open-center'])for(const [profile,health] of profiles){
+  const start=refugeExperiment(variant,health),before=JSON.stringify(start);
+  const result=play(start,'evasion');
+  assert.equal(JSON.stringify(start),before);
+  assert.ok(result.trace.every(a=>['move','reposition','climb','raise','lower'].includes(a.action)));
+  console.log('S05_E6C6 '+JSON.stringify({variant,profile,policy:'evasion',...result}));
+ }
 });
