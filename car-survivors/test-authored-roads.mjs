@@ -27,5 +27,5 @@ for(const [id,[length,islands]] of Object.entries(expected)){
 console.log('Authored road diagnostics '+JSON.stringify(results));
 assert.equal(Object.keys(authoredRoadPaths).length,5);
 assert.equal(AUTHORED_LAYOUT_OPTIONS.layoutScale,.5);
-const intro=authoredRoadMap('dead-end');assert.equal(intro.junctions.length,0);assert.equal(intro.deadEnds.length,0);assert.equal(intro.graph.nodes.length,120);assert.equal(intro.graph.edges.length,120);assert.equal(authoredRoadMap('unknown-stage'),null);
+const intro=authoredRoadMap('dead-end');assert.equal(intro.junctions.length,0);assert.equal(intro.deadEnds.length,0);assert.equal(intro.graph.nodes.length,100);assert.equal(intro.graph.edges.length,100);assert.equal(authoredRoadMap('unknown-stage'),null);
 assert.deepEqual(results.flatMap(r=>r.issues.map(i=>r.id+': '+i)),[],'Authored road geometry acceptance');

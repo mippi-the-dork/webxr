@@ -33,7 +33,8 @@ export const authoredRoadPaths={
 // Dead End Drive retains its original world-space centerline and 36-unit width.
 export function authoredRoadMap(stageId){
  if(stageId==='dead-end'){
-  const points=Array.from({length:120},(_,i)=>{const a=i*Math.PI/60,r=190+24*Math.sin(5*a);return {x:r*Math.cos(a),z:r*Math.sin(a)}});
+  // 100 evenly spaced samples produce a closed, triangulatable capsule union.
+  const count=100,points=Array.from({length:count},(_,i)=>{const a=i*Math.PI*2/count,r=190+24*Math.sin(5*a);return {x:r*Math.cos(a),z:r*Math.sin(a)}});
   return inspectRoadPaths([{id:'dead-end-loop',points,closed:true}],36,{worldWidth:36,layoutScale:1,center:false,tolerance:.1});
  }
  const source=authoredRoadPaths[stageId];
