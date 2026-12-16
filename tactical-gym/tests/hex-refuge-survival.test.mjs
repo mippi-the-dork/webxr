@@ -299,3 +299,71 @@ test('E6D22 matched live patrol objective diagnostic',async()=>{
   console.log('S05_E6D22 '+JSON.stringify({id,variant,profile,policy,outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),visited:visited(s),phases,trace}));
  }
 });
+
+test('E6D24 Three Paths matched build compatibility diagnostic',async()=>{
+ const {encounterState}=await import('../hex-encounters.mjs');
+ const {tunedIrregularCandidate}=await import('../hex-spatial-candidates.mjs');
+ const visited=s=>s.objective.visited?.length??0;
+ const distance=(s,a,b)=>{const [q,r]=s.coordinates[a],[x,y]=s.coordinates[b];return Math.max(Math.abs(q-x),Math.abs(r-y),Math.abs(q+r-x-y));};
+ function proximity(s){
+  const living=s.units.filter(u=>u.team==='player'&&u.hp>0);
+  return s.objective.zone.filter(p=>!s.objective.visited?.includes(p)).reduce((n,p)=>n+(living.length?Math.min(...living.map(u=>distance(s,u.pos,p))):20),0);
+ }
+ function value(s,policy){return score(s,'survival')+visited(s)*(policy==='objective'?180:80)-proximity(s)*(policy==='objective'?8:4);}
+ const id='threepaths',policy='cautious';
+ const builds={defensive:['sentineljob','pathfinder','lifebinder'],offensive:['lancer','volleyjob','geomagus'],coordination:['faultstrike','followthrough','markedearth']};
+ for(const [build,mods] of Object.entries(builds))for(const [profile,health] of profiles)for(const [variant,make] of Object.entries({production:()=>encounterState(id,health,mods,13),tuned:()=>tunedIrregularCandidate('paths',health,mods)})){
+  const start=make();assert.ok(validState(start));const original=JSON.stringify(start);
+  let s=copy(start);const trace=[],phases=[];
+  for(let round=1;round<=start.objective.limit&&!s.outcome;round++){
+   for(let i=0;i<8&&!s.outcome;i++){
+    const idle=value(end(copy(s)),policy),opts=[];
+    for(const id of heroes)for(const action of unitActions(s,id))for(const target of targets(s,id,action)){
+     const next=copy(s);assert.ok(act(next,id,action,target).ok);
+     opts.push({id,action,target,next,value:value(end(copy(next)),policy)});
+    }
+    opts.sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)||a.action.localeCompare(b.action)||a.target-b.target);
+    const best=opts[0];if(!best||best.value<=idle)break;
+    trace.push({round,id:best.id,action:best.action,target:best.target});s=best.next;
+   }
+   s=end(s);phases.push({round,hp:hp(s),enemyHP:enemyHP(s),visited:visited(s),outcome:s.outcome});
+  }
+  const replay=copy(start);
+  for(let round=1;round<=phases.length&&!replay.outcome;round++){for(const a of trace.filter(t=>t.round===round))assert.ok(act(replay,a.id,a.action,a.target).ok);end(replay);}
+  assert.deepEqual(replay,s);assert.equal(JSON.stringify(start),original);
+  console.log('S05_E6D24 '+JSON.stringify({id,variant,build,profile,policy,outcome:s.outcome??'unresolved',hp:hp(s),enemyHP:enemyHP(s),visited:visited(s),phases,trace}));
+ }
+});
+
+test('E6D24 Far Haven matched live rescue diagnostic',async()=>{
+ const {encounterState}=await import('../hex-encounters.mjs');
+ const {largeCandidate,tunedLargeCandidate}=await import('../hex-spatial-candidates.mjs');
+ const distance=(s,a,b)=>{const [q,r]=s.coordinates[a],[x,y]=s.coordinates[b];return Math.max(Math.abs(q-x),Math.abs(r-y),Math.abs(q+r-x-y));};
+ const extracted=s=>{const g=unit(s,s.objective.escort);return g.hp>0&&s.objective.zone.includes(g.pos);};
+ function value(s,policy){
+  const g=unit(s,s.objective.escort),d=Math.min(...s.objective.zone.map(p=>distance(s,g.pos,p)));
+  return score(s,policy==='clear'?'damage':'survival')+g.hp*8+(extracted(s)?(policy==='extract'?35:15):0)-d*(policy==='extract'?9:3);
+ }
+ for(const [profile,health] of profiles)for(const [variant,make] of Object.entries({production:()=>encounterState('farhaven',health,[],13),initial:()=>largeCandidate('haven',health),tuned:()=>tunedLargeCandidate('haven',health)}))for(const policy of ['clear','extract']){
+  const start=make();assert.equal(start.objective.kind,'rescue');assert.ok(validState(start));const original=JSON.stringify(start);
+  let s=copy(start);const trace=[],phases=[];
+  for(let round=1;round<=start.objective.limit&&!s.outcome;round++){
+   for(let i=0;i<8&&!s.outcome;i++){
+    const idle=value(end(copy(s)),policy),opts=[];
+    for(const id of heroes)for(const action of unitActions(s,id))for(const target of targets(s,id,action)){
+     const next=copy(s);assert.ok(act(next,id,action,target).ok);
+     opts.push({id,action,target,next,value:value(end(copy(next)),policy)});
+    }
+    opts.sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)||a.action.localeCompare(b.action)||a.target-b.target);
+    const best=opts[0];if(!best||best.value<=idle)break;
+    trace.push({round,id:best.id,action:best.action,target:best.target});s=best.next;
+   }
+   s=end(s);phases.push({round,hp:hp(s),enemyHP:enemyHP(s),extracted:extracted(s),outcome:s.outcome});
+  }
+  const replay=copy(start);
+  for(let round=1;round<=phases.length&&!replay.outcome;round++){for(const a of trace.filter(t=>t.round===round))assert.ok(act(replay,a.id,a.action,a.target).ok);end(replay);}
+  assert.deepEqual(replay,s);assert.equal(JSON.stringify(start),original);
+  if(s.outcome==='victory'){assert.ok(extracted(s));assert.equal(enemyHP(s),0);}
+  console.log('S05_E6D24_RESCUE '+JSON.stringify({variant,profile,policy,outcome:s.outcome??'unresolved',reason:s.resultReason,hp:hp(s),enemyHP:enemyHP(s),extracted:extracted(s),phases,trace}));
+ }
+});
