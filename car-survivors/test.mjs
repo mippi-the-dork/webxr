@@ -1,3 +1,4 @@
+await import('./test-performance-capture.mjs');
 function farCampaignNode(s){return s.roadSession.road.map.graph.nodes.filter(n=>s.roadSession.road.contains(n,4)).sort((a,b)=>Math.hypot(b.x-s.p.x,b.z-s.p.z)-Math.hypot(a.x-s.p.x,a.z-s.p.z))[0]}
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {createTitleRoute} from './road-title-route.mjs';

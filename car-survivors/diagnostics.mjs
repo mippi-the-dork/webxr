@@ -1,3 +1,19 @@
 // Opt-in, bounded CPU-side frame measurements. No simulation changes.
 export function frameSampler(cap=120){const ring=new Array(cap);let cursor=0,count=0;return {push(frame){if(!Number.isFinite(frame.frame)||frame.frame<=0||frame.frame>1000)return;ring[cursor]=frame;cursor=(cursor+1)%cap;count=Math.min(cap,count+1)},reset(){cursor=count=0},summary(){if(!count)return null;const rows=ring.slice(0,count),mean=k=>rows.reduce((n,q)=>n+q[k],0)/count,sorted=rows.map(q=>q.frame).sort((a,b)=>a-b);return {samples:count,fps:1000/mean('frame'),frame:mean('frame'),p95:sorted[Math.ceil(count*.95)-1],simulation:mean('simulation'),render:mean('render'),interface:mean('interface'),steps:mean('steps')}}}}
 export function diagnosticText(summary,s,mode,render,audio){if(!summary)return 'Collecting frame samples…';const ms=n=>n.toFixed(2)+' ms';return [mode.toUpperCase()+' · '+summary.fps.toFixed(1)+' FPS', 'Frame '+ms(summary.frame)+' · p95 '+ms(summary.p95),'Simulation '+ms(summary.simulation)+' · '+summary.steps.toFixed(1)+' steps/frame','Render CPU '+ms(summary.render),'HUD / audio / weather '+ms(summary.interface),'Enemies '+s.enemies.length+' · XP '+s.drops.length,'Shots '+s.shots.length+' · particles '+(s.pyro?.length||0),'Combat FX '+(s.combatFX?.length||0),...(render?['Draw calls '+render.calls+' · triangles '+render.triangles.toLocaleString(),'Geometry '+render.geometries+' · textures '+render.textures]:[]),...(audio?.sampled?['Audio voices '+audio.sampled.active+'/'+audio.sampled.peakActive+' peak · synth '+audio.oscillators+' + noise '+audio.noise,'Audio cache '+(audio.sampled.bytes/1048576).toFixed(1)+' MiB · PCM '+((audio.sampled.renderer?.bytes||0)/1048576).toFixed(1)+' MiB','Audio pending '+audio.sampled.pending+' · misses '+audio.sampled.misses+' · evictions '+audio.sampled.evictions,'Audio dropped '+audio.sampled.dropped+' · stolen '+audio.sampled.stolen+' · failures '+audio.sampled.failures,'Loops vehicle '+(audio.vehicle?.loops||0)+' · weather '+(audio.weather?.loops||0)+' · music '+audio.music]:[]),'CPU timings only · '+summary.samples+' frames'].join('\n')}
+
+// Bounded cumulative foreground capture. Histogram resolution is 0.25 ms;
+// overflow remains visible through the exact maximum and overflow count.
+export function performanceCapture(){
+ const bins=new Uint32Array(4001);let count=0,total=0,peak=0,long=0,missed=0,sim=0,render=0,ui=0,steps=0,enemies=0,overflow=0;
+ return {reset(){bins.fill(0);count=total=peak=long=missed=sim=render=ui=steps=enemies=overflow=0},
+ push(q,population){if(!Number.isFinite(q.frame)||q.frame<=0)return;
+ count++;total+=q.frame;peak=Math.max(peak,q.frame);long+=Number(q.frame>50);missed+=Number(q.frame>1000/60*1.5);
+ const i=Math.ceil(q.frame*4);if(i>=bins.length)overflow++;bins[Math.min(i,bins.length-1)]++;
+ sim+=q.simulation;render+=q.render;ui+=q.interface;steps+=q.steps;enemies=Math.max(enemies,population);
+ },summary(){if(!count)return null;
+ const percentile=p=>{let n=0;for(let i=0;i<bins.length;i++){n+=bins[i];if(n>=Math.ceil(count*p))return i===bins.length-1&&overflow?peak:i/4}return peak};
+ return {samples:count,seconds:total/1000,fps:1000*count/total,p95:percentile(.95),p99:percentile(.99),max:peak,longFrames:long,over25ms:missed,simulation:sim/count,render:render/count,interface:ui/count,steps:steps/count,peakEnemies:enemies,overflow};
+ }};
+}
+export function captureText(q){if(!q)return 'Gameplay capture: waiting for active play';return ['Gameplay capture · '+q.seconds.toFixed(1)+' s · '+q.samples+' frames','Capture '+q.fps.toFixed(1)+' FPS · p95 '+q.p95.toFixed(2)+' ms · p99 '+q.p99.toFixed(2)+' ms','Max '+q.max.toFixed(2)+' ms · >25 ms '+q.over25ms+' · >50 ms '+q.longFrames,'Mean CPU sim '+q.simulation.toFixed(2)+' · render '+q.render.toFixed(2)+' · HUD '+q.interface.toFixed(2)+' ms','Peak enemies '+q.peakEnemies+' · histogram overflow '+q.overflow].join('\n')}

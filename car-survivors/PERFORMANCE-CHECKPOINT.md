@@ -1,6 +1,6 @@
 # Wreckoning performance checkpoint
 
-## Current state: P3.1
+## Current state: P3.2a
 - P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
 - Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
 - P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
@@ -41,6 +41,9 @@ Separate CI runs are not controlled speed comparisons. Training is not a high-po
 - Sustained play: 30-minute normal campaign stress, with late-wave population and actual combat; record frame pacing, peak population, resource counts and memory where supported. No unbounded resource growth or gameplay degradation. Browser heap measurements are optional and not equivalent to GPU memory.
 - 60 FPS acceptance: on a 60 Hz target, assess sustained frame rate and missed refreshes, with P99 total frame work <=16.67 ms where measurable. Higher-refresh displays require separate interpretation of RAF intervals.
 - Keep automated smoke tests distinct from hardware acceptance. No new recurring expensive CI workflow.
+
+## P3.2a
+F3 overlay now includes bounded cumulative active gameplay capture, frame interval percentiles, long-frame counts, CPU means and peak population. Reset on toggle or stage/mode/viewport/DPR change; hidden and paused intervals excluded. Histogram uses 0.25 ms bins, overflow reported. Regression pending. Next: verify browser capture and add export/run identity handling.
 
 ## Next
 P3.2: inspect existing browser diagnostics and extend them with a repeatable foreground frame-pacing capture, without changing gameplay. P3.3: run sustained acceptance on representative hardware; only reopen optimization for measured bottlenecks.
