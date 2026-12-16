@@ -1,6 +1,6 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-16. Current: G1, roadmap recorded; implementation next. All other listed passes planned. 46 passes; combine related work where practical. Update status and validation in the same commit as changes. Main/live game only; no alternate builds. Preserve progression, use targeted tests, avoid unnecessary Actions usage. Performance baseline accepted on user's configuration; see PERFORMANCE-CHECKPOINT.md.
+Updated 2026-12-16. Current: G1, roadmap recorded; implementation next. All other listed passes planned. 55 passes; combine related work where practical. Update status and validation in the same commit as changes. Main/live game only; no alternate builds. Preserve progression, use targeted tests, avoid unnecessary Actions usage. Performance baseline accepted on user's configuration; see PERFORMANCE-CHECKPOINT.md.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -75,7 +75,23 @@ Updated 2026-12-16. Current: G1, roadmap recorded; implementation next. All othe
 | T6 | Planned | Rewards and milestones |
 | T7 | Planned | Endgame balance |
 
-## Phase 6 Validation
+## Phase 6 UI/UX overhaul
+
+| Pass | Status | Scope |
+|---|---|---|
+| U1 | Planned | Full interface audit: information hierarchy, text density, interaction cost, game-like visual language, screen inventory |
+| U2 | Planned | Shared game UI design system: typography, icons, panels, controls, states, focus, responsive layout |
+| U3 | Planned | Advanced contextual tooltips: hover, keyboard focus, touch access, viewport placement, stable interaction, derived stats, recipe requirements, current/result comparisons |
+| U4 | Planned | Gameplay HUD: glanceable vehicle dashboard, item icons, ranks, cooldowns, feedback, minimal text |
+| U5 | Planned | Upgrade and reward selection: visual comparison, primary decision information always visible, details on demand |
+| U6 | Planned | Title, garage, vehicle selection, unlocks, map and run configuration: game-like presentation and navigation |
+| U7 | Planned | Item reference, evolution recipes, progression and run results: visual organization and contextual details |
+| U8 | Planned | Pause, settings, onboarding, accessibility and input consistency |
+| U9 | Planned | Integrated UI/UX review across 2D/3D, desktop/touch, viewport sizes and keyboard navigation |
+
+Primary information must be visible without a tooltip; secondary details on demand; comprehensive reference separate. Do not replace necessary information with ambiguous icons. Use labels, shape and color together. Avoid website-like text-heavy layouts. Begin U1–U3 alongside G1/G4; full screen redesign follows mechanical and run customization work. Preserve existing functionality and progression.
+
+## Phase 7 Validation
 
 | Pass | Status | Scope |
 |---|---|---|
