@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRoadSpawnCandidates,roadSpawnPosition,roadSpawnView,roadSpawnVisible} from './road-spawn.mjs';
 import {roadRuntimeCache} from './road-runtime.mjs';
+import {referenceSpawnPosition} from './test-spawn-reference.mjs';
 import {createRoadCamera} from './road-camera.mjs';
 const straight={map:{graph:{nodes:[{x:0,z:0},{x:120,z:0}],edges:[{a:0,b:1}],width:36}}};
 const points=createRoadSpawnCandidates(straight);
@@ -45,4 +46,30 @@ console.log('FF15.7c all-map desktop/mobile 2D/3D spawn safety passed');
  assert.ok(changed);changed.x+=.001;calls=0;roadSpawnPosition(road,points,view,player,1.5,{random:()=>.5});assert.ok(calls>0,'changed candidate must be evaluated');
  const other=Object.freeze({...road,contains:()=>false});assert.equal(roadSpawnPosition(other,points,view,player,1.5,{random:()=>.5}),null,'road identity isolates clearance caches');
  console.log('P2.1a static candidate clearance cache reuse and isolation passed; cold checks '+cold);
+}
+
+{
+ const road=roadRuntimeCache.get('dead-end'),player={...road.map.graph.nodes[0]},camera=createRoadCamera(player),baseView=roadSpawnView(camera,1280,720,'2d'),points=createRoadSpawnCandidates(road,{immutable:true});
+ assert.ok(Object.isFrozen(points)&&points.every(Object.isFrozen));
+ let reads=0;const view=new Proxy(baseView,{get(target,key){if(key==='angle')reads++;return target[key]}});
+ const run=(options={},v=view,p=player,r=road,pts=points,m=1.5)=>{
+  const actual=roadSpawnPosition(r,pts,v,p,m,{random:()=>.5,...options});
+  const examined=reads;reads=0;
+  assert.deepEqual(actual,referenceSpawnPosition(r,pts,v,p,m,{random:()=>.5,...options}));reads=0;
+  return {actual,examined};
+ };
+ const cold=run();assert.ok(cold.actual&&cold.examined>10);
+ const hot=run();assert.ok(hot.examined<cold.examined/10,'same view reuses eligibility and ordering');
+ const blocked=run({occupied:[{...hot.actual,margin:1.5}]});assert.notDeepEqual(blocked.actual,hot.actual,'occupancy remains live');assert.ok(blocked.examined<cold.examined/10);
+ for(const opts of [{padding:70},{maxDistance:92},{minDistance:30}]){
+  assert.ok(run(opts).examined>10,'query bounds invalidate');assert.ok(run(opts).examined<cold.examined/10);
+ }
+ assert.ok(run({},view,player,road,points,3.25).examined>10,'margin invalidates');
+ player.x+=1;assert.ok(run().examined>10,'player movement invalidates');
+ for(const [key,value] of [['x',baseView.x+1],['z',baseView.z+1],['angle',baseView.angle+.1],['distance',baseView.distance+1],['width',390],['height',844],['mode','3d'],['scale',baseView.scale+1]]){
+  baseView[key]=value;assert.ok(run().examined>10,'view '+key+' invalidates');
+ }
+ const other=Object.freeze({...road,contains:()=>false});assert.equal(run({},view,player,other).actual,null,'road identity invalidates');
+ const mutable=createRoadSpawnCandidates(road);assert.ok(run({},view,player,road,mutable).examined>10);assert.ok(run({},view,player,road,mutable).examined>10,'mutable lists never reuse eligibility');
+ console.log('P2.1b eligibility cache reuse and invalidation passed; angle reads '+cold.examined+' -> '+hot.examined);
 }

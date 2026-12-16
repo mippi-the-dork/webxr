@@ -1,0 +1,16 @@
+# Wreckoning performance checkpoint
+
+## Current state: P2.1b
+- P1.1–P1.4 complete: production simulation, navigation, spawn, relocation profiling and frozen matched reference.
+- Prior profile: navigation 73.8% of mean simulation time; director dominant in 44/60 costly spikes. Spawn filtering and road clearance were primary director costs.
+- P2.1a static clearance cache committed at c303d6730a3e9d23e3928f256d27b58e781bb9b8; regression and browser smoke passed.
+- P2.1b: authored session uses immutable spawn candidates; one exact player/camera frame of eligibility and stable ordering, bounded to 16 queries. Road, player, camera, viewport, margin, bounds and padding isolate results. Occupancy and RNG stay live.
+- Targeted local checks passed: distribution, all-map viewport safety, cache invalidation, authored campaign session and relocation persistence; matched 4,608 requests (4,592 successful, 16 unavailable on both), exact positions/RNG/occupancy.
+- Local matched benchmark: original reference 0.460 ms/request, optimized 0.254 ms/request. Not directly comparable to CI machine. Warm identical empty-occupancy query microbenchmark: 0.116 ms without eligibility reuse vs 0.00144 ms with reuse; not representative of entire simulation.
+- CI pending on this pass. No gameplay tuning.
+
+## Next
+P2.1c: occupancy selection cost (preserve exact scores, stable tie order and RNG), followed by combined production spawn acceptance P2.1d. Then P2.2 pursuit local guidance, P2.3 flow fields, P2.4 traffic/movement, P3 final performance acceptance.
+
+## Working practice
+Inspect relevant files only. Use matched reference and targeted tests; trigger broader profiling at acceptance milestones. Keep one compact checkpoint. Avoid duplicate audits. Shared main: use a current base and expected ref SHA; never force.

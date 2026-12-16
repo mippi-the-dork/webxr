@@ -16,7 +16,7 @@ const margins=kinds.map(kind=>vehicleClearance({kind,size:enemyTypes[kind].size*
 const stats=a=>{a.sort((x,y)=>x-y);return {meanMs:+(a.reduce((n,v)=>n+v,0)/a.length).toFixed(4),p95Ms:+a[Math.ceil(a.length*.95)-1].toFixed(4),maxMs:+a.at(-1).toFixed(4)}};
 const rows=[];
 for(const stage of stages){
- const road=roadRuntimeCache.get(stage),points=createRoadSpawnCandidates(road),route=createTitleRoute(road);
+ const road=roadRuntimeCache.get(stage),points=createRoadSpawnCandidates(road,{immutable:true}),route=createTitleRoute(road);
  for(const mode of ['2d','3d'])for(const [width,height] of [[1280,720],[390,844]]){
   const times=[[],[]];let requests=0,successes=0,failures=0,relocations=0;
   for(const count of [0,200,350]){

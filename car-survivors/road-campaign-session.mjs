@@ -24,7 +24,7 @@ export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280
   if(connectedObstacleRoad(candidate,initial))road=candidate;
   else placed={...placed,obstacles:placed.obstacles.filter(o=>o.kind==='pothole')};
  }
- const camera=createRoadCamera(initial),points=createRoadSpawnCandidates(road);
+ const camera=createRoadCamera(initial),points=createRoadSpawnCandidates(road,{immutable:true});
  const view=()=>{const v=viewFor();return roadSpawnView(camera,v.width,v.height,v.mode)};
  const nav=createRoadFlowNavigation(road,Object.entries(enemyTypes).map(([kind,d])=>({kind,size:d.size*VEHICLE_SCALE})),{viewFor:view,profile:navigationProfile});
  const navProfile=navigationProfile?createSimulationProfiler({phases:NAVIGATION_PHASES}):null;

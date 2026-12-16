@@ -25,6 +25,16 @@ export function roadSpawnVisible(view,p,margin=0,padding=48){
 }
 const staticPoints=new WeakSet(),clearanceCache=new WeakMap();
 const MAX_CACHED_MARGINS=16;
+// Only explicitly immutable candidate lists participate in view-dependent reuse.
+const immutableLists=new WeakSet(),eligibleCache=new WeakMap();
+function eligibleFrame(road,points,view,player){
+ if(!immutableLists.has(points)||!Object.isFrozen(road))return null;
+ const frame=[player.x,player.z,view.x,view.z,view.angle,view.distance,view.width,view.height,view.mode,view.scale];
+ if(!frame.every(v=>typeof v==='string'||Number.isFinite(v)))return null;
+ let entry=eligibleCache.get(points);
+ if(!entry||entry.road!==road||!frame.every((v,i)=>Object.is(v,entry.frame[i]))){entry={road,frame,queries:[]};eligibleCache.set(points,entry)}
+ return entry.queries;
+}
 function candidateClearance(road,margin){
  if(!Object.isFrozen(road)||!Number.isFinite(margin)||margin<0)return null;
  let margins=clearanceCache.get(road);if(!margins){margins=new Map();clearanceCache.set(road,margins)}
@@ -37,7 +47,7 @@ function containsCandidate(road,p,margin,cache){
  const known=cache.get(p);if(known&&known.x===p.x&&known.z===p.z)return known.valid;
  const valid=road.contains(p,margin);cache.set(p,{x:p.x,z:p.z,valid});return valid;
 }
-export function createRoadSpawnCandidates(road,{step=6,layout='scattered'}={}){
+export function createRoadSpawnCandidates(road,{step=6,layout='scattered',immutable=false}={}){
  if(!['scattered','regular'].includes(layout))throw Error('Invalid spawn layout');
  if(!Number.isFinite(step)||step<=0)throw Error('Invalid spawn sample step');
  const {nodes,edges,width}=road.map.graph,points=[];
@@ -51,25 +61,36 @@ export function createRoadSpawnCandidates(road,{step=6,layout='scattered'}={}){
    points.push({x:a.x+dx*t-dz/len*offset,z:a.z+dz*t+dx/len*offset});
   }
  }
- for(const p of points)staticPoints.add(p);
+ for(const p of points){staticPoints.add(p);if(immutable)Object.freeze(p)}
+ if(immutable){Object.freeze(points);immutableLists.add(points)}
  return points;
 }
 export function roadSpawnPosition(road,points,view,player,margin,{random=Math.random,occupied=[],minDistance=18,maxDistance=150,padding=48,profile=null}={}){
  let mark=profile?profile.begin():0;
  const finish=value=>{if(profile){profile.phase('occupancySelection',mark);profile.end()}return value};
- const eligible=[],cache=candidateClearance(road,margin);
- for(const p of points){
-  const d=Math.hypot(p.x-player.x,p.z-player.z);
-  if(d<minDistance||d>maxDistance||roadSpawnVisible(view,p,margin,padding)||!containsCandidate(road,p,margin,cache))continue;
-  eligible.push({p,d});
+ // Only geometry, camera and player-dependent work is reusable. Occupancy
+ // and RNG are always evaluated against the current request.
+ const queries=[margin,minDistance,maxDistance,padding].every(Number.isFinite)?eligibleFrame(road,points,view,player):null;
+ const hit=queries?.find(q=>Object.is(q.margin,margin)&&Object.is(q.minDistance,minDistance)&&Object.is(q.maxDistance,maxDistance)&&Object.is(q.padding,padding));
+ let eligible=hit?.eligible,nearby=hit?.nearby;
+ if(!hit){
+  eligible=[];const cache=candidateClearance(road,margin);
+  for(const p of points){
+   const d=Math.hypot(p.x-player.x,p.z-player.z);
+   if(d<minDistance||d>maxDistance||roadSpawnVisible(view,p,margin,padding)||!containsCandidate(road,p,margin,cache))continue;
+   eligible.push({p,d});
+  }
  }
  if(profile)mark=profile.phase('candidateFilter',mark);
- if(!eligible.length)return finish(null);
- eligible.sort((a,b)=>a.d-b.d);
- // Select from the closest offscreen band, with modest distribution.
- const limit=eligible[0].d+24;
- const nearby=eligible.filter(q=>q.d<=limit);
+ if(!hit){
+  eligible.sort((a,b)=>a.d-b.d);
+  // Select from the closest offscreen band, with modest distribution.
+  const limit=eligible.length?eligible[0].d+24:-Infinity;
+  nearby=eligible.filter(q=>q.d<=limit);
+  if(queries&&queries.length<MAX_CACHED_MARGINS)queries.push({margin,minDistance,maxDistance,padding,eligible,nearby});
+ }
  if(profile)mark=profile.phase('candidateOrdering',mark);
+ if(!eligible.length)return finish(null);
  const start=Math.min(nearby.length-1,Math.floor(random()*nearby.length));
  const free=p=>occupied.every(e=>Math.hypot(e.x-p.x,e.z-p.z)>margin+(e.margin??margin));
  // Prefer a little breathing room, not a packed line of touching vehicles.
