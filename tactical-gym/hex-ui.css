@@ -981,3 +981,10 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 /* E4F: explicit encounter commitment, including a single available route. */
 #dialog .route-heading{margin:0;font-size:16px;color:#244e50;}
 #dialog .journey-route .route-enter{grid-column:1/-1;display:grid;place-items:center;min-height:34px;padding:6px;background:#174f53;color:#fff1e6;border-radius:6px;font-size:12px;margin-top:4px;}
+
+/* S06 shared contextual inspection */
+.hex-inspector[hidden]{display:none!important}
+.hex-inspector{position:fixed;z-index:1000;box-sizing:border-box;width:max-content;max-width:min(340px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:auto;padding:12px 14px;border:1px solid #9ebdb0;border-radius:7px;background:#174f53;color:#fff1e6;box-shadow:0 5px 18px #0006;font-size:13px;line-height:1.4;text-align:left;overscroll-behavior:contain}
+.hex-inspector strong{display:block;color:#fff1e6;font-size:14px}
+.hex-inspector p{margin:4px 0 9px;color:#d5e6de}
+.hex-inspector p:last-child{margin-bottom:0}
