@@ -29,8 +29,8 @@ const objectiveExpansion=[["demolish","foundation"],["demolish","stoneworks"],["
 const longMissionPools=[['goldgate','watchstones'],['eastroad','goldgate'],['runehunt','dawnwatch'],['westexit','watchstones'],['dawnwatch','runehunt'],['westexit','eastroad'],['goldgate','watchstones','runehunt','dawnwatch','triad'],['westexit','eastroad','runehunt','lastbridge','citadelgate'],['watchstones','runehunt','dawnwatch','westexit','triad']];
 // New expeditions use objective contracts rather than hard-coded encounter IDs.
 // Existing checkpoints retain their original route ordering.
-export const routeState=id=>encounterState(id,null,[],V15_ENCOUNTER_IDS.includes(id)?15:10);
-function objectiveEligible(id,hp){
+const routeState=id=>encounterState(id,null,[],V15_ENCOUNTER_IDS.includes(id)?15:10);
+export function objectiveEligible(id,hp){
  const o=routeState(id).objective;if(!o)return true;
  if(['escort','rescue','construct','demolish'].includes(o.kind)&&hp.g<=0)return false;
  if(o.kind==='dominion'&&o.zone.length>ids.filter(k=>hp[k]>0).length)return false;
