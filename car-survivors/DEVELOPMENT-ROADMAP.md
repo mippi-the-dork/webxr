@@ -117,3 +117,6 @@ G1b regression and browser smoke passed (49940833925, 49940833989). Shared struc
 
 ## G1c ingredient presentation
 Recipe rows reuse item icons and explicitly distinguish current ownership, current rank, required rank, acquisition on selection and completion on selection. Missing ingredients are dimmed/dashed; ready ingredients have a check label. No recipe logic changes. Visual and CI validation pending.
+
+## U3b checkpoint
+G1c regression and browser smoke passed (49943606985, 49943606983), covering U3a as well (earlier runs superseded). Upgrade cards retain rank, changed stats, acquisition description and recipe ownership. Redundant weapon rank prose and build context moved into structured help; separate sibling info button supports touch and keyboard without choosing an upgrade. Coarse-pointer target 44px. CI and visual/input testing pending. Next: review compactness, tooltip content and interaction edge cases.
