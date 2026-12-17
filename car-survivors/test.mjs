@@ -334,3 +334,6 @@ import {noteDamage} from './damage-feedback.mjs';
 
 import {noteActivation,weaponFeedback} from './weapon-feedback.mjs';
 {const w={cooldown:2};assert.deepEqual(weaponFeedback(w,0),{recovery:0,flash:0});noteActivation(w,w,1,2);assert.deepEqual(weaponFeedback(w,1),{recovery:1,flash:1});w.cooldown=1;assert.deepEqual(weaponFeedback(w,2),{recovery:.5,flash:0});w.cooldown=0;assert.equal(weaponFeedback(w,3).recovery,0);}
+
+import {conditionalRecovery} from './weapon-feedback.mjs';
+{const s={metrics:{damageTaken:12},stats:{revengeGain:2}};assert.equal(conditionalRecovery('distance',{charge:5},10,s),.5);assert.equal(conditionalRecovery('charge',{charge:12},10,s),0);assert.equal(conditionalRecovery('revenge',{lastDamage:11,cooldown:0},2,s),.5);assert.equal(conditionalRecovery('revenge',{lastDamage:8,cooldown:1},2,s),.5);assert.equal(conditionalRecovery('fuel',{},1,s),0)}

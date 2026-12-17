@@ -149,3 +149,6 @@ Distinct pickup geometry and 2D silhouettes for all eight types. Corrected outda
 
 ## G4a checkpoint
 G3b loot regression passed (49970036957). HUD weapon activation flash and actual timed cooldown shading, distinct overclock/evolved-overclock colors. Composite uses longest fractional remaining cooldown; conditional triggers and fuel show activation only rather than fake progress. No gameplay changes. Pending CI and visual validation; G4b conditional charge/shield audit next.
+
+## G4b checkpoint
+G4a CI still running at inspection. Distance and speed charge use actual accumulated charge; revenge combines actual damage threshold and cooldown. Same shading as timed weapons, no fabricated timer. Composite shows greatest remaining fraction. Shield HUD remains existing dedicated indicator; shield slot integration next. Added pure assertions. CI and live testing pending.
