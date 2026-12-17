@@ -285,3 +285,34 @@ test('A4 battlefield repetition baseline across complete expedition routes',()=>
  }
  console.log('A4_GEOMETRY_BASELINE '+JSON.stringify({registered:V15_ENCOUNTER_IDS.length,uniqueGeometry:unique.size,results}));
 });
+
+import {routeIntelligence} from '../hex-route-intelligence.mjs';
+import {battlefieldIntel} from '../hex-expedition.mjs';
+test('A4 public battlefield intelligence and concealment across expanded library',()=>{
+ const counts={scouted:0,mystery:0,boss:0},shapes={},formations={};
+ for(const id of V15_ENCOUNTER_IDS){
+  const battle=encounterState(id,null,[],15),data=battlefieldIntel(battle);
+  const preview={battle,battlefieldIntel:data,salvage:1,rewardIntel:{kind:'standard',notes:[]},boss:false};
+  const open=routeIntelligence(preview);
+  assert.equal(open.concealed,false,id);
+  assert.equal(open.tileCount,battle.tiles.length,id);
+  assert.equal(open.map.tiles.length,battle.tiles.length,id);
+  for(const tag of [data.size+' battlefield',data.shape,'Squad: '+data.playerFormation,'Enemies: '+data.enemyFormation])assert.ok(open.tags.includes(tag),id);
+  counts.scouted++;
+  shapes[data.shape]=(shapes[data.shape]??0)+1;
+  for(const f of [data.playerFormation,data.enemyFormation])formations[f]=(formations[f]??0)+1;
+  for(const boss of [false,true]){
+   const hidden=routeIntelligence({...preview,boss},{mystery:!boss});
+   assert.equal(hidden.concealed,true,id);
+   assert.equal(hidden.map,null,id);
+   assert.deepEqual(hidden.tags,[],id);
+   assert.equal(hidden.tileCount,undefined,id);
+   assert.equal(hidden.battlefieldIntel,undefined,id);
+   assert.equal(hidden.classification,boss?'Boss':'Mystery',id);
+   assert.deepEqual(hidden.rewardIntel,preview.rewardIntel,id);
+   counts[boss?'boss':'mystery']++;
+  }
+ }
+ console.log('A4_PUBLIC_INTEL '+JSON.stringify({counts,shapes,formations}));
+ assert.equal(counts.scouted,100);
+});
