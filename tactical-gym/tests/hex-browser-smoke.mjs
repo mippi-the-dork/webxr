@@ -249,20 +249,23 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   const bounds=await tip.boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width+1&&bounds.y+bounds.height<=845);
   await routePage.keyboard.press('Escape');await tip.waitFor({state:'hidden'});assert.equal(await routePage.locator('#dialog').isVisible(),true);
   await routePage.keyboard.press('Tab');await card.focus();await tip.waitFor({state:'visible'});await routePage.keyboard.press('Escape');
-  // Synthetic touch pointer sequence tests the hold timer and release-click guard.
-  await card.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:7,clientX:50,clientY:50});
-  await tip.waitFor({state:'visible'});await card.dispatchEvent('pointerup',{pointerType:'touch',pointerId:7});await card.dispatchEvent('click');
+  // Explicit PointerEvent construction preserves pointerId and coordinates across engines.
+  const touch=(type,init)=>card.evaluate((el,{type,init})=>el.dispatchEvent(new PointerEvent(type,{bubbles:true,cancelable:true,...init})),{type,init});
+  await routePage.mouse.move(1,1);
+  await tip.waitFor({state:'hidden'});
+  await touch('pointerdown',{pointerType:'touch',pointerId:7,clientX:50,clientY:50});
+  await tip.waitFor({state:'visible'});await touch('pointerup',{pointerType:'touch',pointerId:7});await card.dispatchEvent('click');
   assert.equal(await tip.isVisible(),true);assert.equal(await routePage.evaluate(key=>localStorage.getItem(key),scouted.key),scouted.saved);
   await routePage.keyboard.press('Escape');
-  await card.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:8,clientX:50,clientY:50});
-  await card.dispatchEvent('pointermove',{pointerType:'touch',pointerId:8,clientX:80,clientY:50});
-  await routePage.waitForTimeout(500);assert.equal(await tip.isVisible(),false);await card.dispatchEvent('pointerup',{pointerType:'touch',pointerId:8});
+  await touch('pointerdown',{pointerType:'touch',pointerId:8,clientX:50,clientY:50});
+  await touch('pointermove',{pointerType:'touch',pointerId:8,clientX:80,clientY:50});
+  await routePage.waitForTimeout(500);assert.equal(await tip.isVisible(),false,JSON.stringify(await tip.evaluate(el=>({touch:el.dataset.touch,hidden:el.hidden,text:el.textContent,focused:document.activeElement?.outerHTML.slice(0,200)}))));await touch('pointerup',{pointerType:'touch',pointerId:8});
   // Also cancel an inspector that has already opened when a held finger starts moving.
-  await card.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:9,clientX:50,clientY:50});
+  await touch('pointerdown',{pointerType:'touch',pointerId:9,clientX:50,clientY:50});
   await tip.waitFor({state:'visible'});
-  await card.dispatchEvent('pointermove',{pointerType:'touch',pointerId:9,clientX:80,clientY:50});
+  await touch('pointermove',{pointerType:'touch',pointerId:9,clientX:80,clientY:50});
   await tip.waitFor({state:'hidden'});
-  await card.dispatchEvent('pointerup',{pointerType:'touch',pointerId:9});
+  await touch('pointerup',{pointerType:'touch',pointerId:9});
   assert.equal(await routePage.evaluate(key=>localStorage.getItem(key),scouted.key),scouted.saved);
   console.log('HEX CONTEXT INSPECTION PASS',width);
   await routePage.screenshot({path:'/tmp/tectonic-visual-review/routes-'+width+'.png'});
