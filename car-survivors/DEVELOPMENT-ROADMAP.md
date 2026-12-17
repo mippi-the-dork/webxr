@@ -172,7 +172,7 @@ Gridlock Standard, Formula Car: 30:00, level 105, 71,143 wrecks, 48,347 Scrap, 1
 | ID | Phase | Acceptance scope |
 |---|---|---|
 | G7/U5a | Early usability | User wireframe: icon with resulting rank badge bottom-right, classification and name beside icon, info control top-right, description then stats below. Desktop three choices side by side, four 2x2; mobile vertical. Reroll/skip/banish bottom action bar; no horizontal scrollbar, avoid desktop scrolling where feasible; preserve keyboard/touch and all actions. Banish selection mode proposed. |
-| U3e | Early usability | Evolution tooltip uses actual result and ingredient icons, ownership/current/result/required rank, multiple recipes; prefer outside entire selection panel, no obscuring choices where space permits. |
+| U3e | Early usability | Evolution tooltip uses actual result and ingredient icons, ownership/current/result/required rank, multiple recipes; prefer cursor-relative mouse placement with viewport containment; overlap of other choices acceptable; anchor-relative keyboard/touch, stable reading. |
 | G7b | Early usability | Saturated orange overclock, distinct evolved-overclock magenta, text/icon/shape cues; consistent HUD/card/result identities. |
 | X3b | XP | White-hot pellet core, saturated edge, compact intense additive halo, no actual lights; 2D/3D. |
 | X5a | XP | Global XP magnet visibly attracts all map XP rapidly for brief event; exact value conserved including overflow, credit on arrival, bounded visual streams and aggregated sound. |
@@ -183,7 +183,7 @@ Gridlock Standard, Formula Car: 30:00, level 105, 71,143 wrecks, 48,347 Scrap, 1
 | M5a | Evolutions | Dead Rail larger chevron follows road in direction of travel at launch; deterministic junction behavior. |
 | M5b | Evolutions | Buckshot Storm three rotating barrels fire simultaneously, straight projectiles form spiral; overclock fourth/fifth barrel candidates, rotation/fire rate/damage. |
 | M5c | Evolutions | Furnace Trails renamed Fire Bird, distance charge then active moving outward-expanding fire wake; preserve existing stable item ID/save compatibility. |
-| M5d | Evolutions | Gun Nest miniature invulnerable allied turret vehicles stay near player, expire with explosion, lightweight road movement. |
+| M5d | Evolutions | Gun Nest renamed War Convoy (proposed display name; preserve stable ID), miniature invulnerable allied turret vehicles stay near player, expire with explosion, lightweight road movement. |
 | M5e | Evolutions | Demolition Rain carrier rocket separates into guided submunitions with staggered impact explosions. |
 | M7a | Enemies | Rear 180-degree pursuit catch-up ramps 2–3 seconds, capped provisional player normal top speed without slowing faster enemies, gradual decay/angular transition, reset relocation; respect freeze/telegraphs and handling. Validate pressure and fairness. |
 | M10a | Audio | Audit voice saturation, repeated-event aggregation, priority, cache eviction; avoid blind voice-cap increase. |
@@ -196,3 +196,9 @@ Gridlock Standard, Formula Car: 30:00, level 105, 71,143 wrecks, 48,347 Scrap, 1
 | V8 | Validation | Repeat fresh/partial/full meta runs, rear pursuit, weapon identities, XP conservation, crate guarantees, 4–8 slots, migration, overtime settlement, desktop/mobile layout, audio/performance. |
 
 Order: X1–X6 economy first; early G7/U3e/U5a usability correction can be grouped separately; M2/M5/M7 mechanics and M4a reward logic before final reward presentation; D8 slot architecture before final difficulty tuning; T8 after authored difficulty foundation; U5b/U7a after reward/overtime contracts. All numeric tuning, colors, proposed additional purchases and animation details provisional unless explicitly specified. No gameplay changes in this roadmap-only pass.
+
+## December 17 playtest clarification
+- Zero successful rams occurred despite attempts. M9a: remove relative size eligibility restriction; all vehicle sizes may ram all enemies subject to other requirements. Relative mass modifies damage and knockback continuously (smaller targets take more, larger less); retain Nitro requirement provisionally, audit minimum impact speed, angle, contact detection, retaliation and telemetry. No arbitrary size-based failure. Test light/heavy player against light/heavy/boss targets, actual successful contact, no duplicate hits. Exact formula and caps provisional.
+- U3e: tooltip overlap is acceptable, not a defect; prefer mouse-relative placement, viewport containment, stable reading, keyboard/touch anchor fallback. Keep icon-based evolution recipes.
+- M5d: rename Gun Nest to War Convoy (proposed), preserve stable item ID and discovery/save compatibility.
+- M4/M5 mandatory ALL-evolution audit: inventory every evolution, compare base mechanics and evolved mechanics, identify stat-only or near-identical upgrades, define distinct behavior and tactical role for each before implementation. Every evolution must introduce a meaningful qualitative change in firing pattern, movement, targeting, activation cycle, spatial coverage, interaction or other gameplay behavior; numerical improvements alone do not qualify. Preserve recognizable relationship to ingredients; overclock may deepen evolved mechanics. Document base/evolved behavior, intended use, upgrade axes, visual/audio identity, edge cases and tests for every recipe. Existing five redesigns establish the standard, not the full scope. No gameplay changes in this clarification.
