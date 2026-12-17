@@ -37,3 +37,25 @@ const ledger=s=>assert.equal(s.metrics.rawDropped,s.metrics.rawCollected+s.drops
  assert.equal(s.drops[0].value,8);
 }
 console.log('XP cap, fresh locality, attraction protection and raw conservation passed');
+
+// Saturation with every stationary orb inside the protected radius must
+// preserve all existing positions, even when the new drop is distinct.
+{
+ const s=fixture();s.xpVisibilityRadius=100;
+ for(let i=0;i<XP_CAP;i++)dropXP(s,(i%20)*2-20,Math.floor(i/20)*2-20,1);
+ assert.equal(s.drops.length,XP_CAP);
+ const positions=s.drops.map(d=>[d.x,d.z]);
+ dropXP(s,45,45,7);ledger(s);
+ assert.deepEqual(s.drops.map(d=>[d.x,d.z]),positions);
+}
+// With remote candidates available, protect all nearby positions.
+{
+ const s=fixture();s.xpVisibilityRadius=60;
+ for(let i=0;i<XP_CAP-2;i++)dropXP(s,(i%20)*2-20,Math.floor(i/20)*2-20,1);
+ dropXP(s,100,100,3);dropXP(s,104,100,4);
+ const nearby=s.drops.slice(0,XP_CAP-2).map(d=>[d.x,d.z,d.value]);
+ dropXP(s,45,45,7);ledger(s);
+ assert.deepEqual(s.drops.slice(0,XP_CAP-2).map(d=>[d.x,d.z,d.value]),nearby);
+ assert.ok(s.drops.some(d=>d.x===45&&d.z===45&&d.value===7));
+ assert.ok(s.drops.some(d=>d.value===7&&d.x>=100));
+}
