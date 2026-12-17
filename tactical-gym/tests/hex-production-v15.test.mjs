@@ -291,7 +291,7 @@ test('A5 full expedition geometry and objective variety audit',()=>{
 test('A6 expedition stage exposure and progression baseline',()=>{
  const results=[];
  for(const length of [12,24,36]){
-  const stages=Array.from({length},(_,stage)=>({stage,offers:{},selected:{},squadHP:0,enemyHP:0,samples:0}));
+  const stages=Array.from({length},(_,stage)=>({stage,offers:{},offerSets:[],selected:{},squadHP:0,enemyHP:0,samples:0}));
   for(let seed=1;seed<=32;seed++){
    const r=newExpedition(seed,null,length);r.layoutVersion=15;
    for(let stage=0;stage<length;stage++){
@@ -306,6 +306,7 @@ test('A6 expedition stage exposure and progression baseline',()=>{
     for(let i=0;campOptions(r).length&&i<4;i++){const offers=campOptions(r);assert.ok(chooseCamp(r,offers.find(o=>o.id==='leave')?.id??offers[0].id));}
     const options=routeOptions(r);assert.ok(options.length);
     for(const id of options)stages[stage+1].offers[id]=(stages[stage+1].offers[id]??0)+1;
+    stages[stage+1].offerSets.push([...options]);
     assert.ok(enterNode(r,options[(seed+stage)%options.length]));
    }
   }
