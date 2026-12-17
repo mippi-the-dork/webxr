@@ -370,3 +370,4 @@ await import('./test-arsenal-integration.mjs');
 await import('./test-combat-readability.mjs');
 
 import './test-enemy-pressure.mjs';
+import './test-enemy-formations.mjs';

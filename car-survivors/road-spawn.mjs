@@ -1,5 +1,6 @@
 // Camera-relative authored-road spawn candidates. No fallback to visible positions.
 import {roadCameraLocal} from './road-camera.mjs';
+import {sweepRoadBoundary} from './road-sweep.mjs';
 export function roadSpawnView(camera,width,height,mode='3d'){
  width=Math.max(1,width);height=Math.max(1,height);
  return {...camera,width,height,mode,scale:Math.min(width/78,height/51)*33/camera.distance};
@@ -90,9 +91,19 @@ export function createRoadSpawnCandidates(road,{step=6,layout='scattered',immuta
  if(immutable){Object.freeze(points);immutableLists.add(points)}
  return points;
 }
-export function roadSpawnPosition(road,points,view,player,margin,{random=Math.random,occupied=[],minDistance=18,maxDistance=150,padding=48,profile=null}={}){
+export function roadSpawnPosition(road,points,view,player,margin,{random=Math.random,occupied=[],minDistance=18,maxDistance=150,padding=48,profile=null,direction=null,preferred=null,requirePreferred=false,anchor=null}={}){
  let mark=profile?profile.begin():0;
  const finish=value=>{if(profile){profile.phase('occupancySelection',mark);profile.end()}return value};
+ const free=p=>occupied.every(e=>Math.hypot(e.x-p.x,e.z-p.z)>margin+(e.margin??margin));
+ // Try a real formation slot before scanning the normal scattered candidates.
+ // It obeys exactly the same footprint, visibility, distance and occupancy contract.
+ if(preferred){
+  const valid=p=>{const d=Math.hypot(p.x-player.x,p.z-player.z);return d>=minDistance&&d<=maxDistance&&!roadSpawnVisible(view,p,margin,padding)&&road.contains(p,margin)&&free(p)&&(!anchor||road.clearInteriorMotion?.(anchor,p,Math.min(margin,anchor.margin??margin))||!sweepRoadBoundary(road.boundary,anchor,p,Math.min(margin,anchor.margin??margin),road.boundaryIndex))};
+  for(const [dx,dz] of [[0,0],[1,0],[-1,0],[0,1],[0,-1]]){
+   const p={x:preferred.x+dx,z:preferred.z+dz};if(valid(p))return finish(p);
+  }
+  if(requirePreferred)return finish(null);
+ }
  // Only geometry, camera and player-dependent work is reusable. Occupancy
  // and RNG are always evaluated against the current request.
  const queries=[margin,minDistance,maxDistance,padding].every(Number.isFinite)?eligibleFrame(road,points,view,player):null;
@@ -116,8 +127,18 @@ export function roadSpawnPosition(road,points,view,player,margin,{random=Math.ra
  }
  if(profile)mark=profile.phase('candidateOrdering',mark);
  if(!eligible.length)return finish(null);
+ // Direction is a preference, never a reason to stall a wave. Filter the
+ // cached geometry on demand (player heading is not part of its cache key).
+ if(direction){
+  const sector=eligible.filter(({p,d})=>(p.x-player.x)*direction.x+(p.z-player.z)*direction.z>=d*.20);
+  if(sector.length){
+   const nearest=sector[0].d,band=sector.filter(q=>q.d<=nearest+24);
+   const start=Math.min(band.length-1,Math.floor(random()*band.length));
+   for(let i=0;i<band.length;i++){const p=band[(start+i)%band.length].p;if(free(p))return finish({...p})}
+   for(let i=band.length;i<sector.length;i++)if(free(sector[i].p))return finish({...sector[i].p});
+  }
+ }
  const start=Math.min(nearby.length-1,Math.floor(random()*nearby.length));
- const free=p=>occupied.every(e=>Math.hypot(e.x-p.x,e.z-p.z)>margin+(e.margin??margin));
  // Prefer a little breathing room, not a packed line of touching vehicles.
  // Bounded probes preserve spawn cost and the existing fallback capacity.
  let best=null,bestScore=-Infinity;
@@ -175,7 +196,7 @@ export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=M
   const p=roadSpawnPosition(road,points,view,player,slot.margin,{random,occupied:occupied.filter(q=>q!==slot),padding:spawnPadding,maxDistance:Math.min(150,recycleDistance-8),profile:spawnProfile});
   if(profile)mark=profile.phase('positionSearch',mark);
   if(!p){unavailable++;continue}
-  Object.assign(e,p,{velocity:0,kx:0,kz:0,headingReady:false,formation:null,roadBypass:null,warning:0,chargeTime:0,chargeYaw:undefined,rearPressure:0,rearSpeedCap:0,abilityCooldown:2,recycledAt:now});
+  Object.assign(e,p,{velocity:0,kx:0,kz:0,headingReady:false,formation:null,formationTarget:null,roadBypass:null,warning:0,chargeTime:0,chargeYaw:undefined,rearPressure:0,rearSpeedCap:0,abilityCooldown:2,recycledAt:now});
   e.yaw=Math.atan2(player.x-e.x,player.z-e.z);
   slot.x=e.x;slot.z=e.z;moved++;
   onRecycle(e);

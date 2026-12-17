@@ -90,7 +90,8 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    if(moveCommittedAbility(road,e,dt,margin)){r.follower=null;r.waypoint=null;continue}
    let q=null;
    if(profile){timings.bookkeeping+=performance.now()-mark;mark=performance.now()}
-   if(dist(e,player)<=directRange){
+   if(e.formationTarget&&dist(e,e.formationTarget)<=14&&clear(road,e,e.formationTarget,margin)){q={target:e.formationTarget,terminal:true};r.waypoint=null;stats.local++}
+   if(!q&&dist(e,player)<=directRange){
     const target=reachablePursuitTarget(road,e,player,margin);
     if(target&&dist(target,player)<=margin+.25){q={target,terminal:true};r.waypoint=null;stats.direct++}
    }
