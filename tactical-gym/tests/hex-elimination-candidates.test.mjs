@@ -18,7 +18,7 @@ test('A3 elimination adaptation structural screening',()=>{
    const i=queue.shift(),a=state.tiles[i];
    for(const [j,b] of Object.entries(state.tiles)){
     const k=Number(j);
-    if(!reachable.has(k)&&!b.wall&&neighbors(a.coord,b.coord)&&b.h-a.h<=1){reachable.add(k);queue.push(k);}
+    if(!reachable.has(k)&&!b.wall&&neighbors(state.coordinates[i],state.coordinates[k])&&b.h-a.h<=1){reachable.add(k);queue.push(k);}
    }
   }
   const accessible=enemies.every(u=>reachable.has(u.pos));
