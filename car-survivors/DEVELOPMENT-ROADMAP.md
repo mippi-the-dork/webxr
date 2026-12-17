@@ -108,3 +108,6 @@ Inspect current upgrade selection, rank/recipe/overclock data and styles. Implem
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
+
+## G1b implementation checkpoint
+G1a regression, pacing and browser workflows passed (49933654175, 49933654215, 49933654242). G1b compares actual combat stat builders at current/resulting ranks, including composite components and current equipment bonuses. No inferred DPS or trigger-specific timing. Added regression assertions; CI pending. Next U1–U3 tooltip foundations and compact comparison hierarchy; visual validation outstanding.

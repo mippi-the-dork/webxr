@@ -86,3 +86,5 @@ body{background:#19171c;color:#efe3dc}#weather,#night-vignette{position:absolute
 /* G1: shared item-state visual language; text remains the primary cue. */
 body{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable]:not([contenteditable=false]){user-select:text;-webkit-user-select:text}
 #upgrades .upgrade-card{--item-state:#b9c7d9;border-left:4px solid var(--item-state);text-align:left;align-items:flex-start}#upgrades .state-new{--item-state:#9bd2a9}#upgrades .state-overclock{--item-state:#e5ad65}#upgrades .state-evolved{--item-state:#bba0e6}#upgrades .state-evolved-overclock{--item-state:#ed91c7}#upgrades .state-reward{--item-state:#d6c4a3}.upgrade-copy>small:first-child{color:var(--item-state);letter-spacing:.06em}.upgrade-copy>.upgrade-rank{font-size:15px;font-weight:700;color:var(--item-state)}.upgrade-copy{min-width:0;overflow-wrap:anywhere}
+
+.weapon-comparison{display:grid;gap:3px;padding:5px 0}.weapon-comparison-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;color:#d8cfc9}.comparison-value{font-variant-numeric:tabular-nums;color:#f1dfbd;white-space:nowrap;font-weight:600}

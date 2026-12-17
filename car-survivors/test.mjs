@@ -311,3 +311,6 @@ console.log('SVG path sampling, scale, junctions and connectivity diagnostics pa
 
 import {displayNumber,upgradeIdentity,recipeProgress} from './item-presentation.mjs';
 assert.equal(displayNumber(0.30000000000000004),'0.3');assert.equal(displayNumber(1.23456),'1.235');assert.equal(upgradeIdentity({weapon:true,baseMax:8},9).kind,'overclock');assert.equal(upgradeIdentity({weapon:true,advanced:true,baseMax:8},9).kind,'evolved-overclock');assert.equal(upgradeIdentity({id:'repair'},1).rank,'');assert.equal(upgradeIdentity({weapon:true,baseMax:8},4).rank,'Rank 3 → 4');assert.equal(recipeProgress({ready:false,ingredients:[{offered:true,current:4,next:5,required:5}]}),'Requirement complete');assert.equal(recipeProgress({ready:true,ingredients:[]}),'Recipe complete');console.log('Item presentation checks passed');
+
+import {weaponUpgradePreview} from './item-help.mjs';
+{const q=createCampaignFixture();q.weapons=[{id:'gun',rank:1}];q.ranks.gun=1;const snapshot=JSON.stringify(q.weapons),rows=weaponUpgradePreview('gun',q);assert.ok(rows.length);for(const r of rows){assert.notEqual(r.before,r.after);assert.ok(r.after.length)}assert.equal(JSON.stringify(q.weapons),snapshot);q.weapons=[];assert.ok(weaponUpgradePreview('gun',q).every(r=>r.before===null));assert.deepEqual(weaponUpgradePreview('repair',q),[]);}
