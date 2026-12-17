@@ -7687,3 +7687,555 @@ export const ELIMINATION_CANDIDATE_IDS_V15 = Object.freeze([
   "void-5-8-17",
   "corridor-5-23-17"
 ]);
+
+// A4.3 authored deployment candidates; not registered until combat screening passes.
+export const FORMATION_CANDIDATES_V15 = [
+ {
+  "id": "compact-3-27-17-spearhead",
+  "base": "survive",
+  "archetype": "compact",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 3,
+   "omit": [],
+   "h": [
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "walls": [
+    [
+     2,
+     -2
+    ],
+    [
+     3,
+     -3
+    ]
+   ],
+   "mud": [
+    [
+     -1,
+     0
+    ],
+    [
+     -1,
+     1
+    ],
+    [
+     -1,
+     2
+    ],
+    [
+     1,
+     -3
+    ],
+    [
+     2,
+     -1
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -1,
+     1,
+     0
+    ],
+    [
+     "r",
+     -2,
+     1,
+     0
+    ],
+    [
+     "g",
+     -2,
+     2,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     -1,
+     3,
+     "breaker",
+     1
+    ],
+    [
+     "m",
+     2,
+     1,
+     3,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     3,
+     0,
+     3,
+     "sentinel",
+     3
+    ]
+   ],
+   "objective": null
+  },
+  "formation": "spearhead"
+ },
+ {
+  "id": "compact-3-23-17-protective",
+  "base": "capture",
+  "archetype": "compact",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 3,
+   "omit": [],
+   "h": [
+    [
+     0,
+     0,
+     1
+    ]
+   ],
+   "walls": [
+    [
+     -3,
+     3
+    ],
+    [
+     -1,
+     0
+    ]
+   ],
+   "mud": [
+    [
+     2,
+     -2
+    ],
+    [
+     2,
+     -1
+    ],
+    [
+     2,
+     0
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     0,
+     -1,
+     0
+    ],
+    [
+     "r",
+     -1,
+     -1,
+     0
+    ],
+    [
+     "g",
+     -2,
+     0,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     1,
+     3,
+     "sentinel",
+     5
+    ],
+    [
+     "bo",
+     2,
+     1,
+     3,
+     null,
+     4
+    ],
+    [
+     "sh",
+     3,
+     0,
+     3,
+     null,
+     4
+    ]
+   ],
+   "objective": null
+  },
+  "formation": "protective"
+ },
+ {
+  "id": "basin-3-3-17-high-ground",
+  "base": "survive",
+  "archetype": "basin",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 3,
+   "omit": [],
+   "h": [
+    [
+     -2,
+     0,
+     -1
+    ],
+    [
+     -2,
+     1,
+     -1
+    ],
+    [
+     -2,
+     2,
+     -1
+    ],
+    [
+     -1,
+     -1,
+     -1
+    ],
+    [
+     -1,
+     0,
+     -2
+    ],
+    [
+     -1,
+     1,
+     -2
+    ],
+    [
+     -1,
+     2,
+     -1
+    ],
+    [
+     0,
+     -2,
+     -1
+    ],
+    [
+     0,
+     -1,
+     -2
+    ],
+    [
+     0,
+     0,
+     -2
+    ],
+    [
+     0,
+     1,
+     -2
+    ],
+    [
+     0,
+     2,
+     -1
+    ],
+    [
+     1,
+     -2,
+     -1
+    ],
+    [
+     1,
+     -1,
+     -2
+    ],
+    [
+     1,
+     0,
+     -2
+    ],
+    [
+     1,
+     1,
+     -1
+    ],
+    [
+     2,
+     -2,
+     -1
+    ],
+    [
+     2,
+     -1,
+     -1
+    ],
+    [
+     2,
+     0,
+     -1
+    ]
+   ],
+   "walls": [
+    [
+     1,
+     -1
+    ],
+    [
+     3,
+     -3
+    ]
+   ],
+   "mud": [
+    [
+     2,
+     -1
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     0,
+     0
+    ],
+    [
+     "g",
+     -3,
+     1,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     0,
+     -1,
+     3,
+     "breaker",
+     4
+    ],
+    [
+     "m",
+     0,
+     1,
+     3,
+     "hunter",
+     2
+    ],
+    [
+     "b2",
+     2,
+     0,
+     3,
+     "sentinel",
+     3
+    ]
+   ],
+   "objective": null
+  },
+  "formation": "high-ground"
+ },
+ {
+  "id": "crossing-3-3-17-staggered",
+  "base": "defend",
+  "archetype": "crossing",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 3,
+   "omit": [
+    [
+     0,
+     -3
+    ],
+    [
+     0,
+     -2
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "h": [
+    [
+     -3,
+     0,
+     2
+    ],
+    [
+     -3,
+     1,
+     2
+    ],
+    [
+     -3,
+     2,
+     2
+    ],
+    [
+     -3,
+     3,
+     2
+    ],
+    [
+     -2,
+     -1,
+     1
+    ],
+    [
+     -2,
+     0,
+     1
+    ],
+    [
+     -2,
+     1,
+     1
+    ],
+    [
+     -2,
+     2,
+     1
+    ],
+    [
+     -2,
+     3,
+     1
+    ],
+    [
+     2,
+     -3,
+     1
+    ],
+    [
+     2,
+     -2,
+     1
+    ],
+    [
+     2,
+     -1,
+     1
+    ],
+    [
+     2,
+     0,
+     1
+    ],
+    [
+     2,
+     1,
+     1
+    ],
+    [
+     3,
+     -3,
+     2
+    ],
+    [
+     3,
+     -2,
+     2
+    ],
+    [
+     3,
+     -1,
+     2
+    ],
+    [
+     3,
+     0,
+     2
+    ]
+   ],
+   "walls": [
+    [
+     -3,
+     2
+    ],
+    [
+     -2,
+     -1
+    ]
+   ],
+   "mud": [
+    [
+     -3,
+     1
+    ],
+    [
+     -2,
+     2
+    ],
+    [
+     2,
+     -1
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -1,
+     0,
+     0
+    ],
+    [
+     "r",
+     -2,
+     0,
+     0
+    ],
+    [
+     "g",
+     -3,
+     0,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     0,
+     3,
+     "breaker",
+     4
+    ],
+    [
+     "m",
+     2,
+     -1,
+     3,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     3,
+     -3,
+     3,
+     "sentinel",
+     2
+    ]
+   ],
+   "objective": null
+  },
+  "formation": "staggered"
+ }
+];
