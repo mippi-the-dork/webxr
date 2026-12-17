@@ -12,17 +12,17 @@ export function dropXP(s,x,z,value){
     if(nearby){nearby.value+=value;return}
   }
   if(ds.length<XP_CAP){ds.push({x,z,value});return}
-  let donor=null,far=-1;
-  for(const d of ds){
-    if(d.attracted)continue;
-    const n=(d.x-s.p.x)**2+(d.z-s.p.z)**2;
-    if(n>far){far=n;donor=d}
-  }
-  let recipient=null,nearest=Infinity;
-  if(donor)for(const d of ds){
-    if(d===donor||d.attracted)continue;
-    const n=(d.x-donor.x)**2+(d.z-donor.z)**2;
-    if(n<nearest){nearest=n;recipient=d}
+  // Prefer consolidating remote, stationary orbs. Never relocate an orb
+  // inside the conservative player-centered visibility radius.
+  const radius=Math.max(0,s.xpVisibilityRadius??60), radius2=radius*radius;
+  let donor=null,recipient=null,best=Infinity;
+  const remote=ds.filter(d=>!d.attracted&&(d.x-s.p.x)**2+(d.z-s.p.z)**2>radius2);
+  // Bound the search to eight remote candidates to avoid quadratic work.
+  const candidates=remote.sort((a,b)=>((b.x-s.p.x)**2+(b.z-s.p.z)**2)-((a.x-s.p.x)**2+(a.z-s.p.z)**2)).slice(0,8);
+  for(const a of candidates)for(const b of remote){
+    if(a===b)continue;
+    const n=(a.x-b.x)**2+(a.z-b.z)**2;
+    if(n<best){best=n;donor=a;recipient=b}
   }
   if(recipient){
     recipient.value+=donor.value;
