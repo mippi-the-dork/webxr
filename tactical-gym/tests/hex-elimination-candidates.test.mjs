@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
 import {encounterState} from '../hex-encounters.mjs';
-import {alive,act,actionSpec,clearLine,copy,distance,enemyAction,beginEnemy,reason,routes,unitActions,validState} from '../hex-combat.mjs';
+import {alive,act,actionSpec,clearLine,copy,distance,facing,enemyAction,beginEnemy,reason,routes,unitActions,validState} from '../hex-combat.mjs';
 
 test('A3 elimination adaptation structural screening',()=>{
  const rows=[];
@@ -119,4 +119,22 @@ test('A4 formation candidate combat screening',()=>{
  console.log('A4_FORMATION_SCREEN '+JSON.stringify(rows));
  assert.equal(rows.length,FORMATION_CANDIDATES_V15.length);
  // Candidate losses are study results, not production regressions.
+});
+
+test('A4 formation identity and opening exposure audit',()=>{
+ const rows=FORMATION_CANDIDATES_V15.map(row=>{
+  const s=encounterState(row.base,null,[],15,structuredClone(row.layout));
+  const p=s.units.filter(u=>u.team==='player'),e=s.units.filter(u=>u.team==='enemy');
+  const spacing=us=>us.flatMap((u,i)=>us.slice(i+1).map(v=>distance(s,u.pos,v.pos))).sort((a,b)=>a-b);
+  const inspect=(us,op)=>us.map(u=>{
+   const nearest=Math.min(...op.map(v=>distance(s,u.pos,v.pos)));
+   const threats=op.filter(v=>distance(s,u.pos,v.pos)===nearest);
+   return {id:u.id,nearest,face:u.face,rearExposed:threats.every(v=>u.face===(facing(s,u.pos,v.pos)+3)%6),frontAligned:threats.some(v=>u.face===facing(s,u.pos,v.pos)),height:s.tiles[u.pos].h};
+  });
+  const signature=JSON.stringify([row.layout.radius,row.layout.omit,row.layout.h,row.layout.walls,row.layout.mud,row.layout.objective,p.map(u=>[u.id,s.coordinates[u.pos],u.face]),e.map(u=>[u.kind,u.role,s.coordinates[u.pos],u.face])]);
+  return {id:row.id,formation:row.formation,objective:row.objective,playerSpacing:spacing(p),enemySpacing:spacing(e),players:inspect(p,e),enemies:inspect(e,p),signature};
+ });
+ const duplicates=rows.filter((r,i)=>rows.slice(0,i).some(x=>x.signature===r.signature)).map(r=>r.id);
+ console.log('A4_FORMATION_IDENTITY '+JSON.stringify({duplicates,rows:rows.map(({signature,...r})=>r)}));
+ assert.equal(rows.length,FORMATION_CANDIDATES_V15.length);
 });
