@@ -5,7 +5,7 @@ export function tickRearPursuit(e,p,dt,normalTopSpeed,intercepting=false){
  const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);
  const rear=d>0?-(dx*Math.sin(p.yaw||0)+dz*Math.cos(p.yaw||0))/d:0;
  // Ease across the rear hemisphere's lateral edges and while the player slows.
- const target=e.hp>0&&!e.entry&&!e.frozen&&!e.warning&&!e.chargeTime&&!intercepting&&normalTopSpeed>0
+ const target=e.hp>0&&!e.entry&&!e.frozen&&!e.warning&&!e.chargeTime&&!e.bossWindup&&!e.bossRecovery&&!intercepting&&normalTopSpeed>0
   ?clamp(rear/.4)*clamp(((p.velocity||0)-2)/3):0;
  const previous=e.rearPressure||0,rate=target>previous?1/REAR_RAMP:1/REAR_DECAY;
  e.rearPressure=previous+Math.max(-dt*rate,Math.min(dt*rate,target-previous));
@@ -14,6 +14,6 @@ export function tickRearPursuit(e,p,dt,normalTopSpeed,intercepting=false){
 }
 export function pursuitSpeed(e){
  const base=e.speed||5;
- if(e.warning>0||e.chargeTime>0||e.frozen>0)return base;
+ if(e.warning>0||e.chargeTime>0||e.frozen>0||e.bossWindup||e.bossRecovery>0)return base;
  return base+Math.max(0,(e.rearSpeedCap||0)-base)*(e.rearPressure||0);
 }

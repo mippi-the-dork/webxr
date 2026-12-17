@@ -24,10 +24,10 @@ training:[
 export const stageSchedules=Object.fromEntries(Object.entries(plans).map(([id,rows])=>[id,rows.map(([name,identity,population],minute)=>{const t=templates[identity],progress=minute/Math.max(1,rows.length-1);return {...t,name,identity,population,minute,interval:Math.max(.1,t.interval*(1-.65*progress)),batch:t.batch+Math.floor(progress*3),weights:{...t.weights}}})]));
 export function stageWave(s,local){const rows=stageSchedules[s.rules.stage]||waves;return rows[Math.min(rows.length-1,Math.max(0,Math.floor(local/60)))]}
 export const stageBosses={
-'scrap-city':[[60,'elite'],[180,'elite'],[300,'warden'],[540,'warden'],[780,'elite'],[960,'warden'],[1200,'overlord'],[1440,'warden'],[1740,'warden']],
+'scrap-city':[[60,'elite'],[180,'elite'],[300,'warden'],[540,'warden'],[780,'elite'],[960,'boss'],[1200,'overlord'],[1440,'warden'],[1740,'warden']],
 terminal:[[45,'elite'],[150,'elite'],[300,'overlord'],[480,'elite'],[660,'overlord'],[900,'overlord'],[1140,'warden'],[1380,'overlord'],[1740,'overlord']],
-gridlock:[[45,'elite'],[120,'elite'],[240,'elite'],[300,'warden'],[480,'elite'],[660,'elite'],[840,'warden'],[1020,'elite'],[1200,'overlord'],[1440,'warden'],[1740,'overlord']],
+gridlock:[[45,'elite'],[120,'elite'],[240,'elite'],[300,'warden'],[480,'elite'],[660,'elite'],[840,'boss'],[1020,'elite'],[1200,'overlord'],[1440,'warden'],[1740,'overlord']],
 training:[[120,'elite'],[300,'elite'],[540,'warden']],
-final:[[45,'elite'],[120,'elite'],[240,'warden'],[300,'overlord'],[420,'warden'],[600,'overlord'],[780,'warden'],[960,'overlord'],[1140,'warden'],[1320,'overlord'],[1500,'warden'],[1740,'overlord']]
+final:[[45,'elite'],[120,'elite'],[240,'warden'],[300,'overlord'],[420,'warden'],[600,'overlord'],[780,'warden'],[960,'overlord'],[1140,'boss'],[1320,'overlord'],[1500,'warden'],[1740,'overlord']]
 };
 export function stageEvents(s,fallback){return stageBosses[s.rules.stage]?.map(([time,kind])=>({time,kind}))||fallback}

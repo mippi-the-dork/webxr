@@ -31,7 +31,7 @@ car.frozen=1;tickAbility(s,car,.1);assert.equal(car.chargeTime,0);
 const jam={kind:'jammer',hp:10,x:s.p.x,z:s.p.z,abilityCooldown:0};s.enemies=[jam];tickAbility(s,jam,.1);assert.equal(warningShapes(s)[0].radius,10);assert.equal(s.jamTimer||0,0);s.p.x+=11;tickAbility(s,jam,1);assert.equal(s.jamTimer||0,0);
 s.p.x=jam.x;jam.abilityCooldown=0;tickAbility(s,jam,.1);tickAbility(s,jam,1);assert.equal(s.jamTimer,2);
 const repair={kind:'repairer',hp:10,x:s.p.x,z:s.p.z,abilityCooldown:0};const allies=Array.from({length:7},(_,i)=>({x:repair.x,z:repair.z,hp:9-i,maxHP:10,trafficId:i}));s.grid=new SpatialGrid();s.grid.rebuild([repair,...allies]);tickAbility(s,repair,.1);assert.equal(allies[0].hp,9);assert.equal(allies[1].hp,8);assert.ok(allies.slice(2).every((a,i)=>a.hp>7-i));
-const boss={kind:'warden',hp:100,x:s.p.x,z:s.p.z,bossCooldown:0};tickBossAttack(s,boss,.1);assert.equal(s.bossWarnings.length,1);boss.frozen=1;const hp=s.p.hp;tickBossProjectiles(s,2);assert.equal(s.p.hp,hp);assert.equal(s.bossWarnings.length,0);
+const boss={kind:'warden',hp:100,x:s.p.x,z:s.p.z,bossCooldown:0};tickBossAttack(s,boss,.1);assert.ok(s.bossWarnings.length>=1&&s.bossWarnings.length<=3);boss.frozen=1;const hp=s.p.hp;tickBossProjectiles(s,2);assert.equal(s.p.hp,hp);assert.equal(s.bossWarnings.length,0);
 boss.frozen=0;boss.bossCooldown=0;tickBossAttack(s,boss,.1);boss.recycledAt=10;tickBossProjectiles(s,2);assert.equal(s.p.hp,hp);assert.equal(s.bossWarnings.length,0);
 console.log('Rear pursuit ramp, cap, slow/side/intercept/freeze decay, committed road charge, jam dodge, repair priority and interrupted boss warnings passed');
 

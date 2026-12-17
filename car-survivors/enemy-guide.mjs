@@ -13,9 +13,9 @@ export const enemyGuide=[
  ['jammer',specialists.jammer.name,'Purple radar rack. Leave its warning ring before the Nitro-disabling pulse.'],
  ['bomber',specialists.bomber.name,'Paired amber explosive packs. Escape the blast ring during its fuse.'],
  ['elite','Elite','Heavy purple vehicle. Drops a reward crate.'],
- ['warden',specialists.warden.name,'Single mortar and side blast packs. Avoid the artillery target and close blast ring.'],
- ['overlord',specialists.overlord.name,'Triple launcher and red bumper. Dodge the volley and committed charge lane.'],
- ['boss','Heavy Artillery','Twin mortar tubes. Leave the marked impact zone.']
+ ['warden',specialists.warden.name,'Single mortar and side blast packs. Move across the staggered forward bombardment; avoid the close blast ring.'],
+ ['overlord',specialists.overlord.name,'Triple launcher and red bumper. Dodge the three staggered missile lanes and committed charge.'],
+ ['boss','Heavy Artillery','Twin mortar tubes bracket your route. Hold the clear center lane through the first pair, then move into a cleared lane before the center impact.']
 ];
 // Top-down equipment preview uses the gameplay geometry, not an unrelated icon.
 export function enemyGuideParts(kind){

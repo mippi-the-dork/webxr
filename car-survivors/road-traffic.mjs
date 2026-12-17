@@ -2,7 +2,7 @@
 import {SpatialGrid,NumericSpatialGrid} from './spatial.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
-const movable=e=>e.hp>0&&!e.entry&&!(e.frozen>0)&&!(e.warning>0)&&!(e.chargeTime>0);
+const movable=e=>e.hp>0&&!e.entry&&!(e.frozen>0)&&!(e.warning>0)&&!(e.chargeTime>0)&&!e.bossWindup;
 export function createRoadTraffic(road,{spacing=1.15,correctionSpeed=3,lookAhead=5,pairwise=true,minPursuitScale=.7,numericGrid=true,pruneTrafficMath=true,deepOverlapBoost=0}={}){
  if(!Number.isFinite(deepOverlapBoost)||deepOverlapBoost<0||deepOverlapBoost>3||(!pairwise&&deepOverlapBoost))throw Error('Invalid deep overlap boost');
  if(![spacing,correctionSpeed,lookAhead].every(v=>Number.isFinite(v)&&v>0))throw Error('Invalid traffic settings');

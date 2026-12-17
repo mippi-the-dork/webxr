@@ -1,11 +1,64 @@
 import {interceptFortressShot} from './evolved-systems.mjs';
 import {hit} from './stats.mjs';
 import {sound} from './audio-events.mjs';
-import {emitFX,VOLLEY_OFFSETS,VOLLEY_SPEED,VOLLEY_LIFE} from './combat-vfx.mjs';
-import {combatPoint,combatInside} from './road-combat-geometry.mjs';
+import {emitFX} from './combat-vfx.mjs';
+import {combatRoad} from './road-combat-geometry.mjs';
+import {bossDefs,planBossAttack,bossWarningValid,clipBossRay,VOLLEY_SPEED,VOLLEY_LIFE,VOLLEY_HIT_RADIUS,VOLLEY_ROAD_RADIUS} from './boss-patterns.mjs';
 export const BOSS_SHOT_CAP=96,BOSS_WARNING_CAP=24;
-const defs={warden:{interval:7,range:32,delay:1.35,radius:3.8,damage:22},overlord:{interval:5.5,range:29,delay:.85,damage:16},boss:{interval:6,range:30,delay:1.15,radius:4.2,damage:24}};
-export function tickBossAttack(s,e,dt){const def=defs[e.kind];if(!def||e.hp<=0||e.frozen>0||e.entry||e.warning>0||e.chargeTime>0)return;e.bossCooldown=Math.max(0,(e.bossCooldown??3)-dt);if(e.bossCooldown>0||Math.hypot(e.x-s.p.x,e.z-s.p.z)>def.range)return;const warnings=s.bossWarnings??=[];if(warnings.length>=BOSS_WARNING_CAP)return;const target=combatPoint(s,s.p.x+Math.sin(s.p.yaw||0)*(s.p.velocity||0)*.25,s.p.z+Math.cos(s.p.yaw||0)*(s.p.velocity||0)*.25);warnings.push({owner:e,recycledAt:e.recycledAt,kind:e.kind==='overlord'?'volley':'artillery',x:target.x,z:target.z,originX:e.x,originZ:e.z,radius:def.radius||2.5,life:def.delay,total:def.delay,damage:def.damage,angle:Math.atan2(target.z-e.z,target.x-e.x)});e.bossCooldown=def.interval;s.metrics.bossWarnings=(s.metrics.bossWarnings||0)+1;sound(s,e.kind==='overlord'?'enemy-volley-warning':'enemy-artillery-warning',e.x,e.z)}
-export function tickBossProjectiles(s,dt){const shots=s.bossShots??=[];for(const q of s.bossWarnings||[]){if(q.owner.hp<=0||q.owner.frozen>0||q.recycledAt!==q.owner.recycledAt){q.life=0;continue}q.life-=dt;if(q.life>0)continue;if(q.kind==='artillery'){s.metrics.bossArtillery=(s.metrics.bossArtillery||0)+1;if(Math.hypot(s.p.x-q.x,s.p.z-q.z)<q.radius)bossHit(s,q.damage,q.owner);emitFX(s,'rocket',q.x,q.z,{shape:'burst',radius:q.radius,life:.5,priority:3});sound(s,'explosion',q.x,q.z,{radius:q.radius,boss:true})}else{for(const offset of VOLLEY_OFFSETS){if(shots.length>=BOSS_SHOT_CAP)break;const a=q.angle+offset;shots.push({x:q.owner.x,z:q.owner.z,vx:Math.cos(a)*VOLLEY_SPEED,vz:Math.sin(a)*VOLLEY_SPEED,damage:q.damage,life:VOLLEY_LIFE,owner:q.owner})}sound(s,'enemy-volley-fire',q.owner.x,q.owner.z)}}s.bossWarnings=(s.bossWarnings||[]).filter(q=>q.life>0);for(const q of shots){const x=q.x,z=q.z;q.x+=q.vx*dt;q.z+=q.vz*dt;q.life-=dt;if(interceptFortressShot(s,{x,z},q)){q.life=0;continue}const dx=q.x-x,dz=q.z-z,f=Math.max(0,Math.min(1,((s.p.x-x)*dx+(s.p.z-z)*dz)/Math.max(.0001,dx*dx+dz*dz)));if(Math.hypot(s.p.x-x-dx*f,s.p.z-z-dz*f)<1.1){bossHit(s,q.damage,{x:x-q.vx,z:z-q.vz},q.owner);q.life=0;emitFX(s,'rocket',q.x,q.z,{shape:'burst',radius:1.5,life:.25,priority:3})}if(!combatInside(s,q.x,q.z))q.life=0}s.bossShots=shots.filter(q=>q.life>0)}
-
-function bossHit(s,damage,origin,attacker=origin){const before=s.p.hp;if(hit(s,damage,origin,attacker)){s.metrics.bossHits=(s.metrics.bossHits||0)+1;s.metrics.bossDamage=(s.metrics.bossDamage||0)+Math.max(0,before-s.p.hp)}}
+export function tickBossAttack(s,e,dt){
+ const def=bossDefs[e.kind];if(!def||e.hp<=0||e.entry||e.frozen>0)return;
+ e.bossCooldown=Math.max(0,(e.bossCooldown??3)-dt);
+ e.bossRecovery=Math.max(0,(e.bossRecovery||0)-dt);
+ if(e.bossWindup||e.bossRecovery>0||e.warning>0||e.chargeTime>0||e.bossCooldown>0||Math.hypot(e.x-s.p.x,e.z-s.p.z)>def.range)return;
+ const warnings=s.bossWarnings??=[];
+ if(warnings.length>=BOSS_WARNING_CAP)return;
+ const plan=planBossAttack(s,e);
+ // Admit the complete pattern atomically. No silent missing barrels or circles.
+ if(!plan.length||warnings.length+plan.length>BOSS_WARNING_CAP)return;
+ const missiles=plan.filter(q=>q.kind==='volley').length;
+ if(missiles&&((s.bossShots?.length||0)+warnings.filter(q=>q.kind==='volley').length+missiles>BOSS_SHOT_CAP))return;
+ warnings.push(...plan);e.bossWindup=true;e.velocity=0;e.bossCooldown=def.interval;
+ s.metrics.bossWarnings=(s.metrics.bossWarnings||0)+plan.length;
+ s.metrics.bossPatterns=(s.metrics.bossPatterns||0)+1;
+ sound(s,e.kind==='overlord'?'enemy-volley-warning':'enemy-artillery-warning',e.x,e.z);
+}
+function bossHit(s,damage,origin,attacker=origin){
+ const before=s.p.hp;if(hit(s,damage,origin,attacker)){s.metrics.bossHits=(s.metrics.bossHits||0)+1;s.metrics.bossDamage=(s.metrics.bossDamage||0)+Math.max(0,before-s.p.hp)}
+}
+export function tickBossProjectiles(s,dt){
+ const shots=s.bossShots??=[],warnings=s.bossWarnings||[];
+ if(!shots.length&&!warnings.length)return;
+ const road=combatRoad(s),released=new Map(),owners=new Map();
+ for(const q of warnings){
+  if(q.recycledAt===q.owner.recycledAt)owners.set(q.owner,q.recovery||1);
+  if(!bossWarningValid(q)){q.life=0;continue}
+  const before=q.life;q.life-=dt;
+  if(q.telegraphDuration&&before>q.telegraphDuration+1e-8&&q.life<=q.telegraphDuration+1e-8&&q.life>1e-9)sound(s,'enemy-artillery-warning',q.x,q.z);
+  if(q.life>1e-9)continue;
+  q.life=0;
+  if(q.kind==='artillery'){
+   s.metrics.bossArtillery=(s.metrics.bossArtillery||0)+1;
+   if(Math.hypot(s.p.x-q.x,s.p.z-q.z)<q.radius)bossHit(s,q.damage,q,q.owner);
+   emitFX(s,'rocket',q.x,q.z,{shape:'burst',radius:q.radius,life:.5,priority:3});sound(s,'explosion',q.x,q.z,{radius:q.radius,boss:true});
+  }else if(q.kind==='volley'&&shots.length<BOSS_SHOT_CAP){
+   const shot={x:q.owner.x,z:q.owner.z,vx:Math.cos(q.angle)*VOLLEY_SPEED,vz:Math.sin(q.angle)*VOLLEY_SPEED,damage:q.damage,life:VOLLEY_LIFE,owner:q.owner};
+   shots.push(shot);released.set(shot,Math.max(0,dt-before));
+   s.metrics.bossMissiles=(s.metrics.bossMissiles||0)+1;
+   sound(s,'enemy-volley-fire',q.owner.x,q.owner.z);
+  }
+ }
+ s.bossWarnings=warnings.filter(q=>q.life>0);
+ const active=new Set(s.bossWarnings.map(q=>q.owner));
+ for(const [owner,recovery] of owners)if(!active.has(owner)){owner.bossWindup=false;owner.bossRecovery=Math.max(owner.bossRecovery||0,recovery)}
+ for(const q of shots){
+  const from={x:q.x,z:q.z},elapsed=Math.min(q.life,released.has(q)?released.get(q):dt);
+  const clip=clipBossRay(road,from,{x:q.x+q.vx*elapsed,z:q.z+q.vz*elapsed});
+  q.x=clip.end.x;q.z=clip.end.z;q.life-=elapsed;
+  if(!road.contains(from,VOLLEY_ROAD_RADIUS)){q.life=0;continue}
+  if(interceptFortressShot(s,from,q)){q.life=0;continue}
+  const dx=q.x-from.x,dz=q.z-from.z,f=Math.max(0,Math.min(1,((s.p.x-from.x)*dx+(s.p.z-from.z)*dz)/Math.max(.0001,dx*dx+dz*dz)));
+  if(Math.hypot(s.p.x-from.x-dx*f,s.p.z-from.z-dz*f)<VOLLEY_HIT_RADIUS){bossHit(s,q.damage,{x:from.x-q.vx,z:from.z-q.vz},q.owner);q.life=0;emitFX(s,'rocket',q.x,q.z,{shape:'burst',radius:1.5,life:.25,priority:3})}
+  if(clip.blocked)q.life=0;
+ }
+ s.bossShots=shots.filter(q=>q.life>1e-9);
+}

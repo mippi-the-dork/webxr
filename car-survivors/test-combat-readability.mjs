@@ -35,8 +35,8 @@ assert.ok(visible.every(q=>[q.x1,q.x2,q.z1,q.z2,q.y].every(Number.isFinite)));
 assert.equal(s.combatFX.length,201,'render selection is read-only');
 for(let i=0;i<WARNING_CAP+10;i++)s.enemies.push({x:i+100,z:0,hp:100,kind:'bomber',warning:.7});
 s.enemies.push({x:1,z:1,hp:100,kind:'bomber',warning:.01});assert.equal(warningShapes(s).length,WARNING_CAP);assert.equal(warningShapes(s)[0].x,1);assert.equal(warningShapes(s)[0].radius,5);
-s.bossWarnings=Array.from({length:30},(_,i)=>({kind:'volley',owner:{x:100+i,z:100,hp:1},angle:0,life:.5,total:1}));s.bossWarnings.push({kind:'volley',owner:{x:-1,z:0,hp:1},angle:0,life:.1,total:1});
-const rays=volleyWarnings(s);assert.equal(rays.length,VOLLEY_LINE_CAP);assert.ok(rays.slice(0,3).every(q=>q.x1===-1));
+s.bossWarnings=Array.from({length:80},(_,i)=>({kind:'volley',owner:{x:100+i,z:100,hp:1},angle:0,life:.5,total:1}));s.bossWarnings.push({kind:'volley',owner:{x:-1,z:0,hp:1},angle:0,life:.1,total:1});
+const rays=volleyWarnings(s);assert.equal(rays.length,VOLLEY_LINE_CAP);assert.equal(rays[0].x1,-1);
 // Actual live controller, not merely synthetic emission, refreshes one field.
 const q=createCampaignFixture();q.weapons=[{id:'overcharge',rank:6,cooldown:0}];q.p.velocity=12;q.engine='running';
 for(let i=0;i<120;i++){q.time+=1/60;tickWeapons(q,q.grid,null,Infinity,1/60);tickZones(q,q.grid,1/60);tickCombatFX(q,1/60)}

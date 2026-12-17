@@ -14,6 +14,7 @@ export function tickAbility(s,e,dt){
   if(e.warning>0||e.chargeTime>0){e.warning=0;e.chargeTime=0;e.chargeYaw=undefined;e.abilityCooldown=Math.max(2,e.abilityCooldown||0);e.velocity=0}
   return;
  }
+ if(e.bossWindup||e.bossRecovery>0)return;
  const d=Math.hypot(e.x-s.p.x,e.z-s.p.z);
  e.abilityCooldown=Math.max(0,(e.abilityCooldown??2)-dt);
  if(e.warning>0){
@@ -54,10 +55,10 @@ export function tickAbility(s,e,dt){
   if(injured.length)sound(s,'enemy-repair',e.x,e.z);
  }
 }
-export function abilitySpeed(e){return e.warning>0?0:e.chargeTime>0?abilityDefs.charge.multiplier:1}
+export function abilitySpeed(e){return e.warning>0||e.bossWindup?0:e.chargeTime>0?abilityDefs.charge.multiplier:e.bossRecovery>0?.55:1}
 // Committed charges bypass homing, but not collision, handling or oil.
 export function moveCommittedAbility(road,e,dt,margin){
- if(e.warning>0){e.velocity=0;return true}
+ if(e.warning>0||e.bossWindup){e.velocity=0;return true}
  if(!(e.chargeTime>0)||!Number.isFinite(e.chargeYaw))return false;
  const h=e.handling||handling(null,e.kind),speed=(e.speed||5)*abilitySpeed(e)*oilHandling(e).speed;
  e.yaw=e.chargeYaw;e.headingReady=true;

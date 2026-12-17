@@ -8,7 +8,8 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 // Cosmetic primitives only; no simulation RNG, damage, or collision effects.
 export const COMBAT_FX_CAP=256,COMBAT_SEGMENT_CAP=COMBAT_FX_CAP*16,WARNING_CAP=386,MARK_CAP=128,VOLLEY_LINE_CAP=72;
-export const VOLLEY_OFFSETS=[-.19,0,.19],VOLLEY_SPEED=23,VOLLEY_LIFE=2.2;
+import {volleyRay,bossWarningValid,bossWarningVisible,bossWarningProgress,VOLLEY_HIT_RADIUS} from './boss-patterns.mjs';
+export {VOLLEY_OFFSETS,VOLLEY_SPEED,VOLLEY_LIFE} from './boss-patterns.mjs';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const palette={'crosswind-corridor':0x91dedb,'afterburn-ignite':0xff9b3c,'road-hammer':0xffb465,'siege-target':0xffd06a,'asphalt-disc':0xffae66,'overcharge-field':0x7edbff,'payback-bolt':0xff6959,'singularity-collapse':0x9ed9ce,'sun-flare':0xffa84f,'sun-spark':0xfff2b0,'rear-warning':0xffaf62,'black-ice':0x87cfe6,'frost-corridor':0x92e9ff,fortune:0xffc84e,bloodsteel:0xeb4659,'supply-freeze':0xa9eaff,'supply-blast':0xff7859,mine:0xd7a36a,mortar:0xffad62,fuel:0xff813a,shield:0x88dbff,distance:0xd9b08b,charge:0x8fcaff,sentry:0xe9b17a,revenge:0xff7468,chain:0xc7a5ff,mark:0xff5447,vortex:0x99d9c8,radial:0xffbd70,rail:0xe9efff,rear:0xffae60,'boost-arc':0x65bcff,harpoon:0xc9b4a4,oil:0x746989,broadside:0xffca8c,seeker:0xef673f,repulsor:0x82c4ee,gun:0xffe3a0,scatter:0xffbf65,rocket:0xff843e,saw:0xe2e5d9,ricochet:0xb8efc7,pulse:0x65d5ff,drone:0x7eead3,tesla:0xb7b0ff,cleaver:0xf4e6bc,cryo:0x9deeff,repair:0x82e2a0,jam:0xc5a0ef,wreck:0xffa05a};
 export function fxColor(kind){return palette[kind]||0xffe1ab}
@@ -91,15 +92,19 @@ export function combatRenderSegments(s,visible=()=>true,budget=COMBAT_SEGMENT_CA
  const out=[];for(let i=groups.length-1;i>=0;i--)for(const q of groups[i].segments)out.push({...q,y:groups[i].e.y??.55,kind:groups[i].e.kind});
  return out;
 }
-export function warningShapes(s){const result=[];for(const e of s.enemies){if(e.hp<=0||e.frozen>0||!e.warning)continue;const kind=specialists[e.kind]?.ability,def=abilityDefs[kind];if(!def?.windup)continue;result.push({x:e.x,z:e.z,radius:def.radius??Math.max(2,(e.size||1)*2.5),angle:Math.PI/2-(e.chargeYaw??e.yaw??0),kind,progress:clamp(1-e.warning/def.windup,0,1)})}for(const q of s.bossWarnings||[])if(q.owner.hp>0&&!(q.owner.frozen>0)&&q.recycledAt===q.owner.recycledAt&&q.kind!=='volley')result.push({x:q.x,z:q.z,radius:q.radius,kind:'bomb',progress:clamp(1-q.life/q.total,0,1)});return result.sort((a,b)=>clearance(s,a)-clearance(s,b)||b.progress-a.progress).slice(0,WARNING_CAP)}
+export function warningShapes(s){const result=[];for(const e of s.enemies){if(e.hp<=0||e.frozen>0||!e.warning)continue;const kind=specialists[e.kind]?.ability,def=abilityDefs[kind];if(!def?.windup)continue;result.push({x:e.x,z:e.z,radius:def.radius??Math.max(2,(e.size||1)*2.5),angle:Math.PI/2-(e.chargeYaw??e.yaw??0),kind,progress:clamp(1-e.warning/def.windup,0,1)})}for(const q of s.bossWarnings||[])if(bossWarningVisible(q)&&q.kind==='artillery')result.push({x:q.x,z:q.z,radius:q.radius,kind:q.pattern==='boss'?'bracket':'artillery',progress:bossWarningProgress(q)});return result.sort((a,b)=>clearance(s,a)-clearance(s,b)||b.progress-a.progress).slice(0,WARNING_CAP)}
 export function projectileLook(kind){return ({gun:[.12,.12,.65],scatter:[.11,.11,.38],rocket:[.34,.34,.9],saw:[.75,.12,.75],ricochet:[.25,.25,.48],rear:[.14,.14,.65],broadside:[.19,.18,.65],seeker:[.28,.28,1.05],radial:[.28,.18,.48],'sun-flare':[.42,.22,.62],'sun-spark':[.10,.12,.85],'payback-bolt':[.28,.22,1.0]})[kind]||[.18,.18,.5]}
 
 // Warning rays share the exact origin, direction and travel budget of the fired volley.
 export function volleyWarnings(s){
- const out=[],len=VOLLEY_SPEED*VOLLEY_LIFE,volleys=(s.bossWarnings||[]).filter(q=>q.kind==='volley'&&q.owner.hp>0&&!(q.owner.frozen>0)&&q.recycledAt===q.owner.recycledAt);
- const ranked=volleys.map(q=>({q,d:Math.min(...VOLLEY_OFFSETS.map(offset=>clearance(s,{x:q.owner.x,z:q.owner.z,angle:q.angle+offset,radius:len,shape:'beam'})))})).sort((a,b)=>a.d-b.d||a.q.life-b.q.life);
- for(const {q} of ranked){if(out.length+VOLLEY_OFFSETS.length>VOLLEY_LINE_CAP)break;for(const offset of VOLLEY_OFFSETS){const a=q.angle+offset;out.push({x1:q.owner.x,z1:q.owner.z,x2:q.owner.x+Math.cos(a)*len,z2:q.owner.z+Math.sin(a)*len,progress:clamp(1-q.life/q.total,0,1),width:2.2})}}
- return out;
+ const road=s.roadSession?.road||s.roadRuntime,out=[];
+ for(const q of s.bossWarnings||[]){
+  if(q.kind!=='volley'||!bossWarningValid(q))continue;
+  const end=volleyRay(road,q.owner,q.angle);
+  out.push({x1:q.owner.x,z1:q.owner.z,x2:end.x,z2:end.z,progress:bossWarningProgress(q),width:2*VOLLEY_HIT_RADIUS,kind:'volley',sequence:q.sequence});
+ }
+ const distance=a=>clearance(s,{x:a.x1,z:a.z1,radius:Math.hypot(a.x2-a.x1,a.z2-a.z1),angle:Math.atan2(a.z2-a.z1,a.x2-a.x1),shape:'line'});
+ return out.sort((a,b)=>distance(a)-distance(b)||b.progress-a.progress).slice(0,VOLLEY_LINE_CAP);
 }
 
 export function attackLaneWarnings(s){
@@ -114,7 +119,7 @@ export function attackLaneWarnings(s){
  // Rank whole warning groups so a nearby charge cannot disappear behind remote volleys.
  const distance=a=>clearance(s,{x:a.x1,z:a.z1,radius:Math.hypot(a.x2-a.x1,a.z2-a.z1),angle:Math.atan2(a.z2-a.z1,a.x2-a.x1),shape:'line'});
  const volleys=volleyWarnings(s),groups=candidates.map(a=>[a]);
- for(let i=0;i<volleys.length;i+=VOLLEY_OFFSETS.length)groups.push(volleys.slice(i,i+VOLLEY_OFFSETS.length));
+ for(const lane of volleys)groups.push([lane]);
  const ranked=groups.map(lines=>({lines,d:Math.min(...lines.map(distance)),progress:lines[0].progress})).sort((a,b)=>a.d-b.d||b.progress-a.progress),out=[];
  for(const {lines} of ranked)if(out.length+lines.length<=VOLLEY_LINE_CAP)out.push(...lines);
  return out;

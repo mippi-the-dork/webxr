@@ -1,3 +1,4 @@
+import {bossWarningVisible,bossWarningProgress} from './boss-patterns.mjs';
 // Presentation-only equipment. The existing chassis remains the sole authority
 // for handling, collision and mass. Both renderers read the exact same kit.
 import {chassis} from './chassis.mjs';
@@ -84,7 +85,7 @@ export function enemyEquipment(kind){
 // One scan per frame; never mistake a canceled/recycled attack for a cue.
 export function enemyBossCues(s){
  const result=new Map();
- for(const q of s.bossWarnings||[])if(q.life>0&&q.owner?.hp>0&&!q.owner.frozen&&q.recycledAt===q.owner.recycledAt)result.set(q.owner,Math.max(0,Math.min(1,1-q.life/q.total)));
+ for(const q of s.bossWarnings||[])if(bossWarningVisible(q))result.set(q.owner,Math.max(result.get(q.owner)||0,bossWarningProgress(q)));
  return result;
 }
 export function enemyCue(e,bossProgress){
@@ -93,11 +94,13 @@ export function enemyCue(e,bossProgress){
  if(warn!==null)return {mode:'windup',ability:.65+.35*warn,boss:0};
  if(e.chargeTime>0)return {mode:'charge',ability:1,boss:0};
  if(bossProgress!==undefined)return {mode:'boss',ability:0,boss:.65+.35*bossProgress};
+ if(e.bossRecovery>0)return {mode:'recovery',ability:0,boss:0};
  if(e.kind==='repairer'&&e.abilityCooldown>3.65)return {mode:'repair',ability:1,boss:0};
  return {mode:'idle',ability:0,boss:0};
 }
 const blend=(from,to,t)=>{let c=0;for(const shift of [0,8,16])c|=Math.round(((from>>shift)&255)*(1-t)+((to>>shift)&255)*t)<<shift;return c};
 export function enemySignalColor(signal,cue,time=0){
+ if(cue.mode==='recovery'&&signal.channel==='boss')return blend(signal.color,0x423c38,.72);
  if(cue.mode==='frozen')return blend(signal.color,0x81c6e5,.74);
  const strength=cue[signal.channel]||0;
  // Lamps retain their signature color while inactive; a tell pulses brighter,

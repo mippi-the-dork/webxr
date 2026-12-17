@@ -17,7 +17,7 @@ for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','fi
  activateNew(s,s.grid,{id:'sentry'},v,'sentry');assert.equal(s.sentries.length,2);assert.ok(s.sentries.every(q=>road.contains(q)));
  activateSpecial(s,s.grid,{id:'oil'},v,'oil');activateSpecial(s,s.grid,{id:'mortar'},v,'mortar',outside);assert.equal(s.zones.length,4);assert.ok(s.zones.every(q=>road.contains(q)));
  const fuel={id:'fuel',fuelPose:{x:p.x-1,z:p.z,yaw:p.yaw}};assert.ok(layFuelTrail(s,fuel,v));assert.ok(s.fuelTrails.every(q=>road.contains(q,.3)));
- const boss={kind:'boss',hp:10,x:p.x,z:p.z,bossCooldown:0};tickBossAttack(s,boss,1/60);assert.equal(s.bossWarnings.length,1);assert.ok(road.contains(s.bossWarnings[0]));
+ const boss={kind:'boss',hp:10,x:p.x,z:p.z,bossCooldown:0};tickBossAttack(s,boss,1/60);assert.ok(s.bossWarnings.length>=1&&s.bossWarnings.length<=3);assert.ok(s.bossWarnings.every(q=>road.contains(q)));
  s.bossShots=[{...outside,vx:0,vz:0,life:2,damage:1}];tickBossProjectiles(s,1/60);assert.equal(s.bossShots.length,0);
  const boundary=road.boundary.segments.find(q=>{const dx=q.b.x-q.a.x,dz=q.b.z-q.a.z,l=Math.hypot(dx,dz);return l>1&&road.contains({x:(q.a.x+q.b.x)/2-dz/l*.5,z:(q.a.z+q.b.z)/2+dx/l*.5},.01)});
  // Lifecycle checks run independently of enemy movement and the director.
