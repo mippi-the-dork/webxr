@@ -173,7 +173,10 @@ export function battlefieldIntel(s){
  const playable=new Set(coords.filter((_,i)=>!s.tiles[i].wall).map(([q,r])=>q+','+r));
  const restricted=coords.filter(([q,r],i)=>!s.tiles[i].wall&&directions.filter(([a,b])=>playable.has((q+a)+','+(r+b))).length<=3).length;
  const aspect=Math.min(...spans)/Math.max(...spans);
- const shape=aspect<=.55?'Narrow':interiorGaps>0?'Gapped':tiles/envelope<.9?'Irregular':aspect<.85?'Elongated':'Compact';
+ // Compare against a full hexagon of the same maximum axial span, not a clipped envelope.
+ const radius=(Math.max(...spans)-1)/2;
+ const fullHex=1+3*radius*(radius+1);
+ const shape=aspect<=.55?'Narrow':interiorGaps>0?'Gapped':aspect<.85?'Elongated':tiles/fullHex<.85||tiles/envelope<.9?'Irregular':'Compact';
  const restrictedMovement=playable.size>0&&restricted/playable.size>=.45;
  const mean=units=>units.reduce((n,u)=>n+s.tiles[u.pos].h,0)/Math.max(1,units.length);
  const elevation=mean(players)-mean(enemies);
