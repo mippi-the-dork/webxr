@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PRODUCTION_LAYOUTS_V15} from '../hex-production-layouts-v15.mjs';
 import {encounterState} from '../hex-encounters.mjs';
-import {validState} from '../hex-combat.mjs';
+import {alive,act,actionSpec,clearLine,copy,distance,enemyAction,beginEnemy,reason,routes,unitActions,validState} from '../hex-combat.mjs';
 
 test('A3 elimination adaptation structural screening',()=>{
  const rows=[];
@@ -26,4 +26,73 @@ test('A3 elimination adaptation structural screening',()=>{
  }
  assert.equal(rows.length,24);
  console.log('A3_ELIMINATION_SCREEN '+JSON.stringify(rows));
+});
+
+// A bounded combat smoke study, not a balance model: two deterministic squad
+// policies use production action legality, resolution and enemy turns.
+const enemyHP=s=>alive(s).filter(u=>u.team==='enemy').reduce((n,u)=>n+u.hp,0);
+const playerHP=s=>alive(s).filter(u=>u.team==='player').reduce((n,u)=>n+u.hp,0);
+function combatChoice(s,u,policy){
+ const enemies=alive(s).filter(e=>e.team==='enemy');
+ const actions=unitActions(s,u.id);
+ const attacks=[];
+ for(const action of ['strike','shoot','shove','lower','pebble']){
+  if(!actions.includes(action))continue;
+  for(const e of enemies){
+   if(reason(s,u.id,action,e.pos))continue;
+   const trial=copy({...s,events:[],undo:null});
+   act(trial,u.id,action,e.pos);
+   const damage=enemyHP(s)-enemyHP(trial),cost=actionSpec(s,u.id,action).cost;
+   if(damage>0)attacks.push({action,target:e.pos,score:damage/cost+(!trial.units.find(v=>v.id===e.id).hp?3:0)+(policy==='focus'?(10-e.hp)*.08:0)});
+  }
+ }
+ if(attacks.length)return attacks.sort((a,b)=>b.score-a.score)[0];
+ const preferred=u.kind==='ranger'?3:u.kind==='geomancer'?2:1;
+ const positionScore=p=>{
+  const distances=enemies.map(e=>distance(s,p,e.pos));
+  const tactical=policy==='range'&&u.kind==='ranger'&&enemies.some(e=>distance(s,p,e.pos)<=4&&clearLine(s,p,e.pos))?2:0;
+  return -Math.min(...distances.map(d=>policy==='range'?Math.abs(d-preferred):d)) + tactical + s.tiles[p].h*.2;
+ };
+ const moves=[];
+ const origin=positionScore(u.pos);
+ for(const action of ['move','reposition','climb']){
+  if(!actions.includes(action)||u.ap<actionSpec(s,u.id,action).cost)continue;
+  for(const [target,r] of routes(s,u,action)){
+   const score=positionScore(target)-origin-(r.damage??0)*2;
+   if(score>0)moves.push({action,target,score});
+  }
+ }
+ return moves.sort((a,b)=>b.score-a.score||a.target-b.target)[0];
+}
+function combatTrial(row,policy){
+ const s=encounterState('v15-'+row.id,null,[],15,{...structuredClone(row.layout),objective:null});
+ const initialEnemyHP=enemyHP(s),initialPlayerHP=playerHP(s);
+ for(let round=0;round<20&&!s.outcome;round++){
+  for(const u of alive(s).filter(u=>u.team==='player')){
+   for(let step=0;step<8&&u.hp>0&&u.ap>0&&!s.outcome;step++){
+    const choice=combatChoice(s,u,policy);
+    if(!choice)break;
+    assert.ok(act(s,u.id,choice.action,choice.target).ok,row.id);
+    assert.ok(validState(s),row.id);
+   }
+  }
+  if(s.outcome)break;
+  assert.ok(beginEnemy(s),row.id);
+  for(let step=0;s.phase==='enemy'&&!s.outcome;step++){
+   assert.ok(step<50,`${row.id}: enemy phase did not terminate`);
+   enemyAction(s);
+   assert.ok(validState(s),row.id);
+  }
+ }
+ if(s.outcome==='victory')assert.equal(enemyHP(s),0,row.id);
+ if(s.outcome==='defeat')assert.equal(playerHP(s),0,row.id);
+ return {policy,outcome:s.outcome??'timeout',round:s.round,enemyDamage:initialEnemyHP-enemyHP(s),playerDamage:initialPlayerHP-playerHP(s),enemyHP:enemyHP(s),playerHP:playerHP(s)};
+}
+
+test('A3 elimination adaptation bounded combat screening',()=>{
+ const rows=PRODUCTION_LAYOUTS_V15.map(row=>({id:row.id,archetype:row.archetype,sourceObjective:row.objective,control:row.objective==='elimination',trials:['focus','range'].map(policy=>combatTrial(row,policy))}));
+ assert.equal(rows.filter(r=>r.control).length,2);
+ assert.equal(rows.filter(r=>!r.control).length,24);
+ for(const row of rows)assert.ok(row.trials.some(t=>t.outcome==='victory'),row.id+': neither policy completed elimination');
+ console.log('A3_ELIMINATION_COMBAT '+JSON.stringify(rows));
 });
