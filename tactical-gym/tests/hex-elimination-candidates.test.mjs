@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PRODUCTION_LAYOUTS_V15} from '../hex-production-layouts-v15.mjs';
+import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
 import {encounterState} from '../hex-encounters.mjs';
 import {alive,act,actionSpec,clearLine,copy,distance,enemyAction,beginEnemy,reason,routes,unitActions,validState} from '../hex-combat.mjs';
 
@@ -65,7 +65,7 @@ function combatChoice(s,u,policy){
  return moves.sort((a,b)=>b.score-a.score||a.target-b.target)[0];
 }
 function combatTrial(row,policy){
- const s=encounterState('v15-'+row.id,null,[],15,{...structuredClone(row.layout),objective:null});
+ const s=encounterState(row.base,null,[],15,{...structuredClone(row.layout),objective:null});
  const initialEnemyHP=enemyHP(s),initialPlayerHP=playerHP(s);
  for(let round=0;round<20&&!s.outcome;round++){
   for(const u of alive(s).filter(u=>u.team==='player')){
@@ -95,4 +95,28 @@ test('A3 elimination adaptation bounded combat screening',()=>{
  assert.equal(rows.filter(r=>!r.control).length,24);
  for(const row of rows)assert.ok(row.trials.some(t=>t.outcome==='victory'),row.id+': neither policy completed elimination');
  console.log('A3_ELIMINATION_COMBAT '+JSON.stringify(rows));
+});
+
+test('A4 formation candidate combat screening',()=>{
+ const rows=FORMATION_CANDIDATES_V15.map(row=>{
+  const s=encounterState(row.base,null,[],15,structuredClone(row.layout));
+  assert.ok(validState(s),row.id);
+  assert.equal(s.objective,null,row.id);
+  const players=s.units.filter(u=>u.team==='player'),enemies=s.units.filter(u=>u.team==='enemy');
+  const reachable=unit=>{
+   const seen=new Set([unit.pos]),queue=[unit.pos];
+   while(queue.length){
+    const i=queue.shift();
+    for(const [j,t] of Object.entries(s.tiles)){
+     const k=Number(j);
+     if(!seen.has(k)&&!t.wall&&distance(s,i,k)===1&&t.h-s.tiles[i].h<=1){seen.add(k);queue.push(k);}
+    }
+   }
+   return enemies.filter(e=>seen.has(e.pos)).length;
+  };
+  return {id:row.id,formation:row.formation,access:players.map(u=>({id:u.id,enemies:reachable(u)})),trials:['focus','range'].map(policy=>combatTrial(row,policy))};
+ });
+ console.log('A4_FORMATION_SCREEN '+JSON.stringify(rows));
+ assert.equal(rows.length,FORMATION_CANDIDATES_V15.length);
+ // Candidate losses are study results, not production regressions.
 });
