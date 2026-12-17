@@ -18,6 +18,7 @@ export function routeIntelligence(preview,{mystery=false}={}){
   tags.push(intel.size+' battlefield',intel.shape,'Squad: '+intel.playerFormation,'Enemies: '+intel.enemyFormation);
   if(intel.advantage)tags.push(intel.advantage);
   if(intel.closeContact)tags.push('Close contact');
+  if(intel.restrictedMovement)tags.push('Restricted movement');
   tags.push(...intel.terrain);
   if(p.objectiveSpan>=5)tags.push('Distributed objectives');
  }
