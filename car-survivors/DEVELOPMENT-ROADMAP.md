@@ -30,7 +30,7 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 | X2 | Implemented; XP-specific tests passed | Guarantee eligible enemy XP and exact conservation |
 | X3 | Implemented; validation pending | Spatial consolidation, tiers, offscreen relocation |
 | X4 | Implemented; validation pending | Salvage Magnet radius XP only; ordinary pickups/crates unaffected |
-| X5 | Planned | Rare global XP Magnet pickup, XP only |
+| X5 | Implemented; validation pending | Rare global XP Magnet pickup, XP only |
 | X6 | Planned | Economy validation |
 
 ## Phase 3 Mechanical identity
@@ -211,3 +211,6 @@ Replace farthest-orb overflow with remote donor consolidation into nearest non-a
 
 ## X3/X4 checkpoint
 Viewport projection with padded visibility, fallback radius, remote consolidation and white-hot XP cores implemented. X4 fixes ordinary supply and reward crate collection at the original unupgraded radius of 3; XP attraction retains build.magnet. Added supply isolation regression. Full execution and visual/performance verification pending. X5 global attraction remains planned.
+
+## X5 checkpoint
+Global XP Magnet marks existing XP for accelerated attraction, with credit on arrival and no supply/crate attraction. Existing vacuum ID retained. Initial speed floor 60 units/sec and distance-proportional speed; tuning and full regression pending. New drops after activation use ordinary attraction.
