@@ -10864,7 +10864,7 @@ FORMATION_CANDIDATES_V15.push(...[
      1,
      5,
      "breaker",
-     2
+     5
     ],
     [
      "m",
@@ -11614,7 +11614,7 @@ FORMATION_CANDIDATES_V15.push(...[
      "v",
      -1,
      -1,
-     0
+     3
     ],
     [
      "r",
@@ -18092,7 +18092,7 @@ FORMATION_CANDIDATES_V15.push(...[
      "v",
      -1,
      -1,
-     0
+     3
     ],
     [
      "r",
@@ -18602,7 +18602,7 @@ FORMATION_CANDIDATES_V15.push(...[
    ],
    "objective": null
   },
-  "formation": "opposing-lines"
+  "formation": "opposing-triangles"
  },
  {
   "id": "asymmetric-5-8-17-a4-combined-flanking",
@@ -19055,7 +19055,7 @@ FORMATION_CANDIDATES_V15.push(...[
    ],
    "objective": null
   },
-  "formation": "flanking"
+  "formation": "ranger-led-triangle"
  },
  {
   "id": "terrace-5-8-17-a4-combined-high-ground-defense",
@@ -19461,19 +19461,19 @@ FORMATION_CANDIDATES_V15.push(...[
      "v",
      -2,
      0,
-     0
+     3
     ],
     [
      "r",
      -2,
      1,
-     0
+     3
     ],
     [
      "g",
      -1,
      0,
-     0
+     3
     ]
    ],
    "enemies": [
@@ -19483,7 +19483,7 @@ FORMATION_CANDIDATES_V15.push(...[
      1,
      6,
      "sentinel",
-     3
+     0
     ],
     [
      "bo",
@@ -19499,7 +19499,7 @@ FORMATION_CANDIDATES_V15.push(...[
      1,
      5,
      null,
-     3
+     0
     ]
    ],
    "objective": null
@@ -19581,7 +19581,7 @@ FORMATION_CANDIDATES_V15.push(...[
      1,
      5,
      "breaker",
-     1
+     4
     ],
     [
      "m",
@@ -24015,7 +24015,7 @@ FORMATION_CANDIDATES_V15.push(...[
      1,
      5,
      "breaker",
-     2
+     5
     ],
     [
      "m",
