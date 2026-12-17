@@ -161,3 +161,6 @@ G4c regression and browser passed. Shared screen-space boss/reward/evolution mar
 
 ## G5b checkpoint
 G5a regression/browser passed. Marker bounds follow header/build/footer geometry (clamped on small viewports), overlay below HUD, overlapping markers try nearby positions before suppression, behind-camera projection uses camera-space direction. Added placement assertions. CI/live validation pending; next G6 interface consistency.
+
+## G6 checkpoint
+G5b regression/browser passed. Focused consistency pass: remove redundant native slot title assignment, prevent tooltip reopening when closing and restoring focus, dismiss help for hidden anchors including class-driven visibility, reinforce nonselectable game controls while preserving editable fields. Phase 1 implementation complete; live visual/touch verification and G6 CI pending. Next X1 XP conservation audit.
