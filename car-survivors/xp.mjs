@@ -45,4 +45,5 @@ export function fourthChance(luck){return Math.min(1,Math.max(0,(luck-1)*.5))}
 
 
 // Once attracted, a pickup follows the player until collected; raw XP remains in the drop ledger.
-export function collectXP(s,dt){const p=s.p,r=s.build.magnet;let collected=0;s.drops=s.drops.filter(d=>{let dx=p.x-d.x,dz=p.z-d.z,dist=Math.hypot(dx,dz);if(dist<=r)d.attracted=true;if(d.attracted&&dist>1.1){const move=Math.min(dist,Math.max(18,(p.velocity||0)+8)*dt);d.x+=dx/dist*move;d.z+=dz/dist*move;dist-=move}if(dist<=1.1){creditXP(s,d.value);collected+=d.value;return false}return true});return collected}
+export function attractAllXP(s){for(const d of s.drops){d.attracted=true;d.globalAttracted=true}}
+export function collectXP(s,dt){const p=s.p,r=s.build.magnet;let collected=0;s.drops=s.drops.filter(d=>{let dx=p.x-d.x,dz=p.z-d.z,dist=Math.hypot(dx,dz);if(dist<=r)d.attracted=true;if(d.attracted&&dist>1.1){const move=Math.min(dist,Math.max(d.globalAttracted?60:18,(p.velocity||0)+8,d.globalAttracted?dist*2:0)*dt);d.x+=dx/dist*move;d.z+=dz/dist*move;dist-=move}if(dist<=1.1){creditXP(s,d.value);collected+=d.value;return false}return true});return collected}
