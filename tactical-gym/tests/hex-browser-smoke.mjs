@@ -63,126 +63,46 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
  await classicPage.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');const r=e.newExpedition(8,null,12);if(r.classicRecoveryCamp!==1)throw Error('Classic recovery not active');r.battle.units.find(u=>u.id==='r').hp=0;r.battle.units.find(u=>u.id==='v').hp=1;r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('Classic fixture');localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));});
  await classicPage.reload();await classicPage.locator('#title-continue').click();await classicPage.locator('[data-camp=rescue-r]').waitFor();assert.equal(await classicPage.locator('.camp-location').count(),1);assert.equal(await classicPage.locator('[data-location=hearth]').count(),1);assert.equal(await classicPage.locator('[data-camp=rest-v]').count(),1);assert.equal(await classicPage.locator('[data-camp]').count(),3);assert.match(await classicPage.locator('[data-camp=rescue-r] .camp-health').textContent(),/0 → 4/);await classicPage.screenshot({path:'/tmp/tectonic-visual-review/classic-recovery-mobile.png'});await classicPage.locator('[data-camp=rescue-r]').click();await classicPage.locator('[data-route]').first().waitFor();await classicPage.reload();await classicPage.locator('#title-continue').click();await classicPage.locator('[data-route]').first().waitFor();assert.equal(await classicPage.locator('[data-camp]').count(),0);const classicSaved=await classicPage.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});assert.equal(classicSaved.hp.r,4);assert.equal(classicSaved.hp.v,4);assert.deepEqual(classicSaved.campHistory,[{stage:0,choice:'rescue-r'}]);assert.deepEqual(classicSaved.modifiers,[]);assert.deepEqual(classicErrors,[]);await classicPage.close();console.log('HEX CLASSIC RECOVERY PASS');
 
- // Versioned Refuge route entry, both renderers and browser save restoration.
- for(const version of [11,12]){
-  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
+ // Legacy saves activate current routes while preserving the battle already entered.
+ for(const [id,version,seeds] of [
+  ['refuge',11,[1,17,31,53,79,101]],['refuge',12,[1,17,31,53,79,101]],
+  ['stormcourt',12,[1,17,31,53,79,101]],['stormcourt',13,[1,17,31,53,79,101]],
+  ['farhaven',13,[5]],['farhaven',14,[5]]
+ ]){
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:'reduce'}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('http://localhost:8765/tactical-gym/');
-  await page.evaluate(async version=>{
+  const fixture=await page.evaluate(async({id,version,seeds})=>{
    const e=await import('/tactical-gym/hex-expedition.mjs');
-   // Match the seed and routing policy already verified by E6D3.
-   for(const seed of [1,17,31,53,79,101]){
+   for(const seed of seeds){
     const r=e.newExpedition(seed,null,36);r.layoutVersion=version;
     for(let i=0;i<35;i++){
-     r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('Refuge route fixture');
-     if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('Refuge camp fixture');
+     r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error(id+' reward fixture');
+     if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error(id+' camp fixture');
      const options=e.routeOptions(r);
-     if(options.includes('refuge')){localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));return;}
-     if(!e.enterNode(r,options[seed%options.length]))throw Error('Refuge entry fixture');
+     if(options.includes(id)){
+      if(!e.enterNode(r,id))throw Error(id+' historical entry fixture');
+      const saved=e.expeditionCheckpoint(r);localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(saved));
+      return {battle:saved.battle,currentVersion:e.newExpedition().layoutVersion};
+     }
+     if(!e.enterNode(r,options[seed%options.length]))throw Error(id+' entry fixture');
     }
    }
-   throw Error('Refuge not encountered');
-  },version);
+   throw Error(id+' not encountered');
+  },{id,version,seeds});
   await page.reload();await page.locator('#title-continue').click();
-  await page.locator('[data-route=refuge]').waitFor();
-  await page.screenshot({path:'/tmp/tectonic-visual-review/refuge-route-v'+version+'.png'});
-  await page.locator('[data-route=refuge]').click();
   await page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&Number(document.querySelector('#view').dataset.renderTriangles)>0);
-  assert.equal(await page.locator('.hex-world-unit').count(),6);
-  await page.screenshot({path:'/tmp/tectonic-visual-review/refuge-3d-v'+version+'.png'});
-  await page.locator('#view-mode').click();await page.locator('.tile').first().waitFor();assert.equal(await page.locator('.tile').count(),19);
-  await page.screenshot({path:'/tmp/tectonic-visual-review/refuge-2d-v'+version+'.png'});
+  assert.equal(await page.locator('.hex-world-unit').count(),fixture.battle.units.filter(u=>u.hp>0).length);
+  await page.screenshot({path:'/tmp/tectonic-visual-review/'+id+'-3d-v'+version+'.png'});
+  await page.locator('#view-mode').click();await page.locator('.tile').first().waitFor();assert.equal(await page.locator('.tile').count(),fixture.battle.coordinates.length);
+  await page.screenshot({path:'/tmp/tectonic-visual-review/'+id+'-2d-v'+version+'.png'});
   await page.reload();await page.locator('#title-continue').click();
   const saved=await page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});
-  assert.equal(saved.layoutVersion,version);assert.equal(saved.node,'refuge');
-  assert.deepEqual(saved.battle.coordinates[saved.battle.units.find(u=>u.id==='v').pos],version===12?[-1,-1]:[-1,0]);
-  assert.equal(saved.battle.tiles[saved.battle.coordinates.findIndex(([q,r])=>q===0&&r===0)].wall,version===11);
-  assert.deepEqual(errors,[]);await page.close();console.log('HEX REFUGE VERSION PASS',version);
+  assert.equal(saved.layoutVersion,fixture.currentVersion);assert.equal(saved.node,id);
+  for(const key of ['tiles','coordinates','units','objective'])assert.deepEqual(saved.battle[key],fixture.battle[key],id+' '+key+' changed during activation');
+  assert.deepEqual(errors,[]);await page.close();console.log('HEX LEGACY BATTLE MIGRATION PASS',id,version);
  }
- 
- // Versioned Storm Court route entry, both renderers and browser save restoration.
- for(const version of [12,13]){
-  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://localhost:8765/tactical-gym/');
-  await page.evaluate(async version=>{
-   const e=await import('/tactical-gym/hex-expedition.mjs');
-   // Match the seed and routing policy already verified by E6D19.
-   for(const seed of [1,17,31,53,79,101]){
-    const r=e.newExpedition(seed,null,36);r.layoutVersion=version;
-    for(let i=0;i<35;i++){
-     r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('Storm Court route fixture');
-     if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('Storm Court camp fixture');
-     const options=e.routeOptions(r);
-     if(options.includes('stormcourt')){localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));return;}
-     if(!e.enterNode(r,options[seed%options.length]))throw Error('Storm Court entry fixture');
-    }
-   }
-   throw Error('Storm Court not encountered');
-  },version);
-  await page.reload();await page.locator('#title-continue').click();
-  await page.locator('[data-route=stormcourt]').waitFor();
-  await page.screenshot({path:'/tmp/tectonic-visual-review/stormcourt-route-v'+version+'.png'});
-  await page.locator('[data-route=stormcourt]').click();
-  await page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&Number(document.querySelector('#view').dataset.renderTriangles)>0);
-  assert.equal(await page.locator('.hex-world-unit').count(),6);
-  await page.screenshot({path:'/tmp/tectonic-visual-review/stormcourt-3d-v'+version+'.png'});
-  await page.locator('#view-mode').click();await page.locator('.tile').first().waitFor();assert.equal(await page.locator('.tile').count(),61);
-  await page.screenshot({path:'/tmp/tectonic-visual-review/stormcourt-2d-v'+version+'.png'});
-  await page.reload();await page.locator('#title-continue').click();
-  const saved=await page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});
-  assert.equal(saved.layoutVersion,version);assert.equal(saved.node,'stormcourt');
-  const expected=await page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return e.encounterEntry(JSON.parse(localStorage.getItem(e.EXPEDITION_KEY)));});
-  assert.deepEqual(saved.battle.tiles,expected.tiles);
-  assert.deepEqual(saved.battle.units,expected.units);
-  const p=saved.battle.coordinates.findIndex(([q,r])=>q===3&&r===0);
-  assert.ok(p>=0);assert.equal(saved.battle.tiles[p].h,expected.tiles[p].h);
-  assert.deepEqual(errors,[]);await page.close();console.log('HEX STORM COURT VERSION PASS',version);
- }
- 
- // Versioned Far Haven route entry, both renderers and browser save restoration.
- for(const version of [13,14]){
-  const page=await browser.newPage({viewport:{width:390,height:844}}),errors=[];
-  page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://localhost:8765/tactical-gym/');
-  await page.evaluate(async version=>{
-   const e=await import('/tactical-gym/hex-expedition.mjs');
-   // Match the seed and routing policy already verified by E6D28.
-   for(const seed of [5]){
-    const r=e.newExpedition(seed,null,36);r.layoutVersion=version;
-    for(let i=0;i<35;i++){
-     r.battle.outcome='victory';if(!e.settleBattle(r)||!e.chooseReward(r,'skip'))throw Error('Far Haven route fixture');
-     if(e.campOptions(r).length&&!e.chooseCamp(r,'leave'))throw Error('Far Haven camp fixture');
-     const options=e.routeOptions(r);
-     if(options.includes('farhaven')){if(r.stage!==20)throw Error('Unexpected Far Haven fixture stage');localStorage.setItem(e.EXPEDITION_KEY,JSON.stringify(e.expeditionCheckpoint(r)));return;}
-     if(!e.enterNode(r,options[seed%options.length]))throw Error('Far Haven entry fixture');
-    }
-   }
-   throw Error('Far Haven not encountered');
-  },version);
-  await page.reload();await page.locator('#title-continue').click();
-  await page.locator('[data-route=farhaven]').waitFor();
-  await page.screenshot({path:'/tmp/tectonic-visual-review/farhaven-route-v'+version+'.png'});
-  await page.locator('[data-route=farhaven]').click();
-  await page.waitForFunction(()=>document.querySelector('#stage').dataset.view==='3d'&&Number(document.querySelector('#view').dataset.renderTriangles)>0);
-  assert.equal(await page.locator('.hex-world-unit').count(),6);
-  await page.screenshot({path:'/tmp/tectonic-visual-review/farhaven-3d-v'+version+'.png'});
-  await page.locator('#view-mode').click();await page.locator('.tile').first().waitFor();assert.equal(await page.locator('.tile').count(),61);
-  await page.screenshot({path:'/tmp/tectonic-visual-review/farhaven-2d-v'+version+'.png'});
-  await page.reload();await page.locator('#title-continue').click();
-  const saved=await page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return JSON.parse(localStorage.getItem(e.EXPEDITION_KEY));});
-  assert.equal(saved.layoutVersion,version);assert.equal(saved.node,'farhaven');
-  const expected=await page.evaluate(async()=>{const e=await import('/tactical-gym/hex-expedition.mjs');return e.encounterEntry(JSON.parse(localStorage.getItem(e.EXPEDITION_KEY)));});
-  assert.deepEqual(saved.battle.tiles,expected.tiles);
-  assert.deepEqual(saved.battle.units,expected.units);
-  assert.deepEqual(saved.battle.objective,expected.objective);
-  assert.equal(saved.battle.objective.kind,'rescue');
-  assert.equal(saved.battle.objective.escort,'g');
-  assert.equal(saved.battle.objective.limit,7);
-  if(version===14)assert.deepEqual(saved.battle.objective.zone.map(p=>saved.battle.coordinates[p]),[[4,-2]]);
-  assert.deepEqual(errors,[]);await page.close();console.log('HEX FAR HAVEN VERSION PASS',version);
- }
- 
+
  const v15Page=await browser.newPage({viewport:{width:1280,height:800},reducedMotion:'reduce'}),v15Errors=[];
  v15Page.on('pageerror',e=>v15Errors.push(e.message));
  await v15Page.goto('http://localhost:8765/tactical-gym/');
@@ -312,6 +232,15 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   const id=scouted.options[0],card=routePage.locator('[data-route="'+id+'"]');
   assert.equal(await card.locator('svg.route-miniature [data-coordinate]').count(),scouted.counts[id]);
   assert.equal(await routePage.locator('.route-choice button button').count(),0);
+  assert.ok(await routePage.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+3));
+  const layout=await routePage.locator('.route-choice').evaluateAll(nodes=>nodes.map(n=>{
+   const rect=n.getBoundingClientRect(),card=n.querySelector('.journey-route'),tags=n.querySelector('.route-keywords');
+   return {y:rect.y,overflow:card.scrollWidth>card.clientWidth+3,tagOverflow:[...tags.children].some(t=>t.getBoundingClientRect().right>tags.getBoundingClientRect().right+1)};
+  }));
+  assert.ok(layout.every(x=>!x.overflow&&!x.tagOverflow),'Route keyword overflow '+width);
+  assert.equal(new Set(layout.map(x=>Math.round(x.y))).size,width===390?scouted.options.length:1,'Route arrangement '+width);
+  const expectedTags=await card.locator('.route-keywords span').allTextContents();
+
 
   // S06 UI-B3: real route inspection must not commit or change persistence.
   const tip=routePage.locator('#hex-context-inspector');
@@ -333,6 +262,7 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   await routePage.locator('[data-inspect-route="'+id+'"]').click();await routePage.locator('.route-inspection').waitFor();
   assert.equal(await routePage.locator('.route-inspection [data-coordinate]').count(),scouted.counts[id]);
   assert.equal(await routePage.locator('.route-legend span').count(),6);
+  assert.deepEqual(await routePage.locator('.route-inspection .route-keywords span').allTextContents(),expectedTags);
   assert.equal(await routePage.evaluate(key=>localStorage.getItem(key),scouted.key),scouted.saved);
   await routePage.screenshot({path:'/tmp/tectonic-visual-review/route-inspection-'+width+'.png'});
   await routePage.getByRole('button',{name:'Back to routes',exact:true}).click();

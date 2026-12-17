@@ -1,5 +1,6 @@
 // Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
 import {PRODUCTION_LAYOUTS_V15,ELIMINATION_CANDIDATE_IDS_V15,FORMATION_CANDIDATES_V15} from './hex-production-layouts-v15.mjs';
+import {GEOMETRY_CANDIDATES_A5} from './hex-geometry-candidates-a5.mjs';
 const V15_BY_ID=new Map(PRODUCTION_LAYOUTS_V15.map(row=>['v15-'+row.id,row]));
 for(const id of ELIMINATION_CANDIDATE_IDS_V15){
  const source=V15_BY_ID.get('v15-'+id);
@@ -7,7 +8,7 @@ for(const id of ELIMINATION_CANDIDATE_IDS_V15){
  V15_BY_ID.set('v15-'+id+'-elimination',{...source,id:id+'-elimination',objective:'elimination',layout:{...structuredClone(source.layout),objective:null}});
 }
 // Screened formations use the same encounter registry, route and save contracts.
-for(const row of FORMATION_CANDIDATES_V15){
+for(const row of [...FORMATION_CANDIDATES_V15,...GEOMETRY_CANDIDATES_A5]){
  const id='v15-'+row.id;
  if(V15_BY_ID.has(id))throw Error('Duplicate formation encounter '+id);
  V15_BY_ID.set(id,row);
@@ -181,7 +182,7 @@ export function encounterMetadata(id){
  assassinate:'Defeat the marked enemy within '+limit+' rounds'
  };
  const source=row.formation?PRODUCTION_LAYOUTS_V15.find(source=>row.id.startsWith(source.id+'-')):null;
- const name=row.formation?(V15_SOURCE_NAMES.get(source?.id)??formationTitle(row.archetype))+' · '+formationTitle(row.formation)+(kind==='elimination'?'':' · '+formationTitle(kind)):id.endsWith('-elimination')?V15_SOURCE_NAMES.get(row.id.slice(0,-12))+' Skirmish':V15_SOURCE_NAMES.get(row.id);
+ const name=row.name??(row.formation?(V15_SOURCE_NAMES.get(source?.id)??formationTitle(row.archetype))+' · '+formationTitle(row.formation)+(kind==='elimination'?'':' · '+formationTitle(kind)):id.endsWith('-elimination')?V15_SOURCE_NAMES.get(row.id.slice(0,-12))+' Skirmish':V15_SOURCE_NAMES.get(row.id));
  return {name,goal:goals[kind],brief:goals[kind]+(kind==='elimination'||kind==='survive'||kind==='defend'||kind==='escort'||kind==='rescue'||kind==='patrol'||kind==='rallypoint'||kind==='assassinate'?'.':'. Round limit: '+limit+'.'),archetype:row.archetype,opening:row.opening,...(row.formation?{formation:row.formation}:{})};
 }
 

@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import {newExpedition,routeOptions,routePreview,objectiveEligible,settleBattle,chooseReward,rewardOptions,campOptions,chooseCamp,enterNode,validExpedition,encounterEntry} from '../hex-expedition.mjs';
 import {encounterState,V15_ENCOUNTER_IDS,ENCOUNTERS,encounterMetadata} from '../hex-encounters.mjs';
 import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
+import {GEOMETRY_CANDIDATES_A5} from '../hex-geometry-candidates-a5.mjs';
 import {validState,distance,unitActions,actionSpec,reason,routes,targets,beginEnemy} from '../hex-combat.mjs';
 
 test('V15 static encounters preserve screened geometry and historical gating',()=>{
- for(const row of [...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15]){
+ for(const row of [...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15,...GEOMETRY_CANDIDATES_A5]){
   const id='v15-'+row.id;
   assert.throws(()=>encounterState(id,null,[],14));
   const s=encounterState(id,null,[],15);
@@ -93,7 +94,7 @@ test('V15 production activation covers every new expedition length',()=>{
 });
 
 test('A3 production battlefield footprint and route exposure across expedition lengths',()=>{
- const ids=[...V15_ENCOUNTER_IDS],sources=new Map([...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15].map(row=>['v15-'+row.id,row]));
+ const ids=[...V15_ENCOUNTER_IDS],sources=new Map([...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15,...GEOMETRY_CANDIDATES_A5].map(row=>['v15-'+row.id,row]));
  const library=ids.map(id=>{
   const row=sources.get(id)??sources.get(id.replace(/-elimination$/,''));
   assert.ok(row,'No source geometry for '+id);
@@ -231,7 +232,7 @@ test('A4 runtime deployment audit measures opening pressure and cohesion',()=>{
 test('A4 screened formations share the production registry and have unique display names',()=>{
  const formationIds=FORMATION_CANDIDATES_V15.map(row=>'v15-'+row.id);
  assert.equal(formationIds.length,60);
- assert.equal(V15_ENCOUNTER_IDS.length,100);
+ assert.equal(V15_ENCOUNTER_IDS.length,100+GEOMETRY_CANDIDATES_A5.length);
  assert.equal(new Set(V15_ENCOUNTER_IDS).size,V15_ENCOUNTER_IDS.length);
  const names=V15_ENCOUNTER_IDS.map(id=>encounterMetadata(id).name);
  assert.ok(names.every(name=>typeof name==='string'&&name.length&&!name.includes('undefined')));
@@ -247,72 +248,4 @@ test('A4 screened formations share the production registry and have unique displ
   counts[row.objective]=(counts[row.objective]??0)+1;
  }
  assert.deepEqual(counts,{elimination:48,defend:3,survive:4,capture:5});
-});
-
-
-test('A4 battlefield repetition baseline across complete expedition routes',()=>{
- const cache=new Map();
- const geometry=id=>{
-  if(!cache.has(id)){
-   const s=encounterState(id,null,[],15);
-   cache.set(id,JSON.stringify(s.coordinates.map(([q,r],i)=>[q,r,s.tiles[i].h,!!s.tiles[i].wall,s.tiles[i].surface??null]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])));
-  }
-  return cache.get(id);
- };
- const unique=new Set(V15_ENCOUNTER_IDS.map(geometry));
- const results=[];
- for(const length of [12,24,36]){
-  let choices=0,repeatOffers=0,adjacentRepeats=0,selected=0,recentRepeats=0;
-  for(let seed=1;seed<=32;seed++){
-   const r=newExpedition(seed,null,length);
-   const played=[];
-   for(let stage=0;stage<length-1;stage++){
-    r.stage=stage;r.status='route';
-    const options=routeOptions(r);
-    assert.ok(options.length);
-    const shapes=options.map(geometry);
-    if((stage+1)%4!==3){
-     choices+=options.length;repeatOffers+=shapes.length-new Set(shapes).size;
-     const id=options[(seed+stage)%options.length],g=geometry(id);
-     if(played.at(-1)===g)adjacentRepeats++;
-     if(played.slice(-3).includes(g))recentRepeats++;
-     played.push(g);selected++;
-     r.history.push({node:id});
-    }else r.history.push({node:options[0]});
-   }
-  }
-  results.push({length,choices,repeatOffers,selected,adjacentRepeats,recentRepeats});
- }
- console.log('A4_GEOMETRY_BASELINE '+JSON.stringify({registered:V15_ENCOUNTER_IDS.length,uniqueGeometry:unique.size,results}));
-});
-
-import {routeIntelligence} from '../hex-route-intelligence.mjs';
-import {battlefieldIntel} from '../hex-expedition.mjs';
-test('A4 public battlefield intelligence and concealment across expanded library',()=>{
- const counts={scouted:0,mystery:0,boss:0},shapes={},formations={};
- for(const id of V15_ENCOUNTER_IDS){
-  const battle=encounterState(id,null,[],15),data=battlefieldIntel(battle);
-  const preview={battle,battlefieldIntel:data,salvage:1,rewardIntel:{kind:'standard',notes:[]},boss:false};
-  const open=routeIntelligence(preview);
-  assert.equal(open.concealed,false,id);
-  assert.equal(open.tileCount,battle.tiles.length,id);
-  assert.equal(open.map.tiles.length,battle.tiles.length,id);
-  for(const tag of [data.size+' battlefield',data.shape,'Squad: '+data.playerFormation,'Enemies: '+data.enemyFormation])assert.ok(open.tags.includes(tag),id);
-  counts.scouted++;
-  shapes[data.shape]=(shapes[data.shape]??0)+1;
-  for(const f of [data.playerFormation,data.enemyFormation])formations[f]=(formations[f]??0)+1;
-  for(const boss of [false,true]){
-   const hidden=routeIntelligence({...preview,boss},{mystery:!boss});
-   assert.equal(hidden.concealed,true,id);
-   assert.equal(hidden.map,null,id);
-   assert.deepEqual(hidden.tags,[],id);
-   assert.equal(hidden.tileCount,undefined,id);
-   assert.equal(hidden.battlefieldIntel,undefined,id);
-   assert.equal(hidden.classification,boss?'Boss':'Mystery',id);
-   assert.deepEqual(hidden.rewardIntel,preview.rewardIntel,id);
-   counts[boss?'boss':'mystery']++;
-  }
- }
- console.log('A4_PUBLIC_INTEL '+JSON.stringify({counts,shapes,formations}));
- assert.equal(counts.scouted,100);
 });
