@@ -13,7 +13,7 @@ import {tickHazards} from './stage-hazards.mjs';
 import {tickWeaponMetrics} from './telemetry.mjs';
 import {tickAbility} from './enemy-abilities.mjs';
 import {traits,traitBonuses} from './traits.mjs';
-import {contact} from './ramming.mjs';
+import {contact,ramContact} from './ramming.mjs';
 import {handling} from './handling.mjs';
 import {VEHICLE_SCALE,boost} from './driving.mjs';
 import {collectXP} from './xp.mjs';
@@ -46,7 +46,7 @@ s.grid.rebuild(s.enemies);let nearest=null,best=Infinity;
   if(e.kx||e.kz){const q=resolveSweptRoadDisplacement(road,e,{x:e.x+(e.kx||0)*dt,z:e.z+(e.kz||0)*dt},{margin:vehicleClearance(e)});Object.assign(e,q.point);e.kx=(e.kx||0)*Math.exp(-8*dt);e.kz=(e.kz||0)*Math.exp(-8*dt)}
   resolveRoadMotion(s,e,{x:e.x,z:e.z},dt);
   const d=Math.hypot(e.x-p.x,e.z-p.z);if(d<best){nearest=e;best=d}
-  if(d<.9*((e.size||VEHICLE_SCALE)+(p.size||VEHICLE_SCALE))&&contact(s,e,dt))s.nitro=Math.min(s.stats.nitroCapacity,s.nitro+(s.stats.ramRefund||0));
+  if((d<.9*((e.size||VEHICLE_SCALE)+(p.size||VEHICLE_SCALE))||ramContact(s,e))&&contact(s,e,dt))s.nitro=Math.min(s.stats.nitroCapacity,s.nitro+(s.stats.ramRefund||0));
  }
 }
 if(profile)mark=profile.phase('contacts',mark);s.grid.rebuild(s.enemies);s.propGrid.rebuild(s.props.filter(p=>p.hp>0));if(profile)mark=profile.phase('spatialIndex',mark);if(running)tickWeapons(s,s.grid,nearest,best,dt);else resetFuelEmitters(s);tickTraps(s,s.grid,dt);tickZones(s,s.grid,dt);

@@ -26,7 +26,7 @@ export function dropXP(s,x,z,value){
   }
   if(recipient){
     recipient.value+=donor.value;
-    Object.assign(donor,{x,z,value,attracted:false});
+    Object.assign(donor,{x,z,value,attracted:false,globalAttracted:false});
     return
   }
   // All or nearly all orbs are already in flight: preserve their trajectories.

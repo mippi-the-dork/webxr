@@ -1,6 +1,6 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next X3 spatial consolidation, tiers and relocation. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
+Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next G7/U3e/U5a upgrade cards and tooltip correction, then M1–M6 weapon/evolution mechanics. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -28,10 +28,10 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 |---|---|---|
 | X1 | Complete | Audit missing visible XP drops |
 | X2 | Implemented; XP-specific tests passed | Guarantee eligible enemy XP and exact conservation |
-| X3 | Implemented; validation pending | Spatial consolidation, tiers, offscreen relocation |
-| X4 | Implemented; validation pending | Salvage Magnet radius XP only; ordinary pickups/crates unaffected |
-| X5 | Implemented; validation pending | Rare global XP Magnet pickup, XP only |
-| X6 | Planned | Economy validation |
+| X3 | Capacity consolidation tested; live visuals/relocation review pending | Spatial consolidation, tiers, offscreen relocation |
+| X4 | Implemented; regression passed | Salvage Magnet radius XP only; ordinary pickups/crates unaffected |
+| X5 | Implemented; regression passed; live presentation check pending | Rare global XP Magnet pickup, XP only |
+| X6 | Focused regression passed; live pacing review V3 | Economy validation |
 
 ## Phase 3 Mechanical identity
 
@@ -45,7 +45,7 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 | M6 | Planned | Evolution descriptions, effects, audio, overclock progression |
 | M7 | Planned | Enemy silhouettes, specialists, pursuit/interception, formations |
 | M8 | Planned | Boss identities, staggered missile volleys, telegraphs |
-| M9 | Planned | Longer acceleration, handling, nitro |
+| M9 | M9a implemented and focused tests passed; broader handling planned | Longer acceleration, handling, nitro |
 | M10 | Planned | Engine audio communicates speed/load/acceleration |
 | M11 | Planned | Rain parallax, far/mid/near camera response |
 
@@ -104,7 +104,7 @@ Primary information must be visible without a tooltip; secondary details on dema
 | V7 | Planned | Campaign/persistence regression |
 
 ## Next actionable task
-X3: offscreen-safe consolidation and redistribution, improved tiers and white-hot XP presentation. Then X4–X6, including new playtest requirements below. Address desktop upgrade overflow/layout early as a focused usability correction; full UI overhaul remains Phase 6.
+G7/U3e/U5a: focused desktop upgrade cards and cursor-relative tooltip correction, then the weapon and evolution audit/redesign (M1–M6). Live XP presentation and pacing review remain part of V3/V6; verify relative-mass ram feel during handling pass M9.
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
@@ -214,3 +214,9 @@ Viewport projection with padded visibility, fallback radius, remote consolidatio
 
 ## X5 checkpoint
 Global XP Magnet marks existing XP for accelerated attraction, with credit on arrival and no supply/crate attraction. Existing vacuum ID retained. Initial speed floor 60 units/sec and distance-proportional speed; tuning and full regression pending. New drops after activation use ordinary attraction.
+
+
+## X6 / X5b / M9a checkpoint
+Focused automated XP regression passed: 2,000 post-cap drops, raw ledger after each drop, all/nearly-all attracted saturation, preservation of visible orbs using camera classification, moving-target global collection with a late ordinary drop, growth and milestone accounting, actual crate/supply isolation, sequential level choices with XP carryover. Capacity remains 400; if no two stationary offscreen orbs are available, closest-orb fallback preserves value and trajectories at the cost of exact death locality. Proactive relocation of accumulated XP below capacity and on-device appearance/pacing are not validated by these fixtures. Existing reward audio aggregates XP collections and rate-limits the pickup cue (0.15 seconds); global activation plays its own cue. Freeze and shockwave use the shared bounded cosmetic ring batch in 2D and 3D, expanding from actual pickup coordinates. Freeze keeps global targeting and sweeps to the furthest affected enemy; shockwave damage and ring both use the 35-unit pickup-centered radius, damage applied immediately. No added wave collision simulation.
+
+M9a: Removed relative nominal-size eligibility entirely. Boost, 6 units/sec speed, frontal dot >0.55 and 0.65-second per-target cooldown retained. Existing damage scales by player mass times clamp(sqrt(player mass / enemy mass), 0.35, 2.5); knockback and speed loss retain relative mass scaling. Existing enemy ram resistance retained. Added boost-only oriented chassis overlap detection beyond legacy nominal-radius contacts; ordinary contact damage radius unchanged. Focused tests cover light/heavy/boss targets, equal mass, bounds, front/rear, off-axis, low speed, no boost, cooldown, telemetry and production-step light vehicle versus heavy truck. Numeric tuning provisional; no live playtest yet.
