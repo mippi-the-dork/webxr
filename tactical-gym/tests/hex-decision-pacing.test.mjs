@@ -40,7 +40,7 @@ function sample(length,seed,policy){
   assert.ok(enterNode(r,routes[(seed+i)%routes.length]));assert.ok(validExpedition(r));
  }
  assert.equal(r.status,'victory');assert.equal(m.reward,length);assert.equal(m.route,length-1);
- assert.equal(m.camp,length===12?0:length*3/4);assert.ok(m.maxSequence<=4);
+ assert.equal(m.camp,length*3/4);assert.ok(m.maxSequence<=4);
  return {...m,total:m.reward+m.route+m.camp+m.paid};
 }
 test('S05-E4A strategic decision frequency baseline across expedition lengths and attrition profiles',()=>{
