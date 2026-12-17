@@ -241,7 +241,7 @@ test('route reward intelligence distinguishes eligibility and act recovery witho
  assert.ok(!routeRewardIntel(r,3,null).notes.some(n=>n.includes('Legendary')));
  assert.ok(!routeRewardIntel(r,23,null).notes.some(n=>n.startsWith('Act clear:')));
  r.modifiers.push('tempo-v');assert.ok(!routeRewardIntel(r,7,null).notes.includes('AP Stone opportunity'));
- const classic=newExpedition(17,null,12);assert.ok(!routeRewardIntel(classic,7,null).notes.some(n=>n.startsWith('Act clear:')));
+ const classic=newExpedition(17,null,12);assert.ok(routeRewardIntel(classic,7,null).notes.some(n=>n.startsWith('Act clear:')));
 });
 
 import {campPreview,validExpedition} from '../hex-expedition.mjs';
