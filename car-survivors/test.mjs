@@ -319,3 +319,6 @@ import {tooltipPosition} from './tooltips.mjs';
 {const v={width:320,height:240},size={width:200,height:80};assert.deepEqual(tooltipPosition({left:0,top:10,bottom:30,width:20},size,v),{left:8,top:40});assert.deepEqual(tooltipPosition({left:300,top:200,bottom:220,width:20},size,v),{left:112,top:110});}
 
 assert.deepEqual(tooltipPosition({left:20,top:100,bottom:140,width:30},{width:100,height:180},{width:320,height:240}),{left:60,top:30});
+
+import {ingredientPresentation} from './item-presentation.mjs';
+assert.equal(ingredientPresentation({current:0,next:0,required:4}).marker,'○');assert.equal(ingredientPresentation({current:0,next:1,required:4,offered:true}).marker,'+');assert.equal(ingredientPresentation({current:3,next:4,required:4,offered:true}).state,'completes-next');assert.equal(ingredientPresentation({current:4,next:4,required:4}).state,'complete');assert.equal(ingredientPresentation({current:2,next:2,required:4}).owned,true);

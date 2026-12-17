@@ -123,3 +123,6 @@ G1c regression and browser smoke passed (49943606985, 49943606983), covering U3a
 
 ## U3c checkpoint
 U3b regression and browser smoke passed (49945329737, 49945329794). Tooltip placement now tries side positions before overlapping anchor; explicit details are pinned, scrollable, dismissible with close/Escape/outside press, with expanded state and focus restoration. Touch HUD tap pins rather than toggling off focus-opened help. Pending CI and direct interaction testing. Transient hover content remains noninteractive and height-limited; long details use explicit controls.
+
+## G1d checkpoint
+U3c regression and browser smoke passed (49956681549, 49956681627). Compact wrapping ingredient tiles reuse item icons, ownership markers, current/result rank and requirement. Full status explanations retained in shared tooltip and accessible labels. Added pure state assertions. No recipe or balance changes. CI and visual validation pending.
