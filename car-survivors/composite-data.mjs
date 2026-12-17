@@ -12,7 +12,7 @@ export const composites=[
       "road-drill",
       "shock-ram"
     ],
-    "desc": "Distance-powered frontal strikes and Nitro electrical arcs",
+    "desc": "Stores distance-built impacts and releases a traveling frontal shock front under Nitro.",
     "tier": 1
   },
   {
@@ -27,7 +27,7 @@ export const composites=[
       "tailgun",
       "crossfire"
     ],
-    "desc": "Rear fire and alternating broadside volleys",
+    "desc": "Paired side volleys pull struck enemies toward a rear corridor, then converge follow-up fire there.",
     "tier": 1
   },
   {
@@ -42,7 +42,7 @@ export const composites=[
       "wreck-bomb",
       "arc-chain"
     ],
-    "desc": "Marks targets and chains lightning through enemy groups",
+    "desc": "Marks living targets before a lightning chain prioritizes and detonates the marks it reaches.",
     "tier": 1
   },
   {
@@ -57,7 +57,7 @@ export const composites=[
       "gun-nest",
       "demolition"
     ],
-    "desc": "Deployable guns and delayed artillery impacts",
+    "desc": "Mobile escorts designate targets for artillery; that impact authorizes a limited escort burst.",
     "tier": 2
   },
   {
@@ -72,7 +72,7 @@ export const composites=[
       "singularity",
       "mass-extinction"
     ],
-    "desc": "Pulls enemies together and marks them for explosive destruction",
+    "desc": "A moving singularity gathers and marks enemies, then detonates surviving marks inside its collapse.",
     "tier": 2
   },
   {
@@ -89,7 +89,7 @@ export const composites=[
       "nitro-wrath",
       "overcharge"
     ],
-    "desc": "Distance, Nitro and speed-powered attacks in one assembly",
+    "desc": "Cruise distance, sustained Nitro and a damaging ram unlock a moving frontal discharge in sequence.",
     "tier": 2
   },
   {
@@ -106,7 +106,7 @@ export const composites=[
       "furnace",
       "black-ice"
     ],
-    "desc": "Rearward volleys with burning trails and traction-reducing lubricant",
+    "desc": "Rear volleys ignite freshly laid oil strips; spreading fire subsides into slippery road hazards.",
     "tier": 2
   },
   {
@@ -123,7 +123,7 @@ export const composites=[
       "singularity",
       "mass-extinction"
     ],
-    "desc": "Four coordinated attack systems combine territorial control and chain destruction",
+    "desc": "Escorts designate a zone where an anchor gathers and marks enemies, artillery strikes, and marks collapse in staggered bursts.",
     "tier": 3
   }
 ];

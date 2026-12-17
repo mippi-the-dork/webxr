@@ -96,3 +96,7 @@ A meaningful evolution changes attack delivery, spatial behavior, target selecti
 - First implementation group: Machine Gun magazine/reload, Bulletstorm split and Buckshot Storm rotor. Later groups: road wave geometry, moving fuel wake, allied convoy and guided cluster carriers; then the other single evolutions and coordinated composites. M4a crate contract is independent, but must precede final reward presentation.
 
 All unimplemented rows are design proposals, not live behavior. Exact tuning and asset direction require playtesting.
+
+## Implementation checkpoint: coordinated composites
+
+All eight composite plans above now execute through their own controllers in `composite-combat.mjs`, with dedicated stat profiles in `composite-progression.mjs` and regression coverage in `test-composite-coordination.mjs`. Ingredient IDs and recipes remain unchanged; ingredient mounts are presentation lineage, not independent attacks. Rank/overclock tuning is provisional. Designated carrier artillery currently uses timed impact and shared VFX rather than a new carrier or artillery projectile model. Existing procedural effects and signature audio are reused; in-game audiovisual and balance validation are still required.

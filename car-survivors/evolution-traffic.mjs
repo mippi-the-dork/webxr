@@ -58,7 +58,7 @@ export function layBlackIce(s,w,v,forward){
  s.zones.push({kind:'black-ice',source:w.id,x:(a.x+b.x)/2,z:(a.z+b.z)/2,a,b,radius:v.iceWidth,life:v.life,total:v.life,cure:v.cureDelay,slip:v.slipStrength,damage:v.damage,timer:0,entered:new WeakSet()});
 }
 function segmentDistance(e,a,b){const dx=b.x-a.x,dz=b.z-a.z,t=Math.max(0,Math.min(1,((e.x-a.x)*dx+(e.z-a.z)*dz)/Math.max(.0001,dx*dx+dz*dz)));return Math.hypot(e.x-a.x-dx*t,e.z-a.z-dz*t)}
-export function tickBlackIce(s,grid,z,dt){
+export function tickBlackIce(s,grid,z,dt){if(z.burningUntil>(s.evolutionClock||0))return;
  z.cure-=dt;z.timer-=dt;const pulse=z.timer<=0;if(pulse){z.timer=.5;line(s,z.cure>0?'oil':'black-ice',z.a,z.b,.55,z.radius)}
  const length=dist(z.a,z.b);
  for(const e of grid.near(z.x,z.z,length/2+z.radius)){

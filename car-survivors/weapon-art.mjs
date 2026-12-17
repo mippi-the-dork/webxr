@@ -61,10 +61,11 @@ export function sawVisual(b,time){
  return {angle,r,teeth:Array.from({length:8},(_,i)=>{const a=angle+i*Math.PI/4;return {x:b.x+Math.cos(a)*r,z:b.z+Math.sin(a)*r,yaw:Math.PI/2-a}})};
 }
 
- // Read-only presentation of actual activation state. Composite components retain independent charge.
+ // Read-only presentation of actual activation state. Composite displays use their shared controller charge.
  export function chargeReadout(m,s){
  if(!['charge','distance','revenge','boost-arc'].includes(m.behavior))return null;
  const w=(s.weapons||[]).find(w=>w.id===m.owner);if(!w)return null;
+ if(w.id==='road-hammer'||w.id==='redline'){const v=weaponStats(w.id,w.rank,s.stats);return {fraction:clamp01(w.id==='road-hammer'?(w.hammerCharge||0)/v.chargeDistance:w.charge||0),enabled:s.engine!=='off'&&s.engine!=='cranking',color:w.id==='redline'?(w.redlineField?0xff6633:w.redlinePhase==='impact'?0xffb347:w.redlinePhase==='boost'?0x84cfff:0xe6b482):0x84cfff}}
  const part=componentStats(w.id,w.rank,s.stats).find(p=>p.id===m.id);
  const v=part?.stats||weaponStats(w.id,w.rank,s.stats),state=part?w.componentState?.[m.id]:w;
  const kind=m.behavior;
