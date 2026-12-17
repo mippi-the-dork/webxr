@@ -20,7 +20,7 @@ test('E6D1 V12 Refuge matches accepted experiment and preserves V11',()=>{
 test('E6D1 new expeditions use V15 and saved V11 encounter entry remains stable',()=>{
  for(const length of [12,24,36]){
   const fresh=newExpedition(42,null,length);
-  assert.equal(fresh.layoutVersion,length===36?15:14);assert.ok(validExpedition(fresh));
+  assert.equal(fresh.layoutVersion,15);assert.ok(validExpedition(fresh));
   const old=JSON.parse(JSON.stringify({...fresh,layoutVersion:11}));assert.ok(validExpedition(old));
   for(const [run,version] of [[fresh,fresh.layoutVersion],[old,11]]){
    const entry=encounterEntry({...run,node:'refuge'});
@@ -65,7 +65,7 @@ test('E6D18 V13 changes only accepted Storm Court elevation',()=>{
  }
  for(const length of [12,24,36]){
   const fresh=newExpedition(42,null,length);
-  assert.equal(fresh.layoutVersion,length===36?15:14);assert.ok(validExpedition(fresh));
+  assert.equal(fresh.layoutVersion,15);assert.ok(validExpedition(fresh));
   for(const version of [11,12,13]){
    const run={...fresh,layoutVersion:version,node:'stormcourt'};
    const expected=encounterState('stormcourt',run.hp,run.modifiers,version);
