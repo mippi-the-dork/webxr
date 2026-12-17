@@ -312,5 +312,8 @@ test('A6 expedition stage exposure and progression baseline',()=>{
   assert.ok(stages.every(s=>s.samples===32));
   results.push({length,stages});
  }
- console.log('A6_STAGE_EXPOSURE '+JSON.stringify(results));
+ // Keep each stage independently parseable within CI log line limits.
+ for(const {length,stages} of results)for(const stage of stages)
+  console.log('A6_STAGE_EXPOSURE_ROW '+JSON.stringify({length,...stage}));
+ console.log('A6_STAGE_EXPOSURE_SUMMARY '+JSON.stringify(results.map(({length,stages})=>({length,stages:stages.length,samples:stages.reduce((n,s)=>n+s.samples,0),offers:stages.reduce((n,s)=>n+Object.values(s.offers).reduce((a,b)=>a+b,0),0)}))));
 });
