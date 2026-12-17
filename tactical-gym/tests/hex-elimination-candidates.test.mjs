@@ -101,7 +101,7 @@ test('A4 formation candidate combat screening',()=>{
  const rows=FORMATION_CANDIDATES_V15.map(row=>{
   const s=encounterState(row.base,null,[],15,structuredClone(row.layout));
   assert.ok(validState(s),row.id);
-  assert.equal(s.objective,null,row.id);
+  assert.equal(s.objective?.kind??'elimination',row.objective,row.id);
   const players=s.units.filter(u=>u.team==='player'),enemies=s.units.filter(u=>u.team==='enemy');
   const reachable=unit=>{
    const seen=new Set([unit.pos]),queue=[unit.pos];
@@ -114,7 +114,7 @@ test('A4 formation candidate combat screening',()=>{
    }
    return enemies.filter(e=>seen.has(e.pos)).length;
   };
-  return {id:row.id,formation:row.formation,access:players.map(u=>({id:u.id,enemies:reachable(u)})),trials:['focus','range'].map(policy=>combatTrial(row,policy))};
+  return {id:row.id,formation:row.formation,access:players.map(u=>({id:u.id,enemies:reachable(u)})),trials:row.objective==='elimination'?['focus','range'].map(policy=>combatTrial(row,policy)):[]};
  });
  console.log('A4_FORMATION_SCREEN '+JSON.stringify(rows));
  assert.equal(rows.length,FORMATION_CANDIDATES_V15.length);
