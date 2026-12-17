@@ -81,7 +81,7 @@ Updated 2026-12-16. Current: G1a, shared upgrade identity and numeric formatting
 |---|---|---|
 | U1 | Planned | Full interface audit: information hierarchy, text density, interaction cost, game-like visual language, screen inventory |
 | U2 | Planned | Shared game UI design system: typography, icons, panels, controls, states, focus, responsive layout |
-| U3 | Planned | Advanced contextual tooltips: hover, keyboard focus, touch access, viewport placement, stable interaction, derived stats, recipe requirements, current/result comparisons |
+| U3 | In progress | Advanced contextual tooltips: hover, keyboard focus, touch access, viewport placement, stable interaction, derived stats, recipe requirements, current/result comparisons |
 | U4 | Planned | Gameplay HUD: glanceable vehicle dashboard, item icons, ranks, cooldowns, feedback, minimal text |
 | U5 | Planned | Upgrade and reward selection: visual comparison, primary decision information always visible, details on demand |
 | U6 | Planned | Title, garage, vehicle selection, unlocks, map and run configuration: game-like presentation and navigation |
@@ -111,3 +111,6 @@ Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/ove
 
 ## G1b implementation checkpoint
 G1a regression, pacing and browser workflows passed (49933654175, 49933654215, 49933654242). G1b compares actual combat stat builders at current/resulting ranks, including composite components and current equipment bonuses. No inferred DPS or trigger-specific timing. Added regression assertions; CI pending. Next U1–U3 tooltip foundations and compact comparison hierarchy; visual validation outstanding.
+
+## U3a checkpoint
+G1b regression and browser smoke passed (49940833925, 49940833989). Shared structured tooltip renderer replaces native/CSS help on upgrade cards, HUD inventory and dashboard. Hover delay, focus, Escape, outside press, scroll/resize and detached-anchor dismissal; viewport-clamped placement. Touch on non-action HUD elements only; dedicated touch detail controls and richer content remain next. Added pure positioning tests; CI and visual/input validation pending. U3 in progress; G1 remains in progress.

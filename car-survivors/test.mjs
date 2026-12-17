@@ -314,3 +314,6 @@ assert.equal(displayNumber(0.30000000000000004),'0.3');assert.equal(displayNumbe
 
 import {weaponUpgradePreview} from './item-help.mjs';
 {const q=createCampaignFixture();q.weapons=[{id:'gun',rank:1}];q.ranks.gun=1;const snapshot=JSON.stringify(q.weapons),rows=weaponUpgradePreview('gun',q);assert.ok(rows.length);for(const r of rows){assert.notEqual(r.before,r.after);assert.ok(r.after.length)}assert.equal(JSON.stringify(q.weapons),snapshot);q.weapons=[];assert.ok(weaponUpgradePreview('gun',q).every(r=>r.before===null));assert.deepEqual(weaponUpgradePreview('repair',q),[]);}
+
+import {tooltipPosition} from './tooltips.mjs';
+{const v={width:320,height:240},size={width:200,height:80};assert.deepEqual(tooltipPosition({left:0,top:10,bottom:30,width:20},size,v),{left:8,top:40});assert.deepEqual(tooltipPosition({left:300,top:200,bottom:220,width:20},size,v),{left:112,top:110});}
