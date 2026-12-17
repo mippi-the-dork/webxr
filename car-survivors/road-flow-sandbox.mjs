@@ -7,6 +7,7 @@ import {createFlowMovement} from './road-flow-movement.mjs';
 import {createFlowDensitySnapshot} from './road-flow-density.mjs';
 import {createFlowInterceptForecast,canUseFlowIntercept} from './road-flow-objective.mjs';
 import {flowTrafficPolicy} from './road-flow-traffic-policy.mjs';
+import {tickRearPursuit} from './enemy-pursuit.mjs';
 import {createRoadTraffic} from './road-traffic.mjs';
 export function createRoadFlowNavigation(road,roster,{viewFor,trafficEnabled=true,workBudget=1024,refreshInterval=.25,goalShift=2,densityStrength=0,densityInterval=.75,separationHz=30,profile=false,clearanceShortcut=true,adaptiveTraffic=true}={}){
  if(typeof viewFor!=='function'||!Number.isInteger(workBudget)||workBudget<1||!Number.isFinite(refreshInterval)||refreshInterval<0||!Number.isFinite(goalShift)||goalShift<=0||!Number.isFinite(densityStrength)||densityStrength<0||densityStrength>1||!Number.isFinite(densityInterval)||densityInterval<=0||![20,30,60].includes(separationHz))throw Error('Invalid flow scheduling settings');
@@ -15,7 +16,7 @@ export function createRoadFlowNavigation(road,roster,{viewFor,trafficEnabled=tru
  const movement=createFlowMovement(road,{radiusFor:categories.radiusFor,profile,clearanceShortcut}),interceptors=createFlowMovement(road,{radiusFor:categories.radiusFor,profile,clearanceShortcut}),traffic=trafficEnabled?createRoadTraffic(road,{spacing:1.05,correctionSpeed:8,deepOverlapBoost:1}):null;
  let interceptFields=new Map(),forecast=null,lastRoleKey='',interceptCount=0;
  let fields=new Map(),window=null,lastGoal=null,lastBuild=-Infinity,pending=null,builds=0,buildMs=0,peakBuildMs=0,peakSliceMs=0,sliceMs=0,work=0,plans=0,latest=null,densityAgents=0,densityCells=0,densityMs=0,separationElapsed=0,separationPasses=0,separationSkipped=0,separationMs=0,lastSeparation={overlaps:0,corrected:0,blocked:0};
- function update(enemies,player,now,dt,{role=()=> 'pursuit',phaseProfile=null,phaseMark=0}={}){
+ function update(enemies,player,now,dt,{role=()=> 'pursuit',normalTopSpeed=0,phaseProfile=null,phaseMark=0}={}){
   const requested=new Set(enemies.filter(e=>e.hp>0&&!e.entry&&role(e)==='interception').map(categories.radiusFor));
   const roleKey=[...requested].sort((a,b)=>a-b).join(',');
   const view=viewFor(),next=chunks.update(view,player);
@@ -57,6 +58,7 @@ export function createRoadFlowNavigation(road,roster,{viewFor,trafficEnabled=tru
   for(const e of enemies){
    if(e.hp>0&&!e.entry&&role(e)==='interception'&&canUseFlowIntercept(e,player,now,forecast,interceptFields.get(categories.radiusFor(e))))intercept.push(e);
    else chase.push(e);
+   if(normalTopSpeed>0&&e.hp>0&&!e.entry)tickRearPursuit(e,player,dt,normalTopSpeed,intercept.at(-1)===e);
   }
   if(phaseProfile)phaseMark=phaseProfile.phase('objectiveAssignment',phaseMark);
   const q=movement.update(chase,player,now,dt);

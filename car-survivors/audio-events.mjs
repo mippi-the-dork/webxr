@@ -1,5 +1,5 @@
 export const AUDIO_CAP=64;
-export const enemyWarnings=new Set(['enemy-charge-warning','enemy-bomb-warning','enemy-artillery-warning','enemy-volley-warning','enemy-jam']);
+export const enemyWarnings=new Set(['enemy-charge-warning','enemy-bomb-warning','enemy-artillery-warning','enemy-volley-warning','enemy-jam-warning','enemy-jam']);
 export function sound(s,kind,x=s.p.x,z=s.p.z,meta=null){const q=s.audioEvents??=[];const event={kind,x,z,...(meta?{meta}:{} )};if(q.length<AUDIO_CAP)q.push(event);else if(kind!=='projectile-impact'){const i=q.findIndex(x=>x.kind==='projectile-impact');if(i>=0)q[i]=event;else if(enemyWarnings.has(kind)){const j=q.findIndex(x=>!enemyWarnings.has(x.kind)&&x.kind!=='warning');if(j>=0)q[j]=event}}}
 export function drainSounds(s){const q=s.audioEvents||[];s.audioEvents=[];return q}
 export function audioVolume(v,fallback){return typeof v==='number'&&Number.isFinite(v)?Math.max(0,Math.min(1,v)):fallback}

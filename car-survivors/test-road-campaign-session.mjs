@@ -32,14 +32,14 @@ for(const id of ['dead-end','scrap-city','terminal','gridlock','training','final
  session.initialize();
  const far=session.road.map.graph.nodes.filter(n=>session.road.contains(n,4)).sort((a,b)=>Math.hypot(b.x-player.x,b.z-player.z)-Math.hypot(a.x-player.x,a.z-player.z))[0];
  assert.ok(far,id+' distant fixture');
- const make=(kind,trafficId)=>({...far,kind,trafficId,size:enemyTypes[kind].size*VEHICLE_SCALE,hp:3,maxHP:enemyTypes[kind].hp,xp:25,crate:!!enemyTypes[kind].crate,speed:enemyTypes[kind].speed,velocity:0,yaw:0,visualYaw:-2});
+ const make=(kind,trafficId)=>({...far,kind,trafficId,size:enemyTypes[kind].size*VEHICLE_SCALE,hp:3,maxHP:enemyTypes[kind].hp,xp:25,crate:!!enemyTypes[kind].crate,speed:enemyTypes[kind].speed,velocity:0,yaw:0,visualYaw:-2,rearPressure:1,rearSpeedCap:12,chargeYaw:1,chargeTime:1});
  const boss=make('boss',42),ordinary=make('car',43),group=[boss,ordinary];
  assert.ok(session.isDistant(boss)&&session.isDistant(ordinary),id+' distant candidates');
  const q=session.recycle(group);assert.equal(q.moved,2,id+' relocated both');
  assert.equal(group.length,2);assert.equal(group[0],boss);assert.equal(group[1],ordinary);
  for(const e of group){
   assert.equal(e.hp,3);assert.equal(e.maxHP,enemyTypes[e.kind].hp);assert.equal(e.xp,25);
-  assert.equal(e.crate,!!enemyTypes[e.kind].crate);assert.equal(e.visualYaw,e.yaw);
+  assert.equal(e.crate,!!enemyTypes[e.kind].crate);assert.equal(e.visualYaw,e.yaw);assert.equal(e.rearPressure,0);assert.equal(e.rearSpeedCap,0);assert.equal(e.chargeTime,0);assert.equal(e.chargeYaw,undefined);
   assert.ok(session.road.contains(e,vehicleClearance(e)));
   assert.ok(!roadSpawnVisible(session.view(),e,vehicleClearance(e),48));
  }

@@ -6,7 +6,8 @@ import {resolveSweptRoadDisplacement,sweepRoadBoundary} from './road-sweep.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {handling,approach} from './handling.mjs';
 import {oilHandling} from './status-effects.mjs';
-import {abilitySpeed} from './enemy-abilities.mjs';
+import {abilitySpeed,moveCommittedAbility} from './enemy-abilities.mjs';
+import {pursuitSpeed} from './enemy-pursuit.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const clear=(road,a,b,r)=>road.contains(b,r)&&(road.clearInteriorMotion?.(a,b,r)||!sweepRoadBoundary(road.boundary,a,b,r,road.boundaryIndex));
 export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fallbackBudget=8,arrival=.15,profile=false,clearanceShortcut=true}={}){
@@ -62,7 +63,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
  }
  function move(e,target,terminal,dt,margin,lower=0){
   const h=e.handling||handling(null,e.kind),oil=oilHandling(e),length=dist(e,target);
-  const speed=(e.speed||5)*abilitySpeed(e)*oil.speed;
+  const speed=pursuitSpeed(e)*abilitySpeed(e)*oil.speed;
   const desired=terminal?Math.min(speed,Math.sqrt(60*h.braking*Math.max(0,length-arrival*.5))):speed;
   e.velocity=approach(e.velocity||0,desired,desired>(e.velocity||0)?20*h.acceleration:30*h.braking,dt);
   if(length<=1e-9)return;
@@ -86,6 +87,7 @@ export function createFlowMovement(road,{radiusFor,lookAhead=3,directRange=12,fa
    if(e.frozen>0){stats.frozen++;continue}
    let r=records.get(e);if(!r){r={retryAt:-Infinity,follower:null,revision:-1};records.set(e,r)}
    const margin=vehicleClearance(e),radius=radiusFor(e),f=fields.get(radius);
+   if(moveCommittedAbility(road,e,dt,margin)){r.follower=null;r.waypoint=null;continue}
    let q=null;
    if(profile){timings.bookkeeping+=performance.now()-mark;mark=performance.now()}
    if(dist(e,player)<=directRange){

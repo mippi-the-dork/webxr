@@ -1,0 +1,57 @@
+import assert from 'node:assert/strict';
+import {tickRearPursuit,pursuitSpeed} from './enemy-pursuit.mjs';
+import {tickAbility,moveCommittedAbility} from './enemy-abilities.mjs';
+import {abilityDefs} from './enemy-data.mjs';
+import {warningShapes,attackLaneWarnings} from './combat-vfx.mjs';
+import {tickBossAttack,tickBossProjectiles} from './boss-attacks.mjs';
+import {createCampaignFixture} from './test-campaign-fixture.mjs';
+import {reachablePursuitTarget} from './road-flow-destination.mjs';
+import {vehicleClearance} from './vehicle-drive.mjs';
+import {SpatialGrid} from './spatial.mjs';
+const p={x:0,z:0,yaw:0,velocity:12},e={x:0,z:-15,hp:10,speed:5};
+function tick(n,enemy=e,player=p,cap=12,intercept=false){for(let i=0;i<n;i++)tickRearPursuit(enemy,player,1/60,cap,intercept)}
+tick(75);assert.ok(Math.abs(pursuitSpeed(e)-8.5)<1e-7);
+tick(75);assert.ok(Math.abs(pursuitSpeed(e)-12)<1e-7);
+e.x=15;e.z=0;tick(30);assert.ok(pursuitSpeed(e)>5&&pursuitSpeed(e)<12);tick(75);assert.equal(pursuitSpeed(e),5);
+e.x=0;e.z=-15;tick(150,e,{...p,velocity:0});assert.equal(pursuitSpeed(e),5);
+tick(150,e,p,3);assert.equal(pursuitSpeed(e),5,'never slow intrinsically faster enemy');
+tick(150);e.frozen=1;assert.equal(pursuitSpeed(e),5);tick(75);e.frozen=0;assert.equal(pursuitSpeed(e),5);
+tick(150,e,p,12,true);assert.equal(pursuitSpeed(e),5);
+e.z=-1;e.x=12;tick(150);assert.ok(pursuitSpeed(e)>5&&pursuitSpeed(e)<7,'soft lateral transition');
+const s=createCampaignFixture(),road=s.roadSession.road;
+const dir={x:Math.sin(s.p.yaw),z:Math.cos(s.p.yaw)};
+const car={kind:'charger',size:.68,hp:10,speed:8,velocity:0,x:s.p.x,z:s.p.z,yaw:0,abilityCooldown:0};
+s.p.x+=dir.x*5;s.p.z+=dir.z*5;
+s.enemies=[car];tickAbility(s,car,.01);assert.equal(car.warning,abilityDefs.charge.windup);const yaw=car.chargeYaw;
+const lanes=attackLaneWarnings(s);assert.equal(lanes.length,1);assert.ok(Math.abs(Math.atan2(lanes[0].x2-lanes[0].x1,lanes[0].z2-lanes[0].z1)-yaw)<1e-6);
+s.p.x+=dir.z*4;s.p.z-=dir.x*4;tickAbility(s,car,.7);assert.equal(car.chargeYaw,yaw);assert.ok(car.chargeTime>0);
+const start={...car};for(let i=0;i<15;i++){moveCommittedAbility(road,car,1/60,vehicleClearance(car));assert.ok(road.contains(car,vehicleClearance(car)));if(!car.chargeTime)break}
+assert.ok(Math.hypot(car.x-start.x,car.z-start.z)>0);assert.equal(car.yaw,yaw);
+car.frozen=1;tickAbility(s,car,.1);assert.equal(car.chargeTime,0);
+const jam={kind:'jammer',hp:10,x:s.p.x,z:s.p.z,abilityCooldown:0};s.enemies=[jam];tickAbility(s,jam,.1);assert.equal(warningShapes(s)[0].radius,10);assert.equal(s.jamTimer||0,0);s.p.x+=11;tickAbility(s,jam,1);assert.equal(s.jamTimer||0,0);
+s.p.x=jam.x;jam.abilityCooldown=0;tickAbility(s,jam,.1);tickAbility(s,jam,1);assert.equal(s.jamTimer,2);
+const repair={kind:'repairer',hp:10,x:s.p.x,z:s.p.z,abilityCooldown:0};const allies=Array.from({length:7},(_,i)=>({x:repair.x,z:repair.z,hp:9-i,maxHP:10,trafficId:i}));s.grid=new SpatialGrid();s.grid.rebuild([repair,...allies]);tickAbility(s,repair,.1);assert.equal(allies[0].hp,9);assert.equal(allies[1].hp,8);assert.ok(allies.slice(2).every((a,i)=>a.hp>7-i));
+const boss={kind:'warden',hp:100,x:s.p.x,z:s.p.z,bossCooldown:0};tickBossAttack(s,boss,.1);assert.equal(s.bossWarnings.length,1);boss.frozen=1;const hp=s.p.hp;tickBossProjectiles(s,2);assert.equal(s.p.hp,hp);assert.equal(s.bossWarnings.length,0);
+boss.frozen=0;boss.bossCooldown=0;tickBossAttack(s,boss,.1);boss.recycledAt=10;tickBossProjectiles(s,2);assert.equal(s.p.hp,hp);assert.equal(s.bossWarnings.length,0);
+console.log('Rear pursuit ramp, cap, slow/side/intercept/freeze decay, committed road charge, jam dodge, repair priority and interrupted boss warnings passed');
+
+// Production navigation uses the allowance on actual road movement, not just the helper.
+const live=createCampaignFixture(),session=live.roadSession,g=session.road.map.graph;
+let fixture;
+for(const a of g.nodes){for(const b of g.nodes){
+ const d=Math.hypot(b.x-a.x,b.z-a.z);
+ if(d<19||d>24||!session.road.contains(a,2)||!session.road.contains(b,2))continue;
+ const q=reachablePursuitTarget(session.road,a,b,2);
+ if(q&&Math.hypot(q.x-b.x,q.z-b.z)<.01){fixture={a,b};break}
+}if(fixture)break}
+assert.ok(fixture,'straight pressure fixture');
+const {a,b}=fixture;
+Object.assign(live.p,{x:b.x,z:b.z,yaw:Math.atan2(b.x-a.x,b.z-a.z),velocity:12});
+const rear={kind:'car',size:.72,hp:100,speed:5,velocity:0,x:a.x,z:a.z,yaw:live.p.yaw};
+let peak=0;
+for(let i=0;i<120;i++){
+ session.update([rear],1/60,12);peak=Math.max(peak,rear.velocity);
+ assert.ok(session.road.contains(rear,vehicleClearance(rear)));
+}
+assert.ok(peak>7&&peak<=12,'live road pursuit speed '+peak);
+console.log('Live road navigation rear pressure peak '+peak.toFixed(2)+' units/s; road clearance retained');

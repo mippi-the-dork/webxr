@@ -3,6 +3,7 @@ import {vehicleClearance,turnToward} from './vehicle-drive.mjs';
 import {handling,approach} from './handling.mjs';
 import {oilHandling} from './status-effects.mjs';
 import {abilitySpeed} from './enemy-abilities.mjs';
+import {pursuitSpeed} from './enemy-pursuit.mjs';
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 export function createRouteFollower(route){
  if(!route?.points?.length)return null;
@@ -59,7 +60,7 @@ export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead
  // Keep acceleration, braking, status effects and swept road collision.
  if(simpleMovement){
   const length=Math.hypot(dx,dz),remaining=(routeDistance??dist(e,routeTarget))+(f.lengths.at(-1)-f.lengths[f.cursor]);
-  const desired=Math.min((e.speed||5)*abilitySpeed(e)*oil.speed*Math.max(0,Math.min(1,speedScale)),Math.sqrt(2*30*h.braking*Math.max(0,remaining-arrival*.5)));
+  const desired=Math.min(pursuitSpeed(e)*abilitySpeed(e)*oil.speed*Math.max(0,Math.min(1,speedScale)),Math.sqrt(2*30*h.braking*Math.max(0,remaining-arrival*.5)));
   e.velocity=approach(e.velocity||0,desired,desired>(e.velocity||0)?20*h.acceleration:30*h.braking,dt);
   const travel=Math.min(length,e.velocity*dt),x=e.x,z=e.z;
   const end=length>0?{x:x+dx/length*travel,z:z+dz/length*travel}:{x,z};
@@ -76,7 +77,7 @@ export function steerRoadEnemy(e,f,road,dt,{margin=vehicleClearance(e),lookAhead
  e.yaw=turnToward(e.yaw,yaw,4.5*h.turning*oil.turn*dt);
  const error=Math.abs(Math.atan2(Math.sin(yaw-e.yaw),Math.cos(yaw-e.yaw)));
  const remaining=(routeDistance??dist(e,routeTarget))+(f.lengths.at(-1)-f.lengths[f.cursor]);
- const desired=Math.min((e.speed||5)*abilitySpeed(e)*oil.speed*Math.max(0,Math.min(1,speedScale))*Math.max(0,Math.cos(error)),Math.sqrt(2*30*h.braking*Math.max(0,remaining-arrival*.5)));
+ const desired=Math.min(pursuitSpeed(e)*abilitySpeed(e)*oil.speed*Math.max(0,Math.min(1,speedScale))*Math.max(0,Math.cos(error)),Math.sqrt(2*30*h.braking*Math.max(0,remaining-arrival*.5)));
  e.velocity=approach(e.velocity||0,desired,desired>(e.velocity||0)?20*h.acceleration:30*h.braking,dt);
  const end={x:e.x+Math.sin(e.yaw)*e.velocity*dt,z:e.z+Math.cos(e.yaw)*e.velocity*dt};
  if(profile)mark=performance.now();

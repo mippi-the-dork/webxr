@@ -9,3 +9,11 @@ overlord:{name:'Overlord',hp:22,levelScale:true,speed:5.5,contact:30,xp:30,size:
 };
 export function specialistWeights(w,weights){const m=w.minute,identity=w.identity,out={...weights};if(identity==='relief')return out;if(m>=4&&(identity==='heavy'||identity==='pincer'))out.armored=1+(m>=18?2:0);if(m>=7&&(identity==='pursuit'||identity==='pincer'))out.charger=2;if(m>=9&&identity==='heavy')out.repairer=1;if(m>=14&&identity==='pincer')out.jammer=1;if(m>=18)out.bomber=identity==='swarm'?3:1;return out}
 export function enemyColor(e){return e.frozen>0?0x99eeff:e.warning>0?0xffefd0:specialists[e.kind]?.color||({bike:0xffab57,truck:0x987dbe,interceptor:0x82c8ff,elite:0xe9a1ff,boss:0xff5555})[e.kind]||0xb95f4e}
+
+// Shared by behavior and warning presentation.
+export const abilityDefs=Object.freeze({
+ charge:{range:22,windup:.65,duration:1.4,multiplier:1.85,cooldown:5},
+ bomb:{range:9,windup:1,radius:5,cooldown:6},
+ jam:{range:10,windup:.85,radius:10,cooldown:5},
+ repair:{range:40,radius:9,cooldown:4}
+});

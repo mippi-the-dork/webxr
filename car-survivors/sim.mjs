@@ -41,7 +41,7 @@ s.grid.rebuild(s.enemies);let nearest=null,best=Infinity;
   e.ramCooldown=Math.max(0,(e.ramCooldown||0)-dt);e.frozen=Math.max(0,(e.frozen||0)-dt);tickOil(e,dt);e.iceRecovery=Math.max(0,(e.iceRecovery||0)-dt);tickAbility(s,e,dt);tickBossAttack(s,e,dt);
  }
  if(profile)mark=profile.phase('enemyPreparation',mark);
- s.roadSession.update(s.enemies,dt);
+ s.roadSession.update(s.enemies,dt,s.build.speed*s.rules.speed*p.handling.topSpeed);
  if(profile)mark=profile.phase('navigation',mark);
  for(const e of s.enemies){
   if(e.hp<=0||e.entry)continue;
