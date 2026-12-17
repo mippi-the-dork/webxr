@@ -18,7 +18,7 @@ const resist=e=>e.crate||['boss','warden','overlord'].includes(e.kind)?.25:e.kin
 const forward=p=>({x:Math.sin(p.yaw||0),z:Math.cos(p.yaw||0)});
 const position=p=>({x:p.x,z:p.z});
 const angle=(a,b)=>Math.atan2(b.z-a.z,b.x-a.x);
-const line=(s,kind,a,b,life=.2,width=.2)=>emitFX(s,kind,a.x,a.z,{shape:'line',angle:angle(a,b),radius:dist(a,b),life,width});
+const line=(s,kind,a,b,life=.2,width=.2,refreshKey)=>emitFX(s,kind,a.x,a.z,{shape:kind==='chain'?'beam':'line',angle:angle(a,b),radius:dist(a,b),life,width,refreshKey,priority:kind==='chain'?2:undefined});
 const cue=(s,w,kind,count=1)=>sound(s,kind,s.p.x,s.p.z,{weapon:w.id,mechanic:w.id,advanced:true,composite:true,count});
 function activate(s,w,v,kind){w.cooldown=v.interval;noteActivation(w,w,s.time,v.interval);cue(s,w,kind,v.count)}
 function ready(w,dt){w.cooldown=Math.max(0,(w.cooldown||0)-dt);return w.cooldown<=1e-8}
@@ -43,7 +43,7 @@ function roadHammer(s,w,v,dt){
 }
 function crosswind(s,grid,w,v,dt,fire){
  if(w.crosswindPending){
-  const q=w.crosswindPending;q.delay-=dt;if(q.delay>0)return;
+  const q=w.crosswindPending;q.delay-=dt;if(q.delay>0){emitFX(s,'crosswind-corridor',q.anchor.x,q.anchor.z,{shape:'burst',radius:v.corridorWidth,life:.1,refreshKey:q});return}
   const target=closest(grid,q.anchor,v.corridorWidth)[0]||q.anchor,p=s.p,d=forward(p);
   for(const side of [-1,1]){const origin={x:p.x+side*d.z*.8,z:p.z-side*d.x*.8};for(let i=0;i<v.count;i++)fire(s,angle(origin,target)+(i-(v.count-1)/2)*.055,{...v,radius:v.projectileRadius},'rear',w.id,origin)}
   line(s,'rear',p,target,.25,.4);w.crosswindPending=null;activate(s,w,v,'rear');return;
@@ -51,7 +51,7 @@ function crosswind(s,grid,w,v,dt,fire){
  if(!ready(w,dt))return;
  const p=s.p,d=forward(p),anchor=reachablePursuitTarget(combatRoad(s),p,{x:p.x-d.x*v.radius*.65,z:p.z-d.z*v.radius*.65},.05);if(!anchor)return;
  for(const side of [-1,1]){const a=Math.atan2(d.z,d.x)+side*Math.PI/2;for(let i=0;i<v.count;i++){const b=fire(s,a+(i-(v.count-1)/2)*.16,{...v,radius:v.projectileRadius},'broadside',w.id);if(b)b.crosswindPull={anchor,force:v.pullImpulse}}}
- w.crosswindPending={anchor,delay:v.convergenceDelay};cue(s,w,'broadside',2*v.count);
+ w.crosswindPending={anchor,delay:v.convergenceDelay};emitFX(s,'crosswind-corridor',anchor.x,anchor.z,{shape:'burst',radius:v.corridorWidth,life:.1,refreshKey:w.crosswindPending});cue(s,w,'broadside',2*v.count);
 }
 export function applyCompositeProjectileHit(s,b,e){if(b.crosswindPull&&e.hp>0)tug(e,b.crosswindPull.anchor,b.crosswindPull.force,.125)}
 function killSwitch(s,grid,w,v,dt){
@@ -73,7 +73,7 @@ function siege(s,grid,w,v,dt){
  const escorts=ensureEscorts(s,w,v,v.count);if(!escorts.length)return;
  if(w.siegePending){
   const q=w.siegePending;q.delay-=dt;if(q.target.hp<=0||q.target.entry||!escorts.includes(q.escort)||dist(q.target,q.escort)>v.radius*1.5){w.siegePending=null;w.cooldown=v.interval*.5;return}
-  line(s,'harpoon',q.escort,q.target,.08,.15);emitFX(s,'siege-target',q.target.x,q.target.z,{shape:'burst',radius:v.impactRadius,life:.12});if(q.delay>0)return;
+  for(const pair of [q,...q.companions]){if(pair.target.hp<=0||!escorts.includes(pair.escort))continue;pair.cableFX??={};line(s,'harpoon',pair.escort,pair.target,.08,.15,pair.cableFX);emitFX(s,'siege-target',pair.target.x,pair.target.z,{shape:'burst',radius:v.impactRadius,life:.12,refreshKey:pair})}if(q.delay>0)return;
   for(const pair of [q,...q.companions]){if(pair.target.hp<=0||!escorts.includes(pair.escort)||dist(pair.target,pair.escort)>v.radius*1.5)continue;const at=position(pair.target);line(s,'siege-target',pair.escort,at,.25,.4);burst(s,grid,at,v.impactRadius,v.damage,w.id);pair.escort.burstUntil=(s.evolutionClock||0)+2+v.escortBurst*v.escortFireInterval;pair.escort.burst=v.escortBurst;pair.escort.burstAnchor=at;pair.escort.cooldown=0;}w.siegePending=null;activate(s,w,v,'mortar');return;
  }
  if(!ready(w,dt))return;
@@ -95,28 +95,28 @@ function anchorMission(s,grid,w,v,dt,final){
  if(q.phase==='designate'){
   if(q.target.hp<=0||q.target.entry||!s.sentries.includes(q.escort)){w.anchorMission=null;w.zonesRemaining=0;w.cooldown=v.interval*.5;return}
   const at=reachablePursuitTarget(combatRoad(s),q,position(q.target),.1);if(at){q.x=at.x;q.z=at.z}
-  line(s,'harpoon',q.escort,q,.08,.2);if(q.delay>0)return;q.phase='gather';q.delay=v.anchorLife;
+  line(s,'harpoon',q.escort,q,.08,.2,q);q.designationFX??={};emitFX(s,'siege-target',q.x,q.z,{shape:'burst',radius:v.impactRadius,life:.12,refreshKey:q.designationFX});if(q.delay>0)return;q.phase='gather';q.delay=v.anchorLife;
  }
  if(q.phase==='gather'){
   if(!final&&v.anchorSpeed&&q.target.hp>0){const d=dist(q,q.target);if(d>.1){const step=Math.min(d,v.anchorSpeed*dt),to={x:q.x+(q.target.x-q.x)/d*step,z:q.z+(q.target.z-q.z)/d*step},at=reachablePursuitTarget(combatRoad(s),q,to,.1);if(at){q.x=at.x;q.z=at.z}}}
   for(const e of closest(grid,q,v.radius)){tug(e,q,v.anchorForce,dt);if(q.marked.length<v.count&&mark(s,w,e,v,v.anchorLife+3))q.marked.push(e)}
-  emitFX(s,'vortex',q.x,q.z,{shape:'burst',radius:v.radius,life:.12});
+  emitFX(s,'vortex',q.x,q.z,{shape:'burst',radius:v.radius,life:.12,refreshKey:q});
   if(q.delay>0)return;
-  if(final){if(s.sentries.includes(q.escort)){q.escort.burstUntil=(s.evolutionClock||0)+2+v.escortBurst*v.escortFireInterval;q.escort.burst=v.escortBurst;q.escort.burstAnchor=position(q);q.escort.cooldown=0}line(s,'siege-target',q.escort,q,.3,.5);cue(s,w,'mortar');q.eligible=takeMarks(w,q,v);clearMarks(w,q.marked);burst(s,grid,q,v.impactRadius,v.damage,w.id);q.phase='collapse';q.delay=v.collapseSpacing;return}
+  if(final){if(s.sentries.includes(q.escort)){q.escort.burstUntil=(s.evolutionClock||0)+2+v.escortBurst*v.escortFireInterval;q.escort.burst=v.escortBurst;q.escort.burstAnchor=position(q);q.escort.cooldown=0}line(s,'siege-target',q.escort,q,.3,.5);cue(s,w,'mortar');q.eligible=takeMarks(w,q,v);clearMarks(w,q.marked);burst(s,grid,q,v.impactRadius,v.damage,w.id);emitFX(s,'singularity-collapse',q.x,q.z,{shape:'burst',radius:v.radius,life:.35});q.phase='collapse';q.delay=v.collapseSpacing;return}
   for(const e of takeMarks(w,q,v))burst(s,grid,e,e.radius,e.damage,w.id,q.seen);
-  burst(s,grid,q,v.radius,v.damage,w.id);clearMarks(w,q.marked);w.anchorMission=null;activate(s,w,v,'vortex');return;
+  burst(s,grid,q,v.radius,v.damage,w.id);emitFX(s,'singularity-collapse',q.x,q.z,{shape:'burst',radius:v.radius,life:.35});clearMarks(w,q.marked);w.anchorMission=null;activate(s,w,v,'vortex');return;
  }
  if(q.phase==='collapse'&&q.delay<=0){
   const e=q.eligible.shift();if(e)burst(s,grid,e,e.radius,e.damage,w.id,q.seen);
   if(q.eligible.length){q.delay=v.collapseSpacing;return}
-  burst(s,grid,q,v.radius,v.damage*.5,w.id);clearMarks(w,q.marked);w.anchorMission=null;w.zonesRemaining=Math.max(0,(w.zonesRemaining||1)-1);activate(s,w,v,'vortex');if(w.zonesRemaining)w.cooldown=.35;
+  burst(s,grid,q,v.radius,v.damage*.5,w.id);emitFX(s,'singularity-collapse',q.x,q.z,{shape:'burst',radius:v.radius,life:.35});clearMarks(w,q.marked);w.anchorMission=null;w.zonesRemaining=Math.max(0,(w.zonesRemaining||1)-1);activate(s,w,v,'vortex');if(w.zonesRemaining)w.cooldown=.35;
  }
 }
 function redline(s,grid,w,v,dt){
  if(w.redlineField){
   ready(w,dt);const q=w.redlineField;q.life-=dt;if(q.life<=0||(s.p.velocity||0)<v.fieldSpeed){w.redlineField=null;w.charge=0;noteCondition(w,w,'charge',1,s);return}
   w.charge=1;noteCondition(w,w,'charge',1,s);q.pulse-=dt;const p=s.p,d=forward(p);if(q.pulse<=0){q.pulse=.3;for(const e of near(grid,p,v.radius)){const dx=e.x-p.x,dz=e.z-p.z;if((dx*d.x+dz*d.z)/Math.max(.001,Math.hypot(dx,dz))>=BOOST_DOT)damageEnemy(e,v.damage*.42,p.x,p.z,6,s,w.id)}}
-  emitFX(s,'boost-arc',p.x,p.z,{shape:'beam',angle:Math.atan2(d.z,d.x),radius:v.radius,life:.08,width:.55});return;
+  emitFX(s,'boost-arc',p.x,p.z,{shape:'beam',angle:Math.atan2(d.z,d.x),radius:v.radius,life:.08,width:.55,refreshKey:q});return;
  }
  if(!ready(w,dt))return;w.redlinePhase??='cruise';
  if(w.redlinePhase!=='cruise'){w.redlineExpiry=(w.redlineExpiry||0)-dt;if(w.redlineExpiry<=0){w.redlinePhase='cruise';w.cruise=v.cruiseDistance*v.retention;w.boostTime=0;w.ramReady=false}}
@@ -144,7 +144,7 @@ function afterburn(s,w,v,dt,fire){
  for(const z of s.zones){if(z.source!==w.id||z.ignited||z.kind!=='black-ice'||now-z.laid>v.ignitionAge)continue;const dx=z.x-p.x,dz=z.z-p.z,r=Math.hypot(dx,dz);if(r<.1||r>v.radius||(dx*d.x+dz*d.z)/r>-.6)continue;
   if(list.length+2>FUEL_CAP)break;z.ignited=true;z.burningUntil=now+v.burnLife;z.life=Math.max(z.life,v.burnLife+2);z.cure=0;
   for(const side of [-1,1])list.push({x:z.x,z:z.z,source:w.id,life:v.burnLife,total:v.burnLife,radius:z.radius*.8,initialRadius:z.radius*.4,damage:v.damage,burnDamage:v.damage*.4,burnDuration:1.5,drift:{x:d.z*side*1.5,z:-d.x*side*1.5}});
-  emitFX(s,'fuel',z.x,z.z,{shape:'burst',radius:z.radius,life:.35});cue(s,w,'fuel',2);
+  emitFX(s,'afterburn-ignite',z.x,z.z,{shape:'burst',radius:z.radius,life:.35});cue(s,w,'fuel',2);
  }
  activate(s,w,v,'rear');
 }
@@ -170,7 +170,7 @@ export function tickCompositeEffects(s,grid,dt){
   if(step<=0)continue;if(!at||dist(at,start)<step*.5){f.remaining=0;continue}
   const moved=dist(at,start);f.x=at.x;f.z=at.z;f.remaining-=moved;
   for(const e of near(grid,f,f.width+step)){const dx=e.x-start.x,dz=e.z-start.z,along=dx*f.dx+dz*f.dz,cross=Math.abs(dx*f.dz-dz*f.dx);if(along>=-.5&&along<=moved+.5&&cross<=f.width&&!f.hits.has(e)){f.hits.add(e);damageEnemy(e,f.damage,start.x,start.z,15,s,f.source)}}
-  emitFX(s,'road-hammer',f.x-f.dz*f.width,f.z+f.dx*f.width,{shape:'line',angle:Math.atan2(-f.dx,f.dz),radius:2*f.width,life:.08,width:.55});
+  emitFX(s,'road-hammer',f.x-f.dz*f.width,f.z+f.dx*f.width,{shape:'line',angle:Math.atan2(-f.dx,f.dz),radius:2*f.width,life:.08,width:.55,refreshKey:f});
  }
  s.compositeFronts=(s.compositeFronts||[]).filter(f=>f.remaining>1e-6);
  // Aborted/dismantled composite marks never produce ordinary death blasts.

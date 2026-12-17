@@ -107,6 +107,11 @@ test('authored rendering scales across fixed population tiers without progressio
   for(const [key,limit] of [['shotInstances',effects.shots],['xpInstances',effects.drops],['pyroInstances',effects.pyro]]){expect(q.graphics[key]).toBeGreaterThan(0);expect(q.graphics[key]).toBeLessThan(limit)}
   expect(q.graphics.combatSegments).toBeGreaterThan(0);
   console.log('FF15.7o fixed combat rendering '+JSON.stringify({...effects,...q}));
+  const priority=await page.evaluate(()=>window.__wreckoningPriorityEffects());
+  expect(priority.events).toBe(256);expect(priority.kinds).toContain('siege-target');expect(priority.kinds).toContain('road-hammer');
+  await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(3);
+  const priorityGraphics=await page.evaluate(()=>window.__wreckoningRenderSample().graphics);
+  expect(priorityGraphics.combatSegments).toBeGreaterThan(0);expect(priorityGraphics.combatSegments).toBeLessThanOrEqual(4096);
   for(const edge of ['left','right']){
    const fixture=await page.evaluate(edge=>window.__wreckoningRenderEdge(edge),edge);
    expect(fixture.originOutside).toBe(true);expect(fixture.endInside).toBe(true);
@@ -205,6 +210,12 @@ const fixtureHook = [
  ' s.sentries=Array.from({length:12},(_,i)=>{const p=point(i*13);return {x:p.x,z:p.z,source:"sentry",life:4,radius:13,yaw:i, deployedAt:s.time-1}});',
  ' sampler.reset();diagnosticsLast=0;',
  ' return {shots:s.shots.length,drops:s.drops.length,fuel:s.fuelTrails.length,pyro:s.pyro.length,combat:s.combatFX.length,zones:s.zones.length,sentries:s.sentries.length,total:s.enemies.length};',
+ '};',
+ 'window.__wreckoningPriorityEffects=async()=>{',
+ ' const {emitFX,COMBAT_FX_CAP,combatRenderSegments}=await import("./combat-vfx.mjs");',
+ ' s.combatFX=[];for(let i=0;i<COMBAT_FX_CAP;i++)emitFX(s,"tesla",s.p.x+Math.cos(i)*8,s.p.z+Math.sin(i)*8,{shape:"burst",radius:3,life:1});',
+ ' emitFX(s,"siege-target",s.p.x+3,s.p.z,{shape:"burst",radius:4,life:1});emitFX(s,"road-hammer",s.p.x-2,s.p.z+3,{shape:"line",radius:4,life:1});',
+ ' sampler.reset();diagnosticsLast=0;return {events:s.combatFX.length,kinds:[...new Set(combatRenderSegments(s).map(q=>q.kind))]};',
  '};',
  'window.__wreckoningRenderEdge=async edge=>{',
  ' const {roadCameraWorld}=await import("./road-camera.mjs");',

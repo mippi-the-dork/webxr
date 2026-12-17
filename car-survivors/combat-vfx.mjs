@@ -1,16 +1,49 @@
 import {chevronEnds} from './rail-wave.mjs';
-import {CRYO_DOT,BOOST_DOT} from './damage-footprint.mjs';
+import {attackBoundary,CRYO_DOT,BOOST_DOT} from './damage-footprint.mjs';
 import {muzzleOrigin} from './weapon-art.mjs';
 import {burstParticles,tickPyro,vehicleDebris} from './pyro.mjs';
 import {sound} from './audio-events.mjs';
 // Cosmetic primitives only; no simulation RNG, damage, or collision effects.
-export const COMBAT_FX_CAP=256,WARNING_CAP=386,MARK_CAP=128,VOLLEY_LINE_CAP=72;
+export const COMBAT_FX_CAP=256,COMBAT_SEGMENT_CAP=COMBAT_FX_CAP*16,WARNING_CAP=386,MARK_CAP=128,VOLLEY_LINE_CAP=72;
 export const VOLLEY_OFFSETS=[-.19,0,.19],VOLLEY_SPEED=23,VOLLEY_LIFE=2.2;
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
-const palette={'road-hammer':0xffb465,'siege-target':0xffd06a,'asphalt-disc':0xffae66,'overcharge-field':0x7edbff,'payback-bolt':0xff6959,'singularity-collapse':0x9ed9ce,'sun-flare':0xffa84f,'sun-spark':0xfff2b0,'rear-warning':0xffaf62,'black-ice':0x87cfe6,'frost-corridor':0x92e9ff,fortune:0xffc84e,bloodsteel:0xeb4659,'supply-freeze':0xa9eaff,'supply-blast':0xff7859,mine:0xd7a36a,mortar:0xffad62,fuel:0xff813a,shield:0x88dbff,distance:0xd9b08b,charge:0x8fcaff,sentry:0xe9b17a,revenge:0xff7468,chain:0xc7a5ff,mark:0xff5447,vortex:0x99d9c8,radial:0xffbd70,rail:0xe9efff,rear:0xffae60,'boost-arc':0x65bcff,harpoon:0xc9b4a4,oil:0x746989,broadside:0xffca8c,seeker:0xef673f,repulsor:0x82c4ee,gun:0xffe3a0,scatter:0xffbf65,rocket:0xff843e,saw:0xe2e5d9,ricochet:0xb8efc7,pulse:0x65d5ff,drone:0x7eead3,tesla:0xb7b0ff,cleaver:0xf4e6bc,cryo:0x9deeff,repair:0x82e2a0,jam:0xc5a0ef,wreck:0xffa05a};
+const palette={'crosswind-corridor':0x91dedb,'afterburn-ignite':0xff9b3c,'road-hammer':0xffb465,'siege-target':0xffd06a,'asphalt-disc':0xffae66,'overcharge-field':0x7edbff,'payback-bolt':0xff6959,'singularity-collapse':0x9ed9ce,'sun-flare':0xffa84f,'sun-spark':0xfff2b0,'rear-warning':0xffaf62,'black-ice':0x87cfe6,'frost-corridor':0x92e9ff,fortune:0xffc84e,bloodsteel:0xeb4659,'supply-freeze':0xa9eaff,'supply-blast':0xff7859,mine:0xd7a36a,mortar:0xffad62,fuel:0xff813a,shield:0x88dbff,distance:0xd9b08b,charge:0x8fcaff,sentry:0xe9b17a,revenge:0xff7468,chain:0xc7a5ff,mark:0xff5447,vortex:0x99d9c8,radial:0xffbd70,rail:0xe9efff,rear:0xffae60,'boost-arc':0x65bcff,harpoon:0xc9b4a4,oil:0x746989,broadside:0xffca8c,seeker:0xef673f,repulsor:0x82c4ee,gun:0xffe3a0,scatter:0xffbf65,rocket:0xff843e,saw:0xe2e5d9,ricochet:0xb8efc7,pulse:0x65d5ff,drone:0x7eead3,tesla:0xb7b0ff,cleaver:0xf4e6bc,cryo:0x9deeff,repair:0x82e2a0,jam:0xc5a0ef,wreck:0xffa05a};
 export function fxColor(kind){return palette[kind]||0xffe1ab}
 function shapeIsExplosion(kind,options){return options.shape==='burst'&&(kind==='rocket'||kind==='wreck')}
-export function emitFX(s,kind,x,z,options={}){if(shapeIsExplosion(kind,options))burstParticles(s,x,z,options.radius,kind);const list=s.combatFX??=[];if(list.length>=COMBAT_FX_CAP)return false;const total=options.life??.16;list.push({kind,x,z,total,life:total,angle:options.angle??0,radius:options.radius??1,shape:options.shape??'spark',width:options.width??.15,muzzle:!!options.muzzle,owner:options.owner,y:options.y,half:options.half});return true}
+// Critical geometry wins over impact decoration, with proximity as a tie break.
+// Refreshing an active controller's existing effect avoids building an artificial
+// trail of identical rings every simulation tick.
+const signatureKinds=new Set(['crosswind-corridor','afterburn-ignite','road-hammer','siege-target','rear-warning','asphalt-disc','shock-front','overcharge-field','singularity-collapse','dead-rail','aegis-barrier','frost-corridor','black-ice','sun-flare','sun-spark','supply-freeze','supply-blast','mark','bloodsteel','repair']);
+export function effectPriority(e){
+ if(e.priority!==undefined)return e.priority;
+ if(e.shape==='barrier'||signatureKinds.has(e.kind))return 3;
+ if(e.shape==='front'||e.shape==='chevron'||e.kind==='vortex'||(e.kind==='boost-arc'&&e.shape==='beam')||e.kind==='mine-link')return 2;
+ if(e.muzzle||e.kind==='wreck'||e.shape==='spark')return 0;
+ return 1;
+}
+const refreshMaps=new WeakMap();
+function clearance(s,e){
+ const p=s.p||{x:0,z:0},r=e.radius||0;
+ if(e.shape==='line'||e.shape==='beam'){
+  const dx=Math.cos(e.angle||0),dz=Math.sin(e.angle||0),t=clamp((p.x-e.x)*dx+(p.z-e.z)*dz,0,r);
+  return Math.hypot(p.x-e.x-dx*t,p.z-e.z-dz*t);
+ }
+ return Math.max(0,Math.hypot(e.x-p.x,e.z-p.z)-r);
+}
+export function emitFX(s,kind,x,z,options={}){
+ const list=s.combatFX??=[],total=options.life??.16;
+ const effect={kind,x,z,total,life:total,angle:options.angle??0,radius:options.radius??1,shape:options.shape??'spark',width:options.width??.15,muzzle:!!options.muzzle,owner:options.owner,y:options.y,half:options.half,priority:options.priority};
+ const key=options.refreshKey;let map,old;
+ if(key&&typeof key==='object'){map=refreshMaps.get(s);if(!map){map=new WeakMap();refreshMaps.set(s,map)}old=map.get(key);if(old&&list.includes(old)){Object.assign(old,effect);return true}}
+ if(list.length>=COMBAT_FX_CAP){
+  const priority=effectPriority(effect),distance=clearance(s,effect);let victim=-1,lowest=Infinity,farthest=-Infinity;
+  for(let i=0;i<list.length;i++){const item=list[i],p=effectPriority(item);if(p>priority||p>lowest)continue;const d=clearance(s,item);if(p===priority&&d+1<distance)continue;if(p<lowest||d>farthest){victim=i;lowest=p;farthest=d}}
+  if(victim<0)return false;
+  list.splice(victim,1);
+ }
+ if(shapeIsExplosion(kind,options))burstParticles(s,x,z,options.radius,kind);
+ list.push(effect);if(map)map.set(key,effect);return true;
+}
 export function muzzleFX(s,kind,a,owner){const p=muzzleOrigin(s,kind,a,owner);return emitFX(s,kind,p.x,p.z,{shape:'line',angle:a,radius:kind==='rocket'||kind==='seeker'?1.5:kind==='scatter'?1.25:kind==='mortar'?.9:1.1,life:kind==='mortar'?.18:.09,width:kind==='scatter'?.38:.23,muzzle:true,owner,y:p.y})}
 export function wreckFX(s,e){sound(s,'wreck',e.x,e.z,{mass:e.mass,size:e.size,boss:!!e.crate||e.kind==='boss'||e.kind==='warden'||e.kind==='overlord'});vehicleDebris(s,e);emitFX(s,'wreck',e.x,e.z,{shape:'burst',radius:Math.max(.9,(e.size||1)*2.4),life:e.crate?.65:.46});const marks=s.wreckMarks??=[];if(marks.length>=MARK_CAP)marks.shift();marks.push({x:e.x,z:e.z,yaw:e.yaw||0,size:e.size||1,life:6,total:6})}
 export function tickCombatFX(s,dt){tickPyro(s,dt);for(const key of ['combatFX','wreckMarks']){const list=s[key]||[];for(const q of list)q.life-=dt;s[key]=list.filter(q=>q.life>0)}}
@@ -35,14 +68,36 @@ if(e.shape==='burst'&&e.kind==='repulsor'){const radius=r*(.2+.8*t);for(let j=0;
 if(e.shape==='burst'&&e.kind==='charge'){const radius=r*(.15+.85*t);for(let j=0;j<8;j++){const b=a+j*Math.PI/4;segment(b,radius*.36,b+.17,radius*.72,.20,0xe6f4ff);segment(b+.17,radius*.72,b,radius,.16,c)}return out}
 if(e.shape==='burst'&&e.kind==='revenge'){for(let j=0;j<8;j++){const b=a+j*Math.PI/4;segment(b,r*.24,b+.15,r*(.48+.52*t),.30,0xff8067);segment(b+.15,r*(.48+.52*t),b+.32,r*.9,.14,0xffc39d)}return out}
 if(e.shape==='burst'&&['pulse','drone','tesla'].includes(e.kind)){const radius=r*(.35+.65*t);for(let j=0;j<12;j++){const b=a+j*Math.PI/6;segment(b,radius,b+Math.PI/6,radius,.16,c)}for(let j=0;j<4;j++){const b=a+j*Math.PI/2;segment(b,radius*.5,b,radius,.13,0xc9efff,(1-t)*.7)}return out}
+if(e.shape==='burst'&&['siege-target','crosswind-corridor'].includes(e.kind)){for(let j=0;j<16;j++){const b=a+j*Math.PI/8;segment(b,r,b+Math.PI/8*(e.kind==='crosswind-corridor'?.65:1),r,.14,c,.8)}for(let j=0;j<4;j++){const b=a+j*Math.PI/2;segment(b,r*.78,b,r*1.12,.2,c,.9)}return out}
+if(e.shape==='burst'&&['singularity-collapse','afterburn-ignite'].includes(e.kind)){const radius=r*(e.kind==='singularity-collapse'?1-.8*t:.3+.7*t);for(let j=0;j<20;j++){const b=a+j*Math.PI/10;segment(b,radius,b+Math.PI/10,radius,.2,c,1-t)}for(let j=0;j<6;j++){const b=a+j*Math.PI/3;segment(b,radius*.68,b+.12,radius,.18,0xffecc6,1-t)}return out}
 if(e.shape==='burst'&&e.kind==='mark'){for(let j=0;j<4;j++){const b=a+j*Math.PI/2;segment(b-.18,r,b+.18,r,.18,c);segment(b,r*.72,b,r,.12,0xffc1a0)}return out}
 if(e.shape==='burst'&&e.kind==='distance'){for(let j=0;j<8;j++){const b=a+j*Math.PI/4;segment(b,r*.25,b+.25,r*(.55+.45*t),.24,0xffcc8b)}for(let j=0;j<4;j++){const b=a+j*Math.PI/2+t*2;segment(b,r*.12,b+.35,r*.48,.20,0xf1e0c4)}return out}
 const n=e.shape==='burst'?8:4;for(let i=0;i<n;i++){const b=a+i*Math.PI*2/n,inner=r*t*.65,outer=r*(.3+.7*t);add(e.x+Math.cos(b)*inner,e.z+Math.sin(b)*inner,e.x+Math.cos(b)*outer,e.z+Math.sin(b)*outer,e.width||.13)}return out}
-export function warningShapes(s){const result=[];for(const e of s.enemies){if(e.hp<=0||e.frozen>0||!e.warning)continue;const bomb=e.kind==='bomber'||e.kind==='warden',total=bomb?1:.65;result.push({x:e.x,z:e.z,radius:bomb?5:Math.max(2,(e.size||1)*2.5),angle:Math.PI/2-e.yaw,kind:bomb?'bomb':'charge',progress:clamp(1-e.warning/total,0,1)})}for(const q of s.bossWarnings||[])if(q.owner.hp>0&&q.kind!=='volley')result.push({x:q.x,z:q.z,radius:q.radius,kind:'bomb',progress:clamp(1-q.life/q.total,0,1)});return result}
+// Both renderers consume the same bounded, visibility-aware selection. Select
+// whole effects instead of cutting a ring or warning midway through its segments.
+export function combatRenderSegments(s,visible=()=>true,budget=COMBAT_SEGMENT_CAP){
+ const events=[...(s.combatFX||[]),...mineLinkVisuals(s)].filter(e=>e.life>0);
+ const ranked=events.map((e,i)=>({e,i,priority:effectPriority(e),distance:clearance(s,e)})).sort((a,b)=>b.priority-a.priority||a.distance-b.distance||b.i-a.i);
+ const groups=[];let count=0;
+ for(const {e} of ranked){
+  const segments=[...attackBoundary(e),...effectSegments(e)].filter(q=>q.alpha>0&&visible(q,e));
+  if(!segments.length||count+segments.length>budget)continue;
+  groups.push({e,segments});count+=segments.length;
+  if(count>=budget)break;
+ }
+ const out=[];for(let i=groups.length-1;i>=0;i--)for(const q of groups[i].segments)out.push({...q,y:groups[i].e.y??.55,kind:groups[i].e.kind});
+ return out;
+}
+export function warningShapes(s){const result=[];for(const e of s.enemies){if(e.hp<=0||e.frozen>0||!e.warning)continue;const bomb=e.kind==='bomber'||e.kind==='warden',total=bomb?1:.65;result.push({x:e.x,z:e.z,radius:bomb?5:Math.max(2,(e.size||1)*2.5),angle:Math.PI/2-e.yaw,kind:bomb?'bomb':'charge',progress:clamp(1-e.warning/total,0,1)})}for(const q of s.bossWarnings||[])if(q.owner.hp>0&&q.kind!=='volley')result.push({x:q.x,z:q.z,radius:q.radius,kind:'bomb',progress:clamp(1-q.life/q.total,0,1)});return result.sort((a,b)=>clearance(s,a)-clearance(s,b)||b.progress-a.progress).slice(0,WARNING_CAP)}
 export function projectileLook(kind){return ({gun:[.12,.12,.65],scatter:[.11,.11,.38],rocket:[.34,.34,.9],saw:[.75,.12,.75],ricochet:[.25,.25,.48],rear:[.14,.14,.65],broadside:[.19,.18,.65],seeker:[.28,.28,1.05],radial:[.28,.18,.48],'sun-flare':[.42,.22,.62],'sun-spark':[.10,.12,.85],'payback-bolt':[.28,.22,1.0]})[kind]||[.18,.18,.5]}
 
 // Warning rays share the exact origin, direction and travel budget of the fired volley.
-export function volleyWarnings(s){const out=[];for(const q of s.bossWarnings||[]){if(q.kind!=='volley'||q.owner.hp<=0)continue;for(const offset of VOLLEY_OFFSETS){if(out.length>=VOLLEY_LINE_CAP)return out;const a=q.angle+offset,len=VOLLEY_SPEED*VOLLEY_LIFE;out.push({x1:q.owner.x,z1:q.owner.z,x2:q.owner.x+Math.cos(a)*len,z2:q.owner.z+Math.sin(a)*len,progress:clamp(1-q.life/q.total,0,1),width:2.2})}}return out}
+export function volleyWarnings(s){
+ const out=[],len=VOLLEY_SPEED*VOLLEY_LIFE,volleys=(s.bossWarnings||[]).filter(q=>q.kind==='volley'&&q.owner.hp>0);
+ const ranked=volleys.map(q=>({q,d:Math.min(...VOLLEY_OFFSETS.map(offset=>clearance(s,{x:q.owner.x,z:q.owner.z,angle:q.angle+offset,radius:len,shape:'beam'})))})).sort((a,b)=>a.d-b.d||a.q.life-b.q.life);
+ for(const {q} of ranked){if(out.length+VOLLEY_OFFSETS.length>VOLLEY_LINE_CAP)break;for(const offset of VOLLEY_OFFSETS){const a=q.angle+offset;out.push({x1:q.owner.x,z1:q.owner.z,x2:q.owner.x+Math.cos(a)*len,z2:q.owner.z+Math.sin(a)*len,progress:clamp(1-q.life/q.total,0,1),width:2.2})}}
+ return out;
+}
 
 // A bounded view of armed, linked mines. This never changes simulation state.
 export function mineLinkVisuals(s){

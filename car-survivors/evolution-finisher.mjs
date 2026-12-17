@@ -25,7 +25,7 @@ function tickDiscs(s,grid,dt){
   advanceRailWave(s,d,dt,at=>{
    for(const e of liveNear(grid,at,at.width))if(!at.hits.has(e)){at.hits.add(e);damageEnemy(e,at.damage,at.x,at.z,2,s,at.source)}
   });
-  emitFX(s,'asphalt-disc',d.x,d.z,{shape:'front',radius:d.width,life:.08,width:.18});
+  emitFX(s,'asphalt-disc',d.x,d.z,{shape:'front',radius:d.width,life:.08,width:.18,refreshKey:d});
  }
  s.asphaltDiscs=(s.asphaltDiscs||[]).filter(d=>d.remaining>1e-6&&d.life>0);
 }
@@ -41,7 +41,7 @@ function tickOvercharge(s,grid,dt){
   q.life-=dt;if(q.life<=0)continue;
   q.radius=Math.min(q.max,q.radius+q.growth*dt);q.timer-=dt;
   if(q.timer<=0){q.timer=.3;for(const e of liveNear(grid,s.p,q.radius))damageEnemy(e,q.damage,s.p.x,s.p.z,0,s,q.source)}
-  emitFX(s,'overcharge-field',s.p.x,s.p.z,{shape:'front',radius:q.radius,life:.06});
+  emitFX(s,'overcharge-field',s.p.x,s.p.z,{shape:'front',radius:q.radius,life:.06,refreshKey:q});
  }
  s.overchargeFields=(s.overchargeFields||[]).filter(q=>q.life>0);
 }
@@ -82,7 +82,7 @@ function tickSingularities(s,grid,dt){
     const d=dist(e,a);if(d<.6)continue;const k=a.force*resist(e)*Math.min(1,dt*8);
     e.kx=Math.max(-30,Math.min(30,(e.kx||0)+(a.x-e.x)/d*k));e.kz=Math.max(-30,Math.min(30,(e.kz||0)+(a.z-e.z)/d*k));
    }
-   emitFX(s,'vortex',a.x,a.z,{shape:'burst',radius:a.radius,life:.12});
+   emitFX(s,'vortex',a.x,a.z,{shape:'burst',radius:a.radius,life:.12,refreshKey:a});
   }else{
    for(const e of liveNear(grid,a,a.radius))damageEnemy(e,a.damage,a.x,a.z,0,s,a.source);
    emitFX(s,'singularity-collapse',a.x,a.z,{shape:'burst',radius:a.radius,life:.35});
