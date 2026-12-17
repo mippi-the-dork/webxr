@@ -361,3 +361,4 @@ await import('./test-upgrade-panel.mjs');
 await import('./test-weapon-cycles.mjs');
 await import('./test-evolved-behaviors.mjs');
 await import('./test-evolution-group2.mjs');
+await import('./test-evolution-group3.mjs');

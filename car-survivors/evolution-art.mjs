@@ -16,14 +16,14 @@ export const evolutionDesigns=Object.freeze({
  },
  "absolute-zero": {
   "label": "Insulated refrigeration rails",
-  "desc": "Wider, longer-lasting stasis with faster rotation",
+  "desc": "Leaves cold corridors that freeze traffic and shatter already frozen targets; enemies have a brief frost recovery window.",
   "kit": "rails",
   "n": 2,
   "color": 10611711
  },
  "aegis": {
   "label": "Layered field emitters",
-  "desc": "Regenerating shield charges release a damaging counterpulse when blocking a hit",
+  "desc": "Blocking a hit releases a counterpulse and creates a short directional barrier to intercept one follow-up.",
   "kit": "cells",
   "n": 4,
   "color": 8513791
@@ -44,21 +44,21 @@ export const evolutionDesigns=Object.freeze({
  },
  "life-circuit": {
   "label": "Recovery circuit and return conduits",
-  "desc": "Repairs the vehicle for each enemy struck by its pulse, up to a recovery limit",
+  "desc": "Converts actual pulse damage into a stored repair reserve, spent when the vehicle loses health.",
   "kit": "cells",
   "n": 3,
   "color": 8842673
  },
  "fortress": {
   "label": "Multi-drone docking rack",
-  "desc": "Orbiting drones damage enemies and repel nearby threats away from your vehicle",
+  "desc": "Orbiting drones repel nearby enemies and intercept hostile projectiles, with a separate recharge per drone.",
   "kit": "magazine",
   "n": 4,
   "color": 8317651
  },
  "fortune": {
   "label": "Stacked disc retrieval system",
-  "desc": "More returning blades and penetration",
+  "desc": "Outbound blades tag enemies; striking a tagged survivor on the return grants scrap, capped per volley.",
   "kit": "discs",
   "n": 3,
   "color": 14993548
@@ -72,14 +72,14 @@ export const evolutionDesigns=Object.freeze({
  },
  "thunder": {
   "label": "Distributed arc electrodes",
-  "desc": "Multiple wider area strikes",
+  "desc": "Lightning strikes plant temporary charged nodes that link into damaging electrical corridors.",
   "kit": "fork",
   "n": 4,
   "color": 12038399
  },
  "bloodsteel": {
   "label": "Reinforced dual cutting heads",
-  "desc": "Side sweeps repair the vehicle for each enemy cut, up to a recovery limit",
+  "desc": "Side sweeps charge on kills; the next charged sweep that hits returns a blade to repair the vehicle.",
   "kit": "blade",
   "n": 2,
   "color": 15178896
@@ -100,7 +100,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "black-thunder": {
   "label": "Overloaded arc reactor",
-  "desc": "Dense high-damage area lightning strikes",
+  "desc": "Linked lightning nodes chill traffic, then shatter frozen enemies for extra damage.",
   "kit": "fork",
   "n": 5,
   "color": 13611263

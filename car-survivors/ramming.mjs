@@ -48,6 +48,6 @@ export function contact(s,e,dt){
   if(s.effects.length<200)s.effects.push({x:e.x,z:e.z,radius:1.4,kind:'rocket',life:.2,total:.2});
   return true
  }
- if(!e.frozen&&e.hp>0)hit(s,(e.contact||10)*(1-Math.min(.75,v.impactResistance||0)));
+ if(!e.frozen&&e.hp>0)hit(s,(e.contact||10)*(1-Math.min(.75,v.impactResistance||0)),e);
  return false
 }
