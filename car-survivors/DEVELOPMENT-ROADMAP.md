@@ -143,3 +143,6 @@ G1e regression and browser smoke passed. Direct damage event counters in weak ma
 G2b regression, browser smoke and pacing benchmark passed. XP core radius reduced from .22+.07*tier to .13+.045*tier; tighter glow and higher opacity in both renderers. Reward crates gain luminous lid strips in 3D and larger outlined silhouette in 2D. Existing batches reused. No collection or economy changes. Pending CI and visual confirmation. Next G3b distinct regular pickup silhouettes.
 
 G3a follow-up: gold salvage and purple evolution crates now have matching additive ground halos in 3D (one bounded 32-instance batch) and radial glow plus luminous outline in 2D. Visual-only, pending CI and live tuning.
+
+## G3b checkpoint
+Distinct pickup geometry and 2D silhouettes for all eight types. Corrected outdated loot component bound for illuminated reward crates; ordinary loot remains bounded at six parts. No economy changes. CI and live visual confirmation pending.

@@ -142,7 +142,7 @@ import {burstParticles,tickPyro,pyroLook,projectileTrail,PYRO_CAP} from './pyro.
 
 import {flamePoints} from './ruins.mjs';{const z={x:3,z:4,radius:5},p=flamePoints(z,1);assert.equal(p.length,7);assert.ok(p.every(q=>Math.hypot(q.x-z.x,q.z-z.z)<z.radius&&q.alpha>=0))}console.log('Fuel flame layout passed');
 
-import {lootParts,lootGlyphs} from './loot-art.mjs';{for(const id of [...Object.keys(lootGlyphs),'barrel','crate','salvage','mine']){const p=lootParts(id);assert.ok(p.length>=2&&p.length<=6);assert.ok(p.every(q=>q.w>0&&q.h>0&&q.l>0))}}console.log('Loot geometry passed');
+import {lootParts,lootGlyphs} from './loot-art.mjs';{for(const id of [...Object.keys(lootGlyphs),'barrel','crate','salvage','mine']){const p=lootParts(id);assert.ok(p.length>=2&&p.length<=(['salvage','evolution'].includes(kind)?9:6));assert.ok(p.every(q=>q.w>0&&q.h>0&&q.l>0))}}console.log('Loot geometry passed');
 
 import {playerMarker,weaponYaw,fuelLights} from './readability.mjs';{assert.ok(playerMarker({size:.7})>=1.15);assert.equal(weaponYaw('gun',0,[{kind:'gun',shape:'line',angle:0}]),Math.PI/2);assert.equal(weaponYaw('fuel',.3,[{kind:'gun',shape:'line',angle:0}]),.3);const q={x:0,z:0},zones=[{kind:'fuel',x:4,z:0,life:1},{kind:'fuel',x:1,z:0,life:1},{kind:'mortar',x:0,z:0,life:1}];assert.equal(fuelLights(zones,q,1)[0],zones[1])}console.log('Player identity, mount direction and fuel light selection passed');
 
