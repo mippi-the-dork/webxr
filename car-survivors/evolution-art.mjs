@@ -86,14 +86,14 @@ export const evolutionDesigns=Object.freeze({
  },
  "demolition": {
   "label": "Multiple artillery tubes",
-  "desc": "More shells and larger impact areas",
+  "desc": "Guided cluster shells track enemies before staggered overlapping impacts",
   "kit": "bank",
   "n": 4,
   "color": 16756066
  },
  "furnace": {
   "label": "Insulated high-temperature fuel chambers",
-  "desc": "Hotter, wider wheel trails with persistent burning",
+  "desc": "Expanding flame wakes drift backward and outward, igniting enemies",
   "kit": "cells",
   "n": 3,
   "color": 16744762
@@ -107,7 +107,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "dead-rail": {
   "label": "Extended acceleration rails",
-  "desc": "Longer, stronger forward piercing beam",
+  "desc": "Launches a traveling energy wave that adjusts to road boundaries and strikes each enemy once",
   "kit": "rails",
   "n": 2,
   "color": 15331327
