@@ -241,3 +241,40 @@ const fixtureHook = [
  '};',
  'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
 ].join('\n');
+
+for(const [width,height,count,touch,columns] of [[1280,720,3,false,3],[1280,720,4,false,2],[1024,600,4,false,2],[390,844,4,true,1],[320,568,3,true,1],[844,390,4,true,2]]){
+ test('upgrade selection '+width+'x'+height+' '+count+' cards',async({browser})=>{
+  const context=await browser.newContext({viewport:{width,height},hasTouch:touch,isMobile:touch});
+  try{
+   const page=await context.newPage(),errors=monitor(page);
+   await page.route(url+'upgrade-fixture.html',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="style.css"><section id="upgrades" role="dialog" hidden></section>'}));
+   await page.goto(url+'upgrade-fixture.html');
+   await page.evaluate(async count=>{
+    const {renderUpgradePanel}=await import('./upgrade-panel.mjs'),{createCampaignFixture}=await import('./test-campaign-fixture.mjs'),{choose,reroll,skip,banish}=await import('./upgrades.mjs');
+    const s=createCampaignFixture();s.level=30;s.tokens={reroll:2,skip:2,banish:2};s.weapons=[{id:'gun',rank:8},{id:'tesla',rank:8},{id:'crossfire',rank:8},{id:'road-hammer',rank:6}];s.ranks={gun:8,velocity:4,tesla:8,crossfire:8,amount:4,'road-hammer':6};s.pending=count===4?['amount','road-hammer','velocity','repair']:['amount','road-hammer','velocity'];window.upgradeFixture=s;
+    const render=()=>renderUpgradePanel(document.querySelector('#upgrades'),s,(action,id)=>{({choose,reroll,skip,banish}[action])(s,id);render()});window.renderUpgradeFixture=render;render()
+   },count);
+   await expect(page.locator('.upgrade-option')).toHaveCount(count);
+   const g=await page.evaluate(()=>{const p=document.querySelector('#upgrades'),grid=document.querySelector('.upgrade-choices'),a=document.querySelector('.upgrade-actions');return {top:p.getBoundingClientRect().top,bottom:p.getBoundingClientRect().bottom,columns:getComputedStyle(grid).gridTemplateColumns.split(' ').length,width:grid.clientWidth,scrollWidth:grid.scrollWidth,height:grid.clientHeight,scrollHeight:grid.scrollHeight,actionBottom:a.getBoundingClientRect().bottom,windowHeight:innerHeight,bodyWidth:document.documentElement.scrollWidth,windowWidth:innerWidth}});
+   expect(g.columns).toBe(columns);expect(g.top).toBeGreaterThanOrEqual(0);expect(g.bottom).toBeLessThanOrEqual(g.windowHeight+1);expect(g.actionBottom).toBeLessThanOrEqual(g.windowHeight+1);expect(g.scrollWidth).toBeLessThanOrEqual(g.width+1);expect(g.bodyWidth).toBeLessThanOrEqual(g.windowWidth+1);
+   if(width===1280)expect(g.scrollHeight).toBeLessThanOrEqual(g.height+1);
+   const info=page.locator('.upgrade-info').first(),card=page.locator('.upgrade-card').first(),tip=page.locator('#game-tooltip');
+   await expect(card.locator('.upgrade-rank-badge')).toHaveText('5');await expect(info).toBeVisible();
+   if(!touch){
+    await card.hover({position:{x:20,y:22}});await expect(tip).toBeVisible();
+    const first=await tip.boundingBox(),box=await card.boundingBox();await page.mouse.move(box.x+30,box.y+35);expect(await tip.boundingBox()).toEqual(first);
+    await page.mouse.move(0,0);await expect(tip).toBeHidden();
+    await info.focus();await expect(tip).toBeVisible();await page.keyboard.press('Enter')
+   }else await info.tap();
+   await expect(tip).toHaveClass(/pinned/);expect(await tip.locator('.tooltip-recipe').count()).toBeGreaterThanOrEqual(2);
+   expect(await tip.locator('.result-icon svg').count()).toBeGreaterThanOrEqual(2);expect(await tip.locator('.recipe-ingredient .ingredient-icon svg').count()).toBeGreaterThanOrEqual(4);
+   const bounds=await tip.boundingBox();expect(bounds.x).toBeGreaterThanOrEqual(7);expect(bounds.y).toBeGreaterThanOrEqual(7);expect(bounds.x+bounds.width).toBeLessThanOrEqual(g.windowWidth-7);expect(bounds.y+bounds.height).toBeLessThanOrEqual(g.windowHeight-7);
+   await tip.getByRole('button',{name:'Close details'}).click();await expect(tip).toBeHidden();
+   const banish=page.getByRole('button',{name:'Banish (2)',exact:true});await banish.click();await expect(page.getByRole('button',{name:'Cancel banish'})).toHaveAttribute('aria-pressed','true');
+   if(count===4)await expect(page.getByRole('button',{name:'Banish Repair Kit',exact:true})).toBeDisabled();
+   await page.getByRole('button',{name:'Cancel banish'}).click();expect(await page.evaluate(()=>upgradeFixture.tokens.banish)).toBe(2);
+   await banish.click();await page.locator('.banish-mode .upgrade-card').first().click();
+   expect(await page.evaluate(()=>[upgradeFixture.tokens.banish,upgradeFixture.banned.includes('amount')])).toEqual([1,true]);await expect(page.locator('#upgrades')).toBeHidden();expect(errors).toEqual([])
+  }finally{await context.close()}
+ })
+}

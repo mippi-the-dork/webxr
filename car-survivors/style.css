@@ -113,3 +113,70 @@ body{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable]:
 
 /* G6: prevent accidental game-surface selection, preserve editable controls. */
 button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}input,textarea,[contenteditable]:not([contenteditable=false]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+
+/* G7 / U5a: responsive selection dialog. Details are independent of choice actions. */
+#upgrades{width:min(1120px,calc(100vw - 32px));max-height:calc(100dvh - 24px);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+#upgrades:has(.upgrade-choices[data-count="4"]){width:min(900px,calc(100vw - 32px))}
+#upgrades h2{margin:0;font-size:20px;flex:none}
+.upgrade-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;min-height:0;overflow-y:auto;overflow-x:hidden;padding:3px;overscroll-behavior:contain;scrollbar-gutter:stable}
+.upgrade-choices[data-count="4"],.upgrade-choices[data-count="2"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+.upgrade-choices[data-count="1"]{grid-template-columns:minmax(0,1fr)}
+#upgrades .upgrade-option{min-width:0;display:flex}
+#upgrades .upgrade-option .upgrade-card{width:100%;height:100%;min-width:0;margin:0;padding:12px!important;display:flex;flex-direction:column;align-items:stretch;gap:10px;min-height:0;overflow-wrap:anywhere}
+.upgrade-card-head{display:flex;align-items:center;gap:12px;min-width:0;padding-right:33px;min-height:52px}
+.upgrade-card-head .upgrade-icon{position:relative;width:48px;height:48px;border-color:var(--item-state);color:var(--item-state)}
+.upgrade-card-head .upgrade-icon svg{width:29px;height:29px}
+.upgrade-rank-badge{position:absolute;right:-5px;bottom:-5px;min-width:21px;height:21px;display:grid;place-items:center;padding:0 4px;background:#17141b;border:1px solid var(--item-state);border-radius:4px;color:var(--item-state);font-size:12px;font-weight:700;font-variant-numeric:tabular-nums}
+.upgrade-heading{min-width:0;display:grid;gap:3px;align-content:center}
+.upgrade-classification{color:var(--item-state);font-size:10px;line-height:1.2;letter-spacing:.04em}
+.upgrade-name{color:#fff0d4;font-size:17px;line-height:1.15;overflow-wrap:anywhere}
+#upgrades .upgrade-copy{display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
+#upgrades .upgrade-description{color:#dcd2cb;font-size:13px;line-height:1.3}
+#upgrades .weapon-comparison{padding:5px 0;border-top:1px solid #75656a66;gap:3px}
+#upgrades .weapon-comparison-row,.game-tooltip .weapon-comparison-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:baseline;font-size:12px;line-height:1.25}
+.comparison-value{max-width:100%;white-space:normal;text-align:right;overflow-wrap:anywhere}
+.upgrade-extra-stats{font-size:11px;letter-spacing:0;color:#cfbaa9}
+.upgrade-recipe-summary{display:flex;align-items:center;gap:8px;padding:6px;border:1px solid #806a9a;border-radius:5px;background:#2c233b;margin-top:auto;color:#d8c5ee}
+.upgrade-recipe-summary.ready{border-color:#d8b96b;background:#393021}
+.recipe-summary-copy{display:grid;gap:2px;min-width:0}
+.recipe-summary-copy strong{font-size:12px;color:#e4d2ff;line-height:1.2}
+.recipe-summary-copy small{font-size:10px;color:#cbb8dd;letter-spacing:0;line-height:1.2}
+.upgrade-recipe-summary.ready .recipe-summary-copy strong,.upgrade-recipe-summary.ready .recipe-summary-copy small{color:#f2d492}
+#upgrades .upgrade-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none;border-top:1px solid #75656a80;padding-top:10px}
+#upgrades .upgrade-actions .token-action{width:100%;margin:0;padding:10px 4px;min-height:42px;text-align:center;font-size:13px;font-weight:400}
+#upgrades .token-action[aria-pressed="true"]{background:#783b36;border-color:#fa987c}
+#upgrades .banish-mode .upgrade-card:not(:disabled){border-color:#da826f;cursor:crosshair}
+#upgrades .upgrade-card:disabled,#upgrades .token-action:disabled{opacity:.4;cursor:not-allowed}
+#upgrades .state-overclock{--item-state:#ff9b35}
+#upgrades .state-evolved-overclock{--item-state:#ff72ce}
+#hud-weapons .equipment-slot.overclock{color:#ff9b35;border-color:#ff9b35}
+#hud-weapons .equipment-slot.evolved.overclock,#hud-weapons .equipment-slot.evolved.overclock svg{color:#ff72ce;border-color:#ff72ce}
+.game-tooltip{max-width:min(380px,calc(100vw - 16px))}
+.game-tooltip .tooltip-recipes{display:grid;gap:8px}
+.tooltip-recipe{display:grid;gap:6px;padding:7px;border:1px solid #806a9a;border-radius:5px;background:#2c233b}
+.tooltip-recipe.ready{border-color:#d8b96b;background:#393021}
+.recipe-heading{display:flex;align-items:center;gap:8px}
+.recipe-heading .result-icon{width:36px;height:36px;color:#e6c9ff;flex:none}
+.recipe-heading .result-icon svg{width:25px;height:25px}
+.recipe-title{display:grid;min-width:0;gap:2px}
+.recipe-title b{font-size:13px;line-height:1.2}
+.game-tooltip .recipe-title small,.game-tooltip .ingredient-status{text-transform:none;letter-spacing:0}
+.recipe-ingredients{display:grid;gap:4px}
+.recipe-ingredient{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:7px;align-items:center}
+.recipe-ingredient .ingredient-icon{position:relative;color:#e8c27a}
+.recipe-ingredient .ingredient-name{font-size:12px}
+.recipe-ingredient .ingredient-status{text-align:left;max-width:none;font-size:10px}
+.recipe-ingredient .ingredient-rank{font-size:11px;color:#ead0b2;font-variant-numeric:tabular-nums}
+.recipe-ingredient.is-missing .ingredient-icon{border-style:dashed}
+.recipe-ingredient.is-missing .ingredient-icon svg{opacity:.45}
+.recipe-ingredient.complete .ingredient-icon,.recipe-ingredient.complete .ingredient-marker{border-color:#b6d7c4;color:#b6d7c4}
+.recipe-ingredient.completes-next .ingredient-icon,.recipe-ingredient.completes-next .ingredient-marker{border-color:#f2d492;color:#f2d492}
+@media(max-width:820px){#upgrades{width:min(520px,calc(100vw - 20px));padding:10px;gap:8px}#upgrades:has(.upgrade-choices[data-count="4"]){width:min(520px,calc(100vw - 20px))}.upgrade-choices,.upgrade-choices[data-count="4"],.upgrade-choices[data-count="2"]{grid-template-columns:minmax(0,1fr);gap:8px;scrollbar-gutter:auto}#upgrades h2{font-size:17px}.upgrade-card-head .upgrade-icon{width:42px;height:42px}.upgrade-card-head{min-height:46px}.upgrade-name{font-size:16px}}
+@media(pointer:coarse){.upgrade-card-head{padding-right:48px}#upgrades .upgrade-actions .token-action{min-height:44px}}
+@media(max-height:450px){#upgrades{max-height:calc(100dvh - 12px);gap:6px;padding:8px}#upgrades h2{font-size:16px}#upgrades .upgrade-actions{padding-top:6px}}
+
+/* G7b: same evolution/overclock identity on final build chips. */
+.report-chip{display:flex;align-items:center;gap:7px;min-width:0}.report-chip-copy{display:grid;gap:2px;min-width:0;overflow-wrap:anywhere}
+.report-chip-icon{width:30px;height:30px;flex:none;display:grid;place-items:center;color:#d8c8b3;border:1px solid currentColor;border-radius:4px}.report-chip-icon svg{width:21px;height:21px}
+.report-chip.overclock{border-color:#ff9b35;color:#ff9b35}.report-chip.overclock .report-chip-icon,.report-chip.overclock small{color:#ff9b35}
+.report-chip.evolved .report-chip-icon{color:#bba0e6}.report-chip.evolved.overclock{border-color:#ff72ce;color:#ff72ce}.report-chip.evolved.overclock .report-chip-icon,.report-chip.evolved.overclock small{color:#ff72ce}

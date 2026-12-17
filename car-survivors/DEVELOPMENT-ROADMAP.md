@@ -1,6 +1,6 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next G7/U3e/U5a upgrade cards and tooltip correction, then M1–M6 weapon/evolution mechanics. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
+Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next M1/M4 comprehensive weapon and evolution mechanical audit, then M2–M6 implementation. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -21,6 +21,7 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 | G4 | Implemented; follow-ups below | HUD activation/cooldown and evolved/overclock colors |
 | G5 | Implemented; follow-ups below | Boss/crate floating and offscreen markers |
 | G6 | Implemented; follow-ups below | Interface consistency and no accidental text selection (editable inputs exempt) |
+| G7 / G7b | Implemented; focused regression passed; browser pending | Responsive upgrade selection, rank badges, distinct overclock states across cards/HUD/report |
 
 ## Phase 2 Experience
 
@@ -81,9 +82,9 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 |---|---|---|
 | U1 | Planned | Full interface audit: information hierarchy, text density, interaction cost, game-like visual language, screen inventory |
 | U2 | Planned | Shared game UI design system: typography, icons, panels, controls, states, focus, responsive layout |
-| U3 | In progress | Advanced contextual tooltips: hover, keyboard focus, touch access, viewport placement, stable interaction, derived stats, recipe requirements, current/result comparisons |
+| U3 | U3e implemented; browser pending | Advanced contextual tooltips: hover, keyboard focus, touch access, viewport placement, stable interaction, derived stats, recipe requirements, current/result comparisons |
 | U4 | Planned | Gameplay HUD: glanceable vehicle dashboard, item icons, ranks, cooldowns, feedback, minimal text |
-| U5 | Planned | Upgrade and reward selection: visual comparison, primary decision information always visible, details on demand |
+| U5 | U5a implemented; U5b reward reveal planned | Upgrade and reward selection: visual comparison, primary decision information always visible, details on demand |
 | U6 | Planned | Title, garage, vehicle selection, unlocks, map and run configuration: game-like presentation and navigation |
 | U7 | Planned | Item reference, evolution recipes, progression and run results: visual organization and contextual details |
 | U8 | Planned | Pause, settings, onboarding, accessibility and input consistency |
@@ -104,7 +105,7 @@ Primary information must be visible without a tooltip; secondary details on dema
 | V7 | Planned | Campaign/persistence regression |
 
 ## Next actionable task
-G7/U3e/U5a: focused desktop upgrade cards and cursor-relative tooltip correction, then the weapon and evolution audit/redesign (M1–M6). Live XP presentation and pacing review remain part of V3/V6; verify relative-mass ram feel during handling pass M9.
+M1/M4: audit every base weapon, evolution and composite, compare actual delivery/targeting/activation/spatial behavior, identify redundant mechanics, establish qualitative transformations and design contracts. Then implement M2/M3/M5/M6 plus M4a crate contract. Live XP presentation and pacing review remain part of V3/V6; verify relative-mass ram feel during handling pass M9.
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
@@ -220,3 +221,8 @@ Global XP Magnet marks existing XP for accelerated attraction, with credit on ar
 Focused automated XP regression passed: 2,000 post-cap drops, raw ledger after each drop, all/nearly-all attracted saturation, preservation of visible orbs using camera classification, moving-target global collection with a late ordinary drop, growth and milestone accounting, actual crate/supply isolation, sequential level choices with XP carryover. Capacity remains 400; if no two stationary offscreen orbs are available, closest-orb fallback preserves value and trajectories at the cost of exact death locality. Proactive relocation of accumulated XP below capacity and on-device appearance/pacing are not validated by these fixtures. Existing reward audio aggregates XP collections and rate-limits the pickup cue (0.15 seconds); global activation plays its own cue. Freeze and shockwave use the shared bounded cosmetic ring batch in 2D and 3D, expanding from actual pickup coordinates. Freeze keeps global targeting and sweeps to the furthest affected enemy; shockwave damage and ring both use the 35-unit pickup-centered radius, damage applied immediately. No added wave collision simulation.
 
 M9a: Removed relative nominal-size eligibility entirely. Boost, 6 units/sec speed, frontal dot >0.55 and 0.65-second per-target cooldown retained. Existing damage scales by player mass times clamp(sqrt(player mass / enemy mass), 0.35, 2.5); knockback and speed loss retain relative mass scaling. Existing enemy ram resistance retained. Added boost-only oriented chassis overlap detection beyond legacy nominal-radius contacts; ordinary contact damage radius unchanged. Focused tests cover light/heavy/boss targets, equal mass, bounds, front/rear, off-axis, low speed, no boost, cooldown, telemetry and production-step light vehicle versus heavy truck. Numeric tuning provisional; no live playtest yet.
+
+
+## G7 / G7b / U3e / U5a checkpoint
+Selection now uses a dedicated responsive renderer: three cards side by side on desktop, four in a 2×2 grid, single-column below 821 px. Rank badge on the item icon, classification/name adjacent, info button separate, description and up to four stat rows below. Additional stat rows and all relevant recipe paths remain available in details; the card shows highest-priority contextual recipe and the additional path count. Fixed action bar remains available when the card grid scrolls. Reroll, skip and banish preserve existing gameplay rules/token counts. Banish is deliberate selection mode, cancellable with the same button or Escape; repair cannot be banished. Stable mouse-relative hover/pinned tooltips, anchor-relative keyboard/touch, viewport containment, icons for results/ingredients, current→result/required rank, ownership/completion state, scrollable pinned details. Oversized lists require pinned details for scrolling. Saturated orange overclock and magenta evolved-overclock consistently indicated on cards, HUD and final build chips, with rank/classification text and shared item icons.
+Local gameplay assertion subset, focused DOM contract for action wiring and token consumption, cursor/anchor geometry, rank badges, recipe coverage, report classification and changed-module syntax checks passed. Local Chromium binary missing and cloud browser could not access local server; added six real-browser integration cases to existing browser suite (1280×720 three/four, 1024×600 four, 390×844 four, 320×568 three and 844×390 four). Visual/browser CI and live verification pending. No combat, balance, reward or progression rules changed.
