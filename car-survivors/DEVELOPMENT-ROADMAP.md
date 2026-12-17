@@ -129,3 +129,6 @@ U3c regression and browser smoke passed (49956681549, 49956681627). Compact wrap
 
 ## G2a checkpoint
 G1d regression and browser smoke passed. Presentation-only net HP sampling drives enemy body brightening, player red body tint and peripheral vignette in both modes. 140ms enemy / 260ms player decay, 240ms / 400ms retrigger limits. No combat changes. Net HP sampling may miss damage fully offset by healing within a rendered frame; lethal enemies removed before render do not flash. Added pure tests; CI and visual validation pending.
+
+## U3d live screenshot correction
+User screenshots revealed #upgrades button ID selector overriding the smaller info-control class (width, padding, display, margin). Excluded info buttons from full-width rule and explicitly constrained their dimensions/position with scoped selector, including coarse-pointer sizing. Cache version incremented. Pending live visual confirmation; no gameplay changes.
