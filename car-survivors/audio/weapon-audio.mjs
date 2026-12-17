@@ -10,6 +10,7 @@ export function weaponCue(kind,meta){
  const def=defs.get(meta?.weapon),t=tuning[kind]||[.85,1,.13],advanced=!!def?.advanced;
  if(!def)return {key:kind,gain:tuning[kind]?.[0]??1,rate:tuning[kind]?.[1]??1,interval:tuning[kind]?.[2]??.18};
  const count=Math.max(1,Math.min(12,Number(meta.count)||1));
- return {key:kind,gain:Math.min(1.25,t[0]*(advanced?1.04:1)*Math.sqrt(1+(count-1)*.025)),rate:t[1]*(advanced?.91:1),interval:t[2],layer:advanced?'evo_layer_'+(evolutionLayerByBehavior[kind]||'kinetic'):null,signature:def.components?'evo_'+def.id.replaceAll('-','_')+'_signature':null,weapon:def.id};
+ const identity={ 'dead-rail':.72,'gun-nest':.80,'demolition':.78,'furnace':.84,'buckshot-storm':1.08,'bulletstorm':1.02 }[meta.mechanic||def.id]??1;
+ return {key:kind,gain:Math.min(1.25,t[0]*(advanced?1.04:1)*Math.sqrt(1+(count-1)*.025)),rate:t[1]*(advanced?.91:1)*identity,interval:t[2],layer:advanced?'evo_layer_'+(evolutionLayerByBehavior[kind]||'kinetic'):null,signature:def.components?'evo_'+def.id.replaceAll('-','_')+'_signature':null,weapon:def.id};
 }
 export function equippedAudio(s){const kinds=new Set(),assets=new Set();for(const w of s.weapons||[]){const d=defs.get(w.id);if(!d)continue;for(const part of d.components||[d.id]){const p=defs.get(part);if(!p)continue;kinds.add(p.behavior);if(p.id==='gun')kinds.add('gun-reload');if(p.id==='bulletstorm')kinds.add('gun-split');if(d.advanced)assets.add('evo_layer_'+(evolutionLayerByBehavior[p.behavior]||'kinetic'))}if(d.components)assets.add('evo_'+d.id.replaceAll('-','_')+'_signature')}return {kinds:[...kinds],assets:[...assets]}}
