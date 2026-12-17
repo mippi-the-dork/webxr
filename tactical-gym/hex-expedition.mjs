@@ -129,10 +129,38 @@ export function battlefieldIntel(s){
   if(units.some(a=>units.every(b=>a===b||dist(a,b)>2)))return 'Split';
   return 'Spread';
  };
+ // Tactical labels require measurable spatial relationships; otherwise retain cohesion.
+ const nearest=(u,others)=>Math.min(...others.map(v=>dist(u,v)));
+ const xy=u=>{const [q,r]=s.coordinates[u.pos];return [q+r/2,r*Math.sqrt(3)/2];};
+ const center=units=>units.reduce((p,u)=>{const [x,y]=xy(u);return [p[0]+x/units.length,p[1]+y/units.length];},[0,0]);
+ const surrounds=(units,others)=>{
+  if(units.length<3||!others.length)return false;
+  const [x,y]=center(others);
+  const angles=units.map(u=>{const [a,b]=xy(u);return Math.atan2(b-y,a-x);}).sort((a,b)=>a-b);
+  return angles.every((a,i)=>(angles[(i+1)%angles.length]-a+2*Math.PI)%(2*Math.PI)<Math.PI-1e-6);
+ };
+ const line=units=>units.length>=3&&units.every(u=>{const [a,b]=xy(units[0]),[c,d]=xy(units[1]),[x,y]=xy(u);return Math.abs((c-a)*(y-b)-(d-b)*(x-a))<1e-6;});
+ const tactical=(units,others,player)=>{
+  if(units.length<3||!others.length)return formation(units);
+  if(surrounds(units,others))return 'Encirclement';
+  if(line(units))return 'Line';
+  if(player){
+   const v=units.find(u=>u.id==='v'),support=units.filter(u=>u!==v);
+   if(v&&support.length===2&&support.every(u=>nearest(v,others)<nearest(u,others))){
+    if(support.every(u=>dist(v,u)<=2)&&dist(...support)<=1)return 'Protective';
+    return 'Spearhead';
+   }
+  }else{
+   const [x,y]=center(others);
+   const vectors=units.map(u=>{const [a,b]=xy(u);return [a-x,b-y];});
+   if(vectors.some((a,i)=>vectors.slice(i+1).some(b=>a[0]*b[0]+a[1]*b[1]<-.5*Math.hypot(...a)*Math.hypot(...b)))&&units.every(u=>nearest(u,others)<=4))return 'Pincer';
+  }
+  return formation(units);
+ };
  const tiles=s.tiles.length,heights=s.tiles.map(t=>t.h);
  const mean=units=>units.reduce((n,u)=>n+s.tiles[u.pos].h,0)/Math.max(1,units.length);
  const elevation=mean(players)-mean(enemies);
- return {tiles,size:tiles<=37?'Small':tiles<=61?'Medium':'Large',terrain:[...(Math.max(...heights)-Math.min(...heights)>=3?['Varied elevation']:[]),...(s.tiles.some(t=>t.wall)?['Obstructed']:[]),...(s.tiles.some(t=>t.surface==='mud')?['Mud']:[])],playerFormation:formation(players),enemyFormation:formation(enemies),advantage:elevation>=1?'Player high ground':elevation<=-1?'Enemy high ground':null,closeContact:players.some(p=>enemies.some(e=>dist(p,e)<=2))};
+ return {tiles,size:tiles<=37?'Small':tiles<=61?'Medium':'Large',terrain:[...(Math.max(...heights)-Math.min(...heights)>=3?['Varied elevation']:[]),...(s.tiles.some(t=>t.wall)?['Obstructed']:[]),...(s.tiles.some(t=>t.surface==='mud')?['Mud']:[])],playerFormation:tactical(players,enemies,true),enemyFormation:tactical(enemies,players,false),advantage:elevation>=1?'Player high ground':elevation<=-1?'Enemy high ground':null,closeContact:players.some(p=>enemies.some(e=>dist(p,e)<=2))};
 }
 export function routePreview(r,id){if(!routeOptions(r).includes(id))return null;const stage=r.stage+1,condition=routeCondition(r,id),battle=applyCondition(battleForRoute(r,id),condition,r.seed+stage*104729);return {battle,condition,stage,salvage:r.tradeEvents?(stage%4===3?3:1)+(condition==='elite'?1:0):0,advancedReward:condition==='elite'||stage%4===3,boss:stage%4===3,battlefieldIntel:stage%4===3?null:battlefieldIntel(battle),rewardIntel:routeRewardIntel(r,stage,condition)};}
 function battleForRoute(r,id){return battle(id,r.hp,r.modifiers,r.layoutVersion??1);}
