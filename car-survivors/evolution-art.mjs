@@ -114,42 +114,42 @@ export const evolutionDesigns=Object.freeze({
  },
  "rear-reaper": {
   "label": "Heavy rear gun battery",
-  "desc": "Dense penetrating rear volleys",
+  "desc": "Rear volleys leave delayed follow-up emitters along your driven path, firing in the original rearward direction.",
   "kit": "bank",
   "n": 3,
   "color": 16756320
  },
  "nitro-wrath": {
   "label": "Reinforced bumper electrodes",
-  "desc": "Larger, stronger Nitro-powered frontal strikes",
+  "desc": "Boost stores electrical charge; a successful ram discharges it through traffic beyond the impact.",
   "kit": "fork",
   "n": 3,
   "color": 6667519
  },
  "chain-gang": {
   "label": "Multiple cable drums",
-  "desc": "Multiple longer-range enemy pulls",
+  "desc": "Links enemies together; the lead vehicle is pulled toward you and the others are pulled toward it.",
   "kit": "drums",
   "n": 3,
   "color": 13218980
  },
  "black-ice": {
   "label": "Reinforced lubricant reservoirs",
-  "desc": "More persistent damaging slicks with stronger traction loss",
+  "desc": "Lays oil strips that cure into ice, causing entering vehicles to skid sideways.",
   "kit": "cells",
   "n": 2,
   "color": 9929660
  },
  "iron-curtain": {
   "label": "Armored broadside batteries",
-  "desc": "Dense penetrating lateral volleys",
+  "desc": "Both sides fire synchronized streams in short paired bursts, separated by a recovery interval.",
   "kit": "side",
   "n": 3,
   "color": 16763532
  },
  "hellhound": {
   "label": "Guided missile rack",
-  "desc": "More longer-lived homing missiles with wider blasts",
+  "desc": "Missiles distribute target locks across enemies and retarget survivors when their target is lost.",
   "kit": "bank",
   "n": 4,
   "color": 15689535
