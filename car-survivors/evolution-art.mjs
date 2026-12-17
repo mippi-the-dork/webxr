@@ -44,7 +44,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "life-circuit": {
   "label": "Recovery circuit and return conduits",
-  "desc": "Larger damaging pulses also repair the vehicle",
+  "desc": "Repairs the vehicle for each enemy struck by its pulse, up to a recovery limit",
   "kit": "cells",
   "n": 3,
   "color": 8842673
@@ -79,7 +79,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "bloodsteel": {
   "label": "Reinforced dual cutting heads",
-  "desc": "Wider stronger side sweeps repair the vehicle on hits",
+  "desc": "Side sweeps repair the vehicle for each enemy cut, up to a recovery limit",
   "kit": "blade",
   "n": 2,
   "color": 15178896
