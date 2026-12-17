@@ -198,7 +198,7 @@ test('A4 mission candidate objective completion screening',()=>{
 
 test('A5 new battlefield geometry screening',()=>{
  const geometry=s=>JSON.stringify(s.coordinates.map((p,i)=>[...p,s.tiles[i].h,!!s.tiles[i].wall,s.tiles[i].surface??null]));
- const candidateIds=new Set(GEOMETRY_CANDIDATES_A5.map(row=>'v15-'+row.id));
+ const candidateIds=new Set([...GEOMETRY_CANDIDATES_A5,...DEPLOYMENT_DRAFTS_A5,...ENEMY_DEPLOYMENT_DRAFTS_A5,...MISSION_DRAFTS_A5].map(row=>'v15-'+row.id));
  const live=new Set(V15_ENCOUNTER_IDS.filter(id=>!candidateIds.has(id)).map(id=>geometry(encounterState(id,null,[],15))));
  const shapes={},results=[],failures=[];
  for(const row of GEOMETRY_CANDIDATES_A5){
@@ -264,4 +264,17 @@ test('A5 deployment draft screening',()=>{
  });
  console.log('A5_DEPLOYMENT_SCREEN '+JSON.stringify(rows));
  assert.equal(rows.length,16);
+});
+
+test('A5 registered variants preserve their source geometry and authored encounter',()=>{
+ const geometry=s=>JSON.stringify(s.coordinates.map((p,i)=>[...p,s.tiles[i].h,!!s.tiles[i].wall,s.tiles[i].surface??null]));
+ for(const row of [...DEPLOYMENT_DRAFTS_A5,...ENEMY_DEPLOYMENT_DRAFTS_A5,...MISSION_DRAFTS_A5]){
+  const source=GEOMETRY_CANDIDATES_A5.find(r=>row.id.startsWith(r.id+'-'));
+  assert.ok(source,row.id);
+  const id='v15-'+row.id;
+  const s=encounterState(id,null,[],15);
+  assert.equal(geometry(s),geometry(encounterState('v15-'+source.id,null,[],15)),row.id);
+  assert.deepEqual(s,{...encounterState(row.base,null,[],15,structuredClone(row.layout)),encounter:id});
+  assert.equal(s.objective?.kind??'elimination',row.objective);
+ }
 });
