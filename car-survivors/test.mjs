@@ -317,3 +317,5 @@ import {weaponUpgradePreview} from './item-help.mjs';
 
 import {tooltipPosition} from './tooltips.mjs';
 {const v={width:320,height:240},size={width:200,height:80};assert.deepEqual(tooltipPosition({left:0,top:10,bottom:30,width:20},size,v),{left:8,top:40});assert.deepEqual(tooltipPosition({left:300,top:200,bottom:220,width:20},size,v),{left:112,top:110});}
+
+assert.deepEqual(tooltipPosition({left:20,top:100,bottom:140,width:30},{width:100,height:180},{width:320,height:240}),{left:60,top:30});

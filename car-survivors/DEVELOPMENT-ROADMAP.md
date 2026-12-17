@@ -120,3 +120,6 @@ Recipe rows reuse item icons and explicitly distinguish current ownership, curre
 
 ## U3b checkpoint
 G1c regression and browser smoke passed (49943606985, 49943606983), covering U3a as well (earlier runs superseded). Upgrade cards retain rank, changed stats, acquisition description and recipe ownership. Redundant weapon rank prose and build context moved into structured help; separate sibling info button supports touch and keyboard without choosing an upgrade. Coarse-pointer target 44px. CI and visual/input testing pending. Next: review compactness, tooltip content and interaction edge cases.
+
+## U3c checkpoint
+U3b regression and browser smoke passed (49945329737, 49945329794). Tooltip placement now tries side positions before overlapping anchor; explicit details are pinned, scrollable, dismissible with close/Escape/outside press, with expanded state and focus restoration. Touch HUD tap pins rather than toggling off focus-opened help. Pending CI and direct interaction testing. Transient hover content remains noninteractive and height-limited; long details use explicit controls.
