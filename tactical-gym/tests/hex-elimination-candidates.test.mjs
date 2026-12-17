@@ -145,6 +145,33 @@ function missionChoice(s,u,policy){
  const o=s.objective, enemies=alive(s).filter(e=>e.team==='enemy');
  if(policy==='combat')return combatChoice(s,u,'focus');
  const zone=o.zone??[], allies=alive(s).filter(v=>v.team==='player');
+ // Specialized mission behavior: use actual objective state and action legality.
+ const terrain=['construct','demolish'].includes(o.kind);
+ const terrainAction=o.kind==='construct'?'raise':'lower';
+ const pending=terrain?zone.filter(p=>o.kind==='construct'?s.tiles[p].h<o.height:s.tiles[p].h>o.height):[];
+ if(terrain&&actionsAvailable(u,terrainAction)){
+  const target=pending.find(p=>!reason(s,u.id,terrainAction,p));
+  if(target!==undefined)return {action:terrainAction,target};
+ }
+ function actionsAvailable(unit,action){return unitActions(s,unit.id).includes(action)&&unit.ap>=actionSpec(s,unit.id,action).cost;}
+ const travel=o.kind==='rallypoint'||(['escort','rescue'].includes(o.kind)&&u.id===o.escort)||o.kind==='patrol'||(terrain&&u.kind==='geomancer');
+ if(travel){
+  const goals=terrain?pending:o.kind==='patrol'?zone.filter(p=>!(o.visited??[]).includes(p)):zone;
+  const occupied=p=>allies.some(v=>v.id!==u.id&&v.pos===p);
+  const targets=terrain?goals:goals.filter(p=>!occupied(p));
+  const score=p=>targets.length?-Math.min(...targets.map(z=>terrain?Math.max(0,distance(s,p,z)-2):distance(s,p,z))):0;
+  const moves=[];
+  for(const action of ['move','reposition','climb'])if(actionsAvailable(u,action))for(const [target,r] of routes(s,u,action)){
+   const gain=score(target)-score(u.pos)-(r.damage??0)*2;
+   if(gain>0)moves.push({action,target,score:gain});
+  }
+  if(moves.length)return moves.sort((a,b)=>b.score-a.score||a.target-b.target)[0];
+  if(!terrain&&zone.includes(u.pos)){
+   const attack=enemies.length?combatChoice(s,u,'focus'):null;
+   return attack&&!['move','reposition','climb'].includes(attack.action)?attack:null;
+  }
+ }
+ if(!['capture','defend','survive'].includes(o.kind))return enemies.length?combatChoice(s,u,'focus'):null;
  const capture=o.kind==='capture',defend=o.kind==='defend';
  const holder=capture&&allies.some(v=>zone.includes(v.pos));
  const assigned=capture&&!holder&&allies.slice().sort((a,b)=>Math.min(...zone.map(p=>distance(s,a.pos,p)))-Math.min(...zone.map(p=>distance(s,b.pos,p))))[0]?.id===u.id;
@@ -339,7 +366,7 @@ test('A6 production mission difficulty baseline',()=>{
    trials.push({policy,outcome:s.outcome??'timeout',reason:s.resultReason??null,round:s.round,hp:playerHP(s),hpFraction:playerHP(s)/startHP,heroes:alive(s).filter(u=>u.team==='player').length,enemyHP:enemyHP(s),actions,moves});
   }
   const intel=battlefieldIntel(initial);
-  rows.push({id,kind:initial.objective.kind,shape:intel.shape,size:intel.size,playerFormation:intel.playerFormation,enemyFormation:intel.enemyFormation,objectiveAware:['capture','defend','survive'].includes(initial.objective.kind),trials});
+  rows.push({id,kind:initial.objective.kind,shape:intel.shape,size:intel.size,playerFormation:intel.playerFormation,enemyFormation:intel.enemyFormation,objectiveAware:['capture','defend','survive','construct','demolish','escort','rescue','rallypoint','patrol','assassinate'].includes(initial.objective.kind),trials});
  }
  assert.equal(rows.length,V15_ENCOUNTER_IDS.filter(id=>encounterState(id,null,[],15).objective).length);
  console.log('A6_MISSION_BASELINE '+JSON.stringify(rows));
