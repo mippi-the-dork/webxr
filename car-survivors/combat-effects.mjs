@@ -1,3 +1,4 @@
+import {noteDamage} from './damage-feedback.mjs';
 import {railContains,CRYO_DOT,BOOST_DOT,cleaverDot} from './damage-footprint.mjs';
 import {applyOil} from './status-effects.mjs';
 import {layFuelTrail,tickFuelTrails} from './fuel-trail.mjs';
@@ -9,7 +10,7 @@ import {hitProps} from './pickups.mjs';
 import {weaponStats} from './weapon-data.mjs';
 const TAU=Math.PI*2;
 export function visual(s,x,z,radius,kind,life=.25){if(s.effects.length<200)s.effects.push({x,z,radius,kind,life,total:life})}
-export function damageEnemy(e,damage,x,z,impulse=0,s=null,id=null){if(e.hp<=0)return false;const before=e.hp;e.hp-=damage*(1-Math.min(.8,e.armor||0));if(s)recordDamage(s,id,before,e.hp);const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);if(d>1e-6&&impulse>0){const resistance=e.kind==='boss'?.9:e.kind==='elite'?.65:e.kind==='truck'?.4:0;const k=impulse*(1-resistance);e.kx=(e.kx||0)+dx/d*k;e.kz=(e.kz||0)+dz/d*k}return true}
+export function damageEnemy(e,damage,x,z,impulse=0,s=null,id=null){if(e.hp<=0)return false;const before=e.hp;e.hp-=damage*(1-Math.min(.8,e.armor||0));noteDamage(e,before);if(s)recordDamage(s,id,before,e.hp);const dx=e.x-x,dz=e.z-z,d=Math.hypot(dx,dz);if(d>1e-6&&impulse>0){const resistance=e.kind==='boss'?.9:e.kind==='elite'?.65:e.kind==='truck'?.4:0;const k=impulse*(1-resistance);e.kx=(e.kx||0)+dx/d*k;e.kz=(e.kz||0)+dz/d*k}return true}
 export function tickShield(s,dt){const w=s.weapons.find(w=>w.id==='aegis')||s.weapons.find(w=>w.id==='shield');if(!w){s.shield=0;s.shieldTimer=0;return}const v=weaponStats(w.id,w.rank,s.stats);if(!s.shieldInitialized){s.shield=v.count;s.shieldInitialized=true;s.shieldTimer=v.interval}if(s.shield>=v.count){s.shieldTimer=v.interval;return}s.shieldTimer-=dt;if(s.shieldTimer<=0){s.shield++;s.shieldTimer=v.interval;s.shieldFeedback={kind:'restore',time:s.time};sound(s,'shield-restore');}}
 export function activateSpecial(s,grid,w,v,kind,nearest){
  const p=s.p,forward=Math.PI/2-p.yaw;

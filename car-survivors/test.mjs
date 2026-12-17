@@ -328,3 +328,6 @@ import {damageFeedback} from './damage-feedback.mjs';
 
 import {attackStatLabel} from './item-help.mjs';
 assert.equal(attackStatLabel('count','gun'),'Projectiles');assert.equal(attackStatLabel('count','drone'),'Drones');assert.equal(attackStatLabel('count','tesla'),'Strikes');assert.equal(attackStatLabel('count','pulse'),'Attacks');assert.equal(attackStatLabel('damage','fuel'),'Contact damage / s');
+
+import {noteDamage} from './damage-feedback.mjs';
+{const f=damageFeedback(),p={hp:100},e={hp:20},s={p,enemies:[e]};f.sample(s,0);p.hp=90;noteDamage(p,100);p.hp=100;e.hp=15;noteDamage(e,20);e.hp=20;f.sample(s,10);assert.equal(f.amount(p),1);assert.equal(f.amount(e),1);f.sample(s,300);assert.equal(f.amount(p),0);assert.equal(f.amount(e),0);noteDamage(p,100);f.sample(s,500);assert.equal(f.amount(p),0);p.hp=99;noteDamage(p,100);f.sample(s,510);assert.equal(f.amount(p),1);}

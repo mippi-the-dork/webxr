@@ -135,3 +135,6 @@ User screenshots revealed #upgrades button ID selector overriding the smaller in
 
 ## G1e checkpoint
 U3d regression and browser smoke passed (49961329145, 49961329030). Context-specific attack count labels, shorter base interval label, shared aligned equipment/weapon comparison rows, larger ingredient icons. Added label assertions. No gameplay changes. Visual confirmation of U3d and G1e pending. Resume G2b after validation.
+
+## G2b checkpoint
+G1e regression and browser smoke passed. Direct damage event counters in weak map cover central enemy damage, player hit after armor/shield checks and eligible ram damage. Existing net-health fallback retained for other paths. Healing/revival within a render frame no longer masks these events. No gameplay state changes. Tests added; CI and live feedback validation pending. Next G3 pickup identity.
