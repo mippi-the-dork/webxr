@@ -331,3 +331,6 @@ assert.equal(attackStatLabel('count','gun'),'Projectiles');assert.equal(attackSt
 
 import {noteDamage} from './damage-feedback.mjs';
 {const f=damageFeedback(),p={hp:100},e={hp:20},s={p,enemies:[e]};f.sample(s,0);p.hp=90;noteDamage(p,100);p.hp=100;e.hp=15;noteDamage(e,20);e.hp=20;f.sample(s,10);assert.equal(f.amount(p),1);assert.equal(f.amount(e),1);f.sample(s,300);assert.equal(f.amount(p),0);assert.equal(f.amount(e),0);noteDamage(p,100);f.sample(s,500);assert.equal(f.amount(p),0);p.hp=99;noteDamage(p,100);f.sample(s,510);assert.equal(f.amount(p),1);}
+
+import {noteActivation,weaponFeedback} from './weapon-feedback.mjs';
+{const w={cooldown:2};assert.deepEqual(weaponFeedback(w,0),{recovery:0,flash:0});noteActivation(w,w,1,2);assert.deepEqual(weaponFeedback(w,1),{recovery:1,flash:1});w.cooldown=1;assert.deepEqual(weaponFeedback(w,2),{recovery:.5,flash:0});w.cooldown=0;assert.equal(weaponFeedback(w,3).recovery,0);}

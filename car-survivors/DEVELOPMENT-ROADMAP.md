@@ -146,3 +146,6 @@ G3a follow-up: gold salvage and purple evolution crates now have matching additi
 
 ## G3b checkpoint
 Distinct pickup geometry and 2D silhouettes for all eight types. Corrected outdated loot component bound for illuminated reward crates; ordinary loot remains bounded at six parts. No economy changes. CI and live visual confirmation pending.
+
+## G4a checkpoint
+G3b loot regression passed (49970036957). HUD weapon activation flash and actual timed cooldown shading, distinct overclock/evolved-overclock colors. Composite uses longest fractional remaining cooldown; conditional triggers and fuel show activation only rather than fake progress. No gameplay changes. Pending CI and visual validation; G4b conditional charge/shield audit next.
