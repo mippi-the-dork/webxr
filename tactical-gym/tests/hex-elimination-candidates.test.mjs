@@ -311,3 +311,36 @@ test('A6 production elimination difficulty baseline',()=>{
  assert.equal(rows.length,V15_ENCOUNTER_IDS.filter(id=>!encounterState(id,null,[],15).objective).length);
  console.log('A6_DIFFICULTY_BASELINE '+JSON.stringify(rows));
 });
+
+test('A6 production mission difficulty baseline',()=>{
+ const rows=[];
+ for(const id of V15_ENCOUNTER_IDS){
+  const initial=encounterState(id,null,[],15);
+  if(!initial.objective)continue;
+  const trials=[];
+  for(const policy of ['combat','objective']){
+   const s=encounterState(id,null,[],15),startHP=playerHP(s);
+   let actions=0,moves=0;
+   for(let round=0;round<20&&!s.outcome;round++){
+    for(const u of alive(s).filter(u=>u.team==='player')){
+     for(let step=0;step<8&&u.hp>0&&u.ap>0&&!s.outcome;step++){
+      const choice=missionChoice(s,u,policy);if(!choice)break;
+      assert.ok(act(s,u.id,choice.action,choice.target).ok,id);
+      actions++;if(['move','reposition','climb'].includes(choice.action))moves++;
+      assert.ok(validState(s),id);
+     }
+    }
+    if(s.outcome)break;
+    assert.ok(beginEnemy(s),id);
+    for(let step=0;s.phase==='enemy'&&!s.outcome;step++){
+     assert.ok(step<50,id);enemyAction(s);assert.ok(validState(s),id);
+    }
+   }
+   trials.push({policy,outcome:s.outcome??'timeout',reason:s.resultReason??null,round:s.round,hp:playerHP(s),hpFraction:playerHP(s)/startHP,heroes:alive(s).filter(u=>u.team==='player').length,enemyHP:enemyHP(s),actions,moves});
+  }
+  const intel=battlefieldIntel(initial);
+  rows.push({id,kind:initial.objective.kind,shape:intel.shape,size:intel.size,playerFormation:intel.playerFormation,enemyFormation:intel.enemyFormation,objectiveAware:['capture','defend','survive'].includes(initial.objective.kind),trials});
+ }
+ assert.equal(rows.length,V15_ENCOUNTER_IDS.filter(id=>encounterState(id,null,[],15).objective).length);
+ console.log('A6_MISSION_BASELINE '+JSON.stringify(rows));
+});
