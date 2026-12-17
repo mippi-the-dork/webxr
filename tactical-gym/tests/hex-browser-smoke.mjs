@@ -257,6 +257,13 @@ try{for(const [width,height] of [[1280,800],[390,844],[844,390]]){
   await card.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:8,clientX:50,clientY:50});
   await card.dispatchEvent('pointermove',{pointerType:'touch',pointerId:8,clientX:80,clientY:50});
   await routePage.waitForTimeout(500);assert.equal(await tip.isVisible(),false);await card.dispatchEvent('pointerup',{pointerType:'touch',pointerId:8});
+  // Also cancel an inspector that has already opened when a held finger starts moving.
+  await card.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:9,clientX:50,clientY:50});
+  await tip.waitFor({state:'visible'});
+  await card.dispatchEvent('pointermove',{pointerType:'touch',pointerId:9,clientX:80,clientY:50});
+  await tip.waitFor({state:'hidden'});
+  await card.dispatchEvent('pointerup',{pointerType:'touch',pointerId:9});
+  assert.equal(await routePage.evaluate(key=>localStorage.getItem(key),scouted.key),scouted.saved);
   console.log('HEX CONTEXT INSPECTION PASS',width);
   await routePage.screenshot({path:'/tmp/tectonic-visual-review/routes-'+width+'.png'});
   await routePage.locator('[data-inspect-route="'+id+'"]').click();await routePage.locator('.route-inspection').waitFor();
