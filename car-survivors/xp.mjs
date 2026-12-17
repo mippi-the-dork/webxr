@@ -16,7 +16,7 @@ export function dropXP(s,x,z,value){
   // inside the conservative player-centered visibility radius.
   const radius=Math.max(0,s.xpVisibilityRadius??60), radius2=radius*radius;
   let donor=null,recipient=null,best=Infinity;
-  const remote=ds.filter(d=>!d.attracted&&(d.x-s.p.x)**2+(d.z-s.p.z)**2>radius2);
+  const remote=ds.filter(d=>!d.attracted&&(typeof s.xpVisible==='function'?!s.xpVisible(d):(d.x-s.p.x)**2+(d.z-s.p.z)**2>radius2));
   // Bound the search to eight remote candidates to avoid quadratic work.
   const candidates=remote.sort((a,b)=>((b.x-s.p.x)**2+(b.z-s.p.z)**2)-((a.x-s.p.x)**2+(a.z-s.p.z)**2)).slice(0,8);
   for(const a of candidates)for(const b of remote){
