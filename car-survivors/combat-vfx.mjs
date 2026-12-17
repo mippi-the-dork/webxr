@@ -18,7 +18,9 @@ export function effectProgress(e){return clamp(1-e.life/(e.total||.22),0,1)}
 export function effectRadius(e){const t=effectProgress(e);return e.radius*(e.wave?t:.65+.35*t)}
 // Geometry shared by canvas and instanced 3D: world-space segments, not damage tests.
 export function effectSegments(e){const t=effectProgress(e),a=e.angle||0,r=e.radius||1,c=fxColor(e.kind),out=[];const add=(x1,z1,x2,z2,width=.12,color=c,alpha=1-t)=>out.push({x1,z1,x2,z2,width,color,alpha});const point=(angle,radius)=>[e.x+Math.cos(angle)*radius,e.z+Math.sin(angle)*radius];const segment=(b,rb,d,rd,width,color=c,alpha=1-t)=>add(...point(b,rb),...point(d,rd),width,color,alpha);
-if(e.shape==='chevron'){for(const end of chevronEnds(e.x,e.z,Math.cos(a),Math.sin(a),r)){add(e.x,e.z,end.x,end.z,1,0x65c8ff,(1-t)*.65);add(e.x,e.z,end.x,end.z,.22,0xf0f8ff,1-t)}return out}
+if(e.kind==='mine-link'){segment(a,0,a,r,.065,0xffbd75,.32);return out}
+if(e.shape==='front'){for(let j=0;j<32;j++){const b=a+j*Math.PI/16;segment(b,r,b+Math.PI/16,r,.65,0x9de9ff,.7*(1-t));segment(b,r,b+Math.PI/16,r,.14,0xffffff,1-t)}return out}
+if(e.shape==='chevron'){for(const end of chevronEnds(e.x,e.z,Math.cos(a),Math.sin(a),r)){add(e.x,e.z,end.x,end.z,1,e.kind==='rail'?0xd7edff:0x65c8ff,(1-t)*.65);add(e.x,e.z,end.x,end.z,.22,0xf0f8ff,1-t)}return out}
 if(e.kind==='boost-arc'&&e.shape==='beam'){const half=Math.acos(BOOST_DOT);for(let j=0;j<8;j++){const b=a-half+2*half*j/8,d=a-half+2*half*(j+1)/8;segment(b,r,d,r,.13,0x65bcff,(1-t)*.8)}for(const side of [-1,1]){segment(a+side*.22,r*.12,a+side*half,r,.19,0xc9edff);segment(a+side*.22,r*.12,a+side*.48,r*.58,.12,c)}return out}
 if(e.shape==='beam'&&['tesla','chain'].includes(e.kind)){const n=8,points=[[e.x,e.z]];for(let j=1;j<=n;j++){const f=j/n,wiggle=j===n?0:Math.sin(j*12.73+a+t*7)*Math.min(.9,r*.065);points.push([e.x+Math.cos(a)*r*f-Math.sin(a)*wiggle,e.z+Math.sin(a)*r*f+Math.cos(a)*wiggle]);add(...points[j-1],...points[j],e.width||.16,0xeef2ff,1-t)}for(let j=1;j<=4;j++){const k=j*2-1,p=points[k],b=a+(j%2?1:-1)*.95,len=Math.min(1.4,r*.12);add(...p,p[0]+Math.cos(b)*len,p[1]+Math.sin(b)*len,e.kind==='chain'?.045:.075,c,(1-t)*.8)}return out}
 if(e.shape==='beam'&&e.kind==='cryo'){const half=Math.acos(CRYO_DOT);segment(a,0,a,r,.25,0xc9f6ff);for(const side of [-1,1])segment(a,0,a+side*half,r,.10,c,(1-t)*.75);for(let j=0;j<8;j++){const b=a-half+2*half*j/8,d=a-half+2*half*(j+1)/8;segment(b,r,d,r,.10,c,(1-t)*.65)}for(let j=0;j<5;j++){const b=a-half+2*half*j/4;segment(a,r*.12,b,r*(.55+.4*t),.09,0xc9f6ff,(1-t)*.55)}return out}
@@ -40,3 +42,13 @@ export function projectileLook(kind){return ({gun:[.12,.12,.65],scatter:[.11,.11
 
 // Warning rays share the exact origin, direction and travel budget of the fired volley.
 export function volleyWarnings(s){const out=[];for(const q of s.bossWarnings||[]){if(q.kind!=='volley'||q.owner.hp<=0)continue;for(const offset of VOLLEY_OFFSETS){if(out.length>=VOLLEY_LINE_CAP)return out;const a=q.angle+offset,len=VOLLEY_SPEED*VOLLEY_LIFE;out.push({x1:q.owner.x,z1:q.owner.z,x2:q.owner.x+Math.cos(a)*len,z2:q.owner.z+Math.sin(a)*len,progress:clamp(1-q.life/q.total,0,1),width:2.2})}}return out}
+
+// A bounded view of armed, linked mines. This never changes simulation state.
+export function mineLinkVisuals(s){
+ const mines=(s.mines||[]).filter(m=>m.life>0&&m.arm<=0&&m.linkRange&&Math.hypot(m.x-s.p.x,m.z-s.p.z)<65),out=[];
+ for(let i=0;i<mines.length&&out.length<64;i++)for(let j=i+1;j<mines.length&&out.length<64;j++){
+  const a=mines[i],b=mines[j],dx=b.x-a.x,dz=b.z-a.z,d=Math.hypot(dx,dz);
+  if(a.source!==b.source||d>Math.min(a.linkRange,b.linkRange)||d<.01)continue;
+  out.push({kind:'mine-link',shape:'line',x:a.x,z:a.z,angle:Math.atan2(dz,dx),radius:d,width:.06,life:1,total:1,y:.12});
+ }return out;
+}

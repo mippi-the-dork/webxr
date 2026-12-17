@@ -9,7 +9,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "minefield": {
   "label": "Armored mine magazine",
-  "desc": "Larger, stronger mines with longer persistence and faster deployment",
+  "desc": "Armed mines link to nearby mines; one detonation triggers a staggered chain through the field.",
   "kit": "magazine",
   "n": 3,
   "color": 15902814
@@ -37,7 +37,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "inferno": {
   "label": "Heavy rocket rack",
-  "desc": "Multiple rockets with larger explosions",
+  "desc": "Rocket impacts leave growing incendiary patches that ignite enemies entering the fire.",
   "kit": "bank",
   "n": 3,
   "color": 16747589
@@ -65,7 +65,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "reactor": {
   "label": "Reinforced ricochet accelerator",
-  "desc": "Longer-lived penetrating ricochet rounds",
+  "desc": "Ricochet rounds create temporary electrical discharge zones at road-boundary contacts.",
   "kit": "rails",
   "n": 3,
   "color": 12120007
@@ -156,7 +156,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "shock-front": {
   "label": "Wide field pressure emitters",
-  "desc": "Larger, stronger and more frequent knockback pulses",
+  "desc": "An expanding shock front travels outward from the launch point, damaging and pushing enemies as it reaches them.",
   "kit": "cells",
   "n": 3,
   "color": 8570094
@@ -191,7 +191,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "chain-storm": {
   "label": "Multi-node arc router",
-  "desc": "More lightning jumps across longer distances",
+  "desc": "Lightning forks at the first struck enemy into independent paths, with a shared hit budget.",
   "kit": "fork",
   "n": 5,
   "color": 13084159

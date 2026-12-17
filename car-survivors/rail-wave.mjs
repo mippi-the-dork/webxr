@@ -5,7 +5,8 @@ import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 const distance=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 const point=(a,b,t)=>({x:a.x+(b.x-a.x)*t,z:a.z+(b.z-a.z)*t});
 export const RAIL_WAVE_MARGIN=.15,RAIL_WAVE_THICKNESS=.5;
-export function createRailWave(s,v,source,forward){
+export function createRailWave(s,v,source,forward,followRoad=true){
+ if(!followRoad)return {x:s.p.x,z:s.p.z,dx:Math.cos(forward),dz:Math.sin(forward),remaining:v.radius,speed:v.waveSpeed,width:v.waveWidth,damage:v.damage,source,hits:new Set(),straight:true};
  const road=combatRoad(s), graph=road.map.graph,p=s.p,q=road.nearestCenterline(p),edge=graph.edges[q.edge],a=graph.nodes[edge.a],b=graph.nodes[edge.b];
  const dx=Math.cos(forward),dz=Math.sin(forward),sign=((b.x-a.x)*dx+(b.z-a.z)*dz)>=0?1:-1;
  const t=Math.max(0,Math.min(1,q.t+sign*5/edge.length)),join=point(a,b,t);
@@ -36,6 +37,7 @@ export function waveContains(w,p){
 export function advanceRailWave(s,w,dt,onStep){
  const road=combatRoad(s),graph=road.map.graph;
  let budget=Math.min(w.remaining,w.speed*dt);
+ if(w.straight){for(let i=0;i<256&&budget>1e-6;i++){const step=Math.min(.35,budget),end={x:w.x+w.dx*step,z:w.z+w.dz*step};const result=resolveSweptRoadDisplacement(road,w,end,{margin:RAIL_WAVE_MARGIN});if(result.blocked||result.invalidStart){w.remaining=0;break}Object.assign(w,result.point);w.remaining-=step;budget-=step;onStep(w)}return;}
  // Each iteration either consumes travel or advances a graph edge. The bound
  // also protects against degenerate geometry and abnormally large frame steps.
  for(let i=0;i<256&&budget>1e-6;i++){

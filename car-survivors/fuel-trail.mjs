@@ -12,7 +12,7 @@ export function layFuelTrail(s,w,v){
  w.fuelCarry=(carry+d)%spacing;return emitted;
 }
 export function resetFuelEmitters(s){for(const w of s.weapons){w.fuelPose=null;w.fuelCarry=0;for(const c of Object.values(w.componentState||{})){c.fuelPose=null;c.fuelCarry=0}}}
-export function trailRadius(q){return .28+(q.radius-.28)*clamp(1-q.life/q.total,0,1)}
+export function trailRadius(q){const initial=q.initialRadius??.28;return initial+(q.radius-initial)*clamp(1-q.life/q.total,0,1)}
 export function tickFuelTrails(s,grid,dt,damage){
  const trails=s.fuelTrails||[],touch=new Map();if(!trails.length&&!s.enemies?.some(e=>e.burning))return;
  for(const q of trails){q.life-=dt;if(q.life<=0)continue;if(q.drift){const next={x:q.x+q.drift.x*dt,z:q.z+q.drift.z*dt},road=combatRoad(s);if(road.contains(next,.3)){q.x=next.x;q.z=next.z}else q.drift=null}const r=trailRadius(q);for(const e of grid.near(q.x,q.z,r+1.2)){const dx=e.x-q.x,dz=e.z-q.z,reach=r+(e.size||.72)*.45;if(e.hp<=0||dx*dx+dz*dz>reach*reach)continue;let bySource=touch.get(e);if(!bySource)touch.set(e,bySource=new Map());const old=bySource.get(q.source);if(!old||old.damage<q.damage)bySource.set(q.source,q)}}
