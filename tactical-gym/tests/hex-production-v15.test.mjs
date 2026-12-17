@@ -133,3 +133,20 @@ test('A3 production battlefield footprint and route exposure across expedition l
  }
  console.log('A3_BATTLEFIELD_EXPOSURE '+JSON.stringify({library,exposure}));
 });
+
+test('A4 formation inventory measures authored player and enemy spacing',()=>{
+ const distance=(a,b)=>Math.max(Math.abs(a[1]-b[1]),Math.abs(a[2]-b[2]),Math.abs(a[1]+a[2]-b[1]-b[2]));
+ const pairs=units=>units.flatMap((a,i)=>units.slice(i+1).map(b=>distance(a,b)));
+ const rows=PRODUCTION_LAYOUTS_V15.map(row=>{
+  const {players,enemies}=row.layout;
+  assert.equal(players.length,3,row.id);
+  assert.ok(enemies.length>0,row.id);
+  const positions=[...players,...enemies].map(u=>u.slice(1,3).join(','));
+  assert.equal(new Set(positions).size,positions.length,row.id);
+  const p=pairs(players),e=pairs(enemies);
+  return {id:row.id,opening:row.opening,playerSpacing:p,enemySpacing:e.sort((a,b)=>a-b),nearest:Math.min(...players.flatMap(p=>enemies.map(e=>distance(p,e))))};
+ });
+ const openings={};
+ for(const row of rows)openings[row.opening]=(openings[row.opening]??0)+1;
+ console.log('A4_FORMATION_INVENTORY '+JSON.stringify({rows,openings,playerSignatures:new Set(rows.map(r=>r.playerSpacing.join(','))).size,enemySignatures:new Set(rows.map(r=>r.enemySpacing.join(','))).size}));
+});
