@@ -946,11 +946,18 @@ html,body,#game,#game *{-webkit-user-select:none;user-select:none;-webkit-touch-
 #dialog .route-map{height:154px;min-width:0;background:#174f53;border-radius:7px;padding:5px;color:#c0d9ce;display:grid;place-items:center;overflow:hidden;}
 #dialog .route-miniature{display:block;width:100%;height:100%;max-height:154px;}
 #dialog .route-keywords{display:flex;flex-wrap:wrap;gap:4px;}
-#dialog .route-keywords span{font-size:11px;padding:2px 6px;border:1px solid #9ebdb0;background:#e2eee5;color:#244e50;border-radius:4px;}
+#dialog .route-keywords span{box-sizing:border-box;max-width:100%;font-size:12px;line-height:1.25;white-space:normal;overflow-wrap:anywhere;padding:3px 6px;border:1px solid #9ebdb0;background:#e2eee5;color:#244e50;border-radius:4px;}
 #dialog .journey-route[data-concealed=true] .route-map{background:#244344;}
 
 /* M09-D: sibling controls keep inspection separate from route commitment. */
-#dialog .progression-menu:has(>.route-choice){grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));align-items:stretch;}
+#dialog .progression-menu:has(>.route-choice){grid-template-columns:minmax(0,1fr);align-items:stretch;}
+/* Keep route comparisons balanced: never leave a third card alone in a two-column row. */
+@media(min-width:600px){
+ #dialog .progression-menu:has(>.route-choice~.route-choice):not(:has(>.route-choice~.route-choice~.route-choice)){grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(min-width:840px){
+ #dialog .progression-menu:has(>.route-choice~.route-choice~.route-choice){grid-template-columns:repeat(3,minmax(0,1fr));}
+}
 #dialog .progression-menu>.route-choice{grid-column:auto;min-width:0;display:flex;flex-direction:column;gap:6px;}
 #dialog .route-choice>.journey-route{width:100%;flex:1;grid-template-columns:44px minmax(0,1fr);align-content:start;}
 #dialog .route-choice>.journey-route>.route-map,#dialog .route-choice>.journey-route>.route-keywords{grid-column:1/-1;}

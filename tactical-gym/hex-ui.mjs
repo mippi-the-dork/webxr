@@ -1,5 +1,5 @@
 import {createInspector} from './hex-inspection.mjs?v=2';
-import {routeIntelligence} from './hex-route-intelligence.mjs?v=hex-144';
+import {routeIntelligence} from './hex-route-intelligence.mjs?v=hex-159';
 import {renderRouteMiniature} from './hex-route-miniature.mjs?v=hex-144';
 import {tabletopTheme} from './hex-diorama.mjs?v=hex-127';
 import {divineFX,divineParticle} from './hex-divine-fx.mjs?v=hex-126';
@@ -458,7 +458,9 @@ function inspectRoute(id){
   for(const [kind,label] of [['hero','Hero'],['enemy','Enemy'],['objective','Objective'],['wall','Wall'],['mud','Mud'],['water','Water']]){
    const item=document.createElement('span'),symbol=document.createElement('i');symbol.dataset.symbol=kind;symbol.setAttribute('aria-hidden','true');item.append(symbol,document.createTextNode(label));legend.append(item);
   }
-  section.append(legend);rewardText(section,'p','','Numbers show elevation. Direction markers show facing. Empty spaces are not playable terrain.'+(intel.map.units.some(u=>u.priorityTarget)?' A dashed coral outline marks the priority target.':''));
+  section.append(legend);
+  const tags=document.createElement('div');tags.className='route-keywords';for(const tag of intel.tags)rewardText(tags,'span','',tag);section.append(tags);
+  rewardText(section,'p','','Numbers show elevation. Direction markers show facing. Empty spaces are not playable terrain.'+(intel.map.units.some(u=>u.priorityTarget)?' A dashed coral outline marks the priority target.':''));
   rewardText(section,'p','route-goal',preview.battle.objective?objectiveInfo(preview.battle).goal:'Defeat the enemy squad');
   const roster=document.createElement('div');roster.className='route-inspection-roster';
   for(const u of preview.battle.units.filter(u=>u.hp>0)){
