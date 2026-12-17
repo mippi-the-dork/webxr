@@ -341,9 +341,9 @@ test('E5I2 recovery availability and casualty timing across expedition lengths',
  console.log('S05_E5I2 '+JSON.stringify(rows));
 });
 
-test('E5I3 Classic recovery-only camp contracts',()=>{
+test('E5I3 historical V14 Classic recovery-only camp contracts',()=>{
  for(const hero of heroes)for(const lossStage of [1,2,3]){
-  const r=newExpedition(17,null,12);assert.equal(r.classicRecoveryCamp,1);
+  const r=newExpedition(17,null,12);r.layoutVersion=14;assert.equal(r.classicRecoveryCamp,1);
   for(let stage=1;stage<=4;stage++){
    if(stage===lossStage)r.battle.units.find(u=>u.id===hero).hp=0;
    r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
@@ -360,7 +360,7 @@ test('E5I3 Classic recovery-only camp contracts',()=>{
    assert.ok(enterNode(r,routeOptions(r)[0]));assert.ok(validExpedition(r));
   }
  }
- const healthy=newExpedition(17,null,12);healthy.classicRecoveryCamp=1;healthy.battle.outcome='victory';assert.ok(settleBattle(healthy));assert.ok(chooseReward(healthy,'skip'));assert.equal(campOptions(healthy).length,0);
+ const healthy=newExpedition(17,null,12);healthy.layoutVersion=14;healthy.classicRecoveryCamp=1;healthy.battle.outcome='victory';assert.ok(settleBattle(healthy));assert.ok(chooseReward(healthy,'skip'));assert.equal(campOptions(healthy).length,0);
  const ordinary=newExpedition(17,null,12);assert.equal(ordinary.classicRecoveryCamp,1);for(const length of [24,36])assert.equal(newExpedition(17,null,length).classicRecoveryCamp,undefined);
 });
 test('E5I3 matched Classic recovery opportunity experiment',()=>{
