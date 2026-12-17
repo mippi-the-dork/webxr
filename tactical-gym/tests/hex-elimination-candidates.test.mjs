@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
 import {encounterState,V15_ENCOUNTER_IDS} from '../hex-encounters.mjs';
-import {GEOMETRY_CANDIDATES_A5} from '../hex-geometry-candidates-a5.mjs';
+import {GEOMETRY_CANDIDATES_A5,DEPLOYMENT_DRAFTS_A5,ENEMY_DEPLOYMENT_DRAFTS_A5,MISSION_DRAFTS_A5} from '../hex-geometry-candidates-a5.mjs';
 import {battlefieldIntel} from '../hex-expedition.mjs';
 import {alive,act,actionSpec,clearLine,copy,distance,facing,enemyAction,beginEnemy,reason,routes,unitActions,validState} from '../hex-combat.mjs';
 
@@ -218,4 +218,50 @@ test('A5 new battlefield geometry screening',()=>{
  assert.equal(results.length,GEOMETRY_CANDIDATES_A5.length);
  assert.ok(shapes.Elongated>=2&&shapes.Narrow>=2&&shapes.Gapped>=2,'Original shape coverage');
  assert.deepEqual(failures,[]);
+});
+
+test('A5 mission draft objective completion screening',()=>{
+ const rows=MISSION_DRAFTS_A5.map(row=>({id:row.id,objective:row.objective,trials:['combat','objective'].map(policy=>{
+  const s=encounterState(row.base,null,[],15,structuredClone(row.layout));
+  assert.ok(validState(s),row.id);
+  assert.equal(s.objective?.kind,row.objective,row.id);
+  for(let round=0;round<20&&!s.outcome;round++){
+   for(const u of alive(s).filter(u=>u.team==='player')){
+    for(let step=0;step<8&&u.hp>0&&u.ap>0&&!s.outcome;step++){
+     const choice=missionChoice(s,u,policy);
+     if(!choice)break;
+     assert.ok(act(s,u.id,choice.action,choice.target).ok,row.id);
+     assert.ok(validState(s),row.id);
+    }
+   }
+   if(s.outcome)break;
+   assert.ok(beginEnemy(s),row.id);
+   for(let step=0;s.phase==='enemy'&&!s.outcome;step++){
+    assert.ok(step<50,row.id);
+    enemyAction(s);
+    assert.ok(validState(s),row.id);
+   }
+  }
+  return {policy,outcome:s.outcome??'timeout',reason:s.resultReason,round:s.round,playerHP:playerHP(s),enemyHP:enemyHP(s),held:s.objective.held??null};
+ })}));
+ assert.equal(rows.length,12);
+ console.log('A5_MISSION_SCREEN '+JSON.stringify(rows));
+});
+
+
+test('A5 deployment draft screening',()=>{
+ const drafts=[...DEPLOYMENT_DRAFTS_A5,...ENEMY_DEPLOYMENT_DRAFTS_A5];
+ const signatures=new Set(GEOMETRY_CANDIDATES_A5.map(r=>JSON.stringify(r.layout)));
+ const rows=drafts.map(row=>{
+  const s=encounterState(row.base,null,[],15,structuredClone(row.layout));
+  assert.ok(validState(s),row.id);
+  const signature=JSON.stringify(row.layout);
+  assert.ok(!signatures.has(signature),row.id+' duplicate');signatures.add(signature);
+  const intel=battlefieldIntel(s);
+  const p=s.units.filter(u=>u.team==='player'),e=s.units.filter(u=>u.team==='enemy');
+  const rear=(us,op)=>us.filter(u=>{const d=Math.min(...op.map(v=>distance(s,u.pos,v.pos)));return op.filter(v=>distance(s,u.pos,v.pos)===d).every(v=>u.face===(facing(s,u.pos,v.pos)+3)%6);}).map(u=>u.id);
+  return {id:row.id,formation:row.formation,playerFormation:intel.playerFormation,enemyFormation:intel.enemyFormation,rear:[...rear(p,e),...rear(e,p)],trials:['focus','range'].map(policy=>combatTrial(row,policy))};
+ });
+ console.log('A5_DEPLOYMENT_SCREEN '+JSON.stringify(rows));
+ assert.equal(rows.length,16);
 });
