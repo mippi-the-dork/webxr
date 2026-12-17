@@ -371,3 +371,25 @@ test('A6 production mission difficulty baseline',()=>{
  assert.equal(rows.length,V15_ENCOUNTER_IDS.filter(id=>encounterState(id,null,[],15).objective).length);
  console.log('A6_MISSION_BASELINE '+JSON.stringify(rows));
 });
+
+test('A6 matched deployment tactical identity study',()=>{
+ const groups=new Map();
+ for(const id of V15_ENCOUNTER_IDS){
+  const s=encounterState(id,null,[],15);if(s.objective)continue;
+  const geometry=JSON.stringify(s.coordinates.map(([q,r],i)=>[q,r,s.tiles[i].h,!!s.tiles[i].wall,s.tiles[i].surface??null]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]));
+  const signature=team=>JSON.stringify(s.units.filter(u=>u.team===team).map(u=>[u.id,u.kind,u.role??null,u.hp,u.maxHp??null,u.ap]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
+  const key=JSON.stringify([geometry,signature('player'),signature('enemy')]);
+  const deployment=team=>JSON.stringify(s.units.filter(u=>u.team===team).map(u=>[u.id,s.coordinates[u.pos],u.face]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))));
+  const row={id,player:deployment('player'),enemy:deployment('enemy')};
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row);
+ }
+ const pairs=[];
+ for(const group of groups.values())for(let i=0;i<group.length;i++)for(let j=i+1;j<group.length;j++){
+  const a=group[i],b=group[j],p=a.player!==b.player,e=a.enemy!==b.enemy;
+  if(p===e)continue;
+  pairs.push({a:a.id,b:b.id,changed:p?'player':'enemy'});
+ }
+ assert.ok(pairs.some(p=>p.changed==='player'));
+ assert.ok(pairs.some(p=>p.changed==='enemy'));
+ console.log('A6_MATCHED_DEPLOYMENTS '+JSON.stringify({groups:groups.size,pairs}));
+});
