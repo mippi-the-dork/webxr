@@ -89,3 +89,30 @@ test('V15 production activation covers every new expedition length',()=>{
   assert.deepEqual(r.battle.tiles,encounterState('ridge',null,[],14).tiles);
  }
 });
+
+test('A3 production battlefield footprint and route exposure across expedition lengths',()=>{
+ const ids=[...V15_ENCOUNTER_IDS],library=PRODUCTION_LAYOUTS_V15.map(row=>{
+  const {radius,omit=[]}=row.layout;
+  const distance=([q,r])=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));
+  const state=encounterState('v15-'+row.id,null,[],15);
+  assert.equal(Object.keys(state.tiles).length,1+3*radius*(radius+1)-omit.length);
+  return {id:'v15-'+row.id,archetype:row.archetype,tiles:Object.keys(state.tiles).length,interior:omit.some(p=>distance(p)<radius),perimeter:omit.some(p=>distance(p)===radius)};
+ });
+ const exposure=[];
+ for(const length of [12,24,36]){
+  const counts={},sizes={};let offers=0;
+  for(let seed=1;seed<=32;seed++){
+   const r=newExpedition(seed,null,length);r.status='route';
+   for(let stage=0;stage<length-1;stage++){
+    r.stage=stage;
+    for(const id of routeOptions(r)){
+     const row=library.find(x=>x.id===id);if(!row)continue;
+     counts[id]=(counts[id]??0)+1;sizes[row.tiles]=(sizes[row.tiles]??0)+1;offers++;
+    }
+   }
+  }
+  assert.ok(offers>0);
+  exposure.push({length,offers,distinct:Object.keys(counts).length,sizes,counts,missing:ids.filter(id=>!counts[id])});
+ }
+ console.log('A3_BATTLEFIELD_EXPOSURE '+JSON.stringify({library,exposure}));
+});
