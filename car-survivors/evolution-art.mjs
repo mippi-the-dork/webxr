@@ -176,8 +176,8 @@ export const evolutionDesigns=Object.freeze({
   "color": 9423615
  },
  "gun-nest": {
-  "label": "Multi-emplacement deployment rack",
-  "desc": "More persistent, stronger autonomous sentries",
+  "label": "Mobile escort deployment rack",
+  "desc": "Deploys mobile allied escorts that follow your vehicle and engage nearby enemies",
   "kit": "magazine",
   "n": 3,
   "color": 15315322
