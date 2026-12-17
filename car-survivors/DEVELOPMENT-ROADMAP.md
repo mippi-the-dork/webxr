@@ -132,3 +132,6 @@ G1d regression and browser smoke passed. Presentation-only net HP sampling drive
 
 ## U3d live screenshot correction
 User screenshots revealed #upgrades button ID selector overriding the smaller info-control class (width, padding, display, margin). Excluded info buttons from full-width rule and explicitly constrained their dimensions/position with scoped selector, including coarse-pointer sizing. Cache version incremented. Pending live visual confirmation; no gameplay changes.
+
+## G1e checkpoint
+U3d regression and browser smoke passed (49961329145, 49961329030). Context-specific attack count labels, shorter base interval label, shared aligned equipment/weapon comparison rows, larger ingredient icons. Added label assertions. No gameplay changes. Visual confirmation of U3d and G1e pending. Resume G2b after validation.
