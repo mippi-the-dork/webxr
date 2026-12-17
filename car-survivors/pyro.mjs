@@ -8,6 +8,6 @@ export function projectileTrail(b){const speed=Math.hypot(b.vx,b.vz);if(speed<.0
 
 // Detached vehicle components use the existing bounded particle pool.
 export function vehicleDebris(s,e){const list=s.pyro??=[],size=e.size||1,yaw=e.yaw||0,speed=e.velocity||0,scale=e.crate?1.4:1;const parts=[['wheel',-.55,-.65],['wheel',.55,-.65],['wheel',-.55,.65],['wheel',.55,.65],['panel',0,.7],['panel',0,-.7]];for(let j=0;j<parts.length;j++){if(list.length>=PYRO_CAP)break;const [part,lx,lz]=parts[j],a=yaw+j*2.399963,life=1.25+j%3*.25;list.push({type:'debris',part,x:e.x+(lx*Math.cos(yaw)+lz*Math.sin(yaw))*size,z:e.z+(-lx*Math.sin(yaw)+lz*Math.cos(yaw))*size,y:.55*size,vx:Math.sin(yaw)*speed*.65+Math.cos(a)*3*scale,vz:Math.cos(yaw)*speed*.65+Math.sin(a)*3*scale,vy:2.8+j%3,life,total:life,size:size*(part==='wheel'?.38:.62),yaw,spin:4+j*.7,color:part==='wheel'?0x353237:(e.color||0x81706b)})}}
-export function xpOrbLook(tier,time,x,z){const r=.22+tier*.07;return {radius:r,y:r+.14+.07*Math.sin(time*4+x*.13+z*.17),glow:1.8*r}}
+export function xpOrbLook(tier,time,x,z){const r=.13+tier*.045;return {radius:r,y:r+.14+.07*Math.sin(time*4+x*.13+z*.17),glow:1.5*r}}
 
 export function mortarPose(z){const t=clamp(1-z.life/z.total);return {x:z.startX+(z.x-z.startX)*t,z:z.startZ+(z.z-z.startZ)*t,y:.5+Math.sin(Math.PI*t)*8,progress:t,yaw:Math.atan2(z.x-z.startX,z.z-z.startZ)}}

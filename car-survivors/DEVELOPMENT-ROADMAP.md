@@ -138,3 +138,6 @@ U3d regression and browser smoke passed (49961329145, 49961329030). Context-spec
 
 ## G2b checkpoint
 G1e regression and browser smoke passed. Direct damage event counters in weak map cover central enemy damage, player hit after armor/shield checks and eligible ram damage. Existing net-health fallback retained for other paths. Healing/revival within a render frame no longer masks these events. No gameplay state changes. Tests added; CI and live feedback validation pending. Next G3 pickup identity.
+
+## G3a checkpoint
+G2b regression, browser smoke and pacing benchmark passed. XP core radius reduced from .22+.07*tier to .13+.045*tier; tighter glow and higher opacity in both renderers. Reward crates gain luminous lid strips in 3D and larger outlined silhouette in 2D. Existing batches reused. No collection or economy changes. Pending CI and visual confirmation. Next G3b distinct regular pickup silhouettes.
