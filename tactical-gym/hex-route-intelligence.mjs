@@ -12,7 +12,16 @@ export function routeIntelligence(preview,{mystery=false}={}){
  if(p.objectiveSpan>=5)tags.push('Distributed objectives');
  if(identity.heightSpan>=3)tags.push('Steep elevation');
  if(identity.walls>=3)tags.push('Obstructed lanes');
- return {...publicInfo,concealed:false,classification:'Scouted',tileCount:p.tiles,tags:tags.slice(0,4),map:{
+ const intel=preview.battlefieldIntel;
+ if(intel){
+  tags.length=0;
+  tags.push(intel.size+' battlefield',intel.shape,'Squad: '+intel.playerFormation,'Enemies: '+intel.enemyFormation);
+  if(intel.advantage)tags.push(intel.advantage);
+  if(intel.closeContact)tags.push('Close contact');
+  tags.push(...intel.terrain);
+  if(p.objectiveSpan>=5)tags.push('Distributed objectives');
+ }
+ return {...publicInfo,concealed:false,classification:'Scouted',tileCount:p.tiles,tags:intel?tags:tags.slice(0,4),map:{
  encounter:s.encounter,
  tiles:s.coordinates.map(([q,r],i)=>({q,r,h:s.tiles[i].h,wall:!!s.tiles[i].wall,surface:s.tiles[i].surface,objective:(s.objective?.zone??[]).includes(i)})),
  units:s.units.filter(u=>u.hp>0).map(u=>({id:u.id,kind:u.kind,role:u.role??null,team:u.team,q:s.coordinates[u.pos][0],r:s.coordinates[u.pos][1],face:u.face,priorityTarget:s.objective?.kind==='assassinate'&&s.objective.target===u.id}))
