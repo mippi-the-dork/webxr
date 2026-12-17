@@ -23,7 +23,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "aegis": {
   "label": "Layered field emitters",
-  "desc": "More defensive charges and shorter regeneration",
+  "desc": "Regenerating shield charges release a damaging counterpulse when blocking a hit",
   "kit": "cells",
   "n": 4,
   "color": 8513791
@@ -51,7 +51,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "fortress": {
   "label": "Multi-drone docking rack",
-  "desc": "More orbiting damage emitters with wider pulses",
+  "desc": "Orbiting drones damage enemies and repel nearby threats away from your vehicle",
   "kit": "magazine",
   "n": 4,
   "color": 8317651
