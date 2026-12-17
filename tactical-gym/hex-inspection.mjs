@@ -11,8 +11,8 @@ export function createInspector(doc=document){
  function attach(target,content){
   let hold=null,origin=null,suppress=false;
   const cancelHold=()=>{win.clearTimeout(hold);hold=null;origin=null;};
-  target.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;suppress=false;cancelHold();origin={x:e.clientX,y:e.clientY,id:e.pointerId};hold=win.setTimeout(()=>{hold=null;suppress=true;show(target,content,true);},450);});
-  target.addEventListener('pointermove',e=>{if(origin&&e.pointerId===origin.id&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>10)cancelHold();});
+  target.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;close();suppress=false;cancelHold();origin={x:e.clientX,y:e.clientY,id:e.pointerId};hold=win.setTimeout(()=>{hold=null;suppress=true;show(target,content,true);},450);});
+  target.addEventListener('pointermove',e=>{if(origin&&e.pointerId===origin.id&&Math.hypot(e.clientX-origin.x,e.clientY-origin.y)>10){cancelHold();if(anchor===target&&panel.dataset.touch==='true')close();}});
   for(const type of ['pointerup','pointercancel','lostpointercapture'])target.addEventListener(type,cancelHold);
   target.addEventListener('contextmenu',e=>{if(origin||suppress)e.preventDefault();});
   target.addEventListener('click',e=>{if(suppress){suppress=false;e.preventDefault();e.stopImmediatePropagation();}},true);
