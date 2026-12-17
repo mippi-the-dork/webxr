@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newExpedition,routeOptions,routePreview,objectiveEligible,settleBattle,chooseReward,rewardOptions,campOptions,chooseCamp,enterNode,validExpedition,encounterEntry} from '../hex-expedition.mjs';
-import {encounterState,V15_ENCOUNTER_IDS} from '../hex-encounters.mjs';
+import {encounterState,V15_ENCOUNTER_IDS,ENCOUNTERS} from '../hex-encounters.mjs';
 import {PRODUCTION_LAYOUTS_V15} from '../hex-production-layouts-v15.mjs';
-import {validState} from '../hex-combat.mjs';
+import {validState,distance,unitActions,actionSpec,reason,routes,targets,beginEnemy} from '../hex-combat.mjs';
 
 test('V15 static encounters preserve screened geometry and historical gating',()=>{
  for(const row of PRODUCTION_LAYOUTS_V15){
@@ -149,4 +149,81 @@ test('A4 formation inventory measures authored player and enemy spacing',()=>{
  const openings={};
  for(const row of rows)openings[row.opening]=(openings[row.opening]??0)+1;
  console.log('A4_FORMATION_INVENTORY '+JSON.stringify({rows,openings,playerSignatures:new Set(rows.map(r=>r.playerSpacing.join(','))).size,enemySignatures:new Set(rows.map(r=>r.enemySpacing.join(','))).size}));
+});
+
+test('A4 runtime deployment audit measures opening pressure and cohesion',()=>{
+ // Full health, no stones, starting tiles only. Enemy opportunities are
+ // legal actions on an unchanged board, not predictions of AI decisions.
+ const measure=id=>{
+  const s=encounterState(id,null,[],15);
+  assert.ok(validState(s),id);
+  const players=s.units.filter(u=>u.team==='player'&&u.hp>0);
+  const enemies=s.units.filter(u=>u.team==='enemy'&&u.hp>0);
+  const heroes=['v','r','g'].map(id=>players.find(u=>u.id===id));
+  assert.ok(heroes.every(Boolean)&&enemies.length,id);
+  const d=(a,b)=>distance(s,a.pos,b.pos);
+  const h=u=>s.tiles[u.pos].h;
+  const nearest=(u,others)=>Math.min(...others.map(v=>d(u,v)));
+  const cohesion=units=>{
+   const pairs=units.flatMap((a,i)=>units.slice(i+1).map(b=>d(a,b)));
+   return {span:Math.max(0,...pairs),adjacent:pairs.filter(n=>n===1).length,
+    isolated:units.filter(u=>nearest(u,units.filter(v=>v!==u))>2).map(u=>u.id)};
+  };
+  const pressure=(state,actors,opponents)=>actors.map(u=>{
+   const actions=unitActions(state,u.id);
+   const attacks=actions.filter(a=>{
+    const spec=actionSpec(state,u.id,a);
+    return a==='lower'||(spec.target==='enemy'&&spec.damage>0);
+   });
+   const threatened=opponents.filter(v=>attacks.some(a=>reason(state,u.id,a,v.pos)===null));
+   const safe=new Set();
+   for(const a of actions.filter(a=>['move','reposition','climb','leap','dash'].includes(a))){
+    if(actionSpec(state,u.id,a).cost>u.ap)continue;
+    if(a==='leap'||a==='dash'){for(const p of targets(state,u.id,a))safe.add(p);}
+    else for(const [p,r] of routes(state,u,a))if(!r.damage)safe.add(p);
+   }
+   return {id:u.id,targets:threatened.map(v=>v.id),safe:safe.size};
+  });
+  const playerPressure=pressure(s,heroes,enemies);
+  const enemyState=structuredClone(s);
+  assert.ok(beginEnemy(enemyState),id);
+  const enemyPressure=pressure(enemyState,enemyState.units.filter(u=>u.team==='enemy'&&u.hp>0),heroes);
+  const engagement=heroes.map(u=>nearest(u,enemies));
+  const meanHeight=units=>units.reduce((n,u)=>n+h(u),0)/units.length;
+  return {id,objective:s.objective?.kind??'elimination',players:cohesion(heroes),enemies:cohesion(enemies),
+   engagement,playerHeight:meanHeight(heroes),enemyHeight:meanHeight(enemies),playerPressure,enemyPressure};
+ };
+ const expanded=V15_ENCOUNTER_IDS.map(measure);
+ const unique=expanded.filter(r=>!r.id.endsWith('-elimination'));
+ const legacy=Object.keys(ENCOUNTERS).map(measure);
+ for(const r of expanded.filter(r=>r.id.endsWith('-elimination'))){
+  const source=unique.find(u=>u.id===r.id.replace(/-elimination$/,''));
+  assert.ok(source,r.id);
+  // Removing a defend objective also removes its tile protection.
+  // All other terrain and deployed forces must remain unchanged.
+  const a=encounterState(r.id,null,[],15),b=encounterState(source.id,null,[],15);
+  for(const key of ['coordinates','units'])assert.deepEqual(a[key],b[key],r.id+' '+key);
+  const expected=b.tiles.map((t,i)=>b.objective?.kind==='defend'&&b.objective.zone.includes(i)?{...t,immutable:false}:t);
+  assert.deepEqual(a.tiles,expected,r.id+' tiles');
+ }
+ const summarize=(rows,includeIds=true)=>{
+  const matching=fn=>{const ids=rows.filter(fn).map(r=>r.id);return includeIds?ids:ids.length;};
+  return {total:rows.length,
+   compactSquad:matching(r=>r.players.span<=2),
+   adjacentSquad:matching(r=>r.players.adjacent>0),
+   isolatedHero:matching(r=>r.players.isolated.length>0),
+   isolatedEnemy:matching(r=>r.enemies.isolated.length>0),
+   vanguardStrictlyAhead:matching(r=>r.engagement[0]<Math.min(...r.engagement.slice(1))),
+   playerHeightAdvantage:matching(r=>r.playerHeight>r.enemyHeight),
+   enemyHeightAdvantage:matching(r=>r.enemyHeight>r.playerHeight),
+   noImmediatePlayerAttack:matching(r=>r.playerPressure.every(p=>!p.targets.length)),
+   noImmediateEnemyAttack:matching(r=>r.enemyPressure.every(p=>!p.targets.length)),
+   allHeroesImmediateAttack:matching(r=>r.playerPressure.every(p=>p.targets.length>0)),
+   isolatedByHero:Object.fromEntries(['v','r','g'].map(id=>[id,matching(r=>r.players.isolated.includes(id))])),
+   immediateAttackByHero:Object.fromEntries(['v','r','g'].map(id=>[id,matching(r=>r.playerPressure.some(p=>p.id===id&&p.targets.length>0))])),
+   heroUnderMultipleThreats:matching(r=>r.playerPressure.some(p=>r.enemyPressure.filter(e=>e.targets.includes(p.id)).length>=2)),
+   heroWithoutSafeMove:matching(r=>r.playerPressure.some(p=>!p.safe)),
+   enemyWithoutSafeMove:matching(r=>r.enemyPressure.some(p=>!p.safe))};
+ };
+ console.log('A4_RUNTIME_FORMATIONS '+JSON.stringify({unique:summarize(unique),expanded:summarize(expanded),legacy:summarize(legacy,false),rows:unique}));
 });
