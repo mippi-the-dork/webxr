@@ -248,3 +248,40 @@ test('A4 screened formations share the production registry and have unique displ
  }
  assert.deepEqual(counts,{elimination:48,defend:3,survive:4,capture:5});
 });
+
+
+test('A4 battlefield repetition baseline across complete expedition routes',()=>{
+ const cache=new Map();
+ const geometry=id=>{
+  if(!cache.has(id)){
+   const s=encounterState(id,null,[],15);
+   cache.set(id,JSON.stringify(s.coordinates.map(([q,r],i)=>[q,r,s.tiles[i].h,!!s.tiles[i].wall,s.tiles[i].surface??null]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])));
+  }
+  return cache.get(id);
+ };
+ const unique=new Set(V15_ENCOUNTER_IDS.map(geometry));
+ const results=[];
+ for(const length of [12,24,36]){
+  let choices=0,repeatOffers=0,adjacentRepeats=0,selected=0,recentRepeats=0;
+  for(let seed=1;seed<=32;seed++){
+   const r=newExpedition(seed,null,length);
+   const played=[];
+   for(let stage=0;stage<length-1;stage++){
+    r.stage=stage;r.status='route';
+    const options=routeOptions(r);
+    assert.ok(options.length);
+    const shapes=options.map(geometry);
+    if((stage+1)%4!==3){
+     choices+=options.length;repeatOffers+=shapes.length-new Set(shapes).size;
+     const id=options[(seed+stage)%options.length],g=geometry(id);
+     if(played.at(-1)===g)adjacentRepeats++;
+     if(played.slice(-3).includes(g))recentRepeats++;
+     played.push(g);selected++;
+     r.history.push({node:id});
+    }else r.history.push({node:options[0]});
+   }
+  }
+  results.push({length,choices,repeatOffers,selected,adjacentRepeats,recentRepeats});
+ }
+ console.log('A4_GEOMETRY_BASELINE '+JSON.stringify({registered:V15_ENCOUNTER_IDS.length,uniqueGeometry:unique.size,results}));
+});
