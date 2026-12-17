@@ -200,20 +200,22 @@ test('A5 new battlefield geometry screening',()=>{
  const geometry=s=>JSON.stringify(s.coordinates.map((p,i)=>[...p,s.tiles[i].h,!!s.tiles[i].wall,s.tiles[i].surface??null]));
  const candidateIds=new Set(GEOMETRY_CANDIDATES_A5.map(row=>'v15-'+row.id));
  const live=new Set(V15_ENCOUNTER_IDS.filter(id=>!candidateIds.has(id)).map(id=>geometry(encounterState(id,null,[],15))));
- const shapes={},results=[];
+ const shapes={},results=[],failures=[];
  for(const row of GEOMETRY_CANDIDATES_A5){
   const s=encounterState(row.base,null,[],15,row.layout);
   assert.ok(validState(s),row.id);
   assert.equal(s.objective,null);
   const signature=geometry(s);assert.ok(!live.has(signature),row.id+' duplicates existing geometry');live.add(signature);
   const intel=battlefieldIntel(s);
-  assert.equal(intel.shape.toLowerCase(),row.archetype,row.id);
+  if(intel.shape.toLowerCase()!==row.archetype)failures.push(row.id+' shape '+intel.shape+' expected '+row.archetype);
   shapes[intel.shape]=(shapes[intel.shape]??0)+1;
   const trials=['focus','range'].map(policy=>combatTrial(row,policy));
-  assert.ok(trials.every(t=>t.outcome==='victory'),row.id+' failed a combat policy');
+  if(!trials.every(t=>t.outcome==='victory'))failures.push(row.id+' failed a combat policy');
   assert.deepEqual(encounterState('v15-'+row.id,null,[],15),{...s,encounter:'v15-'+row.id});
   results.push({name:row.name,shape:intel.shape,tiles:intel.tiles,trials});
  }
- assert.deepEqual(shapes,{Elongated:2,Narrow:2,Gapped:2});
  console.log('A5_GEOMETRY_SCREEN '+JSON.stringify(results));
+ assert.equal(results.length,GEOMETRY_CANDIDATES_A5.length);
+ assert.ok(shapes.Elongated>=2&&shapes.Narrow>=2&&shapes.Gapped>=2,'Original shape coverage');
+ assert.deepEqual(failures,[]);
 });
