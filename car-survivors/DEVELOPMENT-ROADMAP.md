@@ -1,6 +1,6 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-16. Current: G1a, shared upgrade identity and numeric formatting implemented; CI and visual validation pending. All other listed passes planned. 55 passes; combine related work where practical. Update status and validation in the same commit as changes. Main/live game only; no alternate builds. Preserve progression, use targeted tests, avoid unnecessary Actions usage. Performance baseline accepted on user's configuration; see PERFORMANCE-CHECKPOINT.md.
+Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next X1 XP audit. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -15,12 +15,12 @@ Updated 2026-12-16. Current: G1a, shared upgrade identity and numeric formatting
 
 | Pass | Status | Scope |
 |---|---|---|
-| G1 | In progress | Upgrade selection: ranks, new/upgrade, compatibility, requirement and recipe completion, evolved/overclock states, descriptions, three-decimal display; reusable presentation |
-| G2 | Planned | Enemy brightness and player red flash/peripheral vignette |
-| G3 | Planned | Distinct pickups, smaller dense-glow XP, unique boss crates |
-| G4 | Planned | HUD activation/cooldown and evolved/overclock colors |
-| G5 | Planned | Boss/crate floating and offscreen markers |
-| G6 | Planned | Interface consistency and no accidental text selection (editable inputs exempt) |
+| G1 | Implemented; follow-ups below | Upgrade selection: ranks, new/upgrade, compatibility, requirement and recipe completion, evolved/overclock states, descriptions, three-decimal display; reusable presentation |
+| G2 | Implemented; follow-ups below | Enemy brightness and player red flash/peripheral vignette |
+| G3 | Implemented; follow-ups below | Distinct pickups, smaller dense-glow XP, unique boss crates |
+| G4 | Implemented; follow-ups below | HUD activation/cooldown and evolved/overclock colors |
+| G5 | Implemented; follow-ups below | Boss/crate floating and offscreen markers |
+| G6 | Implemented; follow-ups below | Interface consistency and no accidental text selection (editable inputs exempt) |
 
 ## Phase 2 Experience
 
@@ -104,7 +104,7 @@ Primary information must be visible without a tooltip; secondary details on dema
 | V7 | Planned | Campaign/persistence regression |
 
 ## Next actionable task
-Inspect current upgrade selection, rank/recipe/overclock data and styles. Implement shared presentation without changing balance, add targeted tests, update G1 status. D1–D3 may begin early; final difficulty balance follows mechanical redesign. No gameplay implementation or validation claimed in this checkpoint.
+X1: trace XP generation, cap, consolidation, relocation and collection. Then X2–X6, including new playtest requirements below. Address desktop upgrade overflow/layout early as a focused usability correction; full UI overhaul remains Phase 6.
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
@@ -164,3 +164,35 @@ G5a regression/browser passed. Marker bounds follow header/build/footer geometry
 
 ## G6 checkpoint
 G5b regression/browser passed. Focused consistency pass: remove redundant native slot title assignment, prevent tooltip reopening when closing and restoring focus, dismiss help for hidden anchors including class-driven visibility, reinforce nonselectable game controls while preserving editable fields. Phase 1 implementation complete; live visual/touch verification and G6 CI pending. Next X1 XP conservation audit.
+
+
+## December 17 playtest expansion (planned, not implemented)
+Gridlock Standard, Formula Car: 30:00, level 105, 71,143 wrecks, 48,347 Scrap, 146,732 XP, 414 damage taken, 99% moving, zero rams, six evolutions. Diagnostic snapshots 59.7 FPS, P99 17 ms, XP 400, audio 12/12 voices, >23k drops, >12k steals, >7k evictions. One run, not controlled balance evidence.
+
+| ID | Phase | Acceptance scope |
+|---|---|---|
+| G7/U5a | Early usability | User wireframe: icon with resulting rank badge bottom-right, classification and name beside icon, info control top-right, description then stats below. Desktop three choices side by side, four 2x2; mobile vertical. Reroll/skip/banish bottom action bar; no horizontal scrollbar, avoid desktop scrolling where feasible; preserve keyboard/touch and all actions. Banish selection mode proposed. |
+| U3e | Early usability | Evolution tooltip uses actual result and ingredient icons, ownership/current/result/required rank, multiple recipes; prefer outside entire selection panel, no obscuring choices where space permits. |
+| G7b | Early usability | Saturated orange overclock, distinct evolved-overclock magenta, text/icon/shape cues; consistent HUD/card/result identities. |
+| X3b | XP | White-hot pellet core, saturated edge, compact intense additive halo, no actual lights; 2D/3D. |
+| X5a | XP | Global XP magnet visibly attracts all map XP rapidly for brief event; exact value conserved including overflow, credit on arrival, bounded visual streams and aggregated sound. |
+| X5b | Pickups | Freeze and blast expanding visual waves from pickup origin, match actual effect range, no extra collision simulation. |
+| M2a | Weapons | Rail Lance moving forward energy chevron, slower than bullets faster than player; damage, size, speed, pierce, interval/lifetime upgrades. |
+| M2b | Weapons | Burning Fuel Trails charges by distance then active period, stronger DoT; recharge after active period, no permanent uptime by default. |
+| M2c | Weapons | Sentry Turret shorter duration, rapid concentrated fire. |
+| M5a | Evolutions | Dead Rail larger chevron follows road in direction of travel at launch; deterministic junction behavior. |
+| M5b | Evolutions | Buckshot Storm three rotating barrels fire simultaneously, straight projectiles form spiral; overclock fourth/fifth barrel candidates, rotation/fire rate/damage. |
+| M5c | Evolutions | Furnace Trails renamed Fire Bird, distance charge then active moving outward-expanding fire wake; preserve existing stable item ID/save compatibility. |
+| M5d | Evolutions | Gun Nest miniature invulnerable allied turret vehicles stay near player, expire with explosion, lightweight road movement. |
+| M5e | Evolutions | Demolition Rain carrier rocket separates into guided submunitions with staggered impact explosions. |
+| M7a | Enemies | Rear 180-degree pursuit catch-up ramps 2–3 seconds, capped provisional player normal top speed without slowing faster enemies, gradual decay/angular transition, reset relocation; respect freeze/telegraphs and handling. Validate pressure and fairness. |
+| M10a | Audio | Audit voice saturation, repeated-event aggregation, priority, cache eviction; avoid blind voice-cap increase. |
+| D8a | Meta | Start 4 weapon + 4 equipment slots; achievement-gated garage purchases unlock up to 8+8 independently. Preserve purchased content; audit all slot limits, HUD, upgrade filters, saves and benchmarks. |
+| D8b | Meta | Double existing garage prices, expand achievement-gated purchase catalog, audit Scrap income and costs. Additional reroll/skip/banish purchases candidates only. |
+| M4a | Rewards | Purple crate guarantees at least one actual base-to-evolution transformation, may contain multiple; random eligible evolution, no player choice. Normal evolved rank upgrade not purple criterion. Resolve eligible outcomes transactionally; avoid invalid/duplicate rewards and stale purple promises; preserve exact grants. |
+| U5b | Rewards | Automotive odometer reel reveal using actual item icons, possible eligible rewards, sequential left-to-right stops, final icons with full hover/focus/touch help. Results determined before animation, skip/reduced-motion support; no duplicate grants. |
+| U7a | Results | Combine Overview and Rewards, rewards first, retain driving stats, Combat and Build tabs, item icons and classifications. |
+| T8 | Endgame | At normal map victory offer continue same run into escalating endless overtime, retain build/state, record standard victory once, settle rewards without duplication, track overtime records separately, progressively rising authored challenge. Preserve retry/menu. |
+| V8 | Validation | Repeat fresh/partial/full meta runs, rear pursuit, weapon identities, XP conservation, crate guarantees, 4–8 slots, migration, overtime settlement, desktop/mobile layout, audio/performance. |
+
+Order: X1–X6 economy first; early G7/U3e/U5a usability correction can be grouped separately; M2/M5/M7 mechanics and M4a reward logic before final reward presentation; D8 slot architecture before final difficulty tuning; T8 after authored difficulty foundation; U5b/U7a after reward/overtime contracts. All numeric tuning, colors, proposed additional purchases and animation details provisional unless explicitly specified. No gameplay changes in this roadmap-only pass.
