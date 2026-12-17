@@ -114,3 +114,6 @@ G1a regression, pacing and browser workflows passed (49933654175, 49933654215, 4
 
 ## U3a checkpoint
 G1b regression and browser smoke passed (49940833925, 49940833989). Shared structured tooltip renderer replaces native/CSS help on upgrade cards, HUD inventory and dashboard. Hover delay, focus, Escape, outside press, scroll/resize and detached-anchor dismissal; viewport-clamped placement. Touch on non-action HUD elements only; dedicated touch detail controls and richer content remain next. Added pure positioning tests; CI and visual/input validation pending. U3 in progress; G1 remains in progress.
+
+## G1c ingredient presentation
+Recipe rows reuse item icons and explicitly distinguish current ownership, current rank, required rank, acquisition on selection and completion on selection. Missing ingredients are dimmed/dashed; ready ingredients have a check label. No recipe logic changes. Visual and CI validation pending.
