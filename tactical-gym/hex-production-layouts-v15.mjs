@@ -7668,3 +7668,22 @@ export const PRODUCTION_LAYOUTS_V15 = [
   }
  }
 ];
+
+
+// A3.9: curated elimination adaptations; registration is a separate pass.
+export const ELIMINATION_CANDIDATE_IDS_V15 = Object.freeze([
+  "compact-3-27-17",
+  "compact-3-23-17",
+  "compact-3-3-17",
+  "asymmetric-5-8-17",
+  "asymmetric-4-34-17",
+  "terrace-5-8-17",
+  "terrace-5-41-17",
+  "basin-3-3-17",
+  "basin-4-10-17",
+  "branching-4-10-17",
+  "branching-3-21-17",
+  "crossing-3-3-17",
+  "void-5-8-17",
+  "corridor-5-23-17"
+]);
