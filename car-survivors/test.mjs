@@ -357,3 +357,5 @@ await import('./test-xp-progression.mjs');
 await import('./test-ramming.mjs');
 
 await import('./test-upgrade-panel.mjs');
+
+await import('./test-weapon-cycles.mjs');

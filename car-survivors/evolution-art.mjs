@@ -1,8 +1,8 @@
 // Authored evolution silhouettes; geometry is cosmetic, not barrel count or collision.
 export const evolutionDesigns=Object.freeze({
  "buckshot-storm": {
-  "label": "Multi-chamber scatter battery",
-  "desc": "Wide penetrating pellet volleys at a faster cadence",
+  "label": "Rotating scatter turret",
+  "desc": "Three rotating barrels fire simultaneous penetrating pellet fans in every direction. Overclock adds barrels.",
   "kit": "bank",
   "n": 3,
   "color": 15053947
@@ -30,7 +30,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "bulletstorm": {
   "label": "Linked-feed triple cannon",
-  "desc": "Rapid multi-shot penetrating fire",
+  "desc": "Continuous penetrating fire; each primary projectile splits into two divergent fragments on its first enemy hit.",
   "kit": "bank",
   "n": 3,
   "color": 16767898

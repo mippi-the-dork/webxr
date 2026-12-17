@@ -1,6 +1,6 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next M1/M4 comprehensive weapon and evolution mechanical audit, then M2–M6 implementation. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
+Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next M2a/M5a Rail Lance and Dead Rail travel geometry, then fuel wake, convoy and cluster bombardment. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -38,12 +38,12 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 
 | Pass | Status | Scope |
 |---|---|---|
-| M1 | Planned | Weapon audit |
-| M2 | Planned | Firing cycles: machine gun ten volleys then reload, tune capacity/interval/reload; other weapons as appropriate |
-| M3 | Planned | Meaningful firing-cycle upgrades |
-| M4 | Planned | Evolution recipe audit |
-| M5 | Planned | Distinct evolved behavior |
-| M6 | Planned | Evolution descriptions, effects, audio, overclock progression |
+| M1 | Complete: 30 base weapons audited | Weapon audit |
+| M2 | Machine Gun firing cycle implemented; remaining weapons planned | Firing cycles: machine gun ten volleys then reload, tune capacity/interval/reload; other weapons as appropriate |
+| M3 | Machine Gun capacity and reload ranks implemented; remaining weapons planned | Meaningful firing-cycle upgrades |
+| M4 | Complete audit: 39 recipes; M4a crate contract pending | Evolution recipe audit |
+| M5 | Bulletstorm and Buckshot Storm implemented; 37 transformations planned | Distinct evolved behavior |
+| M6 | First weapon group implemented; live presentation and remaining evolutions pending | Evolution descriptions, effects, audio, overclock progression |
 | M7 | Planned | Enemy silhouettes, specialists, pursuit/interception, formations |
 | M8 | Planned | Boss identities, staggered missile volleys, telegraphs |
 | M9 | M9a implemented and focused tests passed; broader handling planned | Longer acceleration, handling, nitro |
@@ -105,7 +105,7 @@ Primary information must be visible without a tooltip; secondary details on dema
 | V7 | Planned | Campaign/persistence regression |
 
 ## Next actionable task
-M1/M4: audit every base weapon, evolution and composite, compare actual delivery/targeting/activation/spatial behavior, identify redundant mechanics, establish qualitative transformations and design contracts. Then implement M2/M3/M5/M6 plus M4a crate contract. Live XP presentation and pacing review remain part of V3/V6; verify relative-mass ram feel during handling pass M9.
+M2a/M5a: Rail Lance traveling forward chevron and Dead Rail road-following wave with deterministic junction selection. Then M2b/M5c fuel wake, M2c/M5d convoy and M5e guided cluster bombardment. Follow [WEAPON-EVOLUTION-AUDIT.md](WEAPON-EVOLUTION-AUDIT.md) for remaining transformations and M4a crate contract. Live XP presentation and pacing review remain part of V3/V6; verify relative-mass ram feel during handling pass M9.
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
@@ -226,3 +226,11 @@ M9a: Removed relative nominal-size eligibility entirely. Boost, 6 units/sec spee
 ## G7 / G7b / U3e / U5a checkpoint
 Selection now uses a dedicated responsive renderer: three cards side by side on desktop, four in a 2×2 grid, single-column below 821 px. Rank badge on the item icon, classification/name adjacent, info button separate, description and up to four stat rows below. Additional stat rows and all relevant recipe paths remain available in details; the card shows highest-priority contextual recipe and the additional path count. Fixed action bar remains available when the card grid scrolls. Reroll, skip and banish preserve existing gameplay rules/token counts. Banish is deliberate selection mode, cancellable with the same button or Escape; repair cannot be banished. Stable mouse-relative hover/pinned tooltips, anchor-relative keyboard/touch, viewport containment, icons for results/ingredients, current→result/required rank, ownership/completion state, scrollable pinned details. Oversized lists require pinned details for scrolling. Saturated orange overclock and magenta evolved-overclock consistently indicated on cards, HUD and final build chips, with rank/classification text and shared item icons.
 Local gameplay assertion subset, focused DOM contract for action wiring and token consumption, cursor/anchor geometry, rank badges, recipe coverage, report classification and changed-module syntax checks passed. Local Chromium binary missing and cloud browser could not access local server; added six real-browser integration cases to existing browser suite (1280×720 three/four, 1024×600 four, 390×844 four, 320×568 three and 844×390 four). Visual/browser CI and live verification pending. No combat, balance, reward or progression rules changed.
+
+
+## M1 / M4 / M2–M6 first implementation checkpoint
+[Weapon and evolution audit](WEAPON-EVOLUTION-AUDIT.md) records 30 base identities and all 39 evolution recipes with exact prerequisites, previous mechanics, proposed transformation, tactical role, rank/overclock axes, visual/audio intent and acceptance tests. Baseline: 29 single evolutions numeric/lineage-only, 2 added flat healing, 8 composite independent attack bundles. Implementation now begins replacing those inherited handlers with qualitative behavior; all other proposals provisional.
+
+Machine Gun: 10 volleys at rank 1, 1.1-second base reload; ranks add magazine capacity (up to 14), shorter reload (0.8s base max), and existing damage/count/interval/penetration. Rate equipment affects both intervals and reload; overclock shortens reload. Empty aim or full projectile pool does not spend a volley. Shared HUD recovery interval shows the reload without dedicated overlay. Reload clack uses existing procedural audio. Bulletstorm retains aimed continuous piercing fire without magazine; first enemy impact creates two divergent, non-recursive reduced-damage fragments, same source attribution and existing 1,000-shot cap. Fragment damage fraction 40% at rank 1, increases at each rank/overclock. Split cue aggregated once per simulation tick. Buckshot Storm has three continuously rotating barrels firing three straight pellets per barrel at rank 1; amount adds pellets per barrel. No target requirement, rotor direction changes over time rather than curving existing bullets. Rotation increases with rank; overclock ranks 2 and 4 add fourth/fifth barrels. Shared mounted geometry and muzzle origins, existing advanced scatter audio. Updated stat previews and rank descriptions. All values provisional.
+
+Focused gameplay assertion subset, 36 persisted campaign stage/mode progression contracts, audio registry/catalog and weapon cue tests, syntax checks and new arsenal coverage/weapon cycle tests passed. No actual 2D/3D visual or audio playback verification, no full performance/balance playtest. Remaining evolution and composite behaviors, crate guarantees, and Fire Bird/War Convoy names remain planned.

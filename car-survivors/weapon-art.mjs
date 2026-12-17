@@ -89,6 +89,12 @@ export function sawVisual(b,time){
 
 const ballisticKinds=new Set(['gun','scatter','rocket','ricochet','rear','broadside','seeker','mortar','rail']);
 export function ballisticPose(m,s){
+ if(m.id==='buckshot-storm'){
+  const w=s.weapons.find(w=>w.id===m.owner),v=weaponStats(m.id,w?.rank||1,s.stats),phase=w?.rotorPhase??(Math.PI/2-s.p.yaw);
+  const parts=[{x:0,y:0,z:0,w:.68,h:.24,l:.68,role:'mount'},{x:0,y:.23,z:0,w:.32,h:.19,l:.32,role:'core',color:0xf4bb7b}];
+  for(let i=0;i<v.barrels;i++){const a=i*Math.PI*2/v.barrels;for(const [r,length,role] of [[.43,.65,'barrel'],[.78,.1,'muzzle']])parts.push({x:Math.sin(a)*r,y:.13,z:Math.cos(a)*r,w:.17,h:.15,l:length,role,yaw:a})}
+  return {...m,fixed:true,yawOffset:Math.PI/2-phase-s.p.yaw,parts}
+ }
  const pose=energizedPose(m,s);if(!ballisticKinds.has(m.behavior))return pose;
  const fx=(s.combatFX||[]).findLast(e=>e.kind===m.behavior&&e.muzzle&&(!e.owner||e.owner===m.owner));
  if(!fx)return pose;
@@ -102,6 +108,6 @@ export function muzzleOrigin(s,kind,a,owner){
  const side=Math.sign(Math.sin(Math.PI/2-heading-a)),m=mounts.find(m=>kind!=='broadside'||m.side===side)||mounts[0];
  if(!m)return {x:p.x,z:p.z,y:.6};
  const scale=p.size||1,k=m.scale,co=Math.cos(heading),si=Math.sin(heading),yaw=Math.PI/2-a;
- const tips=m.parts.filter(q=>q.role==='muzzle'||q.role==='barrel'),reach=Math.max(.15,...tips.map(q=>q.z+q.l/2))*k;
+ const tips=m.parts.filter(q=>q.role==='muzzle'||q.role==='barrel'),reach=(m.id==='buckshot-storm'?.83:Math.max(.15,...tips.map(q=>q.z+q.l/2)))*k;
  return {x:p.x+(m.x*co+m.z*si+Math.sin(yaw)*reach)*scale,z:p.z+(-m.x*si+m.z*co+Math.cos(yaw)*reach)*scale,y:(m.y+.12*k)*scale};
 }
