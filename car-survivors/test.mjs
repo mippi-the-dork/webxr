@@ -346,3 +346,5 @@ import {markerPosition,objectiveTargets} from './objective-markers.mjs';
 
 import {markerClear} from './objective-markers.mjs';
 {const b={top:120,bottom:160},m=markerPosition(900,300,800,600,b);const n=markerClear(m,[m],800,600,b);assert.ok(n&&Math.hypot(n.x-m.x,n.y-m.y)>=27);assert.equal(n.edge,true);assert.equal(n.angle,m.angle);assert.equal(markerPosition(400,20,800,600,b).y,120)}
+
+import './test-xp-conservation.mjs';

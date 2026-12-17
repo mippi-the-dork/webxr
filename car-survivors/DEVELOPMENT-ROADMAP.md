@@ -1,6 +1,6 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next X1 XP audit. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
+Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next X3 spatial consolidation, tiers and relocation. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -26,8 +26,8 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 
 | Pass | Status | Scope |
 |---|---|---|
-| X1 | Planned | Audit missing visible XP drops |
-| X2 | Planned | Guarantee eligible enemy XP and exact conservation |
+| X1 | Complete | Audit missing visible XP drops |
+| X2 | Implemented; XP-specific tests passed | Guarantee eligible enemy XP and exact conservation |
 | X3 | Planned | Spatial consolidation, tiers, offscreen relocation |
 | X4 | Planned | Salvage Magnet radius XP only; ordinary pickups/crates unaffected |
 | X5 | Planned | Rare global XP Magnet pickup, XP only |
@@ -104,7 +104,7 @@ Primary information must be visible without a tooltip; secondary details on dema
 | V7 | Planned | Campaign/persistence regression |
 
 ## Next actionable task
-X1: trace XP generation, cap, consolidation, relocation and collection. Then X2–X6, including new playtest requirements below. Address desktop upgrade overflow/layout early as a focused usability correction; full UI overhaul remains Phase 6.
+X3: offscreen-safe consolidation and redistribution, improved tiers and white-hot XP presentation. Then X4–X6, including new playtest requirements below. Address desktop upgrade overflow/layout early as a focused usability correction; full UI overhaul remains Phase 6.
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
@@ -205,3 +205,6 @@ Order: X1–X6 economy first; early G7/U3e/U5a usability correction can be group
 
 ## X1 checkpoint: XP economy source audit
 Confirmed xp.mjs XP_CAP=400, local merge only at >=120 drops within 1.5 units and not attracted; cap overflow adds value to farthest orb from player, regardless of death position or attraction. Three tiers at 5/20, no XP relocation in xp.mjs. dropReward calls dropXP on every processed death (e.xp||1); rawDropped increments before merge/overflow, creditXP tracks rawCollected and creditedXP. collectXP retains attraction and credits on arrival within 1.1. Vacuum immediately credits all ground value and clears drops. tickPickups uses build.magnet and collectCrates uses max(2,build.magnet), violating XP-only equipment intent. Source inspection confirms spatial disconnect, not demonstrated numerical loss. Next X2: regression fixtures for cap saturation, local merge, attracted orbs, ordinary and vacuum collection, exact raw ledger; then replace farthest-orb overflow with bounded spatial consolidation that preserves new death locality. X3: tiers/relocation/white-hot visual identity. X4 fixed non-XP collection radii. X5 visible global attraction and pickup waves. Audit director retirement separately from eligible deaths. No gameplay changes in X1; no new test execution.
+
+## X2 checkpoint
+Replace farthest-orb overflow with remote donor consolidation into nearest non-attracted neighbor, reusing donor slot at fresh death. Two linear scans, cap unchanged. All/nearly-all attracted fallback merges into nearest existing orb without changing trajectories. Added saturation, locality, attraction and collection ledger fixtures. Recovered the unpublished X2 changes on top of the intervening Tectonic Tactics commits. Local XP-specific regression passed with 2,000 distinct post-cap drops, exact conservation checked after each drop, protected attraction, all/nearly-all attracted fallbacks, ordinary and vacuum collection. Changed modules pass syntax checks. Remote donor visibility not yet guaranteed; X3 will address offscreen selection and tiers. Broader regression and deployment verification pending.

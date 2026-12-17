@@ -2,7 +2,42 @@ import {lateXP} from './balance.mjs';
 export const XP_CAP=400;
 export function xpTier(value){return value>=20?2:value>=5?1:0}
 export const xpColors=[0x68baff,0x76d58b,0xff665c];
-export function dropXP(s,x,z,value){if(!(value>0))return;if(s.metrics)s.metrics.rawDropped+=value;const ds=s.drops;if(ds.length>=120){const nearby=ds.find(d=>!d.attracted&&(d.x-x)**2+(d.z-z)**2<=2.25);if(nearby){nearby.value+=value;return}}if(ds.length<XP_CAP){ds.push({x,z,value});return}let far=ds[0],dist=-1;for(const d of ds){const n=(d.x-s.p.x)**2+(d.z-s.p.z)**2;if(n>dist){dist=n;far=d}}far.value+=value}
+// At capacity, consolidate a remote pair rather than sending fresh XP away.
+export function dropXP(s,x,z,value){
+  if(!(value>0))return;
+  if(s.metrics)s.metrics.rawDropped+=value;
+  const ds=s.drops;
+  if(ds.length>=120){
+    const nearby=ds.find(d=>!d.attracted&&(d.x-x)**2+(d.z-z)**2<=2.25);
+    if(nearby){nearby.value+=value;return}
+  }
+  if(ds.length<XP_CAP){ds.push({x,z,value});return}
+  let donor=null,far=-1;
+  for(const d of ds){
+    if(d.attracted)continue;
+    const n=(d.x-s.p.x)**2+(d.z-s.p.z)**2;
+    if(n>far){far=n;donor=d}
+  }
+  let recipient=null,nearest=Infinity;
+  if(donor)for(const d of ds){
+    if(d===donor||d.attracted)continue;
+    const n=(d.x-donor.x)**2+(d.z-donor.z)**2;
+    if(n<nearest){nearest=n;recipient=d}
+  }
+  if(recipient){
+    recipient.value+=donor.value;
+    Object.assign(donor,{x,z,value,attracted:false});
+    return
+  }
+  // All or nearly all orbs are already in flight: preserve their trajectories.
+  // Merge the fresh value into the closest existing orb as a bounded fallback.
+  let closest=ds[0],distance=Infinity;
+  for(const d of ds){
+    const n=(d.x-x)**2+(d.z-z)**2;
+    if(n<distance){distance=n;closest=d}
+  }
+  closest.value+=value
+}
 export function xpRequired(level){const base=level<=20?5+7*(level-1):level<=40?138+13*(level-20):lateXP(level);return base+(level===19?100:level===39?250:0)}
 export function milestoneGrowth(level){return level===20?.5:level===40?.5:0}
 export function creditXP(s,raw){const gain=raw*(s.stats.growth+milestoneGrowth(s.level));s.xp+=gain;if(s.metrics){s.metrics.rawCollected+=raw;s.metrics.creditedXP+=gain}return gain}
