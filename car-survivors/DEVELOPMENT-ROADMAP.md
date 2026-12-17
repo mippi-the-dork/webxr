@@ -158,3 +158,6 @@ G4b regression/browser/pacing passed. Shield/Aegis slots now show actual remaini
 
 ## G5a checkpoint
 G4c regression and browser passed. Shared screen-space boss/reward/evolution markers with edge arrows, priority and overlap suppression. Both render modes, no ordinary XP markers. Provisional safe margins and marker sizes; CI and live verification pending. G5b camera-behind and HUD overlap validation next.
+
+## G5b checkpoint
+G5a regression/browser passed. Marker bounds follow header/build/footer geometry (clamped on small viewports), overlay below HUD, overlapping markers try nearby positions before suppression, behind-camera projection uses camera-space direction. Added placement assertions. CI/live validation pending; next G6 interface consistency.

@@ -343,3 +343,6 @@ import {shieldSlotFeedback} from './weapon-feedback.mjs';
 
 import {markerPosition,objectiveTargets} from './objective-markers.mjs';
 {assert.equal(markerPosition(400,300,800,600).edge,false);assert.equal(markerPosition(900,300,800,600).x,764);assert.equal(markerPosition(NaN,0,800,600),null);assert.equal(objectiveTargets({enemies:[{kind:'car',hp:1},{kind:'boss',hp:1},{kind:'boss',hp:0}],crates:[{advanced:true}]}).length,2)}
+
+import {markerClear} from './objective-markers.mjs';
+{const b={top:120,bottom:160},m=markerPosition(900,300,800,600,b);const n=markerClear(m,[m],800,600,b);assert.ok(n&&Math.hypot(n.x-m.x,n.y-m.y)>=27);assert.equal(n.edge,true);assert.equal(n.angle,m.angle);assert.equal(markerPosition(400,20,800,600,b).y,120)}
