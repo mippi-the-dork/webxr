@@ -99,6 +99,12 @@ test('authored rendering scales across fixed population tiers without progressio
    if(mode==='3d'){expect(q.graphics.calls).toBeGreaterThan(0);expect(q.graphics.triangles).toBeGreaterThan(0)}
    console.log('FF15.7k fixed population rendering '+JSON.stringify({...fixture,...q}));
   }
+  const roster=await page.evaluate(()=>window.__wreckoningRenderFixture(65,"gridlock",true));
+  expect(roster.total).toBe(65);
+  await expect.poll(async()=>await page.evaluate(()=>window.__wreckoningRenderSample()?.graphics?.enemySignalInstances||0),{timeout:45000}).toBeGreaterThan(0);
+  expect(await page.evaluate(()=>window.__wreckoningRenderSample().graphics.enemySignalInstances)).toBeLessThanOrEqual(362*4);
+  await page.screenshot({path:'browser-artifacts/enemy-roster-'+mode+'.png'});
+  await page.evaluate(()=>window.__wreckoningRenderFixture(362));
   const effects=await page.evaluate(()=>window.__wreckoningRenderEffects());
   expect(effects.shots).toBe(600);expect(effects.drops).toBe(400);expect(effects.fuel).toBe(640);expect(effects.pyro).toBe(384);expect(effects.combat).toBe(128);
   await expect.poll(()=>page.evaluate(()=>window.__wreckoningRenderSample()?.samples||0),{timeout:30000}).toBeGreaterThanOrEqual(8);
@@ -179,7 +185,7 @@ test('authored rendering scales across fixed population tiers without progressio
 });
 const fixtureHook = [
  'window.__wreckoningFixtureMode=async requested=>{await setMode(requested);sampler.reset();diagnosticsLast=0};',
- 'window.__wreckoningRenderFixture=async (count,stage="gridlock")=>{',
+ 'window.__wreckoningRenderFixture=async (count,stage="gridlock",specialists=false)=>{',
  ' const {createRoadSpawnCandidates,roadSpawnView,roadSpawnVisible}=await import("./road-spawn.mjs");',
  ' const {vehicleClearance}=await import("./vehicle-drive.mjs");',
  ' const {enemyTypes}=await import("./director.mjs");',
@@ -187,7 +193,7 @@ const fixtureHook = [
  ' s=create(123,null,{},rulesFor(stage),{authoredRoad:true,manualEncounters:true,environment:true});',
  ' activeRun=false;paused=true;tutorial=null;s.started=true;s.time=1440;',
  ' authoredCamera=campaignCamera(s);authoredCameraRun=s;',
- ' const road=s.roadSession.road,p=s.p,points=createRoadSpawnCandidates(road),kinds=["car","bike","truck","interceptor"];',
+ ' const road=s.roadSession.road,p=s.p,points=createRoadSpawnCandidates(road),kinds=specialists?Object.keys(enemyTypes):["car","bike","truck","interceptor"];',
  ' points.sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));',
  ' for(let i=0;i<count;i++){const kind=kinds[i%kinds.length],d=enemyTypes[kind],size=d.size*VEHICLE_SCALE,margin=vehicleClearance({kind,size});',
  ' const q=points.find(q=>Math.hypot(q.x-p.x,q.z-p.z)>margin+vehicleClearance(p)+2&&road.contains(q,margin)&&s.enemies.every(e=>Math.hypot(q.x-e.x,q.z-e.z)>margin+vehicleClearance(e)));',
@@ -250,7 +256,7 @@ const fixtureHook = [
  ' const road=s.roadSession.road,q=authoredScenery(road),p=s.p;',
  ' return {stage:s.rules.stage,mode,contained:road.contains(p,vehicleClearance(p)),buildings:q.buildings.length,trees:q.trees.length,lamps:q.lamps.length,benches:q.benches.length,patches:q.patches.length,hazards:s.hazards.length,potholes:s.roadObstacles.length,props:s.props.length,visibleMist:groundMist(s.rules.stage,s.time,p.x,p.z).filter(q=>q.alpha>=.03).length};',
  '};',
- 'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
+ 'window.__wreckoningRenderSample=()=>{const q=sampler.summary();return q?{...q,mode,graphics:mode==="3d"?three.diagnostics():{vehicleInstances:flatVehicleInstances,enemySignalInstances:flatEnemySignals,shotInstances:flatShotInstances,xpInstances:flatXPInstances,pyroInstances:flatPyroInstances,combatSegments:flatCombatSegments}}:null};'
 ].join('\n');
 
 for(const [width,height,count,touch,columns] of [[1280,720,3,false,3],[1280,720,4,false,2],[1024,600,4,false,2],[390,844,4,true,1],[320,568,3,true,1],[844,390,4,true,2]]){
@@ -289,3 +295,5 @@ for(const [width,height,count,touch,columns] of [[1280,720,3,false,3],[1280,720,
   }finally{await context.close()}
  })
 }
+
+test('enemy field guide shares all thirteen vehicle identities',async({page})=>{const errors=monitor(page);await page.goto(url);await page.locator('#how-to').click();await page.locator('.enemy-guide summary').click();await expect(page.locator('.enemy-guide-row')).toHaveCount(13);await expect(page.locator('.enemy-guide-row canvas')).toHaveCount(13);await expect(page.getByText('Purple radar rack.',{exact:false})).toBeVisible();expect(errors).toEqual([])});
