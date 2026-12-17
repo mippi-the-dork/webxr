@@ -1,6 +1,11 @@
 // Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
-import {PRODUCTION_LAYOUTS_V15} from './hex-production-layouts-v15.mjs';
+import {PRODUCTION_LAYOUTS_V15,ELIMINATION_CANDIDATE_IDS_V15} from './hex-production-layouts-v15.mjs';
 const V15_BY_ID=new Map(PRODUCTION_LAYOUTS_V15.map(row=>['v15-'+row.id,row]));
+for(const id of ELIMINATION_CANDIDATE_IDS_V15){
+ const source=V15_BY_ID.get('v15-'+id);
+ if(!source||source.objective==='elimination')throw Error('Invalid elimination adaptation '+id);
+ V15_BY_ID.set('v15-'+id+'-elimination',{...source,id:id+'-elimination',objective:'elimination',layout:{...structuredClone(source.layout),objective:null}});
+}
 export const V15_ENCOUNTER_IDS=Object.freeze([...V15_BY_ID.keys()]);
 import {SPATIAL_LAYOUTS_V11} from './hex-layout-v11.mjs';
 // V12 changes only Refuge. Earlier expedition layouts remain frozen.
@@ -167,7 +172,7 @@ export function encounterMetadata(id){
  demolish:'Lower all marked foundations to height '+target,
  assassinate:'Defeat the marked enemy within '+limit+' rounds'
  };
- return {name:V15_NAMES[V15_ENCOUNTER_IDS.indexOf(id)],goal:goals[kind],brief:goals[kind]+(kind==='elimination'||kind==='survive'||kind==='defend'||kind==='escort'||kind==='rescue'||kind==='patrol'||kind==='rallypoint'||kind==='assassinate'?'.':'. Round limit: '+limit+'.'),archetype:row.archetype,opening:row.opening};
+ return {name:id.endsWith('-elimination')?V15_NAMES[V15_ENCOUNTER_IDS.indexOf(id.slice(0,-12))]+' Skirmish':V15_NAMES[V15_ENCOUNTER_IDS.indexOf(id)],goal:goals[kind],brief:goals[kind]+(kind==='elimination'||kind==='survive'||kind==='defend'||kind==='escort'||kind==='rescue'||kind==='patrol'||kind==='rallypoint'||kind==='assassinate'?'.':'. Round limit: '+limit+'.'),archetype:row.archetype,opening:row.opening};
 }
 
 export function objectiveInfo(s){
