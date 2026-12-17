@@ -15,11 +15,11 @@ test('act cadence preserves recovery boundaries and objective slots across exped
    r.battle.outcome='victory';assert.ok(settleBattle(r));assert.ok(chooseReward(r,'skip'));
    if(i===length-1){assert.equal(r.status,'victory');assert.deepEqual(campOptions(r),[]);assert.deepEqual(routeOptions(r),[]);break;}
    const camp=campOptions(r);
-   if(length>=24&&i%4!==3){assert.ok(camp.some(x=>x.id==='leave'));assert.ok(chooseCamp(r,'leave'));camps++;}else assert.equal(camp.length,0);
+   if(i%4!==3){assert.ok(camp.some(x=>x.id==='leave'));assert.ok(chooseCamp(r,'leave'));camps++;}else assert.equal(camp.length,0);
    const routes=routeOptions(r);assert.ok(routes.length);assert.equal(new Set(routes).size,routes.length);
    assert.ok(routes.every(id=>objectiveEligible(id,r.hp)));assert.ok(enterNode(r,routes[0]));
   }
-  assert.equal(bosses,length/4);assert.equal(missions,length/4);assert.equal(camps,length>=24?length*3/4:0);
+  assert.equal(bosses,length/4);assert.equal(missions,length/4);assert.equal(camps,length*3/4);
   assert.equal(r.history.length,length);assert.equal(r.rewards.length,length);
  }
 });
