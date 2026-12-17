@@ -138,3 +138,58 @@ test('A4 formation identity and opening exposure audit',()=>{
  console.log('A4_FORMATION_IDENTITY '+JSON.stringify({duplicates,rows:rows.map(({signature,...r})=>r)}));
  assert.equal(rows.length,FORMATION_CANDIDATES_V15.length);
 });
+
+function missionChoice(s,u,policy){
+ const o=s.objective, enemies=alive(s).filter(e=>e.team==='enemy');
+ if(policy==='combat')return combatChoice(s,u,'focus');
+ const zone=o.zone??[], allies=alive(s).filter(v=>v.team==='player');
+ const capture=o.kind==='capture',defend=o.kind==='defend';
+ const holder=capture&&allies.some(v=>zone.includes(v.pos));
+ const assigned=capture&&!holder&&allies.slice().sort((a,b)=>Math.min(...zone.map(p=>distance(s,a.pos,p)))-Math.min(...zone.map(p=>distance(s,b.pos,p))))[0]?.id===u.id;
+ const score=p=>{
+  const threat=enemies.length?Math.min(...enemies.map(e=>distance(s,p,e.pos))):8;
+  const goal=zone.length?Math.min(...zone.map(z=>distance(s,p,z))):0;
+  if(assigned)return -goal*4+threat*.2;
+  if(defend)return -goal*2+Math.min(threat,3)*.3;
+  return Math.min(threat,5)+s.tiles[p].h*.25;
+ };
+ const moves=[];
+ for(const action of ['move','reposition','climb']){
+  if(!unitActions(s,u.id).includes(action)||u.ap<actionSpec(s,u.id,action).cost)continue;
+  for(const [target,r] of routes(s,u,action)){
+   if(capture&&zone.includes(u.pos)&&!zone.includes(target))continue;
+   const gain=score(target)-score(u.pos)-(r.damage??0)*3;
+   if(gain>0)moves.push({action,target,score:gain});
+  }
+ }
+ const move=moves.sort((a,b)=>b.score-a.score||a.target-b.target)[0];
+ const attack=enemies.length?combatChoice(s,u,'focus'):null;
+ if(assigned&&move)return move;
+ if(attack&&['strike','shoot','shove','lower','pebble'].includes(attack.action))return attack;
+ return move;
+}
+test('A4 mission candidate objective completion screening',()=>{
+ const rows=FORMATION_CANDIDATES_V15.filter(r=>r.objective!=='elimination').map(row=>({id:row.id,objective:row.objective,trials:['combat','objective'].map(policy=>{
+  const s=encounterState(row.base,null,[],15,structuredClone(row.layout));
+  for(let round=0;round<20&&!s.outcome;round++){
+   for(const u of alive(s).filter(u=>u.team==='player')){
+    for(let step=0;step<8&&u.hp>0&&u.ap>0&&!s.outcome;step++){
+     const choice=missionChoice(s,u,policy);
+     if(!choice)break;
+     assert.ok(act(s,u.id,choice.action,choice.target).ok,row.id);
+     assert.ok(validState(s),row.id);
+    }
+   }
+   if(s.outcome)break;
+   assert.ok(beginEnemy(s),row.id);
+   for(let step=0;s.phase==='enemy'&&!s.outcome;step++){
+    assert.ok(step<50,row.id);
+    enemyAction(s);
+    assert.ok(validState(s),row.id);
+   }
+  }
+  return {policy,outcome:s.outcome??'timeout',reason:s.resultReason,round:s.round,playerHP:playerHP(s),enemyHP:enemyHP(s),held:s.objective.held??null};
+ })}));
+ assert.equal(rows.length,12);
+ console.log('A4_MISSION_SCREEN '+JSON.stringify(rows));
+});
