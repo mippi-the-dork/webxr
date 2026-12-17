@@ -60,7 +60,7 @@ const advanced=[
 ["shock-front","Shock Front","repulsor",{"damage":9,"interval":1.1,"radius":13}],
 ["asphalt-reaper","Asphalt Reaper","road-drill",{"damage":18,"interval":4,"radius":8}],
 ["overcharge","Overcharge","capacitor",{"damage":36,"interval":1.8,"radius":12}],
-["gun-nest","Gun Nest","sentry",{"damage":9,"interval":1.8,"count":2,"life":12,"radius":18}],
+["gun-nest","War Convoy","sentry",{"damage":9,"interval":1.8,"count":2,"life":12,"radius":18}],
 ["payback","Payback","revenge",{"damage":22,"interval":0.4,"radius":12}],
 ["chain-storm","Chain Storm","arc-chain",{"damage":12,"interval":0.8,"count":10,"radius":12}],
 ["mass-extinction","Mass Extinction","wreck-bomb",{"damage":28,"interval":0.9,"count":3,"life":12,"radius":8}],
