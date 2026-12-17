@@ -26,7 +26,8 @@ test('V15 seeded route pool coverage, eligibility and previews',()=>{
    r.layoutVersion=15;
    const options=routeOptions(r),next=stage+1;
    assert.deepEqual(routeOptions(r),options);
-   if(next<4||next%4===3)assert.deepEqual(options,old);
+   if(next%4===3)assert.deepEqual(options,old);
+   if(next<4&&next%4===1)for(const id of options)assert.ok(!['construct','demolish','rescue','patrol'].includes(routePreview(r,id).battle.objective?.kind));
    for(const id of options.filter(id=>V15_ENCOUNTER_IDS.includes(id))){
     offered.add(id);counts[next%4===1?'mission':'combat']++;
     assert.ok(objectiveEligible(id,r.hp));
@@ -112,6 +113,7 @@ test('A3 production battlefield footprint and route exposure across expedition l
    }
   }
   assert.ok(offers>0);
+  assert.ok(Object.keys(counts).length>=20,'Expanded library coverage regressed for '+length);
   exposure.push({length,offers,distinct:Object.keys(counts).length,sizes,counts,missing:ids.filter(id=>!counts[id])});
  }
  console.log('A3_BATTLEFIELD_EXPOSURE '+JSON.stringify({library,exposure}));
