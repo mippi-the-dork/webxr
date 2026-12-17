@@ -340,3 +340,6 @@ import {conditionalRecovery} from './weapon-feedback.mjs';
 
 import {shieldSlotFeedback} from './weapon-feedback.mjs';
 {const s={engine:'running',shieldInitialized:true,shield:1,shieldTimer:2,time:10,shieldFeedback:{kind:'absorb',time:10}};assert.deepEqual(shieldSlotFeedback(s,2,4),{recovery:.5,flash:1,count:1,max:2,kind:'absorb'});s.shield=2;assert.equal(shieldSlotFeedback(s,2,4).recovery,0);s.engine='off';assert.equal(shieldSlotFeedback(s,2,4).count,0);assert.equal(shieldSlotFeedback(s,2,4).recovery,1);assert.equal(shieldSlotFeedback(s,2,4).flash,0)}
+
+import {markerPosition,objectiveTargets} from './objective-markers.mjs';
+{assert.equal(markerPosition(400,300,800,600).edge,false);assert.equal(markerPosition(900,300,800,600).x,764);assert.equal(markerPosition(NaN,0,800,600),null);assert.equal(objectiveTargets({enemies:[{kind:'car',hp:1},{kind:'boss',hp:1},{kind:'boss',hp:0}],crates:[{advanced:true}]}).length,2)}

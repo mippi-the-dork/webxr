@@ -155,3 +155,6 @@ G4a CI still running at inspection. Distance and speed charge use actual accumul
 
 ## G4c checkpoint
 G4b regression/browser/pacing passed. Shield/Aegis slots now show actual remaining charges as pips, next-charge recovery and absorption/depletion/restoration flash. Corrected engine offline comparison from on to running. No gameplay changes. CI/live validation pending. Next G5 boss and crate location markers.
+
+## G5a checkpoint
+G4c regression and browser passed. Shared screen-space boss/reward/evolution markers with edge arrows, priority and overlap suppression. Both render modes, no ordinary XP markers. Provisional safe margins and marker sizes; CI and live verification pending. G5b camera-behind and HUD overlap validation next.
