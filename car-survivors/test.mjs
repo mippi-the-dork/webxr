@@ -322,3 +322,6 @@ assert.deepEqual(tooltipPosition({left:20,top:100,bottom:140,width:30},{width:10
 
 import {ingredientPresentation} from './item-presentation.mjs';
 assert.equal(ingredientPresentation({current:0,next:0,required:4}).marker,'○');assert.equal(ingredientPresentation({current:0,next:1,required:4,offered:true}).marker,'+');assert.equal(ingredientPresentation({current:3,next:4,required:4,offered:true}).state,'completes-next');assert.equal(ingredientPresentation({current:4,next:4,required:4}).state,'complete');assert.equal(ingredientPresentation({current:2,next:2,required:4}).owned,true);
+
+import {damageFeedback} from './damage-feedback.mjs';
+{const f=damageFeedback(),p={hp:100},e={hp:20},s={p,enemies:[e]};f.sample(s,0);assert.equal(f.amount(e),0);e.hp=19;p.hp=90;f.sample(s,10);assert.equal(f.amount(e),1);assert.equal(f.amount(p),1);e.hp=18;f.sample(s,150);assert.equal(f.amount(e),0);f.sample(s,410);assert.equal(f.amount(p),0);f.sample({p,enemies:[e]},420);assert.equal(f.amount(e),0);}

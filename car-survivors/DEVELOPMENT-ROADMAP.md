@@ -126,3 +126,6 @@ U3b regression and browser smoke passed (49945329737, 49945329794). Tooltip plac
 
 ## G1d checkpoint
 U3c regression and browser smoke passed (49956681549, 49956681627). Compact wrapping ingredient tiles reuse item icons, ownership markers, current/result rank and requirement. Full status explanations retained in shared tooltip and accessible labels. Added pure state assertions. No recipe or balance changes. CI and visual validation pending.
+
+## G2a checkpoint
+G1d regression and browser smoke passed. Presentation-only net HP sampling drives enemy body brightening, player red body tint and peripheral vignette in both modes. 140ms enemy / 260ms player decay, 240ms / 400ms retrigger limits. No combat changes. Net HP sampling may miss damage fully offset by healing within a rendered frame; lethal enemies removed before render do not flash. Added pure tests; CI and visual validation pending.
