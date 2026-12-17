@@ -49,7 +49,7 @@ const advanced=[
 ['thunder','Thunder Grid','tesla',{damage:10,interval:1,count:4,radius:5}],
 ['bloodsteel','Bloodsteel Blades','cleaver',{damage:12,interval:.7,count:2,radius:10}],
 ['demolition','Demolition Rain','mortar',{damage:18,interval:1.1,count:4,radius:6}],
-['furnace','Furnace Trails','fuel',{damage:6,burnDamage:4,burnDuration:4,interval:1,count:1,life:7,radius:2.8}],['black-thunder','Black Thunder','tesla',{damage:22,interval:.7,count:7,radius:7}],
+['furnace','Fire Bird','fuel',{damage:6,burnDamage:4,burnDuration:4,interval:1,count:1,life:7,radius:2.8}],['black-thunder','Black Thunder','tesla',{damage:22,interval:.7,count:7,radius:7}],
 ["dead-rail","Dead Rail","rail-lance",{"damage":25,"interval":1.2,"radius":32}],
 ["rear-reaper","Rear Reaper","tailgun",{"damage":9,"interval":0.48,"count":8,"pierce":3}],
 ["nitro-wrath","Nitro Wrath","shock-ram",{"damage":22,"interval":0.35,"radius":9}],
