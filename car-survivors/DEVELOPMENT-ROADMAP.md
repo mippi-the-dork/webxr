@@ -152,3 +152,6 @@ G3b loot regression passed (49970036957). HUD weapon activation flash and actual
 
 ## G4b checkpoint
 G4a CI still running at inspection. Distance and speed charge use actual accumulated charge; revenge combines actual damage threshold and cooldown. Same shading as timed weapons, no fabricated timer. Composite shows greatest remaining fraction. Shield HUD remains existing dedicated indicator; shield slot integration next. Added pure assertions. CI and live testing pending.
+
+## G4c checkpoint
+G4b regression/browser/pacing passed. Shield/Aegis slots now show actual remaining charges as pips, next-charge recovery and absorption/depletion/restoration flash. Corrected engine offline comparison from on to running. No gameplay changes. CI/live validation pending. Next G5 boss and crate location markers.
