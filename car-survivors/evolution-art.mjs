@@ -163,14 +163,14 @@ export const evolutionDesigns=Object.freeze({
  },
  "asphalt-reaper": {
   "label": "Heavy cutting head and drive housing",
-  "desc": "More frequent distance-driven frontal strikes",
+  "desc": "Distance traveled launches ground-cutting discs that travel along the road, damaging traffic in their path.",
   "kit": "blade",
   "n": 3,
   "color": 14266507
  },
  "overcharge": {
   "label": "High-capacity capacitor bank",
-  "desc": "Faster speed-powered wide electrical discharge",
+  "desc": "Speed charge releases a sustained expanding electrical field that collapses when you slow down.",
   "kit": "cells",
   "n": 4,
   "color": 9423615
@@ -184,7 +184,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "payback": {
   "label": "Impact recovery accumulator",
-  "desc": "Stronger damage-charged retaliation",
+  "desc": "Stores actual damage taken as debt, then fires a powerful retaliatory bolt at the source or a nearby enemy.",
   "kit": "cells",
   "n": 3,
   "color": 16741480
@@ -198,21 +198,21 @@ export const evolutionDesigns=Object.freeze({
  },
  "mass-extinction": {
   "label": "Demolition tag magazine",
-  "desc": "More persistent high-damage explosive tags",
+  "desc": "Destroyed marked vehicles spread weaker explosive marks to surviving neighbors, with finite generations and spread budget.",
   "kit": "magazine",
   "n": 3,
   "color": 16733255
  },
  "singularity": {
   "label": "Nested magnetic compression rails",
-  "desc": "Larger, stronger magnetic pull strikes",
+  "desc": "A moving magnetic anchor draws enemies together before collapsing in a damaging implosion.",
   "kit": "rails",
   "n": 3,
   "color": 10082760
  },
  "sunburst": {
   "label": "Radial flare battery",
-  "desc": "Denser penetrating radial projectile waves",
+  "desc": "Alternates slow wide flare waves with fast penetrating sparks in a staged radial sequence.",
   "kit": "radial",
   "n": 6,
   "color": 16760176

@@ -363,3 +363,4 @@ await import('./test-evolved-behaviors.mjs');
 await import('./test-evolution-group2.mjs');
 await import('./test-evolution-group3.mjs');
 await import('./test-evolution-group4.mjs');
+await import('./test-evolution-group5.mjs');
