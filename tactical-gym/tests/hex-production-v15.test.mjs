@@ -43,6 +43,7 @@ test('V15 seeded route pool coverage, eligibility and previews',()=>{
  }
  console.log('S05_E7E5_COVERAGE '+JSON.stringify({offered:offered.size,total:V15_ENCOUNTER_IDS.length,counts,missing:V15_ENCOUNTER_IDS.filter(id=>!offered.has(id))}));
  assert.ok(counts.mission>0&&counts.combat>0);
+ assert.deepEqual(V15_ENCOUNTER_IDS.filter(id=>!offered.has(id)),[],'Registered encounters never offered in seeded campaign routes');
 });
 
 test('V15 full expedition progression and JSON save round trips',()=>{
@@ -77,7 +78,7 @@ test('V15 full expedition progression and JSON save round trips',()=>{
   }
  }
  assert.equal(transitions,280);
- assert.ok(entered.size>0);
+ assert.deepEqual(V15_ENCOUNTER_IDS.filter(id=>!entered.has(id)),[],'Registered encounters never entered during sampled progression');
  console.log('S05_E7E8_PROGRESSION '+JSON.stringify({transitions,entered:entered.size,missing:V15_ENCOUNTER_IDS.filter(id=>!entered.has(id))}));
 });
 
@@ -92,13 +93,19 @@ test('V15 production activation covers every new expedition length',()=>{
 });
 
 test('A3 production battlefield footprint and route exposure across expedition lengths',()=>{
- const ids=[...V15_ENCOUNTER_IDS],library=PRODUCTION_LAYOUTS_V15.map(row=>{
+ const ids=[...V15_ENCOUNTER_IDS],sources=new Map(PRODUCTION_LAYOUTS_V15.map(row=>['v15-'+row.id,row]));
+ const library=ids.map(id=>{
+  const row=sources.get(id)??sources.get(id.replace(/-elimination$/,''));
+  assert.ok(row,'No source geometry for '+id);
   const {radius,omit=[]}=row.layout;
   const distance=([q,r])=>Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r));
-  const state=encounterState('v15-'+row.id,null,[],15);
-  assert.equal(Object.keys(state.tiles).length,1+3*radius*(radius+1)-omit.length);
-  return {id:'v15-'+row.id,archetype:row.archetype,tiles:Object.keys(state.tiles).length,interior:omit.some(p=>distance(p)<radius),perimeter:omit.some(p=>distance(p)===radius)};
+  const state=encounterState(id,null,[],15);
+  assert.ok(validState(state),id);
+  assert.equal(Object.keys(state.tiles).length,1+3*radius*(radius+1)-omit.length,id);
+  return {id,archetype:row.archetype,objective:state.objective?.kind??'elimination',adaptation:id.endsWith('-elimination'),tiles:Object.keys(state.tiles).length,interior:omit.some(p=>distance(p)<radius),perimeter:omit.some(p=>distance(p)===radius)};
  });
+ const byId=new Map(library.map(row=>[row.id,row]));
+ assert.equal(byId.size,ids.length);
  const exposure=[];
  for(const length of [12,24,36]){
   const counts={},sizes={};let offers=0;
@@ -107,14 +114,22 @@ test('A3 production battlefield footprint and route exposure across expedition l
    for(let stage=0;stage<length-1;stage++){
     r.stage=stage;
     for(const id of routeOptions(r)){
-     const row=library.find(x=>x.id===id);if(!row)continue;
+     if(!id.startsWith('v15-'))continue;
+     const row=byId.get(id);assert.ok(row,'Offered expanded encounter missing from audit: '+id);
+     assert.equal(row.objective==='elimination',(stage+1)%4!==1,'Wrong slot type for '+id);
      counts[id]=(counts[id]??0)+1;sizes[row.tiles]=(sizes[row.tiles]??0)+1;offers++;
     }
    }
   }
   assert.ok(offers>0);
   assert.ok(Object.keys(counts).length>=20,'Expanded library coverage regressed for '+length);
-  exposure.push({length,offers,distinct:Object.keys(counts).length,sizes,counts,missing:ids.filter(id=>!counts[id])});
+  const missing=ids.filter(id=>!counts[id]);
+  const missingAdaptations=library.filter(row=>row.adaptation&&!counts[row.id]).map(row=>row.id);
+  assert.deepEqual(missingAdaptations,[],'Elimination adaptations missing from expedition length '+length);
+  if(length>=24)assert.deepEqual(missing,[],'Expanded encounters missing from expedition length '+length);
+  const newSeen=library.filter(row=>row.adaptation&&counts[row.id]).length;
+  const topTwo=Object.values(counts).sort((a,b)=>b-a).slice(0,2).reduce((n,x)=>n+x,0)/offers;
+  exposure.push({length,offers,distinct:Object.keys(counts).length,newSeen,topTwo,sizes,counts,missing});
  }
  console.log('A3_BATTLEFIELD_EXPOSURE '+JSON.stringify({library,exposure}));
 });
