@@ -36,7 +36,7 @@ import {forecast,actionOverlay,combatCues,unitMarkers,bossProtection,objectiveMa
 import {encounterIdentity,encounterCatalog,OBJECTIVE_TYPES} from './hex-encounter-identity.mjs?v=hex-56';
 import {enemyIntel} from './hex-enemy-intel.mjs?v=hex-55';
 import {ENCOUNTERS,encounterState,objectiveInfo,encounterMetadata} from './hex-encounters.mjs?v=hex-140';
-import {EXPEDITION_KEY,newExpedition,validExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp,encounterEntry as routeEntryForCheat} from './hex-expedition.mjs?v=hex-150';
+import {EXPEDITION_KEY,newExpedition,validExpedition,activateCurrentExpedition,expeditionCheckpoint,settleBattle,rewardOptions,chooseReward,routeOptions,enterNode,expeditionLength,JOBS,rewardPreview,routeCondition,routePreview,encounterEntry,campOptions,campPreview,chooseCamp,encounterEntry as routeEntryForCheat} from './hex-expedition.mjs?v=hex-158';
 import {MODIFIERS,STONE_SETS,activeStoneSets} from './hex-combat.mjs?v=hex-130';
 import {CONDITIONS} from './hex-conditions.mjs';
 import {PROFILE_KEY,newProfile,validProfile,recordExpedition,accomplishments,mastery,collectionProgress} from './hex-profile.mjs?v=hex-42';
@@ -109,7 +109,7 @@ const portraitFiles={"geomancer":"portrait-geomancer.svg","ranger":"portrait-ran
 let pickerOwner=null,pickerState=null,openCategory=null;let actionLockUntil=0;let s=practice(),selected='v',mode=null,pending=null,detail='',busy=false,view3d=null,epoch=0,threats=false,feedbackSerial=0;
 try{const saved=JSON.parse(localStorage.getItem(HEX_SAVE_KEY));if(validState(saved)){s=saved;s.undo=null;while(s.phase==='enemy'&&!s.outcome)enemyAction(s);}}catch{}
 let savedPractice=copy(s),lesson=null,practiceEncounter=null,labConfig=null,expedition=null,inExpedition=false;let trainingDone=[];try{const saved=JSON.parse(localStorage.getItem(TRAINING_KEY));if(Array.isArray(saved))trainingDone=saved.filter(id=>LESSONS.some(l=>l.id===id));}catch{}let guidance=true;
-try{const r=JSON.parse(localStorage.getItem(EXPEDITION_KEY));if(validExpedition(r)){expedition=r;while(r.battle.phase==='enemy'&&!r.battle.outcome)enemyAction(r.battle);settleBattle(r);}}catch{}
+try{const r=JSON.parse(localStorage.getItem(EXPEDITION_KEY));if(validExpedition(r)){activateCurrentExpedition(r);expedition=r;while(r.battle.phase==='enemy'&&!r.battle.outcome)enemyAction(r.battle);settleBattle(r);}}catch{}
 let profile=newProfile();try{const p=JSON.parse(localStorage.getItem(PROFILE_KEY));if(validProfile(p))profile={...newProfile(),...p};}catch{}
 if(expedition&&!expedition.runId)expedition.runId=globalThis.crypto?.randomUUID?.()??'legacy-'+expedition.seed;
 function persistExpedition(){if(!expedition)return;try{localStorage.setItem(EXPEDITION_KEY,JSON.stringify(expeditionCheckpoint(expedition)));if(recordExpedition(profile,expedition))localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));}catch{}}
