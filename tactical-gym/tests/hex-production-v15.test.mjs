@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newExpedition,routeOptions,routePreview,objectiveEligible,settleBattle,chooseReward,rewardOptions,campOptions,chooseCamp,enterNode,validExpedition,encounterEntry} from '../hex-expedition.mjs';
-import {encounterState,V15_ENCOUNTER_IDS,ENCOUNTERS} from '../hex-encounters.mjs';
-import {PRODUCTION_LAYOUTS_V15} from '../hex-production-layouts-v15.mjs';
+import {encounterState,V15_ENCOUNTER_IDS,ENCOUNTERS,encounterMetadata} from '../hex-encounters.mjs';
+import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
 import {validState,distance,unitActions,actionSpec,reason,routes,targets,beginEnemy} from '../hex-combat.mjs';
 
 test('V15 static encounters preserve screened geometry and historical gating',()=>{
- for(const row of PRODUCTION_LAYOUTS_V15){
+ for(const row of [...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15]){
   const id='v15-'+row.id;
   assert.throws(()=>encounterState(id,null,[],14));
   const s=encounterState(id,null,[],15);
@@ -17,7 +17,7 @@ test('V15 static encounters preserve screened geometry and historical gating',()
 });
 test('V15 seeded route pool coverage, eligibility and previews',()=>{
  const offered=new Set(),counts={mission:0,combat:0};
- for(let seed=1;seed<=16;seed++){
+ for(let seed=1;seed<=48;seed++){
   const r=newExpedition(seed,null,36);
   r.status='route';
   for(let stage=0;stage<35;stage++){
@@ -48,7 +48,7 @@ test('V15 seeded route pool coverage, eligibility and previews',()=>{
 
 test('V15 full expedition progression and JSON save round trips',()=>{
  const entered=new Set();let transitions=0;
- for(let seed=1;seed<=8;seed++){
+ for(let seed=1;seed<=24;seed++){
   let r=newExpedition(seed,null,36);r.layoutVersion=15;
   for(let stage=0;stage<36;stage++){
    assert.equal(r.stage,stage);
@@ -77,7 +77,7 @@ test('V15 full expedition progression and JSON save round trips',()=>{
    r=restored;transitions++;
   }
  }
- assert.equal(transitions,280);
+ assert.equal(transitions,840);
  assert.deepEqual(V15_ENCOUNTER_IDS.filter(id=>!entered.has(id)),[],'Registered encounters never entered during sampled progression');
  console.log('S05_E7E8_PROGRESSION '+JSON.stringify({transitions,entered:entered.size,missing:V15_ENCOUNTER_IDS.filter(id=>!entered.has(id))}));
 });
@@ -93,7 +93,7 @@ test('V15 production activation covers every new expedition length',()=>{
 });
 
 test('A3 production battlefield footprint and route exposure across expedition lengths',()=>{
- const ids=[...V15_ENCOUNTER_IDS],sources=new Map(PRODUCTION_LAYOUTS_V15.map(row=>['v15-'+row.id,row]));
+ const ids=[...V15_ENCOUNTER_IDS],sources=new Map([...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15].map(row=>['v15-'+row.id,row]));
  const library=ids.map(id=>{
   const row=sources.get(id)??sources.get(id.replace(/-elimination$/,''));
   assert.ok(row,'No source geometry for '+id);
@@ -226,4 +226,25 @@ test('A4 runtime deployment audit measures opening pressure and cohesion',()=>{
    enemyWithoutSafeMove:matching(r=>r.enemyPressure.some(p=>!p.safe))};
  };
  console.log('A4_RUNTIME_FORMATIONS '+JSON.stringify({unique:summarize(unique),expanded:summarize(expanded),legacy:summarize(legacy,false),rows:unique}));
+});
+
+test('A4 screened formations share the production registry and have unique display names',()=>{
+ const formationIds=FORMATION_CANDIDATES_V15.map(row=>'v15-'+row.id);
+ assert.equal(formationIds.length,60);
+ assert.equal(V15_ENCOUNTER_IDS.length,100);
+ assert.equal(new Set(V15_ENCOUNTER_IDS).size,V15_ENCOUNTER_IDS.length);
+ const names=V15_ENCOUNTER_IDS.map(id=>encounterMetadata(id).name);
+ assert.ok(names.every(name=>typeof name==='string'&&name.length&&!name.includes('undefined')));
+ assert.equal(new Set(names).size,names.length);
+ const counts={};
+ for(const row of FORMATION_CANDIDATES_V15){
+  const id='v15-'+row.id;
+  assert.ok(V15_ENCOUNTER_IDS.includes(id));
+  const meta=encounterMetadata(id),s=encounterState(id,null,[],15);
+  assert.equal(meta.formation,row.formation,id);
+  assert.ok(meta.goal&&meta.brief,id);
+  assert.equal(s.objective?.kind??'elimination',row.objective,id);
+  counts[row.objective]=(counts[row.objective]??0)+1;
+ }
+ assert.deepEqual(counts,{elimination:48,defend:3,survive:4,capture:5});
 });

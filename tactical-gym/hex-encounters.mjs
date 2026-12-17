@@ -1,10 +1,16 @@
 // Hex-native campaign layouts. The square reference is a design source, not a runtime dependency.
-import {PRODUCTION_LAYOUTS_V15,ELIMINATION_CANDIDATE_IDS_V15} from './hex-production-layouts-v15.mjs';
+import {PRODUCTION_LAYOUTS_V15,ELIMINATION_CANDIDATE_IDS_V15,FORMATION_CANDIDATES_V15} from './hex-production-layouts-v15.mjs';
 const V15_BY_ID=new Map(PRODUCTION_LAYOUTS_V15.map(row=>['v15-'+row.id,row]));
 for(const id of ELIMINATION_CANDIDATE_IDS_V15){
  const source=V15_BY_ID.get('v15-'+id);
  if(!source||source.objective==='elimination')throw Error('Invalid elimination adaptation '+id);
  V15_BY_ID.set('v15-'+id+'-elimination',{...source,id:id+'-elimination',objective:'elimination',layout:{...structuredClone(source.layout),objective:null}});
+}
+// Screened formations use the same encounter registry, route and save contracts.
+for(const row of FORMATION_CANDIDATES_V15){
+ const id='v15-'+row.id;
+ if(V15_BY_ID.has(id))throw Error('Duplicate formation encounter '+id);
+ V15_BY_ID.set(id,row);
 }
 export const V15_ENCOUNTER_IDS=Object.freeze([...V15_BY_ID.keys()]);
 import {SPATIAL_LAYOUTS_V11} from './hex-layout-v11.mjs';
@@ -155,6 +161,8 @@ export function encounterState(id,hp=null,mods=[],layoutVersion=10,layoutOverrid
 
 // Separate metadata from the historical catalog so legacy enumeration stays stable.
 const V15_NAMES=["Forked Watch","Broken Passage","Highland Hunt","Sheltered Stand","Crooked Crossing","Twin Rise","Narrow Retreat","Sunken Foundations","Terrace Works","Crossroad Guard","Hollow Stones","Basin Stand","Branching Gate","Split Watch","Broken Stones","Slanted Foundations","Lowland Stones","High Terrace","Last Stand","Upper Works","Central Stones","Lost Courier","Broken Foundations","Basin Ruins","Stone Shelter","Forked Patrol"];
+const formationTitle=key=>key.split('-').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');
+const V15_SOURCE_NAMES=new Map(PRODUCTION_LAYOUTS_V15.map((row,i)=>[row.id,V15_NAMES[i]]));
 export function encounterMetadata(id){
  const row=V15_BY_ID.get(id);
  if(!row)return ENCOUNTERS[id];
@@ -172,7 +180,9 @@ export function encounterMetadata(id){
  demolish:'Lower all marked foundations to height '+target,
  assassinate:'Defeat the marked enemy within '+limit+' rounds'
  };
- return {name:id.endsWith('-elimination')?V15_NAMES[V15_ENCOUNTER_IDS.indexOf(id.slice(0,-12))]+' Skirmish':V15_NAMES[V15_ENCOUNTER_IDS.indexOf(id)],goal:goals[kind],brief:goals[kind]+(kind==='elimination'||kind==='survive'||kind==='defend'||kind==='escort'||kind==='rescue'||kind==='patrol'||kind==='rallypoint'||kind==='assassinate'?'.':'. Round limit: '+limit+'.'),archetype:row.archetype,opening:row.opening};
+ const source=row.formation?PRODUCTION_LAYOUTS_V15.find(source=>row.id.startsWith(source.id+'-')):null;
+ const name=row.formation?(V15_SOURCE_NAMES.get(source?.id)??formationTitle(row.archetype))+' · '+formationTitle(row.formation)+(kind==='elimination'?'':' · '+formationTitle(kind)):id.endsWith('-elimination')?V15_SOURCE_NAMES.get(row.id.slice(0,-12))+' Skirmish':V15_SOURCE_NAMES.get(row.id);
+ return {name,goal:goals[kind],brief:goals[kind]+(kind==='elimination'||kind==='survive'||kind==='defend'||kind==='escort'||kind==='rescue'||kind==='patrol'||kind==='rallypoint'||kind==='assassinate'?'.':'. Round limit: '+limit+'.'),archetype:row.archetype,opening:row.opening,...(row.formation?{formation:row.formation}:{})};
 }
 
 export function objectiveInfo(s){
