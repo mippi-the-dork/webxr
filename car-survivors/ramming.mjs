@@ -46,8 +46,8 @@ export function contact(s,e,dt){
   e.kx=(e.kx||0)+dx/n*force;e.kz=(e.kz||0)+dz/n*force;
   p.velocity*=1-Math.min(.45,.16*other/mass);
   s.rams=(s.rams||0)+1;sound(s,'ram',e.x,e.z,{severity:Math.min(1,damage/18)});
-  if(e.hp<before){releaseNitroWrath(s,e);recordCompositeRam(s)}
   if(e.hp<=0)s.ramKills=(s.ramKills||0)+1;
+  if(e.hp<before){releaseNitroWrath(s,e);recordCompositeRam(s)}
   if(s.effects.length<200)s.effects.push({x:e.x,z:e.z,radius:1.4,kind:'rocket',life:.2,total:.2});
   return true
  }

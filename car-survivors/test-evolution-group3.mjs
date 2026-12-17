@@ -45,3 +45,11 @@ for(const id of ['thunder','black-thunder']){
 }
 for(const [id,key] of [['life-circuit','recoveryCap'],['bloodsteel','recovery'],['fortune','scrapCap'],['thunder','nodeCap'],['black-thunder','shatterDamage'],['absolute-zero','coldWidth'],['fortress','interceptRadius']])assert.ok(weaponStats(id,11,fixture(id).stats)[key]>weaponStats(id,1,fixture(id).stats)[key],id);
 console.log('Evolution group 3: reserves, kill charge, shield reactions, return harvest, bounded linked nodes, frost recovery and drone interception passed');
+
+// Network node count increases coverage, not overlapping initial blast damage.
+for(const id of ['thunder','black-thunder']){
+ const s=fixture(id),w=s.weapons[0],v=weaponStats(id,1,s.stats);
+ const a=enemy(s,2,0),b=enemy(s,3,0),c=enemy(s,4,0);s.enemies=[a,b,c];s.grid.rebuild(s.enemies);
+ tickWeapons(s,s.grid,a,2,0);
+ assert.ok(s.thunderNodes.length>1);for(const e of s.enemies)assert.equal(e.hp,1000-v.damage,id+' overlapping strike');
+}

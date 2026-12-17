@@ -45,12 +45,12 @@ function crosswind(s,grid,w,v,dt,fire){
  if(w.crosswindPending){
   const q=w.crosswindPending;q.delay-=dt;if(q.delay>0)return;
   const target=closest(grid,q.anchor,v.corridorWidth)[0]||q.anchor,p=s.p,d=forward(p);
-  for(const side of [-1,1]){const origin={x:p.x+side*d.z*.8,z:p.z-side*d.x*.8};for(let i=0;i<v.count;i++)fire(s,angle(origin,target)+(i-(v.count-1)/2)*.055,v,'rear',w.id,origin)}
+  for(const side of [-1,1]){const origin={x:p.x+side*d.z*.8,z:p.z-side*d.x*.8};for(let i=0;i<v.count;i++)fire(s,angle(origin,target)+(i-(v.count-1)/2)*.055,{...v,radius:v.projectileRadius},'rear',w.id,origin)}
   line(s,'rear',p,target,.25,.4);w.crosswindPending=null;activate(s,w,v,'rear');return;
  }
  if(!ready(w,dt))return;
  const p=s.p,d=forward(p),anchor=reachablePursuitTarget(combatRoad(s),p,{x:p.x-d.x*v.radius*.65,z:p.z-d.z*v.radius*.65},.05);if(!anchor)return;
- for(const side of [-1,1]){const a=Math.atan2(d.z,d.x)+side*Math.PI/2;for(let i=0;i<v.count;i++){const b=fire(s,a+(i-(v.count-1)/2)*.16,v,'broadside',w.id);if(b)b.crosswindPull={anchor,force:v.pullImpulse}}}
+ for(const side of [-1,1]){const a=Math.atan2(d.z,d.x)+side*Math.PI/2;for(let i=0;i<v.count;i++){const b=fire(s,a+(i-(v.count-1)/2)*.16,{...v,radius:v.projectileRadius},'broadside',w.id);if(b)b.crosswindPull={anchor,force:v.pullImpulse}}}
  w.crosswindPending={anchor,delay:v.convergenceDelay};cue(s,w,'broadside',2*v.count);
 }
 export function applyCompositeProjectileHit(s,b,e){if(b.crosswindPull&&e.hp>0)tug(e,b.crosswindPull.anchor,b.crosswindPull.force,.125)}
@@ -139,7 +139,7 @@ function layAfterburn(s,w,v){
 function afterburn(s,w,v,dt,fire){
  layAfterburn(s,w,v);if(!ready(w,dt))return;
  const p=s.p,d=forward(p),a=Math.atan2(-d.z,-d.x);
- for(let i=0;i<v.count;i++)fire(s,a+(i-(v.count-1)/2)*.18,v,'rear',w.id);
+ for(let i=0;i<v.count;i++)fire(s,a+(i-(v.count-1)/2)*.18,{...v,radius:v.projectileRadius},'rear',w.id);
  const now=s.evolutionClock||0,list=s.fuelTrails??=[];
  for(const z of s.zones){if(z.source!==w.id||z.ignited||z.kind!=='black-ice'||now-z.laid>v.ignitionAge)continue;const dx=z.x-p.x,dz=z.z-p.z,r=Math.hypot(dx,dz);if(r<.1||r>v.radius||(dx*d.x+dz*d.z)/r>-.6)continue;
   if(list.length+2>FUEL_CAP)break;z.ignited=true;z.burningUntil=now+v.burnLife;z.life=Math.max(z.life,v.burnLife+2);z.cure=0;
