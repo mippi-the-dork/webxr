@@ -3,11 +3,11 @@ import assert from 'node:assert/strict';
 import {newExpedition,routeOptions,routePreview,objectiveEligible,settleBattle,chooseReward,rewardOptions,campOptions,chooseCamp,enterNode,validExpedition,encounterEntry} from '../hex-expedition.mjs';
 import {encounterState,V15_ENCOUNTER_IDS,ENCOUNTERS,encounterMetadata} from '../hex-encounters.mjs';
 import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
-import {GEOMETRY_CANDIDATES_A5} from '../hex-geometry-candidates-a5.mjs';
+import {GEOMETRY_CANDIDATES_A5,DEPLOYMENT_DRAFTS_A5,ENEMY_DEPLOYMENT_DRAFTS_A5,MISSION_DRAFTS_A5} from '../hex-geometry-candidates-a5.mjs';
 import {validState,distance,unitActions,actionSpec,reason,routes,targets,beginEnemy} from '../hex-combat.mjs';
 
 test('V15 static encounters preserve screened geometry and historical gating',()=>{
- for(const row of [...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15,...GEOMETRY_CANDIDATES_A5]){
+ for(const row of [...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15,...GEOMETRY_CANDIDATES_A5,...DEPLOYMENT_DRAFTS_A5,...ENEMY_DEPLOYMENT_DRAFTS_A5,...MISSION_DRAFTS_A5]){
   const id='v15-'+row.id;
   assert.throws(()=>encounterState(id,null,[],14));
   const s=encounterState(id,null,[],15);
@@ -94,7 +94,7 @@ test('V15 production activation covers every new expedition length',()=>{
 });
 
 test('A3 production battlefield footprint and route exposure across expedition lengths',()=>{
- const ids=[...V15_ENCOUNTER_IDS],sources=new Map([...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15,...GEOMETRY_CANDIDATES_A5].map(row=>['v15-'+row.id,row]));
+ const ids=[...V15_ENCOUNTER_IDS],sources=new Map([...PRODUCTION_LAYOUTS_V15,...FORMATION_CANDIDATES_V15,...GEOMETRY_CANDIDATES_A5,...DEPLOYMENT_DRAFTS_A5,...ENEMY_DEPLOYMENT_DRAFTS_A5,...MISSION_DRAFTS_A5].map(row=>['v15-'+row.id,row]));
  const library=ids.map(id=>{
   const row=sources.get(id)??sources.get(id.replace(/-elimination$/,''));
   assert.ok(row,'No source geometry for '+id);
@@ -232,7 +232,7 @@ test('A4 runtime deployment audit measures opening pressure and cohesion',()=>{
 test('A4 screened formations share the production registry and have unique display names',()=>{
  const formationIds=FORMATION_CANDIDATES_V15.map(row=>'v15-'+row.id);
  assert.equal(formationIds.length,60);
- assert.equal(V15_ENCOUNTER_IDS.length,100+GEOMETRY_CANDIDATES_A5.length);
+ assert.equal(V15_ENCOUNTER_IDS.length,100+GEOMETRY_CANDIDATES_A5.length+DEPLOYMENT_DRAFTS_A5.length+ENEMY_DEPLOYMENT_DRAFTS_A5.length+MISSION_DRAFTS_A5.length);
  assert.equal(new Set(V15_ENCOUNTER_IDS).size,V15_ENCOUNTER_IDS.length);
  const names=V15_ENCOUNTER_IDS.map(id=>encounterMetadata(id).name);
  assert.ok(names.every(name=>typeof name==='string'&&name.length&&!name.includes('undefined')));
