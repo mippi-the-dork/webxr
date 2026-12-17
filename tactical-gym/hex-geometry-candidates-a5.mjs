@@ -2688,7 +2688,7 @@ export const DEPLOYMENT_DRAFTS_A5 = [
  },
  {
   "id": "a5-forked-mesa-deployment",
-  "name": "Forked Mesa · Split",
+  "name": "Forked Mesa · Spearhead",
   "base": "ridge",
   "archetype": "compact",
   "objective": "elimination",
@@ -2806,11 +2806,11 @@ export const DEPLOYMENT_DRAFTS_A5 = [
    "mud": [],
    "objective": null
   },
-  "formation": "split"
+  "formation": "spearhead"
  },
  {
   "id": "a5-western-reach-deployment",
-  "name": "Western Reach · Spearhead",
+  "name": "Western Reach · Protective",
   "base": "ridge",
   "archetype": "irregular",
   "objective": "elimination",
@@ -2956,7 +2956,7 @@ export const DEPLOYMENT_DRAFTS_A5 = [
    "mud": [],
    "objective": null
   },
-  "formation": "spearhead"
+  "formation": "protective"
  },
  {
   "id": "a5-sunken-crossing-deployment",
@@ -3244,7 +3244,7 @@ export const DEPLOYMENT_DRAFTS_A5 = [
  },
  {
   "id": "a5-twin-plateau-deployment",
-  "name": "Twin Plateau · Split",
+  "name": "Twin Plateau · Spearhead",
   "base": "ridge",
   "archetype": "elongated",
   "objective": "elimination",
@@ -3467,196 +3467,6 @@ export const DEPLOYMENT_DRAFTS_A5 = [
     [
      -1,
      2,
-     1
-    ]
-   ],
-   "walls": [],
-   "mud": [],
-   "objective": null
-  },
-  "formation": "split"
- },
- {
-  "id": "a5-crooked-frontier-deployment",
-  "name": "Crooked Frontier · Spearhead",
-  "base": "ridge",
-  "archetype": "elongated",
-  "objective": "elimination",
-  "opening": "standard",
-  "layout": {
-   "radius": 5,
-   "omit": [
-    [
-     -5,
-     3
-    ],
-    [
-     -5,
-     4
-    ],
-    [
-     -5,
-     5
-    ],
-    [
-     -4,
-     3
-    ],
-    [
-     -4,
-     4
-    ],
-    [
-     -4,
-     5
-    ],
-    [
-     -3,
-     3
-    ],
-    [
-     -3,
-     4
-    ],
-    [
-     -3,
-     5
-    ],
-    [
-     -2,
-     4
-    ],
-    [
-     -2,
-     5
-    ],
-    [
-     -1,
-     4
-    ],
-    [
-     -1,
-     5
-    ],
-    [
-     0,
-     4
-    ],
-    [
-     0,
-     5
-    ],
-    [
-     1,
-     4
-    ],
-    [
-     3,
-     -5
-    ],
-    [
-     3,
-     -4
-    ],
-    [
-     3,
-     -3
-    ],
-    [
-     4,
-     -5
-    ],
-    [
-     4,
-     -4
-    ],
-    [
-     4,
-     -3
-    ],
-    [
-     5,
-     -5
-    ],
-    [
-     5,
-     -4
-    ],
-    [
-     5,
-     -3
-    ]
-   ],
-   "players": [
-    [
-     "v",
-     -1,
-     0,
-     0
-    ],
-    [
-     "r",
-     -3,
-     1,
-     0
-    ],
-    [
-     "g",
-     -3,
-     0,
-     0
-    ]
-   ],
-   "enemies": [
-    [
-     "b",
-     1,
-     0,
-     5,
-     "breaker",
-     3
-    ],
-    [
-     "m",
-     2,
-     -1,
-     4,
-     "hunter",
-     3
-    ],
-    [
-     "b2",
-     2,
-     1,
-     4,
-     "sentinel",
-     3
-    ]
-   ],
-   "h": [
-    [
-     -2,
-     -2,
-     1
-    ],
-    [
-     -1,
-     -2,
-     1
-    ],
-    [
-     0,
-     -2,
-     1
-    ],
-    [
-     1,
-     -2,
-     1
-    ],
-    [
-     2,
-     -2,
      1
     ]
    ],
@@ -3665,6 +3475,196 @@ export const DEPLOYMENT_DRAFTS_A5 = [
    "objective": null
   },
   "formation": "spearhead"
+ },
+ {
+  "id": "a5-crooked-frontier-deployment",
+  "name": "Crooked Frontier · Protective",
+  "base": "ridge",
+  "archetype": "elongated",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     -5,
+     3
+    ],
+    [
+     -5,
+     4
+    ],
+    [
+     -5,
+     5
+    ],
+    [
+     -4,
+     3
+    ],
+    [
+     -4,
+     4
+    ],
+    [
+     -4,
+     5
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -3,
+     4
+    ],
+    [
+     -3,
+     5
+    ],
+    [
+     -2,
+     4
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     -1,
+     5
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     -5
+    ],
+    [
+     3,
+     -4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     4,
+     -5
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     5,
+     -5
+    ],
+    [
+     5,
+     -4
+    ],
+    [
+     5,
+     -3
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -1,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     1,
+     0
+    ],
+    [
+     "g",
+     -3,
+     0,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     0,
+     5,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     2,
+     -1,
+     4,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     2,
+     1,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -2,
+     1
+    ],
+    [
+     1,
+     -2,
+     1
+    ],
+    [
+     2,
+     -2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "protective"
  }
 ];
 
@@ -3809,7 +3809,7 @@ export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
  },
  {
   "id": "a5-broken-crown-enemy-deployment",
-  "name": "Broken Crown · Enemy Pincer",
+  "name": "Broken Crown · Enemy Split",
   "base": "ridge",
   "archetype": "irregular",
   "objective": "elimination",
@@ -3979,11 +3979,11 @@ export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
    "mud": [],
    "objective": null
   },
-  "formation": "enemy-pincer"
+  "formation": "enemy-split"
  },
  {
   "id": "a5-forked-mesa-enemy-deployment",
-  "name": "Forked Mesa · Enemy Dispersed",
+  "name": "Forked Mesa · Enemy Line",
   "base": "ridge",
   "archetype": "compact",
   "objective": "elimination",
@@ -4101,11 +4101,11 @@ export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
    "mud": [],
    "objective": null
   },
-  "formation": "enemy-dispersed"
+  "formation": "enemy-line"
  },
  {
   "id": "a5-western-reach-enemy-deployment",
-  "name": "Western Reach · Enemy Defensive",
+  "name": "Western Reach · Enemy Grouped",
   "base": "ridge",
   "archetype": "irregular",
   "objective": "elimination",
@@ -4251,7 +4251,7 @@ export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
    "mud": [],
    "objective": null
   },
-  "formation": "enemy-defensive"
+  "formation": "enemy-grouped"
  },
  {
   "id": "a5-sunken-crossing-enemy-deployment",
@@ -4365,7 +4365,7 @@ export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
  },
  {
   "id": "a5-shattered-rim-enemy-deployment",
-  "name": "Shattered Rim · Enemy Pincer",
+  "name": "Shattered Rim · Enemy Dispersed",
   "base": "ridge",
   "archetype": "elongated",
   "objective": "elimination",
@@ -4535,245 +4535,245 @@ export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
    "mud": [],
    "objective": null
   },
-  "formation": "enemy-pincer"
- },
- {
-  "id": "a5-twin-plateau-enemy-deployment",
-  "name": "Twin Plateau · Enemy Dispersed",
-  "base": "ridge",
-  "archetype": "elongated",
-  "objective": "elimination",
-  "opening": "standard",
-  "layout": {
-   "radius": 5,
-   "omit": [
-    [
-     -5,
-     3
-    ],
-    [
-     -5,
-     4
-    ],
-    [
-     -5,
-     5
-    ],
-    [
-     -4,
-     3
-    ],
-    [
-     -4,
-     4
-    ],
-    [
-     -4,
-     5
-    ],
-    [
-     -3,
-     3
-    ],
-    [
-     -3,
-     4
-    ],
-    [
-     -3,
-     5
-    ],
-    [
-     -2,
-     3
-    ],
-    [
-     -2,
-     4
-    ],
-    [
-     -2,
-     5
-    ],
-    [
-     -1,
-     3
-    ],
-    [
-     -1,
-     4
-    ],
-    [
-     -1,
-     5
-    ],
-    [
-     0,
-     -5
-    ],
-    [
-     0,
-     -4
-    ],
-    [
-     0,
-     -3
-    ],
-    [
-     0,
-     3
-    ],
-    [
-     0,
-     4
-    ],
-    [
-     0,
-     5
-    ],
-    [
-     1,
-     -5
-    ],
-    [
-     1,
-     -4
-    ],
-    [
-     1,
-     -3
-    ],
-    [
-     2,
-     -5
-    ],
-    [
-     2,
-     -4
-    ],
-    [
-     2,
-     -3
-    ],
-    [
-     3,
-     -5
-    ],
-    [
-     3,
-     -4
-    ],
-    [
-     3,
-     -3
-    ],
-    [
-     4,
-     -5
-    ],
-    [
-     4,
-     -4
-    ],
-    [
-     4,
-     -3
-    ],
-    [
-     5,
-     -5
-    ],
-    [
-     5,
-     -4
-    ],
-    [
-     5,
-     -3
-    ]
-   ],
-   "players": [
-    [
-     "v",
-     -2,
-     0,
-     0
-    ],
-    [
-     "r",
-     -3,
-     0,
-     0
-    ],
-    [
-     "g",
-     -3,
-     1,
-     0
-    ]
-   ],
-   "enemies": [
-    [
-     "b",
-     1,
-     1,
-     4,
-     "breaker",
-     3
-    ],
-    [
-     "m",
-     3,
-     0,
-     3,
-     "hunter",
-     3
-    ],
-    [
-     "b2",
-     1,
-     3,
-     4,
-     "sentinel",
-     3
-    ]
-   ],
-   "h": [
-    [
-     -1,
-     -2,
-     1
-    ],
-    [
-     -1,
-     -1,
-     1
-    ],
-    [
-     -1,
-     0,
-     1
-    ],
-    [
-     -1,
-     1,
-     1
-    ],
-    [
-     -1,
-     2,
-     1
-    ]
-   ],
-   "walls": [],
-   "mud": [],
-   "objective": null
-  },
   "formation": "enemy-dispersed"
  },
  {
+  "id": "a5-twin-plateau-enemy-deployment",
+  "name": "Twin Plateau · Enemy Spread",
+  "base": "ridge",
+  "archetype": "elongated",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     -5,
+     3
+    ],
+    [
+     -5,
+     4
+    ],
+    [
+     -5,
+     5
+    ],
+    [
+     -4,
+     3
+    ],
+    [
+     -4,
+     4
+    ],
+    [
+     -4,
+     5
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -3,
+     4
+    ],
+    [
+     -3,
+     5
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     -2,
+     4
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     -1,
+     5
+    ],
+    [
+     0,
+     -5
+    ],
+    [
+     0,
+     -4
+    ],
+    [
+     0,
+     -3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     -5
+    ],
+    [
+     1,
+     -4
+    ],
+    [
+     1,
+     -3
+    ],
+    [
+     2,
+     -5
+    ],
+    [
+     2,
+     -4
+    ],
+    [
+     2,
+     -3
+    ],
+    [
+     3,
+     -5
+    ],
+    [
+     3,
+     -4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     4,
+     -5
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     5,
+     -5
+    ],
+    [
+     5,
+     -4
+    ],
+    [
+     5,
+     -3
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     0,
+     0
+    ],
+    [
+     "g",
+     -3,
+     1,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     1,
+     4,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     3,
+     0,
+     3,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     1,
+     3,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -1,
+     1,
+     1
+    ],
+    [
+     -1,
+     2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-spread"
+ },
+ {
   "id": "a5-crooked-frontier-enemy-deployment",
-  "name": "Crooked Frontier · Enemy Defensive",
+  "name": "Crooked Frontier · Enemy Grouped",
   "base": "ridge",
   "archetype": "elongated",
   "objective": "elimination",
@@ -4959,7 +4959,7 @@ export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
    "mud": [],
    "objective": null
   },
-  "formation": "enemy-defensive"
+  "formation": "enemy-grouped"
  }
 ];
 
