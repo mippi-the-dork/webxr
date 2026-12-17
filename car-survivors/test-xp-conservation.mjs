@@ -15,7 +15,7 @@ const ledger=s=>assert.equal(s.metrics.rawDropped,s.metrics.rawCollected+s.drops
  }
  assert.equal(protectedOrb.x,100);assert.equal(protectedOrb.value,1);
  s.p.x=76;s.p.z=200;assert.ok(collectXP(s,1)>0);ledger(s);
- applyPickup(s,'vacuum');ledger(s);assert.equal(s.drops.length,0);
+ applyPickup(s,'vacuum');ledger(s);assert.ok(s.drops.every(d=>d.globalAttracted));for(let i=0;i<600&&s.drops.length;i++){collectXP(s,1/60);ledger(s)}assert.equal(s.drops.length,0);
 }
 {
  const s=fixture();
