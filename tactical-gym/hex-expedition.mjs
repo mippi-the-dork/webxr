@@ -117,7 +117,24 @@ export function routeRewardIntel(r,stage,condition){
  if(boss&&r.hexRecovery&&((r.layoutVersion??1)>=15||expeditionLength(r)>=24)&&!final)notes.push('Act clear: heal survivors and revive fallen heroes');
  return {kind:boss?'Boss':elite?'Elite':condition?'Modified':'Standard',notes};
 }
-export function routePreview(r,id){if(!routeOptions(r).includes(id))return null;const stage=r.stage+1,condition=routeCondition(r,id),battle=applyCondition(battleForRoute(r,id),condition,r.seed+stage*104729);return {battle,condition,stage,salvage:r.tradeEvents?(stage%4===3?3:1)+(condition==='elite'?1:0):0,advancedReward:condition==='elite'||stage%4===3,boss:stage%4===3,rewardIntel:routeRewardIntel(r,stage,condition)};}
+// Derive encounter intelligence from the actual starting battle, not its authored name.
+export function battlefieldIntel(s){
+ const players=s.units.filter(u=>u.team==='player'&&u.hp>0),enemies=s.units.filter(u=>u.team==='enemy'&&u.hp>0);
+ const dist=(a,b)=>{const [q,r]=s.coordinates[a.pos],[x,y]=s.coordinates[b.pos];return Math.max(Math.abs(q-x),Math.abs(r-y),Math.abs(q+r-x-y));};
+ const formation=units=>{
+  if(units.length<2)return 'Reduced formation';
+  const pairs=units.flatMap((a,i)=>units.slice(i+1).map(b=>dist(a,b)));
+  if(Math.max(...pairs)<=2)return 'Grouped';
+  if(Math.min(...pairs)>=3)return 'Dispersed';
+  if(units.some(a=>units.every(b=>a===b||dist(a,b)>2)))return 'Split';
+  return 'Spread';
+ };
+ const tiles=s.tiles.length,heights=s.tiles.map(t=>t.h);
+ const mean=units=>units.reduce((n,u)=>n+s.tiles[u.pos].h,0)/Math.max(1,units.length);
+ const elevation=mean(players)-mean(enemies);
+ return {tiles,size:tiles<=37?'Small':tiles<=61?'Medium':'Large',terrain:[...(Math.max(...heights)-Math.min(...heights)>=3?['Varied elevation']:[]),...(s.tiles.some(t=>t.wall)?['Obstructed']:[]),...(s.tiles.some(t=>t.surface==='mud')?['Mud']:[])],playerFormation:formation(players),enemyFormation:formation(enemies),advantage:elevation>=1?'Player high ground':elevation<=-1?'Enemy high ground':null,closeContact:players.some(p=>enemies.some(e=>dist(p,e)<=2))};
+}
+export function routePreview(r,id){if(!routeOptions(r).includes(id))return null;const stage=r.stage+1,condition=routeCondition(r,id),battle=applyCondition(battleForRoute(r,id),condition,r.seed+stage*104729);return {battle,condition,stage,salvage:r.tradeEvents?(stage%4===3?3:1)+(condition==='elite'?1:0):0,advancedReward:condition==='elite'||stage%4===3,boss:stage%4===3,battlefieldIntel:stage%4===3?null:battlefieldIntel(battle),rewardIntel:routeRewardIntel(r,stage,condition)};}
 function battleForRoute(r,id){return battle(id,r.hp,r.modifiers,r.layoutVersion??1);}
 export function encounterEntry(r){const s=battle(r.node,r.hp,r.modifiers,r.layoutVersion??1);return applyCondition(s,r.condition??null,r.seed+r.stage*104729);}
 export function enterNode(r,id){if(campOptions(r).length||!routeOptions(r).includes(id))return false;r.condition=routeCondition(r,id);r.stage++;r.node=id;r.battle=encounterEntry(r);r.status='battle';return true;}
