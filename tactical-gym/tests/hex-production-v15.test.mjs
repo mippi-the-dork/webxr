@@ -249,3 +249,41 @@ test('A4 screened formations share the production registry and have unique displ
  }
  assert.deepEqual(counts,{elimination:48,defend:3,survive:4,capture:5});
 });
+
+test('A5 full expedition geometry and objective variety audit',()=>{
+ const cache=new Map();
+ const info=id=>{
+  if(!cache.has(id)){
+   const s=encounterState(id,null,[],V15_ENCOUNTER_IDS.includes(id)?15:10);
+   cache.set(id,{geometry:JSON.stringify(s.coordinates.map(([q,r],i)=>[q,r,s.tiles[i].h,!!s.tiles[i].wall,s.tiles[i].surface??null]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])),kind:s.objective?.kind??'elimination'});
+  }
+  return cache.get(id);
+ };
+ const results=[];
+ for(const length of [12,24,36]){
+  const stats={length,choices:0,duplicateOffers:0,selected:0,adjacentRepeats:0,recentRepeats:0,missionChoices:0,missionKinds:{},missionRepeat:0};
+  for(let seed=1;seed<=32;seed++){
+   const r=newExpedition(seed,null,length);r.layoutVersion=15;
+   const played=[];let lastMission=null;
+   for(let stage=0;stage<length;stage++){
+    if(stage%4!==3){
+     const g=info(r.node).geometry;
+     if(played.at(-1)===g)stats.adjacentRepeats++;
+     if(played.slice(-3).includes(g))stats.recentRepeats++;
+     played.push(g);stats.selected++;
+     if(stage%4===1){const k=info(r.node).kind;stats.missionKinds[k]=(stats.missionKinds[k]??0)+1;if(k===lastMission)stats.missionRepeat++;lastMission=k;}
+    }
+    r.battle.outcome='victory';assert.ok(settleBattle(r));
+    const rewards=rewardOptions(r);assert.ok(chooseReward(r,rewards.includes('recover')?'recover':rewards[0]));
+    if(stage===length-1)break;
+    for(let i=0;campOptions(r).length&&i<4;i++){const offers=campOptions(r);assert.ok(chooseCamp(r,offers.find(o=>o.id==='leave')?.id??offers[0].id));}
+    const options=routeOptions(r);assert.ok(options.length);
+    if((stage+1)%4!==3){const gs=options.map(id=>info(id).geometry);stats.choices+=gs.length;stats.duplicateOffers+=gs.length-new Set(gs).size;if((stage+1)%4===1)stats.missionChoices+=options.length;}
+    assert.ok(enterNode(r,options[(seed+stage)%options.length]));
+   }
+  }
+  results.push(stats);
+ }
+ console.log('A5_FULL_VARIETY '+JSON.stringify(results));
+ assert.ok(results.every(r=>r.duplicateOffers===0),'Duplicate geometry in route choices');
+});
