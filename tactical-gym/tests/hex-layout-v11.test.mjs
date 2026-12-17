@@ -55,7 +55,7 @@ test('M08 version 11 route previews and saved expedition transitions preserve ac
 
 test('M08 new expeditions default to current layout version without upgrading old saves',()=>{
  for(const length of [12,24,36]){
-  const r=newExpedition(17,null,length);assert.equal(r.layoutVersion,length===36?15:14);assert.ok(validExpedition(r));assert.deepEqual(r.battle,encounterEntry(r));
+  const r=newExpedition(17,null,length);assert.equal(r.layoutVersion,15);assert.ok(validExpedition(r));assert.deepEqual(r.battle,encounterEntry(r));
   for(const version of [undefined,1,10,11,12,13,14]){
    const old=structuredClone(r);if(version===undefined)delete old.layoutVersion;else old.layoutVersion=version;
    const restored=JSON.parse(JSON.stringify(expeditionCheckpoint(old)));
