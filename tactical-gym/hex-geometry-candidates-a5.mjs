@@ -3667,3 +3667,1298 @@ export const DEPLOYMENT_DRAFTS_A5 = [
   "formation": "spearhead"
  }
 ];
+
+export const ENEMY_DEPLOYMENT_DRAFTS_A5 = [
+ {
+  "id": "a5-crescent-bastion-enemy-deployment",
+  "name": "Crescent Bastion · Enemy Line",
+  "base": "ridge",
+  "archetype": "irregular",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     3,
+     -4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     3,
+     -2
+    ],
+    [
+     3,
+     -1
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     4,
+     -2
+    ],
+    [
+     4,
+     -1
+    ],
+    [
+     5,
+     -4
+    ],
+    [
+     5,
+     -3
+    ],
+    [
+     5,
+     -2
+    ],
+    [
+     5,
+     -1
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     0,
+     0
+    ],
+    [
+     "g",
+     -3,
+     1,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     -2,
+     4,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     1,
+     0,
+     3,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     1,
+     2,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -1,
+     1,
+     1
+    ],
+    [
+     -1,
+     2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-line"
+ },
+ {
+  "id": "a5-broken-crown-enemy-deployment",
+  "name": "Broken Crown · Enemy Pincer",
+  "base": "ridge",
+  "archetype": "irregular",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     -5,
+     1
+    ],
+    [
+     -5,
+     2
+    ],
+    [
+     -5,
+     3
+    ],
+    [
+     -5,
+     4
+    ],
+    [
+     -5,
+     5
+    ],
+    [
+     -4,
+     1
+    ],
+    [
+     -4,
+     2
+    ],
+    [
+     -4,
+     3
+    ],
+    [
+     -4,
+     4
+    ],
+    [
+     -4,
+     5
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     -2,
+     4
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     -1,
+     5
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     1,
+     0
+    ],
+    [
+     "g",
+     -3,
+     0,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     0,
+     -3,
+     5,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     2,
+     0,
+     4,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     1,
+     1,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -2,
+     1
+    ],
+    [
+     1,
+     -2,
+     1
+    ],
+    [
+     2,
+     -2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-pincer"
+ },
+ {
+  "id": "a5-forked-mesa-enemy-deployment",
+  "name": "Forked Mesa · Enemy Dispersed",
+  "base": "ridge",
+  "archetype": "compact",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     3,
+     -1
+    ],
+    [
+     3,
+     0
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     4,
+     -1
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     -1
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     0,
+     0
+    ],
+    [
+     "g",
+     -3,
+     1,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     -3,
+     5,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     1,
+     1,
+     4,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     1,
+     3,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -1,
+     1,
+     1
+    ],
+    [
+     -1,
+     2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-dispersed"
+ },
+ {
+  "id": "a5-western-reach-enemy-deployment",
+  "name": "Western Reach · Enemy Defensive",
+  "base": "ridge",
+  "archetype": "irregular",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     -5
+    ],
+    [
+     3,
+     -4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     3,
+     -2
+    ],
+    [
+     4,
+     -5
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     4,
+     -2
+    ],
+    [
+     5,
+     -5
+    ],
+    [
+     5,
+     -4
+    ],
+    [
+     5,
+     -3
+    ],
+    [
+     5,
+     -2
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     1,
+     0
+    ],
+    [
+     "g",
+     -3,
+     0,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     0,
+     5,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     2,
+     -1,
+     4,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     2,
+     0,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -2,
+     1
+    ],
+    [
+     1,
+     -2,
+     1
+    ],
+    [
+     2,
+     -2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-defensive"
+ },
+ {
+  "id": "a5-sunken-crossing-enemy-deployment",
+  "name": "Sunken Crossing · Enemy Line",
+  "base": "ridge",
+  "archetype": "gapped",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     0,
+     -2
+    ],
+    [
+     0,
+     -1
+    ],
+    [
+     0,
+     0
+    ],
+    [
+     0,
+     1
+    ],
+    [
+     0,
+     2
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     0,
+     0
+    ],
+    [
+     "g",
+     -3,
+     1,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     -2,
+     5,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     1,
+     0,
+     4,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     1,
+     2,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -1,
+     1,
+     1
+    ],
+    [
+     -1,
+     2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-line"
+ },
+ {
+  "id": "a5-shattered-rim-enemy-deployment",
+  "name": "Shattered Rim · Enemy Pincer",
+  "base": "ridge",
+  "archetype": "elongated",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     -5,
+     2
+    ],
+    [
+     -5,
+     3
+    ],
+    [
+     -5,
+     4
+    ],
+    [
+     -5,
+     5
+    ],
+    [
+     -4,
+     2
+    ],
+    [
+     -4,
+     3
+    ],
+    [
+     -4,
+     4
+    ],
+    [
+     -4,
+     5
+    ],
+    [
+     -1,
+     5
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     3
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     2,
+     2
+    ],
+    [
+     2,
+     3
+    ],
+    [
+     3,
+     1
+    ],
+    [
+     3,
+     2
+    ],
+    [
+     4,
+     0
+    ],
+    [
+     4,
+     1
+    ],
+    [
+     5,
+     -1
+    ],
+    [
+     5,
+     0
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     1,
+     0
+    ],
+    [
+     "g",
+     -3,
+     0,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     0,
+     -3,
+     5,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     2,
+     0,
+     4,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     0,
+     3,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -2,
+     1
+    ],
+    [
+     1,
+     -2,
+     1
+    ],
+    [
+     2,
+     -2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-pincer"
+ },
+ {
+  "id": "a5-twin-plateau-enemy-deployment",
+  "name": "Twin Plateau · Enemy Dispersed",
+  "base": "ridge",
+  "archetype": "elongated",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     -5,
+     3
+    ],
+    [
+     -5,
+     4
+    ],
+    [
+     -5,
+     5
+    ],
+    [
+     -4,
+     3
+    ],
+    [
+     -4,
+     4
+    ],
+    [
+     -4,
+     5
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -3,
+     4
+    ],
+    [
+     -3,
+     5
+    ],
+    [
+     -2,
+     3
+    ],
+    [
+     -2,
+     4
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -1,
+     3
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     -1,
+     5
+    ],
+    [
+     0,
+     -5
+    ],
+    [
+     0,
+     -4
+    ],
+    [
+     0,
+     -3
+    ],
+    [
+     0,
+     3
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     -5
+    ],
+    [
+     1,
+     -4
+    ],
+    [
+     1,
+     -3
+    ],
+    [
+     2,
+     -5
+    ],
+    [
+     2,
+     -4
+    ],
+    [
+     2,
+     -3
+    ],
+    [
+     3,
+     -5
+    ],
+    [
+     3,
+     -4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     4,
+     -5
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     5,
+     -5
+    ],
+    [
+     5,
+     -4
+    ],
+    [
+     5,
+     -3
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     0,
+     0
+    ],
+    [
+     "g",
+     -3,
+     1,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     1,
+     4,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     3,
+     0,
+     3,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     1,
+     3,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -1,
+     1
+    ],
+    [
+     -1,
+     0,
+     1
+    ],
+    [
+     -1,
+     1,
+     1
+    ],
+    [
+     -1,
+     2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-dispersed"
+ },
+ {
+  "id": "a5-crooked-frontier-enemy-deployment",
+  "name": "Crooked Frontier · Enemy Defensive",
+  "base": "ridge",
+  "archetype": "elongated",
+  "objective": "elimination",
+  "opening": "standard",
+  "layout": {
+   "radius": 5,
+   "omit": [
+    [
+     -5,
+     3
+    ],
+    [
+     -5,
+     4
+    ],
+    [
+     -5,
+     5
+    ],
+    [
+     -4,
+     3
+    ],
+    [
+     -4,
+     4
+    ],
+    [
+     -4,
+     5
+    ],
+    [
+     -3,
+     3
+    ],
+    [
+     -3,
+     4
+    ],
+    [
+     -3,
+     5
+    ],
+    [
+     -2,
+     4
+    ],
+    [
+     -2,
+     5
+    ],
+    [
+     -1,
+     4
+    ],
+    [
+     -1,
+     5
+    ],
+    [
+     0,
+     4
+    ],
+    [
+     0,
+     5
+    ],
+    [
+     1,
+     4
+    ],
+    [
+     3,
+     -5
+    ],
+    [
+     3,
+     -4
+    ],
+    [
+     3,
+     -3
+    ],
+    [
+     4,
+     -5
+    ],
+    [
+     4,
+     -4
+    ],
+    [
+     4,
+     -3
+    ],
+    [
+     5,
+     -5
+    ],
+    [
+     5,
+     -4
+    ],
+    [
+     5,
+     -3
+    ]
+   ],
+   "players": [
+    [
+     "v",
+     -2,
+     0,
+     0
+    ],
+    [
+     "r",
+     -3,
+     1,
+     0
+    ],
+    [
+     "g",
+     -3,
+     0,
+     0
+    ]
+   ],
+   "enemies": [
+    [
+     "b",
+     1,
+     0,
+     5,
+     "breaker",
+     3
+    ],
+    [
+     "m",
+     2,
+     -1,
+     4,
+     "hunter",
+     3
+    ],
+    [
+     "b2",
+     2,
+     0,
+     4,
+     "sentinel",
+     3
+    ]
+   ],
+   "h": [
+    [
+     -2,
+     -2,
+     1
+    ],
+    [
+     -1,
+     -2,
+     1
+    ],
+    [
+     0,
+     -2,
+     1
+    ],
+    [
+     1,
+     -2,
+     1
+    ],
+    [
+     2,
+     -2,
+     1
+    ]
+   ],
+   "walls": [],
+   "mud": [],
+   "objective": null
+  },
+  "formation": "enemy-defensive"
+ }
+];
