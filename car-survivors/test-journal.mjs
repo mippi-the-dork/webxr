@@ -63,6 +63,9 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(gun.name,'Machine Gun');
  assert.equal(gun.icon,'gun');
  assert.ok(gun.desc.length>0);
+ assert.equal(gun.maxRank,weapon('gun').max);
+ assert.ok(gun.overclockRanks>0);
+ assert.ok(gun.overclockLevel>0);
 
  const pulse=journalWeaponView(p,weapon('pulse'));
  assert.equal(pulse.unlocked,false);
@@ -89,23 +92,47 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(unlockedAdvanced.name,'Bulletstorm');
  assert.equal(unlockedAdvanced.icon,'bulletstorm');
  assert.equal(unlockedAdvanced.desc,weapon('bulletstorm').desc);
+ assert.equal(unlockedAdvanced.maxRank,weapon('bulletstorm').max);
+ assert.ok(unlockedAdvanced.maxRank<gun.maxRank,'evolved weapons have a lower base max rank');
+ assert.equal(unlockedAdvanced.overclockRanks,gun.overclockRanks);
 }
 
 // The equipment tab shows every equipment item with its own icon, name, description and max rank.
+// Equipment with weapon prerequisites is locked until a compatible weapon is unlocked.
 {
- const views=equipment.map(journalEquipmentView);
+ const p=freshProfile();
+ const views=equipment.map(e=>journalEquipmentView(p,e));
  assert.ok(views.length>0);
  assert.equal(views.length,equipment.length);
  for(const v of views){
-  assert.ok(v.id&&v.name&&v.icon);
-  assert.equal(v.icon,v.id);
-  assert.ok(v.desc&&v.desc.length>0,v.id+' has a description');
+  assert.ok(v.id&&v.desc&&v.desc.length>0,v.id+' has a description');
   assert.ok(v.maxRank>=2,v.id+' has a max rank');
  }
- const fresh=freshProfile();
- assert.deepEqual(equipment.map(e=>journalEquipmentView(e).id).sort(),equipment.map(e=>e.id).sort());
- assert.equal(equipment.some(e=>e.id==='magnet'&&journalEquipmentView(e).name==='Salvage Magnet'),true);
- assert.equal(fresh.advanced.length,0,'equipment tab does not depend on evolution unlocks');
+ const magnet=views.find(v=>v.id==='magnet');
+ assert.equal(magnet.unlocked,true);
+ assert.equal(magnet.name,'Salvage Magnet');
+ assert.equal(magnet.icon,'magnet');
+ assert.equal(magnet.requirement,'');
+ const damage=views.find(v=>v.id==='damage');
+ assert.equal(damage.unlocked,true);
+ assert.equal(damage.name,'High-Caliber Rounds');
+ assert.ok(damage.prerequisites.length>0);
+ assert.ok(damage.requirement.startsWith('Requires: '));
+ const odometer=views.find(v=>v.id==='odometer');
+ assert.equal(odometer.unlocked,false);
+ assert.equal(odometer.name,'???');
+ assert.equal(odometer.icon,'lock');
+ assert.ok(odometer.desc.includes('Road Drill'));
+ assert.equal(odometer.requirement,'Requires an unlocked compatible weapon');
+ assert.equal(odometer.prerequisites.every(i=>!i.unlocked),true);
+ assert.equal(p.weaponUnlocks.length,0);
+ p.weaponUnlocks=['road-drill'];
+ const road=journalEquipmentView(p,equipment.find(e=>e.id==='odometer'));
+ assert.equal(road.unlocked,true);
+ assert.equal(road.name,'Distance Governor');
+ assert.equal(road.icon,'odometer');
+ assert.ok(road.requirement.includes(weapon('road-drill').name));
+ assert.equal(road.prerequisites.some(i=>i.unlocked&&i.id==='road-drill'),true);
 }
 
 // The Unlocks screen uses the same masking rules as the Journal.

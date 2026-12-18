@@ -1021,3 +1021,17 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   padding-left: 38px;
   color: #a99b96;
 }
+
+.journal-requirement {
+  flex: 1 1 100%;
+  padding-left: 38px;
+  color: #c7ab86;
+}
+
+.journal-equipment-row.locked svg {
+  color: #9d908b;
+}
+
+.journal-equipment-row.locked strong {
+  color: #b8aaa4;
+}

@@ -2,7 +2,8 @@ import {recipeName} from './recipes.mjs';
 import {allWeapons} from './weapon-data.mjs';
 import {weaponAvailable} from './weapon-unlocks.mjs';
 import {equipment} from './stats.mjs';
-import {itemDescription} from './item-help.mjs';
+import {itemDescription,equipmentWeaponRequirements} from './item-help.mjs';
+import {UPGRADE_TUNING} from './tuning.mjs';
 
 // Journal knowledge views: locked entries mask names and art while retaining
 // descriptions and already-available ingredient icons.
@@ -25,9 +26,27 @@ export function journalRecipeView(p,r){
 
 export function journalWeaponView(p,w){
  const unlocked=journalWeaponUnlocked(p,w);
- return {id:w.id,unlocked,name:unlocked?w.name:'???',icon:unlocked?w.id:'lock',desc:w.desc||''};
+ return {
+  id:w.id,
+  unlocked,
+  name:unlocked?w.name:'???',
+  icon:unlocked?w.id:'lock',
+  desc:w.desc||'',
+  maxRank:w.max,
+  overclockRanks:UPGRADE_TUNING.overclockExtraRanks,
+  overclockLevel:UPGRADE_TUNING.overclockLevel
+ };
 }
 
-export function journalEquipmentView(e){
- return {id:e.id,name:e.name,icon:e.id,desc:itemDescription(e.id),maxRank:e.max};
+export function journalEquipmentView(p,e){
+ const prerequisites=equipmentWeaponRequirements(e.id).map(id=>{
+  const w=allWeapons.find(w=>w.id===id);
+  const unlocked=!!w&&journalWeaponUnlocked(p,w);
+  return {id,name:unlocked?w.name:'???',icon:unlocked?w.id:'lock',unlocked};
+ });
+ const unlocked=!prerequisites.length||prerequisites.some(i=>i.unlocked);
+ const known=prerequisites.filter(i=>i.unlocked);
+ let requirement='';
+ if(prerequisites.length)requirement=known.length?'Requires: '+known.slice(0,3).map(i=>i.name).join(', ')+(known.length>3?' +'+(known.length-3)+' more':''):'Requires an unlocked compatible weapon';
+ return {id:e.id,unlocked,name:unlocked?e.name:'???',icon:unlocked?e.id:'lock',desc:itemDescription(e.id),maxRank:e.max,prerequisites,requirement};
 }

@@ -97,7 +97,7 @@ for(const r of recipes){
  const loaded=loadProfile(storage);assert.deepEqual(loaded.advanced,['bulletstorm']);
  const migrated=sanitize({version:1,weaponEconomy:1,scrap:77,ranks:{weaponSlots:2,equipmentSlots:1},owned:[],unlocked:[],discovered:['gun'],advanced:['bulletstorm','not-a-recipe','bulletstorm'],achievements:{}});
  assert.deepEqual(migrated.advanced,['bulletstorm']);
- assert.equal(migrated.scrap,77);assert.equal(migrated.ranks.weaponSlots,2);assert.equal(migrated.ranks.equipmentSlots,1);
+ assert.equal(migrated.scrap,77);assert.equal(migrated.ranks.weaponSlots1,1);assert.equal(migrated.ranks.weaponSlots2,1);assert.equal(migrated.ranks.weaponSlots3,undefined);assert.equal(migrated.ranks.equipmentSlots1,1);assert.equal(migrated.ranks.equipmentSlots2,undefined);
  assert.deepEqual([...evolutionIds].sort(),recipes.map(r=>r.result).sort());
 }
 // QA complete profile unlocks every evolution recipe and unlock-board completion reflects it.
