@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
 import {encounterState,V15_ENCOUNTER_IDS,ENCOUNTERS} from '../hex-encounters.mjs';
 import {GEOMETRY_CANDIDATES_A5,DEPLOYMENT_DRAFTS_A5,ENEMY_DEPLOYMENT_DRAFTS_A5,MISSION_DRAFTS_A5} from '../hex-geometry-candidates-a5.mjs';
-import {battlefieldIntel} from '../hex-expedition.mjs';
+import {battlefieldIntel,newExpedition,settleBattle,rewardOptions,chooseReward,campOptions,chooseCamp,routeOptions,enterNode} from '../hex-expedition.mjs';
 import {alive,act,actionSpec,clearLine,copy,distance,facing,enemyAction,beginEnemy,reason,routes,unitActions,validState} from '../hex-combat.mjs';
 
 test('A3 elimination adaptation structural screening',()=>{
@@ -396,4 +396,41 @@ test('A6 matched deployment tactical identity study',()=>{
  assert.ok(pairs.some(p=>p.changed==='player'));
  assert.ok(pairs.some(p=>p.changed==='enemy'));
  console.log('A6_MATCHED_DEPLOYMENTS '+JSON.stringify({groups:groups.size,pairs}));
+});
+
+test('A6 live expedition attrition pilot',()=>{
+ for(const length of [12,24,36])for(const policy of ['recover','upgrade'])for(let seed=1;seed<=4;seed++){
+  const r=newExpedition(seed,null,length),history=[];
+  for(let stage=0;stage<length;stage++){
+   const s=r.battle,startHP=playerHP(s);
+   for(let round=0;round<20&&!s.outcome;round++){
+    for(const u of alive(s).filter(u=>u.team==='player')){
+     for(let step=0;step<8&&u.hp>0&&u.ap>0&&!s.outcome;step++){
+      const choice=s.objective?missionChoice(s,u,'objective'):combatChoice(s,u,'range');
+      if(!choice)break;
+      assert.ok(act(s,u.id,choice.action,choice.target).ok,r.node);
+      assert.ok(validState(s),r.node);
+     }
+    }
+    if(s.outcome)break;
+    assert.ok(beginEnemy(s),r.node);
+    for(let step=0;s.phase==='enemy'&&!s.outcome;step++){
+     assert.ok(step<50,r.node);enemyAction(s);assert.ok(validState(s),r.node);
+    }
+   }
+   const row={stage,node:r.node,startHP,endHP:playerHP(s),outcome:s.outcome??'timeout',round:s.round,modifiers:[...r.modifiers]};
+   history.push(row);
+   if(!s.outcome)break;
+   assert.ok(settleBattle(r));
+   if(r.status==='defeat')break;
+   const offers=rewardOptions(r);
+   const reward=policy==='upgrade'&&row.endHP>=startHP*.6?offers.find(id=>id!=='recover'&&id!=='skip')??offers[0]:offers.includes('recover')?'recover':offers[0];
+   assert.ok(chooseReward(r,reward));row.reward=reward;
+   if(r.status==='victory')break;
+   for(let i=0;campOptions(r).length&&i<4;i++){const options=campOptions(r);assert.ok(chooseCamp(r,options.find(o=>o.id==='leave')?.id??options[0].id));}
+   const options=routeOptions(r);assert.ok(options.length);
+   assert.ok(enterNode(r,options[(seed+stage)%options.length]));
+  }
+  console.log('A6_ATTRITION_ROW '+JSON.stringify({length,policy,seed,status:r.status,history}));
+ }
 });
