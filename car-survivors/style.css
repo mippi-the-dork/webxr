@@ -858,11 +858,18 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
    HOME POSITIONING & FULL-HEIGHT SUB-SCREEN CONTAINERS
    ============================================================================ */
 .title-card.home-screen .brand-wordmark {
-  transform: translateX(-0.75%);
+  transform: translateX(calc(-0.75% - 0.558vw));
 }
 
 .title-card.home-screen .run-actions {
-  margin-top: clamp(46px, 9vh, 96px);
+  --menu-button-height: 38px;
+  margin-top: calc(clamp(46px, 9vh, 96px) + var(--menu-button-height));
+}
+
+@media (min-width: 1000px) and (min-height: 600px) {
+  .title-card.home-screen .run-actions {
+    --menu-button-height: 46px;
+  }
 }
 
 .title-card :is(.garage-grid, .portrait-grid, .journal-grid, .help-grid, .unlock-list) {
