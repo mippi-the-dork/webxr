@@ -1,6 +1,6 @@
 import {sound} from './audio-events.mjs';
 import {emitFX} from './combat-vfx.mjs';
-import {hit} from './stats.mjs';
+import {enemyHit} from './stats.mjs';
 import {specialists,abilityDefs} from './enemy-data.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 import {approach,handling} from './handling.mjs';
@@ -25,7 +25,7 @@ export function tickAbility(s,e,dt){
    emitFX(s,'rocket',e.x,e.z,{shape:'burst',radius:2,life:.25,priority:3});
   }else if(type==='bomb'){
    sound(s,'enemy-bomb-detonate',e.x,e.z);
-   if(d<def.radius)hit(s,e.kind==='warden'?26:15,e);
+   if(d<def.radius)enemyHit(s,'bomb',e.kind==='warden'?52:30,e);
    emitFX(s,'rocket',e.x,e.z,{shape:'burst',radius:def.radius,life:.35,priority:3});
   }else if(type==='jam'){
    if(d<def.radius)s.jamTimer=Math.max(s.jamTimer||0,2);

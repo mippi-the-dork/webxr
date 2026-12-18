@@ -3,9 +3,9 @@ import {combatRoad,combatPoint} from './road-combat-geometry.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
 export const VOLLEY_OFFSETS=[0,-.19,.19],VOLLEY_SPEED=23,VOLLEY_LIFE=2.2,VOLLEY_HIT_RADIUS=1.1,VOLLEY_ROAD_RADIUS=.08;
 export const bossDefs=Object.freeze({
- warden:Object.freeze({interval:7,range:32,delay:1.35,spacing:5.5,stagger:.55,radius:3.8,damage:14,recovery:1.4}),
- overlord:Object.freeze({interval:5.5,range:29,delay:.85,stagger:.32,damage:16,recovery:1.1}),
- boss:Object.freeze({interval:6,range:30,delay:1.15,radius:3.5,damage:24,spacing:5,followDelay:.9,followDamage:20,recovery:1.6})
+ warden:Object.freeze({interval:7,range:32,delay:1.35,spacing:5.5,stagger:.55,radius:3.8,damage:28,recovery:1.4}),
+ overlord:Object.freeze({interval:5.5,range:29,delay:.85,stagger:.32,damage:32,recovery:1.1}),
+ boss:Object.freeze({interval:6,range:30,delay:1.15,radius:3.5,damage:48,spacing:5,followDelay:.9,followDamage:40,recovery:1.6})
 });
 export function bossWarningVisible(q){return bossWarningValid(q)&&(!q.telegraphDuration||q.life<=q.telegraphDuration+1e-8)}
 export function bossWarningProgress(q){return Math.max(0,Math.min(1,1-q.life/(q.telegraphDuration||q.total)))}

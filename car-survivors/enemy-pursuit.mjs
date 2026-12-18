@@ -1,5 +1,5 @@
 // Rear pressure is a temporary speed allowance, not a new movement mode.
-export const REAR_RAMP=2.5,REAR_DECAY=1.25;
+export const REAR_RAMP=2.5,REAR_DECAY=1.25,REAR_SPEED_MULTIPLIER=1.10;
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function tickRearPursuit(e,p,dt,normalTopSpeed,intercepting=false){
  const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);
@@ -10,7 +10,7 @@ export function tickRearPursuit(e,p,dt,normalTopSpeed,intercepting=false){
  const previous=e.rearPressure||0,rate=target>previous?1/REAR_RAMP:1/REAR_DECAY;
  e.rearPressure=previous+Math.max(-dt*rate,Math.min(dt*rate,target-previous));
  if(Math.abs(e.rearPressure-target)<1e-9)e.rearPressure=target;
- e.rearSpeedCap=Math.max(0,normalTopSpeed||0);
+ e.rearSpeedCap=Math.max(0,normalTopSpeed||0)*REAR_SPEED_MULTIPLIER;
 }
 export function pursuitSpeed(e){
  const base=e.speed||5;

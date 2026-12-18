@@ -2,7 +2,7 @@ import {recordCompositeRam} from './composite-combat.mjs';
 import {releaseNitroWrath} from './evolution-traffic.mjs';
 import {noteDamage} from './damage-feedback.mjs';
 import {sound} from './audio-events.mjs';
-import {hit} from './stats.mjs';
+import {enemyHit} from './stats.mjs';
 import {chassis} from './chassis.mjs';
 
 export const RAM_MIN_SPEED=6,RAM_FRONT_DOT=.55,RAM_COOLDOWN=.65;
@@ -51,6 +51,6 @@ export function contact(s,e,dt){
   if(s.effects.length<200)s.effects.push({x:e.x,z:e.z,radius:1.4,kind:'rocket',life:.2,total:.2});
   return true
  }
- if(!e.frozen&&e.hp>0)hit(s,(e.contact||10)*(1-Math.min(.75,v.impactResistance||0)),e);
+ if(!e.frozen&&e.hp>0)enemyHit(s,'contact',(e.contact??20)*(1-Math.min(.75,v.impactResistance||0)),e);
  return false
 }

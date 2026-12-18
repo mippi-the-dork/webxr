@@ -1,5 +1,5 @@
 import {interceptFortressShot} from './evolved-systems.mjs';
-import {hit} from './stats.mjs';
+import {enemyHit} from './stats.mjs';
 import {sound} from './audio-events.mjs';
 import {emitFX} from './combat-vfx.mjs';
 import {combatRoad} from './road-combat-geometry.mjs';
@@ -22,8 +22,8 @@ export function tickBossAttack(s,e,dt){
  s.metrics.bossPatterns=(s.metrics.bossPatterns||0)+1;
  sound(s,e.kind==='overlord'?'enemy-volley-warning':'enemy-artillery-warning',e.x,e.z);
 }
-function bossHit(s,damage,origin,attacker=origin){
- const before=s.p.hp;if(hit(s,damage,origin,attacker)){s.metrics.bossHits=(s.metrics.bossHits||0)+1;s.metrics.bossDamage=(s.metrics.bossDamage||0)+Math.max(0,before-s.p.hp)}
+function bossHit(s,source,damage,origin,attacker=origin){
+ const before=s.metrics.damageTaken;if(enemyHit(s,source,damage,origin,attacker)){s.metrics.bossHits=(s.metrics.bossHits||0)+1;s.metrics.bossDamage=(s.metrics.bossDamage||0)+s.metrics.damageTaken-before}
 }
 export function tickBossProjectiles(s,dt){
  const shots=s.bossShots??=[],warnings=s.bossWarnings||[];
@@ -38,7 +38,7 @@ export function tickBossProjectiles(s,dt){
   q.life=0;
   if(q.kind==='artillery'){
    s.metrics.bossArtillery=(s.metrics.bossArtillery||0)+1;
-   if(Math.hypot(s.p.x-q.x,s.p.z-q.z)<q.radius)bossHit(s,q.damage,q,q.owner);
+   if(Math.hypot(s.p.x-q.x,s.p.z-q.z)<q.radius)bossHit(s,'artillery',q.damage,q,q.owner);
    emitFX(s,'rocket',q.x,q.z,{shape:'burst',radius:q.radius,life:.5,priority:3});sound(s,'explosion',q.x,q.z,{radius:q.radius,boss:true});
   }else if(q.kind==='volley'&&shots.length<BOSS_SHOT_CAP){
    const shot={x:q.owner.x,z:q.owner.z,vx:Math.cos(q.angle)*VOLLEY_SPEED,vz:Math.sin(q.angle)*VOLLEY_SPEED,damage:q.damage,life:VOLLEY_LIFE,owner:q.owner};
@@ -57,7 +57,7 @@ export function tickBossProjectiles(s,dt){
   if(!road.contains(from,VOLLEY_ROAD_RADIUS)){q.life=0;continue}
   if(interceptFortressShot(s,from,q)){q.life=0;continue}
   const dx=q.x-from.x,dz=q.z-from.z,f=Math.max(0,Math.min(1,((s.p.x-from.x)*dx+(s.p.z-from.z)*dz)/Math.max(.0001,dx*dx+dz*dz)));
-  if(Math.hypot(s.p.x-from.x-dx*f,s.p.z-from.z-dz*f)<VOLLEY_HIT_RADIUS){bossHit(s,q.damage,{x:from.x-q.vx,z:from.z-q.vz},q.owner);q.life=0;emitFX(s,'rocket',q.x,q.z,{shape:'burst',radius:1.5,life:.25,priority:3})}
+  if(Math.hypot(s.p.x-from.x-dx*f,s.p.z-from.z-dz*f)<VOLLEY_HIT_RADIUS){bossHit(s,'missile',q.damage,{x:from.x-q.vx,z:from.z-q.vz},q.owner);q.life=0;emitFX(s,'rocket',q.x,q.z,{shape:'burst',radius:1.5,life:.25,priority:3})}
   if(clip.blocked)q.life=0;
  }
  s.bossShots=shots.filter(q=>q.life>1e-9);

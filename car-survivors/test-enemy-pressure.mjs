@@ -10,9 +10,9 @@ import {vehicleClearance} from './vehicle-drive.mjs';
 import {SpatialGrid} from './spatial.mjs';
 const p={x:0,z:0,yaw:0,velocity:12},e={x:0,z:-15,hp:10,speed:5};
 function tick(n,enemy=e,player=p,cap=12,intercept=false){for(let i=0;i<n;i++)tickRearPursuit(enemy,player,1/60,cap,intercept)}
-tick(75);assert.ok(Math.abs(pursuitSpeed(e)-8.5)<1e-7);
-tick(75);assert.ok(Math.abs(pursuitSpeed(e)-12)<1e-7);
-e.x=15;e.z=0;tick(30);assert.ok(pursuitSpeed(e)>5&&pursuitSpeed(e)<12);tick(75);assert.equal(pursuitSpeed(e),5);
+tick(75);assert.ok(Math.abs(pursuitSpeed(e)-9.1)<1e-7);
+tick(75);assert.ok(Math.abs(pursuitSpeed(e)-13.2)<1e-7);
+e.x=15;e.z=0;tick(30);assert.ok(pursuitSpeed(e)>5&&pursuitSpeed(e)<13.2);tick(75);assert.equal(pursuitSpeed(e),5);
 e.x=0;e.z=-15;tick(150,e,{...p,velocity:0});assert.equal(pursuitSpeed(e),5);
 tick(150,e,p,3);assert.equal(pursuitSpeed(e),5,'never slow intrinsically faster enemy');
 tick(150);e.frozen=1;assert.equal(pursuitSpeed(e),5);tick(75);e.frozen=0;assert.equal(pursuitSpeed(e),5);
@@ -53,5 +53,5 @@ for(let i=0;i<120;i++){
  session.update([rear],1/60,12);peak=Math.max(peak,rear.velocity);
  assert.ok(session.road.contains(rear,vehicleClearance(rear)));
 }
-assert.ok(peak>7&&peak<=12,'live road pursuit speed '+peak);
+assert.ok(peak>7&&peak<=13.2,'live road pursuit speed '+peak);
 console.log('Live road navigation rear pressure peak '+peak.toFixed(2)+' units/s; road clearance retained');

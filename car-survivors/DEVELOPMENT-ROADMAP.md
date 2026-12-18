@@ -44,8 +44,8 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 | M4 | Complete audit: 39 recipes; M4a crate contract implemented and tested | Evolution recipe audit |
 | M5 | Bulletstorm and Buckshot Storm implemented; 37 transformations planned | Distinct evolved behavior |
 | M6 | First weapon group implemented; live presentation and remaining evolutions pending | Evolution descriptions, effects, audio, overclock progression |
-| M7 | Planned | Enemy silhouettes, specialists, pursuit/interception, formations |
-| M8 | Planned | Boss identities, staggered missile volleys, telegraphs |
+| M7 | Implemented; focused tests passed; live tuning pending | Enemy silhouettes, specialists, pursuit/interception, formations |
+| M8 | Implemented; focused tests passed; live tuning pending | Boss identities, staggered missile volleys, telegraphs |
 | M9 | M9a implemented and focused tests passed; broader handling planned | Longer acceleration, handling, nitro |
 | M10 | Planned | Engine audio communicates speed/load/acceleration |
 | M11 | Planned | Rain parallax, far/mid/near camera response |
@@ -54,9 +54,9 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 
 | Pass | Status | Scope |
 |---|---|---|
-| D1 | Planned | Audit authored encounters and existing scaling |
+| D1 | Initial matched opening pressure benchmark completed; full-duration audit pending | Audit authored encounters and existing scaling |
 | D2 | Planned | Player Power Rating as balancing telemetry first |
-| D3 | Planned | Combat pressure telemetry |
+| D3 | Enemy damage attribution implemented; broader pressure telemetry planned | Combat pressure telemetry |
 | D4 | Planned | Authored map difficulty curves with relief periods |
 | D5 | Planned | Selective bounded level scaling for major threats, not common fodder |
 | D6 | Planned | Bounded population replenishment |
@@ -318,3 +318,25 @@ Bosses hold position during disclosed attacks (external knockback still applies)
 Heavy Artillery was previously defined but not scheduled in ordinary campaign play. Replaced one late existing encounter on Dead End (1230, previously Overlord), Scrap City (960, previously Warden), Gridlock (840, previously Warden) and The Gulag (1140, previously Warden) with Heavy Artillery; timing, number and crate eligibility are unchanged. Boss type durability/speed/contact/XP values follow its existing stats (25 XP rather than the replaced 22/30). Terminal and Training retain their original encounter identities.
 
 New `test-boss-patterns.mjs` is included in normal CI and verifies the exact plans, individual deadlines, safe middle-lane/center-follow-up counterplay, narrow-road fallback, atomic caps and reservations, cancellation with launched projectile persistence, real road gap clipping and lifetime, and scheduled campaign boss crate eligibility. Actual campaign step confirmed stationary windup and subsequent recovery/resumed movement for every type: Warden 145/84 frames, Overlord 116/66 frames (including the beginning of a second barrage), Heavy Artillery 121/97 frames in fixed 60 Hz fixtures; movement resumes after recovery. Gameplay assertion subset (including all 207 arsenal scenarios), enemy art/pressure, road combat geometry and combat readability passed. Added pattern and missile counts to benchmark snapshots. Browser visual/audio and full performance/long-run difficulty regression still outstanding. Next: encounter effectiveness and difficulty/pressure evaluation before final tuning.
+
+
+### M7/M8 / D1 / D3: Enemy speed, damage, and opening encounter effectiveness
+
+Per playtest direction, all 13 enemy types receive exactly 25% more authored natural speed and twice the authored contact damage. Existing threat/mode speed modifiers and the opening contact multiplier (65% at start, reaching 100% at 300 seconds) still apply. Rear pursuit allowance ramps to 110% of the current unboosted player top speed (including handling, build and mode) rather than 100%; naturally faster enemies are never slowed by the cap. Ramp, decay, interception eligibility, braking, oil, freeze, committed attacks and recovery remain unchanged. Specialist charge movement inherits the higher base speed; missile projectile speed and other attack timings do not change. Powder Keg / Road Warden close explosions now deal 30/52 raw damage (previously 15/26); walking artillery 28 (14), Overlord missiles 32 (16), Heavy Artillery bracket/follow-up 48/40 (24/20). Damage is doubled before defenses, not after flat armor; impact resistance, shield, invulnerability, revival, player-inflicted ram damage and environmental hazards are unchanged.
+
+New benchmark enemy damage attribution groups contact, bomb, missile and artillery by enemy kind; records hit attempts (including repeated contact frames and invulnerability rejection), accepted hits (including shield absorption), incoming damage after contact resistance but before armor/shield/invulnerability, and actual HP loss. Boss damage now uses the actual HP-loss ledger even on revival. Snapshots copy counters rather than aliasing live state. This is diagnostic only, not a dynamic difficulty adjustment.
+
+Matched 30-second opening benchmark: seed 123, Outlaw, Standard, no garage upgrades, balanced upgrade policy, production simulation at 60 Hz, same circuit/collect/idle controller on all six maps, baseline previous commit vs requested tuning. 36 runs in total. Moving-driver survivors fell from 11/12 to 5/12; all idle runs died in both sets (old range 14.83–16.87 seconds; new 9.37–10.55 seconds). Remaining HP or death time below:
+
+| Battlefield | Circuit before | Circuit after | Collect before | Collect after |
+|---|---|---|---|---|
+| Dead End | 39.99 HP | Died 16.90s | 51.41 HP | Died 14.37s |
+| Scrap City | 86.96 HP | 60.88 HP | 49.58 HP | Died 18.40s |
+| Terminal | 88.93 HP | 68.48 HP | 46.97 HP | Died 24.33s |
+| Gridlock | 73.70 HP | Died 22.78s | Died 29.78s | Died 21.25s |
+| Training | 100 HP | 90.86 HP | 100 HP | 100 HP |
+| The Gulag | 86.33 HP | 63.55 HP | 24.90 HP | Died 18.13s |
+
+This controller does not actively dodge ordinary enemy traffic and the sample represents one seed and one starter build, not a human win-rate or evidence of unavoidable damage. No compensating population, damage, health, progression or spawn adjustments were made. Ordinary contact was the main opening damage source; boss and specialist threats require later-wave evaluation separately.
+
+New standard regression 'test-enemy-balance.mjs' verifies all roster baselines, actual production spawn values across three modes, opening and full contact, damage sources, defense ordering, revival and metric snapshots, unchanged hazards, 110% allowance across three player top speeds, and a mixed missile/bomb/contact overlap sharing shields and invulnerability. Focused pressure, boss patterns, all-map formations (350 late-wave ordinary vehicles), ramming, all-map session/relocation, combat readability, director, flow movement, obstacle pursuit and legacy dependency suites passed. Browser and full-duration difficulty/performance validation remain pending.
