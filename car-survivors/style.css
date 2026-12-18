@@ -1015,3 +1015,9 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   color: #bfb2aa;
   font-size: 12px;
 }
+
+.journal-rank {
+  flex: 1 1 100%;
+  padding-left: 38px;
+  color: #a99b96;
+}

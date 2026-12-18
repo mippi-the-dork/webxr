@@ -1,6 +1,8 @@
 import {recipeName} from './recipes.mjs';
 import {allWeapons} from './weapon-data.mjs';
 import {weaponAvailable} from './weapon-unlocks.mjs';
+import {equipment} from './stats.mjs';
+import {itemDescription} from './item-help.mjs';
 
 // Journal knowledge views: locked entries mask names and art while retaining
 // descriptions and already-available ingredient icons.
@@ -24,4 +26,8 @@ export function journalRecipeView(p,r){
 export function journalWeaponView(p,w){
  const unlocked=journalWeaponUnlocked(p,w);
  return {id:w.id,unlocked,name:unlocked?w.name:'???',icon:unlocked?w.id:'lock',desc:w.desc||''};
+}
+
+export function journalEquipmentView(e){
+ return {id:e.id,name:e.name,icon:e.id,desc:itemDescription(e.id),maxRank:e.max};
 }

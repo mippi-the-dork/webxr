@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import {recipes} from './recipes.mjs';
 import {freshProfile} from './profile.mjs';
 import {allWeapons} from './weapon-data.mjs';
-import {journalRecipeView,journalWeaponView,journalWeaponUnlocked} from './journal.mjs';
+import {journalRecipeView,journalWeaponView,journalWeaponUnlocked,journalEquipmentView} from './journal.mjs';
 import {unlockRows} from './unlock-board.mjs';
+import {equipment} from './stats.mjs';
 
 const profile=freshProfile();
 const recipe=id=>recipes.find(r=>r.result===id);
@@ -90,6 +91,23 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(unlockedAdvanced.desc,weapon('bulletstorm').desc);
 }
 
+// The equipment tab shows every equipment item with its own icon, name, description and max rank.
+{
+ const views=equipment.map(journalEquipmentView);
+ assert.ok(views.length>0);
+ assert.equal(views.length,equipment.length);
+ for(const v of views){
+  assert.ok(v.id&&v.name&&v.icon);
+  assert.equal(v.icon,v.id);
+  assert.ok(v.desc&&v.desc.length>0,v.id+' has a description');
+  assert.ok(v.maxRank>=2,v.id+' has a max rank');
+ }
+ const fresh=freshProfile();
+ assert.deepEqual(equipment.map(e=>journalEquipmentView(e).id).sort(),equipment.map(e=>e.id).sort());
+ assert.equal(equipment.some(e=>e.id==='magnet'&&journalEquipmentView(e).name==='Salvage Magnet'),true);
+ assert.equal(fresh.advanced.length,0,'equipment tab does not depend on evolution unlocks');
+}
+
 // The Unlocks screen uses the same masking rules as the Journal.
 {
  const p=freshProfile();
@@ -128,4 +146,4 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.deepEqual(unlocked.ingredients.map(i=>i.icon),['road-drill','shock-ram','nitro-recycler']);
 }
 
-console.log('Journal and Unlocks: locked masking, ingredient familiarity, unlocked formulas and weapon descriptions passed');
+console.log('Journal and Unlocks: locked masking, ingredient familiarity, unlocked formulas, weapon descriptions and equipment tab passed');

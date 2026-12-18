@@ -28,7 +28,7 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 
 
 ## Prototype 10
-Persistent vehicle unlocks, lifetime kills and earned Scrap, weapon and advanced weapon discoveries, last 30 settled runs, and a Journal tab. Unlocks evaluated on settlement and profile load. Existing v1 saves migrate additively. Full achievement catalog, active-run persistence, collection detail and stage unlocks remain pending.
+Persistent vehicle unlocks, lifetime kills and earned Scrap, weapon and advanced weapon discoveries, last 30 settled runs, and a Journal tab with Recipes, Weapons, Equipment, Vehicles, Stages and History sections. Unlocks evaluated on settlement and profile load. Existing v1 saves migrate additively. Full achievement catalog, active-run persistence, collection detail and stage unlocks remain pending.
 
 ## Prototype 12
 Stage and mode selection persist in profile v1. Access based on best survival clock, per-stage best and wins recorded at settlement, history retains stage and mode. Existing profiles default to introductory stage and Standard; unlocked stages derive from existing best time. Accelerated time counts toward unlocks provisionally.
