@@ -418,7 +418,7 @@ test('A6 live expedition attrition pilot',()=>{
      assert.ok(step<50,r.node);enemyAction(s);assert.ok(validState(s),r.node);
     }
    }
-   const row={stage,node:r.node,startHP,endHP:playerHP(s),outcome:s.outcome??'timeout',round:s.round,modifiers:[...r.modifiers]};
+   const row={stage,node:r.node,startHP,endHP:playerHP(s),outcome:s.outcome??'timeout',round:s.round,modifiers:[...r.modifiers],heroes:s.units.filter(u=>u.team==='player').map(u=>({id:u.id,hp:u.hp})),enemyRemaining:s.units.filter(u=>u.team==='enemy'&&u.hp>0).map(u=>({id:u.id,kind:u.kind,hp:u.hp}))};
    history.push(row);
    if(!s.outcome)break;
    assert.ok(settleBattle(r));
