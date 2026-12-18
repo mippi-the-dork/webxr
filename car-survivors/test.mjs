@@ -367,6 +367,7 @@ await import('./test-evolution-group5.mjs');
 await import('./test-composite-coordination.mjs');
 await import('./test-evolution-rewards.mjs');
 await import('./test-evolution-unlocks.mjs');
+await import('./test-journal.mjs');
 await import('./test-arsenal-integration.mjs');
 await import('./test-combat-readability.mjs');
 

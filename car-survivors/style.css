@@ -896,3 +896,77 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   flex: 0 0 28px;
   color: #f0bf69;
 }
+
+.journal-note {
+  margin: 0;
+  color: #bfb2aa;
+  font-size: 12px;
+}
+
+.journal-icon-row {
+  flex-wrap: wrap;
+}
+
+.journal-icon-row strong {
+  font-size: 13px;
+  color: #f3dcc0;
+}
+
+.journal-weapon-row.locked svg,
+.journal-recipe-row.locked .journal-formula-result svg {
+  color: #9d908b;
+}
+
+.journal-weapon-row.locked strong,
+.journal-recipe-row.locked .journal-formula-result {
+  color: #b8aaa4;
+}
+
+.journal-formula {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.journal-formula-result,
+.journal-formula-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.journal-formula-result {
+  font-weight: 700;
+  color: #f3dcc0;
+}
+
+.journal-formula svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  color: #f0bf69;
+}
+
+.journal-formula-part svg {
+  color: #c9b39d;
+}
+
+.journal-formula-part[title^="Locked"] svg {
+  color: #8d817d;
+}
+
+.journal-desc,
+.journal-desc-inline {
+  color: #bfb2aa;
+  font-size: 12px;
+}
+
+.journal-desc {
+  margin-top: 4px;
+}
+
+.journal-desc-inline {
+  flex: 1 1 100%;
+  padding-left: 38px;
+}
