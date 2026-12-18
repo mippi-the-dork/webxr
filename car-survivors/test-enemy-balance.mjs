@@ -12,6 +12,8 @@ import {snapshot} from './benchmark.mjs';
 // Previous authored values are fixed baselines, not computed from current content.
 const previous={car:[5,10],bike:[9,7],truck:[3.5,18],interceptor:[7,12],elite:[6.5,22],boss:[4.5,30],armored:[3.8,20],charger:[8,16],repairer:[5.5,8],jammer:[5,10],bomber:[6,12],warden:[5,26],overlord:[5.5,30]};
 assert.deepEqual(Object.keys(enemyTypes).sort(),Object.keys(previous).sort());
+const hpBefore={car:2,bike:1,truck:9,interceptor:4,elite:12,boss:22,armored:18,charger:6,repairer:8,jammer:10,bomber:5,warden:16,overlord:22};
+for(const [kind,hp] of Object.entries(hpBefore))assert.equal(enemyTypes[kind].hp,hp*1.25);
 for(const mode of ['normal','high-speed','inverted']){
  const s=createCampaignFixture(123,null,{},rulesFor('gridlock',mode));
  for(const [kind,[speed,damage]] of Object.entries(previous)){
@@ -19,7 +21,7 @@ for(const mode of ['normal','high-speed','inverted']){
   assert.equal(enemyTypes[kind].contact,damage*2,kind);
   s.enemies=[];s.time=0;
   assert.ok(spawnEnemy(s,kind,82,118,1));
-  const e=s.enemies[0];assert.equal(e.speed,speed*1.25*s.stats.threat*s.rules.speed);
+  const e=s.enemies[0];assert.equal(e.maxHP,hpBefore[kind]*1.25*s.stats.threat*s.rules.pressure);assert.equal(e.speed,speed*1.25*s.stats.threat*s.rules.speed);
   assert.equal(e.contact,damage*2*.65,'opening contact scaling');
   s.enemies=[];s.time=300;assert.ok(spawnEnemy(s,kind,82,118,1));
   const late=s.enemies[0];assert.equal(late.contact,damage*2,'full contact scaling');

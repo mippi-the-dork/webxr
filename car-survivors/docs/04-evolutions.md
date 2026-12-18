@@ -11,7 +11,7 @@ Status: In Progress. Each row is an individual delivery target. Check only after
 - [ ] 04-007 | Incendiary Rocket + High-Caliber Rounds → Inferno Rockets
 - [ ] 04-008 | Burning Fuel Pools + Salvage Magnet → Furnace Pools
 - [ ] 04-009 | Ricochet Cannon + Armor Plating → Reactor Ricochet
-- [ ] 04-010 | Tesla Strike + Twin Mount → Thunder Grid
+- [ ] 04-010 | Tesla Strike + Twin Mount → Constellation
 - [ ] 04-011 | Shock Coil + Repair Pump → Life Circuit
 - [ ] 04-012 | EMP Overload + Training Computer → Clean Sweep
 - [ ] 04-013 | Plasma Column + Threat Beacon → Overpressure Beam
@@ -46,7 +46,7 @@ Recipes are initial design targets; each condition, rank and behavior must be ch
 | Defense Drones | Extended Battery | Drone Fortress |
 | Returning Saw | Lucky Dice | Fortune Cutter |
 | Ricochet Cannon | Armor Plating | Reactor Ricochet |
-| Tesla Strike | Twin Mount | Thunder Grid |
+| Tesla Strike | Twin Mount | Constellation |
 
 Requires base rank 8 and equipment rank 1. Provisional delivery via level-up choice (reward crates pending). Replaces base weapon in same slot, preserves equipment and prevents reacquisition of evolved parent. These are prototype recipes; distinct future facing-directed weapon may require revisiting Bulletstorm naming. Fusion and gift mechanics remain outstanding.
 
@@ -62,7 +62,7 @@ Side Cleavers + Reinforced Chassis → Bloodsteel Blades (heal on successful swe
 Scattergun + Quick Steering Rack = Buckshot Storm; Road Mines + Ceramic Brakes = Minefield; Cryo Projector + High-Flow Pump = Absolute Zero; Reactive Shield + Impact Cage = Aegis Array. Existing rank-eight and advanced crate requirements apply. All 14 base weapons now have a recipe. At player level 25, equipped weapons may gain five additional overclock ranks after their normal cap. Evolution replaces base weapon and resets rank, including any overclock investment; provisional tradeoff. Advanced weapons cannot be acquired directly through normal choices. New tests pending.
 
 ## Recipe contract (48B)
-Every ingredient has an explicit required rank, currently its normal maximum. A recipe may consume any number of weapons and equipment items. An evolution-capable crate is necessary; one evolution per crate, ordinary crates cannot evolve. Remove all ingredients and their bonuses, exclude consumed IDs for the rest of the run, insert result at rank 1, and free all unused slots. Each evolved weapon has six normal ranks and five optional overclocks. Thunder Grid requires Tesla Strike, Twin Mount, Metering Valve; Black Thunder requires Thunder Grid, Absolute Zero, High-Torque Starter. All implemented recipes are listed in Journal. Verification pending.
+Every ingredient has an explicit required rank, currently its normal maximum. A recipe may consume any number of weapons and equipment items. An evolution-capable crate is necessary; one evolution per crate, ordinary crates cannot evolve. Remove all ingredients and their bonuses, exclude consumed IDs for the rest of the run, insert result at rank 1, and free all unused slots. Each evolved weapon has six normal ranks and five optional overclocks. Constellation requires Tesla Strike, Twin Mount, Metering Valve; Black Thunder requires Constellation, Absolute Zero, High-Torque Starter. All implemented recipes are listed in Journal. Verification pending.
 
 ## Composite evolution tier (57)
 - Road Hammer: road-drill + shock-ram + nitro-recycler; Distance-powered frontal strikes and Nitro electrical arcs

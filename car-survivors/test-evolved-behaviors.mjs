@@ -36,9 +36,9 @@ function fixture(){const s=createCampaignFixture();s.enemies=[];s.grid.rebuild([
 {
  const s=fixture(),road=s.roadSession.road,v=weaponStats('gun-nest',1,s.stats);
  for(let i=0;i<3;i++)activateNew(s,s.grid,{id:'gun-nest'},v,'sentry');
- assert.equal(s.sentries.length,6);assert.equal(new Set(s.sentries.map(q=>q.formation)).size,6);
+ assert.equal(s.sentries.length,2);assert.equal(new Set(s.sentries.map(q=>q.formation)).size,2);
  for(const q of s.sentries){assert.ok(road.contains(q,.8));for(const other of s.sentries)if(other!==q)assert.ok(dist(q,other)>=3.39)}
- const first=s.sentries[0],enemy={x:first.x+2,z:first.z,hp:1000};s.grid.rebuild([enemy]);
+ const first=s.sentries[0],enemy={x:first.x,z:first.z,hp:1000};s.grid.rebuild([enemy]);
  tickSentries(s,s.grid,.01);assert.ok(enemy.hp<1000);assert.ok(Number.isFinite(first.turretYaw));
  const before=first.yaw;first.cooldown=0;tickSentries(s,s.grid,.01);assert.ok(Math.abs(first.yaw-before)<=.051);
  assert.ok(deployableParts('sentry',first,1).some(q=>q.yawOffset!==undefined));

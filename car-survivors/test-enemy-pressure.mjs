@@ -12,10 +12,10 @@ const p={x:0,z:0,yaw:0,velocity:12},e={x:0,z:-15,hp:10,speed:5};
 function tick(n,enemy=e,player=p,cap=12,intercept=false){for(let i=0;i<n;i++)tickRearPursuit(enemy,player,1/60,cap,intercept)}
 tick(75);assert.ok(Math.abs(pursuitSpeed(e)-9.1)<1e-7);
 tick(75);assert.ok(Math.abs(pursuitSpeed(e)-13.2)<1e-7);
-e.x=15;e.z=0;tick(30);assert.ok(pursuitSpeed(e)>5&&pursuitSpeed(e)<13.2);tick(75);assert.equal(pursuitSpeed(e),5);
+e.x=15;e.z=0;tick(75);assert.ok(Math.abs(pursuitSpeed(e)-9.1)<1e-7);tick(75);assert.equal(pursuitSpeed(e),5);
 e.x=0;e.z=-15;tick(150,e,{...p,velocity:0});assert.equal(pursuitSpeed(e),5);
 tick(150,e,p,3);assert.equal(pursuitSpeed(e),5,'never slow intrinsically faster enemy');
-tick(150);e.frozen=1;assert.equal(pursuitSpeed(e),5);tick(75);e.frozen=0;assert.equal(pursuitSpeed(e),5);
+tick(150);e.frozen=1;assert.equal(pursuitSpeed(e),5);tick(150);e.frozen=0;assert.equal(pursuitSpeed(e),5);
 tick(150,e,p,12,true);assert.equal(pursuitSpeed(e),5);
 e.z=-1;e.x=12;tick(150);assert.ok(pursuitSpeed(e)>5&&pursuitSpeed(e)<7,'soft lateral transition');
 const s=createCampaignFixture(),road=s.roadSession.road;

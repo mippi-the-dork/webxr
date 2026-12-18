@@ -177,7 +177,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "gun-nest": {
   "label": "Mobile escort deployment rack",
-  "desc": "Deploys mobile allied escorts that follow your vehicle and engage nearby enemies",
+  "desc": "Deploys a batch of autonomous allied turret vehicles that seek enemies, then detonate at expiry. A redeployment delay begins after the batch expires.",
   "kit": "magazine",
   "n": 3,
   "color": 15315322

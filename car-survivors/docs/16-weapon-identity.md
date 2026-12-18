@@ -49,7 +49,7 @@ All use the parent behavior, procedural silhouette and VFX, with an advanced pur
 | Drone Fortress | Defense Drones | More orbiting emitters with bigger damage radius | Multi-drone command rack | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
 | Fortune Cutter | Returning Saw | More blades and penetration | Multi-disc retrieval system | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
 | Reactor Ricochet | Ricochet Cannon | Faster volleys, longer-lived piercing ricochet rounds | Reactor-hardened ammunition | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
-| Thunder Grid | Tesla Strike | More simultaneous area strikes | Distributed arc array | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
+| Constellation | Tesla Strike | More simultaneous area strikes | Distributed arc array | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
 | Bloodsteel Blades | Side Cleavers | Wider stronger sweeps; repair on hits | Self-repairing hydraulic blades | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
 | Demolition Rain | Mortar | Multiple larger and stronger shell impacts | Artillery battery | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
 | Furnace Trails | Burning Fuel Trails | Wider hotter trails, longer burn and persistence | High-temperature tire injectors | Same family representation; needs recognizable evolution-specific silhouette and effect intensity. |
