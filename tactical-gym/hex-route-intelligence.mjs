@@ -21,6 +21,12 @@ export function routeIntelligence(preview,{mystery=false}={}){
   if(intel.restrictedMovement)tags.push('Restricted movement');
   tags.push(...intel.terrain);
   if(p.objectiveSpan>=5)tags.push('Distributed objectives');
+  const enemies=s.units.filter(u=>u.team==='enemy'&&u.hp>0);
+  tags.push(`${enemies.length} ${enemies.length===1?'enemy':'enemies'}`);
+  const ranged=enemies.filter(u=>u.kind==='marksman').length;
+  if(ranged>=2)tags.push('Multiple marksmen');
+  const fallen=s.units.filter(u=>u.team==='player'&&u.hp<=0).length;
+  if(fallen)tags.push(`${fallen} ${fallen===1?'hero':'heroes'} unavailable`);
  }
  return {...publicInfo,concealed:false,classification:'Scouted',tileCount:p.tiles,tags:intel?tags:tags.slice(0,4),map:{
  encounter:s.encounter,
