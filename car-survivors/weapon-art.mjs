@@ -63,12 +63,13 @@ export function sawVisual(b,time){
 
  // Read-only presentation of actual activation state. Composite displays use their shared controller charge.
  export function chargeReadout(m,s){
- if(!['charge','distance','revenge','boost-arc'].includes(m.behavior))return null;
+ if(!['charge','distance','revenge','boost-arc','fuel'].includes(m.behavior))return null;
  const w=(s.weapons||[]).find(w=>w.id===m.owner);if(!w)return null;
  if(w.id==='road-hammer'||w.id==='redline'){const v=weaponStats(w.id,w.rank,s.stats);return {fraction:clamp01(w.id==='road-hammer'?(w.hammerCharge||0)/v.chargeDistance:w.charge||0),enabled:s.engine!=='off'&&s.engine!=='cranking',color:w.id==='redline'?(w.redlineField?0xff6633:w.redlinePhase==='impact'?0xffb347:w.redlinePhase==='boost'?0x84cfff:0xe6b482):0x84cfff}}
  const part=componentStats(w.id,w.rank,s.stats).find(p=>p.id===m.id);
  const v=part?.stats||weaponStats(w.id,w.rank,s.stats),state=part?w.componentState?.[m.id]:w;
  const kind=m.behavior;
+ if(kind==='fuel'&&w.id===m.id&&v.fuelChargeDistance)return {fraction:state?.fuelActive>0?1:clamp01((state?.fuelCharge||0)/v.fuelChargeDistance),enabled:s.engine!=='off'&&s.engine!=='cranking',color:state?.fuelActive>0?0xff843e:0xd6ae67};
  if(kind==='charge'||kind==='distance')return {fraction:clamp01((state?.charge||0)/v.interval),enabled:s.engine!=='off'&&s.engine!=='cranking',color:kind==='charge'?0x84cfff:0xe6b482};
  if(kind==='revenge')return {fraction:clamp01(((s.metrics?.damageTaken||0)-(state?.lastDamage??s.metrics?.damageTaken??0))*(s.stats.revengeGain||1)/4),enabled:!(state?.cooldown>0),color:0xff8067};
  if(kind==='boost-arc')return {fraction:s.boosting?1:0,enabled:!!s.boosting,color:0x67baff};
@@ -96,13 +97,20 @@ export function ballisticPose(m,s){
   for(let i=0;i<v.barrels;i++){const a=i*Math.PI*2/v.barrels;for(const [r,length,role] of [[.43,.65,'barrel'],[.78,.1,'muzzle']])parts.push({x:Math.sin(a)*r,y:.13,z:Math.cos(a)*r,w:.17,h:.15,l:length,role,yaw:a})}
   return {...m,fixed:true,yawOffset:Math.PI/2-phase-s.p.yaw,parts}
  }
- const pose=energizedPose(m,s);if(!ballisticKinds.has(m.behavior))return pose;
+ let pose=energizedPose(m,s);
+ const w=s.weapons.find(w=>w.id===m.owner);
+ if(w&&m.id===w.id&&!m.fixed&&Number.isFinite(w.visualAim))pose={...pose,fixed:true,yawOffset:Math.PI/2-w.visualAim-s.p.yaw};
+ if(m.id==='gun'&&w?.reloading&&w.cooldown>0){
+  const reload=weaponStats(w.id,w.rank,s.stats).reload,t=clamp01(1-w.cooldown/reload),slide=Math.sin(Math.PI*t);
+  pose={...pose,parts:pose.parts.map(p=>p.role==='mount'?{...p,y:p.y+slide*.10,color:0x756b60}:p.role==='barrel'||p.role==='muzzle'?{...p,z:p.z-slide*.20,color:p.role==='muzzle'?0x29252b:p.color}:p)};
+ }
+ if(!ballisticKinds.has(m.behavior))return pose;
  const fx=(s.combatFX||[]).findLast(e=>e.kind===m.behavior&&e.muzzle&&(!e.owner||e.owner===m.owner));
  if(!fx)return pose;
  const yaw=fx.angle,heading=Math.PI/2-s.p.yaw;
  if(m.behavior==='broadside'&&Math.sign(Math.sin(heading-yaw))!==m.side)return pose;
- const recoil=(1-clamp01(1-fx.life/fx.total))*.20;
- return {...pose,parts:pose.parts.map(p=>p.role==='barrel'||p.role==='muzzle'?{...p,z:p.z-recoil,color:p.role==='muzzle'?0xffca83:p.color}:p)};
+ const recoil=(1-clamp01(1-fx.life/fx.total))*({gun:.16,scatter:.26,rocket:.29,ricochet:.18,rear:.19,broadside:.18,seeker:.12,mortar:.30,rail:.09}[m.behavior]||.20);
+ return {...pose,parts:pose.parts.map(p=>p.role==='barrel'||p.role==='muzzle'?{...p,x:m.behavior==='broadside'?p.x-m.side*recoil:p.x,z:m.behavior==='broadside'?p.z:p.z-recoil,color:p.role==='muzzle'?0xffca83:p.color}:p)};
 }
 export function muzzleOrigin(s,kind,a,owner){
  const p=s.p,heading=p.yaw||0,c=chassis(p.chassisId),mounts=weaponMounts(s.weapons||[],c).filter(m=>m.behavior===kind&&(!owner||m.owner===owner));

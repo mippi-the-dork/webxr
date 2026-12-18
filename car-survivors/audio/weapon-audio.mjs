@@ -9,6 +9,7 @@ export function weaponCue(kind,meta){
  if(kind==='pothole'){const severity=Math.max(0,Math.min(1,meta?.severity??.7));return {key:kind,gain:.55+severity*.45,rate:1.13-severity*.25,interval:.18}}
  if(kind==='projectile-impact')return {key:'combat.projectile.'+(meta?.impact==='heavy'?'heavy':'light'),gain:1,rate:1,interval:.13,optional:true};
  const def=defs.get(meta?.weapon),t=tuning[kind]||[.85,1,.13],advanced=!!def?.advanced;
+ if(kind==='fuel'&&meta?.ignited)return {key:'fuel',gain:.85,rate:advanced?.78:1.1,interval:.14};
  if(!def)return {key:kind,gain:tuning[kind]?.[0]??1,rate:tuning[kind]?.[1]??1,interval:tuning[kind]?.[2]??.18};
  const count=Math.max(1,Math.min(12,Number(meta.count)||1));
  const identity={ 'dead-rail':.72,'gun-nest':.80,'demolition':.78,'furnace':.84,'buckshot-storm':1.08,'bulletstorm':1.02,'inferno':.76,'reactor':1.12,'minefield':.82,'shock-front':.74,'chain-storm':1.06,'rear-reaper':.86,'nitro-wrath':.68,'chain-gang':.75,'black-ice':1.07,'iron-curtain':.79,hellhound:1.12,'asphalt-reaper':.75,overcharge:.79,payback:.82,'mass-extinction':.76,singularity:.7,sunburst:1.07,'road-hammer':.66,crosswind:.92,'kill-switch':1.05,'siege-engine':.74,'event-horizon':.63,redline:.88,afterburn:.81,'final-verdict':.59 }[meta.mechanic||def.id]??1;

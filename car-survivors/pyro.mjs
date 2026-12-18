@@ -44,3 +44,6 @@ export function impactFragments(s,x,z,angle,severity,color){
   list.push({type:'debris',part:'spark',impact:true,x,z,y:.48,vx:Math.cos(a)*speed,vz:Math.sin(a)*speed,vy:1.2+severity*2.5,life,total:life,size:.065+severity*.055,yaw:a,spin:8,color});
  }
 }
+
+// Eases purely rendered height from mounted muzzle to the existing projectile plane.
+export function projectileHeight(b){return Number.isFinite(b.launchY)?.6+(b.launchY-.6)*clamp((.12-Math.max(0,b.totalLife-b.life))/.12):.6}

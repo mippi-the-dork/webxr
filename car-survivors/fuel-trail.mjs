@@ -11,7 +11,26 @@ export function layFuelTrail(s,w,v){
  for(const side of [-1,1]){const x=prev.x+dx*t+side*co*axle*size-si*rear*size,z=prev.z+dz*t-side*si*axle*size-co*rear*size,q=combatPoint(s,x,z,.3);if(sourceCount>=FUEL_SOURCE_CAP){const oldest=s.fuelTrails.findIndex(q=>q.source===w.id);if(oldest>=0)s.fuelTrails.splice(oldest,1);sourceCount--}if(s.fuelTrails.length>=FUEL_CAP)s.fuelTrails.shift();sourceCount++;s.fuelTrails.push({...q,source:w.id,life:v.life,total:v.life,radius:Math.max(.28,v.radius),damage:v.damage,burnDamage:v.burnDamage,burnDuration:v.burnDuration,drift:(w.mechanicId||w.id)==='furnace'?{x:-si*2+side*co*.65,z:-co*2-side*si*.65}:null});emitted=true}}
  w.fuelCarry=(carry+d)%spacing;return emitted;
 }
-export function resetFuelEmitters(s){for(const w of s.weapons){w.fuelPose=null;w.fuelCarry=0;for(const c of Object.values(w.componentState||{})){c.fuelPose=null;c.fuelCarry=0}}}
+// Weapon-level ignition cycle. The lower-level trail emitter remains a pure
+// spatial sampler used by fixtures and existing coordinated effects.
+export function tickFuelEmitter(s,w,v,dt){
+ const p=s.p,now={x:p.x,z:p.z,yaw:p.yaw||0},prev=w.fuelCyclePose;
+ w.fuelCyclePose=now;
+ const distance=prev?Math.hypot(now.x-prev.x,now.z-prev.z):0;
+ const valid=distance<=8?distance:0;
+ if(w.fuelActive>0){
+  const emitted=layFuelTrail(s,w,v);
+  w.fuelActive=Math.max(0,w.fuelActive-dt);
+  if(!w.fuelActive){w.fuelPose=null;w.fuelCarry=0;}
+  return {emitted,ignited:false};
+ }
+ w.fuelCharge=Math.min(v.fuelChargeDistance,(w.fuelCharge||0)+valid);
+ if(w.fuelCharge+1e-8<v.fuelChargeDistance)return {emitted:false,ignited:false};
+ // Begin the wake at ignition, never backfill the distance used to charge it.
+ w.fuelCharge=0;w.fuelActive=v.fuelActiveDuration;w.fuelPose=now;w.fuelCarry=0;
+ return {emitted:false,ignited:true};
+}
+export function resetFuelEmitters(s){for(const w of s.weapons){w.fuelPose=null;w.fuelCyclePose=null;w.fuelCarry=0;w.fuelActive=0;for(const c of Object.values(w.componentState||{})){c.fuelPose=null;c.fuelCarry=0}}}
 export function trailRadius(q){const initial=q.initialRadius??.28;return initial+(q.radius-initial)*clamp(1-q.life/q.total,0,1)}
 export function tickFuelTrails(s,grid,dt,damage){
  const trails=s.fuelTrails||[],touch=new Map();if(!trails.length&&!s.enemies?.some(e=>e.burning))return;

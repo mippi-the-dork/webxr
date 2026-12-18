@@ -100,3 +100,8 @@ All unimplemented rows are design proposals, not live behavior. Exact tuning and
 ## Implementation checkpoint: coordinated composites
 
 All eight composite plans above now execute through their own controllers in `composite-combat.mjs`, with dedicated stat profiles in `composite-progression.mjs` and regression coverage in `test-composite-coordination.mjs`. Ingredient IDs and recipes remain unchanged; ingredient mounts are presentation lineage, not independent attacks. Rank/overclock tuning is provisional. Designated carrier artillery currently uses timed impact and shared VFX rather than a new carrier or artillery projectile model. Existing procedural effects and signature audio are reused; in-game audiovisual and balance validation are still required.
+
+
+## P3 implementation checkpoint: base cycles and feedback
+
+The previously proposed fuel distance-charge / finite-active-phase cycle is implemented for Burning Fuel Trails and Fire Bird, including mechanic-specific rank, overclock, equipment support, descriptions and mount/HUD cues. Base Sentry Turret has short deployment, setup time and rapid fire; War Convoy retains its independent post-expiry lifecycle. Eight base projectile weapons use real mounted launch points with road and close-target safeguards. Base Machine Gun reload motion, retained targeting, and differentiated muzzle shapes use shared rendering and bounded effects. No evolution recipe or item ID changes. Other base archetypes retain their established activation identities from M1. All 207 scripted arsenal cases and focused mechanical tests pass; actual build effectiveness, visual presentation and sound playback still require playtesting.

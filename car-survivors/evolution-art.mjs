@@ -93,7 +93,7 @@ export const evolutionDesigns=Object.freeze({
  },
  "furnace": {
   "label": "Insulated high-temperature fuel chambers",
-  "desc": "Expanding flame wakes drift backward and outward, igniting enemies",
+  "desc": "Drive to ignite a finite expanding flame wake that drifts backward and outward",
   "kit": "cells",
   "n": 3,
   "color": 16744762

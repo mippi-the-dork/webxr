@@ -82,6 +82,19 @@ if(e.kind==='boost-arc'&&e.shape==='beam'){const half=Math.acos(BOOST_DOT);for(l
 if(e.shape==='beam'&&['tesla','chain'].includes(e.kind)){const n=8,points=[[e.x,e.z]];for(let j=1;j<=n;j++){const f=j/n,wiggle=j===n?0:Math.sin(j*12.73+a+t*7)*Math.min(.9,r*.065);points.push([e.x+Math.cos(a)*r*f-Math.sin(a)*wiggle,e.z+Math.sin(a)*r*f+Math.cos(a)*wiggle]);add(...points[j-1],...points[j],e.width||.16,0xeef2ff,1-t)}for(let j=1;j<=4;j++){const k=j*2-1,p=points[k],b=a+(j%2?1:-1)*.95,len=Math.min(1.4,r*.12);add(...p,p[0]+Math.cos(b)*len,p[1]+Math.sin(b)*len,e.kind==='chain'?.045:.075,c,(1-t)*.8)}return out}
 if(e.shape==='beam'&&e.kind==='cryo'){const half=Math.acos(CRYO_DOT);segment(a,0,a,r,.25,0xc9f6ff);for(const side of [-1,1])segment(a,0,a+side*half,r,.10,c,(1-t)*.75);for(let j=0;j<8;j++){const b=a-half+2*half*j/8,d=a-half+2*half*(j+1)/8;segment(b,r,d,r,.10,c,(1-t)*.65)}for(let j=0;j<5;j++){const b=a-half+2*half*j/4;segment(a,r*.12,b,r*(.55+.4*t),.09,0xc9f6ff,(1-t)*.55)}return out}
 if(e.kind==='harpoon'&&e.shape==='beam'){const reach=t<.24?Math.min(1,.65+t/.24):1-(t-.24)/.76*.85,tip=r*reach;segment(a,0,a,tip,.075,0xbcb5a6,.95);for(const side of [-1,1])segment(a,tip,a+side*.08,Math.max(0,tip-.48),.14,0xe3d4b3,1-t*.5);return out}
+if(e.muzzle&&e.kind==='seeker'){
+ segment(a+Math.PI,0,a+Math.PI,r*.65,.23,0xff9b42,1-t);
+ for(const side of [-1,1])segment(a,0,a+Math.PI+side*.28,r*.85,.12,0xffcc7a,1-t);
+ segment(a,0,a,r*.32,.20,0xfff1b5,1-t);return out;
+}
+if(e.muzzle&&e.kind==='rocket'){
+ segment(a,0,a,r,.33,0xffb55a,1-t);
+ for(const side of [-1,1]){segment(a,0,a+side*.35,r*.65,.16,0xff7735,1-t);segment(a,0,a+Math.PI+side*.22,r*.45,.13,0xffcc7a,1-t)}
+ return out;
+}
+if(e.muzzle&&e.kind==='ricochet'){
+ segment(a,0,a,r,.16,0xd7ffe8,1-t);for(const side of [-1,1])segment(a,r*.15,a+side*.48,r*.66,.10,0x98e0b3,1-t);return out;
+}
 if(e.muzzle&&e.kind==='scatter'){for(let j=-2;j<=2;j++)segment(a,0,a+j*.17,r*(1-Math.abs(j)*.12),.13,0xffd4a0);return out}
 if(e.shape==='line'||e.shape==='beam'){segment(a,0,a,r,e.width||.15,e.kind==='rail'?0xf1f3ff:c);if(e.shape==='line'&&['gun','scatter','rocket','rear','broadside','seeker'].includes(e.kind)){for(const side of [-1,1])segment(a,0,a+side*(e.kind==='scatter'?.32:.19),r*.65,.12,0xffb45d,(1-t)*.85)}return out}
 if(e.shape==='arc'){const half=e.half??.7;for(const side of [-1,1]){const center=a+side*Math.PI/2;for(let i=0;i<8;i++){const b=center-half+2*half*i/8,d=center-half+2*half*(i+1)/8;add(e.x+Math.cos(b)*r,e.z+Math.sin(b)*r,e.x+Math.cos(d)*r,e.z+Math.sin(d)*r,.22)}}return out}
