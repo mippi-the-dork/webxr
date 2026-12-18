@@ -25,11 +25,11 @@ import {TRAINING_KEY,LESSON_TOPICS,trainingHint} from './hex-onboarding.mjs?v=he
 import {journalOverview,setCollection,masteryEntries,buildShowcase} from './hex-journal-presentation.mjs?v=hex-48';
 import {ACTION_GROUPS,abilityHUD,actionEconomy,rotationHUD,rosterReadiness,abilityAvailability} from './hex-hud-presentation.mjs?v=hex-134';
 import {EXPEDITION_LENGTHS,expeditionTitlePreview} from './hex-title-presentation.mjs?v=hex-47';
-import {campGroups,campCardData,departEmptyCamp,campActivityCopy} from './hex-camp-presentation.mjs?v=hex-147';
+import {campGroups,campCardData,departEmptyCamp,campActivityCopy} from './hex-camp-presentation.mjs?v=hex-161';
 import {campScene} from './hex-camp-art.mjs?v=hex-45';
 import {rewardCardData,visibleRewardOptions} from './hex-reward-presentation.mjs?v=hex-160';
 import {stoneArtwork} from './hex-stone-art.mjs?v=hex-116';
-import {setProgress,buildDelta,stoneFilter,actionUnlocks,loadoutDetails} from './hex-progression.mjs?v=hex-160';
+import {setProgress,buildDelta,stoneFilter,actionUnlocks,loadoutDetails} from './hex-progression.mjs?v=hex-161';
 import {practice,unit,alive,occupant,unitName,unitActions,actionSpec,targets,reason,previewAction,act,undoMove,orient,beginEnemy,enemyAction,validState,checkpoint,HEX_SAVE_KEY,reachable,CLASSES,copy,baseAP,reserveCapacity} from './hex-combat.mjs?v=hex-136';
 import {hexToWorld} from './hex.mjs';
 import {forecast,actionOverlay,combatCues,unitMarkers,bossProtection,objectiveMarker} from './hex-presentation.mjs?v=hex-136';
@@ -361,9 +361,9 @@ function journeyMap(c,r){const map=document.createElement('div');map.className='
 let acquiredReward=null;
 function rewardPortrait(id){const img=document.createElement('img');img.src='./'+portraitFiles[({v:'vanguard',r:'ranger',g:'geomancer'})[id]];img.alt='';return img;}
 function rewardText(parent,tag,cls,value){const el=document.createElement(tag);el.className=cls;el.textContent=value;parent.append(el);return el;}
-function actionFact(parent,action,{description=false}={}){
+function actionFact(parent,action,{description=false,hero=false}={}){
  const row=document.createElement('div');row.className='progression-action-fact';
- rewardText(row,'strong','',action.name);
+ rewardText(row,'strong','',hero?action.hero+' · '+action.name:action.name);
  rewardText(row,'span','progression-action-cost',action.cost+' AP'+(action.range>0?' · '+action.range+' range':''));
  if(description)rewardText(row,'small','progression-action-description',action.description);
  parent.append(row);return row;
@@ -413,7 +413,15 @@ function renderRewards(c){
 let campReceipt=null;
 function campIllustration(id){const t=document.createElement('template');t.innerHTML=campScene(id);return t.content.firstElementChild;}
 function campStone(id,role){const m=MODIFIERS[id],item=document.createElement('span');item.className='camp-stone';item.dataset.role=role;item.append(stoneIcon(id,m));rewardText(item,'span','',m.name);return item;}
-function showCampReceipt(c){if(!campReceipt)return;const data=campReceipt;campReceipt=null;const banner=document.createElement('div');banner.className='reward-acquired camp-receipt';banner.setAttribute('role','status');banner.append(data.gained.length?stoneIcon(data.gained[0],MODIFIERS[data.gained[0]]):menuArt(data.health.length?'heal':'continue'));rewardText(banner,'strong','',data.name==='Continue journey'?'Journey continues':data.name+' complete');c.append(banner);}
+function showCampReceipt(c){
+ if(!campReceipt)return;const data=campReceipt;campReceipt=null;
+ const banner=document.createElement('div');banner.className='reward-acquired camp-receipt';banner.setAttribute('role','status');banner.append(data.gained.length?stoneIcon(data.gained[0],MODIFIERS[data.gained[0]]):menuArt(data.health.length?'heal':'continue'));
+ const details=document.createElement('div');details.className='reward-acquired-details';
+ rewardText(details,'strong','',data.name==='Continue journey'?'Journey continues':data.name+' complete');
+ for(const [key,label] of [['lost','Actions lost'],['gained','New actions']])if(data.actions[key].length)rewardText(details,'span','',label+': '+data.actions[key].map(a=>a.hero+' · '+a.name).join(', '));
+ for(const set of data.sets){if(set.before===set.total)rewardText(details,'span','','Set bonus lost: '+set.name);else if(set.after===set.total)rewardText(details,'span','','Set bonus activated: '+set.name);}
+ banner.append(details);c.append(banner);
+}
 function renderCamp(c){
  c.classList.add('camp-screen');const header=document.createElement('header');header.className='camp-heading';rewardText(header,'h3','','Field Camp');const purchaseAvailable=expedition.independentMerchant===1&&campOptions(expedition).some(o=>/^(buy|medic)-/.test(o.id));const purchased=expedition.independentMerchant===1&&expedition.merchantHistory?.some(x=>x.stage===expedition.stage);rewardText(header,'p','',purchaseAvailable?'Optional: make one purchase before choosing a camp activity.':purchased?'Purchase complete. Choose a camp activity or continue.':'Choose one activity or continue.');c.append(header);
  const locations=document.createElement('div');locations.className='camp-locations';c.append(locations);
@@ -446,8 +454,20 @@ function renderCamp(c){
    if(data.kind==='buy'||data.kind==='medic'){
     rewardText(b,'small','camp-set',expedition.independentMerchant===1?'Uses your paid purchase; camp activity remains available.':'Uses your camp activity.');
    }
-   for(const change of data.changes){const line=document.createElement('div');line.className='reward-change';rewardText(line,'span','',change.hero+' · '+change.label);rewardText(line,'span','reward-before',String(change.before));rewardText(line,'span','reward-arrow','→');rewardText(line,'strong','reward-after',String(change.after));b.append(line);}
-   for(const set of data.sets)rewardText(b,'small','camp-set',set.name+' · '+set.before+'/'+set.total+' → '+set.after+'/'+set.total+(set.after===set.total?' · Activates: '+set.description:set.before===set.total?' · Bonus lost':''));
+   for(const [key,label] of [['lost','Actions lost'],['gained','New actions']]){
+    if(!data.actions[key].length)continue;
+    const impact=document.createElement('div');impact.className='camp-action-impact';impact.dataset.impact=key;
+    rewardText(impact,'span','camp-impact-label',label);
+    for(const action of data.actions[key])actionFact(impact,action,{hero:true,description:true});
+    b.append(impact);
+   }
+   for(const change of data.changes){if(change.before==='Locked'||change.after==='Locked')continue;const line=document.createElement('div');line.className='reward-change';rewardText(line,'span','',change.hero+' · '+change.label);rewardText(line,'span','reward-before',String(change.before));rewardText(line,'span','reward-arrow','→');rewardText(line,'strong','reward-after',String(change.after));b.append(line);}
+   for(const set of data.sets){
+    const impact=set.before===set.total?'lost':set.after===set.total?'gained':'progress';
+    const label=impact==='lost'?'Set bonus lost: ':impact==='gained'?'Set bonus activated: ':'';
+    const line=rewardText(b,'small','camp-set',label+set.name+' · '+set.before+'/'+set.total+' → '+set.after+'/'+set.total+(impact!=='progress'?' · '+set.description:''));
+    line.dataset.impact=impact;
+   }
    rewardText(b,'span','camp-action',({rest:'Treat wounds',rescue:'Rescue hero',study:'Study stone',train:'Begin training',shrine:'Accept curse',purify:'Remove curse',buy:'Purchase stone',medic:'Purchase treatment',swap:'Exchange stones',forge:'Forge stone',vault:'Claim treasure'})[data.kind]??'Choose activity');
   }
  }

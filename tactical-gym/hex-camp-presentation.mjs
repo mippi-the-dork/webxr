@@ -1,7 +1,7 @@
 // Field camp presentation uses the actual transaction preview, never duplicates its rules.
 import {campOptions,campPreview,chooseCamp} from './hex-expedition.mjs';
 import {MODIFIERS,CLASSES} from './hex-combat.mjs';
-import {setProgress,buildDelta} from './hex-progression.mjs';
+import {setProgress,buildDelta,actionChanges} from './hex-progression.mjs?v=hex-161';
 export const CAMP_LOCATIONS={
  hearth:{name:'Campfire',subtitle:'Rest and recover',art:'hearth'},
  archive:{name:'Wayside archive',subtitle:'Study ancient stones',art:'archive'},
@@ -20,8 +20,9 @@ export function campCardData(run,id){
  const option=campOptions(run).find(x=>x.id===id);if(!option)return null;
  const next=campPreview(run,id);if(!next)return null;
  const kind=id.split('-')[0],location=LOCATION[kind],lost=run.modifiers.filter(m=>!next.modifiers.includes(m)),gained=next.modifiers.filter(m=>!run.modifiers.includes(m));
+ const actions=lost.length||gained.length?actionChanges(run.node,run.hp,run.modifiers,next.modifiers,run.layoutVersion??1):{gained:[],lost:[]};
  const health=Object.keys(HERO).filter(k=>run.hp[k]!==next.hp[k]).map(k=>({id:k,name:CLASSES[HERO[k]].name,max:CLASSES[HERO[k]].hp,before:run.hp[k],after:next.hp[k]}));
- return {...option,kind,location,lost,gained,health,salvage:{before:run.salvage??0,after:next.salvage},sets:setProgress(run.modifiers,next.modifiers),changes:lost.length||gained.length?buildDelta(run.node,run.hp,run.modifiers,next.modifiers,run.layoutVersion??1):[],hero:health[0]?.id??MODIFIERS[gained[0]??lost[0]]?.unit??null};
+ return {...option,kind,location,lost,gained,actions,health,salvage:{before:run.salvage??0,after:next.salvage},sets:setProgress(run.modifiers,next.modifiers),changes:lost.length||gained.length?buildDelta(run.node,run.hp,run.modifiers,next.modifiers,run.layoutVersion??1):[],hero:health[0]?.id??MODIFIERS[gained[0]??lost[0]]?.unit??null};
 }
 export function campGroups(run){
  const groups=new Map();for(const option of campOptions(run)){const data=campCardData(run,option.id);if(!data)continue;if(!groups.has(data.location))groups.set(data.location,[]);groups.get(data.location).push(data);}

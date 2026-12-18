@@ -5,10 +5,14 @@ export function setProgress(before,after){return Object.entries(STONE_SETS).flat
 export function buildDelta(node,hp,before,after,layoutVersion=10){const a=encounterState(node,hp,before,layoutVersion),b=encounterState(node,hp,after,layoutVersion),out=[];for(const id of ['v','r','g']){const x=unit(a,id),y=unit(b,id),name=CLASSES[x.kind].name;const prev=unitActions(a,id),next=unitActions(b,id);for(const [label,f] of [['Base AP',baseAP],['Reserve',reserveCapacity]])if(f(x)!==f(y))out.push({hero:name,label,before:f(x),after:f(y)});for(const skill of new Set([...prev,...next])){const spec=actionSpec(b,id,skill);if(!prev.includes(skill)||!next.includes(skill)){out.push({hero:name,label:spec.name,before:prev.includes(skill)?'Available':'Locked',after:next.includes(skill)?'Available':'Locked'});continue;}const old=actionSpec(a,id,skill);for(const key of ['cost','damage','range'])if(old[key]!==spec[key])out.push({hero:name,label:spec.name+' '+key,before:old[key],after:spec[key]});}}return out;}
 export function stoneFilter(id,m,query,rarity,ownedOnly,owned){return (!ownedOnly||owned.includes(id))&&(rarity==='all'||(rarity==='cursed'?m.curse:(m.rarity??'common')===rarity))&&[m.name,m.description,MODIFIERS[m.requires]?.name??''].join(' ').toLowerCase().includes(query.trim().toLowerCase());}
 
-// Derive unlocked actions from the rules, including multi-action jobs and overlapping grants.
-export function actionUnlocks(node,hp,before,after,layoutVersion=10){
+// Compare effective actions, not individual Stone grants: another Stone may retain an action.
+export function actionChanges(node,hp,before,after,layoutVersion=10){
  const a=encounterState(node,hp,before,layoutVersion),b=encounterState(node,hp,after,layoutVersion);
- return ['v','r','g'].flatMap(id=>unitActions(b,id).filter(action=>!unitActions(a,id).includes(action)).map(action=>({hero:CLASSES[unit(b,id).kind].name,...actionDetails(b,id,action)})));
+ const changes=(from,to)=>['v','r','g'].flatMap(id=>unitActions(to,id).filter(action=>!unitActions(from,id).includes(action)).map(action=>({hero:CLASSES[unit(to,id).kind].name,...actionDetails(to,id,action)})));
+ return {gained:changes(a,b),lost:changes(b,a)};
+}
+export function actionUnlocks(node,hp,before,after,layoutVersion=10){
+ return actionChanges(node,hp,before,after,layoutVersion).gained;
 }
 function actionDetails(battle,id,action){
  const spec=actionSpec(battle,id,action);

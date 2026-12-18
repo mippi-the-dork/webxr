@@ -315,6 +315,13 @@
 #dialog .camp-effect{font-size:12px;line-height:1.45;color:#24494a}
 #dialog .camp-action{margin-top:auto;text-align:center;color:#fff1e6;background:#174f53;border-radius:6px;padding:7px;font-size:12px}
 #dialog .camp-set{font-size:11px}
+#dialog .camp-action-impact{display:grid;gap:4px;border-left:3px solid #39765d;padding:5px 7px;background:#e5eee5;border-radius:4px;min-width:0}
+#dialog .camp-action-impact[data-impact=lost]{border-color:#a44239;background:#f3e4de}
+#dialog .camp-impact-label{font-size:12px;font-weight:600;color:#225d46}
+#dialog .camp-action-impact[data-impact=lost] .camp-impact-label,#dialog #dialog-content .camp-set[data-impact=lost]{color:#8b342e}
+#dialog #dialog-content .camp-set[data-impact=gained]{color:#225d46}
+#dialog .camp-action-impact .progression-action-fact{min-width:0;overflow-wrap:anywhere}
+
 #dialog .camp-location[data-location=shrine]{border-color:#a44239;background:#f3e4de}
 #dialog .camp-location[data-location=shrine] .camp-action{background:#783e38}
 #dialog #dialog-content .camp-leave{border:1px solid #9ebdb0;background:#e1eee6;color:#173f41;white-space:normal}
