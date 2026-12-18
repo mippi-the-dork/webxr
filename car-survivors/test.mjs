@@ -373,6 +373,7 @@ import './test-enemy-pressure.mjs';
 import './test-enemy-balance.mjs';
 import './test-radiation-zone.mjs';
 import './test-war-convoy.mjs';
+import './test-qa-state.mjs';
 import './test-enemy-formations.mjs';
 import './test-enemy-art.mjs';
 import './test-boss-patterns.mjs';

@@ -182,3 +182,23 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 .report-chip.evolved .report-chip-icon{color:#bba0e6}.report-chip.evolved.overclock{border-color:#ff72ce;color:#ff72ce}.report-chip.evolved.overclock .report-chip-icon,.report-chip.evolved.overclock small{color:#ff72ce}
 
 .help-grid .enemy-guide{grid-column:1/-1;background:#282b33;border:1px solid #4c4d56;border-radius:6px;padding:12px}.enemy-guide summary{cursor:pointer;font-weight:600;color:#f0d6a0;min-height:28px}.enemy-guide-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:10px;margin-top:12px}.enemy-guide-row{display:flex;align-items:center;gap:10px;padding:8px;background:#20232b;border:1px solid #3c3f48;border-radius:5px;min-width:0}.enemy-guide-row canvas{position:static;inset:auto;touch-action:auto;width:72px;height:60px;flex:none;background:#30343c;border-radius:4px}.enemy-guide-row strong{font-size:15px}.help-grid .enemy-guide-row p{margin:4px 0 0;font-size:13px;line-height:1.35}
+
+/* Deliberately hidden QA UI uses native modal focus containment. */
+.qa-dialog{color:#eee2d5;background:#232126;border:1px solid #a28a61;border-radius:12px;padding:0;width:min(720px,94vw);max-height:88dvh;box-shadow:0 18px 60px #0009}
+.qa-dialog::backdrop{background:#100e12d9}
+.qa-form{display:flex;flex-direction:column;max-height:88dvh;gap:12px;padding:20px}
+.qa-form h2{color:#f0bf69;margin:0;font-size:24px}
+.qa-intro,.qa-note{font-size:13px;color:#c8bab0;margin:0;line-height:1.4}
+.qa-body{display:flex;flex-direction:column;gap:8px;overflow:auto;min-height:0;padding-right:4px}
+.qa-group{border:1px solid #52483f;border-radius:7px;padding:8px;background:#2c292e}
+.qa-group>summary{cursor:pointer;color:#e6cf9e;padding:5px;font-weight:600}
+.qa-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:8px}
+.qa-field{display:flex;flex-direction:column;gap:4px;font-size:13px;min-width:0}
+.qa-slot{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:6px}
+.qa-field input,.qa-field select,.qa-slot input,.qa-slot select{width:100%;min-width:0;background:#18161b;color:#f4e7db;border:1px solid #746456;border-radius:5px;padding:8px;font:inherit}
+.qa-check{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}
+.qa-fields>.qa-note,.qa-fields>.qa-group{grid-column:1/-1}
+.qa-error{color:#ffab91;margin:0;font-size:13px;min-height:1em}
+.qa-actions{display:flex;justify-content:flex-end;gap:8px}
+.qa-actions button{min-height:42px}
+@media(max-width:520px){.qa-fields{grid-template-columns:1fr}.qa-form{padding:12px}.qa-form h2{font-size:20px}}

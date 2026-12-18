@@ -297,3 +297,30 @@ for(const [width,height,count,touch,columns] of [[1280,720,3,false,3],[1280,720,
 }
 
 test('enemy field guide shares all thirteen vehicle identities',async({page})=>{const errors=monitor(page);await page.goto(url);await page.locator('#how-to').click();await page.locator('.enemy-guide summary').click();await expect(page.locator('.enemy-guide-row')).toHaveCount(13);await expect(page.locator('.enemy-guide-row canvas')).toHaveCount(13);await expect(page.getByText('Purple radar rack.',{exact:false})).toBeVisible();expect(errors).toEqual([])});
+
+test('QA menus: deliberate hold, normal clicks, apply, cancel and responsive bounds',async({page})=>{
+ test.setTimeout(90000);const errors=monitor(page);
+ await page.setViewportSize({width:1280,height:720});await page.goto(url);
+ const dialog=page.locator('dialog.qa-dialog');
+ async function hold(selector){const box=await page.locator(selector).boundingBox();await page.mouse.move(box.x+box.width/2,box.y+box.height/2);await page.mouse.down();await page.waitForTimeout(10200);await page.mouse.up();await expect(dialog).toBeVisible()}
+ await page.locator('#home').click();await expect(dialog).toBeHidden();
+ await hold('#home');await expect(dialog.getByRole('heading')).toHaveText('Progression cheat menu');
+ await dialog.getByRole('button',{name:'Unlock all content and vehicles'}).click();
+ await dialog.getByRole('button',{name:'Max garage'}).click();
+ await dialog.getByRole('button',{name:'Add 100,000 Scrap'}).click();
+ await dialog.getByRole('button',{name:'Apply changes'}).click();await expect(dialog).toBeHidden();
+ const p=await page.evaluate(()=>JSON.parse(localStorage.getItem('wreckoning.profile.v1')));expect(p.scrap).toBe(100000);expect(p.best).toBe(1800);expect(p.owned.length).toBeGreaterThan(40);
+ await page.locator('#start').click();await expect(page.locator('#title')).toBeHidden();
+ await hold('#menu');await expect(dialog.getByRole('heading')).toHaveText('Run cheat menu');
+ const number=label=>dialog.getByText(label,{exact:true}).locator('..').locator('input');
+ await number('Elapsed level seconds').fill('299');await number('Player level').fill('30');
+ await dialog.getByLabel('weapons slot 1',{exact:true}).selectOption('gun-nest');await dialog.getByLabel('weapons slot 1 rank',{exact:true}).fill('8');
+ await dialog.getByRole('button',{name:'Apply changes'}).click();await expect(dialog).toBeHidden();
+ await expect(page.locator('#hud-level')).toHaveText('LV 30');await expect(page.locator('#title')).toBeHidden();
+ await expect(page.locator('#hud-weapons').getByLabel('War Convoy · Rank 8')).toBeVisible();
+ await page.locator('#menu').click();await expect(page.locator('#title')).toBeVisible();
+ await page.setViewportSize({width:390,height:844});await page.locator('#home').focus();await page.keyboard.down('Space');await page.waitForTimeout(10200);await page.keyboard.up('Space');
+ await expect(dialog).toBeVisible();const box=await dialog.boundingBox();expect(box.x).toBeGreaterThanOrEqual(0);expect(box.y).toBeGreaterThanOrEqual(0);expect(box.x+box.width).toBeLessThanOrEqual(391);expect(box.y+box.height).toBeLessThanOrEqual(845);
+ await dialog.getByRole('button',{name:'Add 100,000 Scrap'}).click();await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
+ expect(await page.evaluate(()=>JSON.parse(localStorage.getItem('wreckoning.profile.v1')).scrap)).toBe(100000);expect(errors).toEqual([]);
+});
