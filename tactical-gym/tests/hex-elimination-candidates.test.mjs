@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PRODUCTION_LAYOUTS_V15,FORMATION_CANDIDATES_V15} from '../hex-production-layouts-v15.mjs';
-import {encounterState,V15_ENCOUNTER_IDS} from '../hex-encounters.mjs';
+import {encounterState,V15_ENCOUNTER_IDS,ENCOUNTERS} from '../hex-encounters.mjs';
 import {GEOMETRY_CANDIDATES_A5,DEPLOYMENT_DRAFTS_A5,ENEMY_DEPLOYMENT_DRAFTS_A5,MISSION_DRAFTS_A5} from '../hex-geometry-candidates-a5.mjs';
 import {battlefieldIntel} from '../hex-expedition.mjs';
 import {alive,act,actionSpec,clearLine,copy,distance,facing,enemyAction,beginEnemy,reason,routes,unitActions,validState} from '../hex-combat.mjs';
@@ -308,7 +308,8 @@ test('A5 registered variants preserve their source geometry and authored encount
 
 test('A6 production elimination difficulty baseline',()=>{
  const rows=[];
- for(const id of V15_ENCOUNTER_IDS){
+ const ids=[...new Set([...V15_ENCOUNTER_IDS,...Object.keys(ENCOUNTERS)])];
+ for(const id of ids){
   const initial=encounterState(id,null,[],15);
   if(initial.objective)continue;
   const trials=[];
@@ -335,13 +336,15 @@ test('A6 production elimination difficulty baseline',()=>{
   const intel=battlefieldIntel(initial);
   rows.push({id,shape:intel.shape,size:intel.size,playerFormation:intel.playerFormation,enemyFormation:intel.enemyFormation,enemyHP:enemyHP(initial),trials});
  }
- assert.equal(rows.length,V15_ENCOUNTER_IDS.filter(id=>!encounterState(id,null,[],15).objective).length);
- console.log('A6_DIFFICULTY_BASELINE '+JSON.stringify(rows));
+ assert.equal(rows.length,ids.filter(id=>!encounterState(id,null,[],15).objective).length);
+ console.log('A6_DIFFICULTY_BASELINE '+JSON.stringify(rows.filter(r=>V15_ENCOUNTER_IDS.includes(r.id))));
+ for(const row of rows.filter(r=>!V15_ENCOUNTER_IDS.includes(r.id)))console.log('A6_LEGACY_BASELINE_ROW '+JSON.stringify(row));
 });
 
 test('A6 production mission difficulty baseline',()=>{
  const rows=[];
- for(const id of V15_ENCOUNTER_IDS){
+ const ids=[...new Set([...V15_ENCOUNTER_IDS,...Object.keys(ENCOUNTERS)])];
+ for(const id of ids){
   const initial=encounterState(id,null,[],15);
   if(!initial.objective)continue;
   const trials=[];
@@ -368,8 +371,9 @@ test('A6 production mission difficulty baseline',()=>{
   const intel=battlefieldIntel(initial);
   rows.push({id,kind:initial.objective.kind,shape:intel.shape,size:intel.size,playerFormation:intel.playerFormation,enemyFormation:intel.enemyFormation,objectiveAware:['capture','defend','survive','construct','demolish','escort','rescue','rallypoint','patrol','assassinate'].includes(initial.objective.kind),trials});
  }
- assert.equal(rows.length,V15_ENCOUNTER_IDS.filter(id=>encounterState(id,null,[],15).objective).length);
- console.log('A6_MISSION_BASELINE '+JSON.stringify(rows));
+ assert.equal(rows.length,ids.filter(id=>encounterState(id,null,[],15).objective).length);
+ console.log('A6_MISSION_BASELINE '+JSON.stringify(rows.filter(r=>V15_ENCOUNTER_IDS.includes(r.id))));
+ for(const row of rows.filter(r=>!V15_ENCOUNTER_IDS.includes(r.id)))console.log('A6_LEGACY_BASELINE_ROW '+JSON.stringify(row));
 });
 
 test('A6 matched deployment tactical identity study',()=>{
