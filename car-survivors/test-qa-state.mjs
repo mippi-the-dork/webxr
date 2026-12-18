@@ -27,7 +27,7 @@ d=runDraft(a);d.level=30;d.weapons=[{id:'gun-nest',rank:8}];d.equipment=[{id:'da
 b.level=30;b.nextXP=xpRequired(30);b.weapons=[{id:'gun-nest',rank:8,cooldown:0}];b.ranks={'gun-nest':8,damage:3};refresh(b);
 for(const q of [a,b]){q.started=true;for(let i=0;i<120;i++)step(q,{x:0,y:0,boost:false},1/60)}
 assert.deepEqual(runDraft(a),runDraft(b));assert.deepEqual(a.metrics,b.metrics);
-const pa=freshProfile(),pb=freshProfile();assert.equal(settle(pa,a),settle(pb,b));assert.deepEqual(pa,pb);assert.ok(pa.advanced.includes('gun-nest'));
+const pa=freshProfile(),pb=freshProfile();assert.equal(settle(pa,a),settle(pb,b));assert.deepEqual(pa,pb);assert.ok(pa.advanced.includes('siege-engine'));
 // Meta edits use the normal sanitizer and save key, with normal gate completion.
 const p=freshProfile(),draft=profileDraft(p);completeProfile(draft);maxGarage(draft);draft.scrap=123456;
 const edited=applyProfileDraft(draft);assert.equal(p.scrap,0);assert.ok(vehicles.every(v=>isUnlocked(edited,v)));assert.equal(weaponPool(edited).length,30);assert.ok(unlockRows(edited).every(r=>r.state==='complete'));assert.ok(garageBonus(edited).firepower>0);

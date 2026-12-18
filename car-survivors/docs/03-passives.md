@@ -54,4 +54,4 @@ Each passive requires rank count, exact delta per rank, rarity, unlock, slots, s
 | Impact Buffer | 5 | +0.05s immunity | 40 |
 | Traffic Transmitter | 5 | +10 density and +10% fever | 40 |
 
-4–8 ordinary equipment slots: every profile starts at 4, and the Garage Equipment Rack unlocks one additional slot per achievement-gated rank (max level 10/20/30/40, 400/800/1,200/1,600 Scrap) up to 8. Instant repair consumes none. Selection weights implemented with a provisional guaranteed new weapon choice. Special map items, overflow rules and advanced catalyst inventory remain outstanding. Stat-only entries without consumers are not complete.
+4–8 ordinary equipment slots: every profile starts at 4, and the Garage Equipment Rack unlocks one additional slot per achievement-gated rank (max level 10/20/30/40, 800/1,600/2,400/3,200 Scrap) up to 8. Instant repair consumes none. Selection weights implemented with a provisional guaranteed new weapon choice. Special map items, overflow rules and advanced catalyst inventory remain outstanding. Stat-only entries without consumers are not complete.

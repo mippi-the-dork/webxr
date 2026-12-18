@@ -196,7 +196,7 @@ export const MODES = [
 export const SLOT_PROGRESSION = {
   base: 4,
   max: 8,
-  basePrice: 400,
+  basePrice: 800,
   weapon: { metric: 'kills', targets: [500, 2000, 5000, 10000] },
   equipment: { metric: 'achievement:maxLevel', targets: [10, 20, 30, 40] },
 };

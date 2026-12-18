@@ -9,10 +9,14 @@ import {inventory} from './hud.mjs';
 const weaponRack=garage.find(g=>g.id==='weaponSlots'),equipmentRack=garage.find(g=>g.id==='equipmentSlots');
 assert.ok(weaponRack&&equipmentRack);
 assert.equal(weaponRack.max,4);assert.equal(equipmentRack.max,4);
-assert.deepEqual([0,1,2,3].map(n=>cost(weaponRack,n)),[400,800,1200,1600]);
-assert.deepEqual([0,1,2,3].map(n=>cost(equipmentRack,n)),[400,800,1200,1600]);
+assert.deepEqual([0,1,2,3].map(n=>cost(weaponRack,n)),[800,1600,2400,3200]);
+assert.deepEqual([0,1,2,3].map(n=>cost(equipmentRack,n)),[800,1600,2400,3200]);
 assert.deepEqual(SLOT_PROGRESSION.weapon.targets,[500,2000,5000,10000]);
 assert.deepEqual(SLOT_PROGRESSION.equipment.targets,[10,20,30,40]);
+assert.equal(garage.length,34);
+assert.equal(cost(garage.find(g=>g.id==='firepower'),0),200);
+assert.equal(cost(garage.find(g=>g.id==='amount'),0),1000);
+assert.equal(cost(garage.find(g=>g.id==='crankDuration'),0),400);
 
 // Fresh and existing profiles without slot purchases start at 4+4.
 const p=freshProfile();
@@ -32,7 +36,7 @@ assert.equal(buy(p,'equipmentSlots'),false,'equipment rack requires a run level 
 assert.equal(p.scrap,100000);
 p.kills=499;assert.equal(garageGate(p,weaponRack).met,false);assert.equal(buy(p,'weaponSlots'),false);
 p.kills=500;assert.equal(garageGate(p,weaponRack).met,true);
-assert.equal(buy(p,'weaponSlots'),true);assert.equal(p.scrap,100000-400);
+assert.equal(buy(p,'weaponSlots'),true);assert.equal(p.scrap,100000-800);
 assert.equal(weaponSlots(p),5);assert.equal(equipmentSlots(p),4);
 assert.equal(buy(p,'weaponSlots'),false,'next rank needs 2,000 lifetime wrecks');
 
@@ -51,7 +55,7 @@ for(const [id,gates,key,set] of [
   assert.equal(buy(p,id),false);
   if(key==='kills')p.kills=target;else p.achievements.maxLevel=target;
   assert.equal(buy(p,id),true);
-  assert.equal(p.scrap,before-400*(rank+1));
+  assert.equal(p.scrap,before-800*(rank+1));
  }
 }
 assert.deepEqual(slotCounts(p),{weaponSlots:8,equipmentSlots:8});
@@ -86,7 +90,7 @@ const hudSolo=createCampaignFixture(123,null,{},solo);
 assert.equal(inventory(hudSolo).weapons.length,1);assert.equal(inventory(hudSolo).passives.length,8);
 
 // Refund all returns all slot purchases and capacity.
-const before=p.scrap;const spent=2*400*(1+2+3+4);
+const before=p.scrap;const spent=2*800*(1+2+3+4);
 assert.equal(refund(p),spent);
 assert.equal(p.scrap,before+spent);
 assert.deepEqual(slotCounts(p),{weaponSlots:4,equipmentSlots:4});

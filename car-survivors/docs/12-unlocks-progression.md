@@ -41,3 +41,6 @@ Dedicated searchable achievement board with vehicle, stage, rule and evolution c
 
 ## Prototype 51 weapon availability
 Five initial base weapons and nine achievement-gated additions. Starting weapon guaranteed regardless of pool. Snapshot pool at run start; unlocks awarded on settlement. Legacy discoveries grandfathered, but future discovery via a vehicle starter does not bypass its achievement gate. Weapon unlocks tracked separately from discoveries. See weapon-unlocks.mjs for authored gates. New verification pending.
+
+## End-of-round evolution unlocks
+Every evolution starts locked. During a run, reaching the max base rank of any single ingredient qualifies its recipe, and settlement (win or loss) unlocks it; overclock ranks beyond the base maximum are not an additional requirement. The run snapshots unlocked evolutions at start so settlement cannot make a new evolution usable in that same run. Journal's Recipes tab lists only unlocked evolutions, the Unlocks board shows locked/unlocked status, and later runs can evolve unlocked recipes when every ingredient is maxed. Existing saves preserve valid prior advanced unlocks. Covered by test-evolution-unlocks.mjs.

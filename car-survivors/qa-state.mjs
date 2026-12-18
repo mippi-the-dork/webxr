@@ -3,7 +3,7 @@ import {allWeapons} from './weapon-data.mjs';
 import {equipment,derive,refresh} from './stats.mjs';
 import {xpRequired} from './xp.mjs';
 import {checkLevel,choices} from './upgrades.mjs';
-import {syncCrateEligibility} from './recipes.mjs';
+import {syncCrateEligibility,recordPeakRank} from './recipes.mjs';
 import {encounters} from './director.mjs';
 import {stageWave,stageEvents} from './stage-encounters.mjs';
 import {circuitTime,cycleIndex,stages,modes} from './stages.mjs';
@@ -38,7 +38,7 @@ export function applyRunDraft(s,d){
  if(changedBuild){
   const oldShield=s.weapons.find(w=>['shield','aegis'].includes(w.id));
   s.weapons=arms.map(q=>{const existing=s.weapons.find(w=>w.id===q.id);return existing?Object.assign(existing,{rank:q.rank}):{...q,cooldown:0}});
-  s.ranks=ranks;refresh(s);syncCrateEligibility(s);
+  s.ranks=ranks;for(const q of [...arms,...gear])recordPeakRank(s,q.id,q.rank);refresh(s);syncCrateEligibility(s);
   if(oldShield&&!s.weapons.includes(oldShield)){s.shield=0;s.shieldTimer=0;s.shieldInitialized=false;s.aegisBarrier=null}
  }
  if(changedTime){
