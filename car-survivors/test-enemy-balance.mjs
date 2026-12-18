@@ -66,12 +66,12 @@ for(const cap of [8,12,18]){
  const p={x:0,z:0,yaw:0,velocity:cap};
  for(const [kind,d] of Object.entries(enemyTypes)){
   const e={kind,x:0,z:-30,hp:100,speed:d.speed};
-  for(let i=0;i<150;i++)tickRearPursuit(e,p,1/60,cap);
-  assert.ok(Math.abs(pursuitSpeed(e)-Math.max(d.speed,cap*1.1))<1e-8);
+  for(let i=0;i<190;i++)tickRearPursuit(e,p,1/60,cap);
+  assert.ok(Math.abs(pursuitSpeed(e)-Math.max(d.speed,cap*1.02))<1e-8);
   e.bossRecovery=1;assert.equal(pursuitSpeed(e),d.speed);
  }
 }
-console.log('Enemy balance: all 13 roster values, three modes, opening/full contact, protection and revival, bomb/artillery/missile damage, unchanged hazards, 110% cap and damage attribution passed');
+console.log('Enemy balance: all 13 roster values, three modes, opening/full contact, protection and revival, bomb/artillery/missile damage, unchanged hazards, 102% cap and damage attribution passed');
 // Simultaneous specialist and boss threats share the same invulnerability window;
 // doubling damage must not introduce bypasses for overlapping attack sources.
 {

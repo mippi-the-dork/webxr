@@ -1,5 +1,6 @@
 // Rear pressure is a temporary speed allowance, not a new movement mode.
-export const REAR_RAMP=2.5,REAR_DECAY=2.5,REAR_SPEED_MULTIPLIER=1.10;
+import { REAR_PURSUIT } from './tuning.mjs';
+export const REAR_RAMP=REAR_PURSUIT.rampSeconds,REAR_DECAY=REAR_PURSUIT.decaySeconds,REAR_SPEED_MULTIPLIER=REAR_PURSUIT.speedMultiplier;
 const clamp=x=>Math.max(0,Math.min(1,x));
 export function tickRearPursuit(e,p,dt,normalTopSpeed,intercepting=false){
  const dx=e.x-p.x,dz=e.z-p.z,d=Math.hypot(dx,dz);
