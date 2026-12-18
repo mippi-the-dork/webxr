@@ -853,3 +853,33 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 .unlock-list {
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
+
+/* ============================================================================
+   HOME POSITIONING & FULL-HEIGHT SUB-SCREEN CONTAINERS
+   ============================================================================ */
+.title-card.home-screen .brand-wordmark {
+  transform: translateX(-0.75%);
+}
+
+.title-card.home-screen .run-actions {
+  margin-top: clamp(46px, 9vh, 96px);
+}
+
+.title-card :is(.garage-grid, .portrait-grid, .journal-grid, .help-grid, .unlock-list) {
+  max-height: none;
+}
+
+.unlock-card-head,
+.journal-icon-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.unlock-card-head svg,
+.journal-icon-row svg {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  color: #f0bf69;
+}
