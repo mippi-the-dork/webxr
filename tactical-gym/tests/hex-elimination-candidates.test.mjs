@@ -45,6 +45,7 @@ function combatChoice(s,u,policy){
    const trial=copy({...s,events:[],undo:null});
    act(trial,u.id,action,e.pos);
    const damage=enemyHP(s)-enemyHP(trial),cost=actionSpec(s,u.id,action).cost;
+   if(policy==='adaptive'&&playerHP(trial)<playerHP(s))continue;
    if(damage>0)attacks.push({action,target:e.pos,score:damage/cost+(!trial.units.find(v=>v.id===e.id).hp?3:0)+(policy==='focus'?(10-e.hp)*.08:0)});
   }
  }
@@ -427,8 +428,8 @@ test('A6 live expedition attrition pilot',()=>{
    const reward=(policy==='upgrade'||['supported','guarded','adaptive'].includes(policy))&&row.endHP>=startHP*.6?offers.find(id=>id!=='recover'&&id!=='skip')??offers[0]:offers.includes('recover')?'recover':offers[0];
    assert.ok(chooseReward(r,reward));row.reward=reward;
    if(r.status==='victory')break;
-   for(let i=0;campOptions(r).length&&i<4;i++){const options=campOptions(r);const choice=policy==='supported'?(options.find(o=>o.id.startsWith('rescue-'))??options.filter(o=>o.id.startsWith('rest-')).sort((a,b)=>r.hp[a.id.slice(5)]-r.hp[b.id.slice(5)])[0]??options.find(o=>o.id.startsWith('medic-'))??options.find(o=>o.id.startsWith('study-'))??options.find(o=>o.id==='leave')):options.find(o=>o.id==='leave');
-    const camp=choice??options[0];assert.ok(chooseCamp(r,camp.id));(row.camps??=[]).push(camp.id);}
+   for(let i=0;campOptions(r).length&&i<4;i++){const options=campOptions(r);const choice=['supported','guarded','adaptive'].includes(policy)?(options.find(o=>o.id.startsWith('rescue-'))??options.filter(o=>o.id.startsWith('rest-')).sort((a,b)=>r.hp[a.id.slice(5)]-r.hp[b.id.slice(5)])[0]??options.find(o=>o.id.startsWith('medic-'))??options.find(o=>o.id.startsWith('study-'))??options.find(o=>o.id==='leave')):options.find(o=>o.id==='leave');
+    const camp=choice??options[0];if(['supported','guarded','adaptive'].includes(policy)&&options.some(o=>o.id.startsWith('rescue-')))assert.ok(camp.id.startsWith('rescue-'));assert.ok(chooseCamp(r,camp.id));(row.camps??=[]).push(camp.id);}
    const options=routeOptions(r);assert.ok(options.length);
    assert.ok(enterNode(r,options[(seed+stage)%options.length]));
   }
