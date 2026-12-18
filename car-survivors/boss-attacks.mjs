@@ -9,7 +9,7 @@ export function tickBossAttack(s,e,dt){
  const def=bossDefs[e.kind];if(!def||e.hp<=0||e.entry||e.frozen>0)return;
  e.bossCooldown=Math.max(0,(e.bossCooldown??3)-dt);
  e.bossRecovery=Math.max(0,(e.bossRecovery||0)-dt);
- if(e.bossWindup||e.bossRecovery>0||e.warning>0||e.chargeTime>0||e.bossCooldown>0||Math.hypot(e.x-s.p.x,e.z-s.p.z)>def.range)return;
+ if(e.bossWindup||e.bossRecovery>0||e.warning>0||e.chargeTime>0||e.abilityRecovery>0||e.bossCooldown>0||Math.hypot(e.x-s.p.x,e.z-s.p.z)>def.range)return;
  const warnings=s.bossWarnings??=[];
  if(warnings.length>=BOSS_WARNING_CAP)return;
  const plan=planBossAttack(s,e);

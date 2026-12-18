@@ -40,7 +40,7 @@ const live=createCampaignFixture(),session=live.roadSession,g=session.road.map.g
 let fixture;
 for(const a of g.nodes){for(const b of g.nodes){
  const d=Math.hypot(b.x-a.x,b.z-a.z);
- if(d<19||d>24||!session.road.contains(a,2)||!session.road.contains(b,2))continue;
+ if(d<19||d>21||!session.road.contains(a,2)||!session.road.contains(b,2))continue;
  const q=reachablePursuitTarget(session.road,a,b,2);
  if(q&&Math.hypot(q.x-b.x,q.z-b.z)<.01){fixture={a,b};break}
 }if(fixture)break}
@@ -55,3 +55,33 @@ for(let i=0;i<120;i++){
 }
 assert.ok(peak>7&&peak<=13.2,'live road pursuit speed '+peak);
 console.log('Live road navigation rear pressure peak '+peak.toFixed(2)+' units/s; road clearance retained');
+
+// Redline only announces reachable attacks. Recovery is a punish window,
+// including a longer penalty for driving into a road boundary after a dodge.
+const {canStartCharge,abilitySpeed}=await import('./enemy-abilities.mjs');
+const {enemyCue}=await import('./enemy-art.mjs');
+const charge={kind:'charger',size:.68,hp:10,speed:10,velocity:0,x:a.x,z:a.z,yaw:live.p.yaw,abilityCooldown:0};
+assert.equal(canStartCharge(session.road,charge,live.p),true);
+let blockedTarget;
+for(let i=0;i<32;i++){
+ const angle=i*Math.PI/16,q={x:a.x+Math.sin(angle)*20,z:a.z+Math.cos(angle)*20};
+ if(!canStartCharge(session.road,charge,q)){blockedTarget=q;break}
+}
+assert.ok(blockedTarget,'blocked charge fixture');
+Object.assign(live.p,blockedTarget);tickAbility(live,charge,.01);
+assert.ok(!charge.warning,'blocked lane does not start warning');
+Object.assign(live.p,b);charge.abilityCooldown=0;tickAbility(live,charge,.01);
+assert.ok(charge.warning>0);tickAbility(live,charge,1);
+assert.ok(charge.chargeTime>0);tickAbility(live,charge,2);
+assert.equal(charge.abilityRecovery,abilityDefs.charge.recovery);
+assert.equal(enemyCue(charge).mode,'recovery');
+charge.rearPressure=1;charge.rearSpeedCap=20;
+assert.equal(pursuitSpeed(charge),10);
+assert.equal(abilitySpeed(charge),abilityDefs.charge.recoverySpeed);
+tickAbility(live,charge,2);assert.equal(charge.abilityRecovery,0);
+charge.chargeTime=5;charge.chargeYaw=Math.atan2(blockedTarget.x-a.x,blockedTarget.z-a.z);
+for(let i=0;i<300&&charge.chargeTime>0;i++)moveCommittedAbility(session.road,charge,1/60,vehicleClearance(charge));
+assert.equal(charge.chargeTime,0);
+assert.equal(charge.abilityRecovery,abilityDefs.charge.wallRecovery);
+assert.ok(session.road.contains(charge,vehicleClearance(charge)));
+console.log('Charge decision, normal and collision recovery, rear boost suppression and recovery cues passed');

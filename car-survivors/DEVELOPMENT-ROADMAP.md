@@ -9,7 +9,7 @@ Current priority: game feel and frequent player interactions first. The P1–P14
 | P1 | Driving feel, handling, engine audio | Initial implementation; live tuning pending |
 | P2 | Ramming, collisions, destruction feedback | Implemented and focused tests passed; live feel pending |
 | P3 | Weapon firing behavior, animation, VFX and audio | Initial base identity and feedback pass implemented; live polish pending |
-| P4 | Enemy intelligence and combat reactions | Pursuit/interception and specialist mechanics implemented; tuning and reactions remain |
+| P4 | Enemy intelligence and combat reactions | Road-aware charge decisions and post-charge recovery implemented; live tuning pending |
 | P5 | Bosses, specialists and encounter composition | Boss identity implemented; full encounter effectiveness pending |
 | P6 | Environmental atmosphere and weather | Rain parallax, movement, audio and visual atmosphere remain |
 | P7 | Radiation objectives and battlefield interactions | Radiation implemented on all six maps; live navigation and presentation pending |
@@ -422,3 +422,9 @@ Base Sentry Turret now deploys for four seconds at a five-second base interval, 
 Eight base projectile weapons (Machine Gun, Rocket Pod, Scattergun, Returning Saw, Ricochet Cannon, Seeker Missiles, Tailgun, Crossfire) now emit from the shared mounted muzzle rather than the player's center. Very close targets use center fallback to avoid skipping them; out-of-road tips clamp to valid road. Targeted volleys re-aim from the actual launch point, maintaining base spread/count/damage. Aiming persists during cooldown, with rate-limited tracking and exact aim on activation. Shared 3D projectile height blends from muzzle to flight plane, 2D uses the same planar geometry. Separate muzzle fans/exhaust colors for rocket, seeker, ricochet and scatter, weapon-weight recoil and Machine Gun reload motion read actual weapon states. Existing evolution projectile controllers and coordinated systems are retained. Base projectile and mine saturation no longer emits false activation when the corresponding pool is full.
 
 Dedicated P3 regression verifies fuel charge/active/recharge (including stationary/teleport/stall and HUD), sentry deployment and actual cadence, base muzzle/shot congruence, near-target fallback, reload pose and pool saturation. Updated legacy assertions to match intentional delayed sentry firing and actual fuel recovery state. All 207 arsenal cases and 750 rank transitions passed, plus core gameplay assertion block, evolution/compound controllers, War Convoy, QA, impact feedback, authored combat geometry, combat readability and standalone audio suites. Dedicated live VFX/audio playback and full-duration balance remain pending; no local Chromium binary. No other game changes.
+
+### P4: committed charge counterplay
+
+Redline and Overlord check a clearance-aware direct approach before telegraphing charges; blocked lanes retry after .30 seconds while normal navigation continues. Once announced, the heading remains committed. Natural completion produces 1.15 seconds of recovery; a boundary collision produces 1.65 seconds. Recovery suppresses rear catch-up, limits movement to 45% of base speed, dims ability lamps and releases unsuitable formation leaders. Overlord cannot initiate a missile pattern during this window. Relocation clears the transient recovery state. Existing base health, damage and speed tuning is unchanged.
+
+Focused regression covers reachable/blocked initiation, committed heading, wall and natural recovery, boost suppression, recovery cues, road clearance, specialist and boss behavior. Initial values require live playtesting; the next priorities remain encounter composition and boss counterplay (P5).

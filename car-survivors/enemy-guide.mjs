@@ -8,7 +8,7 @@ export const enemyGuide=[
  ['truck','Heavy Truck','Slow, heavy traffic. Avoid sustained contact.'],
  ['interceptor','Interceptor','Blue fins. Cuts ahead along a feasible road route.'],
  ['armored',specialists.armored.name,'Armored nose and side plates. Resists damage and ramming.'],
- ['charger',specialists.charger.name,'Twin orange boosters. Sidestep the announced charge lane.'],
+ ['charger',specialists.charger.name,'Twin orange boosters. Sidestep the announced charge lane, then attack during its slow recovery.'],
  ['repairer',specialists.repairer.name,'Green roof cross. Repairs nearby injured allies, so prioritize it.'],
  ['jammer',specialists.jammer.name,'Purple radar rack. Leave its warning ring before the Nitro-disabling pulse.'],
  ['bomber',specialists.bomber.name,'Paired amber explosive packs. Escape the blast ring during its fuse.'],

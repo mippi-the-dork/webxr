@@ -74,8 +74,8 @@ export function tickEnemyFormations(enemies,player,dt){
   f.remaining-=dt;
   const leader=leaders.get(f.leaderId);
   const near=Math.hypot(e.x-player.x,e.z-player.z)<(f.identity==='heavy'?17:14);
-  if(f.remaining<=0||!leader||leader.hp<=0||leader.frozen>0||leader.warning>0||leader.chargeTime>0||near||e.hp<=0||e.entry){e.formation=null;continue}
-  if(f.role==='leader'||e.kind==='interceptor'||e.frozen>0||e.warning>0||e.chargeTime>0)continue;
+  if(f.remaining<=0||!leader||leader.hp<=0||leader.frozen>0||leader.warning>0||leader.chargeTime>0||leader.abilityRecovery>0||near||e.hp<=0||e.entry){e.formation=null;continue}
+  if(f.role==='leader'||e.kind==='interceptor'||e.frozen>0||e.warning>0||e.chargeTime>0||e.abilityRecovery>0)continue;
   const distance=Math.hypot(e.x-leader.x,e.z-leader.z);
   if(distance>18){e.formation=null;continue}
   const yaw=leader.yaw||0,ahead=clamp(leader.velocity||0,0,12)*.25;

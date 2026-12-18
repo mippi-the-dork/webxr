@@ -5,6 +5,20 @@ import {specialists,abilityDefs} from './enemy-data.mjs';
 import {resolveSweptRoadDisplacement} from './road-sweep.mjs';
 import {approach,handling} from './handling.mjs';
 import {oilHandling} from './status-effects.mjs';
+import {reachablePursuitTarget} from './road-flow-destination.mjs';
+import {vehicleClearance} from './vehicle-drive.mjs';
+
+// Do not commit to a charge across an island or solid road obstacle. A
+// target near the road edge is still attackable within vehicle clearance.
+export function canStartCharge(road,e,p){
+ if(!road||!road.contains(e,vehicleClearance(e)))return false;
+ const margin=vehicleClearance(e),q=reachablePursuitTarget(road,e,p,margin);
+ return !!q&&Math.hypot(q.x-p.x,q.z-p.z)<=margin+.25;
+}
+function finishCharge(e,blocked=false){
+ e.chargeTime=0;e.chargeYaw=undefined;
+ e.abilityRecovery=blocked?abilityDefs.charge.wallRecovery:abilityDefs.charge.recovery;
+}
 
 export function tickAbility(s,e,dt){
  const type=specialists[e.kind]?.ability,def=abilityDefs[type];
@@ -14,7 +28,8 @@ export function tickAbility(s,e,dt){
   if(e.warning>0||e.chargeTime>0){e.warning=0;e.chargeTime=0;e.chargeYaw=undefined;e.abilityCooldown=Math.max(2,e.abilityCooldown||0);e.velocity=0}
   return;
  }
- if(e.bossWindup||e.bossRecovery>0)return;
+ e.abilityRecovery=Math.max(0,(e.abilityRecovery||0)-dt);
+ if(e.bossWindup||e.bossRecovery>0||e.abilityRecovery>0)return;
  const d=Math.hypot(e.x-s.p.x,e.z-s.p.z);
  e.abilityCooldown=Math.max(0,(e.abilityCooldown??2)-dt);
  if(e.warning>0){
@@ -34,9 +49,10 @@ export function tickAbility(s,e,dt){
   }
   return;
  }
- if(e.chargeTime>0){e.chargeTime=Math.max(0,e.chargeTime-dt);return}
+ if(e.chargeTime>0){e.chargeTime=Math.max(0,e.chargeTime-dt);if(!e.chargeTime)finishCharge(e);return}
  if(e.abilityCooldown>0)return;
  if(def.windup&&d<def.range){
+  if(type==='charge'&&!canStartCharge(s.roadSession?.road,e,s.p)){e.abilityCooldown=.3;return}
   if(s.bossWarnings?.some(q=>q.owner===e&&q.life>0))return;
   e.warning=def.windup;e.velocity=0;
   if(type==='charge'){e.chargeYaw=Math.atan2(s.p.x-e.x,s.p.z-e.z);e.yaw=e.chargeYaw}
@@ -55,7 +71,7 @@ export function tickAbility(s,e,dt){
   if(injured.length)sound(s,'enemy-repair',e.x,e.z);
  }
 }
-export function abilitySpeed(e){return e.warning>0||e.bossWindup?0:e.chargeTime>0?abilityDefs.charge.multiplier:e.bossRecovery>0?.55:1}
+export function abilitySpeed(e){return e.warning>0||e.bossWindup?0:e.chargeTime>0?abilityDefs.charge.multiplier:e.bossRecovery>0?.55:e.abilityRecovery>0?abilityDefs.charge.recoverySpeed:1}
 // Committed charges bypass homing, but not collision, handling or oil.
 export function moveCommittedAbility(road,e,dt,margin){
  if(e.warning>0||e.bossWindup){e.velocity=0;return true}
@@ -66,6 +82,6 @@ export function moveCommittedAbility(road,e,dt,margin){
  const end={x:e.x+Math.sin(e.yaw)*e.velocity*dt,z:e.z+Math.cos(e.yaw)*e.velocity*dt};
  const q=resolveSweptRoadDisplacement(road,e,end,{margin});
  Object.assign(e,q.point);e.velocity*=q.retention;
- if(q.blocked){e.chargeTime=0;e.velocity=0}
+ if(q.blocked){finishCharge(e,true);e.velocity=0}
  return true;
 }

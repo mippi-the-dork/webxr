@@ -196,7 +196,7 @@ export function recycleRoadEnemies(road,points,view,player,enemies,now,{random=M
   const p=roadSpawnPosition(road,points,view,player,slot.margin,{random,occupied:occupied.filter(q=>q!==slot),padding:spawnPadding,maxDistance:Math.min(150,recycleDistance-8),profile:spawnProfile});
   if(profile)mark=profile.phase('positionSearch',mark);
   if(!p){unavailable++;continue}
-  Object.assign(e,p,{velocity:0,kx:0,kz:0,headingReady:false,formation:null,formationTarget:null,roadBypass:null,warning:0,chargeTime:0,chargeYaw:undefined,rearPressure:0,rearSpeedCap:0,abilityCooldown:2,bossWindup:false,bossRecovery:0,bossCooldown:3,recycledAt:now});
+  Object.assign(e,p,{velocity:0,kx:0,kz:0,headingReady:false,formation:null,formationTarget:null,roadBypass:null,warning:0,chargeTime:0,chargeYaw:undefined,abilityRecovery:0,rearPressure:0,rearSpeedCap:0,abilityCooldown:2,bossWindup:false,bossRecovery:0,bossCooldown:3,recycledAt:now});
   e.yaw=Math.atan2(player.x-e.x,player.z-e.z);
   slot.x=e.x;slot.z=e.z;moved++;
   onRecycle(e);

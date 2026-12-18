@@ -20,7 +20,7 @@ export function enemyColor(e){
 
 // Shared by behavior and warning presentation.
 export const abilityDefs=Object.freeze({
- charge:{range:22,windup:.65,duration:1.4,multiplier:1.85,cooldown:5},
+ charge:{range:22,windup:.65,duration:1.4,multiplier:1.85,cooldown:5,recovery:1.15,wallRecovery:1.65,recoverySpeed:.45},
  bomb:{range:9,windup:1,radius:5,cooldown:6},
  jam:{range:10,windup:.85,radius:10,cooldown:5},
  repair:{range:40,radius:9,cooldown:4}

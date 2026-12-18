@@ -94,13 +94,13 @@ export function enemyCue(e,bossProgress){
  if(warn!==null)return {mode:'windup',ability:.65+.35*warn,boss:0};
  if(e.chargeTime>0)return {mode:'charge',ability:1,boss:0};
  if(bossProgress!==undefined)return {mode:'boss',ability:0,boss:.65+.35*bossProgress};
- if(e.bossRecovery>0)return {mode:'recovery',ability:0,boss:0};
+ if(e.bossRecovery>0||e.abilityRecovery>0)return {mode:'recovery',ability:0,boss:0};
  if(e.kind==='repairer'&&e.abilityCooldown>3.65)return {mode:'repair',ability:1,boss:0};
  return {mode:'idle',ability:0,boss:0};
 }
 const blend=(from,to,t)=>{let c=0;for(const shift of [0,8,16])c|=Math.round(((from>>shift)&255)*(1-t)+((to>>shift)&255)*t)<<shift;return c};
 export function enemySignalColor(signal,cue,time=0){
- if(cue.mode==='recovery'&&signal.channel==='boss')return blend(signal.color,0x423c38,.72);
+ if(cue.mode==='recovery'&&['boss','ability'].includes(signal.channel))return blend(signal.color,0x423c38,.72);
  if(cue.mode==='frozen')return blend(signal.color,0x81c6e5,.74);
  const strength=cue[signal.channel]||0;
  // Lamps retain their signature color while inactive; a tell pulses brighter,
