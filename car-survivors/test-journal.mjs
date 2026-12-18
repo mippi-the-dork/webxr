@@ -3,6 +3,7 @@ import {recipes} from './recipes.mjs';
 import {freshProfile} from './profile.mjs';
 import {allWeapons} from './weapon-data.mjs';
 import {journalRecipeView,journalWeaponView,journalWeaponUnlocked} from './journal.mjs';
+import {unlockRows} from './unlock-board.mjs';
 
 const profile=freshProfile();
 const recipe=id=>recipes.find(r=>r.result===id);
@@ -89,4 +90,42 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(unlockedAdvanced.desc,weapon('bulletstorm').desc);
 }
 
-console.log('Journal: locked recipe masking, ingredient familiarity, unlocked formulas and weapon descriptions passed');
+// The Unlocks screen uses the same masking rules as the Journal.
+{
+ const p=freshProfile();
+ const row=id=>unlockRows(p).find(r=>r.id===id);
+ const pulse=row('pulse');
+ assert.equal(pulse.name,'???');
+ assert.equal(pulse.icon,'lock');
+ assert.equal(pulse.desc,weapon('pulse').desc);
+ assert.ok(pulse.requirement.length>0);
+ assert.equal(pulse.requirement.includes('Shock Coil'),false,'locked weapon name is not leaked by requirement');
+
+ const bulletstorm=row('bulletstorm');
+ assert.equal(bulletstorm.name,'???');
+ assert.equal(bulletstorm.icon,'lock');
+ assert.equal(bulletstorm.desc,weapon('bulletstorm').desc);
+ assert.equal(bulletstorm.requirement.includes('Bulletstorm'),false,'locked evolution name is not leaked');
+ assert.equal(bulletstorm.requirement.includes('Machine Gun R8'),true,'available ingredient stays familiar');
+ assert.deepEqual(bulletstorm.ingredients.map(i=>i.icon),['gun','velocity']);
+
+ const roadHammer=row('road-hammer');
+ assert.equal(roadHammer.name,'???');
+ assert.equal(roadHammer.icon,'lock');
+ assert.equal(roadHammer.requirement.includes('Road Hammer'),false);
+ assert.equal(roadHammer.requirement.includes('Road Drill'),false);
+ assert.equal(roadHammer.requirement.includes('Shock Ram'),false);
+ assert.deepEqual(roadHammer.ingredients.map(i=>i.icon),['lock','lock','nitro-recycler']);
+
+ p.weaponUnlocks=['pulse'];
+ assert.equal(row('pulse').name,'Shock Coil');
+ assert.equal(row('pulse').icon,'pulse');
+ p.advanced=['road-hammer'];
+ const unlocked=row('road-hammer');
+ assert.equal(unlocked.name,'Road Hammer');
+ assert.equal(unlocked.icon,'road-hammer');
+ assert.equal(unlocked.requirement.includes('Road Hammer'),true);
+ assert.deepEqual(unlocked.ingredients.map(i=>i.icon),['road-drill','shock-ram','nitro-recycler']);
+}
+
+console.log('Journal and Unlocks: locked masking, ingredient familiarity, unlocked formulas and weapon descriptions passed');

@@ -970,3 +970,48 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   flex: 1 1 100%;
   padding-left: 38px;
 }
+
+.unlock-formula {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+}
+
+.unlock-formula-result,
+.unlock-formula-part {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.unlock-formula-result {
+  font-weight: 700;
+  color: #f3dcc0;
+  font-size: 15px;
+}
+
+.unlock-formula svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  color: #f0bf69;
+}
+
+.unlock-formula-part svg {
+  color: #c9b39d;
+}
+
+.unlock-formula-part[title^="Locked"] svg {
+  color: #8d817d;
+}
+
+.unlock-card.locked .unlock-formula-result,
+.unlock-card.locked .unlock-formula-result svg {
+  color: #a99b96;
+}
+
+.unlock-card .unlock-desc {
+  color: #bfb2aa;
+  font-size: 12px;
+}
