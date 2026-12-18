@@ -399,7 +399,7 @@ test('A6 matched deployment tactical identity study',()=>{
 });
 
 test('A6 live expedition attrition pilot',()=>{
- for(const length of [12,24,36])for(const policy of ['recover','upgrade'])for(let seed=1;seed<=4;seed++){
+ for(const length of [12,24,36])for(const policy of ['recover','upgrade','supported'])for(let seed=1;seed<=4;seed++){
   const r=newExpedition(seed,null,length),history=[];
   for(let stage=0;stage<length;stage++){
    const s=r.battle,startHP=playerHP(s);
@@ -424,10 +424,11 @@ test('A6 live expedition attrition pilot',()=>{
    assert.ok(settleBattle(r));
    if(r.status==='defeat')break;
    const offers=rewardOptions(r);
-   const reward=policy==='upgrade'&&row.endHP>=startHP*.6?offers.find(id=>id!=='recover'&&id!=='skip')??offers[0]:offers.includes('recover')?'recover':offers[0];
+   const reward=(policy==='upgrade'||policy==='supported')&&row.endHP>=startHP*.6?offers.find(id=>id!=='recover'&&id!=='skip')??offers[0]:offers.includes('recover')?'recover':offers[0];
    assert.ok(chooseReward(r,reward));row.reward=reward;
    if(r.status==='victory')break;
-   for(let i=0;campOptions(r).length&&i<4;i++){const options=campOptions(r);assert.ok(chooseCamp(r,options.find(o=>o.id==='leave')?.id??options[0].id));}
+   for(let i=0;campOptions(r).length&&i<4;i++){const options=campOptions(r);const choice=policy==='supported'?(options.find(o=>o.id.startsWith('rescue-'))??options.filter(o=>o.id.startsWith('rest-')).sort((a,b)=>r.hp[a.id.slice(5)]-r.hp[b.id.slice(5)])[0]??options.find(o=>o.id.startsWith('medic-'))??options.find(o=>o.id.startsWith('study-'))??options.find(o=>o.id==='leave')):options.find(o=>o.id==='leave');
+    const camp=choice??options[0];assert.ok(chooseCamp(r,camp.id));(row.camps??=[]).push(camp.id);}
    const options=routeOptions(r);assert.ok(options.length);
    assert.ok(enterNode(r,options[(seed+stage)%options.length]));
   }
