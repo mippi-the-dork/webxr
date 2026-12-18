@@ -38,9 +38,9 @@ export function loadProfile(storage){try{return sanitize(JSON.parse(storage.getI
 export function saveProfile(storage,p){try{storage.setItem(KEY,JSON.stringify(p));return true}catch{return false}}
 export function cost(g,rank){return g.price*(rank+1)}
 export function garageGate(p,g){if(!g?.targets)return null;const n=p.ranks?.[g.id]||0;if(n>=g.max)return null;const target=g.targets[n],value=gateProgress(p,g.metric);return {target,value,met:value>=target}}
-export function garageRequirement(p,g){const gate=garageGate(p,g);if(!gate)return '';const amount=gate.target.toLocaleString('en-US'),have=Math.floor(Math.min(gate.value,gate.target)).toLocaleString('en-US');return (g.slot==='weapon'?'Destroy '+amount+' enemies across runs ('+have+'/'+amount+')':'Reach level '+amount+' in a run ('+have+'/'+amount+')')}
-export function weaponSlots(p){return Math.min(SLOT_PROGRESSION.max,SLOT_PROGRESSION.base+garage.filter(g=>g.slot==='weapon'&&(p.ranks?.[g.id]||0)>0).length)}
-export function equipmentSlots(p){return Math.min(SLOT_PROGRESSION.max,SLOT_PROGRESSION.base+garage.filter(g=>g.slot==='equipment'&&(p.ranks?.[g.id]||0)>0).length)}
+export function garageRequirement(p,g){if(!g?.targets)return '';const gate=garageGate(p,g);if(!gate)return '';const have=Math.floor(Math.min(gate.value,gate.target)).toLocaleString('en-US'),target=gate.target.toLocaleString('en-US');return (g.slot==='weapon'?'total wrecks ':'reach level ')+have+'/'+target}
+export function weaponSlots(p){return Math.min(SLOT_PROGRESSION.max,SLOT_PROGRESSION.base+garage.filter(g=>g.slot==='weapon'&&(p.ranks?.[g.id]||0)>0&&!p.disabled?.includes(g.id)).length)}
+export function equipmentSlots(p){return Math.min(SLOT_PROGRESSION.max,SLOT_PROGRESSION.base+garage.filter(g=>g.slot==='equipment'&&(p.ranks?.[g.id]||0)>0&&!p.disabled?.includes(g.id)).length)}
 export function slotCounts(p){return {weaponSlots:weaponSlots(p),equipmentSlots:equipmentSlots(p)}}
 export function buy(p,id){const g=garage.find(g=>g.id===id),n=p.ranks[id]||0;if(!g||n>=g.max||p.scrap<cost(g,n))return false;const gate=garageGate(p,g);if(gate&&!gate.met)return false;p.scrap-=cost(g,n);p.ranks[id]=n+1;return true}
 export function refund(p){let sum=0;for(const g of garage){const n=p.ranks[g.id]||0;sum+=g.price*n*(n+1)/2}p.scrap+=sum;p.ranks={};p.disabled=[];return sum}

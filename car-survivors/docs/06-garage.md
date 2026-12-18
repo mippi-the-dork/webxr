@@ -39,7 +39,7 @@ All Garage costs are double their original values: the 32 stat upgrades use doub
 
 Every profile starts with 4 weapon slots and 4 equipment slots. Eight separate Garage purchases (four per track) each add one slot, up to 8+8. Each tier has its own unlock condition and price:
 
-- **Weapon Rack I–IV** - gated by lifetime wrecks: 1,000 / 4,000 / 10,000 / 20,000. Prices 800 / 1,600 / 2,400 / 3,200 Scrap.
+- **Weapon Rack I–IV** - gated by lifetime wrecks ("total wrecks 0/1,000" style progress): 1,000 / 4,000 / 10,000 / 20,000. Prices 800 / 1,600 / 2,400 / 3,200 Scrap.
 - **Equipment Rack I–IV** - gated by highest run level: 20 / 40 / 60 / 80. Prices 800 / 1,600 / 2,400 / 3,200 Scrap.
 
 All eight are refunded by Refund all, apply to the next run, and are not stat bonuses. Single Weapon mode keeps its 1 weapon slot regardless of purchased capacity; equipment slots still apply. Values live in `SLOT_PROGRESSION` in `tuning.mjs`. Legacy saves with `weaponSlots`/`equipmentSlots` track ranks migrate to the equivalent tier purchases.
