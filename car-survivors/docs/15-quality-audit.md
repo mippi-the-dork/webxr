@@ -5,7 +5,7 @@ Move from feature accumulation to quality of player decisions, encounter readabi
 
 ## Current baseline
 - Six stages and six run modes, separate authored encounter schedules, stage-specific hazards and road obstacles. Five ordinary 30-minute circuits and one 10-minute Training Circuit.
-- 50 vehicle definitions, five currently available without purchase gates (Prototype 18 deliberately changed earlier starter scope); 32 finite Garage upgrades. The older design contract says 20 starting vehicles; do not silently change current gates or existing saves. Resolve desired starter policy before a progression rebalance.
+- 50 vehicle definitions, five currently available without purchase gates (Prototype 18 deliberately changed earlier starter scope); 32 finite stat upgrades plus 2 independent slot tracks (Weapon Rack, Equipment Rack) in the Garage. The older design contract says 20 starting vehicles; do not silently change current gates or existing saves. Resolve desired starter policy before a progression rebalance.
 - 30 base weapon behaviors, 39 advanced weapons including eight composite evolutions, equipment compatibility filtering, consumed ingredient reacquisition, unique currently owned items.
 - 13 enemy definitions: six core types and seven specialists. Shared track-relative steering, convoy and roadblock formations, seven specialist records, three ranged boss attack definitions.
 - Shared simulation; 2D and 3D renderers; gesture-gated audio, six stage recordings, persistent category settings, optional computer voice. Automated smoke tests are not an assessment of visual quality, real-time sound quality or human enjoyment.

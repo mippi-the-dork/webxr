@@ -27,7 +27,7 @@ export function applyRunDraft(s,d){
  if(s.settled||s.victory||s.p.hp<=0)throw Error('Run has already ended');
  const old=runDraft(s),time=finite(d.time,0,s.rules.endless?86400:s.rules.duration,'Elapsed time'),level=int(d.level,1,10000,'Level');
  const xp=finite(d.xp,0,1e8,'XP'),scrap=int(d.scrap,0,1e9,'Scrap'),kills=int(d.kills,0,1e9,'Wrecks');
- const arms=inventory(d.weapons,allWeapons,s.rules.slots,level),gear=inventory(d.equipment,equipment,6,level);
+ const arms=inventory(d.weapons,allWeapons,s.rules.slots,level),gear=inventory(d.equipment,equipment,s.rules.equipmentSlots||4,level);
  const ranks=Object.fromEntries([...arms,...gear].map(q=>[q.id,q.rank])),stats=derive(ranks,s.bonuses);
  // Explicit resource edits must fit resulting stats. If only the build changes,
  // refresh retains its ordinary behavior (including health/capacity gains).

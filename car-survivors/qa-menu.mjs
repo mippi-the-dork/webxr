@@ -49,7 +49,7 @@ export function createQAMenu(){
    const resources=group(body,'Resources',true);
    field(resources,'Current health',d,'hp',{min:0,step:'any'});field(resources,'Current Nitro',d,'nitro',{step:'any'});field(resources,'Run Scrap',d,'scrap');field(resources,'Wrecks',d,'kills');
    for(const k of ['reroll','skip','banish'])field(resources,k[0].toUpperCase()+k.slice(1),d.tokens,k,{max:9999});
-   slots(group(body,'Weapons',true),d,'weapons',allWeapons,s.rules.slots,true);slots(group(body,'Equipment',true),d,'equipment',equipment,6,false);
+   slots(group(body,'Weapons',true),d,'weapons',allWeapons,s.rules.slots,true);slots(group(body,'Equipment',true),d,'equipment',equipment,s.rules.equipmentSlots||4,false);
    body.append(el('p','qa-note','Select any weapon or evolution directly. Overclock ranks require level 25. Unchanged weapons retain their active timers.'));
   },d=>applyRunDraft(s,d),close);
  }
@@ -65,7 +65,7 @@ export function createQAMenu(){
    const stage=group(body,'Stage records');
    for(const v of stages){const r=d.stageRecords[v.id]||{best:0,wins:0},onChange=()=>d.stageRecords[v.id]=r;field(stage,v.name+' best (s)',r,'best',{onChange});field(stage,v.name+' wins',r,'wins',{onChange})}
    const garageGroup=group(body,'Garage upgrades');
-   for(const g of garage){field(garageGroup,g.name,d.ranks,g.id,{max:g.max});check(garageGroup,g.name+' enabled',!d.disabled.includes(g.id),on=>membership(d,'disabled',g.id,!on))}
+   for(const g of garage){field(garageGroup,g.name,d.ranks,g.id,{max:g.max});if(!g.slot)check(garageGroup,g.name+' enabled',!d.disabled.includes(g.id),on=>membership(d,'disabled',g.id,!on))}
    const owned=group(body,'Vehicles');
    for(const v of vehicles.filter(v=>v.metric)){
     const l=el('label','qa-field');l.append(el('span','',v.name),select([['locked','Locked'],['eligible','Eligible'],['owned','Owned']],d.owned.includes(v.id)?'owned':d.unlocked.includes(v.id)?'eligible':'locked',value=>{membership(d,'unlocked',v.id,value!=='locked');membership(d,'owned',v.id,value==='owned')},v.name+' ownership'));owned.append(l);

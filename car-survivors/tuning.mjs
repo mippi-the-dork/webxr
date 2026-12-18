@@ -181,13 +181,25 @@ export const STAGES = [
 ];
 
 export const MODES = [
-  { id: 'normal', name: 'Standard', clock: 1, speed: 1, threat: 0, endless: false, slots: 6, unlock: 0 },
-  { id: 'rush', name: 'Accelerated Clock', clock: 2, speed: 1, threat: 0, endless: false, slots: 6, unlock: 180 },
-  { id: 'high-speed', name: 'High-Speed', clock: 1, speed: 1.5, threat: 0.15, endless: false, slots: 6, unlock: 300 },
-  { id: 'inverted', name: 'Inverted Difficulty', clock: 1, speed: 1, threat: 0.8, endless: false, slots: 6, unlock: 600 },
-  { id: 'endless', name: 'Endless', clock: 1, speed: 1, threat: 0, endless: true, slots: 6, unlock: 1800 },
+  { id: 'normal', name: 'Standard', clock: 1, speed: 1, threat: 0, endless: false, slots: 4, unlock: 0 },
+  { id: 'rush', name: 'Accelerated Clock', clock: 2, speed: 1, threat: 0, endless: false, slots: 4, unlock: 180 },
+  { id: 'high-speed', name: 'High-Speed', clock: 1, speed: 1.5, threat: 0.15, endless: false, slots: 4, unlock: 300 },
+  { id: 'inverted', name: 'Inverted Difficulty', clock: 1, speed: 1, threat: 0.8, endless: false, slots: 4, unlock: 600 },
+  { id: 'endless', name: 'Endless', clock: 1, speed: 1, threat: 0, endless: true, slots: 4, unlock: 1800 },
   { id: 'solo', name: 'Single Weapon', clock: 1, speed: 1, threat: 0, endless: false, slots: 1, unlock: 300 },
 ];
+
+// Permanent inventory progression: every profile starts with 4 weapon and 4
+// equipment slots. Each Garage track independently adds one slot per rank
+// (up to 8+8) after reaching its achievement gate and paying Scrap.
+// Single Weapon mode keeps its rules-level 1 weapon slot regardless of purchases.
+export const SLOT_PROGRESSION = {
+  base: 4,
+  max: 8,
+  basePrice: 400,
+  weapon: { metric: 'kills', targets: [500, 2000, 5000, 10000] },
+  equipment: { metric: 'achievement:maxLevel', targets: [10, 20, 30, 40] },
+};
 
 // ----------------------------------------------------------------------------
 // 7. ROAD HAZARDS

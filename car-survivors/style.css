@@ -766,6 +766,12 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   border-radius: 999px;
 }
 
+.garage-slot-count {
+  font-size: 11px;
+  color: #d6d0bd;
+  font-variant-numeric: tabular-nums;
+}
+
 .garage-item.disabled {
   opacity: 0.55;
 }
