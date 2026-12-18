@@ -375,6 +375,7 @@ import './test-radiation-zone.mjs';
 import './test-war-convoy.mjs';
 import './test-qa-state.mjs';
 import './test-driving-feel.mjs';
+import './test-impact-feedback.mjs';
 import './test-enemy-formations.mjs';
 import './test-enemy-art.mjs';
 import './test-boss-patterns.mjs';

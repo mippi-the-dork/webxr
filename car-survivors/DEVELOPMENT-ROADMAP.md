@@ -7,7 +7,7 @@ Current priority: game feel and frequent player interactions first. The P1–P14
 | Pass | Focus | Status |
 |---|---|---|
 | P1 | Driving feel, handling, engine audio | Initial implementation; live tuning pending |
-| P2 | Ramming, collisions, destruction feedback | Relative-mass eligibility implemented; feedback/polish next |
+| P2 | Ramming, collisions, destruction feedback | Implemented and focused tests passed; live feel pending |
 | P3 | Weapon firing behavior, animation, VFX and audio | 39 evolution transformations implemented; remaining base firing identities and feedback |
 | P4 | Enemy intelligence and combat reactions | Pursuit/interception and specialist mechanics implemented; tuning and reactions remain |
 | P5 | Bosses, specialists and encounter composition | Boss identity implemented; full encounter effectiveness pending |
@@ -126,7 +126,7 @@ Primary information must be visible without a tooltip; secondary details on dema
 | V7 | Planned | Campaign/persistence regression |
 
 ## Next actionable task
-P2: ramming and collision feedback, enemy destruction presentation, impact readability and boost/ram tuning. Continue P1 hands-on handling/audio validation as available; preserve existing road sweeps and Nitro rules. All 39 evolutions and QA editors are implemented. Full-duration difficulty, XP/live presentation and browser acceptance remain outstanding.
+P3: audit and finish base weapon firing/activation identities, mounted animation, VFX and audio. All 39 evolution transformations and crate guarantees already implemented; retain them. Continue live P1/P2 tuning and verification as available. Full-duration difficulty, XP/live presentation and browser acceptance remain outstanding.
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
@@ -398,3 +398,14 @@ Virtual five-gear presentation uses current normal top speed, hysteresis, smooth
 Focused test-driving-feel covers all chassis profiles, speed bounds, acceleration equipment, boost acceleration, braking versus coasting, grip, timestep tolerance, normal gear progression and idle/off state, sampled/procedural audio telemetry and production road movement. Existing vehicle audio regression passed. Live sound and handling feel remain pending.
 
 P1 verification: focused driving, authored collision, ramming, enemy balance and QA-state suites passed; all standalone audio tests and the core gameplay assertion block passed. Integrated campaign stress, sustained combat and all six Dead End modes passed in the broader suite; full-suite completion is not yet confirmed. Chromium wrapper lacks the underlying binary, so visual/audio playback and browser acceptance remain open. Other games untouched.
+
+
+## P2 checkpoint: Collision and destruction feedback
+
+P1 full regression subsequently completed successfully. P2 replaces generic rocket visuals on valid rams with raised directional metal-impact fans, hot contact cores and short-lived fragments. Severity uses impact speed and relative reduced mass, not damage, so large resistant targets still communicate a strong physical hit. Armor resistance >= 50% uses a cooler glancing-metal cue; ordinary enemy contact generates metal impact feedback only after the ordinary damage/shield path accepts the hit. Ram eligibility, velocity reduction, damage, knockback, cooldown, counters, Nitro refunds and evolution triggers are unchanged. Impacts apply bounded, decaying visual-only chassis pitch/roll to the vehicles involved.
+
+Player road sweeps route actual speed lost to the road-collision sound and directional scrape effects, with a 2.5-unit/sec minimum and 0.23-second cooldown. Invalid starts and shallow/low-speed scrapes are silent. Potholes retain their existing speed loss and trigger their own directional feedback. Pre-start road effects now age normally. Camera recoil uses display-only translation capped at 0.48 world units, returns over 0.14–0.23 seconds, and is disabled on reduced-motion preference and inactive/choice/title/outcome screens. 2D and 3D projection/picking use the displayed camera while simulation camera coordinates and road steering frame remain authoritative.
+
+Destruction tiers now scale burst radius, particle composition, duration and cue. Detached wheels/panels use chassis dimensions, two wheels on bikes, none on hover bodies; major wrecks shed additional panels. Existing shared 384-particle and 256-combat-effect budgets and 3D batches remain; player impacts can displace ordinary decor when saturated, and nearby boss wrecks reserve room without evicting impact sparks. Audio admission and aggregation favor player impact strength and preserve enemy warning priority. Sound assets are existing procedural samples, no new asset dependencies. Initial values are provisional.
+
+Focused impact regression covers equal-mass and armored ram damage, accepted/rejected contact and shield/freeze behavior, actual pre-start road sweep, cooldown and potholes, directional geometry, chassis reaction and decay, saturation, camera translation bounds/reduced-motion gate and picking, light/heavy and bike/hover wrecks, audio severity and queue limits. Driving, road collision, ramming, enemy balance, QA state, War Convoy, radiation, combat readability, enemy visual yaw, core gameplay assertions, standalone audio suites and all 207 arsenal cases passed. No Chromium binary available locally; live 2D/3D visual/audio and playtest tuning pending. No other game changes.

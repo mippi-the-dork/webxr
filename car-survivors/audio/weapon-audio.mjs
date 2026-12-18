@@ -6,6 +6,7 @@ const tuning={gun:[.72,1,.12],rear:[.65,.88,.14],broadside:[.75,.83,.16],ricoche
 export function weaponCue(kind,meta){
  if(kind==='wreck'||kind==='explosion'){const tier=destructionTier(kind,meta);return {key:'combat.'+kind+(tier===1?'.small':tier===3?'.large':''),gain:tier===1?.8:tier===3?1.1:1,rate:tier===1?1.12:tier===3?.88:1,interval:tier===3?.25:.15}}
  if(kind==='ram'||kind==='ram-blocked'){const severity=Math.max(0,Math.min(1,meta?.severity??.7));return {key:meta?.road?'combat.collision.road':kind,gain:.55+severity*.5,rate:1.15-severity*.25,interval:.18}}
+ if(kind==='pothole'){const severity=Math.max(0,Math.min(1,meta?.severity??.7));return {key:kind,gain:.55+severity*.45,rate:1.13-severity*.25,interval:.18}}
  if(kind==='projectile-impact')return {key:'combat.projectile.'+(meta?.impact==='heavy'?'heavy':'light'),gain:1,rate:1,interval:.13,optional:true};
  const def=defs.get(meta?.weapon),t=tuning[kind]||[.85,1,.13],advanced=!!def?.advanced;
  if(!def)return {key:kind,gain:tuning[kind]?.[0]??1,rate:tuning[kind]?.[1]??1,interval:tuning[kind]?.[2]??.18};

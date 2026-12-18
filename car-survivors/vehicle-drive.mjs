@@ -43,6 +43,7 @@ export function driveOnRoad(p,input,dt,speed,road,{angle=-Math.PI/2,margin=vehic
  const d=directionFromFrame(input.x,input.y,angle);
  let contact;
  advanceVehicle(p,d.x,d.z,dt,speed,q=>{contact=(road.boundary?resolveSweptRoadDisplacement:resolveRoadDisplacement)(road,{x:p.x,z:p.z},q,{margin});q.x=contact.point.x;q.z=contact.point.z;return true},{boosting});
+ contact.impactSpeed=p.velocity;contact.margin=margin;
  p.velocity*=contact.retention;
  return contact;
 }

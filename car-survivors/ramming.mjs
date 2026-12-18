@@ -1,7 +1,7 @@
 import {recordCompositeRam} from './composite-combat.mjs';
 import {releaseNitroWrath} from './evolution-traffic.mjs';
 import {noteDamage} from './damage-feedback.mjs';
-import {sound} from './audio-events.mjs';
+import {impactFeedback,impactSeverity,collisionPoint} from './impact-feedback.mjs';
 import {enemyHit} from './stats.mjs';
 import {chassis} from './chassis.mjs';
 
@@ -39,18 +39,21 @@ export function contact(s,e,dt){
  if(canRam(s,e)){
   e.ramCooldown=RAM_COOLDOWN;
   const mass=p.mass||1,other=e.mass||1,ratio=mass/other;
+  const speed=p.velocity,point=collisionPoint(p,e);
   const damage=(p.velocity/12)*4*mass*v.ramPower*ramMassMultiplier(mass,other),before=e.hp;
   e.hp-=damage*(1-Math.min(1,Math.max(0,e.ramResistance||0)));noteDamage(e,before);
   if(s.metrics)s.metrics.ramDamage+=Math.min(before,before-e.hp);
   const n=Math.max(.001,d),force=18*Math.min(2.5,ratio);
   e.kx=(e.kx||0)+dx/n*force;e.kz=(e.kz||0)+dz/n*force;
   p.velocity*=1-Math.min(.45,.16*other/mass);
-  s.rams=(s.rams||0)+1;sound(s,'ram',e.x,e.z,{severity:Math.min(1,damage/18)});
+  s.rams=(s.rams||0)+1;impactFeedback(s,'ram',point,impactSeverity(speed,mass,other),{armor:(e.ramResistance||0)>=.5,target:e});
   if(e.hp<=0)s.ramKills=(s.ramKills||0)+1;
   if(e.hp<before){releaseNitroWrath(s,e);recordCompositeRam(s)}
-  if(s.effects.length<200)s.effects.push({x:e.x,z:e.z,radius:1.4,kind:'rocket',life:.2,total:.2});
   return true
  }
- if(!e.frozen&&e.hp>0)enemyHit(s,'contact',(e.contact??20)*(1-Math.min(.75,v.impactResistance||0)),e);
+ if(!e.frozen&&e.hp>0){
+  const accepted=enemyHit(s,'contact',(e.contact??20)*(1-Math.min(.75,v.impactResistance||0)),e);
+  if(accepted){const point=collisionPoint(p,e),closing=Math.abs((p.velocity||0)*Math.cos((p.yaw||0)-Math.atan2(point.nx,point.nz))-(e.velocity||0)*Math.cos((e.yaw||0)-Math.atan2(point.nx,point.nz)));impactFeedback(s,'contact',point,Math.max(.18,impactSeverity(closing,p.mass||1,e.mass||1)),{target:e})}
+ }
  return false
 }

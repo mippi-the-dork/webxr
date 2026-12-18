@@ -1,8 +1,8 @@
 import {chevronEnds} from './rail-wave.mjs';
 import {attackBoundary,CRYO_DOT,BOOST_DOT} from './damage-footprint.mjs';
 import {muzzleOrigin} from './weapon-art.mjs';
-import {burstParticles,tickPyro,vehicleDebris} from './pyro.mjs';
-import {sound} from './audio-events.mjs';
+import {burstParticles,tickPyro,vehicleDebris,reserveWreckParticles} from './pyro.mjs';
+import {sound,destructionTier} from './audio-events.mjs';
 import {specialists,abilityDefs} from './enemy-data.mjs';
 import {vehicleClearance} from './vehicle-drive.mjs';
 import {sweepRoadBoundary} from './road-sweep.mjs';
@@ -45,16 +45,35 @@ export function emitFX(s,kind,x,z,options={}){
   if(victim<0)return false;
   list.splice(victim,1);
  }
- if(shapeIsExplosion(kind,options))burstParticles(s,x,z,options.radius,kind);
+ if(shapeIsExplosion(kind,options))burstParticles(s,x,z,options.radius,kind,options.tier);
  list.push(effect);if(map)map.set(key,effect);return true;
 }
 export function muzzleFX(s,kind,a,owner){const p=muzzleOrigin(s,kind,a,owner);return emitFX(s,kind,p.x,p.z,{shape:'line',angle:a,radius:kind==='rocket'||kind==='seeker'?1.5:kind==='scatter'?1.25:kind==='mortar'?.9:1.1,life:kind==='mortar'?.18:.09,width:kind==='scatter'?.38:.23,muzzle:true,owner,y:p.y})}
-export function wreckFX(s,e){sound(s,'wreck',e.x,e.z,{mass:e.mass,size:e.size,boss:!!e.crate||e.kind==='boss'||e.kind==='warden'||e.kind==='overlord'});vehicleDebris(s,e);emitFX(s,'wreck',e.x,e.z,{shape:'burst',radius:Math.max(.9,(e.size||1)*2.4),life:e.crate?.65:.46});const marks=s.wreckMarks??=[];if(marks.length>=MARK_CAP)marks.shift();marks.push({x:e.x,z:e.z,yaw:e.yaw||0,size:e.size||1,life:6,total:6})}
+export function wreckFX(s,e){
+ const meta={mass:e.mass,size:e.size,boss:!!e.crate||e.kind==='boss'||e.kind==='warden'||e.kind==='overlord'},tier=destructionTier('wreck',meta);
+ sound(s,'wreck',e.x,e.z,meta);
+ const radius=Math.max(.9,(e.size||1)*2.4)*(tier===1?.8:tier===3?1.22:1);
+ if(meta.boss&&Math.hypot(e.x-s.p.x,e.z-s.p.z)<22)reserveWreckParticles(s,34);
+ vehicleDebris(s,e);
+ emitFX(s,'wreck',e.x,e.z,{shape:'burst',radius,life:tier===1?.29:tier===3?.72:.46,tier,priority:meta.boss?2:tier===3?1:0});
+ const marks=s.wreckMarks??=[];if(marks.length>=MARK_CAP)marks.shift();
+ marks.push({x:e.x,z:e.z,yaw:e.yaw||0,size:e.size||1,life:6,total:6})
+}
 export function tickCombatFX(s,dt){tickPyro(s,dt);for(const key of ['combatFX','wreckMarks']){const list=s[key]||[];for(const q of list)q.life-=dt;s[key]=list.filter(q=>q.life>0)}}
 export function effectProgress(e){return clamp(1-e.life/(e.total||.22),0,1)}
 export function effectRadius(e){const t=effectProgress(e);return e.radius*(e.wave?t:.65+.35*t)}
 // Geometry shared by canvas and instanced 3D: world-space segments, not damage tests.
 export function effectSegments(e){const t=effectProgress(e),a=e.angle||0,r=e.radius||1,c=fxColor(e.kind),out=[];const add=(x1,z1,x2,z2,width=.12,color=c,alpha=1-t)=>out.push({x1,z1,x2,z2,width,color,alpha});const point=(angle,radius)=>[e.x+Math.cos(angle)*radius,e.z+Math.sin(angle)*radius];const segment=(b,rb,d,rd,width,color=c,alpha=1-t)=>add(...point(b,rb),...point(d,rd),width,color,alpha);
+if(e.shape==='impact'){
+ const color=e.kind==='impact-armor'?0xb5d9ef:e.kind==='impact-road'?0xffb36a:e.kind==='impact-pothole'?0xc8aa8e:0xffcc78;
+ // Twin directional fans, with an expanding gap and hot initial contact core.
+ for(const side of [-1,1])for(let j=0;j<4;j++){
+  const b=a+side*(Math.PI/2+(j-1.5)*.24),reach=r*(.35+t*.8)*(1-j*.12);
+  segment(b,r*t*.27,b,reach,e.width||.12,color,(1-t)*.9);
+ }
+ if(t<.38){segment(a+Math.PI/2,r*.25,a-Math.PI/2,r*.25,(e.width||.12)*2,0xfff4d4,1-t/.38)}
+ return out;
+}
 if(e.kind==='mine-link'){segment(a,0,a,r,.065,0xffbd75,.32);return out}
 if(e.shape==='barrier'){const half=e.half??.8;for(let j=0;j<12;j++){const b=a-half+2*half*j/12;segment(b,r,b+2*half/12,r,.26,0x9de9ff,.9)}return out}
 if(e.kind==='asphalt-disc'&&e.shape==='front'){for(let j=0;j<12;j++){const b=a+j*Math.PI/6;segment(b,r,b+.32,r,.22,0xffb16d,1-t);segment(b,r*.65,b+.4,r*.95,.13,0xffe5a9,1-t)}return out}if(e.shape==='front'){for(let j=0;j<32;j++){const b=a+j*Math.PI/16;segment(b,r,b+Math.PI/16,r,.65,0x9de9ff,.7*(1-t));segment(b,r,b+Math.PI/16,r,.14,0xffffff,1-t)}return out}
