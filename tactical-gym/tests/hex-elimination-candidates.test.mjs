@@ -49,11 +49,11 @@ function combatChoice(s,u,policy){
   }
  }
  if(attacks.length)return attacks.sort((a,b)=>b.score-a.score)[0];
- const preferred=u.kind==='ranger'?3:u.kind==='geomancer'?2:1;
+ const preferred=u.kind==='ranger'?3:u.kind==='geomancer'?(policy==='guarded'?3:2):1;
  const positionScore=p=>{
   const distances=enemies.map(e=>distance(s,p,e.pos));
-  const tactical=policy==='range'&&u.kind==='ranger'&&enemies.some(e=>distance(s,p,e.pos)<=4&&clearLine(s,p,e.pos))?2:0;
-  return -Math.min(...distances.map(d=>policy==='range'?Math.abs(d-preferred):d)) + tactical + s.tiles[p].h*.2;
+  const tactical=['range','guarded'].includes(policy)&&u.kind==='ranger'&&enemies.some(e=>distance(s,p,e.pos)<=4&&clearLine(s,p,e.pos))?2:0;
+  return -Math.min(...distances.map(d=>['range','guarded'].includes(policy)?Math.abs(d-preferred):d)) + tactical + s.tiles[p].h*.2 - (policy==='guarded'&&u.kind!=='vanguard'?distances.filter(d=>d<=1).length*3:0);
  };
  const moves=[];
  const origin=positionScore(u.pos);
@@ -399,14 +399,14 @@ test('A6 matched deployment tactical identity study',()=>{
 });
 
 test('A6 live expedition attrition pilot',()=>{
- for(const length of [12,24,36])for(const policy of ['recover','upgrade','supported'])for(let seed=1;seed<=4;seed++){
+ for(const length of [12,24,36])for(const policy of ['recover','upgrade','supported','guarded'])for(let seed=1;seed<=4;seed++){
   const r=newExpedition(seed,null,length),history=[];
   for(let stage=0;stage<length;stage++){
    const s=r.battle,startHP=playerHP(s);
    for(let round=0;round<20&&!s.outcome;round++){
     for(const u of alive(s).filter(u=>u.team==='player')){
      for(let step=0;step<8&&u.hp>0&&u.ap>0&&!s.outcome;step++){
-      const choice=s.objective?missionChoice(s,u,'objective'):combatChoice(s,u,'range');
+      const choice=s.objective?missionChoice(s,u,'objective'):combatChoice(s,u,policy==='guarded'?'guarded':'range');
       if(!choice)break;
       assert.ok(act(s,u.id,choice.action,choice.target).ok,r.node);
       assert.ok(validState(s),r.node);
@@ -424,7 +424,7 @@ test('A6 live expedition attrition pilot',()=>{
    assert.ok(settleBattle(r));
    if(r.status==='defeat')break;
    const offers=rewardOptions(r);
-   const reward=(policy==='upgrade'||policy==='supported')&&row.endHP>=startHP*.6?offers.find(id=>id!=='recover'&&id!=='skip')??offers[0]:offers.includes('recover')?'recover':offers[0];
+   const reward=(policy==='upgrade'||['supported','guarded'].includes(policy))&&row.endHP>=startHP*.6?offers.find(id=>id!=='recover'&&id!=='skip')??offers[0]:offers.includes('recover')?'recover':offers[0];
    assert.ok(chooseReward(r,reward));row.reward=reward;
    if(r.status==='victory')break;
    for(let i=0;campOptions(r).length&&i<4;i++){const options=campOptions(r);const choice=policy==='supported'?(options.find(o=>o.id.startsWith('rescue-'))??options.filter(o=>o.id.startsWith('rest-')).sort((a,b)=>r.hp[a.id.slice(5)]-r.hp[b.id.slice(5)])[0]??options.find(o=>o.id.startsWith('medic-'))??options.find(o=>o.id.startsWith('study-'))??options.find(o=>o.id==='leave')):options.find(o=>o.id==='leave');
