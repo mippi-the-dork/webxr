@@ -17,11 +17,11 @@ for(const [kind,hp] of Object.entries(hpBefore))assert.equal(enemyTypes[kind].hp
 for(const mode of ['normal','high-speed','inverted']){
  const s=createCampaignFixture(123,null,{},rulesFor('gridlock',mode));
  for(const [kind,[speed,damage]] of Object.entries(previous)){
-  assert.equal(enemyTypes[kind].speed,speed*1.25,kind);
+  assert.equal(enemyTypes[kind].speed,speed*1.25*.85,kind);
   assert.equal(enemyTypes[kind].contact,damage*2,kind);
   s.enemies=[];s.time=0;
   assert.ok(spawnEnemy(s,kind,82,118,1));
-  const e=s.enemies[0];assert.equal(e.maxHP,hpBefore[kind]*1.25*s.stats.threat*s.rules.pressure);assert.equal(e.speed,speed*1.25*s.stats.threat*s.rules.speed);
+  const e=s.enemies[0];assert.equal(e.maxHP,hpBefore[kind]*1.25*s.stats.threat*s.rules.pressure);assert.equal(e.speed,speed*1.25*.85*s.stats.threat*s.rules.speed);
   assert.equal(e.contact,damage*2*.65,'opening contact scaling');
   s.enemies=[];s.time=300;assert.ok(spawnEnemy(s,kind,82,118,1));
   const late=s.enemies[0];assert.equal(late.contact,damage*2,'full contact scaling');

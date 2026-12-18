@@ -37,7 +37,7 @@ export const SPECIALIST_ENEMIES = {
   armored: {
     name: 'Ironclad',
     hp: 22.5,
-    speed: 4.75,
+    speed: 4.0375,
     contact: 40,
     xp: 5,
     size: 1.45,
@@ -49,7 +49,7 @@ export const SPECIALIST_ENEMIES = {
   charger: {
     name: 'Redline',
     hp: 7.5,
-    speed: 10,
+    speed: 8.5,
     contact: 32,
     xp: 3,
     size: 0.95,
@@ -60,7 +60,7 @@ export const SPECIALIST_ENEMIES = {
   repairer: {
     name: 'Pit Crew',
     hp: 10,
-    speed: 6.875,
+    speed: 5.84375,
     contact: 16,
     xp: 5,
     size: 1.1,
@@ -71,7 +71,7 @@ export const SPECIALIST_ENEMIES = {
   jammer: {
     name: 'Blackout',
     hp: 12.5,
-    speed: 6.25,
+    speed: 5.3125,
     contact: 20,
     xp: 5,
     size: 1.15,
@@ -82,7 +82,7 @@ export const SPECIALIST_ENEMIES = {
   bomber: {
     name: 'Powder Keg',
     hp: 6.25,
-    speed: 7.5,
+    speed: 6.375,
     contact: 24,
     xp: 4,
     size: 1.05,
@@ -94,7 +94,7 @@ export const SPECIALIST_ENEMIES = {
     name: 'Road Warden',
     hp: 20,
     levelScale: true,
-    speed: 6.25,
+    speed: 5.3125,
     contact: 52,
     xp: 22,
     size: 1.9,
@@ -109,7 +109,7 @@ export const SPECIALIST_ENEMIES = {
     name: 'Overlord',
     hp: 27.5,
     levelScale: true,
-    speed: 6.875,
+    speed: 5.84375,
     contact: 60,
     xp: 30,
     size: 2.2,
@@ -206,6 +206,10 @@ export const HAZARDS = {
 export const UPGRADE_TUNING = {
   /** HP restored by the Repair Kit upgrade. */
   repairKitHeal: 30,
+  /** Fraction of max HP restored when leveling up (0.5 = +50% of max HP). */
+  levelUpHealFraction: 0.5,
+  /** Seconds of invulnerability granted on level up (each level up resets the timer). */
+  levelUpInvulnerability: 1,
   /** Player level required to unlock weapon overclocking (beyond baseMax). */
   overclockLevel: 25,
   /** Extra ranks allowed on a weapon once overclocking is unlocked. */

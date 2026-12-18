@@ -8,7 +8,7 @@ import {handling} from './handling.mjs';
 import {VEHICLE_SCALE} from './driving.mjs';
 import {circuitTime,cycleIndex} from './stages.mjs';
 export const enemyTypes={...specialists,
-car:{hp:2.5,speed:6.25,contact:20,xp:1,size:1},bike:{hp:1.25,speed:11.25,contact:14,xp:1,size:.7},truck:{hp:11.25,speed:4.375,contact:36,xp:3,size:1.35},interceptor:{hp:5,speed:8.75,contact:24,xp:2,size:1},elite:{hp:15,levelScale:true,speed:8.125,contact:44,xp:10,size:1.6,crate:true},boss:{hp:27.5,levelScale:true,speed:5.625,contact:60,xp:25,size:2.2,crate:true}};
+car:{hp:2.5,speed:5.3125,contact:20,xp:1,size:1},bike:{hp:1.25,speed:9.5625,contact:14,xp:1,size:.7},truck:{hp:11.25,speed:3.71875,contact:36,xp:3,size:1.35},interceptor:{hp:5,speed:7.4375,contact:24,xp:2,size:1},elite:{hp:15,levelScale:true,speed:6.90625,contact:44,xp:10,size:1.6,crate:true},boss:{hp:27.5,levelScale:true,speed:4.78125,contact:60,xp:25,size:2.2,crate:true}};
 import {waves} from './wave-data.mjs';
 export {waves};
 export const encounters=[{time:45,kind:'elite'},{time:120,kind:'elite'},{time:240,kind:'elite'},{time:300,kind:'warden'},...Array.from({length:8},(_,i)=>({time:480+i*150,kind:i===5?'boss':i%2?'overlord':'elite'})),{time:1740,kind:'overlord'}];

@@ -428,3 +428,11 @@ Dedicated P3 regression verifies fuel charge/active/recharge (including stationa
 Redline and Overlord check a clearance-aware direct approach before telegraphing charges; blocked lanes retry after .30 seconds while normal navigation continues. Once announced, the heading remains committed. Natural completion produces 1.15 seconds of recovery; a boundary collision produces 1.65 seconds. Recovery suppresses rear catch-up, limits movement to 45% of base speed, dims ability lamps and releases unsuitable formation leaders. Overlord cannot initiate a missile pattern during this window. Relocation clears the transient recovery state. Existing base health, damage and speed tuning is unchanged.
 
 Focused regression covers reachable/blocked initiation, committed heading, wall and natural recovery, boost suppression, recovery cues, road clearance, specialist and boss behavior. Initial values require live playtesting; the next priorities remain encounter composition and boss counterplay (P5).
+
+### Base enemy speed reduction
+
+All 13 enemy types have their authored base speed reduced by 15% (multiplied by 0.85): standard car 5.3125, bike 9.5625, truck 3.71875, interceptor 7.4375, elite 6.90625, boss 4.78125; Ironclad 4.0375, Redline 8.5, Pit Crew 5.84375, Blackout 5.3125, Powder Keg 6.375, Road Warden 5.3125, Overlord 5.84375. Threat/mode speed modifiers, rear pursuit allowance, charge movement and all other stats are unchanged. test-enemy-balance baselines updated for the 0.85 factor.
+
+### Level-up invulnerability
+
+Leveling up grants `UPGRADE_TUNING.levelUpInvulnerability` (default 1 second, tunable in tuning.mjs) of damage immunity and resets `s.levelInvuln` on every level up instead of stacking, so rapid consecutive level ups always leave a fresh 1-second window (a longer existing invulnerability is never shortened). While active, both renderers show a pulsing translucent blue sphere around the player (2D radial-gradient circle, 3D additive sphere). Timer pauses with the level-up choice and counts down during simulation. Covered by test-level-up-invulnerability.mjs.

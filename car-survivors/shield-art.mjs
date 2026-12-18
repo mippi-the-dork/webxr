@@ -1,5 +1,12 @@
 // Read-only shield presentation shared by HUD and both renderers.
 import {weaponStats} from './weapon-data.mjs';
+import {UPGRADE_TUNING} from './tuning.mjs';
+export function levelUpShieldState(s){
+ const remaining=Math.max(0,s.levelInvuln||0);
+ if(!(remaining>0)||s.p.hp<=0)return null;
+ const total=Math.max(.001,UPGRADE_TUNING.levelUpInvulnerability),progress=Math.max(0,Math.min(1,remaining/total));
+ return {radius:Math.max(1.9,(s.p.size||1)*2.7),remaining,progress,alpha:.16+.24*progress,pulse:Math.sin((s.time||0)*11)};
+}
 export function shieldState(s){
  const w=s.weapons.find(w=>w.id==='aegis')||s.weapons.find(w=>w.id==='shield');if(!w)return null;
  const v=weaponStats(w.id,w.rank,s.stats),enabled=s.engine!=='off'&&s.engine!=='cranking',charges=enabled?Math.min(v.count,Math.max(0,s.shield||0)):0;
