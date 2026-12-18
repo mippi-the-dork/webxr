@@ -431,3 +431,85 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
     justify-self: stretch;
   }
 }
+
+/* ============================================================================
+   MENU HIERARCHY: CORE LOOP / PROGRESSION / UTILITIES
+   ============================================================================ */
+.title-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+
+.title-nav button {
+  grid-column: 1 / -1;
+}
+
+/* Progression group separator */
+.title-nav #unlocks {
+  margin-top: 8px;
+}
+
+/* Compact utility row at the bottom of the nav */
+.title-nav #how-to,
+.title-nav #audio-menu {
+  grid-column: auto;
+  margin-top: 8px;
+  min-height: 32px;
+  padding: 6px 10px;
+  font-size: 11px;
+  text-align: center;
+  border-left: 1px solid rgba(119, 107, 102, 0.35);
+  background: rgba(25, 21, 28, 0.65);
+  color: #b8afa4;
+}
+
+.title-nav #how-to:hover,
+.title-nav #audio-menu:hover {
+  transform: none;
+  color: #ffe2a8;
+  border-color: rgba(225, 191, 120, 0.5);
+}
+
+/* ============================================================================
+   NAV BADGES & HOME LOADOUT SHORTCUTS
+   ============================================================================ */
+.title-nav button[data-badge="true"] {
+  position: relative;
+  padding-right: 28px;
+}
+
+.title-nav button[data-badge="true"]::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: #f0bf69;
+  box-shadow: 0 0 8px rgba(240, 191, 105, 0.75);
+}
+
+.home-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.home-actions button {
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  background: rgba(48, 42, 51, 0.85);
+  border: 1px solid rgba(225, 191, 120, 0.4);
+  color: #f3dfb2;
+}
+
+.home-actions button:hover {
+  background: rgba(66, 58, 70, 0.95);
+  border-color: #f0bf69;
+}
