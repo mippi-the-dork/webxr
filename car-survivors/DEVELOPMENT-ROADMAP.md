@@ -1,6 +1,27 @@
 # Wreckoning development roadmap
 
-Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follow-ups below take precedence over original presentation scope. Next M2a/M5a Rail Lance and Dead Rail travel geometry, then fuel wake, convoy and cluster bombardment. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
+Current priority: game feel and frequent player interactions first. The P1–P14 sequence below supersedes the older phase ordering, not its outstanding scope. Main/live game only; preserve progression, targeted tests, avoid unnecessary Actions usage. Performance baseline accepted; see PERFORMANCE-CHECKPOINT.md. Update status and validation in the same commit as changes.
+
+## Player experience delivery order
+
+| Pass | Focus | Status |
+|---|---|---|
+| P1 | Driving feel, handling, engine audio | Initial implementation; live tuning pending |
+| P2 | Ramming, collisions, destruction feedback | Relative-mass eligibility implemented; feedback/polish next |
+| P3 | Weapon firing behavior, animation, VFX and audio | 39 evolution transformations implemented; remaining base firing identities and feedback |
+| P4 | Enemy intelligence and combat reactions | Pursuit/interception and specialist mechanics implemented; tuning and reactions remain |
+| P5 | Bosses, specialists and encounter composition | Boss identity implemented; full encounter effectiveness pending |
+| P6 | Environmental atmosphere and weather | Rain parallax, movement, audio and visual atmosphere remain |
+| P7 | Radiation objectives and battlefield interactions | Radiation implemented on all six maps; live navigation and presentation pending |
+| P8 | Reward reveals and progression feedback | Automotive crate reels, evolution/reward feedback and result presentation |
+| P9 | Gameplay HUD and interface polish | Contextual tooltips and upgrade cards implemented; HUD and shared UI polish |
+| P10 | Garage and permanent progression | 4+4 starting slots, independent expansion to 8+8, prices and catalog |
+| P11 | Full-run difficulty and economy tuning | Authored pressure curves, telemetry, XP and Scrap pacing across meta profiles |
+| P12 | Front-end overhaul | Main menu, garage, vehicle/stage selection, reference, settings |
+| P13 | Content expansion | Battlefield variety and additional authored content |
+| P14 | Threat Levels and endless overtime | Voluntary modifiers, unlocks, rewards, continued runs and records |
+
+Validation is continuous: focused mechanical tests, live 2D/3D feedback, browser/mobile, performance and save integrity. Existing hidden QA menus support this work. Do not repeat completed mechanical transformations solely because historical checkpoints below described them as pending.
 
 ## Agreed design constraints
 - Shared cooldown indicator for reload, charge and ordinary cooldown; no distinct reload animation. Flash on activation.
@@ -42,12 +63,12 @@ Updated 2026-12-17. Phase 1 initial implementation complete; live playtest follo
 | M2 | Machine Gun firing cycle implemented; remaining weapons planned | Firing cycles: machine gun ten volleys then reload, tune capacity/interval/reload; other weapons as appropriate |
 | M3 | Machine Gun capacity and reload ranks implemented; remaining weapons planned | Meaningful firing-cycle upgrades |
 | M4 | Complete audit: 39 recipes; M4a crate contract implemented and tested | Evolution recipe audit |
-| M5 | Bulletstorm and Buckshot Storm implemented; 37 transformations planned | Distinct evolved behavior |
-| M6 | First weapon group implemented; live presentation and remaining evolutions pending | Evolution descriptions, effects, audio, overclock progression |
+| M5 | All 39 transformations implemented; focused arsenal tests passed | Distinct evolved behavior |
+| M6 | All 39 mechanic-specific profiles implemented; dedicated effects/audio and live presentation remain | Evolution descriptions, effects, audio, overclock progression |
 | M7 | Implemented; focused tests passed; live tuning pending | Enemy silhouettes, specialists, pursuit/interception, formations |
 | M8 | Implemented; focused tests passed; live tuning pending | Boss identities, staggered missile volleys, telegraphs |
-| M9 | M9a implemented and focused tests passed; broader handling planned | Longer acceleration, handling, nitro |
-| M10 | Planned | Engine audio communicates speed/load/acceleration |
+| M9 | Relative-mass ramming and P1 driving curves implemented; live tuning pending | Longer acceleration, handling, nitro |
+| M10 | P1 virtual RPM/load implemented; live audio and saturation review pending | Engine audio communicates speed/load/acceleration |
 | M11 | Planned | Rain parallax, far/mid/near camera response |
 
 ## Phase 4 Difficulty
@@ -105,7 +126,7 @@ Primary information must be visible without a tooltip; secondary details on dema
 | V7 | Planned | Campaign/persistence regression |
 
 ## Next actionable task
-M2a/M5a: Rail Lance traveling forward chevron and Dead Rail road-following wave with deterministic junction selection. Then M2b/M5c fuel wake, M2c/M5d convoy and M5e guided cluster bombardment. Follow [WEAPON-EVOLUTION-AUDIT.md](WEAPON-EVOLUTION-AUDIT.md) for remaining transformations and M4a crate contract. Live XP presentation and pacing review remain part of V3/V6; verify relative-mass ram feel during handling pass M9.
+P2: ramming and collision feedback, enemy destruction presentation, impact readability and boost/ram tuning. Continue P1 hands-on handling/audio validation as available; preserve existing road sweeps and Nitro rules. All 39 evolutions and QA editors are implemented. Full-duration difficulty, XP/live presentation and browser acceptance remain outstanding.
 
 ## G1a implementation checkpoint
 Shared pure item presentation helpers, rank transitions, new/upgrade/evolved/overclock/reward classifications, recipe requirement versus recipe completion labels, three-decimal stat display and text-selection protection. Existing recipe filtering and gameplay unchanged. Added regression assertions; CI pending. Next: verify CI, inspect weapon stat comparisons and tooltip infrastructure (U1–U3); G1 remains in progress.
@@ -366,3 +387,14 @@ Time edits set the stage clock and update the authored wave and radiation object
 Profile editor supports overall Scrap/runs/wins/best/lifetime wrecks/earned Scrap; achievement counters; individual stage and vehicle records; each garage rank and enabled state; individual vehicle locked/eligible/owned states; weapon unlocks; discoveries and claimed stage challenges. Presets unlock all content/vehicles, max garage, add 100,000 Scrap, or reset the draft with confirmation. Changes only persist on Apply; Cancel and Escape discard the draft. Normal sanitizer and save key are used, so satisfied gates can restore eligibility and history can restore recorded best/wins; no unrelated storage changes. Profile changes affect future runs, not the current active build. No cheat flag, alternate simulation, reward rules, achievement restrictions or save branches.
 
 New standard regression test covers duplicate and invalid inventory transaction rejection, slot/overclock bounds, actual scheduled boss spawning/reverse seek, ordinary level-up, preserved controller identity, same simulation and settlement as equivalent manually assembled ordinary state, all-content preset and normal profile round-trip, unchanged other-game storage, exact 10-second pointer and keyboard timing/cancellation/click suppression. A desktop/mobile browser case covers actual long hold, profile persistence, run edits including War Convoy, normal menu behavior, responsive containment and Escape cancellation. Chromium launcher exists but its underlying binary is missing in the local environment; browser case pending execution. No balance or gameplay changes outside the explicit test edits. Next: mid/late encounter effectiveness and live QA menu/radiation presentation verification.
+
+
+## P1 checkpoint: Driving feel and virtual powertrain
+
+Player-only shared drive integration reduces baseline launch acceleration from 30 to 18 units/sec², tapering by up to 35% as speed approaches the current target limit. Active braking is 34 units/sec², input-release deceleration 72% of that; high-speed steering falls by up to 22% with grip reducing the penalty. Vehicle family and equipment modifiers remain authoritative. Actual active Nitro increases acceleration by 35%; top speed, Nitro consumption, capacity, recharge and ram eligibility remain unchanged. No lateral drift or new collision solver. Garage displays the new peak acceleration/braking values. Campaign and driving sandbox share the same movement path; enemy navigation rates are unchanged.
+
+Virtual five-gear presentation uses current normal top speed, hysteresis, smoothed RPM and throttle/acceleration load. Upshifts briefly drop RPM, but never interrupt actual propulsion. Sampled engine loops and procedural fallback share RPM/load, preserving vehicle families, audio settings and bounded voices. Tire-squeal threshold now fits the existing bounded steering signal. No new audio samples. Unobstructed baseline launch times at 60 Hz: Outlaw 0.83s, Hell Rider 0.60s, Steamroller 1.42s (without vehicle bonus modifiers; production build stats still apply). Values are initial tuning, not final acceptance.
+
+Focused test-driving-feel covers all chassis profiles, speed bounds, acceleration equipment, boost acceleration, braking versus coasting, grip, timestep tolerance, normal gear progression and idle/off state, sampled/procedural audio telemetry and production road movement. Existing vehicle audio regression passed. Live sound and handling feel remain pending.
+
+P1 verification: focused driving, authored collision, ramming, enemy balance and QA-state suites passed; all standalone audio tests and the core gameplay assertion block passed. Integrated campaign stress, sustained combat and all six Dead End modes passed in the broader suite; full-suite completion is not yet confirmed. Chromium wrapper lacks the underlying binary, so visual/audio playback and browser acceptance remain open. Other games untouched.

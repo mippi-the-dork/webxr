@@ -4,8 +4,8 @@ export function engineFamily(id){return ['experimental-prototype','lunar-rover',
 const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const modes=['idle_loop','low_loop','mid_loop','high_loop'];
 export function engineMix(s){
- const speed=Math.max(0,s.p.velocity||0),rev=clamp(speed/28+(s.boosting?.12:0)),pos=rev*3,i=Math.min(2,Math.floor(pos)),t=pos-i;
- return {family:engineFamily(s.vehicle||s.p.chassisId),rev,rate:.88+rev*.28,weights:[[modes[i],1-t],[modes[i+1],t]].filter(([,w])=>w>.015),nitro:s.boosting?.11:0,tires:clamp(speed/20)*.065,rattle:clamp((.35-s.p.hp/Math.max(1,s.stats?.hp||100))/.35)*.07,brake:clamp(s.p.visual?.brake||0),turn:Math.abs(s.p.visual?.turn||0)};
+ const speed=Math.max(0,s.p.velocity||0),rev=clamp(s.p.powertrain?.rev??(speed/28+(s.boosting?.12:0))),load=clamp(s.p.powertrain?.load??.5),pos=rev*3,i=Math.min(2,Math.floor(pos)),t=pos-i;
+ return {family:engineFamily(s.vehicle||s.p.chassisId),speed,rev,load,rate:.84+rev*.36+load*.08,engineGain:.11+.10*load,weights:[[modes[i],1-t],[modes[i+1],t]].filter(([,w])=>w>.015),nitro:s.boosting?.11:0,tires:clamp(speed/20)*.065,rattle:clamp((.35-s.p.hp/Math.max(1,s.stats?.hp||100))/.35)*.07,brake:clamp(s.p.visual?.brake||0),turn:Math.abs(s.p.visual?.turn||0)};
 }
 export function createVehicleAudio(ctx,bus,asset){
  const loops=new Map(),shots=new Set(),retiring=new Set();let family=null,previous=null,brakeAt=-Infinity,skidAt=-Infinity;
@@ -22,14 +22,14 @@ export function createVehicleAudio(ctx,bus,asset){
   let sampled=0,noise=0,transition=false,boost=false;
   function use(id,gain,rate=1){if(gain<=0)return false;wanted.add(id);return loop(id,gain,rate)}
   if(s.engine==='cranking'){if(use(prefix+'crank_loop',.13))sampled=1}
-  else if(s.engine!=='off'){for(const [mode,w] of m.weights)if(use(prefix+mode,.16*Math.sqrt(w),m.rate))sampled+=w}
+  else if(s.engine!=='off'){for(const [mode,w] of m.weights)if(use(prefix+mode,m.engineGain*Math.sqrt(w),m.rate))sampled+=w}
   if(use('veh_nitro_loop',m.nitro,1+m.rev*.15))noise=Math.max(noise,.7);
-  if(use('veh_tires_asphalt_loop',m.tires,.75+m.rev*.5))noise=Math.max(noise,.4);
+  if(use('veh_tires_asphalt_loop',m.tires,.75+clamp(m.speed/20)*.5))noise=Math.max(noise,.4);
   use('veh_low_durability_loop',m.rattle);
   if(previous){if(previous.engine!==s.engine){if(s.engine==='off')transition=shot(prefix+'shutdown');else if(s.engine==='running')transition=shot(prefix+'start');else transition=sampled>0}
    if(s.boosting!==previous.boosting)boost=shot(s.boosting?'veh_nitro_ignite':'veh_nitro_end');
-   if(m.rev>.3&&m.brake>.5&&previous.brake<=.5&&ctx.currentTime-brakeAt>.8){brakeAt=ctx.currentTime;shot('veh_brake_squeal',.1)}
-   if(m.rev>.55&&m.turn>.7&&previous.turn<=.7&&ctx.currentTime-skidAt>1.2){skidAt=ctx.currentTime;shot('veh_tires_skid',.1)}
+   if(m.speed>4&&m.brake>.5&&previous.brake<=.5&&ctx.currentTime-brakeAt>.8){brakeAt=ctx.currentTime;shot('veh_brake_squeal',.1)}
+   if(m.speed>7&&m.turn>.27&&previous.turn<=.27&&ctx.currentTime-skidAt>1.2){skidAt=ctx.currentTime;shot('veh_tires_skid',.1)}
   }
   previous={engine:s.engine,boosting:!!s.boosting,brake:m.brake,turn:m.turn};
   for(const id of [...loops.keys()])if(!wanted.has(id))retire(id);

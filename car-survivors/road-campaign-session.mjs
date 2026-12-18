@@ -33,8 +33,8 @@ export function createAuthoredRoadSession(stage,player,{viewFor=()=>({width:1280
  const relocationProfile=populationProfile?createSimulationProfiler({phases:RELOCATION_PHASES,windowSize:40}):null;
  const relocationSpawnProfile=populationProfile?createSimulationProfiler({phases:SPAWN_PHASES,windowSize:100}):null;
  let elapsed=0,nextRecycle=0;
- function initialize(){Object.assign(player,initial,{velocity:0});Object.assign(camera,createRoadCamera(player));nav.reset();elapsed=nextRecycle=0}
- function drive(input,dt,speed){const result=driveOnRoad(player,input,dt,speed,road,{angle:camera.angle});updateRoadCamera(camera,player,dt,{distance:cameraDistance(player.velocity)});return result}
+ function initialize(){Object.assign(player,initial,{velocity:0,drive:undefined,powertrain:undefined});Object.assign(camera,createRoadCamera(player));nav.reset();elapsed=nextRecycle=0}
+ function drive(input,dt,speed,boosting=false){const result=driveOnRoad(player,input,dt,speed,road,{angle:camera.angle,boosting});updateRoadCamera(camera,player,dt,{distance:cameraDistance(player.velocity)});return result}
  function spawn(spec,enemies,options={}){return roadSpawnPosition(road,points,view(),player,vehicleClearance(spec),{random,occupied:enemies.filter(e=>e.hp>0).map(e=>({x:e.x,z:e.z,margin:vehicleClearance(e)})),profile:spawnProfile,...options})}
  function update(enemies,dt,normalTopSpeed=0){let mark=navProfile?navProfile.begin():0;elapsed+=dt;tickEnemyFormations(enemies,player,dt);const q=nav.update(enemies,player,elapsed,dt,{role:e=>e.kind==='interceptor'?'interception':'pursuit',normalTopSpeed,phaseProfile:navProfile,phaseMark:mark});if(navProfile)mark=q.phaseMark;for(const e of enemies)tickEnemyVisualYaw(e,dt);if(navProfile){navProfile.phase('visualYaw',mark);navProfile.end();delete q.phaseMark}return q}
  function isDistant(e){return Math.hypot(e.x-player.x,e.z-player.z)>(persistentRoadEnemy(e)?140:100)&&!roadSpawnVisible(view(),e,vehicleClearance(e),100)}
