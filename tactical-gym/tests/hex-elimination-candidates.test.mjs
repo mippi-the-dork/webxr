@@ -403,12 +403,14 @@ test('A6 live expedition attrition pilot',()=>{
  for(const length of [12,24,36])for(const policy of ['recover','upgrade','supported','guarded','adaptive'])for(let seed=1;seed<=4;seed++){
   const r=newExpedition(seed,null,length),history=[];
   for(let stage=0;stage<length;stage++){
-   const s=r.battle,startHP=playerHP(s);
+   const s=r.battle,startHP=playerHP(s),actionCounts={},availableActions=new Set();
    for(let round=0;round<20&&!s.outcome;round++){
     for(const u of alive(s).filter(u=>u.team==='player')){
      for(let step=0;step<8&&u.hp>0&&u.ap>0&&!s.outcome;step++){
+      for(const action of unitActions(s,u.id))availableActions.add(action);
       const choice=s.objective?missionChoice(s,u,'objective'):combatChoice(s,u,policy==='guarded'?'guarded':policy==='adaptive'?'adaptive':'range');
       if(!choice)break;
+      actionCounts[choice.action]=(actionCounts[choice.action]??0)+1;
       assert.ok(act(s,u.id,choice.action,choice.target).ok,r.node);
       assert.ok(validState(s),r.node);
      }
@@ -420,6 +422,7 @@ test('A6 live expedition attrition pilot',()=>{
     }
    }
    const row={stage,node:r.node,startHP,endHP:playerHP(s),outcome:s.outcome??'timeout',round:s.round,modifiers:[...r.modifiers],heroes:s.units.filter(u=>u.team==='player').map(u=>({id:u.id,hp:u.hp})),enemyRemaining:s.units.filter(u=>u.team==='enemy'&&u.hp>0).map(u=>({id:u.id,kind:u.kind,hp:u.hp}))};
+   row.actionCounts=actionCounts;row.availableActions=[...availableActions];
    history.push(row);
    if(!s.outcome)break;
    assert.ok(settleBattle(r));
@@ -434,5 +437,7 @@ test('A6 live expedition attrition pilot',()=>{
    assert.ok(enterNode(r,options[(seed+stage)%options.length]));
   }
   console.log('A6_ATTRITION_ROW '+JSON.stringify({length,policy,seed,status:r.status,history}));
+  const usage={};for(const h of history)for(const [action,n] of Object.entries(h.actionCounts))usage[action]=(usage[action]??0)+n;
+  console.log('A6_ACTION_USAGE '+JSON.stringify({length,policy,seed,usage,available:[...new Set(history.flatMap(h=>h.availableActions))]}));
  }
 });
