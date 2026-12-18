@@ -1,3 +1,4 @@
+import {routeIntelligence} from '../hex-route-intelligence.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newExpedition,routeOptions,routePreview,objectiveEligible,settleBattle,chooseReward,rewardOptions,campOptions,chooseCamp,enterNode,validExpedition,encounterEntry} from '../hex-expedition.mjs';
@@ -317,4 +318,23 @@ test('A6 expedition stage exposure and progression baseline',()=>{
  for(const {length,stages} of results)for(const stage of stages)
   console.log('A6_STAGE_EXPOSURE_ROW '+JSON.stringify({length,...stage}));
  console.log('A6_STAGE_EXPOSURE_SUMMARY '+JSON.stringify(results.map(({length,stages})=>({length,stages:stages.length,samples:stages.reduce((n,s)=>n+s.samples,0),offers:stages.reduce((n,s)=>n+Object.values(s.offers).reduce((a,b)=>a+b,0),0)}))));
+});
+
+test('Scouted route intelligence reports current force composition without leaking concealed encounters',()=>{
+ let checked=0;
+ for(const id of V15_ENCOUNTER_IDS){
+  const battle=encounterState(id,null,[],15);
+  const preview={battle,boss:false,salvage:0,rewardIntel:[],battlefieldIntel:{size:'Medium',shape:'Compact',playerFormation:'Grouped',enemyFormation:'Grouped',terrain:[]}};
+  const enemies=battle.units.filter(u=>u.team==='enemy'&&u.hp>0);
+  const info=routeIntelligence(preview);
+  assert.ok(info.tags.includes(`${enemies.length} ${enemies.length===1?'enemy':'enemies'}`),id);
+  assert.equal(info.tags.includes('Multiple marksmen'),enemies.filter(u=>u.kind==='marksman').length>=2,id);
+  const hero=battle.units.find(u=>u.team==='player');hero.hp=0;
+  assert.ok(routeIntelligence(preview).tags.includes('1 hero unavailable'),id);
+  for(const hidden of [routeIntelligence(preview,{mystery:true}),routeIntelligence({...preview,boss:true})]){
+   assert.equal(hidden.concealed,true);assert.equal(hidden.map,null);assert.deepEqual(hidden.tags,[]);
+  }
+  checked++;
+ }
+ assert.equal(checked,V15_ENCOUNTER_IDS.length);
 });
