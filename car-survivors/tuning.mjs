@@ -9,11 +9,11 @@
 // ----------------------------------------------------------------------------
 export const REAR_PURSUIT = {
   /** Seconds it takes for the rear-pursuit speed buff to ramp up to max. */
-  rampSeconds: 3.125,
+  rampSeconds: 3.90625,
   /** Seconds it takes for the rear-pursuit speed buff to fall off. */
-  decaySeconds: 1.875,
-  /** Max speed multiplier relative to player top speed (1.02 = 102%). */
-  speedMultiplier: 1.02,
+  decaySeconds: 1.40625,
+  /** Max speed multiplier relative to player top speed (1.005 = 100.5%). */
+  speedMultiplier: 1.005,
 };
 
 // ----------------------------------------------------------------------------

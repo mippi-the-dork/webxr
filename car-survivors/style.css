@@ -513,3 +513,123 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   background: rgba(66, 58, 70, 0.95);
   border-color: #f0bf69;
 }
+
+/* ============================================================================
+   RUN REPORT MODAL (WRECKED / VICTORY) POLISH
+   ============================================================================ */
+#performance.performance-panel {
+  backdrop-filter: blur(8px);
+}
+
+#performance .report-body {
+  height: min(42dvh, 380px);
+}
+
+/* ============================================================================
+   MAIN MENU POLISH: LOGO, FOOTER LINK, GARAGE MAX, STAGE PREVIEW, AUDIO
+   ============================================================================ */
+.title-card.home-screen .brand-wordmark {
+  width: min(100%, 330px);
+}
+
+.title-card > a[href="../"] {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid rgba(119, 107, 102, 0.45);
+  border-radius: 5px;
+  background: rgba(30, 25, 34, 0.72);
+  color: #d8cfc4;
+  text-decoration: none;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  transition: border-color 0.12s ease, color 0.12s ease;
+}
+
+.title-card > a[href="../"]:hover {
+  border-color: #f0bf69;
+  color: #ffe2a8;
+}
+
+.garage-item.maxed {
+  border-color: rgba(225, 191, 120, 0.55);
+  background: linear-gradient(145deg, rgba(66, 56, 42, 0.55), rgba(37, 33, 41, 0.85));
+}
+
+.stage-preview {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: rgba(30, 25, 34, 0.82);
+  border: 1px solid rgba(225, 191, 120, 0.38);
+  border-left: 3px solid #f0bf69;
+  border-radius: 8px;
+  display: grid;
+  gap: 6px;
+}
+
+.stage-preview h3 {
+  margin: 0;
+  font-size: 16px;
+  color: #f7d99e;
+}
+
+.stage-preview p {
+  margin: 0;
+  font-size: 13px;
+  color: #d8cfc4;
+}
+
+.help-grid button.primary {
+  width: auto;
+  justify-self: start;
+  padding: 8px 18px;
+}
+
+#audio-settings.audio-settings {
+  width: min(92vw, 560px);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+  align-items: center;
+}
+
+#audio-settings[hidden] {
+  display: none;
+}
+
+#audio-settings h2,
+#audio-settings label:first-of-type,
+#audio-settings .audio-preview,
+#audio-settings .audio-actions {
+  grid-column: 1 / -1;
+}
+
+#audio-settings label:has(input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: flex-start;
+}
+
+/* ============================================================================
+   JOURNAL: 2-COLUMN RECIPE & HISTORY CARDS
+   ============================================================================ */
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+}
+
+.journal-grid > p,
+.journal-grid > h3 {
+  grid-column: 1 / -1;
+}
+
+.journal-row {
+  padding: 8px 12px;
+  background: rgba(37, 33, 41, 0.8);
+  border: 1px solid rgba(119, 107, 102, 0.35);
+  border-radius: 6px;
+  font-size: 12px;
+  color: #e2dccb;
+}
