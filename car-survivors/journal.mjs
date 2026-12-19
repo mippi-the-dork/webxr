@@ -34,7 +34,8 @@ export function journalWeaponView(p,w){
   desc:w.desc||'',
   maxRank:w.max,
   overclockRanks:UPGRADE_TUNING.overclockExtraRanks,
-  overclockLevel:UPGRADE_TUNING.overclockLevel
+  overclockLevel:UPGRADE_TUNING.overclockLevel,
+  modifiers:unlocked?[]:'-'
  };
 }
 
@@ -47,6 +48,6 @@ export function journalEquipmentView(p,e){
  const unlocked=!prerequisites.length||prerequisites.some(i=>i.unlocked);
  const known=prerequisites.filter(i=>i.unlocked);
  let requirement='';
- if(prerequisites.length)requirement=known.length?'Requires: '+known.slice(0,3).map(i=>i.name).join(', ')+(known.length>3?' +'+(known.length-3)+' more':''):'Requires an unlocked compatible weapon';
+ if(prerequisites.length)requirement=known.length?'Requirements: '+known.slice(0,3).map(i=>i.name).join(', ')+(known.length>3?' +'+(known.length-3)+' more':''):'Requirements: an unlocked compatible weapon';
  return {id:e.id,unlocked,name:unlocked?e.name:'???',icon:unlocked?e.id:'lock',desc:itemDescription(e.id),maxRank:e.max,prerequisites,requirement};
 }
