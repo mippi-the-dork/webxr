@@ -28,10 +28,9 @@ export function journalWeaponView(p,w){
  const unlocked=journalWeaponUnlocked(p,w);
  // For each equipment, check if it modifies this weapon by checking if weapon flags include equipment stat
  const modifyingEquipment=equipment.filter(e=>{
-   // Equipment modifies a weapon if the weapon's flags include the equipment's stat
-   return w.flags&&w.flags.includes(e.stat)
+  return w.flags&&w.flags.includes(e.stat)
  });
- const uniqueMods=modifyingEquipment.filter((e,i,a)=>a.indexOf(e.id)===i);
+ const uniqueMods=modifyingEquipment.filter((e,i,a)=>a.findIndex(x=>x.id===e.id)===i);
  return {
   id:w.id,
   unlocked,
