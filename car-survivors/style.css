@@ -1134,12 +1134,14 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 .journal-row.locked .journal-name {
   color: #b8aaa4;
 }
-.journal-row.locked .journal-icon-row svg {
+.journal-row.locked .journal-weapon-row svg,
+.journal-row.locked .journal-equipment-row svg {
   color: #b8aaa4;
 }
 .journal-row.unlocked .journal-name {
   color: #f3dcc0;
 }
-.journal-row.unlocked .journal-icon-row svg {
+.journal-row.unlocked .journal-weapon-row svg,
+.journal-row.unlocked .journal-equipment-row svg {
   color: #f0bf69;
 }
