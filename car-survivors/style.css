@@ -1022,7 +1022,8 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   color: #a99b96;
 }
 
-.journal-modifiers {
+.journal-modifiers,
+.journal-prerequisites {
   display: inline-flex;
   align-items: center;
   gap: 6px;
