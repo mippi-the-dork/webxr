@@ -52,7 +52,7 @@ export function journalEquipmentView(p,e){
  });
  const unlocked=!prerequisites.length||prerequisites.some(i=>i.unlocked);
  const known=prerequisites.filter(i=>i.unlocked);
- let requirement='';
- if(prerequisites.length)requirement=known.length?'Requirements: '+known.slice(0,3).map(i=>i.name).join(', ')+(known.length>3?' +'+(known.length-3)+' more':''):'Requirements: an unlocked compatible weapon';
- return {id:e.id,unlocked,name:unlocked?e.name:'???',icon:unlocked?e.id:'lock',desc:itemDescription(e.id),maxRank:e.max,prerequisites,requirement};
+ let reqIcons='';
+ if(prerequisites.length)reqIcons=known.length?'Requirements '+known.slice(0,3).map(i=>i.icon).join(' ')+(known.length>3?' +'+(known.length-3)+' more icons':''):'Requirements an unlocked compatible weapon';
+ return {id:e.id,unlocked,name:unlocked?e.name:'???',icon:unlocked?e.id:'lock',desc:itemDescription(e.id),maxRank:e.max,prerequisites,requirement:reqIcons};
 }

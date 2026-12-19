@@ -1022,6 +1022,14 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   color: #a99b96;
 }
 
+.journal-modifiers {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #c7ab86;
+  font-size: 12px;
+}
+
 .journal-requirement {
   flex: 1 1 100%;
   padding-left: 38px;

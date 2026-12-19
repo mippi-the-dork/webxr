@@ -117,13 +117,13 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(damage.unlocked,true);
  assert.equal(damage.name,'High-Caliber Rounds');
  assert.ok(damage.prerequisites.length>0);
- assert.ok(damage.requirement.startsWith('Requirements: '));
+ assert.ok(damage.requirement.startsWith('Requirements '));
  const odometer=views.find(v=>v.id==='odometer');
  assert.equal(odometer.unlocked,false);
  assert.equal(odometer.name,'???');
  assert.equal(odometer.icon,'lock');
  assert.ok(odometer.desc.includes('Road Drill'));
- assert.equal(odometer.requirement,'Requirements: an unlocked compatible weapon');
+ assert.equal(odometer.requirement,'Requirements an unlocked compatible weapon');
  assert.equal(odometer.prerequisites.every(i=>!i.unlocked),true);
  assert.equal(p.weaponUnlocks.length,0);
  p.weaponUnlocks=['road-drill'];
@@ -131,7 +131,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(road.unlocked,true);
  assert.equal(road.name,'Distance Governor');
  assert.equal(road.icon,'odometer');
- assert.ok(road.requirement.includes(weapon('road-drill').name));
+ assert.ok(road.requirement.includes('road-drill'));
  assert.equal(road.prerequisites.some(i=>i.unlocked&&i.id==='road-drill'),true);
 }
 
