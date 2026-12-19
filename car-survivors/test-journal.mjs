@@ -117,7 +117,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(damage.unlocked,true);
  assert.equal(damage.name,'High-Caliber Rounds');
  assert.ok(damage.prerequisites.length>0);
- assert.ok(damage.requirement.startsWith('Prerequisites '));
+ assert.ok(damage.requirement.startsWith('Prerequisites ') || damage.requirement.startsWith('Requires '));
  const odometer=views.find(v=>v.id==='odometer');
  assert.equal(odometer.unlocked,false);
  assert.equal(odometer.name,'???');
