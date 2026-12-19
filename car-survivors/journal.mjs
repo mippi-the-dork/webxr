@@ -26,8 +26,12 @@ export function journalRecipeView(p,r){
 
 export function journalWeaponView(p,w){
  const unlocked=journalWeaponUnlocked(p,w);
- const supports=unlocked?allWeapons.filter(d=>weaponSupportsEquipment(d,w)):[];
- const uniqueSupports=supports.filter((e,i,a)=>a.indexOf(e.id)===i);
+ // For each equipment, check if it modifies this weapon by checking if weapon flags include equipment stat
+ const modifyingEquipment=equipment.filter(e=>{
+   // Equipment modifies a weapon if the weapon's flags include the equipment's stat
+   return w.flags&&w.flags.includes(e.stat)
+ });
+ const uniqueMods=modifyingEquipment.filter((e,i,a)=>a.indexOf(e.id)===i);
  return {
   id:w.id,
   unlocked,
@@ -37,7 +41,7 @@ export function journalWeaponView(p,w){
   maxRank:w.max,
   overclockRanks:UPGRADE_TUNING.overclockExtraRanks,
   overclockLevel:UPGRADE_TUNING.overclockLevel,
-  modifiers:uniqueSupports.map(e=>({id:e.id,icon:e.id,name:e.name}))
+  modifiers:uniqueMods.map(e=>({id:e.id,icon:e.id,name:e.name}))
  };
 }
 
