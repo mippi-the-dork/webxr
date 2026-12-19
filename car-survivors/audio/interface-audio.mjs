@@ -3,6 +3,6 @@ export function uiCue(kind){if(!known.has(kind))return null;return {key:'ui.'+ki
 export function createInterfaceAudio(ctx,bus,asset){
  let voice=null;
  function stop(){if(!voice)return;const v=voice;voice=null;v.gain.gain.setTargetAtTime(0,ctx.currentTime,.06);try{v.source.stop(ctx.currentTime+.3)}catch{}}
- function update(menu){if(voice)return;const buffer=asset('amb_garage_bay_loop',8);if(!buffer)return;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);const v={source,gain};voice=v;source.onended=()=>{source.disconnect();gain.disconnect();if(voice===v)voice=null};source.start();gain.gain.setTargetAtTime(.045,ctx.currentTime,.15)}
+ function update(menu){if(menu!=='garage'&&menu!=='vehicles'){stop();return}if(voice)return;const buffer=asset('amb_garage_bay_loop',8);if(!buffer)return;const source=ctx.createBufferSource(),gain=ctx.createGain();source.buffer=buffer;source.loop=true;gain.gain.value=0;source.connect(gain);gain.connect(bus);const v={source,gain};voice=v;source.onended=()=>{source.disconnect();gain.disconnect();if(voice===v)voice=null};source.start();gain.gain.setTargetAtTime(.045,ctx.currentTime,.15)}
  return {update,stop,get active(){return !!voice}}
 }
