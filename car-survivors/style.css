@@ -897,6 +897,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   flex: 0 0 28px;
   color: #f0bf69;
 }
+.journal-icon-row.locked svg { color: #b8aaa4; }
 
 .journal-note {
   margin: 0;
