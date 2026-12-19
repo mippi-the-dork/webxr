@@ -2,7 +2,7 @@ import {recipeName} from './recipes.mjs';
 import {allWeapons} from './weapon-data.mjs';
 import {weaponAvailable} from './weapon-unlocks.mjs';
 import {equipment} from './stats.mjs';
-import {itemDescription,equipmentWeaponRequirements} from './item-help.mjs';
+import {itemDescription,equipmentWeaponRequirements,weaponSupportsEquipment} from './item-help.mjs';
 import {UPGRADE_TUNING} from './tuning.mjs';
 
 // Journal knowledge views: locked entries mask names and art while retaining
@@ -26,6 +26,8 @@ export function journalRecipeView(p,r){
 
 export function journalWeaponView(p,w){
  const unlocked=journalWeaponUnlocked(p,w);
+ const supports=unlocked?allWeapons.filter(d=>weaponSupportsEquipment(d,w)):[];
+ const uniqueSupports=supports.filter((e,i,a)=>a.indexOf(e.id)===i);
  return {
   id:w.id,
   unlocked,
@@ -35,7 +37,7 @@ export function journalWeaponView(p,w){
   maxRank:w.max,
   overclockRanks:UPGRADE_TUNING.overclockExtraRanks,
   overclockLevel:UPGRADE_TUNING.overclockLevel,
-  modifiers:unlocked?[]:'-'
+  modifiers:uniqueSupports.map(e=>({id:e.id,icon:e.id,name:e.name}))
  };
 }
 
