@@ -1131,3 +1131,15 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   flex: 0 0 28px;
   color: #f0bf69;
 }
+.journal-row.locked .journal-name {
+  color: #b8aaa4;
+}
+.journal-row.locked .journal-icon-row svg {
+  color: #b8aaa4;
+}
+.journal-row.unlocked .journal-name {
+  color: #f3dcc0;
+}
+.journal-row.unlocked .journal-icon-row svg {
+  color: #f0bf69;
+}
