@@ -35,23 +35,8 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
    if(desc)card.append(desc);
    card.append(req);
   }else if(row.category==='evolution'){
-   const formula=document.createElement('div');
-   formula.className='unlock-formula';
-   const result=document.createElement('span');
-   result.className='unlock-formula-result';
-   result.append(icon(row.icon||'lock'),document.createTextNode(row.name));
-   formula.append(result,document.createTextNode(' = '));
-   (row.ingredients||[]).forEach((ing,k)=>{
-    if(k)formula.append(document.createTextNode(' + '));
-    const part=document.createElement('span');
-    part.className='unlock-formula-part';
-    part.title=ing.available?ing.name+' (Rank '+ing.rank+')':'Locked';
-    part.append(icon(ing.icon));
-    formula.append(part);
-   });
-   card.append(tag,formula);
+   card.append(tag,name);
    if(desc)card.append(desc);
-   // The icon formula is the recipe requirement; masked requirement text remains for search.
   }else{
    card.append(tag,name,req);
   }

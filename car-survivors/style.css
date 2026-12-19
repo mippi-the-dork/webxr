@@ -1023,12 +1023,20 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .journal-modifiers,
-.journal-prerequisites {
+.journal-prerequisites,
+.journal-recipe {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 6px;
   color: #c7ab86;
   font-size: 12px;
+}
+
+.journal-row.locked .journal-modifiers,
+.journal-row.locked .journal-prerequisites,
+.journal-row.locked .journal-recipe {
+  color: #9d908b;
 }
 
 .journal-requirement {
