@@ -1043,6 +1043,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 .journal-recipe {
   flex: 1 1 100%;
   padding-left: 38px;
+  margin-top: 4px;
 }
 
 .journal-modifiers > span.journal-label,
