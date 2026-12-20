@@ -757,7 +757,13 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   justify-content: space-between;
   gap: 6px;
 }
-.garage-item-top svg {
+.garage-item-top svg,
+.garage-item svg {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
+.unlock-card svg {
   width: 28px;
   height: 28px;
   flex: 0 0 28px;
