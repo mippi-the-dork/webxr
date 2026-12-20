@@ -38,7 +38,7 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
    card.append(tag,icon(row.id),name);
    if(desc)card.append(desc);
   }else{
-   if(row.category==='vehicle'){card.append(tag,icon(row.id),name,req);}else if(row.category==='garage'){card.append(tag,icon(row.id),name,req);}else{card.append(tag,name,req);}
+   if(row.category==='vehicle'){card.append(tag,icon(row.id),name,req);}else if(row.category==='garage'){card.append(tag,icon(row.id),name,req);}else if(row.category==='stage'){card.append(tag,icon(row.id),name,req);}else if(row.category==='mode'){card.append(tag,icon(row.id),name,req);}else{card.append(tag,name,req);}
   }
   if(row.state!=='complete'){
    const meter=document.createElement('div');
