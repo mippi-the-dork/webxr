@@ -1085,6 +1085,19 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   flex-direction: column;
   gap: 2px;
 }
+.journal-stage-row div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.journal-stage-row div svg {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+.journal-stage-row.completed div {
+  color: #f0bf69;
+}
 .journal-stage-row strong {
   display: block;
 }
