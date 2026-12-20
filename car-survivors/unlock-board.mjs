@@ -55,7 +55,7 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
    detail.textContent=row.progress;
    card.append(meter,detail);
   }
-  if(row.state==='ready'&&row.category!=='vehicle'){
+  if(row.state==='ready'&&row.category!=='vehicle'&&row.category!=='garage'){
    const b=document.createElement('button');
    b.textContent='Buy \u00b7 '+number(row.price)+' Scrap';
    b.disabled=!row.affordable;
@@ -66,7 +66,7 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
     need.textContent='Need '+number(row.price-p.scrap)+' more Scrap';
     card.append(need);
    }
-  }else if(row.state==='ready'&&row.category==='vehicle'){
+  }else if(row.state==='ready'&&(row.category==='vehicle'||row.category==='garage')){
    const status=document.createElement('small');
    status.textContent='Buy in Garage';
    status.style.color='#c7ab86';
