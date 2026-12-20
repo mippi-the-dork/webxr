@@ -777,6 +777,10 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   opacity: 0.55;
 }
 
+.garage-item.locked {
+  opacity: 0.72;
+}
+
 .journal-stats {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
