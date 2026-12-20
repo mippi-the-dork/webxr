@@ -914,14 +914,14 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   color: #f3dcc0;
 }
 
-.journal-weapon-row.locked svg,
-.journal-recipe-row.locked .journal-formula-result svg {
-  color: #9d908b;
-}
-
 .journal-weapon-row.locked strong,
+.journal-equipment-row.locked strong,
 .journal-recipe-row.locked .journal-formula-result {
   color: #b8aaa4;
+}
+
+.journal-recipe-row.locked .journal-formula-result svg {
+  color: #9d908b;
 }
 
 .journal-formula {
@@ -1085,14 +1085,6 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   flex: 1 1 100%;
   padding-left: 38px;
   color: #c7ab86;
-}
-
-.journal-equipment-row.locked svg {
-  color: #9d908b;
-}
-
-.journal-equipment-row.locked strong {
-  color: #b8aaa4;
 }
 
 .journal-recipe-line {
