@@ -928,7 +928,8 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 4px 6px;
+  gap: 6px;
+  padding-left: 38px;
 }
 
 .journal-formula-result,
@@ -944,9 +945,9 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .journal-formula svg {
-  width: 24px;
-  height: 24px;
-  flex: 0 0 24px;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
   color: #f0bf69;
 }
 
@@ -966,6 +967,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 
 .journal-desc {
   margin-top: 4px;
+  padding-left: 38px;
 }
 
 .journal-desc-inline {
@@ -1094,7 +1096,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 .journal-recipe-line {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin-bottom: 4px;
 }
 
