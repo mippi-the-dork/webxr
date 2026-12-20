@@ -1166,3 +1166,13 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 .journal-row.unlocked svg {
   color: #f0bf69;
 }
+.journal-stage-row svg {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+}
+.vehicle-item svg {
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+}
