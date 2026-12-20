@@ -1040,6 +1040,10 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   flex: 1 1 100%;
   padding-left: 38px;
 }
+.journal-recipe {
+  flex: 1 1 100%;
+  padding-left: 38px;
+}
 
 .journal-modifiers > span.journal-label,
 .journal-prerequisites > span.journal-label,
