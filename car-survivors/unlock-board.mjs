@@ -35,7 +35,7 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
    if(desc)card.append(desc);
    card.append(req);
   }else if(row.category==='evolution'){
-   card.append(tag,name);
+   card.append(tag,icon(row.id),name);
    if(desc)card.append(desc);
   }else{
    if(row.category==='vehicle'){card.append(tag,icon(row.id),name,req);}else if(row.category==='garage'){card.append(tag,icon(row.id),name,req);}else{card.append(tag,name,req);}
