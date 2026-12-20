@@ -1034,6 +1034,10 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   color: #c7ab86;
   font-size: 12px;
 }
+.journal-modifiers {
+  flex: 1 1 100%;
+  padding-left: 38px;
+}
 
 .journal-modifiers > span.journal-label,
 .journal-prerequisites > span.journal-label,
