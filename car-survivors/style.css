@@ -925,7 +925,6 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .journal-icon-row {
-  align-self: flex-start;
   align-items: flex-start;
   align-content: flex-start;
   flex-wrap: wrap;
