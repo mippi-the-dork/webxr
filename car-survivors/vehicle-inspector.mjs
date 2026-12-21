@@ -29,7 +29,7 @@ renderer.setSize(host.clientWidth,host.clientHeight);
 renderer.setClearColor(0x000000,0);
 
 const scene=new T.Scene();
-scene.background=new T.Color(0x222222); // visible bg for debugging
+scene.background=null; // transparent for PNG export
 
 const ambient=new T.HemisphereLight(0xc4d2e3,0x69534a,1.4);
 scene.add(ambient);
@@ -155,14 +155,6 @@ function buildVehicle(v){
     radius=maxDim*3.2;
     target.set(allCenter.x,allCenter.y+maxDim*0.25,allCenter.z);
     updateCamera();
-
-    // debug: add a bright red test cube at origin
-    const testGeo=new T.BoxGeometry(2,2,2);
-    const testMat=new T.MeshBasicMaterial({color:0xff0000});
-    const testCube=new T.Mesh(testGeo,testMat);
-    testCube.position.set(0,0,0);
-    scene.add(testCube);
-    window.__testCube=testCube;
 
   } catch(e){
     console.error('buildVehicle error:',e);
