@@ -23,10 +23,6 @@ const host=document.getElementById('viewport');
 const canvas=document.getElementById('canvas3d');
 const renderer=new T.WebGLRenderer({canvas,alpha:true,antialias:true});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
-renderer.setSize(host.clientWidth,host.clientHeight);
-camera.aspect=host.clientWidth/host.clientHeight;
-camera.updateProjectionMatrix();
-renderer.setClearColor(0x000000,0);
 
 const scene=new T.Scene();
 scene.background=null; // transparent
@@ -47,6 +43,11 @@ let theta=0, phi=Math.PI/3.2, radius=9;
 const target=new T.Vector3(0,1.1,0);
 let isDragging=false, isPanning=false;
 let lastX=0, lastY=0;
+
+renderer.setSize(host.clientWidth,host.clientHeight);
+camera.aspect=host.clientWidth/host.clientHeight;
+camera.updateProjectionMatrix();
+renderer.setClearColor(0x000000,0);
 
 function updateCamera(){
   const x=target.x+radius*Math.sin(phi)*Math.cos(theta);
