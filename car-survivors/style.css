@@ -694,6 +694,38 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   letter-spacing: 0.08em;
 }
 
+.play-container {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 24px;
+  align-items: start;
+}
+
+.play-col-left {
+  min-width: 0;
+}
+
+.play-col-left .portrait-item {
+  text-align: left;
+}
+
+.play-col-left .portrait-item svg {
+  margin: 0 auto 8px;
+}
+
+.play-col-right {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .play-container {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
 /* ============================================================================
    SUB-SCREEN HEADERS, GARAGE POLISH, JOURNAL CODEX & CLICKABLE UNLOCKS
    ============================================================================ */
