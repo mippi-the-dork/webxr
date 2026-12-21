@@ -730,13 +730,14 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   margin: 4px 0;
 }
 
-.play-placeholder-img {
+.play-vehicle-img {
   width: 140px;
   height: 140px;
   background: #333138;
   border: 1px solid #777078;
   border-radius: 6px;
   margin: 8px 0;
+  object-fit: cover;
 }
 
 @media (max-width: 900px) {

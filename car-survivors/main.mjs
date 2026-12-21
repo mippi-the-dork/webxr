@@ -105,6 +105,7 @@ const vweapon=document.createElement('div');vweapon.className='play-info-line';v
 const vimg=document.createElement('img');vimg.className='play-vehicle-img';vehicleInfo.append(vimg);
 const vstats=document.createElement('div');vstats.className='play-info-line';vstats.textContent='Stats: placeholder';vehicleInfo.append(vstats);
 const vability=document.createElement('div');vability.className='play-info-line';vability.textContent='Ability: placeholder';vehicleInfo.append(vability);
+updateVehicleInfo();
 
 function updateVehicleInfo(){
   const v=vehicles.find(v=>v.id===profile.selected);
