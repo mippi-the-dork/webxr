@@ -103,6 +103,7 @@ else if(menuTab==='play'){
 const vname=document.createElement('h3');vname.textContent=vehicles.find(v=>v.id===profile.selected).name;vehicleInfo.append(vname);
 const vweapon=document.createElement('div');vweapon.className='play-info-line';vweapon.textContent='Starting Weapon: '+weapons.find(w=>w.id===vehicles.find(v=>v.id===profile.selected).weapon).name;vehicleInfo.append(vweapon);
 const vimg=document.createElement('img');vimg.className='play-vehicle-img';vehicleInfo.append(vimg);
+const vdesc=document.createElement('div');vdesc.className='play-info-line';vdesc.textContent='Description: placeholder';vehicleInfo.append(vdesc);
 const vstats=document.createElement('div');vstats.className='play-info-line';vstats.textContent='Stats: placeholder';vehicleInfo.append(vstats);
 const vability=document.createElement('div');vability.className='play-info-line';vability.textContent='Ability: placeholder';vehicleInfo.append(vability);
 updateVehicleInfo();
