@@ -709,6 +709,11 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   text-align: left;
 }
 
+.play-col-left .portrait-item small {
+  text-align: left;
+  display: block;
+}
+
 .play-col-left .portrait-item svg {
   margin: 0 auto 8px;
 }
