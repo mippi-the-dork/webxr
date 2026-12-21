@@ -752,11 +752,14 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   color: #ffe2a8;
 }
 
-.garage-item-top {
+.garage-item-top,
+.garage-item-head {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 6px;
+}
+.garage-item-top {
+  justify-content: space-between;
 }
 .garage-item-top svg,
 .garage-item svg {
