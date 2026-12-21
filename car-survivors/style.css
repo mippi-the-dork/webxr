@@ -696,7 +696,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 
 .play-container {
   display: grid;
-  grid-template-columns: 1fr 260px;
+  grid-template-columns: 1fr 520px;
   gap: 24px;
   align-items: start;
 }
@@ -722,6 +722,21 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+.play-col-right .play-info-line {
+  font-size: 13px;
+  color: #e2dccb;
+  margin: 4px 0;
+}
+
+.play-placeholder-img {
+  width: 140px;
+  height: 140px;
+  background: #333138;
+  border: 1px solid #777078;
+  border-radius: 6px;
+  margin: 8px 0;
 }
 
 @media (max-width: 900px) {
