@@ -204,6 +204,7 @@ document.getElementById('reset-cam').onclick=()=>{
 };
 
 document.getElementById('export-png').onclick=()=>{
+  renderer.render(scene,camera);
   const link=document.createElement('a');
   link.download=`wreckoning-${sel.value}.png`;
   link.href=renderer.domElement.toDataURL('image/png');
