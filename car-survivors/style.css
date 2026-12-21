@@ -758,9 +758,6 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   align-items: center;
   gap: 6px;
 }
-.garage-item-top {
-  justify-content: space-between;
-}
 .garage-item-top svg,
 .garage-item svg {
   width: 28px;
