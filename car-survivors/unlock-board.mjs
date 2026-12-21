@@ -27,19 +27,12 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
   req.textContent=row.requirement;
   const desc=row.desc?document.createElement('p'):null;
   if(desc){desc.className='unlock-desc';desc.textContent=row.desc}
-  if(row.category==='weapon'){
-   const hw=document.createElement('div');
-   hw.className='unlock-card-head';
-   hw.append(icon(row.icon||row.id),name);
-   card.append(tag,hw);
-   if(desc)card.append(desc);
-   card.append(req);
-  }else if(row.category==='evolution'){
-   card.append(tag,icon(row.id),name);
-   if(desc)card.append(desc);
-  }else{
-   if(row.category==='vehicle'){card.append(tag,icon(row.id),name,req);}else if(row.category==='garage'){card.append(tag,icon(row.id),name,req);}else if(row.category==='stage'){card.append(tag,icon(row.id),name,req);}else if(row.category==='mode'){card.append(tag,icon(row.id),name,req);}else if(row.category==='challenge'){card.append(tag,icon(row.id),name,req);}else{card.append(tag,name,req);}
-  }
+  const head=document.createElement('div');
+  head.className='unlock-card-head';
+  head.append(row.category==='weapon'?icon(row.icon||row.id):icon(row.id),name);
+  card.append(tag,head);
+  if(desc)card.append(desc);
+  if(row.category!=='evolution')card.append(req);
   if(row.state!=='complete'){
    const meter=document.createElement('div');
    meter.className='unlock-meter';
