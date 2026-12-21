@@ -715,7 +715,9 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .play-col-left .portrait-item svg {
-  margin: 0 auto 8px;
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
 }
 
 .play-col-right {
@@ -731,8 +733,8 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .play-vehicle-img {
-  width: 140px;
-  height: 140px;
+  width: 100%;
+  height: auto;
   background: #333138;
   border: 1px solid #777078;
   border-radius: 6px;
