@@ -188,12 +188,12 @@ else if(menuTab==='play'){
           case 'acceleration': val=(hv.acceleration+(gb.acceleration||0)).toFixed(2); isGarage=garageStatIds.has('acceleration'); break;
           case 'topSpeed': val=(hv.topSpeed+(gb.speed||0)).toFixed(1); isGarage=garageStatIds.has('velocity'); break;
           case 'braking': val=(hv.braking+(gb.braking||0)).toFixed(2); isGarage=garageStatIds.has('braking'); break;
-          case 'turning': val=(hv.turning*(180/Math.PI)+(gb.turning||0)*(180/Math.PI)).toFixed(0)+'�'; isGarage=garageStatIds.has('turning'); break;
+          case 'turning': val=(hv.turning*(180/Math.PI)+(gb.turning||0)*(180/Math.PI)).toFixed(0)+'°'; isGarage=garageStatIds.has('turning'); break;
           case 'grip': val=((hv.grip||0)+(gb.grip||0)).toFixed(2); isGarage=garageStatIds.has('grip'); break;
-          case 'mass': val=(tr.mass||0).toFixed(2)+'�'; isGarage=false; break;
+          case 'mass': val=(tr.mass||0).toFixed(2)+'×'; isGarage=false; break;
           case 'nitroCapacity': val=((tr.nitroCapacity||0)+(gb.nitroCapacity||0)).toFixed(0); isGarage=garageStatIds.has('nitroCapacity'); break;
           case 'nitroEfficiency': val=((tr.nitroEfficiency||0)+(gb.nitroEfficiency||0)).toFixed(2); isGarage=garageStatIds.has('nitroEfficiency'); break;
-          case 'nitroRecharge': val=(tr.nitroRecharge+(gb.nitroRecharge||0)).toFixed(2); isGarage=garageStatIds.has('nitroRecharge'); break;
+          case 'nitroRecharge': val=((tr.nitroRecharge||0)+(gb.nitroRecharge||0)).toFixed(2); isGarage=garageStatIds.has('nitroRecharge'); break;
           case 'boostPower': val=(gb.boostPower||0).toFixed(2); isGarage=true; break;
           case 'shutdownDelay': val=((it.shutdownDelay||0)+(gb.shutdownDelay||0)).toFixed(1); isGarage=garageStatIds.has('shutdownDelay'); break;
           case 'crankDuration': val=((it.crankDuration||0)+(gb.crankDuration||0)).toFixed(2); isGarage=garageStatIds.has('crankDuration'); break;
@@ -217,7 +217,7 @@ else if(menuTab==='play'){
           case 'banish': val=(gb.banish||0).toFixed(0); isGarage=true; break;
           case 'weaponSlots': val=(hv.weaponSlots||SLOT_PROGRESSION.base)+(gb.weaponSlots||0); isGarage=true; break;
           case 'equipmentSlots': val=(hv.equipmentSlots||SLOT_PROGRESSION.base)+(gb.equipmentSlots||0); isGarage=true; break;
-          case 'size': val=(vv.size||0).toFixed(1)+'�'; isGarage=false; break;
+          case 'size': val=(vv.size||0).toFixed(1)+'×'; isGarage=false; break;
           default: val=0; isGarage=false; break;
         }
         if(isGarage){const gk={'hp':'hp','armor':'armor','recovery':'recovery','acceleration':'acceleration','topSpeed':'speed','braking':'braking','turning':'turning','grip':'grip','nitroCapacity':'nitroCapacity','nitroEfficiency':'nitroEfficiency','nitroRecharge':'nitroRecharge','shutdownDelay':'shutdownDelay','crankDuration':'crankDuration','firepower':'firepower','cooldown':'cooldown','amount':'amount','velocity':'velocity','duration':'duration','area':'area','ramPower':'ramPower','impactResistance':'impactResistance','magnet':'magnet','luck':'luck','growth':'growth','greed':'greed','threat':'threat','density':'density','revival':'revival','reroll':'reroll','skip':'skip','banish':'banish','weaponSlots':'weaponSlots','equipmentSlots':'equipmentSlots'}[cell.id];if(!gk||(gb[gk]||0)===0)isGarage=false;}
