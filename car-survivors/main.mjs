@@ -220,6 +220,7 @@ else if(menuTab==='play'){
           case 'size': val=(vv.size||0).toFixed(1)+'�'; isGarage=false; break;
           default: val=0; isGarage=false; break;
         }
+        if(isGarage){const gk={'hp':'hp','armor':'armor','recovery':'recovery','acceleration':'acceleration','topSpeed':'speed','braking':'braking','turning':'turning','grip':'grip','nitroCapacity':'nitroCapacity','nitroEfficiency':'nitroEfficiency','nitroRecharge':'nitroRecharge','shutdownDelay':'shutdownDelay','crankDuration':'crankDuration','firepower':'firepower','cooldown':'cooldown','amount':'amount','velocity':'velocity','duration':'duration','area':'area','ramPower':'ramPower','impactResistance':'impactResistance','magnet':'magnet','luck':'luck','growth':'growth','greed':'greed','threat':'threat','density':'density','revival':'revival','reroll':'reroll','skip':'skip','banish':'banish','weaponSlots':'weaponSlots','equipmentSlots':'equipmentSlots'}[cell.id];if(!gk||(gb[gk]||0)===0)isGarage=false;}
 
         const cellEl=document.createElement('div');
         cellEl.className='play-stat-cell'+(isGarage?' garage':'');
