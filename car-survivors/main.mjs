@@ -173,7 +173,7 @@ else if(menuTab==='play'){
       [{id:'luck',label:'Luck',icon:'luck'},{id:'growth',label:'Growth',icon:'growth'},{id:'greed',label:'Greed',icon:'greed'}],
       [{id:'threat',label:'Threat',icon:'threat'},{id:'density',label:'Density',icon:'density'},{id:'revival',label:'Lives',icon:'revival'}],
       [{id:'reroll',label:'Reroll',icon:'reroll'},{id:'skip',label:'Skip',icon:'skip'},{id:'banish',label:'Banish',icon:'banish'}],
-      [{id:'weaponSlots',label:'Weapon Slots',icon:'weaponSlots'},{id:'equipmentSlots',label:'Equipment Slots',icon:'sentry'},{id:'size',label:'Size',icon:'size'}],
+      [{id:'weaponSlots',label:'Weapon Slots',icon:'weaponSlots'},{id:'equipmentSlots',label:'Equipment Slots',icon:'equipmentSlots'},{id:'size',label:'Size',icon:'size'}],
     ];
 
     for(const row of rows){
