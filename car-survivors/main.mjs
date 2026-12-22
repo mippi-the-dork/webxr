@@ -221,13 +221,13 @@ else if(menuTab==='play'){
           default: val=0; isGarage=false; break;
         }
 
-        const cell=document.createElement('div');
-        cell.className='play-stat-cell'+(isGarage?' garage':'');
-        cell.append(icon(cell.icon));
+        const cellEl=document.createElement('div');
+        cellEl.className='play-stat-cell'+(isGarage?' garage':'');
+        cellEl.append(icon(cell.icon));
         const valSpan=document.createElement('span');
         valSpan.textContent=val;
-        cell.append(valSpan);
-        tr.append(cell);
+        cellEl.append(valSpan);
+        tr.append(cellEl);
       }
       vstats.append(tr);
     }
