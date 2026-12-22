@@ -20,7 +20,7 @@ import {roadParts} from './road-obstacles.mjs';
 import {ignitionTraits} from './traits.mjs';
 import {recipes} from './recipes.mjs';
 import {journalRecipeView,journalWeaponView,journalEquipmentView} from './journal.mjs';
-import {equipment} from './stats.mjs';
+import {equipment,baseStats} from './stats.mjs';
 import {START_RADIUS,cameraDistance} from './engine-state.mjs';
 import {playerMarker} from './readability.mjs';
 import {createTitleRoute} from './road-title-route.mjs';
@@ -44,6 +44,7 @@ import {enemyEquipment,enemyBossCues,enemyCue,enemySignalColor} from './enemy-ar
 import {traits} from './traits.mjs';
 import {handlingValues} from './handling.mjs';
 import {xpTier,xpColors} from './xp.mjs';
+import {SLOT_PROGRESSION} from './tuning.mjs';
 import {chassis,portrait,bonusLabel} from './chassis.mjs';
 import {makeHUD,icon} from './hud.mjs';
 import {renderUpgradePanel} from './upgrade-panel.mjs';
@@ -100,8 +101,10 @@ else if(menuTab==='play'){
   const launchBar=document.createElement('div');launchBar.className='play-launch-bar';const launchBtn=document.createElement('button');launchBtn.className='primary';launchBtn.textContent='Launch Run';launchBtn.onclick=()=>{if(activeRun&&!s.settled&&!confirm('End current run?'))return;finishRun();startRun()};launchBar.append(launchBtn);rightCol.append(launchBar);
 
   const vehicleInfo=document.createElement('div');vehicleInfo.className='play-vehicle-info';rightCol.append(vehicleInfo);
-const vname=document.createElement('h3');vname.textContent=vehicles.find(v=>v.id===profile.selected).name;vehicleInfo.append(vname);
-const vweapon=document.createElement('div');vweapon.className='play-info-line';vweapon.textContent='Starting Weapon: '+weapons.find(w=>w.id===vehicles.find(v=>v.id===profile.selected).weapon).name;vehicleInfo.append(vweapon);
+const v=vehicles.find(v=>v.id===profile.selected)||vehicles[0];
+const vname=document.createElement('h3');vname.textContent=v.name;vehicleInfo.append(vname);
+const w=weapons.find(w=>w.id===v.weapon);
+const vweapon=document.createElement('div');vweapon.className='play-info-line';vweapon.textContent='Starting Weapon: '+(w?w.name:'?');vehicleInfo.append(vweapon);
 const vimg=document.createElement('img');vimg.className='play-vehicle-img';vehicleInfo.append(vimg);
 const vdesc=document.createElement('div');vdesc.className='play-info-line';vdesc.textContent=vehicles.find(v=>v.id===profile.selected)?.desc||'';vehicleInfo.append(vdesc);
 const vstats=document.createElement('table');vstats.className='play-stats-table';vehicleInfo.append(vstats);
