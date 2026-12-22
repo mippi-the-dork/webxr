@@ -172,12 +172,12 @@ export const PACING = {
 // 6. STAGES & GAME MODES
 // ----------------------------------------------------------------------------
 export const STAGES = [
-  { id: 'dead-end', name: 'Dead End Drive', desc: 'Balanced introductory boulevard', duration: 1800, pressure: 1, weights: [1, 1, 1, 1], palette: [0x29292c, 0x36383e, 0x5c5149], unlock: 'training' },
-  { id: 'scrap-city', name: 'Scrap City', desc: 'Heavy convoys, debris fields and intermittent hot zones', duration: 1800, pressure: 1.15, weights: [0.8, 0.6, 2, 1], palette: [0x332b28, 0x3c3839, 0x665044], unlock: 'dead-end' },
-  { id: 'terminal', name: 'Terminal Velocity', desc: 'Fast pursuit, boost strips and signal interference', duration: 1800, pressure: 1.2, weights: [0.6, 2, 0.5, 1.8], palette: [0x202a35, 0x303c48, 0x465565], unlock: 'scrap-city' },
-  { id: 'gridlock', name: 'Gridlock', desc: 'Dense traffic, oil spills and disrupted Nitro', duration: 1800, pressure: 1.35, weights: [1.5, 1, 1.4, 1.2], palette: [0x29282f, 0x36343d, 0x514b55], unlock: 'terminal' },
-  { id: 'training', name: 'Training Circuit', desc: 'Ten-minute practice circuit with boost strips', duration: 600, pressure: 0.65, weights: [2, 0.7, 0.4, 0.5], palette: [0x343438, 0x48474c, 0x655a50], unlock: 0 },
-  { id: 'final', name: 'The Gulag', desc: 'Combined specialist waves and hazardous road sectors', duration: 1800, pressure: 1.6, weights: [0.5, 1, 1.8, 2], palette: [0x332426, 0x382e33, 0x62413f], unlock: 'gridlock' },
+  { id: 'dead-end', name: 'Dead End Drive', desc: 'Easy', duration: 1800, pressure: 1, weights: [1, 1, 1, 1], palette: [0x29292c, 0x36383e, 0x5c5149], unlock: 'training' },
+  { id: 'scrap-city', name: 'Scrap City', desc: 'Medium', duration: 1800, pressure: 1.15, weights: [0.8, 0.6, 2, 1], palette: [0x332b28, 0x3c3839, 0x665044], unlock: 'dead-end' },
+  { id: 'terminal', name: 'Terminal Velocity', desc: 'Challenging', duration: 1800, pressure: 1.2, weights: [0.6, 2, 0.5, 1.8], palette: [0x202a35, 0x303c48, 0x465565], unlock: 'scrap-city' },
+  { id: 'gridlock', name: 'Gridlock', desc: 'Hard', duration: 1800, pressure: 1.35, weights: [1.5, 1, 1.4, 1.2], palette: [0x29282f, 0x36343d, 0x514b55], unlock: 'terminal' },
+  { id: 'training', name: 'Training Circuit', desc: 'Very Easy', duration: 600, pressure: 0.65, weights: [2, 0.7, 0.4, 0.5], palette: [0x343438, 0x48474c, 0x655a50], unlock: 0 },
+  { id: 'final', name: 'The Gulag', desc: 'Very Hard', duration: 1800, pressure: 1.6, weights: [0.5, 1, 1.8, 2], palette: [0x332426, 0x382e33, 0x62413f], unlock: 'gridlock' },
 ];
 
 export const MODES = [
