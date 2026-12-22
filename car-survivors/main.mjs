@@ -108,15 +108,15 @@ else if(menuTab==='play'){
   const vweapon=document.createElement('div');vweapon.className='play-info-line';vweapon.textContent='Starting Weapon: '+(ww?ww.name:'?');vehicleInfo.append(vweapon);
   const vimg=document.createElement('img');vimg.className='play-vehicle-img';vimg.src='images/Profile_Preview_Images/wreckoning-'+vv.id+'.png';vimg.alt=vv.name;vehicleInfo.append(vimg);
   const vdesc=document.createElement('div');vdesc.className='play-info-line';vdesc.textContent=vv.desc||'';vehicleInfo.append(vdesc);
-  const vstats=document.createElement('table');vstats.className='play-stats-table';vehicleInfo.append(vstats);
+  const vstats=document.createElement('div');vstats.className='play-stats-table';vehicleInfo.append(vstats);
 
   const vHead=document.createElement('h3');vHead.textContent='1. Choose Vehicle';leftCol.append(vHead);
   const grid=document.createElement('div');grid.className='vehicle-grid portrait-grid';leftCol.append(grid);
   for(const v of [...vehicles].sort((a,b)=>(Number(isUnlocked(profile,b))*2+Number(isEligible(profile,b)))-(Number(isUnlocked(profile,a))*2+Number(isEligible(profile,a))))){
     const b=document.createElement('button');b.className='vehicle-item portrait-item';const owned=isUnlocked(profile,v),eligible=isEligible(profile,v);b.disabled=!eligible||(!owned&&profile.scrap<v.price);b.setAttribute('aria-pressed',String(v.id===profile.selected));b.append(icon(v.id));
     const n=document.createElement('strong');n.textContent=v.name;b.append(n);
-    const d=document.createElement('small');d.textContent=owned?weapons.find(w=>w.id===v.weapon).name:eligible?'Buy · '+v.price.toLocaleString()+' Scrap':'Locked';b.append(d);
-    b.onclick=()=>{if(!owned){if(!confirm('Purchase '+v.name+' for '+v.price.toLocaleString()+' Scrap?')||!buyVehicle(profile,v.id))return}profile.selected=v.id;ui(owned?'vehicle_select':'purchase');persist();updateVehicleInfo();renderMenu();};
+    const d=document.createElement('small');d.textContent=owned?weapons.find(w=>w.id===v.weapon).name:eligible?'Buy ï¿½ '+v.price.toLocaleString()+' Scrap':'Locked';b.append(d);
+    b.onclick=()=>{if(!owned){if(!confirm('Purchase '+v.name+' for '+v.price.toLocaleString()+' Scrap?')||!buyVehicle(profile,v.id))return}profile.selected=v.id;ui(owned?'vehicle_select':'purchase');persist();renderMenu();};
     grid.append(b);
   }
 
@@ -127,7 +127,7 @@ else if(menuTab==='play'){
   for(const stage of orderedStages){
     const b=document.createElement('button');b.className='vehicle-item';b.disabled=!available(profile,stage);b.setAttribute('aria-pressed',String(profile.stage===stage.id));
     const h=document.createElement('div');h.className='garage-item-head';h.append(icon(stage.id),document.createTextNode(stage.name));b.append(h);
-    const desc=document.createElement('small');desc.textContent=stage.desc+' · '+stage.duration/60+' min';b.append(desc);
+    const desc=document.createElement('small');desc.textContent=stage.desc+' ï¿½ '+stage.duration/60+' min';b.append(desc);
     b.onclick=()=>{profile.stage=stage.id;ui('confirm');persist();renderMenu();};
     sGrid.append(b);
   }
@@ -137,7 +137,7 @@ else if(menuTab==='play'){
   for(const m of modes){
     const b=document.createElement('button');b.className='vehicle-item';b.disabled=!available(profile,m);b.setAttribute('aria-pressed',String(profile.mode===m.id));
     const h=document.createElement('div');h.className='garage-item-head';h.append(icon(m.id),document.createTextNode(m.name));b.append(h);
-    const d=document.createElement('small');d.textContent=(m.endless?'No time limit':m.clock===2?'2× stage clock':m.speed>1?'1.5× vehicle speed':m.threat?'Higher Threat':m.slots===1?'One weapon slot':'Normal rules');b.append(d);
+    const d=document.createElement('small');d.textContent=(m.endless?'No time limit':m.clock===2?'2ï¿½ stage clock':m.speed>1?'1.5ï¿½ vehicle speed':m.threat?'Higher Threat':m.slots===1?'One weapon slot':'Normal rules');b.append(d);
     b.onclick=()=>{profile.mode=m.id;ui('confirm');persist();renderMenu();};
     mGrid.append(b);
   }
@@ -188,9 +188,9 @@ else if(menuTab==='play'){
           case 'acceleration': val=(hv.acceleration+(gb.acceleration||0)).toFixed(2); isGarage=garageStatIds.has('acceleration'); break;
           case 'topSpeed': val=(hv.topSpeed+(gb.speed||0)).toFixed(1); isGarage=garageStatIds.has('velocity'); break;
           case 'braking': val=(hv.braking+(gb.braking||0)).toFixed(2); isGarage=garageStatIds.has('braking'); break;
-          case 'turning': val=(hv.turning*(180/Math.PI)+(gb.turning||0)*(180/Math.PI)).toFixed(0)+'°'; isGarage=garageStatIds.has('turning'); break;
+          case 'turning': val=(hv.turning*(180/Math.PI)+(gb.turning||0)*(180/Math.PI)).toFixed(0)+'ï¿½'; isGarage=garageStatIds.has('turning'); break;
           case 'grip': val=(hv.grip+(gb.grip||0)).toFixed(2); isGarage=garageStatIds.has('grip'); break;
-          case 'mass': val=tr.mass.toFixed(2)+'×'; isGarage=false; break;
+          case 'mass': val=tr.mass.toFixed(2)+'ï¿½'; isGarage=false; break;
           case 'nitroCapacity': val=(tr.nitroCapacity+(gb.nitroCapacity||0)).toFixed(0); isGarage=garageStatIds.has('nitroCapacity'); break;
           case 'nitroEfficiency': val=((tr.nitroEfficiency||0)+(gb.nitroEfficiency||0)).toFixed(2); isGarage=garageStatIds.has('nitroEfficiency'); break;
           case 'nitroRecharge': val=(tr.nitroRecharge+(gb.nitroRecharge||0)).toFixed(2); isGarage=garageStatIds.has('nitroRecharge'); break;
@@ -217,7 +217,7 @@ else if(menuTab==='play'){
           case 'banish': val=(gb.banish||0).toFixed(0); isGarage=true; break;
           case 'weaponSlots': val=(hv.weaponSlots||SLOT_PROGRESSION.base)+(gb.weaponSlots||0); isGarage=true; break;
           case 'equipmentSlots': val=(hv.equipmentSlots||SLOT_PROGRESSION.base)+(gb.equipmentSlots||0); isGarage=true; break;
-          case 'size': val=vv.size.toFixed(1)+'×'; isGarage=false; break;
+          case 'size': val=vv.size.toFixed(1)+'ï¿½'; isGarage=false; break;
           default: val=0; isGarage=false; break;
         }
 
