@@ -127,7 +127,7 @@ else if(menuTab==='play'){
   for(const stage of orderedStages){
     const b=document.createElement('button');b.className='vehicle-item';b.disabled=!available(profile,stage);b.setAttribute('aria-pressed',String(profile.stage===stage.id));
     const h=document.createElement('div');h.className='garage-item-head';h.append(icon(stage.id==='gridlock'?'stage-gridlock':stage.id),document.createTextNode(stage.name));b.append(h);
-    const desc=document.createElement('small');desc.textContent=stage.desc+' � '+stage.duration/60+' min';b.append(desc);
+    const desc=document.createElement('small');desc.textContent=stage.desc+' · '+stage.duration/60+' min';b.append(desc);
     b.onclick=()=>{profile.stage=stage.id;ui('confirm');persist();renderMenu();};
     sGrid.append(b);
   }
