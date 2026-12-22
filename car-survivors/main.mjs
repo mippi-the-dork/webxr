@@ -113,9 +113,9 @@ else if(menuTab==='play'){
   const vHead=document.createElement('h3');vHead.textContent='1. Choose Vehicle';leftCol.append(vHead);
   const grid=document.createElement('div');grid.className='vehicle-grid portrait-grid';leftCol.append(grid);
   for(const v of [...vehicles].sort((a,b)=>(Number(isUnlocked(profile,b))*2+Number(isEligible(profile,b)))-(Number(isUnlocked(profile,a))*2+Number(isEligible(profile,a))))){
-    const b=document.createElement('button');b.className='vehicle-item portrait-item';const owned=isUnlocked(profile,v),eligible=isEligible(profile,v);b.disabled=!eligible||(!owned&&profile.scrap<v.price);b.setAttribute('aria-pressed',String(v.id===profile.selected));b.append(icon(v.id));
-    const n=document.createElement('strong');n.textContent=v.name;b.append(n);
-    const d=document.createElement('small');d.textContent=owned?weapons.find(w=>w.id===v.weapon).name:eligible?'Buy � '+v.price.toLocaleString()+' Scrap':'Locked';b.append(d);
+    const b=document.createElement('button');b.className='vehicle-item portrait-item';const owned=isUnlocked(profile,v),eligible=isEligible(profile,v);b.disabled=!eligible||(!owned&&profile.scrap<v.price);b.setAttribute('aria-pressed',String(v.id===profile.selected));
+    const n=document.createElement('strong');n.textContent=v.name;
+    const head=document.createElement('div');head.className='garage-item-head';head.append(icon(v.id),n);b.append(head);
     b.onclick=()=>{if(!owned){if(!confirm('Purchase '+v.name+' for '+v.price.toLocaleString()+' Scrap?')||!buyVehicle(profile,v.id))return}profile.selected=v.id;ui(owned?'vehicle_select':'purchase');persist();renderMenu();};
     grid.append(b);
   }
