@@ -709,6 +709,10 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   min-width: 0;
 }
 
+.play-col-left .vehicle-grid {
+  grid-template-columns: repeat(auto-fit, minmax(156px, 1fr));
+}
+
 .play-col-left .portrait-item {
   text-align: left;
 }
