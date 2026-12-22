@@ -700,7 +700,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 
 .play-container {
   display: grid;
-  grid-template-columns: 1fr 520px;
+  grid-template-columns: 1fr 416px;
   gap: 24px;
   align-items: start;
 }
