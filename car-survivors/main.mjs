@@ -116,7 +116,7 @@ else if(menuTab==='play'){
     const b=document.createElement('button');b.className='vehicle-item portrait-item';const owned=isUnlocked(profile,v),eligible=isEligible(profile,v);b.disabled=!eligible||(!owned&&profile.scrap<v.price);b.setAttribute('aria-pressed',String(v.id===profile.selected));b.append(icon(v.id));
     const n=document.createElement('strong');n.textContent=v.name;b.append(n);
     const d=document.createElement('small');d.textContent=owned?weapons.find(w=>w.id===v.weapon).name:eligible?'Buy · '+v.price.toLocaleString()+' Scrap':'Locked';b.append(d);
-    b.onclick=()=>{if(!owned){if(!confirm('Purchase '+v.name+' for '+v.price.toLocaleString()+' Scrap?')||!buyVehicle(profile,v.id))return}profile.selected=v.id;ui(owned?'vehicle_select':'purchase');persist();renderMenu();updateVehicleInfo();};
+    b.onclick=()=>{if(!owned){if(!confirm('Purchase '+v.name+' for '+v.price.toLocaleString()+' Scrap?')||!buyVehicle(profile,v.id))return}profile.selected=v.id;ui(owned?'vehicle_select':'purchase');persist();updateVehicleInfo();renderMenu();};
     grid.append(b);
   }
 
