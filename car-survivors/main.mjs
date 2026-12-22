@@ -135,7 +135,7 @@ else if(menuTab==='play'){
   const mHead=document.createElement('h3');mHead.textContent='3. Run Rules';leftCol.append(mHead);
   const mGrid=document.createElement('div');mGrid.className='vehicle-grid';leftCol.append(mGrid);
   for(const m of modes){
-    const b=document.createElement('button');b.className='vehicle-item';b.disabled=!available(profile,m);b.setAttribute('aria-pressed',String(profile.mode===m.id));
+    const b=document.createElement('button');b.className='vehicle-item mode-item';b.disabled=!available(profile,m);b.setAttribute('aria-pressed',String(profile.mode===m.id));
     const h=document.createElement('div');h.className='garage-item-head';h.append(icon(m.id),document.createTextNode(m.name));b.append(h);
     const d=document.createElement('small');d.textContent=(m.endless?'No time limit':m.clock===2?'2× stage clock':m.speed>1?'1.5× vehicle speed':m.threat?'Higher Threat':m.slots===1?'One weapon slot':'Normal rules');b.append(d);
     b.onclick=()=>{profile.mode=m.id;ui('confirm');persist();renderMenu();};
