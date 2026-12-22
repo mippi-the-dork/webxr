@@ -692,6 +692,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  width: 100%;
 }
 
 .play-container {
@@ -732,6 +733,10 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   margin: 4px 0;
 }
 
+.play-col-right .play-info-line.stats {
+  margin-top: 10px;
+}
+
 .play-vehicle-img {
   width: 100%;
   height: auto;
@@ -740,6 +745,48 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   border-radius: 6px;
   margin: 8px 0;
   object-fit: cover;
+}
+
+.play-stats-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin-top: 8px;
+}
+
+.play-stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.play-stat-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  background: #333138;
+  border: 1px solid #777078;
+  border-radius: 4px;
+  font-size: 11px;
+  color: #e2dccb;
+}
+
+.play-stat-cell svg {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  color: #f0bf69;
+}
+
+.play-stat-cell.garage span {
+  color: #f0bf69;
+}
+
+.play-stat-cell span {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 @media (max-width: 900px) {
