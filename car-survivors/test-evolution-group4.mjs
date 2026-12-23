@@ -30,12 +30,10 @@ function add(s,...es){s.enemies=es;s.grid.rebuild(es)}
  for(let i=1;i<v.curtainVolleys;i++)tickWeapons(s,s.grid,null,Infinity,v.curtainSpacing);assert.equal(s.shots.length,2*v.count*v.curtainVolleys);assert.equal(w.cooldown,v.interval);
 }
 {
- const s=fixture('weapon-hellhound'),v=weaponStats('weapon-hellhound',1,s.stats),es=[enemy(s,3,0),enemy(s,4,0),enemy(s,5,0),enemy(s,6,0),enemy(s,7,0)];add(s,...es);
+ const s=fixture('hellhound'),v=weaponStats('weapon-hellhound',1,s.stats),es=[enemy(s,3,0),enemy(s,4,0),enemy(s,5,0),enemy(s,6,0),enemy(s,7,0)];add(s,...es);
  tickWeapons(s,s.grid,es[0],3,0);tickShots(s,s.grid,0);const claims=missileReservations(s.shots);assert.equal(new Set(s.shots.map(b=>b.target)).size,v.count);
  const b=s.shots[0],old=b.target;old.hp=0;assert.notEqual(packTarget(b,s.grid,claims),old);assert.equal(b.retargets,v.retargets-1);
 }
 for(const [id,key] of [['rear-reaper','emitterSpacing'],['nitro-wrath','wrathCapacity'],['chain-gang','tetherLife'],['black-ice','iceWidth'],['iron-curtain','curtainVolleys'],['hellhound','retargets']])assert.notEqual(weaponStats(id,11,fixture(id).stats)[key],weaponStats(id,1,fixture(id).stats)[key],id);
 console.log('Evolution group 4: path emitters, successful-ram charge, tethers, cured ice, paired curtains and distributed missile locks passed');
-
-
 

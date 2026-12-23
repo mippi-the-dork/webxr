@@ -38,5 +38,3 @@ function add(s,...es){s.enemies=es;s.grid.rebuild(es)}
 for(const [id,key] of [['asphalt-reaper','discCount'],['overcharge','fieldDuration'],['payback','debtCap'],['mass-extinction','markGenerations'],['singularity','anchorSpeed'],['sunburst','waveCount']])assert.ok(weaponStats(id,11,fixture(id).stats)[key]>weaponStats(id,1,fixture(id).stats)[key],id);
 console.log('Evolution group 5: road disc travel, sustained charge, actual-damage debt, finite marked propagation, moving collapse and staged flare waves passed');
 
-
-

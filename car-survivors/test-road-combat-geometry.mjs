@@ -70,5 +70,3 @@ console.log('Authored combat context, standalone runtime and missing geometry co
 
 
 
-
-

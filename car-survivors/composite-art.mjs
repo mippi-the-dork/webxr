@@ -1,5 +1,5 @@
 // Integration housings are fixed to the chassis, not rotating with individual weapons.
-export const compositeDesigns=Object.freeze({"weapon-road-hammer":["Integrated cutting ram",10333105,"front"],"weapon-crosswind":["Linked rear and broadside ammunition feeds",12034168,"rear"],"weapon-kill-switch":["Demolition and arc control bus",12951791,"roof"],"weapon-siege-engine":["Artillery and emplacement command deck",14000493,"roof"],"weapon-event-horizon":["Magnetic compression and demolition bus",10082760,"roof"],"weapon-redline":["Powertrain-fed cutting and discharge system",8571647,"front"],"weapon-afterburn":["Rear pursuit-denial distribution manifold",16750422,"rear"],"weapon-final-verdict":["Integrated siege and compression command deck",14201599,"roof"]});
+export const compositeDesigns=Object.freeze({"road-hammer":["Integrated cutting ram",10333105,"front"],"crosswind":["Linked rear and broadside ammunition feeds",12034168,"rear"],"kill-switch":["Demolition and arc control bus",12951791,"roof"],"siege-engine":["Artillery and emplacement command deck",14000493,"roof"],"event-horizon":["Magnetic compression and demolition bus",10082760,"roof"],"redline":["Powertrain-fed cutting and discharge system",8571647,"front"],"afterburn":["Rear pursuit-denial distribution manifold",16750422,"rear"],"final-verdict":["Integrated siege and compression command deck",14201599,"roof"]});
 export function compositeSupports(mounts,c){
  const groups=new Map();
  for(const m of mounts){if(!compositeDesigns[m.owner])continue;if(!groups.has(m.owner))groups.set(m.owner,[]);groups.get(m.owner).push(m)}
@@ -19,6 +19,3 @@ export function compositeSupports(mounts,c){
  }
  return out;
 }
-
-
-
