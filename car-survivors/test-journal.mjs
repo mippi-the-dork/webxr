@@ -31,14 +31,14 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(mixed.result.name,'???');
  assert.equal(mixed.result.icon,'lock');
  assert.deepEqual(mixed.ingredients.filter(i=>i.type==='weapon').map(i=>({id:i.id,icon:i.icon,available:i.available})),[
-  {id:'road-drill',icon:'lock',available:false},
-  {id:'shock-ram',icon:'lock',available:false}
+  {id:'weapon-road-drill',icon:'lock',available:false},
+  {id:'weapon-shock-ram',icon:'lock',available:false}
  ]);
  p.weaponUnlocks=['road-drill'];
  const partial=journalRecipeView(p,recipe('road-hammer'));
  assert.deepEqual(partial.ingredients.filter(i=>i.type==='weapon').map(i=>({id:i.id,icon:i.icon,available:i.available})),[
-  {id:'road-drill',icon:'road-drill',available:true},
-  {id:'shock-ram',icon:'lock',available:false}
+  {id:'weapon-road-drill',icon:'weapon-road-drill',available:true},
+  {id:'weapon-shock-ram',icon:'lock',available:false}
  ]);
 }
 
@@ -174,5 +174,6 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
 }
 
 console.log('Journal and Unlocks: locked masking, ingredient familiarity, unlocked formulas, weapon descriptions and equipment tab passed');
+
 
 

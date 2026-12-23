@@ -14,14 +14,14 @@ for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','fi
  assert.equal(combatInside(s,outside.x,outside.z),false);
  const target=combatPoint(s,outside.x,outside.z,.3);assert.ok(road.contains(target,.3));
  const v={count:2,life:3,damage:1,radius:2,speed:12,interval:1.4,burnDamage:1,burnDuration:1};
- activateNew(s,s.grid,{id:'sentry'},v,'sentry');assert.equal(s.sentries.length,2);assert.ok(s.sentries.every(q=>road.contains(q)));
- activateSpecial(s,s.grid,{id:'oil'},v,'oil');activateSpecial(s,s.grid,{id:'mortar'},v,'mortar',outside);assert.equal(s.zones.length,4);assert.ok(s.zones.every(q=>road.contains(q)));
- const fuel={id:'fuel',fuelPose:{x:p.x-1,z:p.z,yaw:p.yaw}};assert.ok(layFuelTrail(s,fuel,v));assert.ok(s.fuelTrails.every(q=>road.contains(q,.3)));
+ activateNew(s,s.grid,{id:'weapon-sentry'},v,'sentry');assert.equal(s.sentries.length,2);assert.ok(s.sentries.every(q=>road.contains(q)));
+ activateSpecial(s,s.grid,{id:'weapon-oil'},v,'oil');activateSpecial(s,s.grid,{id:'weapon-mortar'},v,'mortar',outside);assert.equal(s.zones.length,4);assert.ok(s.zones.every(q=>road.contains(q)));
+ const fuel={id:'weapon-fuel',fuelPose:{x:p.x-1,z:p.z,yaw:p.yaw}};assert.ok(layFuelTrail(s,fuel,v));assert.ok(s.fuelTrails.every(q=>road.contains(q,.3)));
  const boss={kind:'boss',hp:10,x:p.x,z:p.z,bossCooldown:0};tickBossAttack(s,boss,1/60);assert.ok(s.bossWarnings.length>=1&&s.bossWarnings.length<=3);assert.ok(s.bossWarnings.every(q=>road.contains(q)));
  s.bossShots=[{...outside,vx:0,vz:0,life:2,damage:1}];tickBossProjectiles(s,1/60);assert.equal(s.bossShots.length,0);
  const boundary=road.boundary.segments.find(q=>{const dx=q.b.x-q.a.x,dz=q.b.z-q.a.z,l=Math.hypot(dx,dz);return l>1&&road.contains({x:(q.a.x+q.b.x)/2-dz/l*.5,z:(q.a.z+q.b.z)/2+dx/l*.5},.01)});
  // Lifecycle checks run independently of enemy movement and the director.
- const shield={id:'shield',rank:1};s.weapons=[shield];tickShield(s,1/60);
+ const shield={id:'weapon-shield',rank:1};s.weapons=[shield];tickShield(s,1/60);
  assert.ok(s.shield>0,stage+' shield initialization');s.shield=0;s.shieldTimer=.01;tickShield(s,.02);assert.ok(s.shield>0,stage+' shield recharge');
  for(let i=0;i<240;i++){s.time+=1/60;tickZones(s,s.grid,1/60);tickSentries(s,s.grid,1/60)}
  assert.equal(s.zones.length,0,stage+' zone expiration');assert.equal(s.fuelTrails.length,0,stage+' fuel expiration');assert.equal(s.sentries.length,0,stage+' sentry expiration');
@@ -67,3 +67,4 @@ console.log('FF15.8g.3 shared projectile geometry preserves ordinary projectile 
  assert.deepEqual(advanceCombatProjectile({}, {kind:'gun',x:0,z:0,vx:1,vz:2},1).point,{x:1,z:2});
 }
 console.log('Authored combat context, standalone runtime and missing geometry contracts passed');
+

@@ -4,13 +4,13 @@ export const composites=[
     "id": "road-hammer",
     "name": "Road Hammer",
     "ingredients": [
-      "road-drill",
-      "shock-ram",
-      "nitro-recycler"
+      "weapon-road-drill",
+      "weapon-shock-ram",
+      "equipment-nitro-recycler"
     ],
     "components": [
-      "road-drill",
-      "shock-ram"
+      "weapon-road-drill",
+      "weapon-shock-ram"
     ],
     "desc": "Stores distance-built impacts and releases a traveling frontal shock front under Nitro.",
     "tier": 1
@@ -19,13 +19,13 @@ export const composites=[
     "id": "crosswind",
     "name": "Crosswind",
     "ingredients": [
-      "tailgun",
-      "crossfire",
-      "speed"
+      "weapon-tailgun",
+      "weapon-crossfire",
+      "equipment-speed"
     ],
     "components": [
-      "tailgun",
-      "crossfire"
+      "weapon-tailgun",
+      "weapon-crossfire"
     ],
     "desc": "Paired side volleys pull struck enemies toward a rear corridor, then converge follow-up fire there.",
     "tier": 1
@@ -34,13 +34,13 @@ export const composites=[
     "id": "kill-switch",
     "name": "Kill Switch",
     "ingredients": [
-      "wreck-bomb",
-      "arc-chain",
-      "luck"
+      "weapon-wreck-bomb",
+      "weapon-arc-chain",
+      "equipment-luck"
     ],
     "components": [
-      "wreck-bomb",
-      "arc-chain"
+      "weapon-wreck-bomb",
+      "weapon-arc-chain"
     ],
     "desc": "Marks living targets before a lightning chain prioritizes and detonates the marks it reaches.",
     "tier": 1
@@ -51,7 +51,7 @@ export const composites=[
     "ingredients": [
       "gun-nest",
       "demolition",
-      "nitro-tank"
+      "equipment-nitro-tank"
     ],
     "components": [
       "gun-nest",
@@ -66,7 +66,7 @@ export const composites=[
     "ingredients": [
       "singularity",
       "mass-extinction",
-      "area"
+      "equipment-area"
     ],
     "components": [
       "singularity",
@@ -82,7 +82,7 @@ export const composites=[
       "asphalt-reaper",
       "nitro-wrath",
       "overcharge",
-      "nitro-recycler"
+      "equipment-nitro-recycler"
     ],
     "components": [
       "asphalt-reaper",
@@ -99,7 +99,7 @@ export const composites=[
       "rear-reaper",
       "furnace",
       "black-ice",
-      "speed"
+      "equipment-speed"
     ],
     "components": [
       "rear-reaper",
@@ -115,7 +115,7 @@ export const composites=[
     "ingredients": [
       "siege-engine",
       "event-horizon",
-      "guard"
+      "equipment-guard"
     ],
     "components": [
       "gun-nest",
