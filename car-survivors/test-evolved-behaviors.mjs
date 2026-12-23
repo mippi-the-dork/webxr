@@ -35,30 +35,28 @@ function fixture(){const s=createCampaignFixture();s.enemies=[];s.grid.rebuild([
 }
 {
  const s=fixture(),road=s.roadSession.road,v=weaponStats('gun-nest',1,s.stats);
- for(let i=0;i<3;i++)activateNew(s,s.grid,{id:'weapon-gun-nest'},v,'sentry');
+ for(let i=0;i<3;i++)activateNew(s,s.grid,{id:'gun-nest'},v,'sentry');
  assert.equal(s.sentries.length,2);assert.equal(new Set(s.sentries.map(q=>q.formation)).size,2);
  for(const q of s.sentries){assert.ok(road.contains(q,.8));for(const other of s.sentries)if(other!==q)assert.ok(dist(q,other)>=3.39)}
  const first=s.sentries[0],enemy={x:first.x,z:first.z,hp:1000};s.grid.rebuild([enemy]);
  tickSentries(s,s.grid,.01);assert.ok(enemy.hp<1000);assert.ok(Number.isFinite(first.turretYaw));
  const before=first.yaw;first.cooldown=0;tickSentries(s,s.grid,.01);assert.ok(Math.abs(first.yaw-before)<=.051);
  assert.ok(deployableParts('sentry',first,1).some(q=>q.yawOffset!==undefined));
- for(let i=0;i<30;i++)activateNew(s,s.grid,{id:'weapon-gun-nest'},v,'sentry');
+ for(let i=0;i<30;i++)activateNew(s,s.grid,{id:'gun-nest'},v,'sentry');
  assert.ok(s.sentries.length<=SENTRY_CAP);
  tickSentries(s,s.grid,60);assert.equal(s.sentries.length,0);
  activateNew(s,s.grid,{id:'weapon-sentry'},weaponStats('weapon-sentry',1,s.stats),'sentry');assert.ok(!s.sentries[0].mobile);
 }
 {
  const s=fixture(),v=weaponStats('demolition',1,s.stats),target={x:s.p.x+3,z:s.p.z,hp:1000};s.grid.rebuild([target]);
- activateSpecial(s,s.grid,{id:'weapon-demolition'},v,'mortar',target);
+ activateSpecial(s,s.grid,{id:'demolition'},v,'mortar',target);
  assert.equal(s.zones.length,v.count);assert.ok(s.zones.every((q,i)=>q.guide===target&&(!i||q.life>s.zones[i-1].life)));
  const first=s.zones[0],old={x:first.x,z:first.z};target.x+=1;tickZones(s,s.grid,.05);assert.ok(dist(first,old)>0);assert.ok(dist(first,old)<=.601);
  target.hp=0;const frozen={x:first.x,z:first.z};tickZones(s,s.grid,.05);assert.ok(dist(first,frozen)<1e-7);
 }
 {
- const s=fixture(),v=weaponStats('weapon-furnace',1,s.stats),w={id:'weapon-furnace'};layFuelTrail(s,w,v);s.p.z+=3;assert.ok(layFuelTrail(s,w,v));const q=s.fuelTrails[0],old={x:q.x,z:q.z},radius=trailRadius(q);tickZones(s,s.grid,.1);assert.ok(q.drift&&dist(q,old)>0&&trailRadius(q)>radius);
+ const s=fixture(),v=weaponStats('furnace',1,s.stats),w={id:'furnace'};layFuelTrail(s,w,v);s.p.z+=3;assert.ok(layFuelTrail(s,w,v));const q=s.fuelTrails[0],old={x:q.x,z:q.z},radius=trailRadius(q);tickZones(s,s.grid,.1);assert.ok(q.drift&&dist(q,old)>0&&trailRadius(q)>radius);
 }
 console.log('Dead Rail junction, range, single-hit and geometry; War Convoy slots, aim, cap and expiration; Demolition Rain guidance; Fire Bird drift passed');
-
-
 
 

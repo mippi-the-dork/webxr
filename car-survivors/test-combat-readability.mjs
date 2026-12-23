@@ -38,13 +38,11 @@ s.enemies.push({x:1,z:1,hp:100,kind:'bomber',warning:.01});assert.equal(warningS
 s.bossWarnings=Array.from({length:80},(_,i)=>({kind:'volley',owner:{x:100+i,z:100,hp:1},angle:0,life:.5,total:1}));s.bossWarnings.push({kind:'volley',owner:{x:-1,z:0,hp:1},angle:0,life:.1,total:1});
 const rays=volleyWarnings(s);assert.equal(rays.length,VOLLEY_LINE_CAP);assert.equal(rays[0].x1,-1);
 // Actual live controller, not merely synthetic emission, refreshes one field.
-const q=createCampaignFixture();q.weapons=[{id:'weapon-overcharge',rank:6,cooldown:0}];q.p.velocity=12;q.engine='running';
+const q=createCampaignFixture();q.weapons=[{id:'overcharge',rank:6,cooldown:0}];q.p.velocity=12;q.engine='running';
 for(let i=0;i<120;i++){q.time+=1/60;tickWeapons(q,q.grid,null,Infinity,1/60);tickZones(q,q.grid,1/60);tickCombatFX(q,1/60)}
 assert.ok(q.combatFX.filter(e=>e.kind==='overcharge-field').length<=1);
 const smoke={type:'smoke',x:0,z:0,life:.5,total:1,size:2};
 assert.ok(pyroLook(smoke,s.p).alpha<pyroLook(smoke,{x:100,z:0}).alpha);assert.ok(pyroLook(smoke,s.p).size<pyroLook(smoke,{x:100,z:0}).size);
 assert.deepEqual(pyroLook({...smoke,type:'fire'},s.p),pyroLook({...smoke,type:'fire'},{x:100,z:0}));
 console.log('Combat readability: priority admission, controller identity refresh, complete visible geometry, shared cap, threat-ordered hostile warnings and live controller passed');
-
-
 

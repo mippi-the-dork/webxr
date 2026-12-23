@@ -207,4 +207,3 @@ import {createSimulationProfiler,DIRECTOR_PHASES} from './simulation-profiler.mj
  console.log('FF15.8h.4 late-wave director combat '+JSON.stringify(rows));
 }
 
-

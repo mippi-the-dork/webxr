@@ -68,18 +68,16 @@ for(const id of ['gun','rocket','ricochet','saw','scatter','seeker','tailgun','c
  assert.equal(weaponStats('gun-nest',1,baseStats).sentryFireInterval,.5);
 }
 {
- const s=createCampaignFixture(),w={id:'weapon-machine-gun',rank:1,cooldown:0,volleys:9};s.weapons=[w];const e={x:s.p.x+5,z:s.p.z,hp:100};s.grid.rebuild([e]);tickWeapons(s,s.grid,e,5,0);
+ const s=createCampaignFixture(),w={id:'weapon-gun',rank:1,cooldown:0,volleys:9};s.weapons=[w];const e={x:s.p.x+5,z:s.p.z,hp:100};s.grid.rebuild([e]);tickWeapons(s,s.grid,e,5,0);
  assert.equal(w.reloading,true);w.cooldown*=.5;s.combatFX=[];const m=weaponMounts(s.weapons,chassis(s.p.chassisId))[0],pose=ballisticPose(m,s);
  assert.ok(pose.parts.find(p=>p.role==='mount').y>m.parts.find(p=>p.role==='mount').y);
  tickWeapons(s,s.grid,e,5,w.cooldown+.001);assert.equal(w.reloading,false);
 }
 {
- const s=createCampaignFixture(),w={id:'weapon-machine-gun',rank:1,cooldown:0};s.weapons=[w];const e={x:s.p.x,z:s.p.z+.1,hp:100};
+ const s=createCampaignFixture(),w={id:'weapon-gun',rank:1,cooldown:0};s.weapons=[w];const e={x:s.p.x,z:s.p.z+.1,hp:100};
  s.grid.rebuild([e]);tickWeapons(s,s.grid,e,.1,0);assert.equal(s.shots[0].x,s.p.x);assert.equal(s.shots[0].z,s.p.z);
  const count=w.volleys;s.shots=Array.from({length:1000},()=>({}));w.cooldown=0;s.audioEvents=[];tickWeapons(s,s.grid,e,.1,0);assert.equal(w.volleys,count);assert.equal(s.audioEvents.length,0);
 }
 console.log('Fuel ignition/recharge and motion gating, mount charge feedback, base muzzle origins and aiming, sentry setup/concentrated fire and upgrade previews passed');
-
-
 
 
