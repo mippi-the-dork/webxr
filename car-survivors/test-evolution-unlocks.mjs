@@ -40,15 +40,15 @@ for(const r of recipes){
 }
 // Max base rank, not overclock max, is the threshold.
 {
- const s=createCampaignFixture();s.ranks['weapon-gun']=8;s.weapons[0].rank=8;refresh(s);
+ const s=createCampaignFixture();s.ranks.gun=8;s.weapons[0].rank=8;refresh(s);
  assert.ok(qualifyingEvolutions(s).includes('bulletstorm'));
  const p=freshProfile();settle(p,s);
  assert.ok(p.advanced.includes('bulletstorm'));
- assert.equal(eligibleRecipes({...createCampaignFixture(),evolutionUnlocks:[...p.advanced],ranks:{gun:8,'equipment-velocity-kit':5},weapons:[{id:'weapon-gun',rank:9}]}).some(r=>r.result==='bulletstorm'),true,'overclock rank still counts as having reached base max');
+ assert.equal(eligibleRecipes({...createCampaignFixture(),evolutionUnlocks:[...p.advanced],ranks:{gun:8,'equipment-velocity-kit':5},weapons:[{id:'gun',rank:9}]}).some(r=>r.result==='bulletstorm'),true,'overclock rank still counts as having reached base max');
 }
 // Peak ranks reached before an ingredient is consumed still unlock at settlement.
 {
- const s=createCampaignFixture();s.weapons=[{id:'weapon-rocket',rank:8,cooldown:0}];s.ranks={rocket:8,'equipment-high-caliber-rounds':4};refresh(s);
+ const s=createCampaignFixture();s.weapons=[{id:'rocket',rank:8,cooldown:0}];s.ranks={rocket:8,'equipment-high-caliber-rounds':4};refresh(s);
  assert.ok(applyUpgrade(s,'equipment-high-caliber-rounds'));
  assert.ok(evolve(s,'inferno'));
  assert.equal(s.ranks['equipment-high-caliber-rounds'],undefined);
@@ -60,7 +60,7 @@ for(const r of recipes){
  const p=freshProfile();
  const run=createCampaignFixture();
  run.evolutionUnlocks=[...p.advanced];
- run.weapons=[{id:'weapon-gun',rank:8,cooldown:0}];run.ranks={'weapon-gun':8,'equipment-velocity-kit':5};refresh(run);
+ run.weapons=[{id:'gun',rank:8,cooldown:0}];run.ranks={gun:8,'equipment-velocity-kit':5};refresh(run);
  assert.equal(eligibleRecipes(run).some(r=>r.result==='bulletstorm'),false);
  assert.equal(recipeAffinity(run,'equipment-velocity-kit'),0);
  assert.equal(evolutionPreview('equipment-velocity-kit',run,{all:true}).some(r=>r.id==='bulletstorm'),false);
@@ -75,7 +75,7 @@ for(const r of recipes){
  assert.equal(eligibleRecipes(run).some(r=>r.result==='bulletstorm'),false,'newly unlocked evolution stays unavailable in the settled run');
  const next=createCampaignFixture();
  next.evolutionUnlocks=[...p.advanced];
- next.weapons=[{id:'weapon-gun',rank:8,cooldown:0}];next.ranks={'weapon-gun':8};refresh(next);
+ next.weapons=[{id:'gun',rank:8,cooldown:0}];next.ranks={gun:8};refresh(next);
  assert.ok(recipeAffinity(next,'equipment-velocity-kit')>1);
  assert.ok(evolutionPreview('equipment-velocity-kit',next,{all:true}).some(r=>r.id==='bulletstorm'));
  assert.ok(itemContext('equipment-velocity-kit',next).includes('Bulletstorm'));
@@ -90,7 +90,7 @@ for(const r of recipes){
 {
  const p=freshProfile();
  assert.deepEqual(unlockedRecipes(p),[]);
- const s=createCampaignFixture();s.evolutionUnlocks=[];s.ranks['weapon-gun']=8,s.weapons[0].rank=8;refresh(s);settle(p,s);
+ const s=createCampaignFixture();s.evolutionUnlocks=[];s.ranks.gun=8,s.weapons[0].rank=8;refresh(s);settle(p,s);
  assert.deepEqual(unlockedRecipes(p).map(r=>r.result),['bulletstorm']);
  const data=new Map(),storage={setItem:(k,v)=>data.set(k,v),getItem:k=>data.get(k)??null};
  assert.ok(saveProfile(storage,p));
@@ -109,5 +109,4 @@ for(const r of recipes){
  assert.equal(board.every(r=>r.status==='Locked'&&r.progress.includes('Max out any one ingredient')),true);
 }
 console.log('Evolution unlocks: fresh locks, any-ingredient max-base condition for all 39 recipes, overclock threshold, consumed-peak tracking, settlement-only timing, same-run gating, Journal visibility, persistence and unlock board passed');
-
 

@@ -16,7 +16,7 @@ for(const v of [viewport,{width:320,height:568},{width:844,height:390}]){
  }
 }
 assert.deepEqual(tooltipPosition({left:0,top:10,bottom:30,width:20},{width:200,height:80},{width:320,height:240}),{left:8,top:40});
-const s=createCampaignFixture();s.level=30;s.tokens={reroll:2,skip:2,banish:2};s.pending=['equipment-twin-mount','equipment-velocity-kit','repair'];s.weapons=[{id:'weapon-gun',rank:8}];s.ranks={'weapon-gun':8,'equipment-velocity-kit':4};
+const s=createCampaignFixture();s.level=30;s.tokens={reroll:2,skip:2,banish:2};s.pending=['equipment-twin-mount','equipment-velocity-kit','repair'];s.weapons=[{id:'gun',rank:8}];s.ranks={gun:8,'equipment-velocity-kit':4};
 assert.equal(evolutionPreview('equipment-twin-mount',s).length,0);
 assert.ok(evolutionPreview('equipment-twin-mount',s,{all:true}).length>=2);
 assert.ok(evolutionPreview('equipment-velocity-kit',s,{all:true}).some(p=>p.id==='bulletstorm'&&p.ready));
@@ -65,8 +65,7 @@ try{
 console.log('Upgrade panel actions, rank badges, recipe coverage and cursor/anchor containment passed');
 
 const {runReport}=await import('./run-report.mjs');
-const reportState=createCampaignFixture();reportState.weapons=[{id:'weapon-gun',rank:9},{id:'bulletstorm',rank:7},{id:'road-hammer',rank:7}];
+const reportState=createCampaignFixture();reportState.weapons=[{id:'gun',rank:9},{id:'bulletstorm',rank:7},{id:'road-hammer',rank:7}];
 const build=runReport(reportState,{scrap:0}).weapons;
 assert.deepEqual(build.map(w=>[w.id,w.advanced,w.overclock]),[['gun',false,1],['bulletstorm',true,1],['road-hammer',true,1]]);
 console.log('Run report evolved and overclock classifications passed');
-

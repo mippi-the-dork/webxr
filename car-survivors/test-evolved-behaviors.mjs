@@ -45,7 +45,7 @@ function fixture(){const s=createCampaignFixture();s.enemies=[];s.grid.rebuild([
  for(let i=0;i<30;i++)activateNew(s,s.grid,{id:'gun-nest'},v,'sentry');
  assert.ok(s.sentries.length<=SENTRY_CAP);
  tickSentries(s,s.grid,60);assert.equal(s.sentries.length,0);
- activateNew(s,s.grid,{id:'weapon-sentry'},weaponStats('weapon-sentry',1,s.stats),'sentry');assert.ok(!s.sentries[0].mobile);
+ activateNew(s,s.grid,{id:'sentry'},weaponStats('sentry',1,s.stats),'sentry');assert.ok(!s.sentries[0].mobile);
 }
 {
  const s=fixture(),v=weaponStats('demolition',1,s.stats),target={x:s.p.x+3,z:s.p.z,hp:1000};s.grid.rebuild([target]);
@@ -58,4 +58,3 @@ function fixture(){const s=createCampaignFixture();s.enemies=[];s.grid.rebuild([
  const s=fixture(),v=weaponStats('furnace',1,s.stats),w={id:'furnace'};layFuelTrail(s,w,v);s.p.z+=3;assert.ok(layFuelTrail(s,w,v));const q=s.fuelTrails[0],old={x:q.x,z:q.z},radius=trailRadius(q);tickZones(s,s.grid,.1);assert.ok(q.drift&&dist(q,old)>0&&trailRadius(q)>radius);
 }
 console.log('Dead Rail junction, range, single-hit and geometry; War Convoy slots, aim, cap and expiration; Demolition Rain guidance; Fire Bird drift passed');
-

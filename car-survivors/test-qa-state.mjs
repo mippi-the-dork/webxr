@@ -12,13 +12,13 @@ import {encounters,tickDirector} from './director.mjs';
 import {unlockRows} from './unlock-board.mjs';
 const s=createCampaignFixture();const base=runDraft(s),original=s.weapons[0];
 original.cooldown=.23;applyRunDraft(s,base);assert.equal(s.weapons[0],original);assert.equal(original.cooldown,.23);
-const invalid=runDraft(s);invalid.weapons.push({id:'weapon-gun',rank:2});assert.throws(()=>applyRunDraft(s,invalid),/duplicate/);assert.deepEqual(runDraft(s),base);
+const invalid=runDraft(s);invalid.weapons.push({id:'gun',rank:2});assert.throws(()=>applyRunDraft(s,invalid),/duplicate/);assert.deepEqual(runDraft(s),base);
 let d=runDraft(s);Object.assign(d,{time:299,level:30,xp:2,scrap:27,kills:5});d.weapons=[{id:'gun-nest',rank:9},{id:'thunder',rank:6}];d.equipment=[{id:'equipment-reinforced-chassis',rank:3}];d.tokens.reroll=3;
 applyRunDraft(s,d);assert.equal(s.level,30);assert.equal(s.nextXP,xpRequired(30));assert.equal(s.time,299);assert.equal(s.eventIndex,3);assert.equal(s.wave,5);assert.equal(s.p.hp,s.stats.hp);assert.equal(s.weapons.length,2);assert.equal(s.ranks['gun-nest'],9);assert.equal(s.tokens.reroll,3);assert.equal(s.xp,2);
 s.time=300;tickDirector(s,0,82,118);assert.ok(s.enemies.some(e=>e.kind==='warden'));assert.equal(s.eventIndex,4);
 d=runDraft(s);d.time=290;applyRunDraft(s,d);assert.equal(s.eventIndex,4,'rewind retains accounted encounter');s.time=300;s.spawn=100;tickDirector(s,0,82,118);assert.equal(s.enemies.filter(e=>e.kind==='warden').length,1);
-const solo=createCampaignFixture(123,null,{},rulesFor('dead-end','solo'));d=runDraft(solo);d.weapons.push({id:'weapon-rocket',rank:1});assert.throws(()=>applyRunDraft(solo,d),/slots/);
-d=runDraft(solo);d.weapons=[{id:'weapon-gun',rank:9}];assert.throws(()=>applyRunDraft(solo,d),/rank/);
+const solo=createCampaignFixture(123,null,{},rulesFor('dead-end','solo'));d=runDraft(solo);d.weapons.push({id:'rocket',rank:1});assert.throws(()=>applyRunDraft(solo,d),/slots/);
+d=runDraft(solo);d.weapons=[{id:'gun',rank:9}];assert.throws(()=>applyRunDraft(solo,d),/rank/);
 d=runDraft(solo);d.xp=xpRequired(1);applyRunDraft(solo,d);assert.equal(solo.level,2);assert.ok(solo.pending.length);
 // The edited build has the same simulation and settlement as an ordinary
 // equivalent set of state values; no cheat marker or alternate reward path.
@@ -45,5 +45,3 @@ event('pointerdown');advance(10000);assert.equal(long,1);event('pointerup');even
 event('pointerdown');advance(2000);event('pointercancel');advance(10000);assert.equal(long,1);assert.equal(cancel,1);
 event('keydown',{key:' '});advance(10000);event('keyup',{key:' '});assert.equal(long,2);assert.equal(short,1);
 console.log('QA hold: 10s pointer and keyboard, short click, cancellation and suppression passed');
-
-
