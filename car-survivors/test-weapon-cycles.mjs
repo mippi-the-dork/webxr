@@ -35,7 +35,7 @@ function fixture(id,rank=1){
  assert.ok(eventPreset('weapon-machine-gun-reload'));assert.ok(weaponUpgradePreview('weapon-machine-gun',{...s,weapons:[]}).some(r=>r.label==='Volleys per magazine'));
 }
 {
- const {s,w,e}=fixture('weapon-bulletstorm');const v=weaponStats(w.id,1,s.stats);
+ const {s,w,e}=fixture('bulletstorm');const v=weaponStats(w.id,1,s.stats);
  tickWeapons(s,s.grid,e,5,0);assert.equal(s.shots.length,v.count);
  const primary=s.shots[0];s.shots=[primary];primary.x=e.x;primary.z=e.z;tickShots(s,s.grid,0);
  assert.equal(e.hp,100-v.damage);assert.equal(s.shots.length,3);assert.equal(s.audioEvents.filter(e=>e.kind==='gun-split').length,1);
@@ -47,7 +47,7 @@ function fixture(id,rank=1){
  assert.equal(s.metrics.weapons.bulletstorm.hits,2);
 }
 for(const [rank,barrels] of [[1,3],[8,4],[10,5]]){
- const {s,w}=fixture('weapon-buckshot-storm',rank);s.grid.rebuild([]);const v=weaponStats(w.id,rank,s.stats);
+ const {s,w}=fixture('buckshot-storm',rank);s.grid.rebuild([]);const v=weaponStats(w.id,rank,s.stats);
  tickWeapons(s,s.grid,null,Infinity,0);assert.equal(v.barrels,barrels);assert.equal(s.shots.length,barrels*v.count);
  const angles=s.shots.filter((_,i)=>i%v.count===Math.floor(v.count/2)).map(b=>Math.atan2(b.vz,b.vx));for(let i=1;i<angles.length;i++)assert.ok(Math.abs(Math.atan2(Math.sin(angles[i]-angles[i-1]),Math.cos(angles[i]-angles[i-1]))-2*Math.PI/barrels)<1e-6);
  const mount=weaponMounts(s.weapons,chassis(s.p.chassisId))[0],pose=ballisticPose(mount,s);assert.equal(pose.parts.filter(p=>p.role==='barrel').length,barrels);
@@ -56,6 +56,5 @@ for(const [rank,barrels] of [[1,3],[8,4],[10,5]]){
  assert.notEqual(ballisticPose(mount,s).yawOffset,pose.yawOffset);
 }
 console.log('All arsenal entries audited; magazine/reload, splitting, rotating barrels and overclock progression passed');
-
 
 
