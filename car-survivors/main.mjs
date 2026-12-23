@@ -163,18 +163,18 @@ else if(menuTab==='play'){
     const garageStatIds=new Set(['firepower','armor','hp','recovery','cooldown','area','velocity','duration','amount','speed','magnet','luck','growth','greed','threat','revival','reroll','skip','banish','density','acceleration','braking','turning','grip','nitroCapacity','nitroEfficiency','nitroRecharge','boostPower','ramPower','impactResistance','shutdownDelay','crankDuration','weaponSlots','equipmentSlots']);
 
     const rows=[
-      [{id:'hp',label:'Durability',icon:'health'},{id:'armor',label:'Armor',icon:'armor'},{id:'recovery',label:'Recovery',icon:'regen'}],
-      [{id:'acceleration',label:'Acceleration',icon:'acceleration'},{id:'topSpeed',label:'Top Speed',icon:'velocity'},{id:'braking',label:'Braking',icon:'brakes'}],
-      [{id:'turning',label:'Turning',icon:'steering'},{id:'grip',label:'Grip',icon:'tires'},{id:'mass',label:'Mass',icon:'weight'}],
-      [{id:'nitroCapacity',label:'Nitro Capacity',icon:'nitro-tank'},{id:'nitroEfficiency',label:'Nitro Efficiency',icon:'nitro-valve'},{id:'nitroRecharge',label:'Nitro Recharge',icon:'nitro-pump'}],
-      [{id:'boostPower',label:'Boost Power',icon:'boost-injector'},{id:'shutdownDelay',label:'Idle Stability',icon:'starter-motor'},{id:'crankDuration',label:'Ignition Speed',icon:'starter-motor'}],
-      [{id:'firepower',label:'Firepower',icon:'gun'},{id:'cooldown',label:'Cooldown',icon:'reload'},{id:'amount',label:'Amount',icon:'amount'}],
-      [{id:'velocity',label:'Velocity',icon:'velocity'},{id:'duration',label:'Duration',icon:'duration'},{id:'area',label:'Area',icon:'area'}],
-      [{id:'ramPower',label:'Ram Power',icon:'ram-bumper'},{id:'impactResistance',label:'Impact Resistance',icon:'impact-cage'},{id:'magnet',label:'Pickup Radius',icon:'magnet'}],
-      [{id:'luck',label:'Luck',icon:'luck'},{id:'growth',label:'Growth',icon:'growth'},{id:'greed',label:'Greed',icon:'greed'}],
-      [{id:'threat',label:'Threat',icon:'threat'},{id:'density',label:'Density',icon:'density'},{id:'revival',label:'Lives',icon:'revival'}],
-      [{id:'reroll',label:'Reroll',icon:'reroll'},{id:'skip',label:'Skip',icon:'skip'},{id:'banish',label:'Banish',icon:'banish'}],
-      [{id:'weaponSlots',label:'Weapon Slots',icon:'weaponSlots'},{id:'equipmentSlots',label:'Equipment Slots',icon:'equipmentSlots'},{id:'size',label:'Size',icon:'size'}],
+      [{id:'hp',label:'Durability',icon:'stat-health'},{id:'armor',label:'Armor',icon:'stat-armor'},{id:'recovery',label:'Recovery',icon:'stat-regen'}],
+      [{id:'acceleration',label:'Acceleration',icon:'stat-acceleration'},{id:'topSpeed',label:'Top Speed',icon:'stat-velocity'},{id:'braking',label:'Braking',icon:'stat-brakes'}],
+      [{id:'turning',label:'Turning',icon:'stat-steering'},{id:'grip',label:'Grip',icon:'stat-tires'},{id:'mass',label:'Mass',icon:'stat-weight'}],
+      [{id:'nitroCapacity',label:'Nitro Capacity',icon:'stat-nitro-tank'},{id:'nitroEfficiency',label:'Nitro Efficiency',icon:'stat-nitro-valve'},{id:'nitroRecharge',label:'Nitro Recharge',icon:'stat-nitro-pump'}],
+      [{id:'boostPower',label:'Boost Power',icon:'stat-boost-injector'},{id:'shutdownDelay',label:'Idle Stability',icon:'stat-starter-motor'},{id:'crankDuration',label:'Ignition Speed',icon:'stat-starter-motor'}],
+      [{id:'firepower',label:'Firepower',icon:'stat-gun'},{id:'cooldown',label:'Cooldown',icon:'stat-reload'},{id:'amount',label:'Amount',icon:'stat-amount'}],
+      [{id:'velocity',label:'Velocity',icon:'stat-velocity'},{id:'duration',label:'Duration',icon:'stat-duration'},{id:'area',label:'Area',icon:'stat-area'}],
+      [{id:'ramPower',label:'Ram Power',icon:'stat-ram-bumper'},{id:'impactResistance',label:'Impact Resistance',icon:'stat-impact-cage'},{id:'magnet',label:'Pickup Radius',icon:'stat-magnet'}],
+      [{id:'luck',label:'Luck',icon:'stat-luck'},{id:'growth',label:'Growth',icon:'stat-growth'},{id:'greed',label:'Greed',icon:'stat-greed'}],
+      [{id:'threat',label:'Threat',icon:'stat-threat'},{id:'density',label:'Density',icon:'stat-density'},{id:'revival',label:'Lives',icon:'stat-revival'}],
+      [{id:'reroll',label:'Reroll',icon:'stat-reroll'},{id:'skip',label:'Skip',icon:'stat-skip'},{id:'banish',label:'Banish',icon:'stat-banish'}],
+      [{id:'weaponSlots',label:'Weapon Slots',icon:'stat-weapon-slots'},{id:'equipmentSlots',label:'Equipment Slots',icon:'stat-equipment-slots'},{id:'size',label:'Size',icon:'stat-size'}],
     ];
 
     for(const row of rows){
