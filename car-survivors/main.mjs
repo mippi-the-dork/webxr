@@ -110,7 +110,7 @@ else if(menuTab==='play'){
   const vimg=document.createElement('img');vimg.className='play-vehicle-img';vimg.src='images/Profile_Preview_Images/wreckoning-'+vv.id+'.png';vimg.alt=vv.name;vehicleInfo.append(vimg);
   const vstats=document.createElement('div');vstats.className='play-stats-table';vehicleInfo.append(vstats);
 
-  const vHead=document.createElement('h3');vHead.textContent='1. Choose Vehicle';leftCol.append(vHead);
+  const vHead=document.createElement('h3');vHead.textContent='Vehicle';leftCol.append(vHead);
   const grid=document.createElement('div');grid.className='vehicle-grid portrait-grid';leftCol.append(grid);
   for(const v of [...vehicles].sort((a,b)=>(Number(isUnlocked(profile,b))*2+Number(isEligible(profile,b)))-(Number(isUnlocked(profile,a))*2+Number(isEligible(profile,a))))){
     const b=document.createElement('button');b.className='vehicle-item portrait-item';const owned=isUnlocked(profile,v),eligible=isEligible(profile,v);b.disabled=!eligible||(!owned&&profile.scrap<v.price);b.setAttribute('aria-pressed',String(v.id===profile.selected));
@@ -120,7 +120,7 @@ else if(menuTab==='play'){
     grid.append(b);
   }
 
-  const sHead=document.createElement('h3');sHead.textContent='2. Choose Stage';leftCol.append(sHead);
+  const sHead=document.createElement('h3');sHead.textContent='Stage';leftCol.append(sHead);
   const sGrid=document.createElement('div');sGrid.className='vehicle-grid';leftCol.append(sGrid);
   const stageOrder=['training','dead-end','scrap-city','terminal','gridlock','final'];
   const orderedStages=[...stages].sort((a,b)=>stageOrder.indexOf(a.id)-stageOrder.indexOf(b.id));
@@ -132,7 +132,7 @@ else if(menuTab==='play'){
     sGrid.append(b);
   }
 
-  const mHead=document.createElement('h3');mHead.textContent='3. Run Rules';leftCol.append(mHead);
+  const mHead=document.createElement('h3');mHead.textContent='Mode';leftCol.append(mHead);
   const mGrid=document.createElement('div');mGrid.className='vehicle-grid';leftCol.append(mGrid);
   for(const m of modes){
     const b=document.createElement('button');b.className='vehicle-item mode-item';b.disabled=!available(profile,m);b.setAttribute('aria-pressed',String(profile.mode===m.id));
