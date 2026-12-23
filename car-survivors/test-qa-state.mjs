@@ -13,7 +13,7 @@ import {unlockRows} from './unlock-board.mjs';
 const s=createCampaignFixture();const base=runDraft(s),original=s.weapons[0];
 original.cooldown=.23;applyRunDraft(s,base);assert.equal(s.weapons[0],original);assert.equal(original.cooldown,.23);
 const invalid=runDraft(s);invalid.weapons.push({id:'gun',rank:2});assert.throws(()=>applyRunDraft(s,invalid),/duplicate/);assert.deepEqual(runDraft(s),base);
-let d=runDraft(s);Object.assign(d,{time:299,level:30,xp:2,scrap:27,kills:5});d.weapons=[{id:'gun-nest',rank:9},{id:'thunder',rank:6}];d.equipment=[{id:'equipment-health',rank:3}];d.tokens.reroll=3;
+let d=runDraft(s);Object.assign(d,{time:299,level:30,xp:2,scrap:27,kills:5});d.weapons=[{id:'gun-nest',rank:9},{id:'thunder',rank:6}];d.equipment=[{id:'equipment-reinforced-chassis',rank:3}];d.tokens.reroll=3;
 applyRunDraft(s,d);assert.equal(s.level,30);assert.equal(s.nextXP,xpRequired(30));assert.equal(s.time,299);assert.equal(s.eventIndex,3);assert.equal(s.wave,5);assert.equal(s.p.hp,s.stats.hp);assert.equal(s.weapons.length,2);assert.equal(s.ranks['gun-nest'],9);assert.equal(s.tokens.reroll,3);assert.equal(s.xp,2);
 s.time=300;tickDirector(s,0,82,118);assert.ok(s.enemies.some(e=>e.kind==='warden'));assert.equal(s.eventIndex,4);
 d=runDraft(s);d.time=290;applyRunDraft(s,d);assert.equal(s.eventIndex,4,'rewind retains accounted encounter');s.time=300;s.spawn=100;tickDirector(s,0,82,118);assert.equal(s.enemies.filter(e=>e.kind==='warden').length,1);
@@ -23,7 +23,7 @@ d=runDraft(solo);d.xp=xpRequired(1);applyRunDraft(solo,d);assert.equal(solo.leve
 // The edited build has the same simulation and settlement as an ordinary
 // equivalent set of state values; no cheat marker or alternate reward path.
 const a=createCampaignFixture(999),b=createCampaignFixture(999);
-d=runDraft(a);d.level=30;d.weapons=[{id:'gun-nest',rank:8}];d.equipment=[{id:'equipment-damage',rank:3}];applyRunDraft(a,d);
+d=runDraft(a);d.level=30;d.weapons=[{id:'gun-nest',rank:8}];d.equipment=[{id:'equipment-high-caliber-rounds',rank:3}];applyRunDraft(a,d);
 b.level=30;b.nextXP=xpRequired(30);b.weapons=[{id:'gun-nest',rank:8,cooldown:0}];b.ranks={'gun-nest':8,damage:3};refresh(b);
 for(const q of [a,b]){q.started=true;for(let i=0;i<120;i++)step(q,{x:0,y:0,boost:false},1/60)}
 assert.deepEqual(runDraft(a),runDraft(b));assert.deepEqual(a.metrics,b.metrics);

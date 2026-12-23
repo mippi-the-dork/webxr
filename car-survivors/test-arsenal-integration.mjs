@@ -14,7 +14,7 @@ for(const w of allWeapons){
   const state={weapons:[{id:w.id,rank:rank-1}],stats:baseStats};
   if(rank>1)assert.ok(weaponUpgradePreview(w.id,state).length,w.id+' missing preview '+rank);
  }
- for(const e of equipment.filter(e=>['equipment-damage','equipment-rate','equipment-amount','equipment-area','equipment-velocity','equipment-duration'].includes(e.id))){
+ for(const e of equipment.filter(e=>['equipment-high-caliber-rounds','equipment-quick-loader','equipment-twin-mount','equipment-blast-amplifier','equipment-velocity-kit','equipment-extended-battery'].includes(e.id))){
   const v=weaponStats(w.id,1,baseStats),changed=weaponStats(w.id,1,derive({[e.id]:1})),effective=Object.keys(v).some(k=>v[k]!==changed[k]);
   assert.equal(compatibleWeapons(e.id,{weapons:[{id:w.id,rank:1}]}).length>0,effective,w.id+' '+e.id);
  }
@@ -26,10 +26,12 @@ for(const row of rows){
  assert.ok(row.metrics.every(m=>m.id===id),id+' attribution to another weapon');
  assert.ok(row.metrics.reduce((n,m)=>n+m.kills,0)+row.ramKills+row.externalKills<=row.kills,id+' double counted kills');
 }
-const stress=exercise([['bulletstorm',11],['afterburn',11],['final-verdict',11],['black-thunder',11],['minefield',11],['sunburst',11]],{seconds:30,dense:true,gear:{'equipment-damage':5,'equipment-rate':5,'equipment-amount':5,'equipment-duration':5,'equipment-area':5}});
+const stress=exercise([['bulletstorm',11],['afterburn',11],['final-verdict',11],['black-thunder',11],['minefield',11],['sunburst',11]],{seconds:30,dense:true,gear:{'equipment-high-caliber-rounds':5,'equipment-quick-loader':5,'equipment-twin-mount':5,'equipment-extended-battery':5,'equipment-blast-amplifier':5}});
 assert.ok(stress.metrics.every(m=>stress.loadout.some(([id])=>id===m.id)));
 console.log('Arsenal integration:',transitions,'rank transitions;',rows.length,'controlled combat cases; dense six-weapon stress peaks',JSON.stringify(stress.peaks));
 assert.deepEqual(exercise([['crosswind',6]],{seconds:4}),exercise([['crosswind',6]],{seconds:4}),'seeded replay mismatch');
 const inactive=rows.filter(r=>!r.metrics.some(m=>m.damage||m.absorbed||m.healed||m.freezeSeconds)).map(r=>r.loadout[0].join(':'));
 assert.deepEqual(inactive,[],'No measured contribution in scripted encounter');
 console.log('All 207 controlled cases registered damage, absorption, healing or freeze; deterministic replay passed');
+
+

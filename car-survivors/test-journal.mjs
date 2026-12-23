@@ -22,9 +22,9 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(gun.available,true);
  assert.equal(gun.icon,'gun');
  assert.equal(gun.name,'Machine Gun');
- const velocity=v.ingredients.find(i=>i.id==='equipment-velocity');
+ const velocity=v.ingredients.find(i=>i.id==='equipment-velocity-kit');
  assert.equal(velocity.available,true);
- assert.equal(velocity.icon,'equipment-velocity');
+ assert.equal(velocity.icon,'equipment-velocity-kit');
 
  const mixed=journalRecipeView(p,recipe('road-hammer'));
  assert.equal(mixed.unlocked,false);
@@ -108,17 +108,17 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
   assert.ok(v.id&&v.desc&&v.desc.length>0,v.id+' has a description');
   assert.ok(v.maxRank>=2,v.id+' has a max rank');
  }
- const magnet=views.find(v=>v.id==='equipment-magnet');
+ const magnet=views.find(v=>v.id==='equipment-salvage-magnet');
  assert.equal(magnet.unlocked,true);
  assert.equal(magnet.name,'Salvage Magnet');
- assert.equal(magnet.icon,'equipment-magnet');
+ assert.equal(magnet.icon,'equipment-salvage-magnet');
  assert.equal(magnet.requirement,'');
- const damage=views.find(v=>v.id==='equipment-damage');
+ const damage=views.find(v=>v.id==='equipment-high-caliber-rounds');
  assert.equal(damage.unlocked,true);
  assert.equal(damage.name,'High-Caliber Rounds');
  assert.ok(damage.prerequisites.length>0);
  assert.ok(damage.requirement.startsWith('Prerequisites ') || damage.requirement.startsWith('Requires '));
- const odometer=views.find(v=>v.id==='equipment-odometer');
+ const odometer=views.find(v=>v.id==='equipment-distance-governor');
  assert.equal(odometer.unlocked,false);
  assert.equal(odometer.name,'???');
  assert.equal(odometer.icon,'lock');
@@ -127,10 +127,10 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(odometer.prerequisites.every(i=>!i.unlocked),true);
  assert.equal(p.weaponUnlocks.length,0);
  p.weaponUnlocks=['road-drill'];
- const road=journalEquipmentView(p,equipment.find(e=>e.id==='equipment-odometer'));
+ const road=journalEquipmentView(p,equipment.find(e=>e.id==='equipment-distance-governor'));
  assert.equal(road.unlocked,true);
  assert.equal(road.name,'Distance Governor');
- assert.equal(road.icon,'equipment-odometer');
+ assert.equal(road.icon,'equipment-distance-governor');
  assert.ok(road.requirement.includes('road-drill'));
  assert.equal(road.prerequisites.some(i=>i.unlocked&&i.id==='road-drill'),true);
 }
@@ -152,7 +152,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(bulletstorm.desc,weapon('bulletstorm').desc);
  assert.equal(bulletstorm.requirement.includes('Bulletstorm'),false,'locked evolution name is not leaked');
  assert.equal(bulletstorm.requirement.includes('Machine Gun R8'),true,'available ingredient stays familiar');
- assert.deepEqual(bulletstorm.ingredients.map(i=>i.icon),['gun','equipment-velocity']);
+ assert.deepEqual(bulletstorm.ingredients.map(i=>i.icon),['gun','equipment-velocity-kit']);
 
  const roadHammer=row('road-hammer');
  assert.equal(roadHammer.name,'???');
@@ -174,3 +174,5 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
 }
 
 console.log('Journal and Unlocks: locked masking, ingredient familiarity, unlocked formulas, weapon descriptions and equipment tab passed');
+
+
