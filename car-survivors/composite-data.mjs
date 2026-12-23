@@ -1,7 +1,7 @@
 // Data only. Components are authored weapon definitions, not extra inventory slots.
 export const composites=[
   {
-    "id": "road-hammer",
+    "id": "weapon-road-hammer",
     "name": "Road Hammer",
     "ingredients": [
       "weapon-road-drill",
@@ -16,7 +16,7 @@ export const composites=[
     "tier": 1
   },
   {
-    "id": "crosswind",
+    "id": "weapon-crosswind",
     "name": "Crosswind",
     "ingredients": [
       "weapon-tailgun",
@@ -31,7 +31,7 @@ export const composites=[
     "tier": 1
   },
   {
-    "id": "kill-switch",
+    "id": "weapon-kill-switch",
     "name": "Kill Switch",
     "ingredients": [
       "weapon-wreck-bomb",
@@ -46,7 +46,7 @@ export const composites=[
     "tier": 1
   },
   {
-    "id": "siege-engine",
+    "id": "weapon-siege-engine",
     "name": "Siege Engine",
     "ingredients": [
       "weapon-gun-nest",
@@ -61,7 +61,7 @@ export const composites=[
     "tier": 2
   },
   {
-    "id": "event-horizon",
+    "id": "weapon-event-horizon",
     "name": "Event Horizon",
     "ingredients": [
       "weapon-singularity",
@@ -76,7 +76,7 @@ export const composites=[
     "tier": 2
   },
   {
-    "id": "redline",
+    "id": "weapon-redline",
     "name": "Redline",
     "ingredients": [
       "weapon-asphalt-reaper",
@@ -93,7 +93,7 @@ export const composites=[
     "tier": 2
   },
   {
-    "id": "afterburn",
+    "id": "weapon-afterburn",
     "name": "Afterburn",
     "ingredients": [
       "weapon-rear-reaper",
@@ -110,7 +110,7 @@ export const composites=[
     "tier": 2
   },
   {
-    "id": "final-verdict",
+    "id": "weapon-final-verdict",
     "name": "Final Verdict",
     "ingredients": [
       "weapon-siege-engine",

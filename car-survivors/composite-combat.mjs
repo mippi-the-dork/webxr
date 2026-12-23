@@ -33,7 +33,7 @@ function ensureEscorts(s,w,v,count){
  if(existing.length<count){const before=new Set(s.sentries);activateNew(s,s.grid,{id:w.id,mechanicId:'gun-nest'},{count:count-existing.length,life:v.escortLife,damage:v.escortDamage,radius:v.radius},'sentry');for(const q of s.sentries)if(!before.has(q)){q.coordinated=true;q.burst=0;q.fireInterval=v.escortFireInterval}}
  return s.sentries.filter(q=>q.source===w.id&&q.life>0);
 }
-function roadHammer(s,w,v,dt){
+function weaponRoadHammer(s,w,v,dt){
  w.hammerCharge=Math.min(v.chargeDistance*v.reserveSlots,(w.hammerCharge||0)+Math.max(0,s.travelDelta||0));w.charge=w.hammerCharge;
  noteCondition(w,w,'distance',v.chargeDistance,s);
  if(!ready(w,dt)||!s.boosting||w.hammerCharge+1e-8<v.chargeDistance)return;
@@ -41,7 +41,7 @@ function roadHammer(s,w,v,dt){
  w.hammerCharge-=v.chargeDistance;w.charge=w.hammerCharge;noteCondition(w,w,'distance',v.chargeDistance,s);
  fronts.push({...position(s.p),...{dx:forward(s.p).x,dz:forward(s.p).z},remaining:v.radius,speed:v.frontSpeed,width:v.frontWidth,damage:v.damage,source:w.id,hits:new Set()});activate(s,w,v,'boost-arc');
 }
-function crosswind(s,grid,w,v,dt,fire){
+function weaponCrosswind(s,grid,w,v,dt,fire){
  if(w.crosswindPending){
   const q=w.crosswindPending;q.delay-=dt;if(q.delay>0){emitFX(s,'crosswind-corridor',q.anchor.x,q.anchor.z,{shape:'burst',radius:v.corridorWidth,life:.1,refreshKey:q});return}
   const target=closest(grid,q.anchor,v.corridorWidth)[0]||q.anchor,p=s.p,d=forward(p);
@@ -54,7 +54,7 @@ function crosswind(s,grid,w,v,dt,fire){
  w.crosswindPending={anchor,delay:v.convergenceDelay};emitFX(s,'crosswind-corridor',anchor.x,anchor.z,{shape:'burst',radius:v.corridorWidth,life:.1,refreshKey:w.crosswindPending});cue(s,w,'broadside',2*v.count);
 }
 export function applyCompositeProjectileHit(s,b,e){if(b.crosswindPull&&e.hp>0)tug(e,b.crosswindPull.anchor,b.crosswindPull.force,.125)}
-function killSwitch(s,grid,w,v,dt){
+function weaponKillSwitch(s,grid,w,v,dt){
  if(w.killPending){const q=w.killPending;q.delay-=dt;if(q.delay>0)return;
   let at=s.p;const hit=new Set(),blastHits=new Set();
   for(let i=0;i<v.linkBudget;i++){
@@ -69,7 +69,7 @@ function killSwitch(s,grid,w,v,dt){
  const marks=closest(grid,s.p,v.radius*1.8).filter(e=>!e.wreckMark).slice(0,v.count).filter(e=>mark(s,w,e,v,v.markLife));
  if(marks.length){w.killPending={marks,delay:v.markDelay};cue(s,w,'mark',marks.length)}
 }
-function siege(s,grid,w,v,dt){
+function weaponSiege(s,grid,w,v,dt){
  const escorts=ensureEscorts(s,w,v,v.count);if(!escorts.length)return;
  if(w.siegePending){
   const q=w.siegePending;q.delay-=dt;if(q.target.hp<=0||q.target.entry||!escorts.includes(q.escort)||dist(q.target,q.escort)>v.radius*1.5){w.siegePending=null;w.cooldown=v.interval*.5;return}
@@ -112,7 +112,7 @@ function anchorMission(s,grid,w,v,dt,final){
   burst(s,grid,q,v.radius,v.damage*.5,w.id);emitFX(s,'singularity-collapse',q.x,q.z,{shape:'burst',radius:v.radius,life:.35});clearMarks(w,q.marked);w.anchorMission=null;w.zonesRemaining=Math.max(0,(w.zonesRemaining||1)-1);activate(s,w,v,'vortex');if(w.zonesRemaining)w.cooldown=.35;
  }
 }
-function redline(s,grid,w,v,dt){
+function weaponRedline(s,grid,w,v,dt){
  if(w.redlineField){
   ready(w,dt);const q=w.redlineField;q.life-=dt;if(q.life<=0||(s.p.velocity||0)<v.fieldSpeed){w.redlineField=null;w.charge=0;noteCondition(w,w,'charge',1,s);return}
   w.charge=1;noteCondition(w,w,'charge',1,s);q.pulse-=dt;const p=s.p,d=forward(p);if(q.pulse<=0){q.pulse=.3;for(const e of near(grid,p,v.radius)){const dx=e.x-p.x,dz=e.z-p.z;if((dx*d.x+dz*d.z)/Math.max(.001,Math.hypot(dx,dz))>=BOOST_DOT)damageEnemy(e,v.damage*.42,p.x,p.z,6,s,w.id)}}
@@ -125,7 +125,7 @@ function redline(s,grid,w,v,dt){
  else if(w.redlinePhase==='impact'&&w.ramReady){w.ramReady=false;w.redlinePhase='cruise';w.cruise=0;w.boostTime=0;w.redlineField={life:v.fieldDuration,pulse:0};activate(s,w,v,'charge')}
  w.charge=w.redlineField?1:w.redlinePhase==='cruise'?(w.cruise||0)/v.cruiseDistance*.33:w.redlinePhase==='boost'?.33+.33*(w.boostTime||0)/v.boostCharge:.84;noteCondition(w,w,'charge',1,s);
 }
-export function recordCompositeRam(s){for(const w of s.weapons||[])if(w.id==='redline'&&w.redlinePhase==='impact'&&!w.redlineField)w.ramReady=true}
+export function recordCompositeRam(s){for(const w of s.weapons||[])if(w.id==='weapon-redline'&&w.redlinePhase==='impact'&&!w.redlineField)w.ramReady=true}
 function layAfterburn(s,w,v){
  const p=s.p,last=w.afterburnPose;w.afterburnPose=position(p);
  // A teleport or engine restart cannot generate a strip across the map.
@@ -136,7 +136,7 @@ function layAfterburn(s,w,v){
  if(!a||dist(a,p)<.3||s.zones.length>=150)return;
  const b=position(p);s.zones.push({kind:'black-ice',source:w.id,x:(a.x+b.x)/2,z:(a.z+b.z)/2,a,b,radius:v.stripWidth,life:v.stripLife,total:v.stripLife,cure:v.ignitionAge,slip:v.slipStrength,damage:v.damage*.3,timer:0,entered:new WeakSet(),laid:s.evolutionClock||0,ignited:false});
 }
-function afterburn(s,w,v,dt,fire){
+function weaponAfterburn(s,w,v,dt,fire){
  layAfterburn(s,w,v);if(!ready(w,dt))return;
  const p=s.p,d=forward(p),a=Math.atan2(-d.z,-d.x);
  for(let i=0;i<v.count;i++)fire(s,a+(i-(v.count-1)/2)*.18,{...v,radius:v.projectileRadius},'rear',w.id);
@@ -151,17 +151,17 @@ function afterburn(s,w,v,dt,fire){
 export function tickCompositeWeapon(s,grid,w,dt,fire){
  const v=compositeAttackStats(w.id,w.rank,s.stats);if(!v)return false;
  switch(w.id){
- case 'road-hammer':roadHammer(s,w,v,dt);break;
- case 'crosswind':crosswind(s,grid,w,v,dt,fire);break;
- case 'kill-switch':killSwitch(s,grid,w,v,dt);break;
- case 'siege-engine':siege(s,grid,w,v,dt);break;
- case 'event-horizon':anchorMission(s,grid,w,v,dt,false);break;
- case 'redline':redline(s,grid,w,v,dt);break;
- case 'afterburn':afterburn(s,w,v,dt,fire);break;
- case 'final-verdict':anchorMission(s,grid,w,v,dt,true);break;
+ case 'weapon-road-hammer':weaponRoadHammer(s,w,v,dt);break;
+ case 'weapon-crosswind':weaponCrosswind(s,grid,w,v,dt,fire);break;
+ case 'weapon-kill-switch':weaponKillSwitch(s,grid,w,v,dt);break;
+ case 'weapon-siege-engine':weaponSiege(s,grid,w,v,dt);break;
+ case 'weapon-event-horizon':anchorMission(s,grid,w,v,dt,false);break;
+ case 'weapon-redline':weaponRedline(s,grid,w,v,dt);break;
+ case 'weapon-afterburn':weaponAfterburn(s,w,v,dt,fire);break;
+ case 'weapon-final-verdict':anchorMission(s,grid,w,v,dt,true);break;
  }
  const pending=w.crosswindPending||w.killPending||w.siegePending||w.anchorMission;
- if(!['road-hammer','redline'].includes(w.id)){const total=w.crosswindPending?v.convergenceDelay:w.killPending?v.markDelay:w.siegePending?v.lockDelay:pending?.phase==='designate'?v.lockDelay:pending?.phase==='gather'?v.anchorLife:v.collapseSpacing;w.coordinationProgress=pending?Math.min(1,Math.max(0,pending.delay/total)):0;noteCondition(w,w,'coordination',1,s)}
+ if(!['weapon-road-hammer','weapon-redline'].includes(w.id)){const total=w.crosswindPending?v.convergenceDelay:w.killPending?v.markDelay:w.siegePending?v.lockDelay:pending?.phase==='designate'?v.lockDelay:pending?.phase==='gather'?v.anchorLife:v.collapseSpacing;w.coordinationProgress=pending?Math.min(1,Math.max(0,pending.delay/total)):0;noteCondition(w,w,'coordination',1,s)}
  return true;
 }
 export function tickCompositeEffects(s,grid,dt){
@@ -170,12 +170,19 @@ export function tickCompositeEffects(s,grid,dt){
   if(step<=0)continue;if(!at||dist(at,start)<step*.5){f.remaining=0;continue}
   const moved=dist(at,start);f.x=at.x;f.z=at.z;f.remaining-=moved;
   for(const e of near(grid,f,f.width+step)){const dx=e.x-start.x,dz=e.z-start.z,along=dx*f.dx+dz*f.dz,cross=Math.abs(dx*f.dz-dz*f.dx);if(along>=-.5&&along<=moved+.5&&cross<=f.width&&!f.hits.has(e)){f.hits.add(e);damageEnemy(e,f.damage,start.x,start.z,15,s,f.source)}}
-  emitFX(s,'road-hammer',f.x-f.dz*f.width,f.z+f.dx*f.width,{shape:'line',angle:Math.atan2(-f.dx,f.dz),radius:2*f.width,life:.08,width:.55,refreshKey:f});
+  emitFX(s,'weapon-road-hammer',f.x-f.dz*f.width,f.z+f.dx*f.width,{shape:'line',angle:Math.atan2(-f.dx,f.dz),radius:2*f.width,life:.08,width:.55,refreshKey:f});
  }
  s.compositeFronts=(s.compositeFronts||[]).filter(f=>f.remaining>1e-6);
  // Aborted/dismantled composite marks never produce ordinary death blasts.
  for(const w of s.weapons||[])if(s.engine==='off'||s.engine==='cranking'){
-  if(w.id==='redline'){w.redlineField=null;w.charge=0;w.redlinePhase='cruise';w.cruise=0;w.boostTime=0;w.ramReady=false}
+  if(w.id==='weapon-redline'){w.redlineField=null;w.charge=0;w.redlinePhase='cruise';w.cruise=0;w.boostTime=0;w.ramReady=false}
   if(w.id==='afterburn'){w.afterburnPose=null;w.stripStart=null;w.stripCarry=0}
  }
 }
+
+
+
+
+
+
+
