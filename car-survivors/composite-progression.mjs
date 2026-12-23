@@ -1,12 +1,12 @@
 // Composite attack stats describe the coordinated system, not its ingredient mounts.
 const profiles={
  'weapon-road-hammer':{base:{damage:20,interval:.65,count:1,radius:18,chargeDistance:9,reserveSlots:1,frontSpeed:22,frontWidth:3},rank:{damage:3,chargeDistance:-.45,frontWidth:.25,radius:1.5},oc:{reserveSlots:1,frontWidth:.2,radius:1.4}},
- 'weapon-crosswind':{base:{damage:8,interval:1.3,count:4,radius:14,projectileRadius:.7,speed:35,life:.8,pierce:1,convergenceDelay:.38,corridorWidth:3,pullImpulse:9},rank:{damage:1,interval:-.07,corridorWidth:.25,pullImpulse:1,convergenceDelay:-.02},oc:{count:1,corridorWidth:.25,convergenceDelay:-.025}},
+ crosswind:{base:{damage:8,interval:1.3,count:4,radius:14,projectileRadius:.7,speed:35,life:.8,pierce:1,convergenceDelay:.38,corridorWidth:3,pullImpulse:9},rank:{damage:1,interval:-.07,corridorWidth:.25,pullImpulse:1,convergenceDelay:-.02},oc:{count:1,corridorWidth:.25,convergenceDelay:-.025}},
  'weapon-kill-switch':{base:{damage:15,interval:1.5,count:4,radius:9,markDelay:.32,markDamage:20,markRadius:4.5,linkBudget:5,markLife:4},rank:{damage:2,markDamage:3,radius:.5,markRadius:.25},oc:{linkBudget:1,radius:.7,markDamage:3}},
  'weapon-siege-engine':{base:{damage:25,interval:2,count:2,radius:20,lockDelay:.65,escortLife:12,escortDamage:8,escortBurst:2,impactRadius:5,designations:1},rank:{damage:4,escortDamage:1,interval:-.1,impactRadius:.3,lockDelay:-.035},oc:{escortBurst:1,impactRadius:.3,escortLife:.5,designations:1,count:1}},
  'weapon-event-horizon':{base:{damage:28,interval:2.2,count:4,radius:10,anchorLife:1.6,anchorForce:12,markDamage:15,markRadius:4,anchorSpeed:1.5},rank:{damage:4,anchorForce:1,markDamage:2,radius:.35},oc:{count:1,markRadius:.25,anchorLife:.12}},
- 'weapon-redline':{base:{damage:30,interval:1,count:1,radius:9,cruiseDistance:12,boostCharge:.75,phaseWindow:5,fieldDuration:2.2,fieldSpeed:6,retention:0},rank:{damage:4,cruiseDistance:-.5,boostCharge:-.045,fieldDuration:.18},oc:{retention:.1,fieldDuration:.2,radius:.5}},
- 'weapon-afterburn':{base:{damage:9,interval:.9,count:5,radius:10,projectileRadius:.7,speed:35,life:.8,pierce:2,stripWidth:3,stripSpacing:3,stripLife:7,ignitionAge:2.3,burnLife:2.5,slipStrength:14},rank:{damage:1,stripWidth:.3,burnLife:.2,interval:-.05},oc:{stripWidth:.3,burnLife:.25,count:1}},
+ redline:{base:{damage:30,interval:1,count:1,radius:9,cruiseDistance:12,boostCharge:.75,phaseWindow:5,fieldDuration:2.2,fieldSpeed:6,retention:0},rank:{damage:4,cruiseDistance:-.5,boostCharge:-.045,fieldDuration:.18},oc:{retention:.1,fieldDuration:.2,radius:.5}},
+ afterburn:{base:{damage:9,interval:.9,count:5,radius:10,projectileRadius:.7,speed:35,life:.8,pierce:2,stripWidth:3,stripSpacing:3,stripLife:7,ignitionAge:2.3,burnLife:2.5,slipStrength:14},rank:{damage:1,stripWidth:.3,burnLife:.2,interval:-.05},oc:{stripWidth:.3,burnLife:.25,count:1}},
  'weapon-final-verdict':{base:{damage:40,interval:3,count:5,radius:12,lockDelay:.55,anchorLife:1.4,anchorForce:14,markDamage:24,markRadius:5,escortLife:15,escortDamage:10,escortBurst:3,escortCount:2,impactRadius:6,zoneCount:1,collapseSpacing:.18},rank:{damage:5,markDamage:3,anchorForce:1,impactRadius:.35},oc:{count:1,markRadius:.3,zoneCount:1}}
 };
 export const compositeProfiles=Object.freeze(profiles);
@@ -36,8 +36,6 @@ export function compositeRankDescription(id,rank){
  const entries=rank>6?Object.entries(p.oc).filter(([k])=>!['reserveSlots','count','linkBudget','escortBurst','zoneCount','designations'].includes(k)||(rank-6)%2===0):Object.entries(p.rank);
  return (rank>6?'Overclock '+(rank-6)+' · +12% base damage, −5% base cooldown; ':'')+entries.map(([k,n])=>(n>0?'+':'')+Number(n.toFixed(3))+' '+(compositeLabels[k]||k)).join(', ');
 }
-
-
 
 
 
