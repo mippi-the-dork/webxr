@@ -44,14 +44,14 @@ for(const r of recipes){
  assert.ok(qualifyingEvolutions(s).includes('bulletstorm'));
  const p=freshProfile();settle(p,s);
  assert.ok(p.advanced.includes('bulletstorm'));
- assert.equal(eligibleRecipes({...createCampaignFixture(),evolutionUnlocks:[...p.advanced],ranks:{gun:8,velocity:5},weapons:[{id:'gun',rank:9}]}).some(r=>r.result==='bulletstorm'),true,'overclock rank still counts as having reached base max');
+ assert.equal(eligibleRecipes({...createCampaignFixture(),evolutionUnlocks:[...p.advanced],ranks:{gun:8,'equipment-velocity':5},weapons:[{id:'gun',rank:9}]}).some(r=>r.result==='bulletstorm'),true,'overclock rank still counts as having reached base max');
 }
 // Peak ranks reached before an ingredient is consumed still unlock at settlement.
 {
- const s=createCampaignFixture();s.weapons=[{id:'rocket',rank:8,cooldown:0}];s.ranks={rocket:8,damage:4};refresh(s);
- assert.ok(applyUpgrade(s,'damage'));
+ const s=createCampaignFixture();s.weapons=[{id:'rocket',rank:8,cooldown:0}];s.ranks={rocket:8,'equipment-damage':4};refresh(s);
+ assert.ok(applyUpgrade(s,'equipment-damage'));
  assert.ok(evolve(s,'inferno'));
- assert.equal(s.ranks.damage,undefined);
+ assert.equal(s.ranks['equipment-damage'],undefined);
  const p=freshProfile();settle(p,s);
  assert.ok(p.advanced.includes('inferno'));
 }
@@ -60,11 +60,11 @@ for(const r of recipes){
  const p=freshProfile();
  const run=createCampaignFixture();
  run.evolutionUnlocks=[...p.advanced];
- run.weapons=[{id:'gun',rank:8,cooldown:0}];run.ranks={gun:8,velocity:5};refresh(run);
+ run.weapons=[{id:'gun',rank:8,cooldown:0}];run.ranks={gun:8,'equipment-velocity':5};refresh(run);
  assert.equal(eligibleRecipes(run).some(r=>r.result==='bulletstorm'),false);
- assert.equal(recipeAffinity(run,'velocity'),0);
- assert.equal(evolutionPreview('velocity',run,{all:true}).some(r=>r.id==='bulletstorm'),false);
- assert.equal(itemContext('velocity',run).includes('Bulletstorm'),false);
+ assert.equal(recipeAffinity(run,'equipment-velocity'),0);
+ assert.equal(evolutionPreview('equipment-velocity',run,{all:true}).some(r=>r.id==='bulletstorm'),false);
+ assert.equal(itemContext('equipment-velocity',run).includes('Bulletstorm'),false);
  assert.equal(evolve(run,'bulletstorm'),false);
  run.crates.push({...run.p,count:1,evolutionAllowed:true,advanced:true});syncCrateEligibility(run);
  assert.equal(run.crates[0].advanced,false);
@@ -76,10 +76,10 @@ for(const r of recipes){
  const next=createCampaignFixture();
  next.evolutionUnlocks=[...p.advanced];
  next.weapons=[{id:'gun',rank:8,cooldown:0}];next.ranks={gun:8};refresh(next);
- assert.ok(recipeAffinity(next,'velocity')>1);
- assert.ok(evolutionPreview('velocity',next,{all:true}).some(r=>r.id==='bulletstorm'));
- assert.ok(itemContext('velocity',next).includes('Bulletstorm'));
- next.ranks.velocity=5;refresh(next);
+ assert.ok(recipeAffinity(next,'equipment-velocity')>1);
+ assert.ok(evolutionPreview('equipment-velocity',next,{all:true}).some(r=>r.id==='bulletstorm'));
+ assert.ok(itemContext('equipment-velocity',next).includes('Bulletstorm'));
+ next.ranks['equipment-velocity']=5;refresh(next);
  assert.ok(eligibleRecipes(next).some(r=>r.result==='bulletstorm'));
  assert.ok(recipeOptions(next).some(r=>r.id==='bulletstorm'));
  next.crates.push({...next.p,count:1,evolutionAllowed:true,advanced:true});syncCrateEligibility(next);

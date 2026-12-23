@@ -14,7 +14,7 @@ for(const w of allWeapons){
   const state={weapons:[{id:w.id,rank:rank-1}],stats:baseStats};
   if(rank>1)assert.ok(weaponUpgradePreview(w.id,state).length,w.id+' missing preview '+rank);
  }
- for(const e of equipment.filter(e=>['firepower','cooldown','amount','area','velocity','duration'].includes(e.stat))){
+ for(const e of equipment.filter(e=>['equipment-damage','equipment-rate','equipment-amount','equipment-area','equipment-velocity','equipment-duration'].includes(e.id))){
   const v=weaponStats(w.id,1,baseStats),changed=weaponStats(w.id,1,derive({[e.id]:1})),effective=Object.keys(v).some(k=>v[k]!==changed[k]);
   assert.equal(compatibleWeapons(e.id,{weapons:[{id:w.id,rank:1}]}).length>0,effective,w.id+' '+e.id);
  }
@@ -26,7 +26,7 @@ for(const row of rows){
  assert.ok(row.metrics.every(m=>m.id===id),id+' attribution to another weapon');
  assert.ok(row.metrics.reduce((n,m)=>n+m.kills,0)+row.ramKills+row.externalKills<=row.kills,id+' double counted kills');
 }
-const stress=exercise([['bulletstorm',11],['afterburn',11],['final-verdict',11],['black-thunder',11],['minefield',11],['sunburst',11]],{seconds:30,dense:true,gear:{damage:5,rate:5,amount:5,duration:5,area:5}});
+const stress=exercise([['bulletstorm',11],['afterburn',11],['final-verdict',11],['black-thunder',11],['minefield',11],['sunburst',11]],{seconds:30,dense:true,gear:{'equipment-damage':5,'equipment-rate':5,'equipment-amount':5,'equipment-duration':5,'equipment-area':5}});
 assert.ok(stress.metrics.every(m=>stress.loadout.some(([id])=>id===m.id)));
 console.log('Arsenal integration:',transitions,'rank transitions;',rows.length,'controlled combat cases; dense six-weapon stress peaks',JSON.stringify(stress.peaks));
 assert.deepEqual(exercise([['crosswind',6]],{seconds:4}),exercise([['crosswind',6]],{seconds:4}),'seeded replay mismatch');

@@ -22,9 +22,9 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(gun.available,true);
  assert.equal(gun.icon,'gun');
  assert.equal(gun.name,'Machine Gun');
- const velocity=v.ingredients.find(i=>i.id==='velocity');
+ const velocity=v.ingredients.find(i=>i.id==='equipment-velocity');
  assert.equal(velocity.available,true);
- assert.equal(velocity.icon,'velocity');
+ assert.equal(velocity.icon,'equipment-velocity');
 
  const mixed=journalRecipeView(p,recipe('road-hammer'));
  assert.equal(mixed.unlocked,false);
@@ -51,7 +51,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(v.result.name,'Road Hammer');
  assert.equal(v.result.icon,'road-hammer');
  assert.ok(v.result.desc.length>0);
- assert.deepEqual(v.ingredients.map(i=>i.icon),['road-drill','shock-ram','nitro-recycler']);
+ assert.deepEqual(v.ingredients.map(i=>i.icon),['road-drill','shock-ram','equipment-nitro-recycler']);
  assert.equal(v.ingredients.every(i=>i.available),true);
 }
 
@@ -108,17 +108,17 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
   assert.ok(v.id&&v.desc&&v.desc.length>0,v.id+' has a description');
   assert.ok(v.maxRank>=2,v.id+' has a max rank');
  }
- const magnet=views.find(v=>v.id==='magnet');
+ const magnet=views.find(v=>v.id==='equipment-magnet');
  assert.equal(magnet.unlocked,true);
  assert.equal(magnet.name,'Salvage Magnet');
- assert.equal(magnet.icon,'magnet');
+ assert.equal(magnet.icon,'equipment-magnet');
  assert.equal(magnet.requirement,'');
- const damage=views.find(v=>v.id==='damage');
+ const damage=views.find(v=>v.id==='equipment-damage');
  assert.equal(damage.unlocked,true);
  assert.equal(damage.name,'High-Caliber Rounds');
  assert.ok(damage.prerequisites.length>0);
  assert.ok(damage.requirement.startsWith('Prerequisites ') || damage.requirement.startsWith('Requires '));
- const odometer=views.find(v=>v.id==='odometer');
+ const odometer=views.find(v=>v.id==='equipment-odometer');
  assert.equal(odometer.unlocked,false);
  assert.equal(odometer.name,'???');
  assert.equal(odometer.icon,'lock');
@@ -127,10 +127,10 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(odometer.prerequisites.every(i=>!i.unlocked),true);
  assert.equal(p.weaponUnlocks.length,0);
  p.weaponUnlocks=['road-drill'];
- const road=journalEquipmentView(p,equipment.find(e=>e.id==='odometer'));
+ const road=journalEquipmentView(p,equipment.find(e=>e.id==='equipment-odometer'));
  assert.equal(road.unlocked,true);
  assert.equal(road.name,'Distance Governor');
- assert.equal(road.icon,'odometer');
+ assert.equal(road.icon,'equipment-odometer');
  assert.ok(road.requirement.includes('road-drill'));
  assert.equal(road.prerequisites.some(i=>i.unlocked&&i.id==='road-drill'),true);
 }
@@ -152,7 +152,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(bulletstorm.desc,weapon('bulletstorm').desc);
  assert.equal(bulletstorm.requirement.includes('Bulletstorm'),false,'locked evolution name is not leaked');
  assert.equal(bulletstorm.requirement.includes('Machine Gun R8'),true,'available ingredient stays familiar');
- assert.deepEqual(bulletstorm.ingredients.map(i=>i.icon),['gun','velocity']);
+ assert.deepEqual(bulletstorm.ingredients.map(i=>i.icon),['gun','equipment-velocity']);
 
  const roadHammer=row('road-hammer');
  assert.equal(roadHammer.name,'???');
@@ -160,7 +160,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(roadHammer.requirement.includes('Road Hammer'),false);
  assert.equal(roadHammer.requirement.includes('Road Drill'),false);
  assert.equal(roadHammer.requirement.includes('Shock Ram'),false);
- assert.deepEqual(roadHammer.ingredients.map(i=>i.icon),['lock','lock','nitro-recycler']);
+ assert.deepEqual(roadHammer.ingredients.map(i=>i.icon),['lock','lock','equipment-nitro-recycler']);
 
  p.weaponUnlocks=['pulse'];
  assert.equal(row('pulse').name,'Shock Coil');
@@ -170,7 +170,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(unlocked.name,'Road Hammer');
  assert.equal(unlocked.icon,'road-hammer');
  assert.equal(unlocked.requirement.includes('Road Hammer'),true);
- assert.deepEqual(unlocked.ingredients.map(i=>i.icon),['road-drill','shock-ram','nitro-recycler']);
+ assert.deepEqual(unlocked.ingredients.map(i=>i.icon),['road-drill','shock-ram','equipment-nitro-recycler']);
 }
 
 console.log('Journal and Unlocks: locked masking, ingredient familiarity, unlocked formulas, weapon descriptions and equipment tab passed');
