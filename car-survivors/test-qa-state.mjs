@@ -24,7 +24,7 @@ d=runDraft(solo);d.xp=xpRequired(1);applyRunDraft(solo,d);assert.equal(solo.leve
 // equivalent set of state values; no cheat marker or alternate reward path.
 const a=createCampaignFixture(999),b=createCampaignFixture(999);
 d=runDraft(a);d.level=30;d.weapons=[{id:'weapon-gun-nest',rank:8}];d.equipment=[{id:'equipment-high-caliber-rounds',rank:3}];applyRunDraft(a,d);
-b.level=30;b.nextXP=xpRequired(30);b.weapons=[{id:'weapon-gun-nest',rank:8,cooldown:0}];b.ranks={'weapon-gun-nest':8,'equipment-high-caliber-rounds':3};refresh(b);
+b.level=30;b.nextXP=xpRequired(30);b.weapons=[{id:'weapon-gun-nest',rank:8,cooldown:0}];b.ranks={'weapon-gun-nest':8,damage:3};refresh(b);
 for(const q of [a,b]){q.started=true;for(let i=0;i<120;i++)step(q,{x:0,y:0,boost:false},1/60)}
 assert.deepEqual(runDraft(a),runDraft(b));assert.deepEqual(a.metrics,b.metrics);
 const pa=freshProfile(),pb=freshProfile();assert.equal(settle(pa,a),settle(pb,b));assert.deepEqual(pa,pb);assert.ok(pa.advanced.includes('siege-engine'));
@@ -45,7 +45,6 @@ event('pointerdown');advance(10000);assert.equal(long,1);event('pointerup');even
 event('pointerdown');advance(2000);event('pointercancel');advance(10000);assert.equal(long,1);assert.equal(cancel,1);
 event('keydown',{key:' '});advance(10000);event('keyup',{key:' '});assert.equal(long,2);assert.equal(short,1);
 console.log('QA hold: 10s pointer and keyboard, short click, cancellation and suppression passed');
-
 
 
 

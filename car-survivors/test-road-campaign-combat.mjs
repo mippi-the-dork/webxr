@@ -41,7 +41,7 @@ for(const stage of ['dead-end','scrap-city','terminal','gridlock','training','fi
  const frozen=s.time;step(s,input,dt);assert.equal(s.time,frozen);
  assert.ok(choose(s,'gun'));assert.equal(s.ranks.gun,2);assert.equal(s.pending.length,0);
  // Set the recipe prerequisites explicitly rather than simulate hundreds of random upgrades.
- s.weapons[0].rank=8;s.ranks['weapon-machine-gun']=8;s.ranks['equipment-velocity-kit']=5;s.time=301;
+ s.weapons[0].rank=8;s.ranks.gun=8;s.ranks.velocity=5;s.time=301;
  const d=enemyTypes.boss;
  s.enemies.push({kind:'boss',x:s.p.x,z:s.p.z,size:d.size*VEHICLE_SCALE,hp:0,maxHP:d.hp,crate:true,xp:1,speed:d.speed,velocity:0,yaw:0});
  step(s,input,dt);
@@ -206,4 +206,3 @@ import {createSimulationProfiler,DIRECTOR_PHASES} from './simulation-profiler.mj
  }
  console.log('FF15.8h.4 late-wave director combat '+JSON.stringify(rows));
 }
-
