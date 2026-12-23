@@ -21,7 +21,7 @@ export const composites=[
     "ingredients": [
       "weapon-tailgun",
       "weapon-crossfire",
-      "equipment-turbocharger"
+      "equipment-speed"
     ],
     "components": [
       "weapon-tailgun",
@@ -36,7 +36,7 @@ export const composites=[
     "ingredients": [
       "weapon-wreck-bomb",
       "weapon-arc-chain",
-      "equipment-lucky-dice"
+      "equipment-luck"
     ],
     "components": [
       "weapon-wreck-bomb",
@@ -49,13 +49,13 @@ export const composites=[
     "id": "siege-engine",
     "name": "Siege Engine",
     "ingredients": [
-      "weapon-gun-nest",
-      "weapon-demolition",
-      "equipment-auxiliary-nitro-tank"
+      "gun-nest",
+      "demolition",
+      "equipment-nitro-tank"
     ],
     "components": [
-      "weapon-gun-nest",
-      "weapon-demolition"
+      "gun-nest",
+      "demolition"
     ],
     "desc": "Mobile escorts designate targets for artillery; that impact authorizes a limited escort burst.",
     "tier": 2
@@ -64,13 +64,13 @@ export const composites=[
     "id": "event-horizon",
     "name": "Event Horizon",
     "ingredients": [
-      "weapon-singularity",
-      "weapon-mass-extinction",
-      "equipment-blast-amplifier"
+      "singularity",
+      "mass-extinction",
+      "equipment-area"
     ],
     "components": [
-      "weapon-singularity",
-      "weapon-mass-extinction"
+      "singularity",
+      "mass-extinction"
     ],
     "desc": "A moving singularity gathers and marks enemies, then detonates surviving marks inside its collapse.",
     "tier": 2
@@ -79,15 +79,15 @@ export const composites=[
     "id": "redline",
     "name": "Redline",
     "ingredients": [
-      "weapon-asphalt-reaper",
-      "weapon-nitro-wrath",
-      "weapon-overcharge",
+      "asphalt-reaper",
+      "nitro-wrath",
+      "overcharge",
       "equipment-nitro-recycler"
     ],
     "components": [
-      "weapon-asphalt-reaper",
-      "weapon-nitro-wrath",
-      "weapon-overcharge"
+      "asphalt-reaper",
+      "nitro-wrath",
+      "overcharge"
     ],
     "desc": "Cruise distance, sustained Nitro and a damaging ram unlock a moving frontal discharge in sequence.",
     "tier": 2
@@ -96,15 +96,15 @@ export const composites=[
     "id": "afterburn",
     "name": "Afterburn",
     "ingredients": [
-      "weapon-rear-reaper",
-      "weapon-furnace",
-      "weapon-black-ice",
-      "equipment-turbocharger"
+      "rear-reaper",
+      "furnace",
+      "black-ice",
+      "equipment-speed"
     ],
     "components": [
-      "weapon-rear-reaper",
-      "weapon-furnace",
-      "weapon-black-ice"
+      "rear-reaper",
+      "furnace",
+      "black-ice"
     ],
     "desc": "Rear volleys ignite freshly laid oil strips; spreading fire subsides into slippery road hazards.",
     "tier": 2
@@ -113,15 +113,15 @@ export const composites=[
     "id": "final-verdict",
     "name": "Final Verdict",
     "ingredients": [
-      "weapon-siege-engine",
-      "weapon-event-horizon",
-      "equipment-impact-buffer"
+      "siege-engine",
+      "event-horizon",
+      "equipment-guard"
     ],
     "components": [
-      "weapon-gun-nest",
-      "weapon-demolition",
-      "weapon-singularity",
-      "weapon-mass-extinction"
+      "gun-nest",
+      "demolition",
+      "singularity",
+      "mass-extinction"
     ],
     "desc": "Escorts designate a zone where an anchor gathers and marks enemies, artillery strikes, and marks collapse in staggered bursts.",
     "tier": 3

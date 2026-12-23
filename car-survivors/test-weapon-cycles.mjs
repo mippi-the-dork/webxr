@@ -19,7 +19,7 @@ function fixture(id,rank=1){
  const e={x:s.p.x+5,z:s.p.z,hp:100};s.grid.rebuild([e]);return {s,w:s.weapons[0],e};
 }
 {
- const {s,w,e}=fixture('gun');const v=weaponStats('weapon-machine-gun',1,s.stats);
+ const {s,w,e}=fixture('gun');const v=weaponStats('gun',1,s.stats);
  assert.equal(v.magazine,10);
  for(let i=0;i<v.magazine;i++){
   tickWeapons(s,s.grid,e,5,i?v.interval:0);
@@ -31,8 +31,8 @@ function fixture(id,rank=1){
  tickWeapons(s,s.grid,e,5,v.reload*.5);assert.equal(s.shots.length,10);
  tickWeapons(s,s.grid,e,5,v.reload*.5+.001);assert.equal(s.shots.length,11);
  s.grid.rebuild([]);w.cooldown=0;const count=w.volleys;tickWeapons(s,s.grid,null,Infinity,0);assert.equal(w.volleys,count);
- const high=weaponStats('weapon-machine-gun',8,baseStats);assert.ok(high.magazine>v.magazine&&high.reload<v.reload);
- assert.ok(eventPreset('weapon-machine-gun-reload'));assert.ok(weaponUpgradePreview('weapon-machine-gun',{...s,weapons:[]}).some(r=>r.label==='Volleys per magazine'));
+ const high=weaponStats('gun',8,baseStats);assert.ok(high.magazine>v.magazine&&high.reload<v.reload);
+ assert.ok(eventPreset('gun-reload'));assert.ok(weaponUpgradePreview('gun',{...s,weapons:[]}).some(r=>r.label==='Volleys per magazine'));
 }
 {
  const {s,w,e}=fixture('bulletstorm');const v=weaponStats(w.id,1,s.stats);
@@ -56,4 +56,3 @@ for(const [rank,barrels] of [[1,3],[8,4],[10,5]]){
  assert.notEqual(ballisticPose(mount,s).yawOffset,pose.yawOffset);
 }
 console.log('All arsenal entries audited; magazine/reload, splitting, rotating barrels and overclock progression passed');
-

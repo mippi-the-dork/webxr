@@ -7,18 +7,18 @@ import {tickZones} from './combat-effects.mjs';
 const s={p:{x:0,z:0},time:0,seed:123,enemies:[],combatFX:[]};
 const add=(kind,x,z,options)=>emitFX(s,kind,x,z,options);
 // Full pool of cosmetic sparks must not suppress a late-arriving signature.
-for(let i=0;i<COMBAT_FX_CAP;i++)add('weapon-machine-gun',i+5,0,{shape:'spark',life:1});
+for(let i=0;i<COMBAT_FX_CAP;i++)add('gun',i+5,0,{shape:'spark',life:1});
 assert.equal(s.combatFX.length,COMBAT_FX_CAP);
 for(const kind of ['road-hammer','rear-warning','siege-target','singularity-collapse','aegis-barrier'])assert.ok(add(kind,0,0,{shape:'burst',radius:5,life:1}));
 assert.equal(s.combatFX.length,COMBAT_FX_CAP);
 assert.equal(s.combatFX.filter(e=>effectPriority(e)===3).length,5);
 assert.equal(s.seed,123);
 const important=s.combatFX.find(e=>e.kind==='siege-target');
-for(let i=0;i<512;i++)add('weapon-machine-gun',0,0,{shape:'spark',life:1});
+for(let i=0;i<512;i++)add('gun',0,0,{shape:'spark',life:1});
 assert.ok(s.combatFX.includes(important));
 // Within a saturated same-priority pool, a nearby event beats a remote one.
-s.combatFX=[];for(let i=0;i<COMBAT_FX_CAP;i++)add('weapon-machine-gun',100+i,0,{shape:'spark',life:1});
-add('weapon-machine-gun',1,0,{shape:'spark',life:1});assert.ok(s.combatFX.some(e=>e.x===1));assert.ok(!add('weapon-machine-gun',1000,0,{shape:'spark',life:1}));
+s.combatFX=[];for(let i=0;i<COMBAT_FX_CAP;i++)add('gun',100+i,0,{shape:'spark',life:1});
+add('gun',1,0,{shape:'spark',life:1});assert.ok(s.combatFX.some(e=>e.x===1));assert.ok(!add('gun',1000,0,{shape:'spark',life:1}));
 // Identity refreshed in place, multiple independent controllers stay distinct.
 s.combatFX=[];const a={},b={};
 for(let i=0;i<120;i++){add('road-hammer',i,0,{shape:'line',radius:5,life:.08,refreshKey:a});add('road-hammer',0,i,{shape:'line',radius:5,life:.08,refreshKey:b});tickCombatFX(s,1/60)}
@@ -45,4 +45,3 @@ const smoke={type:'smoke',x:0,z:0,life:.5,total:1,size:2};
 assert.ok(pyroLook(smoke,s.p).alpha<pyroLook(smoke,{x:100,z:0}).alpha);assert.ok(pyroLook(smoke,s.p).size<pyroLook(smoke,{x:100,z:0}).size);
 assert.deepEqual(pyroLook({...smoke,type:'fire'},s.p),pyroLook({...smoke,type:'fire'},{x:100,z:0}));
 console.log('Combat readability: priority admission, controller identity refresh, complete visible geometry, shared cap, threat-ordered hostile warnings and live controller passed');
-
