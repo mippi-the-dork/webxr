@@ -48,7 +48,7 @@ for(const r of recipes){
 }
 // Peak ranks reached before an ingredient is consumed still unlock at settlement.
 {
- const s=createCampaignFixture();s.weapons=[{id:'weapon-rocket',rank:8,cooldown:0}];s.ranks={rocket:8,'equipment-high-caliber-rounds':4};refresh(s);
+ const s=createCampaignFixture();s.weapons=[{id:'weapon-rocket',rank:8,cooldown:0}];s.ranks={'weapon-rocket-pod':8,'equipment-high-caliber-rounds':4};refresh(s);
  assert.ok(applyUpgrade(s,'equipment-high-caliber-rounds'));
  assert.ok(evolve(s,'inferno'));
  assert.equal(s.ranks['equipment-high-caliber-rounds'],undefined);
@@ -109,6 +109,7 @@ for(const r of recipes){
  assert.equal(board.every(r=>r.status==='Locked'&&r.progress.includes('Max out any one ingredient')),true);
 }
 console.log('Evolution unlocks: fresh locks, any-ingredient max-base condition for all 39 recipes, overclock threshold, consumed-peak tracking, settlement-only timing, same-run gating, Journal visibility, persistence and unlock board passed');
+
 
 
 

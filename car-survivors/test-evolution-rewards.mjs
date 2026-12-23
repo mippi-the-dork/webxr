@@ -12,7 +12,7 @@ for(const count of [1,3,5]){
  assert.equal(outcomes.size,2,'seeded random eligible selection');
 }
 {
- const s=createCampaignFixture();s.time=300;ready(s,'bulletstorm');s.weapons[0].rank=7;s.ranks.gun=7;dropReward(s,{...s.p,crate:true});assert.equal(s.crates[0].advanced,false);assert.ok(applyUpgrade(s,'gun'));assert.equal(s.crates[0].advanced,true);crate(s,3);assert.ok(evolve(s,'bulletstorm'));assert.ok(s.crates.every(c=>!c.advanced));collectCrates(s);assert.equal(s.reward.advanced,false);assert.equal(s.reward.grants.length,s.reward.crateCount);
+ const s=createCampaignFixture();s.time=300;ready(s,'bulletstorm');s.weapons[0].rank=7;s.ranks['weapon-machine-gun']=7;dropReward(s,{...s.p,crate:true});assert.equal(s.crates[0].advanced,false);assert.ok(applyUpgrade(s,'weapon-machine-gun'));assert.equal(s.crates[0].advanced,true);crate(s,3);assert.ok(evolve(s,'bulletstorm'));assert.ok(s.crates.every(c=>!c.advanced));collectCrates(s);assert.equal(s.reward.advanced,false);assert.equal(s.reward.grants.length,s.reward.crateCount);
 }
 {
  const s=createCampaignFixture();s.time=299;ready(s,'bulletstorm');dropReward(s,{...s.p,crate:true});s.time=600;syncCrateEligibility(s);assert.equal(s.crates[0].advanced,false);collectCrates(s);assert.equal(s.reward.advanced,false);
@@ -21,3 +21,4 @@ for(const count of [1,3,5]){
  const s=createCampaignFixture();s.weapons=[];s.ranks={};refresh(s);crate(s,5);collectCrates(s);assert.equal(s.scrap,125);assert.equal(s.reward.grants.length,5);assert.ok(s.reward.grants.every(g=>g.kind==='scrap'));assert.equal(s.reward.advanced,false);
 }
 console.log('All 39 evolution recipes through actual crates; seeded random choice, 1/3/5 grant conservation, stale-purple downgrade, late eligibility and scrap fallback passed');
+
