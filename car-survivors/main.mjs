@@ -152,7 +152,8 @@ else if(menuTab==='play'){
     const tr=traits(vv.id);
 
     vname.textContent=vv.name;
-    vweapon.textContent='Starting Weapon: '+(ww?ww.name:'?');
+    vweapon.textContent='';
+    vweapon.append(icon(ww.id),document.createTextNode(' '+ww.name));
     vimg.src='images/Profile_Preview_Images/wreckoning-'+vv.id+'.png';
     vimg.alt=vv.name;
     vdesc.textContent=vv.desc||'';
