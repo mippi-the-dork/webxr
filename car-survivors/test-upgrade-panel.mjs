@@ -16,10 +16,10 @@ for(const v of [viewport,{width:320,height:568},{width:844,height:390}]){
  }
 }
 assert.deepEqual(tooltipPosition({left:0,top:10,bottom:30,width:20},{width:200,height:80},{width:320,height:240}),{left:8,top:40});
-const s=createCampaignFixture();s.level=30;s.tokens={reroll:2,skip:2,banish:2};s.pending=['equipment-amount','equipment-velocity','repair'];s.weapons=[{id:'gun',rank:8}];s.ranks={gun:8,'equipment-velocity':4};
-assert.equal(evolutionPreview('equipment-amount',s).length,0);
-assert.ok(evolutionPreview('equipment-amount',s,{all:true}).length>=2);
-assert.ok(evolutionPreview('equipment-velocity',s,{all:true}).some(p=>p.id==='bulletstorm'&&p.ready));
+const s=createCampaignFixture();s.level=30;s.tokens={reroll:2,skip:2,banish:2};s.pending=['amount','velocity','repair'];s.weapons=[{id:'gun',rank:8}];s.ranks={gun:8,velocity:4};
+assert.equal(evolutionPreview('amount',s).length,0);
+assert.ok(evolutionPreview('amount',s,{all:true}).length>=2);
+assert.ok(evolutionPreview('velocity',s,{all:true}).some(p=>p.id==='bulletstorm'&&p.ready));
 assert.ok(evolutionPreview('gun',s,{all:true}).some(p=>p.id==='bulletstorm'&&p.ingredients[0].current===8));
 
 // Lightweight DOM contract for the renderer; viewport/real focus/hover are
@@ -56,10 +56,10 @@ try{
  const repair=byClass(grid.children[2],'upgrade-card');assert.equal(repair.disabled,true);repair.click();assert.equal(calls.length,0);
  panel.onkeydown({key:'Escape',preventDefault(){},stopPropagation(){}});assert.equal(banishButton.getAttribute('aria-pressed'),'false');assert.equal(s.tokens.banish,2);assert.equal(repair.disabled,false);
  banishButton.click();byClass(grid.children[0],'upgrade-card').click();
- assert.deepEqual(calls,[['banish','equipment-amount']]);assert.equal(s.tokens.banish,1);assert.ok(s.banned.includes('amount'));assert.equal(panel.hidden,true);
+ assert.deepEqual(calls,[['banish','amount']]);assert.equal(s.tokens.banish,1);assert.ok(s.banned.includes('amount'));assert.equal(panel.hidden,true);
  s.pending=['repair'];render();assert.equal(panel.children[2].children[2].disabled,true);
  byClass(panel,'upgrade-card').click();assert.equal(calls.at(-1)[0],'choose');assert.equal(panel.hidden,true);
- s.pending=['equipment-velocity'];render();panel.children[2].children[0].click();assert.equal(s.tokens.reroll,1);assert.equal(calls.at(-1)[0],'reroll');
+ s.pending=['velocity'];render();panel.children[2].children[0].click();assert.equal(s.tokens.reroll,1);assert.equal(calls.at(-1)[0],'reroll');
  panel.children[2].children[1].click();assert.equal(s.tokens.skip,1);assert.equal(panel.hidden,true)
 }finally{if(previousDocument===undefined)delete globalThis.document;else globalThis.document=previousDocument}
 console.log('Upgrade panel actions, rank badges, recipe coverage and cursor/anchor containment passed');
