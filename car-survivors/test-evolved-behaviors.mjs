@@ -59,3 +59,4 @@ function fixture(){const s=createCampaignFixture();s.enemies=[];s.grid.rebuild([
 }
 console.log('Dead Rail junction, range, single-hit and geometry; War Convoy slots, aim, cap and expiration; Demolition Rain guidance; Fire Bird drift passed');
 
+

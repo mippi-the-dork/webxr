@@ -34,7 +34,7 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
   {id:'weapon-road-drill',icon:'lock',available:false},
   {id:'weapon-shock-ram',icon:'lock',available:false}
  ]);
- p.weaponUnlocks=['road-drill'];
+ p.weaponUnlocks=['weapon-road-drill'];
  const partial=journalRecipeView(p,recipe('road-hammer'));
  assert.deepEqual(partial.ingredients.filter(i=>i.type==='weapon').map(i=>({id:i.id,icon:i.icon,available:i.available})),[
   {id:'weapon-road-drill',icon:'weapon-road-drill',available:true},
@@ -126,13 +126,13 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
  assert.equal(odometer.requirement,'Requires an unlocked compatible weapon');
  assert.equal(odometer.prerequisites.every(i=>!i.unlocked),true);
  assert.equal(p.weaponUnlocks.length,0);
- p.weaponUnlocks=['road-drill'];
+ p.weaponUnlocks=['weapon-road-drill'];
  const road=journalEquipmentView(p,equipment.find(e=>e.id==='equipment-distance-governor'));
  assert.equal(road.unlocked,true);
  assert.equal(road.name,'Distance Governor');
  assert.equal(road.icon,'equipment-distance-governor');
- assert.ok(road.requirement.includes('road-drill'));
- assert.equal(road.prerequisites.some(i=>i.unlocked&&i.id==='road-drill'),true);
+ assert.ok(road.requirement.includes('weapon-road-drill'));
+ assert.equal(road.prerequisites.some(i=>i.unlocked&&i.id==='weapon-road-drill'),true);
 }
 
 // The Unlocks screen uses the same masking rules as the Journal.
@@ -174,6 +174,8 @@ const weapon=id=>allWeapons.find(w=>w.id===id);
 }
 
 console.log('Journal and Unlocks: locked masking, ingredient familiarity, unlocked formulas, weapon descriptions and equipment tab passed');
+
+
 
 
 

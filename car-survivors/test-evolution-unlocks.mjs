@@ -44,7 +44,7 @@ for(const r of recipes){
  assert.ok(qualifyingEvolutions(s).includes('bulletstorm'));
  const p=freshProfile();settle(p,s);
  assert.ok(p.advanced.includes('bulletstorm'));
- assert.equal(eligibleRecipes({...createCampaignFixture(),evolutionUnlocks:[...p.advanced],ranks:{gun:8,'equipment-velocity-kit':5},weapons:[{id:'weapon-gun',rank:9}]}).some(r=>r.result==='bulletstorm'),true,'overclock rank still counts as having reached base max');
+ assert.equal(eligibleRecipes({...createCampaignFixture(),evolutionUnlocks:[...p.advanced],ranks:{'weapon-gun':8,'equipment-velocity-kit':5},weapons:[{id:'weapon-gun',rank:9}]}).some(r=>r.result==='bulletstorm'),true,'overclock rank still counts as having reached base max');
 }
 // Peak ranks reached before an ingredient is consumed still unlock at settlement.
 {
@@ -109,5 +109,6 @@ for(const r of recipes){
  assert.equal(board.every(r=>r.status==='Locked'&&r.progress.includes('Max out any one ingredient')),true);
 }
 console.log('Evolution unlocks: fresh locks, any-ingredient max-base condition for all 39 recipes, overclock threshold, consumed-peak tracking, settlement-only timing, same-run gating, Journal visibility, persistence and unlock board passed');
+
 
 
