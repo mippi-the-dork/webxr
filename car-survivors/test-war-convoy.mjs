@@ -4,7 +4,7 @@ import {tickWeapons} from './weapons.mjs';
 import {tickSentries} from './new-combat.mjs';
 import {weaponStats,allWeapons} from './weapon-data.mjs';
 import {refresh} from './stats.mjs';
-const s=createCampaignFixture();s.weapons=[{id:'gun-nest',rank:1,cooldown:0}];s.ranks={'gun-nest':1};refresh(s);
+const s=createCampaignFixture();s.weapons=[{id:'weapon-gun-nest',rank:1,cooldown:0}];s.ranks={'weapon-gun-nest':1};refresh(s);
 const w=s.weapons[0],v=weaponStats(w.id,1,s.stats),dt=1/60,road=s.roadSession.road;
 assert.equal(allWeapons.find(q=>q.id==='thunder').name,'Constellation');
 assert.ok(v.interval>=5);tickWeapons(s,s.grid,null,Infinity,dt);
@@ -21,3 +21,4 @@ for(let i=0;i<Math.ceil((v.life+v.interval+1)*60);i++){
 }
 assert.ok(moved,'escort moved toward combat');assert.ok(fired,'escort landed damage');assert.equal(s.metrics.convoyExplosions,batch.length);
 assert.ok(expired&&respawn&&respawn-expired>=v.interval-dt*2);console.log('War Convoy moved, fired, exploded exactly once per vehicle, and waited '+(respawn-expired).toFixed(2)+'s after death');
+

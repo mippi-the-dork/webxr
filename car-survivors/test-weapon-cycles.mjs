@@ -57,3 +57,4 @@ for(const [rank,barrels] of [[1,3],[8,4],[10,5]]){
 }
 console.log('All arsenal entries audited; magazine/reload, splitting, rotating barrels and overclock progression passed');
 
+
