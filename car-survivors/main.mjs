@@ -106,8 +106,8 @@ else if(menuTab==='play'){
   const vname=document.createElement('h3');vname.textContent=vv.name;vehicleInfo.append(vname);
   const ww=weapons.find(w=>w.id===vv.weapon);
   const vweapon=document.createElement('div');vweapon.className='play-info-line';vweapon.textContent='Starting Weapon: '+(ww?ww.name:'?');vehicleInfo.append(vweapon);
-  const vimg=document.createElement('img');vimg.className='play-vehicle-img';vimg.src='images/Profile_Preview_Images/wreckoning-'+vv.id+'.png';vimg.alt=vv.name;vehicleInfo.append(vimg);
   const vdesc=document.createElement('div');vdesc.className='play-info-line';vdesc.textContent=vv.desc||'';vehicleInfo.append(vdesc);
+  const vimg=document.createElement('img');vimg.className='play-vehicle-img';vimg.src='images/Profile_Preview_Images/wreckoning-'+vv.id+'.png';vimg.alt=vv.name;vehicleInfo.append(vimg);
   const vstats=document.createElement('div');vstats.className='play-stats-table';vehicleInfo.append(vstats);
 
   const vHead=document.createElement('h3');vHead.textContent='1. Choose Vehicle';leftCol.append(vHead);
