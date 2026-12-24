@@ -770,6 +770,7 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   border-collapse: separate;
   border-spacing: 4px;
   margin-top: 8px;
+  margin-bottom: 8px;
 }
 
 .play-stat-row {
