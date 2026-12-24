@@ -1046,9 +1046,12 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .journal-icon-row {
-  align-items: center;
-  align-content: center;
+  align-items: flex-start;
+  align-content: flex-start;
   flex-wrap: wrap;
+}
+.journal-row.journal-icon-row:not(.journal-weapon-row):not(.journal-equipment-row):not(.journal-recipe-row) {
+  align-items: center;
 }
 
 .journal-icon-row strong {
