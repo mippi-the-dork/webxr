@@ -218,12 +218,12 @@ else if(menuTab==='play'){
           case 'reroll': val=(gb.reroll||0).toFixed(0); isGarage=true; break;
           case 'skip': val=(gb.skip||0).toFixed(0); isGarage=true; break;
           case 'banish': val=(gb.banish||0).toFixed(0); isGarage=true; break;
-          case 'weaponSlots': val=(hv.weaponSlots||SLOT_PROGRESSION.base)+(gb.weaponSlots||0); isGarage=true; break;
-          case 'equipmentSlots': val=(hv.equipmentSlots||SLOT_PROGRESSION.base)+(gb.equipmentSlots||0); isGarage=true; break;
+          case 'weaponSlots': val=slotCounts(profile).weaponSlots; isGarage=true; break;
+          case 'equipmentSlots': val=slotCounts(profile).equipmentSlots; isGarage=true; break;
           case 'size': val=(vv.size||0).toFixed(1)+'×'; isGarage=false; break;
           default: val=0; isGarage=false; break;
         }
-        if(isGarage){const gk={'hp':'hp','armor':'armor','recovery':'recovery','acceleration':'acceleration','topSpeed':'speed','braking':'braking','turning':'turning','grip':'grip','nitroCapacity':'nitroCapacity','nitroEfficiency':'nitroEfficiency','nitroRecharge':'nitroRecharge','shutdownDelay':'shutdownDelay','crankDuration':'crankDuration','firepower':'firepower','cooldown':'cooldown','amount':'amount','velocity':'velocity','duration':'duration','area':'area','ramPower':'ramPower','impactResistance':'impactResistance','magnet':'magnet','luck':'luck','growth':'growth','greed':'greed','threat':'threat','density':'density','revival':'revival','reroll':'reroll','skip':'skip','banish':'banish','weaponSlots':'weaponSlots','equipmentSlots':'equipmentSlots'}[cell.id];if(!gk||(gb[gk]||0)===0)isGarage=false;}
+        if(isGarage){const gk={'hp':'hp','armor':'armor','recovery':'recovery','acceleration':'acceleration','topSpeed':'speed','braking':'braking','turning':'turning','grip':'grip','nitroCapacity':'nitroCapacity','nitroEfficiency':'nitroEfficiency','nitroRecharge':'nitroRecharge','shutdownDelay':'shutdownDelay','crankDuration':'crankDuration','firepower':'firepower','cooldown':'cooldown','amount':'amount','velocity':'velocity','duration':'duration','area':'area','ramPower':'ramPower','impactResistance':'impactResistance','magnet':'magnet','luck':'luck','growth':'growth','greed':'greed','threat':'threat','density':'density','revival':'revival','reroll':'reroll','skip':'skip','banish':'banish','weaponSlots':'weaponSlots','equipmentSlots':'equipmentSlots'}[cell.id];if(!gk||((gb[gk]||0)===0&&cell.id!=='weaponSlots'&&cell.id!=='equipmentSlots'))isGarage=false;}
 
         const cellEl=document.createElement('div');
         cellEl.className='play-stat-cell'+(isGarage?' garage':'');
