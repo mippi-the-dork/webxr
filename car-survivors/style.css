@@ -757,6 +757,14 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
   object-fit: cover;
 }
 
+.vehicle-logo {
+  max-height: 100px;
+  width: auto;
+  display: block;
+  margin: 4px auto;
+  border-radius: 4px;
+}
+
 .play-stats-table {
   width: 100%;
   border-collapse: separate;

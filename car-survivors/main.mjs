@@ -65,6 +65,8 @@ import {defaults as audioDefaults} from './audio-events.mjs';
 import {createAudio} from './audio.mjs';
 import {loadAudio,saveAudio} from './audio-events.mjs';
 const flat=document.querySelector('#flat'),ctx=flat.getContext('2d'),world=document.querySelector('#world'),hud=makeHUD(),notice=document.querySelector('#notice'),keys=new Set();const storage={getItem:k=>localStorage.getItem(k),setItem:(k,v)=>localStorage.setItem(k,v)};const audio=createAudio(loadAudio(storage));const unlockAudio=()=>{void audio.unlock()};const ui=(kind)=>audio.ui(kind);addEventListener('pointerdown',unlockAudio,{passive:true});addEventListener('keydown',unlockAudio);let boostHeld=false,viewError='',viewLoading=false,tutorialPref=readTutorial(storage),tutorial=null,tutorialShown=-1;let profile=loadProfile(storage),atTitle=true,activeRun=false,menuTab='home',journalTab='recipes',s=create(123,null,{},rulesFor(),{authoredRoad:true,manualEncounters:true}),mode='2d',paused=false,target=null,held=null,three=null,angle=0,scale=1,w=0,h=0,camDist=29;const reducedMotion=globalThis.matchMedia?.("(prefers-reduced-motion: reduce)");
+const logoMap={backfire:'Backfire',brain-freeze:'Brainfreeze',dumpster-fire:'Dumpsterfire',flatline:'Flatline','alien-hover-vehicle':'Foofighter','last-call':'Lastcall','junkyard-war-rig':'Maximumfury',outlaw:'Outlaw',overkill:'Overkill',roadkill:'Roadkill',undertaker:'Undertaker',wrecker:'Wrecker'};
+function vehicleLogoPath(vehicleId){return logoMap[vehicleId]||'Backfire'}
 let authoredCamera=null,displayCamera=null,authoredCameraRun=null;const qa=createQAMenu();
 function resize(){w=innerWidth;h=innerHeight;const d=Math.min(devicePixelRatio,2);flat.width=w*d;flat.height=h*d;ctx.setTransform(d,0,0,d,0,0);scale=Math.min(w/78,h/51);three?.resize()}addEventListener('resize',resize);
 function local(x,z){return roadCameraLocal(displayCamera||authoredCamera,x,z)}
@@ -103,7 +105,7 @@ else if(menuTab==='play'){
 
   const vehicleInfo=document.createElement('div');vehicleInfo.className='play-vehicle-info';rightCol.append(vehicleInfo);
   const vv=vehicles.find(v=>v.id===profile.selected)||vehicles[0];
-  const vname=document.createElement('h3');vname.textContent=vv.name;vehicleInfo.append(vname);
+  const vname=document.createElement('h3');const logoImg=document.createElement('img');logoImg.src='images/Profile_Vehicle_Logos/'+vehicleLogoPath(vv.id)+'.png';logoImg.alt=vv.name;logoImg.className='vehicle-logo';vname.appendChild(logoImg);vehicleInfo.append(vname);
   const ww=weapons.find(w=>w.id===vv.weapon);
   const vweapon=document.createElement('div');vweapon.className='play-info-line';vweapon.append(icon(ww.id),document.createTextNode(' '+ww.name));vehicleInfo.append(vweapon);
   const vdesc=document.createElement('div');vdesc.className='play-info-line';vdesc.textContent=vv.desc||'';vehicleInfo.append(vdesc);
@@ -151,7 +153,7 @@ else if(menuTab==='play'){
     const it=ignitionTraits(vv.id);
     const tr=traits(vv.id);
 
-    vname.textContent=vv.name;
+    vname.textContent='';const logoImg=document.createElement('img');logoImg.src='images/Profile_Vehicle_Logos/'+vehicleLogoPath(vv.id)+'.png';logoImg.alt=vv.name;logoImg.className='vehicle-logo';vname.appendChild(logoImg);
     vweapon.textContent='';
     vweapon.append(icon(ww.id),document.createTextNode(' '+ww.name));
     vimg.src='images/Profile_Preview_Images/wreckoning-'+vv.id+'.png';
