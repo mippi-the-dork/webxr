@@ -1046,8 +1046,8 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .journal-icon-row {
-  align-items: flex-start;
-  align-content: flex-start;
+  align-items: center;
+  align-content: center;
   flex-wrap: wrap;
 }
 
