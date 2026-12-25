@@ -1,0 +1,1117 @@
+/* Main menu redesign controller for Wreckoning.
+ * Uses existing icons, logos, vehicle preview images, and live 3D convoy backdrop.
+ * Leaves all in-game HUD untouched.
+ */
+
+import { createArcZone } from './menu-arc.mjs';
+import { icon } from './hud.mjs';
+import { vehicles, garage, isUnlocked, isEligible, buyVehicle, requirement, buy, refund, cost, garageBonus, garageGate, slotCounts, resetWreckoning } from './profile.mjs';
+import { stages, modes, available, stageById, modeById } from './stages.mjs';
+import { allWeapons as weapons } from './weapons.mjs';
+import { baseStats, equipment } from './stats.mjs';
+import { handlingValues } from './handling.mjs';
+import { ignitionTraits, traits } from './traits.mjs';
+import { recipes } from './recipes.mjs';
+import { journalRecipeView, journalWeaponView, journalEquipmentView } from './journal.mjs';
+import { weaponPool } from './weapon-unlocks.mjs';
+import { categories as unlockCategories, unlockRows, boardSummary, renderUnlockBoard } from './unlock-board.mjs';
+import { renderEnemyGuide } from './enemy-guide.mjs';
+
+const BACK_ICON_SVG = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M19 12H5M11 19l-7-7 7-7"/></svg>';
+
+const LOGO_MAP = {
+  backfire: 'Backfire',
+  'brain-freeze': 'Brainfreeze',
+  'dumpster-fire': 'Dumpsterfire',
+  flatline: 'Flatline',
+  'alien-hover-vehicle': 'Foofighter',
+  'last-call': 'Lastcall',
+  'junkyard-war-rig': 'Maximumfury',
+  outlaw: 'Outlaw',
+  overkill: 'Overkill',
+  roadkill: 'Roadkill',
+  undertaker: 'Undertaker',
+  wrecker: 'Wrecker',
+};
+
+function vehicleLogoPath(vehicleId) {
+  return LOGO_MAP[vehicleId] || 'Backfire';
+}
+
+function makeBackButton(titleText, onClick) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'wk-btn-back wk-dock-back chamfer-sm';
+  btn.title = titleText;
+  btn.setAttribute('aria-label', titleText);
+  btn.innerHTML = BACK_ICON_SVG;
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
+function makeConfirmButton(label, onClick, disabled = false) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'wk-btn-confirm wk-dock-confirm chamfer-sm';
+  btn.textContent = label;
+  btn.disabled = disabled;
+  btn.addEventListener('click', onClick);
+  return btn;
+}
+
+function makeConsole(title, { count = '', sub = '' } = {}) {
+  const panel = document.createElement('div');
+  panel.className = 'menu-console dossier-panel chamfer-md';
+
+  const head = document.createElement('div');
+  head.className = 'menu-console-head';
+
+  const titleWrap = document.createElement('div');
+  titleWrap.className = 'menu-console-title';
+  const dot = document.createElement('span');
+  dot.className = 'menu-console-dot';
+  const h2 = document.createElement('h2');
+  h2.textContent = title;
+  titleWrap.append(dot, h2);
+  if (count) {
+    const c = document.createElement('span');
+    c.className = 'menu-console-count';
+    c.textContent = count;
+    titleWrap.append(c);
+  }
+  head.append(titleWrap);
+
+  if (sub) {
+    const s = document.createElement('span');
+    s.className = 'menu-console-sub';
+    s.textContent = sub;
+    head.append(s);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'menu-console-body';
+  panel.append(head, body);
+  return { panel, body, head };
+}
+
+function buildStatsCells(profile, vv) {
+  const gb = garageBonus(profile);
+  const hv = handlingValues(vv, gb);
+  const it = ignitionTraits(vv.id);
+  const tr = traits(vv.id);
+  const garageStatIds = new Set([
+    'firepower', 'armor', 'hp', 'recovery', 'cooldown', 'area', 'velocity', 'duration',
+    'amount', 'speed', 'magnet', 'luck', 'growth', 'greed', 'threat', 'revival', 'reroll',
+    'skip', 'banish', 'density', 'acceleration', 'braking', 'turning', 'grip', 'nitroCapacity',
+    'nitroEfficiency', 'nitroRecharge', 'boostPower', 'shutdownDelay', 'crankDuration',
+    'weaponSlots', 'equipmentSlots',
+  ]);
+  const cells = [
+    { id: 'hp', icon: 'health', val: Math.round((baseStats.hp || 100) + (vv.bonus.hp || 0) + (gb.hp || 0)) },
+    { id: 'armor', icon: 'armor', val: Math.round((vv.bonus.armor || 0) + (gb.armor || 0)) },
+    { id: 'recovery', icon: 'regen', val: ((baseStats.recovery || 0) + (vv.bonus.recovery || 0) + (gb.recovery || 0)).toFixed(2) },
+    { id: 'acceleration', icon: 'acceleration', val: (hv.acceleration + (gb.acceleration || 0)).toFixed(1) },
+    { id: 'topSpeed', icon: 'velocity', val: (hv.topSpeed + (gb.speed || 0)).toFixed(1) },
+    { id: 'braking', icon: 'brakes', val: (hv.braking + (gb.braking || 0)).toFixed(1) },
+    { id: 'turning', icon: 'steering', val: (hv.turning * (180 / Math.PI) + (gb.turning || 0) * (180 / Math.PI)).toFixed(0) + '°' },
+    { id: 'grip', icon: 'tires', val: ((hv.grip || 0) + (gb.grip || 0)).toFixed(2) },
+    { id: 'mass', icon: 'weight', val: (tr.mass || 0).toFixed(2) + '×' },
+    { id: 'nitroCapacity', icon: 'nitro-tank', val: ((tr.nitroCapacity || 0) + (gb.nitroCapacity || 0)).toFixed(0) },
+    { id: 'nitroEfficiency', icon: 'nitro-valve', val: ((tr.nitroEfficiency || 0) + (gb.nitroEfficiency || 0)).toFixed(2) },
+    { id: 'nitroRecharge', icon: 'nitro-pump', val: ((tr.nitroRecharge || 0) + (gb.nitroRecharge || 0)).toFixed(2) },
+    { id: 'boostPower', icon: 'boost-injector', val: (gb.boostPower || 0).toFixed(2) },
+    { id: 'shutdownDelay', icon: 'starter-motor', val: ((it.shutdownDelay || 0) + (gb.shutdownDelay || 0)).toFixed(1) },
+    { id: 'crankDuration', icon: 'starter-motor', val: ((it.crankDuration || 0) + (gb.crankDuration || 0)).toFixed(2) },
+    { id: 'firepower', icon: 'gun', val: (gb.firepower || 0).toFixed(2) },
+    { id: 'cooldown', icon: 'reload', val: (gb.cooldown || 0).toFixed(2) },
+    { id: 'amount', icon: 'amount', val: (gb.amount || 0).toFixed(0) },
+    { id: 'velocity', icon: 'velocity', val: (gb.velocity || 0).toFixed(2) },
+    { id: 'duration', icon: 'duration', val: (gb.duration || 0).toFixed(2) },
+    { id: 'area', icon: 'area', val: (gb.area || 0).toFixed(2) },
+    { id: 'ramPower', icon: 'ram-bumper', val: (gb.ramPower || 0).toFixed(2) },
+    { id: 'impactResistance', icon: 'impact-cage', val: (gb.impactResistance || 0).toFixed(2) },
+    { id: 'magnet', icon: 'magnet', val: (gb.magnet || 0).toFixed(2) },
+    { id: 'luck', icon: 'luck', val: (gb.luck || 0).toFixed(2) },
+    { id: 'growth', icon: 'growth', val: (gb.growth || 0).toFixed(2) },
+    { id: 'greed', icon: 'greed', val: (gb.greed || 0).toFixed(2) },
+    { id: 'threat', icon: 'threat', val: (gb.threat || 0).toFixed(2) },
+    { id: 'density', icon: 'density', val: (gb.density || 0).toFixed(0) },
+    { id: 'revival', icon: 'revival', val: (gb.revival || 0).toFixed(0) },
+    { id: 'reroll', icon: 'reroll', val: (gb.reroll || 0).toFixed(0) },
+    { id: 'skip', icon: 'skip', val: (gb.skip || 0).toFixed(0) },
+    { id: 'banish', icon: 'banish', val: (gb.banish || 0).toFixed(0) },
+    { id: 'weaponSlots', icon: 'weaponSlots', val: slotCounts(profile).weaponSlots },
+    { id: 'equipmentSlots', icon: 'equipmentSlots', val: slotCounts(profile).equipmentSlots },
+    { id: 'size', icon: 'size', val: (vv.size || 0).toFixed(1) + '×' },
+  ];
+
+  const gkMap = {
+    hp: 'hp', armor: 'armor', recovery: 'recovery', acceleration: 'acceleration',
+    topSpeed: 'speed', braking: 'braking', turning: 'turning', grip: 'grip',
+    nitroCapacity: 'nitroCapacity', nitroEfficiency: 'nitroEfficiency', nitroRecharge: 'nitroRecharge',
+    boostPower: 'boostPower', shutdownDelay: 'shutdownDelay', crankDuration: 'crankDuration',
+    firepower: 'firepower', cooldown: 'cooldown', amount: 'amount', velocity: 'velocity',
+    duration: 'duration', area: 'area', ramPower: 'ramPower', impactResistance: 'impactResistance',
+    magnet: 'magnet', luck: 'luck', growth: 'growth', greed: 'greed', threat: 'threat',
+    density: 'density', revival: 'revival', reroll: 'reroll', skip: 'skip', banish: 'banish',
+    weaponSlots: 'weaponSlots', equipmentSlots: 'equipmentSlots',
+  };
+
+  return cells.map((cell) => {
+    const gk = gkMap[cell.id];
+    const hasBonus =
+      garageStatIds.has(cell.id) &&
+      gk &&
+      ((gb[gk] || 0) !== 0 || cell.id === 'weaponSlots' || cell.id === 'equipmentSlots');
+    const el = document.createElement('div');
+    el.className = 'wk-stat-cell' + (hasBonus ? ' garage' : '');
+    el.title = cell.id;
+    el.append(icon(cell.icon));
+    const sp = document.createElement('span');
+    sp.textContent = String(cell.val);
+    el.append(sp);
+    return el;
+  });
+}
+
+const GARAGE_CATS = [
+  { id: 'all', name: 'All Items', accent: '#e8a849' },
+  { id: 'stat', name: 'Stat Upgrades', accent: '#38bdf8' },
+  { id: 'vehicle', name: 'Vehicles', accent: '#f97316' },
+  { id: 'slot', name: 'Slots', accent: '#c084fc' },
+];
+
+const JOURNAL_CATS = [
+  { id: 'recipes', name: 'Evolutions', accent: '#e8a849', sub: 'Max out any one ingredient in a run to unlock an evolution at settlement.' },
+  { id: 'weapons', name: 'Weapons', accent: '#ef4444', sub: 'Base weapons, overclock caps, and compatible modifiers.' },
+  { id: 'equipment', name: 'Equipment', accent: '#38bdf8', sub: 'Equipment unlocks once a compatible weapon is unlocked.' },
+  { id: 'vehicles', name: 'Vehicles', accent: '#f97316', sub: 'Unlocked and discovered rigs with their starting weapons.' },
+  { id: 'stages', name: 'Stages', accent: '#84cc16', sub: 'Stage and mode combinations with your best completion stats.' },
+  { id: 'history', name: 'History', accent: '#c084fc', sub: 'Recent run logs, wrecks, scrap earned, and victories.' },
+];
+
+const HTP_CATS = [
+  { id: 'basics', name: 'Basics', accent: '#e8a849', sub: 'Core highway combat & progression loop.' },
+  { id: 'enemies', name: 'Enemy Field Guide', accent: '#ef4444', sub: 'Hostile traffic archetypes & threat notes.' },
+  { id: 'save', name: 'Save Data', accent: '#f87171', sub: 'Manage tutorials and local progression.' },
+];
+
+const STAGE_ORDER = ['training', 'dead-end', 'scrap-city', 'terminal', 'gridlock', 'final'];
+
+export function createMenuController(api) {
+  let homeIdx = 0;
+  let garageCatIdx = 0;
+  let htpCatIdx = 0;
+  let confirmResetPending = false;
+  let activeArc = null;
+  let activeConfirm = null;
+  let activeBack = null;
+
+  const titleEl = document.getElementById('title');
+  const wordmarkH1 = titleEl.querySelector('.title-brand h1');
+  const headingEl = document.getElementById('menu-screen-heading');
+  const subEl = document.getElementById('menu-screen-sub');
+  const topRightEl = document.getElementById('menu-topbar-right');
+  const dockLeftEl = document.getElementById('menu-dock-left');
+  const contentEl = document.getElementById('menu-content');
+
+  function setHeader({ heading = null, sub = '', isSub = false }) {
+    titleEl.classList.toggle('is-subscreen', isSub);
+    if (heading) {
+      wordmarkH1.hidden = true;
+      headingEl.hidden = false;
+      headingEl.textContent = heading;
+    } else {
+      wordmarkH1.hidden = false;
+      headingEl.hidden = true;
+    }
+    subEl.textContent = sub;
+  }
+
+  function render() {
+    const profile = api.getProfile();
+    const tab = api.getTab();
+    const hasResume = api.hasActiveRun();
+    const unlockFilter = api.getUnlockFilter();
+
+    topRightEl.replaceChildren();
+    dockLeftEl.replaceChildren();
+    contentEl.replaceChildren();
+    activeArc = null;
+    activeConfirm = null;
+    activeBack = null;
+
+    const canAffordGarage = garage.some((u) => {
+      const gate = garageGate(profile, u);
+      return (profile.ranks[u.id] || 0) < u.max && profile.scrap >= cost(u, profile.ranks[u.id] || 0) && (!gate || gate.met);
+    });
+    const hasReadyUnlock = vehicles.some((v) => !isUnlocked(profile, v) && isEligible(profile, v) && v.price > 0 && profile.scrap >= v.price);
+
+    // ==================== HOME / MAIN MENU ====================
+    if (tab === 'home') {
+      setHeader({ heading: null, sub: 'MAIN MENU // LIVE CONVOY', isSub: false });
+
+      const liveChip = document.createElement('div');
+      liveChip.className = 'wk-chip dossier-panel chamfer-sm';
+      liveChip.innerHTML = `<span class="wk-live-dot"></span><span>LIVE: ${stageById(profile.stage).name.toUpperCase()}</span>`;
+      topRightEl.append(liveChip);
+
+      const scrapChip = document.createElement('div');
+      scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
+      const scrapVal = document.createElement('strong');
+      scrapVal.textContent = profile.scrap.toLocaleString();
+      scrapChip.append(icon('scrap'), scrapVal);
+      topRightEl.append(scrapChip);
+
+      const homeItems = [
+        { id: 'play', name: hasResume ? 'New Run' : 'Start Run', accent: '#e8a849' },
+        ...(hasResume ? [{ id: 'resume', name: 'Resume Run', accent: '#22c55e', badge: 'ACTIVE' }] : []),
+        { id: 'garage', name: 'Garage', accent: '#f97316', dot: canAffordGarage },
+        { id: 'unlocks', name: 'Unlocks', accent: '#22c55e', dot: hasReadyUnlock },
+        { id: 'journal', name: 'Journal', accent: '#38bdf8' },
+        { id: 'help', name: 'How to Play', accent: '#a78bfa' },
+        { id: 'audio', name: 'Options', accent: '#98948d' },
+      ];
+      if (homeIdx >= homeItems.length) homeIdx = 0;
+
+      const triggerHomeItem = (idx) => {
+        const chosen = homeItems[idx];
+        if (!chosen) return;
+        if (chosen.id === 'resume') {
+          api.resumeRun();
+        } else if (chosen.id === 'audio') {
+          api.openAudio();
+        } else if (chosen.id === 'play') {
+          api.ui('tab_change');
+          api.setTab('vehicles');
+        } else {
+          api.ui('tab_change');
+          api.setTab(chosen.id);
+        }
+      };
+
+      activeArc = createArcZone({
+        id: 'wk-home-arc',
+        items: homeItems,
+        activeIdx: homeIdx,
+        onChange: (idx) => { homeIdx = idx; },
+        onConfirm: (idx) => triggerHomeItem(idx),
+      });
+      contentEl.append(activeArc.element);
+
+      activeConfirm = () => triggerHomeItem(homeIdx);
+      dockLeftEl.append(makeConfirmButton('Confirm [Enter]', activeConfirm));
+
+      const hint = document.createElement('div');
+      hint.className = 'menu-home-hint dossier-panel chamfer-sm';
+      hint.innerHTML = `<span><strong>${profile.runs}</strong> RUNS</span><span><strong>${profile.wins}</strong> WINS</span><span>BEST <strong>${Math.floor(profile.best / 60)}:${String(profile.best % 60).padStart(2, '0')}</strong></span>`;
+      contentEl.append(hint);
+      return;
+    }
+
+    // Back handler shared by sub-screens
+    const backToHome = () => {
+      api.ui('tab_change');
+      api.setTab('home');
+    };
+
+    // ==================== VEHICLE SELECT (also handles legacy 'play' tab) ====================
+    if (tab === 'vehicles' || tab === 'play') {
+      const sortedVehicles = [...vehicles].sort(
+        (a, b) =>
+          (Number(isUnlocked(profile, b)) * 2 + Number(isEligible(profile, b))) -
+          (Number(isUnlocked(profile, a)) * 2 + Number(isEligible(profile, a))),
+      );
+      let selIdx = Math.max(0, sortedVehicles.findIndex((v) => v.id === profile.selected));
+      const vv = sortedVehicles[selIdx] || vehicles[0];
+
+      setHeader({
+        heading: 'VEHICLE SELECT',
+        sub: `${vehicles.filter((v) => isUnlocked(profile, v)).length}/${vehicles.length} RIGS OWNED // SCROLL OR W/S`,
+        isSub: true,
+      });
+
+      const scrapChip = document.createElement('div');
+      scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
+      const scrapVal = document.createElement('strong');
+      scrapVal.textContent = profile.scrap.toLocaleString();
+      scrapChip.append(icon('scrap'), scrapVal);
+      topRightEl.append(scrapChip);
+
+      const hero = document.createElement('div');
+      hero.className = 'wk-play-hero';
+      const logoImg = document.createElement('img');
+      logoImg.className = 'vehicle-logo';
+      const previewImg = document.createElement('img');
+      previewImg.className = 'play-vehicle-img';
+      hero.append(logoImg, previewImg);
+      contentEl.append(hero);
+
+      const weaponCard = document.createElement('div');
+      weaponCard.className = 'wk-play-weapon-card dossier-panel chamfer-sm';
+      const wMeta = document.createElement('div');
+      wMeta.className = 'wk-play-weapon-meta';
+      const wLabel = document.createElement('span');
+      wLabel.textContent = 'Starting Weapon';
+      const wStatus = document.createElement('span');
+      wStatus.className = 'arc-badge';
+      wMeta.append(wLabel, wStatus);
+      const wHead = document.createElement('div');
+      wHead.className = 'wk-play-weapon-head';
+      const wDesc = document.createElement('div');
+      wDesc.className = 'wk-play-weapon-desc';
+      weaponCard.append(wMeta, wHead, wDesc);
+      contentEl.append(weaponCard);
+
+      const bottomDock = document.createElement('div');
+      bottomDock.className = 'wk-play-bottom-dock dossier-panel chamfer-md';
+      const bHead = document.createElement('div');
+      bHead.className = 'wk-play-bottom-head';
+      const bTitle = document.createElement('span');
+      const bQuote = document.createElement('em');
+      bHead.append(bTitle, bQuote);
+      const statsGrid = document.createElement('div');
+      statsGrid.className = 'wk-stats-grid';
+      bottomDock.append(bHead, statsGrid);
+      contentEl.append(bottomDock);
+
+      const paintVehicle = (idx) => {
+        const v = sortedVehicles[idx] || vehicles[0];
+        const owned = isUnlocked(profile, v);
+        const eligible = isEligible(profile, v);
+        const ww = weapons.find((w) => w.id === v.weapon);
+
+        logoImg.src = `images/Profile_Vehicle_Logos/${vehicleLogoPath(v.id)}.png`;
+        logoImg.alt = v.name;
+        previewImg.src = `images/Profile_Preview_Images/wreckoning-${v.id}.png`;
+        previewImg.alt = v.name;
+
+        wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
+        wHead.replaceChildren();
+        if (ww) wHead.append(icon(ww.id), document.createTextNode(ww.name));
+        wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price.toLocaleString()} Scrap` : requirement(v);
+
+        bTitle.textContent = `${v.name.toUpperCase()} — 36 TELEMETRY STATS`;
+        bQuote.textContent = v.desc || '';
+        statsGrid.replaceChildren(...buildStatsCells(profile, v));
+      };
+
+      const selectOrBuy = () => {
+        const v = sortedVehicles[selIdx];
+        if (!v) return;
+        const owned = isUnlocked(profile, v);
+        const eligible = isEligible(profile, v);
+        if (!owned) {
+          if (!eligible || profile.scrap < v.price) {
+            api.ui('invalid');
+            return;
+          }
+          if (!confirm(`Purchase ${v.name} for ${v.price.toLocaleString()} Scrap?`) || !buyVehicle(profile, v.id)) return;
+        }
+        profile.selected = v.id;
+        api.ui(owned ? 'confirm' : 'purchase');
+        api.persist();
+        api.setTab('stages');
+      };
+
+      const arcItems = sortedVehicles.map((v) => {
+        const owned = isUnlocked(profile, v);
+        const eligible = isEligible(profile, v);
+        return {
+          id: v.id,
+          name: v.name,
+          disabled: !owned && !eligible,
+          accent: owned ? '#e8a849' : eligible ? '#22c55e' : '#98948d',
+          badge: !owned ? (eligible ? 'BUY' : 'LOCKED') : null,
+        };
+      });
+
+      activeArc = createArcZone({
+        id: 'wk-vehicle-arc',
+        items: arcItems,
+        activeIdx: selIdx,
+        onChange: (idx) => {
+          selIdx = idx;
+          const v = sortedVehicles[idx];
+          if (v && isUnlocked(profile, v)) {
+            profile.selected = v.id;
+            api.persist();
+          }
+          paintVehicle(idx);
+        },
+        onConfirm: () => selectOrBuy(),
+      });
+      contentEl.append(activeArc.element);
+      paintVehicle(selIdx);
+
+      activeBack = backToHome;
+      activeConfirm = selectOrBuy;
+      dockLeftEl.append(
+        makeBackButton('Back to Main Menu [ESC]', backToHome),
+        makeConfirmButton('Select Vehicle', selectOrBuy),
+      );
+      return;
+    }
+
+    // ==================== STAGE & MODE SELECT ====================
+    if (tab === 'stages') {
+      const orderedStages = [...stages].sort((a, b) => STAGE_ORDER.indexOf(a.id) - STAGE_ORDER.indexOf(b.id));
+      let stageIdx = Math.max(0, orderedStages.findIndex((s) => s.id === profile.stage));
+      const curRig = vehicles.find((v) => v.id === profile.selected) || vehicles[0];
+
+      setHeader({
+        heading: 'STAGE SELECT',
+        sub: `RIG: ${curRig.name.toUpperCase()} // ${orderedStages.length} STAGES`,
+        isSub: true,
+      });
+
+      const quirkCard = document.createElement('div');
+      quirkCard.className = 'wk-play-weapon-card dossier-panel chamfer-sm';
+      const qMeta = document.createElement('div');
+      qMeta.className = 'wk-play-weapon-meta';
+      const qLabel = document.createElement('span');
+      qLabel.textContent = 'Stage Briefing';
+      const qBadge = document.createElement('span');
+      qBadge.className = 'arc-badge';
+      qMeta.append(qLabel, qBadge);
+      const qTitle = document.createElement('div');
+      qTitle.className = 'wk-play-weapon-head';
+      const qDesc = document.createElement('div');
+      qDesc.className = 'wk-play-weapon-desc';
+      quirkCard.append(qMeta, qTitle, qDesc);
+      contentEl.append(quirkCard);
+
+      const bottomDock = document.createElement('div');
+      bottomDock.className = 'wk-play-bottom-dock dossier-panel chamfer-md';
+      const bHead = document.createElement('div');
+      bHead.className = 'wk-play-bottom-head';
+      const bTitle = document.createElement('span');
+      bTitle.textContent = `SELECT RUN MODE (${modes.length} OPTIONS)`;
+      const bSub = document.createElement('em');
+      bSub.textContent = stageById(profile.stage).name + ' · ' + modeById(profile.mode).name;
+      bHead.append(bTitle, bSub);
+      const modesGrid = document.createElement('div');
+      modesGrid.className = 'wk-modes-grid';
+      bottomDock.append(bHead, modesGrid);
+      contentEl.append(bottomDock);
+
+      const paintModes = () => {
+        modesGrid.replaceChildren();
+        for (const m of modes) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wk-mode-btn chamfer-sm';
+          btn.disabled = !available(profile, m);
+          btn.setAttribute('aria-pressed', String(profile.mode === m.id));
+          const st = document.createElement('strong');
+          st.append(icon(m.id), document.createTextNode(m.name));
+          const sm = document.createElement('small');
+          sm.textContent = m.endless
+            ? 'No time limit'
+            : m.clock === 2
+              ? '2× stage clock'
+              : m.speed > 1
+                ? '1.5× vehicle speed'
+                : m.threat
+                  ? 'Higher Threat'
+                  : m.slots === 1
+                    ? 'One weapon slot'
+                    : 'Normal rules';
+          btn.append(st, sm);
+          btn.addEventListener('click', () => {
+            profile.mode = m.id;
+            api.ui('confirm');
+            api.persist();
+            bSub.textContent = stageById(profile.stage).name + ' · ' + modeById(profile.mode).name;
+            paintModes();
+          });
+          modesGrid.append(btn);
+        }
+      };
+
+      const paintStage = (idx) => {
+        const st = orderedStages[idx] || orderedStages[0];
+        const unlocked = available(profile, st);
+        qBadge.textContent = unlocked ? `${Math.round(st.duration / 60)} MIN · ${st.pressure}×` : 'LOCKED';
+        qTitle.replaceChildren(icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id), document.createTextNode(st.name));
+        const preqName = idx > 0 ? orderedStages[idx - 1]?.name : null;
+        qDesc.textContent = unlocked
+          ? st.desc
+          : preqName
+            ? `Unlock by winning ${preqName}.`
+            : 'Locked.';
+        bSub.textContent = st.name + ' · ' + modeById(profile.mode).name;
+      };
+
+      const launch = () => {
+        const st = orderedStages[stageIdx];
+        if (st && !available(profile, st)) {
+          api.ui('invalid');
+          return;
+        }
+        api.launchRun();
+      };
+
+      activeArc = createArcZone({
+        id: 'wk-stage-arc',
+        items: orderedStages.map((s) => ({
+          id: s.id,
+          name: s.name,
+          disabled: !available(profile, s),
+          badge: available(profile, s) ? null : 'LOCKED',
+        })),
+        activeIdx: stageIdx,
+        onChange: (idx) => {
+          stageIdx = idx;
+          const st = orderedStages[idx];
+          if (st && available(profile, st)) {
+            profile.stage = st.id;
+            api.persist();
+          }
+          paintStage(idx);
+        },
+        onConfirm: () => launch(),
+      });
+      contentEl.append(activeArc.element);
+      paintStage(stageIdx);
+      paintModes();
+
+      activeBack = () => {
+        api.ui('tab_change');
+        api.setTab('vehicles');
+      };
+      activeConfirm = launch;
+      dockLeftEl.append(
+        makeBackButton('Back to Vehicle Select [ESC]', activeBack),
+        makeConfirmButton('Start Run', launch),
+      );
+      return;
+    }
+
+    // ==================== GARAGE ====================
+    if (tab === 'garage') {
+      setHeader({ heading: 'GARAGE', sub: 'SCRAP YARD SHOP // UPGRADES & RIGS', isSub: true });
+
+      const scrapChip = document.createElement('div');
+      scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
+      const scrapVal = document.createElement('strong');
+      scrapVal.textContent = profile.scrap.toLocaleString();
+      scrapChip.append(icon('scrap'), scrapVal);
+      const refundBtn = document.createElement('button');
+      refundBtn.type = 'button';
+      refundBtn.className = 'wk-btn-back wk-chip-btn chamfer-sm';
+      refundBtn.textContent = 'Refund All';
+      refundBtn.addEventListener('click', () => {
+        if (confirm('Refund all Garage upgrades?')) {
+          refund(profile);
+          api.ui('refund');
+          api.persist();
+          render();
+        }
+      });
+      topRightEl.append(scrapChip, refundBtn);
+
+      const cat = GARAGE_CATS[garageCatIdx] || GARAGE_CATS[0];
+      const order = { available: 0, locked: 1, owned: 2 };
+      const allEntries = [];
+      for (const v of vehicles) {
+        const owned = isUnlocked(profile, v);
+        const eligible = isEligible(profile, v);
+        allEntries.push({ t: 'vehicle', cat: 'vehicle', name: v.name, state: owned ? 'owned' : eligible ? 'available' : 'locked', v, owned, eligible });
+      }
+      for (const g of garage) {
+        const n = profile.ranks[g.id] || 0;
+        const own = n >= g.max;
+        const gate = garageGate(profile, g);
+        const elig = gate ? gate.met : true;
+        allEntries.push({ t: 'garage', cat: g.slot ? 'slot' : 'stat', name: g.name, state: own ? 'owned' : elig ? 'available' : 'locked', g, n, gate, own });
+      }
+      allEntries.sort((a, b) => order[a.state] - order[b.state] || a.name.localeCompare(b.name));
+      const filtered = cat.id === 'all' ? allEntries : allEntries.filter((e) => e.cat === cat.id);
+
+      const { panel, body } = makeConsole(cat.name, {
+        count: `(${filtered.length} ITEMS)`,
+        sub: 'Owned stat upgrades can be toggled ON / OFF',
+      });
+      const grid = document.createElement('div');
+      grid.className = 'wk-garage-grid';
+      for (const e of filtered) {
+        const el = document.createElement('div');
+        el.className = 'garage-item' + (e.t === 'vehicle' ? ' vehicle-item' : '');
+        if (e.t === 'vehicle') {
+          const { v, owned, eligible } = e;
+          el.classList.toggle('maxed', owned);
+          el.classList.toggle('locked', !owned && !eligible);
+          const vhead = document.createElement('div');
+          vhead.className = 'garage-item-head';
+          const name = document.createElement('strong');
+          name.textContent = v.name;
+          vhead.append(icon(v.id), name);
+          const wdef = weapons.find((w) => w.id === v.weapon);
+          const d = document.createElement('small');
+          d.textContent = owned ? 'Owned' : eligible ? (wdef ? wdef.name : 'Weapon') : requirement(v);
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
+          b.disabled = !eligible || (!owned && profile.scrap < v.price);
+          b.addEventListener('click', () => {
+            if (!owned) {
+              if (!confirm(`Purchase ${v.name} for ${v.price.toLocaleString()} Scrap?`) || !buyVehicle(profile, v.id)) return;
+            }
+            profile.selected = v.id;
+            api.ui(owned ? 'vehicle_select' : 'purchase');
+            api.persist();
+            render();
+          });
+          el.append(vhead, d, b);
+        } else {
+          const { g, n, gate, own } = e;
+          const isDis = profile.disabled.includes(g.id);
+          el.classList.toggle('maxed', own);
+          el.classList.toggle('disabled', n > 0 && isDis);
+          el.classList.toggle('locked', !own && gate && !gate.met);
+          const top = document.createElement('div');
+          top.className = 'garage-item-top';
+          const ghead = document.createElement('div');
+          ghead.className = 'garage-item-head';
+          const name = document.createElement('strong');
+          name.textContent = g.slot ? g.name : `${g.name} ${n}/${g.max}`;
+          ghead.append(icon(g.id), name);
+          const toggle = document.createElement('button');
+          toggle.type = 'button';
+          toggle.className = 'garage-toggle';
+          toggle.textContent = isDis ? 'OFF' : 'ON';
+          toggle.disabled = !n;
+          toggle.addEventListener('click', () => {
+            profile.disabled = isDis ? profile.disabled.filter((x) => x !== g.id) : [...profile.disabled, g.id];
+            api.ui(isDis ? 'toggle_on' : 'toggle_off');
+            api.persist();
+            render();
+          });
+          top.append(ghead, toggle);
+          const d = document.createElement('small');
+          if (g.slot) {
+            d.textContent = `+1 ${g.slot === 'weapon' ? 'Weapon' : 'Equipment'} slot${own ? ' · Owned' : ''}`;
+          } else {
+            const totalVal = Number((g.delta * n).toFixed(3));
+            d.textContent = `${g.delta > 0 ? '+' : ''}${g.delta}/rank${n > 0 ? ` · ${totalVal > 0 ? '+' : ''}${totalVal} total` : ''}`;
+          }
+          const b = document.createElement('button');
+          b.type = 'button';
+          if (n >= g.max) b.textContent = 'MAX';
+          else if (gate && !gate.met) b.textContent = 'LOCKED';
+          else b.append(icon('scrap'), document.createTextNode(' ' + cost(g, n).toLocaleString()));
+          b.disabled = n >= g.max || profile.scrap < cost(g, n) || (gate && !gate.met);
+          b.addEventListener('click', () => {
+            if (buy(profile, g.id)) {
+              api.ui('purchase');
+              api.persist();
+              render();
+            } else api.ui('invalid');
+          });
+          el.append(top, d, b);
+        }
+        grid.append(el);
+      }
+      body.append(grid);
+      contentEl.append(panel);
+
+      activeArc = createArcZone({
+        id: 'wk-garage-arc',
+        items: GARAGE_CATS,
+        activeIdx: garageCatIdx,
+        onChange: (idx) => {
+          garageCatIdx = idx;
+          render();
+        },
+        accentColor: cat.accent,
+      });
+      contentEl.append(activeArc.element);
+
+      activeBack = backToHome;
+      dockLeftEl.append(makeBackButton('Back to Main Menu [ESC]', backToHome));
+      return;
+    }
+
+    // ==================== UNLOCKS ====================
+    if (tab === 'unlocks') {
+      setHeader({ heading: 'UNLOCKS', sub: 'PROGRESS ARCHIVE // MILESTONES & REWARDS', isSub: true });
+
+      const rows = unlockRows(profile);
+      const totals = boardSummary(rows);
+      for (const [label, value, cls] of [
+        ['Completed', `${totals.complete}/${totals.total}`, 'is-green'],
+        ['Ready to Buy', `${totals.ready}`, 'is-amber'],
+        ['Incomplete', `${totals.locked}`, 'is-red'],
+      ]) {
+        const chip = document.createElement('div');
+        chip.className = 'wk-chip-col dossier-panel chamfer-sm';
+        chip.innerHTML = `<small>${label}</small><strong class="${cls}">${value}</strong>`;
+        topRightEl.append(chip);
+      }
+
+      const catIdx = Math.max(0, unlockCategories.findIndex((c) => c[0] === unlockFilter.category));
+      const activeCat = unlockCategories[catIdx] || unlockCategories[0];
+      const { panel, body } = makeConsole(activeCat[1], { sub: 'Filter by status or search milestones' });
+      const host = document.createElement('div');
+      host.className = 'wk-unlock-host';
+      renderUnlockBoard(host, profile, unlockFilter, () => render());
+      body.append(host);
+      contentEl.append(panel);
+
+      activeArc = createArcZone({
+        id: 'wk-unlocks-arc',
+        items: unlockCategories.map(([id, name]) => ({ id, name })),
+        activeIdx: catIdx,
+        onChange: (idx) => {
+          unlockFilter.category = unlockCategories[idx][0];
+          render();
+        },
+      });
+      contentEl.append(activeArc.element);
+
+      activeBack = backToHome;
+      dockLeftEl.append(makeBackButton('Back to Main Menu [ESC]', backToHome));
+      return;
+    }
+
+    // ==================== JOURNAL ====================
+    if (tab === 'journal') {
+      setHeader({ heading: 'JOURNAL', sub: 'FIELD ARCHIVE // RECIPES, ARSENAL & RUN LOGS', isSub: true });
+
+      for (const [label, value, cls] of [
+        ['Runs', profile.runs.toLocaleString(), ''],
+        ['Wins', profile.wins.toLocaleString(), 'is-green'],
+        ['Best', `${Math.floor(profile.best / 60)}:${String(profile.best % 60).padStart(2, '0')}`, ''],
+        ['Wrecks', profile.kills.toLocaleString(), 'is-amber'],
+        ['Earned Scrap', profile.earned.toLocaleString(), 'is-amber'],
+      ]) {
+        const chip = document.createElement('div');
+        chip.className = 'wk-chip-col dossier-panel chamfer-sm';
+        chip.innerHTML = `<small>${label}</small><strong class="${cls}">${value}</strong>`;
+        topRightEl.append(chip);
+      }
+
+      const jTab = api.getJournalTab();
+      const catIdx = Math.max(0, JOURNAL_CATS.findIndex((c) => c.id === jTab));
+      const cat = JOURNAL_CATS[catIdx] || JOURNAL_CATS[0];
+      const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
+      const grid = document.createElement('div');
+      grid.className = 'wk-journal-grid';
+
+      if (jTab === 'recipes') {
+        for (const r of recipes) {
+          const v = journalRecipeView(profile, r);
+          const row = document.createElement('div');
+          row.className = 'journal-row journal-recipe-row ' + (v.unlocked ? 'unlocked' : 'locked');
+          const nameLine = document.createElement('div');
+          nameLine.className = 'journal-recipe-line';
+          nameLine.append(icon(v.result.icon), document.createTextNode(v.result.name));
+          row.append(nameLine);
+          if (v.result.desc) {
+            const desc = document.createElement('div');
+            desc.className = 'journal-desc';
+            desc.textContent = v.result.desc;
+            row.append(desc);
+          }
+          const recipeLine = document.createElement('div');
+          recipeLine.className = 'journal-recipe-line';
+          const recipeLabel = document.createElement('div');
+          recipeLabel.className = 'journal-recipe';
+          const rLabel = document.createElement('span');
+          rLabel.className = 'journal-label';
+          rLabel.textContent = 'Recipe ';
+          recipeLabel.append(rLabel);
+          v.ingredients.forEach((ing) => {
+            const part = document.createElement('span');
+            part.className = 'journal-formula-part';
+            part.title = ing.available ? `${ing.name} (Rank ${ing.rank})` : 'Locked';
+            part.append(icon(ing.icon));
+            recipeLabel.append(part);
+          });
+          recipeLine.append(recipeLabel);
+          row.append(recipeLine);
+          grid.append(row);
+        }
+      } else if (jTab === 'weapons') {
+        const poolInfo = document.createElement('p');
+        poolInfo.className = 'journal-note';
+        poolInfo.textContent = `${weaponPool(profile).length} base weapons in pool · ${profile.discovered.length} discovered · ${profile.advanced.length} unlocked`;
+        grid.append(poolInfo);
+        for (const w of weapons) {
+          const v = journalWeaponView(profile, w);
+          const row = document.createElement('div');
+          row.className = 'journal-row journal-icon-row journal-weapon-row ' + (v.unlocked ? 'unlocked' : 'locked');
+          const name = document.createElement('strong');
+          name.textContent = v.name;
+          row.append(icon(v.icon), name);
+          if (v.desc) {
+            const desc = document.createElement('span');
+            desc.className = 'journal-desc-inline';
+            desc.textContent = v.desc;
+            row.append(desc);
+          }
+          const rank = document.createElement('small');
+          rank.className = 'journal-rank';
+          rank.textContent = `Max rank ${v.maxRank} · Overclock +${v.overclockRanks} at Lv ${v.overclockLevel}`;
+          row.append(rank);
+          if (v.modifiers?.length) {
+            const modifiers = document.createElement('small');
+            modifiers.className = 'journal-modifiers';
+            const mLabel = document.createElement('span');
+            mLabel.className = 'journal-label';
+            mLabel.textContent = 'Modifiers ';
+            modifiers.append(mLabel);
+            v.modifiers.forEach((m) => modifiers.append(icon(m.icon)));
+            row.append(modifiers);
+          }
+          grid.append(row);
+        }
+      } else if (jTab === 'equipment') {
+        for (const e of equipment) {
+          const v = journalEquipmentView(profile, e);
+          const row = document.createElement('div');
+          row.className = 'journal-row journal-icon-row journal-equipment-row ' + (v.unlocked ? 'unlocked' : 'locked');
+          const name = document.createElement('strong');
+          name.textContent = v.name;
+          const desc = document.createElement('span');
+          desc.className = 'journal-desc-inline';
+          desc.textContent = v.desc;
+          const rank = document.createElement('small');
+          rank.className = 'journal-rank';
+          rank.textContent = `Max rank ${v.maxRank}`;
+          row.append(icon(v.icon), name, desc, rank);
+          if (v.requirement) {
+            const req = document.createElement('small');
+            req.className = 'journal-requirement journal-prerequisites';
+            const lbl = document.createElement('span');
+            lbl.className = 'journal-label';
+            lbl.textContent = 'Prerequisites ';
+            req.append(lbl);
+            v.prerequisites.forEach((pr) => req.append(icon(pr.icon)));
+            row.append(req);
+          }
+          grid.append(row);
+        }
+      } else if (jTab === 'vehicles') {
+        for (const v of vehicles) {
+          const owned = isUnlocked(profile, v);
+          const p = document.createElement('div');
+          p.className = 'journal-row journal-icon-row' + (owned ? ' unlocked' : ' locked');
+          if (!owned) {
+            p.append(icon('lock'));
+            const q = document.createElement('span');
+            q.textContent = '???';
+            q.className = 'journal-name';
+            p.append(q);
+          } else {
+            const t = document.createElement('span');
+            t.textContent = v.name;
+            t.className = 'journal-name';
+            p.append(icon(v.id), t);
+          }
+          const w = weapons.find((x) => x.id === v.weapon);
+          if (w) p.append(icon(w.id));
+          grid.append(p);
+        }
+      } else if (jTab === 'stages') {
+        const orderedStages = [...stages].sort((a, b) => STAGE_ORDER.indexOf(a.id) - STAGE_ORDER.indexOf(b.id));
+        for (const st of orderedStages) {
+          for (const m of modes) {
+            const hist = profile.history.filter((h) => h.stage === st.id && h.mode === m.id);
+            const completed = hist.some((h) => h.victory);
+            const bestWrecks = Math.max(0, ...hist.map((h) => h.kills || 0));
+            const bestScrap = Math.max(0, ...hist.map((h) => h.scrap || 0));
+            const p = document.createElement('div');
+            p.className = 'journal-row journal-stage-row ' + (completed ? 'completed' : '');
+            const l1 = document.createElement('div');
+            l1.append(icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id), document.createTextNode(st.name));
+            const l2 = document.createElement('div');
+            l2.append(icon(m.id), document.createTextNode(m.name));
+            const stats = document.createElement('small');
+            stats.className = 'journal-stage-stats';
+            stats.textContent = `${completed ? 'COMPLETED' : 'Not completed'} • Best wrecks: ${bestWrecks.toLocaleString()} • Best scrap: ${bestScrap.toLocaleString()}`;
+            p.append(l1, l2, stats);
+            grid.append(p);
+          }
+        }
+      } else if (jTab === 'history') {
+        if (!profile.history.length) {
+          const p = document.createElement('p');
+          p.textContent = 'No completed runs yet.';
+          grid.append(p);
+        }
+        for (const run of profile.history) {
+          const p = document.createElement('div');
+          p.className = 'journal-row history-row';
+          const vName = vehicles.find((v) => v.id === run.vehicle)?.name || run.vehicle;
+          const tStr = `${Math.floor(run.time / 60)}:${String(run.time % 60).padStart(2, '0')}`;
+          p.innerHTML = `<strong>${vName}</strong><span>${tStr}</span><span>${run.kills.toLocaleString()} wrecks</span><span>+${run.scrap.toLocaleString()} Scrap</span>${run.victory ? '<span class="victory-tag">VICTORY</span>' : ''}`;
+          grid.append(p);
+        }
+      }
+
+      body.append(grid);
+      contentEl.append(panel);
+
+      activeArc = createArcZone({
+        id: 'wk-journal-arc',
+        items: JOURNAL_CATS,
+        activeIdx: catIdx,
+        onChange: (idx) => {
+          api.ui('tab_change');
+          api.setJournalTab(JOURNAL_CATS[idx].id);
+          render();
+        },
+        accentColor: cat.accent,
+      });
+      contentEl.append(activeArc.element);
+
+      activeBack = backToHome;
+      dockLeftEl.append(makeBackButton('Back to Main Menu [ESC]', backToHome));
+      return;
+    }
+
+    // ==================== HOW TO PLAY ====================
+    if (tab === 'help') {
+      setHeader({ heading: 'HOW TO PLAY', sub: 'FIELD MANUAL // CONTROLS & ENEMY INTEL', isSub: true });
+
+      const cat = HTP_CATS[htpCatIdx] || HTP_CATS[0];
+      const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
+
+      if (cat.id === 'basics') {
+        const list = document.createElement('div');
+        list.className = 'wk-htp-list';
+        for (const [heading, desc] of [
+          ['01 · Drive', 'WASD or arrows to steer. On touch or mouse, press and hold a point on the road to steer toward it. Vehicles accelerate, brake and turn over time.'],
+          ['02 · Boost', 'Hold Shift or the Nitro button while steering. Nitro drains during boost and recovers when you stop boosting.'],
+          ['03 · Wreck and collect', 'Weapons fire automatically. Drive near dropped XP to attract it. Avoid enemy contact, explosive warnings and road hazards.'],
+          ['04 · Build', 'Choose upgrades when you level up. Max out any one ingredient in an evolution recipe to unlock it at settlement. In a later run, max every ingredient and collect an evolution-capable salvage crate dropped after five minutes.'],
+          ['05 · Return to the Garage', 'Earn Scrap from runs, spend it on finite Garage upgrades and unlock vehicles and stages.'],
+        ]) {
+          const card = document.createElement('article');
+          card.className = 'wk-htp-card chamfer-sm';
+          card.innerHTML = `<h3>${heading}</h3><p>${desc}</p>`;
+          list.append(card);
+        }
+        const actions = document.createElement('div');
+        actions.className = 'wk-htp-actions';
+        const practice = document.createElement('button');
+        practice.type = 'button';
+        practice.className = 'wk-btn-confirm chamfer-sm';
+        practice.textContent = 'Start Training Circuit';
+        practice.addEventListener('click', () => api.startTraining());
+        const replay = document.createElement('button');
+        replay.type = 'button';
+        replay.className = 'wk-btn-back chamfer-sm';
+        replay.textContent = 'Enable Tutorial Prompts';
+        replay.addEventListener('click', () => {
+          api.enableTutorial();
+          replay.textContent = '✓ Tutorial Prompts Enabled';
+        });
+        actions.append(practice, replay);
+        list.append(actions);
+        body.append(list);
+      } else if (cat.id === 'enemies') {
+        const wrap = document.createElement('div');
+        wrap.className = 'wk-htp-enemies';
+        const guide = renderEnemyGuide();
+        guide.open = true;
+        wrap.append(guide);
+        body.append(wrap);
+      } else {
+        const danger = document.createElement('div');
+        danger.className = 'wk-htp-card is-danger chamfer-sm';
+        danger.innerHTML = '<h3>Reset All Progress</h3><p>Start as a new player. Permanently removes Scrap, purchases, unlocks, records, tutorial progress and audio preferences. Any active run is discarded.</p>';
+        const row = document.createElement('div');
+        row.className = 'wk-htp-actions';
+        row.style.marginTop = '14px';
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'wk-btn-back chamfer-sm';
+        resetBtn.style.borderColor = '#dc2626';
+        resetBtn.style.color = '#fca5a5';
+        resetBtn.textContent = confirmResetPending ? 'Click Again to Confirm Reset' : 'Reset All Progress';
+        resetBtn.addEventListener('click', () => {
+          if (!confirmResetPending) {
+            confirmResetPending = true;
+            render();
+            return;
+          }
+          if (!resetWreckoning(localStorage)) {
+            document.querySelector('#save-status').textContent = 'Reset failed: local storage unavailable.';
+            return;
+          }
+          location.reload();
+        });
+        row.append(resetBtn);
+        if (confirmResetPending) {
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'wk-btn-back chamfer-sm';
+          cancelBtn.textContent = 'Cancel';
+          cancelBtn.addEventListener('click', () => {
+            confirmResetPending = false;
+            render();
+          });
+          row.append(cancelBtn);
+        }
+        danger.append(row);
+        body.append(danger);
+      }
+
+      contentEl.append(panel);
+
+      activeArc = createArcZone({
+        id: 'wk-htp-arc',
+        items: HTP_CATS,
+        activeIdx: htpCatIdx,
+        onChange: (idx) => {
+          htpCatIdx = idx;
+          confirmResetPending = false;
+          render();
+        },
+        accentColor: cat.accent,
+      });
+      contentEl.append(activeArc.element);
+
+      activeBack = backToHome;
+      dockLeftEl.append(makeBackButton('Back to Main Menu [ESC]', backToHome));
+    }
+  }
+
+  function handleKeyDown(e) {
+    if (!api.isAtTitle()) return;
+    if (api.isModalOpen()) return;
+    const tag = e.target?.tagName;
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target?.isContentEditable) {
+      if (e.key === 'Escape') e.target.blur();
+      return;
+    }
+    const k = e.key.toLowerCase();
+    if (k === 'arrowdown' || k === 's') {
+      if (activeArc) {
+        e.preventDefault();
+        activeArc.step(1);
+      }
+    } else if (k === 'arrowup' || k === 'w') {
+      if (activeArc) {
+        e.preventDefault();
+        activeArc.step(-1);
+      }
+    } else if (k === 'enter') {
+      if (activeConfirm) {
+        e.preventDefault();
+        activeConfirm();
+      }
+    } else if (k === 'escape') {
+      if (activeBack) {
+        e.preventDefault();
+        activeBack();
+      }
+    }
+  }
+
+  window.addEventListener('keydown', handleKeyDown);
+  return { render };
+}
