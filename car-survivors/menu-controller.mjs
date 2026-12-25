@@ -217,6 +217,7 @@ export function createMenuController(api) {
 
   function setHeader({ heading = null, sub = '', isSub = false }) {
     titleEl.classList.toggle('is-subscreen', isSub);
+    titleEl.querySelector('.title-card')?.classList.toggle('home-screen', !isSub);
     if (heading) {
       wordmarkH1.hidden = true;
       headingEl.hidden = false;
