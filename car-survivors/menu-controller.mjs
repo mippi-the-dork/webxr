@@ -290,6 +290,47 @@ export function createMenuController(api) {
     subEl.textContent = sub;
   }
 
+  function showConfirmModal({ title, message, confirmLabel = 'Confirm', danger = false, onConfirm }) {
+    document.querySelector('.wk-confirm-backdrop')?.remove();
+    const backdrop = document.createElement('div');
+    backdrop.className = 'wk-confirm-backdrop';
+    const dialog = document.createElement('div');
+    dialog.className = 'wk-confirm-dialog' + (danger ? ' is-danger' : '');
+    dialog.setAttribute('role', 'alertdialog');
+    dialog.setAttribute('aria-modal', 'true');
+    const h3 = document.createElement('h3');
+    h3.textContent = title;
+    const p = document.createElement('p');
+    p.textContent = message;
+    const actions = document.createElement('div');
+    actions.className = 'wk-confirm-actions';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'wk-btn-back chamfer-sm';
+    cancel.textContent = 'Cancel';
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'wk-btn-confirm wk-confirm-go chamfer-sm';
+    go.textContent = confirmLabel;
+    const close = () => {
+      window.removeEventListener('keydown', onKey);
+      backdrop.remove();
+    };
+    const onKey = (e) => {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(); }
+      else if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); close(); onConfirm(); }
+    };
+    cancel.addEventListener('click', close);
+    go.addEventListener('click', () => { close(); onConfirm(); });
+    backdrop.addEventListener('click', (e) => { if (e.target === backdrop) close(); });
+    window.addEventListener('keydown', onKey);
+    actions.append(cancel, go);
+    dialog.append(h3, p, actions);
+    backdrop.append(dialog);
+    document.body.append(backdrop);
+    go.focus();
+  }
+
   function render() {
     const profile = api.getProfile();
     const tab = api.getTab();
@@ -325,9 +366,7 @@ export function createMenuController(api) {
       splash.setAttribute('tabindex', '0');
       splash.setAttribute('aria-label', 'Press any button to start');
       splash.innerHTML = `
-        <img class="wk-title-mark" src="W_Logo.svg" alt="" aria-hidden="true">
         <img class="wk-title-wordmark" src="Wreckoning_Logo.svg" alt="Wreckoning">
-        <div class="wk-title-tagline">Highway Combat // Vehicular Roguelite</div>
         <div class="wk-title-prompt dossier-panel chamfer-sm">Press Any Button to Start</div>
       `;
       const enterMenu = () => {
@@ -400,6 +439,7 @@ export function createMenuController(api) {
         activeIdx: homeIdx,
         onChange: (idx) => {
           homeIdx = idx;
+          api.ui('tab_change');
           confirmBtn.textContent = homeItems[idx]?.cta || 'Select';
         },
         onConfirm: (idx) => triggerHomeItem(idx),
@@ -413,9 +453,11 @@ export function createMenuController(api) {
       activeBack = backToTitle;
       dockLeftEl.append(makeBackButton('Back to Title Screen [ESC]', backToTitle), confirmBtn);
 
+      const armedRig = vehicles.find((v) => v.id === profile.selected) || vehicles[0];
+      const armedStage = stageById(profile.stage);
       const hint = document.createElement('div');
       hint.className = 'menu-home-hint dossier-panel chamfer-sm';
-      hint.innerHTML = `<span><strong>${profile.runs}</strong> RUNS</span><span><strong>${profile.wins}</strong> WINS</span><span>BEST <strong>${Math.floor(profile.best / 60)}:${String(profile.best % 60).padStart(2, '0')}</strong></span>`;
+      hint.innerHTML = `<span>RIG <strong>${armedRig.name.toUpperCase()}</strong></span><span>STAGE <strong>${armedStage.name.toUpperCase()}</strong></span><span><strong>${profile.runs}</strong> RUNS</span><span><strong>${profile.wins}</strong> WINS</span><span>BEST <strong>${Math.floor(profile.best / 60)}:${String(profile.best % 60).padStart(2, '0')}</strong></span>`;
       contentEl.append(hint);
       return;
     }
@@ -492,10 +534,13 @@ export function createMenuController(api) {
       bottomDock.append(bHead, statsHost);
       contentEl.append(bottomDock);
 
+      const confirmBtn = makeConfirmButton('Select Vehicle', () => selectOrBuy());
+
       const paintVehicle = (idx) => {
         const v = sortedVehicles[idx] || vehicles[0];
         const owned = isUnlocked(profile, v);
         const eligible = isEligible(profile, v);
+        const affordable = eligible && !owned && profile.scrap >= v.price;
         const ww = weapons.find((w) => w.id === v.weapon);
 
         logoImg.src = `images/Profile_Vehicle_Logos/${vehicleLogoPath(v.id)}.png`;
@@ -508,6 +553,15 @@ export function createMenuController(api) {
         wHead.replaceChildren();
         if (ww) wHead.append(icon(ww.id), document.createTextNode(ww.name));
         wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price.toLocaleString()} Scrap` : requirement(v);
+
+        confirmBtn.disabled = !owned && !affordable;
+        confirmBtn.textContent = owned
+          ? 'Select Vehicle'
+          : affordable
+            ? `Buy · ${v.price.toLocaleString()} Scrap`
+            : eligible
+              ? `Need ${(v.price - profile.scrap).toLocaleString()} Scrap`
+              : 'Locked';
 
         bottomDock.classList.toggle('is-expanded', showAllStats);
         bTitle.textContent = showAllStats
@@ -544,10 +598,22 @@ export function createMenuController(api) {
             api.ui('invalid');
             return;
           }
-          if (!confirm(`Purchase ${v.name} for ${v.price.toLocaleString()} Scrap?`) || !buyVehicle(profile, v.id)) return;
+          showConfirmModal({
+            title: `Purchase ${v.name}`,
+            message: `Spend ${v.price.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
+            confirmLabel: 'Purchase',
+            onConfirm: () => {
+              if (!buyVehicle(profile, v.id)) return;
+              profile.selected = v.id;
+              api.ui('purchase');
+              api.persist();
+              api.setTab('stages');
+            },
+          });
+          return;
         }
         profile.selected = v.id;
-        api.ui(owned ? 'confirm' : 'purchase');
+        api.ui('confirm');
         api.persist();
         api.setTab('stages');
       };
@@ -570,6 +636,7 @@ export function createMenuController(api) {
         activeIdx: selIdx,
         onChange: (idx) => {
           selIdx = idx;
+          api.ui('tab_change');
           const v = sortedVehicles[idx];
           if (v && isUnlocked(profile, v)) {
             profile.selected = v.id;
@@ -586,7 +653,7 @@ export function createMenuController(api) {
       activeConfirm = selectOrBuy;
       dockLeftEl.append(
         makeBackButton('Back to Main Menu [ESC]', backToHome),
-        makeConfirmButton('Select Vehicle', selectOrBuy),
+        confirmBtn,
       );
       return;
     }
@@ -708,6 +775,15 @@ export function createMenuController(api) {
           api.ui('invalid');
           return;
         }
+        if (api.hasActiveRun()) {
+          showConfirmModal({
+            title: 'Start New Run?',
+            message: 'Your active run will be settled and ended to launch this circuit.',
+            confirmLabel: 'Launch Run',
+            onConfirm: () => api.launchRun(),
+          });
+          return;
+        }
         api.launchRun();
       };
 
@@ -761,12 +837,18 @@ export function createMenuController(api) {
       refundBtn.className = 'wk-btn-back wk-chip-btn chamfer-sm';
       refundBtn.textContent = 'Refund All';
       refundBtn.addEventListener('click', () => {
-        if (confirm('Refund all Garage upgrades?')) {
-          refund(profile);
-          api.ui('refund');
-          api.persist();
-          render();
-        }
+        showConfirmModal({
+          title: 'Refund All Upgrades',
+          message: 'Refund all purchased Garage stat upgrades and return their Scrap to your balance?',
+          confirmLabel: 'Refund All',
+          danger: true,
+          onConfirm: () => {
+            refund(profile);
+            api.ui('refund');
+            api.persist();
+            render();
+          },
+        });
       });
       topRightEl.append(scrapChip, refundBtn);
 
@@ -815,10 +897,22 @@ export function createMenuController(api) {
           b.disabled = owned || !eligible || (!owned && profile.scrap < v.price);
           b.addEventListener('click', () => {
             if (!owned) {
-              if (!confirm(`Purchase ${v.name} for ${v.price.toLocaleString()} Scrap?`) || !buyVehicle(profile, v.id)) return;
+              showConfirmModal({
+                title: `Purchase ${v.name}`,
+                message: `Spend ${v.price.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
+                confirmLabel: 'Purchase',
+                onConfirm: () => {
+                  if (!buyVehicle(profile, v.id)) return;
+                  profile.selected = v.id;
+                  api.ui('purchase');
+                  api.persist();
+                  render();
+                },
+              });
+              return;
             }
             profile.selected = v.id;
-            api.ui(owned ? 'vehicle_select' : 'purchase');
+            api.ui('vehicle_select');
             api.persist();
             render();
           });
@@ -886,12 +980,20 @@ export function createMenuController(api) {
       body.append(grid);
       contentEl.append(panel);
 
+      const catAffordable = (catId) =>
+        allEntries.some((e) => {
+          if (catId !== 'all' && e.cat !== catId) return false;
+          if (e.t === 'vehicle') return !e.owned && e.eligible && profile.scrap >= e.v.price;
+          return !e.own && (!e.gate || e.gate.met) && profile.scrap >= cost(e.g, e.n);
+        });
+
       activeArc = createArcZone({
         id: 'wk-garage-arc',
-        items: GARAGE_CATS,
+        items: GARAGE_CATS.map((c) => ({ ...c, dot: catAffordable(c.id) })),
         activeIdx: garageCatIdx,
         onChange: (idx) => {
           garageCatIdx = idx;
+          api.ui('tab_change');
           render();
         },
         accentColor: cat.accent,
@@ -1207,7 +1309,18 @@ export function createMenuController(api) {
         practice.type = 'button';
         practice.className = 'wk-btn-confirm chamfer-sm';
         practice.textContent = 'Start Training Circuit';
-        practice.addEventListener('click', () => api.startTraining());
+        practice.addEventListener('click', () => {
+          if (api.hasActiveRun()) {
+            showConfirmModal({
+              title: 'Start Training Circuit?',
+              message: 'Your current active run will be settled and ended.',
+              confirmLabel: 'Start Training',
+              onConfirm: () => api.startTraining(),
+            });
+            return;
+          }
+          api.startTraining();
+        });
         actions.append(practice);
         body.append(grid, actions);
       } else if (cat.id === 'combat') {

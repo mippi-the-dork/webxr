@@ -1552,36 +1552,27 @@
   animation: wkHeroEnter 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.wk-title-mark {
-  width: clamp(92px, 14vw, 150px);
-  height: auto;
-  margin-bottom: 10px;
-  filter: drop-shadow(0 0 28px rgba(232, 168, 73, 0.45));
-}
-
 .wk-title-wordmark {
+  position: fixed;
+  left: 50%;
+  top: 50%;
   width: min(560px, 82vw);
   height: auto;
+  transform: translate(calc(-50% - 0.415vw), calc(-50% - 175px));
   filter: drop-shadow(0 12px 36px rgba(0, 0, 0, 0.92));
-}
-
-.wk-title-tagline {
-  margin-top: 14px;
-  font-family: var(--wk-font-mono);
-  font-size: 11px;
-  letter-spacing: 0.34em;
-  text-transform: uppercase;
-  color: var(--wk-amber);
-  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+  pointer-events: none;
 }
 
 @keyframes wkPromptPulse {
-  0%, 100% { opacity: 0.55; transform: translateY(0); }
-  50% { opacity: 1; transform: translateY(-2px); }
+  0%, 100% { opacity: 0.55; transform: translate(-50%, 0); }
+  50% { opacity: 1; transform: translate(-50%, -2px); }
 }
 
 .wk-title-prompt {
-  margin-top: 46px;
+  position: fixed;
+  left: 50%;
+  top: calc(50% + 92px);
+  transform: translate(-50%, 0);
   padding: 11px 28px;
   font-family: var(--wk-font-display);
   font-size: 17px;
@@ -1589,6 +1580,7 @@
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--wk-bone);
+  white-space: nowrap;
   animation: wkPromptPulse 2s ease-in-out infinite;
 }
 

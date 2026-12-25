@@ -1,0 +1,242 @@
+/* ==========================================================================
+ * Wreckoning Overlay Design System (scoped strictly to dialog overlays)
+ * Harmonizes Level-Up, Salvage Crate, Pause, Outcome, Run Report & Confirm
+ * with the main menu obsidian/amber dossier language.
+ * Leaves in-game HUD (#build, header, footer) 100% untouched.
+ * ========================================================================== */
+
+#upgrades,
+#reward,
+#performance.performance-panel,
+#pause-overlay > div,
+.wk-confirm-dialog {
+  background: linear-gradient(165deg, rgba(22, 24, 30, 0.96) 0%, rgba(12, 13, 17, 0.96) 100%) !important;
+  border: 1px solid rgba(232, 168, 73, 0.45) !important;
+  border-radius: 0 !important;
+  clip-path: polygon(14px 0%, 100% 0%, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0% 100%, 0% 14px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85), 0 0 0 100vmax rgba(5, 6, 8, 0.62) !important;
+  color: #e8e2d5;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+#upgrades h2,
+#reward h2,
+#performance .report-head h2,
+#pause-overlay h2,
+.wk-confirm-dialog h3 {
+  font-family: 'Oswald', system-ui, sans-serif !important;
+  letter-spacing: 0.12em !important;
+  text-transform: uppercase;
+  color: #e8e2d5 !important;
+}
+
+/* Level-Up Modal */
+#upgrades .upgrade-card {
+  border-radius: 0 !important;
+  background: rgba(20, 21, 25, 0.92) !important;
+  border: 1px solid rgba(90, 86, 80, 0.6) !important;
+  border-left: 4px solid var(--item-state, #e8a849) !important;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.12s ease;
+}
+
+#upgrades .upgrade-card:hover,
+#upgrades .upgrade-card:focus-visible {
+  background: rgba(42, 34, 24, 0.92) !important;
+  border-color: #e8a849 !important;
+  outline: 2px solid #e8a849 !important;
+  transform: translateX(3px);
+}
+
+#upgrades .upgrade-choices.banish-mode .upgrade-card {
+  border-color: rgba(220, 38, 38, 0.65) !important;
+  background: rgba(38, 18, 18, 0.92) !important;
+}
+
+#upgrades .token-action {
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #2d3038 0%, #191b20 100%);
+  border: 1px solid rgba(176, 172, 164, 0.45);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #e8e2d5;
+}
+
+#upgrades .token-action:hover:not(:disabled) {
+  border-color: #e8a849;
+  color: #f5b95b;
+}
+
+/* Salvage Crate Reward */
+#reward .reward-item {
+  border-radius: 0;
+  background: rgba(20, 21, 25, 0.92);
+  border: 1px solid rgba(232, 168, 73, 0.4);
+  font-family: 'Barlow Condensed', system-ui, sans-serif;
+  font-size: 16px;
+}
+
+#reward button.primary,
+#pause-overlay button.primary,
+#performance .report-footer button.primary,
+.wk-confirm-dialog .wk-btn-confirm {
+  border-radius: 0 !important;
+  background: linear-gradient(180deg, #f0b254 0%, #b86c14 100%) !important;
+  border: 1px solid #ffe09e !important;
+  color: #140d06 !important;
+  font-family: 'Oswald', system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.14em !important;
+  text-transform: uppercase;
+}
+
+/* Pause Menu Hub */
+#pause-overlay {
+  background: rgba(5, 6, 8, 0.52) !important;
+}
+
+#pause-overlay > div {
+  min-width: 280px !important;
+  gap: 10px !important;
+  padding: 26px !important;
+}
+
+#pause-overlay .pause-actions {
+  display: grid;
+  gap: 8px;
+}
+
+#pause-overlay button {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 0;
+  background: linear-gradient(180deg, #2d3038 0%, #191b20 100%);
+  border: 1px solid rgba(176, 172, 164, 0.45);
+  color: #e8e2d5;
+  font-family: 'Oswald', system-ui, sans-serif;
+  font-size: 14px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+#pause-overlay button:hover {
+  border-color: #e8a849;
+  color: #f5b95b;
+}
+
+#pause-overlay small {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #98948d !important;
+}
+
+/* Run Report */
+#performance.performance-panel.victory {
+  border-color: rgba(232, 168, 73, 0.85) !important;
+}
+
+#performance .report-tile,
+#performance .report-weapon,
+#performance .report-chip {
+  border-radius: 0 !important;
+  background: rgba(20, 21, 25, 0.92) !important;
+  border: 1px solid rgba(90, 86, 80, 0.55) !important;
+}
+
+#performance .report-tile strong {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  color: #f5b95b !important;
+}
+
+#performance .report-tabs button {
+  border-radius: 0 !important;
+  background: rgba(14, 15, 18, 0.9) !important;
+  border: 1px solid rgba(90, 86, 80, 0.55) !important;
+  font-family: 'Oswald', system-ui, sans-serif;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #98948d;
+}
+
+#performance .report-tabs button[aria-pressed='true'] {
+  border-color: #e8a849 !important;
+  background: rgba(232, 168, 73, 0.18) !important;
+  color: #f5f0e6 !important;
+}
+
+#performance .report-footer button {
+  border-radius: 0 !important;
+  font-family: 'Oswald', system-ui, sans-serif;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+#performance .report-sort select {
+  border-radius: 0 !important;
+  background: rgba(14, 15, 18, 0.95) !important;
+  border: 1px solid rgba(112, 106, 98, 0.55) !important;
+  color: #e8e2d5 !important;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* In-game Chamfered Confirm Modal */
+.wk-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 6, 8, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.wk-confirm-dialog {
+  width: min(440px, calc(100vw - 32px));
+  padding: 22px 24px;
+  display: grid;
+  gap: 12px;
+}
+
+.wk-confirm-dialog h3 {
+  margin: 0;
+  font-size: 20px;
+}
+
+.wk-confirm-dialog p {
+  margin: 0;
+  font-family: 'Barlow Condensed', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.35;
+  color: rgba(232, 226, 213, 0.88);
+}
+
+.wk-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.wk-confirm-actions button {
+  padding: 9px 18px;
+  border-radius: 0;
+  font-family: 'Oswald', system-ui, sans-serif;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.wk-confirm-dialog.is-danger {
+  border-color: rgba(220, 38, 38, 0.72) !important;
+}
+
+.wk-confirm-dialog.is-danger .wk-confirm-go {
+  background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%) !important;
+  border-color: #fca5a5 !important;
+  color: #fff !important;
+}

@@ -30,7 +30,8 @@ export function renderUpgradePanel(panel,s,onAction){
   for(const {id,u,card} of cards){card.disabled=active&&id==='repair';if(active)card.setAttribute('aria-label','Banish '+u.name);else card.removeAttribute('aria-label')}
  };
  reroll.onclick=()=>onAction('reroll');skip.onclick=()=>onAction('skip');banish.onclick=()=>setBanish(!banishMode);
- panel.onkeydown=e=>{if(e.key==='Escape'&&banishMode){e.preventDefault();e.stopPropagation();setBanish(false);banish.focus()}};
+ panel.onkeydown=e=>{if(e.key==='Escape'&&banishMode){e.preventDefault();e.stopPropagation();setBanish(false);banish.focus();return}const num=Number(e.key);if(num>=1&&num<=cards.length){const c=cards[num-1];if(c&&!c.card.disabled){e.preventDefault();e.stopPropagation();c.card.click();return}}if((e.key==='r'||e.key==='R')&&!reroll.disabled){e.preventDefault();e.stopPropagation();reroll.click()}};
  panel.append(heading,grid,actions);
  panel.removeAttribute('aria-label');panel.setAttribute('aria-labelledby',heading.id);
+ cards[0]?.card?.focus({preventScroll:true});
 }
