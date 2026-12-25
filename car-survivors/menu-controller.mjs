@@ -654,7 +654,7 @@ export function createMenuController(api) {
           const b = document.createElement('button');
           b.type = 'button';
           b.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
-          b.disabled = !eligible || (!owned && profile.scrap < v.price);
+          b.disabled = owned || !eligible || (!owned && profile.scrap < v.price);
           b.addEventListener('click', () => {
             if (!owned) {
               if (!confirm(`Purchase ${v.name} for ${v.price.toLocaleString()} Scrap?`) || !buyVehicle(profile, v.id)) return;
@@ -754,10 +754,12 @@ export function createMenuController(api) {
       const catIdx = Math.max(0, unlockCategories.findIndex((c) => c[0] === unlockFilter.category));
       const activeCat = unlockCategories[catIdx] || unlockCategories[0];
       const { panel, body } = makeConsole(activeCat[1], { sub: 'Filter by status or search milestones' });
+      const hostWrap = document.createElement('div');
+      hostWrap.className = 'wk-unlock-host';
       const host = document.createElement('div');
-      host.className = 'wk-unlock-host';
       renderUnlockBoard(host, profile, unlockFilter, () => render());
-      body.append(host);
+      hostWrap.append(host);
+      body.append(hostWrap);
       contentEl.append(panel);
 
       activeArc = createArcZone({

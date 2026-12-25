@@ -437,8 +437,8 @@
   border-color: rgba(232, 168, 73, 0.65);
 }
 
-.arc-prev { top: 68px; }
-.arc-next { bottom: 18px; }
+.arc-prev { top: 108px; }
+.arc-next { bottom: 24px; }
 
 /* Bottom-Left Persistent Action Dock */
 #title .menu-dock-left {
@@ -701,35 +701,37 @@
   height: 14px;
 }
 
-#title .wk-garage-grid .garage-item > button:disabled {
+#title .wk-garage-grid .garage-item > button:disabled,
+#title .wk-garage-grid .garage-item.maxed > button {
   background: rgba(31, 33, 39, 0.9);
   border-color: rgba(88, 84, 78, 0.45);
   color: var(--wk-muted);
   opacity: 0.82;
+  cursor: default;
 }
 
 /* Unlocks Board inside Dossier Console */
-#title .wk-unlock-host .unlock-board {
+#title .menu-console-body .unlock-board {
   display: grid;
   gap: 10px;
 }
 
-#title .wk-unlock-host .unlock-summary {
-  display: none;
+#title .menu-console-body .unlock-board .unlock-summary {
+  display: none !important;
 }
 
-#title .wk-unlock-host .unlock-filters {
+#title .menu-console-body .unlock-board .unlock-filters {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-#title .wk-unlock-host .unlock-filters select:first-child {
-  display: none;
+#title .menu-console-body .unlock-board .unlock-filters select:first-child {
+  display: none !important;
 }
 
-#title .wk-unlock-host .unlock-filters select,
-#title .wk-unlock-host .unlock-filters input {
+#title .menu-console-body .unlock-board .unlock-filters select,
+#title .menu-console-body .unlock-board .unlock-filters input {
   width: auto;
   min-width: 170px;
   background: rgba(14, 15, 18, 0.94);
@@ -741,11 +743,11 @@
   padding: 7px 10px;
 }
 
-#title .wk-unlock-host .unlock-filters input {
+#title .menu-console-body .unlock-board .unlock-filters input {
   flex: 1 1 200px;
 }
 
-#title .wk-unlock-host .unlock-list {
+#title .menu-console-body .unlock-board .unlock-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
   gap: 10px;
@@ -753,7 +755,7 @@
   overflow: visible;
 }
 
-#title .wk-unlock-host .unlock-card {
+#title .menu-console-body .unlock-board .unlock-card {
   border-radius: 0;
   background: rgba(20, 21, 25, 0.92);
   border: 1px solid rgba(90, 86, 80, 0.55);
@@ -761,16 +763,16 @@
   padding: 11px;
 }
 
-#title .wk-unlock-host .unlock-card.ready {
+#title .menu-console-body .unlock-board .unlock-card.ready {
   border-color: rgba(232, 168, 73, 0.72);
   background: linear-gradient(155deg, rgba(48, 35, 22, 0.92), rgba(20, 18, 17, 0.92));
 }
 
-#title .wk-unlock-host .unlock-card.complete {
+#title .menu-console-body .unlock-board .unlock-card.complete {
   border-color: rgba(34, 197, 94, 0.42);
 }
 
-#title .wk-unlock-host .unlock-card h3 {
+#title .menu-console-body .unlock-board .unlock-card h3 {
   font-family: var(--wk-font-display);
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -778,7 +780,7 @@
   color: var(--wk-bone);
 }
 
-#title .wk-unlock-host .unlock-kind {
+#title .menu-console-body .unlock-board .unlock-kind {
   font-family: var(--wk-font-mono);
   font-size: 9px;
   letter-spacing: 0.14em;
@@ -940,8 +942,8 @@
 .wk-play-hero {
   position: fixed;
   top: 78px;
-  left: 30vw;
-  right: 360px;
+  left: 28vw;
+  right: 28px;
   bottom: 186px;
   display: flex;
   flex-direction: column;
@@ -951,19 +953,29 @@
   z-index: 22;
 }
 
-.wk-play-hero img.vehicle-logo {
-  max-height: 76px;
-  max-width: min(380px, 100%);
+#title .wk-play-hero img.vehicle-logo {
+  max-height: 82px;
+  max-width: min(400px, 100%);
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  margin: 0 0 10px;
   object-fit: contain;
-  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.88));
-  margin-bottom: 6px;
+  filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.9));
 }
 
-.wk-play-hero img.play-vehicle-img {
-  max-height: min(34vh, 260px);
-  max-width: 100%;
+#title .wk-play-hero img.play-vehicle-img {
+  width: auto;
+  height: auto;
+  max-height: min(44vh, 360px);
+  max-width: min(820px, 100%);
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
   object-fit: contain;
-  filter: drop-shadow(0 18px 36px rgba(0, 0, 0, 0.78));
+  filter: drop-shadow(0 20px 42px rgba(0, 0, 0, 0.85));
 }
 
 .wk-play-weapon-card {
