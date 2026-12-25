@@ -242,13 +242,14 @@ const JOURNAL_CATS = [
 
 const HTP_CATS = [
   { id: 'basics', name: 'Basics', accent: '#e8a849', sub: 'Core highway combat & progression loop.' },
+  { id: 'combat', name: 'Combat & Evolutions', accent: '#38bdf8', sub: 'Overclocking, evolutions, statuses & telegraphs.' },
   { id: 'enemies', name: 'Enemy Field Guide', accent: '#ef4444', sub: 'Hostile traffic archetypes & threat notes.' },
-  { id: 'save', name: 'Save Data', accent: '#f87171', sub: 'Manage tutorials and local progression.' },
 ];
 
 const OPTIONS_CATS = [
   { id: 'audio', name: 'Audio', accent: '#e8a849', sub: 'Mix levels, voice announcements, and live preview.' },
   { id: 'controls', name: 'Controls', accent: '#c084fc', sub: 'Keyboard, mouse, and touch steering reference.' },
+  { id: 'save', name: 'Save Data', accent: '#f87171', sub: 'Manage tutorial prompts and local progression.' },
 ];
 
 const STAGE_ORDER = ['training', 'dead-end', 'scrap-city', 'terminal', 'gridlock', 'final'];
@@ -1164,16 +1165,25 @@ export function createMenuController(api) {
         practice.className = 'wk-btn-confirm chamfer-sm';
         practice.textContent = 'Start Training Circuit';
         practice.addEventListener('click', () => api.startTraining());
-        const replay = document.createElement('button');
-        replay.type = 'button';
-        replay.className = 'wk-btn-back chamfer-sm';
-        replay.textContent = 'Enable Tutorial Prompts';
-        replay.addEventListener('click', () => {
-          api.enableTutorial();
-          replay.textContent = '✓ Tutorial Prompts Enabled';
-        });
-        actions.append(practice, replay);
+        actions.append(practice);
         body.append(grid, actions);
+      } else if (cat.id === 'combat') {
+        const grid = document.createElement('div');
+        grid.className = 'wk-htp-grid';
+        for (const [num, heading, desc] of [
+          ['01', 'Overclocking', 'Base weapons cap at Rank 8. Reaching Level 25 unlocks Overclock, pushing weapons even further for late-stage pressure.'],
+          ['02', 'Unlocking Evolutions', 'Max out any single ingredient in a recipe during a run to unlock that evolution at settlement. Check Journal → Evolutions to plan builds.'],
+          ['03', 'Triggering Evolutions', 'In a later run, max every ingredient in an unlocked recipe and pick up an evolution-capable salvage crate (drops after 5 minutes).'],
+          ['04', 'Status Combos', 'Oil & fire spread slick damage zones, cold chills and shatters frozen targets, and shock chains between nearby traffic.'],
+          ['05', 'Telegraphs & Bosses', 'Red lanes mark committed charges. Amber/purple rings warn of bombs, mortars, or Nitro-jamming pulses. Dodging beats tanking.'],
+          ['06', 'XP & Salvage Crates', 'Stay close to dropped XP orbs to magnet them in. Purple elite crates can carry evolutions; gold crates carry upgrades & Scrap.'],
+        ]) {
+          const card = document.createElement('article');
+          card.className = 'wk-htp-card chamfer-sm';
+          card.innerHTML = `<span class="wk-htp-num">${num}</span><h3>${heading}</h3><p>${desc}</p>`;
+          grid.append(card);
+        }
+        body.append(grid);
       } else if (cat.id === 'enemies') {
         const wrap = document.createElement('div');
         wrap.className = 'wk-htp-enemies';
@@ -1181,45 +1191,6 @@ export function createMenuController(api) {
         guide.open = true;
         wrap.append(guide);
         body.append(wrap);
-      } else {
-        const danger = document.createElement('div');
-        danger.className = 'wk-htp-card is-danger chamfer-sm';
-        danger.innerHTML = '<h3>Reset All Progress</h3><p>Start as a new player. Permanently removes Scrap, purchases, unlocks, records, tutorial progress and audio preferences. Any active run is discarded.</p>';
-        const row = document.createElement('div');
-        row.className = 'wk-htp-actions';
-        row.style.marginTop = '14px';
-        const resetBtn = document.createElement('button');
-        resetBtn.type = 'button';
-        resetBtn.className = 'wk-btn-back chamfer-sm';
-        resetBtn.style.borderColor = '#dc2626';
-        resetBtn.style.color = '#fca5a5';
-        resetBtn.textContent = confirmResetPending ? 'Click Again to Confirm Reset' : 'Reset All Progress';
-        resetBtn.addEventListener('click', () => {
-          if (!confirmResetPending) {
-            confirmResetPending = true;
-            render();
-            return;
-          }
-          if (!resetWreckoning(localStorage)) {
-            document.querySelector('#save-status').textContent = 'Reset failed: local storage unavailable.';
-            return;
-          }
-          location.reload();
-        });
-        row.append(resetBtn);
-        if (confirmResetPending) {
-          const cancelBtn = document.createElement('button');
-          cancelBtn.type = 'button';
-          cancelBtn.className = 'wk-btn-back chamfer-sm';
-          cancelBtn.textContent = 'Cancel';
-          cancelBtn.addEventListener('click', () => {
-            confirmResetPending = false;
-            render();
-          });
-          row.append(cancelBtn);
-        }
-        danger.append(row);
-        body.append(danger);
       }
 
       contentEl.append(panel);
@@ -1373,7 +1344,7 @@ export function createMenuController(api) {
         stack.append(previewBar);
 
         body.append(stack);
-      } else {
+      } else if (cat.id === 'controls') {
         const grid = document.createElement('div');
         grid.className = 'wk-opt-grid';
         for (const [action, keys] of [
@@ -1391,6 +1362,68 @@ export function createMenuController(api) {
           grid.append(card);
         }
         body.append(grid);
+      } else {
+        const stack = document.createElement('div');
+        stack.className = 'wk-options-stack';
+
+        const tutCard = document.createElement('div');
+        tutCard.className = 'wk-htp-card chamfer-sm';
+        tutCard.innerHTML = '<h3>Tutorial Prompts</h3><p>Re-enable guided in-run callouts for steering, Nitro boost, and XP collection.</p>';
+        const tutRow = document.createElement('div');
+        tutRow.className = 'wk-htp-actions';
+        tutRow.style.marginTop = '12px';
+        const replay = document.createElement('button');
+        replay.type = 'button';
+        replay.className = 'wk-btn-back chamfer-sm';
+        replay.textContent = 'Enable Tutorial Prompts';
+        replay.addEventListener('click', () => {
+          api.enableTutorial();
+          replay.textContent = '✓ Tutorial Prompts Enabled';
+        });
+        tutRow.append(replay);
+        tutCard.append(tutRow);
+        stack.append(tutCard);
+
+        const danger = document.createElement('div');
+        danger.className = 'wk-htp-card is-danger chamfer-sm';
+        danger.innerHTML = '<h3>Reset All Progress</h3><p>Start as a new player. Permanently removes Scrap, purchases, unlocks, records, tutorial progress and audio preferences. Any active run is discarded.</p>';
+        const row = document.createElement('div');
+        row.className = 'wk-htp-actions';
+        row.style.marginTop = '14px';
+        const resetBtn = document.createElement('button');
+        resetBtn.type = 'button';
+        resetBtn.className = 'wk-btn-back chamfer-sm';
+        resetBtn.style.borderColor = '#dc2626';
+        resetBtn.style.color = '#fca5a5';
+        resetBtn.textContent = confirmResetPending ? 'Click Again to Confirm Reset' : 'Reset All Progress';
+        resetBtn.addEventListener('click', () => {
+          if (!confirmResetPending) {
+            confirmResetPending = true;
+            render();
+            return;
+          }
+          if (!resetWreckoning(localStorage)) {
+            document.querySelector('#save-status').textContent = 'Reset failed: local storage unavailable.';
+            return;
+          }
+          location.reload();
+        });
+        row.append(resetBtn);
+        if (confirmResetPending) {
+          const cancelBtn = document.createElement('button');
+          cancelBtn.type = 'button';
+          cancelBtn.className = 'wk-btn-back chamfer-sm';
+          cancelBtn.textContent = 'Cancel';
+          cancelBtn.addEventListener('click', () => {
+            confirmResetPending = false;
+            render();
+          });
+          row.append(cancelBtn);
+        }
+        danger.append(row);
+        stack.append(danger);
+
+        body.append(stack);
       }
 
       contentEl.append(panel);
@@ -1401,6 +1434,7 @@ export function createMenuController(api) {
         activeIdx: optionsCatIdx,
         onChange: (idx) => {
           optionsCatIdx = idx;
+          confirmResetPending = false;
           api.stopAudioPreview?.();
           render();
         },
