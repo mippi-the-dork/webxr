@@ -1422,6 +1422,119 @@
   color: var(--wk-amber);
 }
 
+/* Segmented pills (Unlocks status filter & Options audio preview) */
+.wk-seg-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wk-seg-pill {
+  padding: 5px 11px;
+  border-radius: 0;
+  background: rgba(12, 13, 17, 0.9);
+  border: 1px solid rgba(112, 106, 98, 0.5);
+  color: var(--wk-muted);
+  font-family: var(--wk-font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
+}
+
+.wk-seg-pill:hover {
+  border-color: rgba(232, 168, 73, 0.55);
+  color: var(--wk-bone);
+}
+
+.wk-seg-pill.is-active {
+  border-color: var(--wk-amber);
+  background: rgba(232, 168, 73, 0.18);
+  color: var(--wk-amber-bright);
+}
+
+/* Hide legacy native status select in Unlocks (replaced by segmented pills) */
+#title .menu-console-body .unlock-board .unlock-filters select {
+  display: none !important;
+}
+
+/* Garage rank pip bar */
+.wk-rank-pips {
+  display: flex;
+  gap: 3px;
+  margin-top: 2px;
+}
+
+.wk-rank-pip {
+  height: 5px;
+  flex: 1 1 0;
+  max-width: 22px;
+  background: rgba(12, 13, 17, 0.9);
+  border: 1px solid rgba(90, 86, 80, 0.55);
+}
+
+.wk-rank-pip.is-filled {
+  background: var(--wk-amber);
+  border-color: #ffe09e;
+  box-shadow: 0 0 6px rgba(232, 168, 73, 0.45);
+}
+
+/* How to Play 2-column tactical grid */
+.wk-htp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.wk-htp-card .wk-htp-num {
+  display: inline-block;
+  font-family: var(--wk-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--wk-amber);
+  margin-bottom: 4px;
+}
+
+/* Screen enter animations */
+@keyframes wkConsoleEnter {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes wkHeroEnter {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.menu-console {
+  animation: wkConsoleEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wk-play-hero,
+.wk-stage-hero {
+  animation: wkHeroEnter 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.wk-play-weapon-card,
+.wk-play-bottom-dock {
+  animation: wkHeroEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-console,
+  .wk-play-hero,
+  .wk-stage-hero,
+  .wk-play-weapon-card,
+  .wk-play-bottom-dock,
+  .arc-item {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 .wk-play-weapon-card {
   position: fixed;
   right: 20px;

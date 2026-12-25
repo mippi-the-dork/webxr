@@ -1,8 +1,9 @@
-/* Semi-circle arc carousel for Wreckoning main menu screens. */
+/* Semi-circle arc carousel for Wreckoning main menu screens.
+ * Reuses DOM nodes so CSS transform/opacity/filter transitions smoothly glide along the arc.
+ */
 
 export function renderArc(container, items, activeIdx, onSelect, accentColor = '#e8a849') {
   if (!container || !items || items.length === 0) return;
-  container.replaceChildren();
 
   const total = items.length;
   const clamped = ((activeIdx % total) + total) % total;
@@ -11,9 +12,19 @@ export function renderArc(container, items, activeIdx, onSelect, accentColor = '
   const radius = compact ? 165 : 230;
   const angleStepDeg = compact ? 16 : 14.5;
 
+  const existing = new Map();
+  for (const el of Array.from(container.children)) {
+    if (el.dataset.arcKey !== undefined) {
+      existing.set(el.dataset.arcKey, el);
+    }
+  }
+
+  const kept = new Set();
+
   for (let offset = -visibleRange; offset <= visibleRange; offset++) {
     const idx = (clamped + offset + total) % total;
     const item = items[idx];
+    const key = String(item.id ?? idx) + ':' + idx;
     const abs = Math.abs(offset);
     const angleRad = (offset * angleStepDeg * Math.PI) / 180;
     const tx = Math.cos(angleRad) * radius - radius + (compact ? 14 : 24);
@@ -21,55 +32,78 @@ export function renderArc(container, items, activeIdx, onSelect, accentColor = '
     const scale = Math.max(0.66, 1 - abs * 0.12);
     const opacity = Math.max(0.36, 1 - abs * 0.2);
     const blur = abs === 0 ? 0 : abs * 0.35;
+    const isActive = offset === 0;
+    const color = item.accent || accentColor;
 
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'arc-item' + (offset === 0 ? ' is-active' : '');
-    btn.dataset.arcIndex = String(idx);
-    btn.setAttribute('aria-current', offset === 0 ? 'true' : 'false');
+    let btn = existing.get(key);
+    if (!btn) {
+      btn = document.createElement('button');
+      btn.type = 'button';
+      btn.dataset.arcKey = key;
+      btn.dataset.arcIndex = String(idx);
+      btn.className = 'arc-item';
+
+      const marker = document.createElement('span');
+      marker.className = 'arc-marker';
+      const label = document.createElement('span');
+      label.className = 'arc-label';
+      label.textContent = item.label || item.name;
+      btn.append(marker, label);
+
+      if (item.badge) {
+        const badge = document.createElement('span');
+        badge.className = 'arc-badge';
+        badge.textContent = item.badge;
+        btn.append(badge);
+      } else if (item.dot) {
+        const dot = document.createElement('span');
+        dot.className = 'arc-notify-dot';
+        btn.append(dot);
+      }
+
+      btn.addEventListener('click', () => {
+        const currentIdx = Number(btn.dataset.arcIndex);
+        btn._onArcSelect?.(currentIdx, item);
+      });
+
+      // Start slightly offset for smooth enter
+      btn.style.opacity = '0';
+      btn.style.transform = `translate(${(tx - 10).toFixed(1)}px, calc(-50% + ${(ty + Math.sign(offset || 1) * 18).toFixed(1)}px)) scale(${(scale * 0.92).toFixed(3)})`;
+      container.append(btn);
+      // Force layout before transitioning to target position
+      void btn.offsetWidth;
+    }
+
+    btn._onArcSelect = onSelect;
+    kept.add(key);
+
+    btn.classList.toggle('is-active', isActive);
+    btn.classList.toggle('is-disabled', Boolean(item.disabled));
+    btn.setAttribute('aria-current', isActive ? 'true' : 'false');
     btn.style.transform = `translate(${tx.toFixed(1)}px, calc(-50% + ${ty.toFixed(1)}px)) scale(${scale.toFixed(3)})`;
     btn.style.opacity = String(opacity.toFixed(2));
     btn.style.filter = blur > 0 ? `blur(${blur.toFixed(2)}px)` : 'none';
     btn.style.zIndex = String(20 - abs);
 
-    const color = item.accent || accentColor;
-    if (offset === 0) {
-      btn.style.setProperty('--arc-accent', color);
+    const marker = btn.querySelector('.arc-marker');
+    const label = btn.querySelector('.arc-label');
+    if (marker) {
+      marker.classList.toggle('is-active', isActive);
+      marker.style.background = isActive ? color : '';
+      marker.style.boxShadow = isActive ? `0 0 12px ${color}` : '';
     }
-
-    const marker = document.createElement('span');
-    marker.className = offset === 0 ? 'arc-marker is-active' : 'arc-marker';
-    if (offset === 0) {
-      marker.style.background = color;
-      marker.style.boxShadow = `0 0 12px ${color}`;
+    if (label) {
+      label.classList.toggle('is-active', isActive);
+      label.style.textShadow = isActive
+        ? `0 2px 18px rgba(0, 0, 0, 0.92), 0 0 16px ${color}66`
+        : '';
     }
+  }
 
-    const label = document.createElement('span');
-    label.className = offset === 0 ? 'arc-label is-active' : 'arc-label';
-    label.textContent = item.label || item.name;
-    if (offset === 0) {
-      label.style.textShadow = `0 2px 18px rgba(0, 0, 0, 0.92), 0 0 16px ${color}66`;
+  for (const [key, el] of existing) {
+    if (!kept.has(key)) {
+      el.remove();
     }
-
-    btn.append(marker, label);
-
-    if (item.badge) {
-      const badge = document.createElement('span');
-      badge.className = 'arc-badge';
-      badge.textContent = item.badge;
-      btn.append(badge);
-    } else if (item.dot) {
-      const dot = document.createElement('span');
-      dot.className = 'arc-notify-dot';
-      btn.append(dot);
-    }
-
-    if (item.disabled) {
-      btn.classList.add('is-disabled');
-    }
-
-    btn.addEventListener('click', () => onSelect(idx, item));
-    container.append(btn);
   }
 }
 
@@ -142,7 +176,7 @@ export function createArcZone({
     (e) => {
       if (items.length <= 1) return;
       const now = performance.now();
-      if (now - wheelLock < 70) {
+      if (now - wheelLock < 65) {
         e.preventDefault();
         return;
       }

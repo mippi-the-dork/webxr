@@ -102,11 +102,22 @@ function buildSummaryBars(profile, vv) {
   const spd = hv.topSpeed + (gb.speed || 0);
   const acc = hv.acceleration + (gb.acceleration || 0);
   const nitro = Math.max(10, 100 + (tr.nitroCapacity || 0) + (gb.nitroCapacity || 0));
+
+  let maxHp = 100, maxSpd = 15, maxAcc = 15, maxNitro = 100;
+  for (const r of vehicles) {
+    const rhv = handlingValues(r, gb);
+    const rtr = traits(r.id);
+    maxHp = Math.max(maxHp, Math.round((baseStats.hp || 100) + (r.bonus.hp || 0) + (gb.hp || 0)));
+    maxSpd = Math.max(maxSpd, rhv.topSpeed + (gb.speed || 0));
+    maxAcc = Math.max(maxAcc, rhv.acceleration + (gb.acceleration || 0));
+    maxNitro = Math.max(maxNitro, 100 + (rtr.nitroCapacity || 0) + (gb.nitroCapacity || 0));
+  }
+
   const rows = [
-    { label: 'Durability', icon: 'health', val: String(hp), pct: Math.min(100, (hp / 220) * 100) },
-    { label: 'Top Speed', icon: 'velocity', val: spd.toFixed(1) + ' u/s', pct: Math.min(100, (spd / 32) * 100) },
-    { label: 'Accel', icon: 'acceleration', val: acc.toFixed(1), pct: Math.min(100, (acc / 45) * 100) },
-    { label: 'Nitro Tank', icon: 'nitro-tank', val: String(Math.round(nitro)), pct: Math.min(100, (nitro / 180) * 100) },
+    { label: 'Durability', icon: 'health', val: String(hp), pct: (hp / maxHp) * 100 },
+    { label: 'Top Speed', icon: 'velocity', val: spd.toFixed(1) + ' u/s', pct: (spd / maxSpd) * 100 },
+    { label: 'Accel', icon: 'acceleration', val: acc.toFixed(1), pct: (acc / maxAcc) * 100 },
+    { label: 'Nitro Tank', icon: 'nitro-tank', val: String(Math.round(nitro)), pct: (nitro / maxNitro) * 100 },
   ];
   return rows.map((r) => {
     const card = document.createElement('div');
@@ -124,7 +135,7 @@ function buildSummaryBars(profile, vv) {
     track.className = 'wk-sum-track';
     const fill = document.createElement('div');
     fill.className = 'wk-sum-fill';
-    fill.style.width = `${Math.max(8, r.pct).toFixed(0)}%`;
+    fill.style.width = `${Math.max(8, Math.min(100, r.pct)).toFixed(0)}%`;
     track.append(fill);
     card.append(head, track);
     return card;
@@ -248,6 +259,7 @@ export function createMenuController(api) {
   let garageCatIdx = 1; // Default to Stat Upgrades (less overwhelming than All Items)
   let htpCatIdx = 0;
   let optionsCatIdx = 0;
+  let previewCat = 'engine';
   let showAllStats = false;
   let confirmResetPending = false;
   let activeArc = null;
@@ -792,6 +804,16 @@ export function createMenuController(api) {
             render();
           });
           top.append(ghead, toggle);
+          let pips = null;
+          if (!g.slot && g.max > 1) {
+            pips = document.createElement('div');
+            pips.className = 'wk-rank-pips';
+            for (let i = 0; i < g.max; i++) {
+              const pip = document.createElement('span');
+              pip.className = 'wk-rank-pip' + (i < n ? ' is-filled' : '');
+              pips.append(pip);
+            }
+          }
           const d = document.createElement('small');
           if (g.slot) {
             d.textContent = `+1 ${g.slot === 'weapon' ? 'Weapon' : 'Equipment'} slot${own ? ' · Owned' : ''}`;
@@ -812,7 +834,8 @@ export function createMenuController(api) {
               render();
             } else api.ui('invalid');
           });
-          el.append(top, d, b);
+          if (pips) el.append(top, pips, d, b);
+          else el.append(top, d, b);
         }
         grid.append(el);
       }
@@ -855,7 +878,29 @@ export function createMenuController(api) {
 
       const catIdx = Math.max(0, unlockCategories.findIndex((c) => c[0] === unlockFilter.category));
       const activeCat = unlockCategories[catIdx] || unlockCategories[0];
-      const { panel, body } = makeConsole(activeCat[1], { sub: 'Filter by status or search milestones' });
+      const { panel, body, head } = makeConsole(activeCat[1]);
+
+      const statusPills = document.createElement('div');
+      statusPills.className = 'wk-seg-pills';
+      for (const [id, label] of [
+        ['all', 'All'],
+        ['ready', 'Ready'],
+        ['locked', 'Locked'],
+        ['complete', 'Done'],
+      ]) {
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = 'wk-seg-pill chamfer-sm' + (unlockFilter.status === id ? ' is-active' : '');
+        pill.textContent = label;
+        pill.addEventListener('click', () => {
+          unlockFilter.status = id;
+          api.ui('tab_change');
+          render();
+        });
+        statusPills.append(pill);
+      }
+      head.append(statusPills);
+
       const hostWrap = document.createElement('div');
       hostWrap.className = 'wk-unlock-host';
       const host = document.createElement('div');
@@ -1097,22 +1142,23 @@ export function createMenuController(api) {
       const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
 
       if (cat.id === 'basics') {
-        const list = document.createElement('div');
-        list.className = 'wk-htp-list';
-        for (const [heading, desc] of [
-          ['01 · Drive', 'WASD or arrows to steer. On touch or mouse, press and hold a point on the road to steer toward it. Vehicles accelerate, brake and turn over time.'],
-          ['02 · Boost', 'Hold Shift or the Nitro button while steering. Nitro drains during boost and recovers when you stop boosting.'],
-          ['03 · Wreck and collect', 'Weapons fire automatically. Drive near dropped XP to attract it. Avoid enemy contact, explosive warnings and road hazards.'],
-          ['04 · Build', 'Choose upgrades when you level up. Max out any one ingredient in an evolution recipe to unlock it at settlement. In a later run, max every ingredient and collect an evolution-capable salvage crate dropped after five minutes.'],
-          ['05 · Return to the Garage', 'Earn Scrap from runs, spend it on finite Garage upgrades and unlock vehicles and stages.'],
+        const grid = document.createElement('div');
+        grid.className = 'wk-htp-grid';
+        for (const [num, heading, desc] of [
+          ['01', 'Drive', 'WASD or arrows to steer. On touch or mouse, press and hold a point on the road to steer toward it. Vehicles accelerate, brake and turn over time.'],
+          ['02', 'Boost', 'Hold Shift or the Nitro button while steering. Nitro drains during boost and recovers when you stop boosting.'],
+          ['03', 'Wreck & Collect', 'Weapons fire automatically. Drive near dropped XP to attract it. Avoid enemy contact, explosive warnings and road hazards.'],
+          ['04', 'Build & Evolve', 'Choose upgrades when you level up. Max out any one ingredient in an evolution recipe to unlock it at settlement. In a later run, max every ingredient and collect a salvage crate after 5 minutes.'],
+          ['05', 'Return to Garage', 'Earn Scrap from runs, spend it on finite Garage upgrades, and unlock vehicles and stages.'],
         ]) {
           const card = document.createElement('article');
           card.className = 'wk-htp-card chamfer-sm';
-          card.innerHTML = `<h3>${heading}</h3><p>${desc}</p>`;
-          list.append(card);
+          card.innerHTML = `<span class="wk-htp-num">${num}</span><h3>${heading}</h3><p>${desc}</p>`;
+          grid.append(card);
         }
         const actions = document.createElement('div');
         actions.className = 'wk-htp-actions';
+        actions.style.marginTop = '12px';
         const practice = document.createElement('button');
         practice.type = 'button';
         practice.className = 'wk-btn-confirm chamfer-sm';
@@ -1127,8 +1173,7 @@ export function createMenuController(api) {
           replay.textContent = '✓ Tutorial Prompts Enabled';
         });
         actions.append(practice, replay);
-        list.append(actions);
-        body.append(list);
+        body.append(grid, actions);
       } else if (cat.id === 'enemies') {
         const wrap = document.createElement('div');
         wrap.className = 'wk-htp-enemies';
@@ -1283,30 +1328,31 @@ export function createMenuController(api) {
 
         const previewBar = document.createElement('div');
         previewBar.className = 'wk-opt-preview-bar chamfer-sm';
-        const pLeft = document.createElement('span');
-        pLeft.style.fontFamily = 'var(--wk-font-display)';
-        pLeft.style.fontSize = '14px';
-        pLeft.style.letterSpacing = '0.08em';
-        pLeft.style.textTransform = 'uppercase';
-        pLeft.textContent = 'Live Audio Preview';
+        const pills = document.createElement('div');
+        pills.className = 'wk-seg-pills';
+        for (const [val, txt] of [
+          ['engine', 'Engine'],
+          ['effects', 'FX'],
+          ['environment', 'Env'],
+          ['interface', 'UI'],
+          ['voice', 'Voice'],
+          ['music', 'Music'],
+        ]) {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'wk-seg-pill chamfer-sm' + (previewCat === val ? ' is-active' : '');
+          pill.textContent = txt;
+          pill.addEventListener('click', () => {
+            previewCat = val;
+            for (const p of pills.children) p.classList.remove('is-active');
+            pill.classList.add('is-active');
+          });
+          pills.append(pill);
+        }
         const pRight = document.createElement('div');
         pRight.style.display = 'flex';
         pRight.style.alignItems = 'center';
         pRight.style.gap = '10px';
-        const sel = document.createElement('select');
-        for (const [val, txt] of [
-          ['engine', 'Engine'],
-          ['effects', 'Effects'],
-          ['environment', 'Environment'],
-          ['interface', 'Interface'],
-          ['voice', 'Computer Voice'],
-          ['music', 'Stage Music'],
-        ]) {
-          const o = document.createElement('option');
-          o.value = val;
-          o.textContent = txt;
-          sel.append(o);
-        }
         const status = document.createElement('span');
         status.className = 'wk-opt-preview-status';
         const playBtn = document.createElement('button');
@@ -1314,16 +1360,16 @@ export function createMenuController(api) {
         playBtn.className = 'wk-btn-confirm chamfer-sm';
         playBtn.textContent = 'Play Preview';
         playBtn.addEventListener('click', async () => {
-          const result = await api.previewAudio(sel.value);
+          const result = await api.previewAudio(previewCat);
           status.textContent =
             result === 'loading'
-              ? 'Loading sample — click again.'
+              ? 'Loading — click again.'
               : result === 'muted' || result === 'unavailable'
-                ? 'Audio muted or unavailable.'
-                : 'Playing preview…';
+                ? 'Muted / unavailable.'
+                : 'Playing…';
         });
-        pRight.append(status, sel, playBtn);
-        previewBar.append(pLeft, pRight);
+        pRight.append(status, playBtn);
+        previewBar.append(pills, pRight);
         stack.append(previewBar);
 
         body.append(stack);
