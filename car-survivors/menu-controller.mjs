@@ -44,7 +44,7 @@ function makeBackButton(titleText, onClick) {
   btn.className = 'wk-btn-back wk-dock-back chamfer-sm';
   btn.title = titleText;
   btn.setAttribute('aria-label', titleText);
-  btn.innerHTML = BACK_ICON_SVG;
+  btn.innerHTML = `${BACK_ICON_SVG}<span>ESC</span>`;
   btn.addEventListener('click', onClick);
   return btn;
 }
@@ -94,6 +94,43 @@ function makeConsole(title, { count = '', sub = '' } = {}) {
   return { panel, body, head };
 }
 
+function buildSummaryBars(profile, vv) {
+  const gb = garageBonus(profile);
+  const hv = handlingValues(vv, gb);
+  const tr = traits(vv.id);
+  const hp = Math.round((baseStats.hp || 100) + (vv.bonus.hp || 0) + (gb.hp || 0));
+  const spd = hv.topSpeed + (gb.speed || 0);
+  const acc = hv.acceleration + (gb.acceleration || 0);
+  const nitro = Math.max(10, 100 + (tr.nitroCapacity || 0) + (gb.nitroCapacity || 0));
+  const rows = [
+    { label: 'Durability', icon: 'health', val: String(hp), pct: Math.min(100, (hp / 220) * 100) },
+    { label: 'Top Speed', icon: 'velocity', val: spd.toFixed(1) + ' u/s', pct: Math.min(100, (spd / 32) * 100) },
+    { label: 'Accel', icon: 'acceleration', val: acc.toFixed(1), pct: Math.min(100, (acc / 45) * 100) },
+    { label: 'Nitro Tank', icon: 'nitro-tank', val: String(Math.round(nitro)), pct: Math.min(100, (nitro / 180) * 100) },
+  ];
+  return rows.map((r) => {
+    const card = document.createElement('div');
+    card.className = 'wk-sum-stat chamfer-sm';
+    const head = document.createElement('div');
+    head.className = 'wk-sum-head';
+    const lbl = document.createElement('span');
+    lbl.className = 'wk-sum-label';
+    lbl.append(icon(r.icon), document.createTextNode(r.label));
+    const val = document.createElement('span');
+    val.className = 'wk-sum-val';
+    val.textContent = r.val;
+    head.append(lbl, val);
+    const track = document.createElement('div');
+    track.className = 'wk-sum-track';
+    const fill = document.createElement('div');
+    fill.className = 'wk-sum-fill';
+    fill.style.width = `${Math.max(8, r.pct).toFixed(0)}%`;
+    track.append(fill);
+    card.append(head, track);
+    return card;
+  });
+}
+
 function buildStatsCells(profile, vv) {
   const gb = garageBonus(profile);
   const hv = handlingValues(vv, gb);
@@ -107,42 +144,42 @@ function buildStatsCells(profile, vv) {
     'weaponSlots', 'equipmentSlots',
   ]);
   const cells = [
-    { id: 'hp', icon: 'health', val: Math.round((baseStats.hp || 100) + (vv.bonus.hp || 0) + (gb.hp || 0)) },
-    { id: 'armor', icon: 'armor', val: Math.round((vv.bonus.armor || 0) + (gb.armor || 0)) },
-    { id: 'recovery', icon: 'regen', val: ((baseStats.recovery || 0) + (vv.bonus.recovery || 0) + (gb.recovery || 0)).toFixed(2) },
-    { id: 'acceleration', icon: 'acceleration', val: (hv.acceleration + (gb.acceleration || 0)).toFixed(1) },
-    { id: 'topSpeed', icon: 'velocity', val: (hv.topSpeed + (gb.speed || 0)).toFixed(1) },
-    { id: 'braking', icon: 'brakes', val: (hv.braking + (gb.braking || 0)).toFixed(1) },
-    { id: 'turning', icon: 'steering', val: (hv.turning * (180 / Math.PI) + (gb.turning || 0) * (180 / Math.PI)).toFixed(0) + '°' },
-    { id: 'grip', icon: 'tires', val: ((hv.grip || 0) + (gb.grip || 0)).toFixed(2) },
-    { id: 'mass', icon: 'weight', val: (tr.mass || 0).toFixed(2) + '×' },
-    { id: 'nitroCapacity', icon: 'nitro-tank', val: ((tr.nitroCapacity || 0) + (gb.nitroCapacity || 0)).toFixed(0) },
-    { id: 'nitroEfficiency', icon: 'nitro-valve', val: ((tr.nitroEfficiency || 0) + (gb.nitroEfficiency || 0)).toFixed(2) },
-    { id: 'nitroRecharge', icon: 'nitro-pump', val: ((tr.nitroRecharge || 0) + (gb.nitroRecharge || 0)).toFixed(2) },
-    { id: 'boostPower', icon: 'boost-injector', val: (gb.boostPower || 0).toFixed(2) },
-    { id: 'shutdownDelay', icon: 'starter-motor', val: ((it.shutdownDelay || 0) + (gb.shutdownDelay || 0)).toFixed(1) },
-    { id: 'crankDuration', icon: 'starter-motor', val: ((it.crankDuration || 0) + (gb.crankDuration || 0)).toFixed(2) },
-    { id: 'firepower', icon: 'gun', val: (gb.firepower || 0).toFixed(2) },
-    { id: 'cooldown', icon: 'reload', val: (gb.cooldown || 0).toFixed(2) },
-    { id: 'amount', icon: 'amount', val: (gb.amount || 0).toFixed(0) },
-    { id: 'velocity', icon: 'velocity', val: (gb.velocity || 0).toFixed(2) },
-    { id: 'duration', icon: 'duration', val: (gb.duration || 0).toFixed(2) },
-    { id: 'area', icon: 'area', val: (gb.area || 0).toFixed(2) },
-    { id: 'ramPower', icon: 'ram-bumper', val: (gb.ramPower || 0).toFixed(2) },
-    { id: 'impactResistance', icon: 'impact-cage', val: (gb.impactResistance || 0).toFixed(2) },
-    { id: 'magnet', icon: 'magnet', val: (gb.magnet || 0).toFixed(2) },
-    { id: 'luck', icon: 'luck', val: (gb.luck || 0).toFixed(2) },
-    { id: 'growth', icon: 'growth', val: (gb.growth || 0).toFixed(2) },
-    { id: 'greed', icon: 'greed', val: (gb.greed || 0).toFixed(2) },
-    { id: 'threat', icon: 'threat', val: (gb.threat || 0).toFixed(2) },
-    { id: 'density', icon: 'density', val: (gb.density || 0).toFixed(0) },
-    { id: 'revival', icon: 'revival', val: (gb.revival || 0).toFixed(0) },
-    { id: 'reroll', icon: 'reroll', val: (gb.reroll || 0).toFixed(0) },
-    { id: 'skip', icon: 'skip', val: (gb.skip || 0).toFixed(0) },
-    { id: 'banish', icon: 'banish', val: (gb.banish || 0).toFixed(0) },
-    { id: 'weaponSlots', icon: 'weaponSlots', val: slotCounts(profile).weaponSlots },
-    { id: 'equipmentSlots', icon: 'equipmentSlots', val: slotCounts(profile).equipmentSlots },
-    { id: 'size', icon: 'size', val: (vv.size || 0).toFixed(1) + '×' },
+    { id: 'hp', short: 'HP', icon: 'health', val: Math.round((baseStats.hp || 100) + (vv.bonus.hp || 0) + (gb.hp || 0)) },
+    { id: 'armor', short: 'Armor', icon: 'armor', val: Math.round((vv.bonus.armor || 0) + (gb.armor || 0)) },
+    { id: 'recovery', short: 'Regen', icon: 'regen', val: ((baseStats.recovery || 0) + (vv.bonus.recovery || 0) + (gb.recovery || 0)).toFixed(2) },
+    { id: 'acceleration', short: 'Accel', icon: 'acceleration', val: (hv.acceleration + (gb.acceleration || 0)).toFixed(1) },
+    { id: 'topSpeed', short: 'Speed', icon: 'velocity', val: (hv.topSpeed + (gb.speed || 0)).toFixed(1) },
+    { id: 'braking', short: 'Brake', icon: 'brakes', val: (hv.braking + (gb.braking || 0)).toFixed(1) },
+    { id: 'turning', short: 'Turn', icon: 'steering', val: (hv.turning * (180 / Math.PI) + (gb.turning || 0) * (180 / Math.PI)).toFixed(0) + '°' },
+    { id: 'grip', short: 'Grip', icon: 'tires', val: ((hv.grip || 0) + (gb.grip || 0)).toFixed(2) },
+    { id: 'mass', short: 'Mass', icon: 'weight', val: (tr.mass || 0).toFixed(2) + '×' },
+    { id: 'nitroCapacity', short: 'Nitro', icon: 'nitro-tank', val: ((tr.nitroCapacity || 0) + (gb.nitroCapacity || 0)).toFixed(0) },
+    { id: 'nitroEfficiency', short: 'N.Eff', icon: 'nitro-valve', val: ((tr.nitroEfficiency || 0) + (gb.nitroEfficiency || 0)).toFixed(2) },
+    { id: 'nitroRecharge', short: 'N.Reg', icon: 'nitro-pump', val: ((tr.nitroRecharge || 0) + (gb.nitroRecharge || 0)).toFixed(2) },
+    { id: 'boostPower', short: 'Boost', icon: 'boost-injector', val: (gb.boostPower || 0).toFixed(2) },
+    { id: 'shutdownDelay', short: 'Idle', icon: 'starter-motor', val: ((it.shutdownDelay || 0) + (gb.shutdownDelay || 0)).toFixed(1) },
+    { id: 'crankDuration', short: 'Crank', icon: 'starter-motor', val: ((it.crankDuration || 0) + (gb.crankDuration || 0)).toFixed(2) },
+    { id: 'firepower', short: 'Power', icon: 'gun', val: (gb.firepower || 0).toFixed(2) },
+    { id: 'cooldown', short: 'CD', icon: 'reload', val: (gb.cooldown || 0).toFixed(2) },
+    { id: 'amount', short: 'Amt', icon: 'amount', val: (gb.amount || 0).toFixed(0) },
+    { id: 'velocity', short: 'Vel', icon: 'velocity', val: (gb.velocity || 0).toFixed(2) },
+    { id: 'duration', short: 'Dur', icon: 'duration', val: (gb.duration || 0).toFixed(2) },
+    { id: 'area', short: 'Area', icon: 'area', val: (gb.area || 0).toFixed(2) },
+    { id: 'ramPower', short: 'Ram', icon: 'ram-bumper', val: (gb.ramPower || 0).toFixed(2) },
+    { id: 'impactResistance', short: 'ImpRes', icon: 'impact-cage', val: (gb.impactResistance || 0).toFixed(2) },
+    { id: 'magnet', short: 'Mag', icon: 'magnet', val: (gb.magnet || 0).toFixed(2) },
+    { id: 'luck', short: 'Luck', icon: 'luck', val: (gb.luck || 0).toFixed(2) },
+    { id: 'growth', short: 'XP', icon: 'growth', val: (gb.growth || 0).toFixed(2) },
+    { id: 'greed', short: 'Scrap', icon: 'greed', val: (gb.greed || 0).toFixed(2) },
+    { id: 'threat', short: 'Threat', icon: 'threat', val: (gb.threat || 0).toFixed(2) },
+    { id: 'density', short: 'Dens', icon: 'density', val: (gb.density || 0).toFixed(0) },
+    { id: 'revival', short: 'Lives', icon: 'revival', val: (gb.revival || 0).toFixed(0) },
+    { id: 'reroll', short: 'Reroll', icon: 'reroll', val: (gb.reroll || 0).toFixed(0) },
+    { id: 'skip', short: 'Skip', icon: 'skip', val: (gb.skip || 0).toFixed(0) },
+    { id: 'banish', short: 'Banish', icon: 'banish', val: (gb.banish || 0).toFixed(0) },
+    { id: 'weaponSlots', short: 'W.Slot', icon: 'weaponSlots', val: slotCounts(profile).weaponSlots },
+    { id: 'equipmentSlots', short: 'E.Slot', icon: 'equipmentSlots', val: slotCounts(profile).equipmentSlots },
+    { id: 'size', short: 'Size', icon: 'size', val: (vv.size || 0).toFixed(1) + '×' },
   ];
 
   const gkMap = {
@@ -166,10 +203,12 @@ function buildStatsCells(profile, vv) {
     const el = document.createElement('div');
     el.className = 'wk-stat-cell' + (hasBonus ? ' garage' : '');
     el.title = cell.id;
-    el.append(icon(cell.icon));
+    const lbl = document.createElement('span');
+    lbl.className = 'wk-stat-label';
+    lbl.textContent = cell.short;
     const sp = document.createElement('span');
     sp.textContent = String(cell.val);
-    el.append(sp);
+    el.append(icon(cell.icon), lbl, sp);
     return el;
   });
 }
@@ -196,12 +235,20 @@ const HTP_CATS = [
   { id: 'save', name: 'Save Data', accent: '#f87171', sub: 'Manage tutorials and local progression.' },
 ];
 
+const OPTIONS_CATS = [
+  { id: 'audio', name: 'Audio', accent: '#e8a849', sub: 'Mix levels, voice announcements, and live preview.' },
+  { id: 'controls', name: 'Controls', accent: '#c084fc', sub: 'Keyboard, mouse, and touch steering reference.' },
+];
+
 const STAGE_ORDER = ['training', 'dead-end', 'scrap-city', 'terminal', 'gridlock', 'final'];
 
 export function createMenuController(api) {
   let homeIdx = 0;
-  let garageCatIdx = 0;
+  let lastHasResume = false;
+  let garageCatIdx = 1; // Default to Stat Upgrades (less overwhelming than All Items)
   let htpCatIdx = 0;
+  let optionsCatIdx = 0;
+  let showAllStats = false;
   let confirmResetPending = false;
   let activeArc = null;
   let activeConfirm = null;
@@ -265,14 +312,18 @@ export function createMenuController(api) {
       topRightEl.append(scrapChip);
 
       const homeItems = [
-        { id: 'play', name: hasResume ? 'New Run' : 'Start Run', accent: '#e8a849' },
-        ...(hasResume ? [{ id: 'resume', name: 'Resume Run', accent: '#22c55e', badge: 'ACTIVE' }] : []),
-        { id: 'garage', name: 'Garage', accent: '#f97316', dot: canAffordGarage },
-        { id: 'unlocks', name: 'Unlocks', accent: '#22c55e', dot: hasReadyUnlock },
-        { id: 'journal', name: 'Journal', accent: '#38bdf8' },
-        { id: 'help', name: 'How to Play', accent: '#a78bfa' },
-        { id: 'audio', name: 'Options', accent: '#98948d' },
+        ...(hasResume ? [{ id: 'resume', name: 'Resume Run', cta: 'Resume Run', accent: '#22c55e', badge: 'ACTIVE' }] : []),
+        { id: 'play', name: hasResume ? 'New Run' : 'Start Run', cta: hasResume ? 'New Run' : 'Start Run', accent: '#e8a849' },
+        { id: 'garage', name: 'Garage', cta: 'Open Garage', accent: '#f97316', dot: canAffordGarage },
+        { id: 'unlocks', name: 'Unlocks', cta: 'Open Unlocks', accent: '#22c55e', dot: hasReadyUnlock },
+        { id: 'journal', name: 'Journal', cta: 'Open Journal', accent: '#38bdf8' },
+        { id: 'help', name: 'How to Play', cta: 'How to Play', accent: '#a78bfa' },
+        { id: 'options', name: 'Options', cta: 'Open Options', accent: '#98948d' },
       ];
+      if (hasResume !== lastHasResume) {
+        homeIdx = 0; // Default to Resume Run when returning from an active run
+        lastHasResume = hasResume;
+      }
       if (homeIdx >= homeItems.length) homeIdx = 0;
 
       const triggerHomeItem = (idx) => {
@@ -280,8 +331,6 @@ export function createMenuController(api) {
         if (!chosen) return;
         if (chosen.id === 'resume') {
           api.resumeRun();
-        } else if (chosen.id === 'audio') {
-          api.openAudio();
         } else if (chosen.id === 'play') {
           api.ui('tab_change');
           api.setTab('vehicles');
@@ -291,17 +340,22 @@ export function createMenuController(api) {
         }
       };
 
+      const confirmBtn = makeConfirmButton(homeItems[homeIdx]?.cta || 'Select', () => triggerHomeItem(homeIdx));
+      activeConfirm = () => triggerHomeItem(homeIdx);
+
       activeArc = createArcZone({
         id: 'wk-home-arc',
         items: homeItems,
         activeIdx: homeIdx,
-        onChange: (idx) => { homeIdx = idx; },
+        onChange: (idx) => {
+          homeIdx = idx;
+          confirmBtn.textContent = homeItems[idx]?.cta || 'Select';
+        },
         onConfirm: (idx) => triggerHomeItem(idx),
       });
       contentEl.append(activeArc.element);
 
-      activeConfirm = () => triggerHomeItem(homeIdx);
-      dockLeftEl.append(makeConfirmButton('Confirm [Enter]', activeConfirm));
+      dockLeftEl.append(confirmBtn);
 
       const hint = document.createElement('div');
       hint.className = 'menu-home-hint dossier-panel chamfer-sm';
@@ -345,7 +399,9 @@ export function createMenuController(api) {
       logoImg.className = 'vehicle-logo';
       const previewImg = document.createElement('img');
       previewImg.className = 'play-vehicle-img';
-      hero.append(logoImg, previewImg);
+      const quoteEl = document.createElement('div');
+      quoteEl.className = 'wk-play-quote';
+      hero.append(logoImg, previewImg, quoteEl);
       contentEl.append(hero);
 
       const weaponCard = document.createElement('div');
@@ -365,15 +421,19 @@ export function createMenuController(api) {
       contentEl.append(weaponCard);
 
       const bottomDock = document.createElement('div');
-      bottomDock.className = 'wk-play-bottom-dock dossier-panel chamfer-md';
+      bottomDock.className = 'wk-play-bottom-dock dossier-panel chamfer-md' + (showAllStats ? ' is-expanded' : '');
       const bHead = document.createElement('div');
       bHead.className = 'wk-play-bottom-head';
       const bTitle = document.createElement('span');
-      const bQuote = document.createElement('em');
-      bHead.append(bTitle, bQuote);
-      const statsGrid = document.createElement('div');
-      statsGrid.className = 'wk-stats-grid';
-      bottomDock.append(bHead, statsGrid);
+      const statsToggle = document.createElement('button');
+      statsToggle.type = 'button';
+      statsToggle.className = 'wk-btn-back wk-dock-toggle-btn chamfer-sm';
+      bHead.append(bTitle, statsToggle);
+      const statsHost = document.createElement('div');
+      statsHost.style.flex = '1 1 auto';
+      statsHost.style.minHeight = '0';
+      statsHost.style.display = 'flex';
+      bottomDock.append(bHead, statsHost);
       contentEl.append(bottomDock);
 
       const paintVehicle = (idx) => {
@@ -386,16 +446,37 @@ export function createMenuController(api) {
         logoImg.alt = v.name;
         previewImg.src = `images/Profile_Preview_Images/wreckoning-${v.id}.png`;
         previewImg.alt = v.name;
+        quoteEl.textContent = v.desc || '';
 
         wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
         wHead.replaceChildren();
         if (ww) wHead.append(icon(ww.id), document.createTextNode(ww.name));
         wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price.toLocaleString()} Scrap` : requirement(v);
 
-        bTitle.textContent = `${v.name.toUpperCase()} — 36 TELEMETRY STATS`;
-        bQuote.textContent = v.desc || '';
-        statsGrid.replaceChildren(...buildStatsCells(profile, v));
+        bottomDock.classList.toggle('is-expanded', showAllStats);
+        bTitle.textContent = showAllStats
+          ? `${v.name.toUpperCase()} — ALL 36 STATS`
+          : `${v.name.toUpperCase()} — PERFORMANCE SUMMARY`;
+        statsToggle.textContent = showAllStats ? 'SUMMARY VIEW' : 'ALL 36 STATS';
+
+        statsHost.replaceChildren();
+        if (showAllStats) {
+          const grid = document.createElement('div');
+          grid.className = 'wk-stats-grid';
+          grid.append(...buildStatsCells(profile, v));
+          statsHost.append(grid);
+        } else {
+          const bars = document.createElement('div');
+          bars.className = 'wk-summary-bars';
+          bars.append(...buildSummaryBars(profile, v));
+          statsHost.append(bars);
+        }
       };
+
+      statsToggle.addEventListener('click', () => {
+        showAllStats = !showAllStats;
+        paintVehicle(selIdx);
+      });
 
       const selectOrBuy = () => {
         const v = sortedVehicles[selIdx];
@@ -466,21 +547,29 @@ export function createMenuController(api) {
         isSub: true,
       });
 
-      const quirkCard = document.createElement('div');
-      quirkCard.className = 'wk-play-weapon-card dossier-panel chamfer-sm';
-      const qMeta = document.createElement('div');
-      qMeta.className = 'wk-play-weapon-meta';
-      const qLabel = document.createElement('span');
-      qLabel.textContent = 'Stage Briefing';
-      const qBadge = document.createElement('span');
-      qBadge.className = 'arc-badge';
-      qMeta.append(qLabel, qBadge);
-      const qTitle = document.createElement('div');
-      qTitle.className = 'wk-play-weapon-head';
-      const qDesc = document.createElement('div');
-      qDesc.className = 'wk-play-weapon-desc';
-      quirkCard.append(qMeta, qTitle, qDesc);
-      contentEl.append(quirkCard);
+      const stageHero = document.createElement('div');
+      stageHero.className = 'wk-stage-hero';
+      const sEye = document.createElement('div');
+      sEye.className = 'wk-stage-eyebrow';
+      const sName = document.createElement('h2');
+      sName.className = 'wk-stage-hero-title';
+      const sRule = document.createElement('div');
+      sRule.className = 'wk-stage-hero-rule';
+      const sDesc = document.createElement('p');
+      sDesc.className = 'wk-stage-hero-desc';
+      const sPills = document.createElement('div');
+      sPills.className = 'wk-stage-pills';
+      const sBar = document.createElement('div');
+      sBar.className = 'wk-pressure-bar';
+      const sBarLabel = document.createElement('small');
+      const sBarTrack = document.createElement('div');
+      sBarTrack.className = 'wk-pressure-track';
+      const sBarFill = document.createElement('div');
+      sBarFill.className = 'wk-pressure-fill';
+      sBarTrack.append(sBarFill);
+      sBar.append(sBarLabel, sBarTrack);
+      stageHero.append(sEye, sName, sRule, sDesc, sPills, sBar);
+      contentEl.append(stageHero);
 
       const bottomDock = document.createElement('div');
       bottomDock.className = 'wk-play-bottom-dock dossier-panel chamfer-md';
@@ -533,14 +622,27 @@ export function createMenuController(api) {
       const paintStage = (idx) => {
         const st = orderedStages[idx] || orderedStages[0];
         const unlocked = available(profile, st);
-        qBadge.textContent = unlocked ? `${Math.round(st.duration / 60)} MIN · ${st.pressure}×` : 'LOCKED';
-        qTitle.replaceChildren(icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id), document.createTextNode(st.name));
         const preqName = idx > 0 ? orderedStages[idx - 1]?.name : null;
-        qDesc.textContent = unlocked
+        sEye.textContent = unlocked ? `SECTOR 0${idx + 1} // ACTIVE` : `SECTOR 0${idx + 1} // LOCKED`;
+        sName.textContent = st.name;
+        sDesc.textContent = unlocked
           ? st.desc
           : preqName
-            ? `Unlock by winning ${preqName}.`
+            ? `Win 1 run on ${preqName} to unlock this sector.`
             : 'Locked.';
+        sPills.replaceChildren();
+        const durPill = document.createElement('span');
+        durPill.className = 'wk-stage-pill chamfer-sm';
+        durPill.textContent = `${Math.round(st.duration / 60)} MIN DURATION`;
+        const presPill = document.createElement('span');
+        presPill.className = 'wk-stage-pill chamfer-sm';
+        presPill.textContent = `PRESSURE ${st.pressure}×`;
+        const statusPill = document.createElement('span');
+        statusPill.className = 'wk-stage-pill chamfer-sm' + (unlocked ? '' : ' is-locked');
+        statusPill.textContent = unlocked ? 'READY TO DEPLOY' : 'LOCKED';
+        sPills.append(durPill, presPill, statusPill);
+        sBarLabel.textContent = `THREAT INDEX — ${Math.round((st.pressure / 1.8) * 100)}%`;
+        sBarFill.style.width = `${Math.min(100, Math.round((st.pressure / 1.8) * 100))}%`;
         bSub.textContent = st.name + ' · ' + modeById(profile.mode).name;
       };
 
@@ -885,14 +987,26 @@ export function createMenuController(api) {
           rank.textContent = `Max rank ${v.maxRank}`;
           row.append(icon(v.icon), name, desc, rank);
           if (v.requirement) {
-            const req = document.createElement('small');
-            req.className = 'journal-requirement journal-prerequisites';
-            const lbl = document.createElement('span');
-            lbl.className = 'journal-label';
-            lbl.textContent = 'Prerequisites ';
-            req.append(lbl);
-            v.prerequisites.forEach((pr) => req.append(icon(pr.icon)));
-            row.append(req);
+            const details = document.createElement('details');
+            details.className = 'wk-prereq-details';
+            const summary = document.createElement('summary');
+            const count = v.prerequisites.length;
+            summary.textContent = count > 0
+              ? `▸ Compatible Weapons (${count})`
+              : '▸ Requires an unlocked compatible weapon';
+            details.addEventListener('toggle', () => {
+              if (count > 0) {
+                summary.textContent = `${details.open ? '▾' : '▸'} Compatible Weapons (${count})`;
+              }
+            });
+            details.append(summary);
+            if (count > 0) {
+              const iconWrap = document.createElement('div');
+              iconWrap.className = 'wk-prereq-icons';
+              v.prerequisites.forEach((pr) => iconWrap.append(icon(pr.icon)));
+              details.append(iconWrap);
+            }
+            row.append(details);
           }
           grid.append(row);
         }
@@ -1080,6 +1194,179 @@ export function createMenuController(api) {
 
       activeBack = backToHome;
       dockLeftEl.append(makeBackButton('Back to Main Menu [ESC]', backToHome));
+      return;
+    }
+
+    // ==================== OPTIONS ====================
+    if (tab === 'options') {
+      setHeader({ heading: 'OPTIONS', sub: 'SYSTEM CONFIG // AUDIO & CONTROLS', isSub: true });
+
+      const restoreBtn = document.createElement('button');
+      restoreBtn.type = 'button';
+      restoreBtn.className = 'wk-btn-back wk-chip-btn chamfer-sm';
+      restoreBtn.textContent = 'Restore Defaults';
+      restoreBtn.addEventListener('click', () => {
+        api.resetAudio();
+        api.ui('confirm');
+        render();
+      });
+      topRightEl.append(restoreBtn);
+
+      const cat = OPTIONS_CATS[optionsCatIdx] || OPTIONS_CATS[0];
+      const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
+
+      if (cat.id === 'audio') {
+        const settings = api.getAudioSettings();
+        const stack = document.createElement('div');
+        stack.className = 'wk-options-stack';
+
+        const makeSlider = (key, label) => {
+          const row = document.createElement('div');
+          row.className = 'wk-opt-slider-row chamfer-sm';
+          const lbl = document.createElement('label');
+          lbl.textContent = label;
+          const input = document.createElement('input');
+          input.type = 'range';
+          input.min = '0';
+          input.max = '100';
+          input.step = '1';
+          input.value = String(Math.round((settings[key] ?? 0.5) * 100));
+          const val = document.createElement('span');
+          val.className = 'wk-opt-val';
+          val.textContent = `${input.value}%`;
+          input.addEventListener('input', () => {
+            val.textContent = `${input.value}%`;
+            const next = { ...api.getAudioSettings(), [key]: Number(input.value) / 100 };
+            api.setAudioSettings(next);
+          });
+          row.append(lbl, input, val);
+          return row;
+        };
+
+        stack.append(makeSlider('master', 'Master Volume'));
+        const grid = document.createElement('div');
+        grid.className = 'wk-opt-grid';
+        for (const [k, l] of [
+          ['engine', 'Engine'],
+          ['effects', 'Effects'],
+          ['music', 'Music'],
+          ['environment', 'Environment'],
+          ['interface', 'Interface'],
+          ['voice', 'Computer Voice'],
+        ]) {
+          grid.append(makeSlider(k, l));
+        }
+        stack.append(grid);
+
+        const makeToggle = (key, label, desc) => {
+          const isOn = Boolean(api.getAudioSettings()[key]);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'wk-opt-toggle chamfer-sm' + (isOn ? ' is-on' : '');
+          btn.innerHTML = `<div><strong>${label}</strong><small>${desc}</small></div><span class="wk-switch-pill">${isOn ? 'ON' : 'OFF'}</span>`;
+          btn.addEventListener('click', () => {
+            const cur = Boolean(api.getAudioSettings()[key]);
+            api.setAudioSettings({ ...api.getAudioSettings(), [key]: !cur });
+            api.ui(!cur ? 'toggle_on' : 'toggle_off');
+            render();
+          });
+          return btn;
+        };
+
+        const toggles = document.createElement('div');
+        toggles.className = 'wk-opt-grid';
+        toggles.append(
+          makeToggle('announcements', 'Onboard Announcements', 'Voice callouts for evolutions and warnings.'),
+          makeToggle('muted', 'Mute All', 'Silence all game audio output.'),
+        );
+        stack.append(toggles);
+
+        const previewBar = document.createElement('div');
+        previewBar.className = 'wk-opt-preview-bar chamfer-sm';
+        const pLeft = document.createElement('span');
+        pLeft.style.fontFamily = 'var(--wk-font-display)';
+        pLeft.style.fontSize = '14px';
+        pLeft.style.letterSpacing = '0.08em';
+        pLeft.style.textTransform = 'uppercase';
+        pLeft.textContent = 'Live Audio Preview';
+        const pRight = document.createElement('div');
+        pRight.style.display = 'flex';
+        pRight.style.alignItems = 'center';
+        pRight.style.gap = '10px';
+        const sel = document.createElement('select');
+        for (const [val, txt] of [
+          ['engine', 'Engine'],
+          ['effects', 'Effects'],
+          ['environment', 'Environment'],
+          ['interface', 'Interface'],
+          ['voice', 'Computer Voice'],
+          ['music', 'Stage Music'],
+        ]) {
+          const o = document.createElement('option');
+          o.value = val;
+          o.textContent = txt;
+          sel.append(o);
+        }
+        const status = document.createElement('span');
+        status.className = 'wk-opt-preview-status';
+        const playBtn = document.createElement('button');
+        playBtn.type = 'button';
+        playBtn.className = 'wk-btn-confirm chamfer-sm';
+        playBtn.textContent = 'Play Preview';
+        playBtn.addEventListener('click', async () => {
+          const result = await api.previewAudio(sel.value);
+          status.textContent =
+            result === 'loading'
+              ? 'Loading sample — click again.'
+              : result === 'muted' || result === 'unavailable'
+                ? 'Audio muted or unavailable.'
+                : 'Playing preview…';
+        });
+        pRight.append(status, sel, playBtn);
+        previewBar.append(pLeft, pRight);
+        stack.append(previewBar);
+
+        body.append(stack);
+      } else {
+        const grid = document.createElement('div');
+        grid.className = 'wk-opt-grid';
+        for (const [action, keys] of [
+          ['Steer / Drive', 'WASD or Arrow Keys'],
+          ['Mouse / Touch Steer', 'Click & Hold Road'],
+          ['Nitro Boost', 'Shift'],
+          ['Pause / Resume', 'Esc'],
+          ['Menu Navigate', 'W / S  or  Wheel'],
+          ['Menu Confirm / Back', 'Enter  /  Esc'],
+          ['Perf Diagnostics', 'F3'],
+        ]) {
+          const card = document.createElement('div');
+          card.className = 'wk-keybind-card chamfer-sm';
+          card.innerHTML = `<span>${action}</span><kbd>${keys}</kbd>`;
+          grid.append(card);
+        }
+        body.append(grid);
+      }
+
+      contentEl.append(panel);
+
+      activeArc = createArcZone({
+        id: 'wk-options-arc',
+        items: OPTIONS_CATS,
+        activeIdx: optionsCatIdx,
+        onChange: (idx) => {
+          optionsCatIdx = idx;
+          api.stopAudioPreview?.();
+          render();
+        },
+        accentColor: cat.accent,
+      });
+      contentEl.append(activeArc.element);
+
+      activeBack = () => {
+        api.stopAudioPreview?.();
+        backToHome();
+      };
+      dockLeftEl.append(makeBackButton('Back to Main Menu [ESC]', activeBack));
     }
   }
 

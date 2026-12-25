@@ -18,9 +18,9 @@ export function renderArc(container, items, activeIdx, onSelect, accentColor = '
     const angleRad = (offset * angleStepDeg * Math.PI) / 180;
     const tx = Math.cos(angleRad) * radius - radius + (compact ? 14 : 24);
     const ty = Math.sin(angleRad) * radius;
-    const scale = Math.max(0.62, 1 - abs * 0.13);
-    const opacity = Math.max(0.22, 1 - abs * 0.24);
-    const blur = abs === 0 ? 0 : abs * 0.65;
+    const scale = Math.max(0.66, 1 - abs * 0.12);
+    const opacity = Math.max(0.36, 1 - abs * 0.2);
+    const blur = abs === 0 ? 0 : abs * 0.35;
 
     const btn = document.createElement('button');
     btn.type = 'button';
