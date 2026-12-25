@@ -275,8 +275,9 @@ export function createMenuController(api) {
   const dockLeftEl = document.getElementById('menu-dock-left');
   const contentEl = document.getElementById('menu-content');
 
-  function setHeader({ heading = null, sub = '', isSub = false }) {
+  function setHeader({ heading = null, sub = '', isSub = false, isSplash = false }) {
     titleEl.classList.toggle('is-subscreen', isSub);
+    titleEl.classList.toggle('is-title-splash', isSplash);
     titleEl.querySelector('.title-card')?.classList.toggle('home-screen', !isSub);
     if (heading) {
       wordmarkH1.hidden = true;
@@ -308,9 +309,40 @@ export function createMenuController(api) {
     });
     const hasReadyUnlock = vehicles.some((v) => !isUnlocked(profile, v) && isEligible(profile, v) && v.price > 0 && profile.scrap >= v.price);
 
+    // ==================== TITLE / PRESS ANY BUTTON ====================
+    if (tab === 'title') {
+      setHeader({ heading: null, sub: '', isSub: false, isSplash: true });
+
+      const exitLink = document.createElement('a');
+      exitLink.href = '../';
+      exitLink.className = 'wk-chip wk-exit-link dossier-panel chamfer-sm';
+      exitLink.textContent = '‹ Playground';
+      topRightEl.append(exitLink);
+
+      const splash = document.createElement('div');
+      splash.className = 'wk-title-screen';
+      splash.setAttribute('role', 'button');
+      splash.setAttribute('tabindex', '0');
+      splash.setAttribute('aria-label', 'Press any button to start');
+      splash.innerHTML = `
+        <img class="wk-title-mark" src="W_Logo.svg" alt="" aria-hidden="true">
+        <img class="wk-title-wordmark" src="Wreckoning_Logo.svg" alt="Wreckoning">
+        <div class="wk-title-tagline">Highway Combat // Vehicular Roguelite</div>
+        <div class="wk-title-prompt dossier-panel chamfer-sm">Press Any Button to Start</div>
+      `;
+      const enterMenu = () => {
+        api.ui('confirm');
+        api.setTab('home');
+      };
+      splash.addEventListener('click', enterMenu);
+      activeConfirm = enterMenu;
+      contentEl.append(splash);
+      return;
+    }
+
     // ==================== HOME / MAIN MENU ====================
     if (tab === 'home') {
-      setHeader({ heading: null, sub: 'MAIN MENU // LIVE CONVOY', isSub: false });
+      setHeader({ heading: null, sub: 'MAIN MENU // LIVE CONVOY', isSub: false, isSplash: false });
 
       const liveChip = document.createElement('div');
       liveChip.className = 'wk-chip dossier-panel chamfer-sm';
@@ -323,6 +355,12 @@ export function createMenuController(api) {
       scrapVal.textContent = profile.scrap.toLocaleString();
       scrapChip.append(icon('scrap'), scrapVal);
       topRightEl.append(scrapChip);
+
+      const exitLink = document.createElement('a');
+      exitLink.href = '../';
+      exitLink.className = 'wk-chip wk-exit-link dossier-panel chamfer-sm';
+      exitLink.textContent = '‹ Playground';
+      topRightEl.append(exitLink);
 
       const homeItems = [
         ...(hasResume ? [{ id: 'resume', name: 'Resume Run', cta: 'Resume Run', accent: '#22c55e', badge: 'ACTIVE' }] : []),
@@ -368,7 +406,12 @@ export function createMenuController(api) {
       });
       contentEl.append(activeArc.element);
 
-      dockLeftEl.append(confirmBtn);
+      const backToTitle = () => {
+        api.ui('tab_change');
+        api.setTab('title');
+      };
+      activeBack = backToTitle;
+      dockLeftEl.append(makeBackButton('Back to Title Screen [ESC]', backToTitle), confirmBtn);
 
       const hint = document.createElement('div');
       hint.className = 'menu-home-hint dossier-panel chamfer-sm';
@@ -1215,20 +1258,22 @@ export function createMenuController(api) {
 
     // ==================== OPTIONS ====================
     if (tab === 'options') {
-      setHeader({ heading: 'OPTIONS', sub: 'SYSTEM CONFIG // AUDIO & CONTROLS', isSub: true });
-
-      const restoreBtn = document.createElement('button');
-      restoreBtn.type = 'button';
-      restoreBtn.className = 'wk-btn-back wk-chip-btn chamfer-sm';
-      restoreBtn.textContent = 'Restore Defaults';
-      restoreBtn.addEventListener('click', () => {
-        api.resetAudio();
-        api.ui('confirm');
-        render();
-      });
-      topRightEl.append(restoreBtn);
+      setHeader({ heading: 'OPTIONS', sub: 'SYSTEM CONFIG // AUDIO, CONTROLS & SAVE', isSub: true });
 
       const cat = OPTIONS_CATS[optionsCatIdx] || OPTIONS_CATS[0];
+      if (cat.id === 'audio') {
+        const restoreBtn = document.createElement('button');
+        restoreBtn.type = 'button';
+        restoreBtn.className = 'wk-btn-back wk-chip-btn chamfer-sm';
+        restoreBtn.textContent = 'Restore Defaults';
+        restoreBtn.addEventListener('click', () => {
+          api.resetAudio();
+          api.ui('confirm');
+          render();
+        });
+        topRightEl.append(restoreBtn);
+      }
+
       const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
 
       if (cat.id === 'audio') {
@@ -1326,20 +1371,31 @@ export function createMenuController(api) {
         pRight.style.gap = '10px';
         const status = document.createElement('span');
         status.className = 'wk-opt-preview-status';
+        const eq = document.createElement('span');
+        eq.className = 'wk-eq';
+        eq.hidden = true;
+        eq.innerHTML = '<i></i><i></i><i></i><i></i>';
+        let eqTimer = null;
         const playBtn = document.createElement('button');
         playBtn.type = 'button';
         playBtn.className = 'wk-btn-confirm chamfer-sm';
         playBtn.textContent = 'Play Preview';
         playBtn.addEventListener('click', async () => {
           const result = await api.previewAudio(previewCat);
-          status.textContent =
-            result === 'loading'
-              ? 'Loading — click again.'
-              : result === 'muted' || result === 'unavailable'
-                ? 'Muted / unavailable.'
-                : 'Playing…';
+          clearTimeout(eqTimer);
+          if (result === 'loading') {
+            eq.hidden = true;
+            status.textContent = 'Loading — click again.';
+          } else if (result === 'muted' || result === 'unavailable') {
+            eq.hidden = true;
+            status.textContent = 'Muted / unavailable.';
+          } else {
+            eq.hidden = false;
+            status.textContent = 'Playing…';
+            eqTimer = setTimeout(() => { eq.hidden = true; status.textContent = ''; }, 2800);
+          }
         });
-        pRight.append(status, playBtn);
+        pRight.append(eq, status, playBtn);
         previewBar.append(pills, pRight);
         stack.append(previewBar);
 
@@ -1453,6 +1509,13 @@ export function createMenuController(api) {
   function handleKeyDown(e) {
     if (!api.isAtTitle()) return;
     if (api.isModalOpen()) return;
+    if (api.getTab() === 'title') {
+      if (['Shift', 'Control', 'Alt', 'Meta', 'F3', 'F4'].includes(e.key)) return;
+      e.preventDefault();
+      api.ui('confirm');
+      api.setTab('home');
+      return;
+    }
     const tag = e.target?.tagName;
     if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || e.target?.isContentEditable) {
       if (e.key === 'Escape') e.target.blur();
