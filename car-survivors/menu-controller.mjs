@@ -315,6 +315,7 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       name.textContent = v.name;
       const vIcon = icon(v.id);
       vhead.append(vIcon, name);
+      const wdef = weapons.find((w) => w.id === v.weapon);
       attachTooltip(vIcon, {
         title: v.name,
         sections: [
@@ -323,8 +324,7 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
           { label: 'Status', text: owned ? 'Owned' : eligible ? 'Available for purchase' : 'Locked' },
           { label: 'Price', text: eligible ? `${v.price.toLocaleString()} Scrap` : 'Not available' },
         ],
-      }, { touch: true });
-      const wdef = weapons.find((w) => w.id === v.weapon);
+      });
       const d = document.createElement('small');
       d.textContent = owned ? 'Owned' : eligible ? (wdef ? wdef.name : 'Weapon') : requirement(v);
       const b = document.createElement('button');
@@ -426,7 +426,7 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
   body.append(grid);
 }
 
-function renderUnlocksBody(body, profile, unlockFilter) {
+function renderUnlocksBody(body, profile, unlockFilter, api) {
   body.replaceChildren();
   const rows = unlockRows(profile);
   const totals = boardSummary(rows);
@@ -446,7 +446,7 @@ function renderUnlocksBody(body, profile, unlockFilter) {
     pill.addEventListener('click', () => {
       unlockFilter.status = id;
       api.ui('tab_change');
-      renderUnlocksBody(body, profile, unlockFilter);
+      renderUnlocksBody(body, profile, unlockFilter, api);
     });
     statusPills.append(pill);
   }
@@ -509,8 +509,7 @@ function renderJournalBody(body, profile, jTab) {
       row.className = 'journal-row journal-icon-row journal-weapon-row ' + (v.unlocked ? 'unlocked' : 'locked');
       const name = document.createElement('strong');
       name.textContent = v.name;
-      const wIcon = icon(v.icon);
-      wHead.append(wIcon, name);
+      p.append(icon(v.icon), name);
       attachTooltip(wIcon, {
         title: v.name,
         sections: [
@@ -639,15 +638,16 @@ function renderJournalBody(body, profile, jTab) {
         t.className = 'journal-name';
         const vIcon = icon(v.id);
         p.append(vIcon, t);
+        const w = weapons.find((x) => x.id === v.weapon);
         attachTooltip(vIcon, {
           title: v.name,
           sections: [
             { text: v.desc || 'No description available.' },
-            { label: 'Starting Weapon', text: w ? ww.name : 'None' },
+            { label: 'Starting Weapon', text: w ? w.name : 'None' },
           ],
         }, { touch: true });
       }
-      const w = weapons.find((x) => x.id === v.weapon);
+      grid.append(p);
       if (w) {
         const wIcon = icon(w.id);
         p.append(wIcon);
@@ -785,7 +785,7 @@ function renderHelpBody(body, cat) {
   }
 }
 
-function renderOptionsBody(body, cat, api) {
+function renderOptionsBody(body, cat, api, confirmResetPending) {
   body.replaceChildren();
   if (cat.id === 'audio') {
     const settings = api.getAudioSettings();
@@ -1877,7 +1877,7 @@ export function createMenuController(api) {
         pill.addEventListener('click', () => {
           unlockFilter.status = id;
           api.ui('tab_change');
-          renderUnlocksBody(body, profile, unlockFilter);
+          renderUnlocksBody(body, profile, unlockFilter, api);
         });
         statusPills.append(pill);
       }
@@ -1897,7 +1897,7 @@ export function createMenuController(api) {
         activeIdx: catIdx,
         onChange: (idx) => {
           unlockFilter.category = unlockCategories[idx][0];
-          renderUnlocksBody(body, profile, unlockFilter);
+          renderUnlocksBody(body, profile, unlockFilter, api);
         },
       });
       contentEl.append(activeArc.element);
@@ -2009,7 +2009,7 @@ export function createMenuController(api) {
           confirmResetPending = false;
           api.stopAudioPreview?.();
           body.replaceChildren();
-          renderOptionsBody(body, OPTIONS_CATS[optionsCatIdx], api);
+          renderOptionsBody(body, OPTIONS_CATS[optionsCatIdx], api, confirmResetPending);
         },
         accentColor: cat.accent,
       });
