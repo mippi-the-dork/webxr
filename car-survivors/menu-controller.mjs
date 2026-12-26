@@ -2005,7 +2005,9 @@ export function createMenuController(api) {
           tildeHoldStart = 0;
           indicator.style.display = 'none';
           if (api.isAtTitle()) {
-            api.qa.run(api.getSim(), () => {});
+            api.qa.meta(api.getProfile(), () => {
+              api.qa.run(api.getSim(), () => {});
+            });
           }
         }
       }, 50);
