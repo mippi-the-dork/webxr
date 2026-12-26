@@ -4,7 +4,8 @@
  */
 
 import { createArcZone } from './menu-arc.mjs';
-import { icon, attachTooltip } from './hud.mjs';
+import { icon } from './hud.mjs';
+import { attachTooltip } from './tooltips.mjs';
 import { vehicles, garage, isUnlocked, isEligible, buyVehicle, requirement, buy, refund, cost, garageBonus, garageGate, slotCounts, resetWreckoning } from './profile.mjs';
 import { stages, modes, available, stageById, modeById } from './stages.mjs';
 import { allWeapons as weapons } from './weapons.mjs';
