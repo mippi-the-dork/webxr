@@ -196,6 +196,7 @@
   text-transform: uppercase;
   color: var(--wk-bone);
   text-shadow: 0 3px 16px rgba(0, 0, 0, 0.85);
+  text-align: left;
 }
 
 #title .title-screen-sub {
@@ -204,10 +205,7 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--wk-amber);
-  border-bottom: 1px solid rgba(232, 168, 73, 0.35);
-  padding-bottom: 4px;
-  margin-bottom: 6px;
-  display: inline-block;
+  text-align: left;
 }
 
 /* Top-Right Contextual Status Strip */
