@@ -139,8 +139,14 @@ function buildSummaryBarsForVehicle(profile, vv) {
   // Compute deviation from average for each stat for this vehicle
   const deviations = [];
   for (const def of STAT_DEFS) {
-    const val = def.compute(profile, vv, gb);
-    const avg = averages[def.id];
+    let val = 0;
+    try {
+      val = def.compute(profile, vv, gb);
+      if (typeof val !== 'number' || isNaN(val)) val = 0;
+    } catch (e) {
+      val = 0;
+    }
+    const avg = averages[def.id] || 0;
     let deviation;
     if (avg === 0) {
       deviation = val === 0 ? 0 : Math.abs(val);
@@ -155,7 +161,7 @@ function buildSummaryBarsForVehicle(profile, vv) {
   const top4 = deviations.slice(0, 4);
 
   return top4.map(d => {
-    const above = d.val > averages[d.id];
+    const above = d.val > (averages[d.id] || 0);
     return {
       label: d.short,
       icon: d.icon,
@@ -170,10 +176,19 @@ function computeStatAverages(profile, gb) {
   const averages = {};
   for (const def of STAT_DEFS) {
     let sum = 0;
+    let count = 0;
     for (const rv of vehicles) {
-      sum += def.compute(profile, rv, gb);
+      try {
+        const val = def.compute(profile, rv, gb);
+        if (typeof val === 'number' && !isNaN(val)) {
+          sum += val;
+          count++;
+        }
+      } catch (e) {
+        // Skip this vehicle for this stat
+      }
     }
-    averages[def.id] = sum / vehicles.length;
+    averages[def.id] = count > 0 ? sum / count : 0;
   }
   return averages;
 }
@@ -1442,8 +1457,7 @@ export function createMenuController(api) {
 
               const statDef = STAT_DEFS.find((d) => d.id === item.label.toLowerCase().replace(/\s/g, ''));
               if (statDef) {
-                const gb = garageBonus(profile);
-                const averages = computeStatAverages(profile, gb);
+                const averages = computeStatAveragesCached(profile, garageBonus(profile));
                 const statVal = statDef.compute(profile, v, gb);
                 const avg = averages[statDef.id] ?? statVal;
                 const pctDiff = avg === 0 ? (statVal === 0 ? 0 : Math.abs(statVal)) : Math.abs(statVal - avg) / Math.abs(avg) * 100;
