@@ -454,7 +454,7 @@ function renderUnlocksBody(body, profile, unlockFilter, api) {
   const hostWrap = document.createElement('div');
   hostWrap.className = 'wk-unlock-host';
   const host = document.createElement('div');
-  renderUnlockBoard(host, profile, unlockFilter, () => renderUnlocksBody(body, profile, unlockFilter));
+  renderUnlockBoard(host, profile, unlockFilter, () => renderUnlocksBody(body, profile, unlockFilter, api));
   hostWrap.append(host);
   body.append(statusPills, hostWrap);
 }
@@ -528,27 +528,8 @@ function renderJournalBody(body, profile, jTab) {
       rank.className = 'journal-rank';
       rank.textContent = `Max rank ${v.maxRank} · Overclock +${v.overclockRanks} at Lv ${v.overclockLevel}`;
       row.append(rank);
-      if (v.modifiers?.length) {
-        const modifiers = document.createElement('small');
-        modifiers.className = 'journal-modifiers';
-        const mLabel = document.createElement('span');
-        mLabel.className = 'journal-label';
-        mLabel.textContent = 'Modifiers ';
-        modifiers.append(mLabel);
-        v.modifiers.forEach((m) => {
-          const mIcon = icon(m.icon);
-          modifiers.append(mIcon);
-          attachTooltip(mIcon, {
-            title: m.name || m.id,
-            sections: [
-              { label: 'Equipment Stat', text: m.stat || 'Unknown' },
-              { label: 'Delta', text: `${m.delta > 0 ? '+' : ''}${m.delta}` },
-            ],
-          }, { touch: true });
-        });
-        row.append(modifiers);
 
-        const details = document.createElement('details');
+      const details = document.createElement('details');
         details.className = 'wk-prereq-details';
         const summary = document.createElement('summary');
         summary.textContent = `▸ Compatible Equipment (${v.modifiers.length})`;
@@ -561,7 +542,6 @@ function renderJournalBody(body, profile, jTab) {
         v.modifiers.forEach((m) => iconWrap.append(icon(m.icon)));
         details.append(iconWrap);
         row.append(details);
-      }
       grid.append(row);
     }
   } else if (jTab === 'equipment') {
@@ -577,7 +557,7 @@ function renderJournalBody(body, profile, jTab) {
       const rank = document.createElement('small');
       rank.className = 'journal-rank';
       rank.textContent = `Max rank ${v.maxRank}`;
-      row.append(icon(v.icon), name, desc, rank);
+      row.append(name, desc, rank);
       const eIcon = icon(v.icon);
       row.insertBefore(eIcon, name);
       attachTooltip(eIcon, {
@@ -1570,6 +1550,7 @@ export function createMenuController(api) {
 
     // ==================== STAGE & MODE SELECT ====================
     if (tab === 'stages') {
+      api.preloadStages();
       const orderedStages = [...stages].sort((a, b) => STAGE_ORDER.indexOf(a.id) - STAGE_ORDER.indexOf(b.id));
       let stageIdx = Math.max(0, orderedStages.findIndex((s) => s.id === profile.stage));
       const curRig = vehicles.find((v) => v.id === profile.selected) || vehicles[0];
@@ -1862,12 +1843,7 @@ export function createMenuController(api) {
       const activeCat = unlockCategories[catIdx] || unlockCategories[0];
       const { panel, body, head } = makeConsole(activeCat[1]);
 
-      const hostWrap = document.createElement('div');
-      hostWrap.className = 'wk-unlock-host';
-      const host = document.createElement('div');
-      renderUnlockBoard(host, profile, unlockFilter, () => renderUnlocksBody(body, profile, unlockFilter));
-      hostWrap.append(host);
-      body.append(hostWrap);
+      renderUnlocksBody(body, profile, unlockFilter, api);
       contentEl.append(panel);
 
       activeArc = createArcZone({
@@ -1906,9 +1882,11 @@ export function createMenuController(api) {
       const jTab = api.getJournalTab();
       const catIdx = Math.max(0, JOURNAL_CATS.findIndex((c) => c.id === jTab));
       const cat = JOURNAL_CATS[catIdx] || JOURNAL_CATS[0];
-      const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
+      const { panel, body, head } = makeConsole(cat.name, { sub: cat.sub });
       renderJournalBody(body, profile, jTab);
       contentEl.append(panel);
+
+      const jTitle = head.querySelector('h2');
 
       activeArc = createArcZone({
         id: 'wk-journal-arc',
@@ -1917,6 +1895,7 @@ export function createMenuController(api) {
         onChange: (idx) => {
           api.ui('tab_change');
           api.setJournalTab(JOURNAL_CATS[idx].id);
+          jTitle.textContent = JOURNAL_CATS[idx].name;
           body.replaceChildren();
           renderJournalBody(body, profile, JOURNAL_CATS[idx].id);
         },

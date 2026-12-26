@@ -762,6 +762,11 @@
 #title .menu-console-body .unlock-board .unlock-filters input {
   flex: 1 1 200px;
 }
+#title .menu-console-body .unlock-board .unlock-filters input:focus {
+  outline: none;
+  border-color: var(--wk-amber);
+  box-shadow: 0 0 0 2px rgba(232, 168, 73, 0.3);
+}
 
 #title .menu-console-body .unlock-board .unlock-list {
   display: grid;
@@ -1441,6 +1446,7 @@
   display: inline-flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-bottom: 10px;
 }
 
 .wk-seg-pill {
@@ -1717,8 +1723,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 0 10px 8px;
-  margin-bottom: 8px;
+  padding: 0 10px 6px;
+  margin-bottom: 6px;
   border-bottom: 1px solid rgba(112, 106, 98, 0.35);
   flex-shrink: 0;
 }
