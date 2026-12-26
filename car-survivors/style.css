@@ -663,7 +663,8 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 }
 
 .title-card.home-screen .title-brand {
-  padding-bottom: 4px;
+  padding-bottom: 8px;
+  display: block;
 }
 
 .title-card.home-screen .brand-wordmark {
