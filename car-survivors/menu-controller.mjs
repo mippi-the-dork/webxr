@@ -1008,23 +1008,12 @@ export function createMenuController(api) {
     if (tab === 'home') {
       setHeader({ heading: null, sub: 'MAIN MENU // LIVE CONVOY', isSub: false, isSplash: false });
 
-      const liveChip = document.createElement('div');
-      liveChip.className = 'wk-chip dossier-panel chamfer-sm';
-      liveChip.innerHTML = `<span class="wk-live-dot"></span><span>LIVE: ${stageById(profile.stage).name.toUpperCase()}</span>`;
-      topRightEl.append(liveChip);
-
       const scrapChip = document.createElement('div');
       scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
       const scrapVal = document.createElement('strong');
       scrapVal.textContent = profile.scrap.toLocaleString();
       scrapChip.append(icon('scrap'), scrapVal);
       topRightEl.append(scrapChip);
-
-      const exitLink = document.createElement('a');
-      exitLink.href = '../';
-      exitLink.className = 'wk-chip wk-exit-link dossier-panel chamfer-sm';
-      exitLink.textContent = '‹ Playground';
-      topRightEl.append(exitLink);
 
       const homeItems = [
         ...(hasResume ? [{ id: 'resume', name: 'Resume Run', cta: 'Resume Run', accent: '#22c55e', badge: 'ACTIVE' }] : []),
