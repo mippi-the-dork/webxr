@@ -1457,7 +1457,8 @@ export function createMenuController(api) {
 
               const statDef = STAT_DEFS.find((d) => d.id === item.label.toLowerCase().replace(/\s/g, ''));
               if (statDef) {
-                const averages = computeStatAveragesCached(profile, garageBonus(profile));
+                const gb = garageBonus(profile);
+                const averages = computeStatAveragesCached(profile, gb);
                 const statVal = statDef.compute(profile, v, gb);
                 const avg = averages[statDef.id] ?? statVal;
                 const pctDiff = avg === 0 ? (statVal === 0 ? 0 : Math.abs(statVal)) : Math.abs(statVal - avg) / Math.abs(avg) * 100;
@@ -1472,8 +1473,8 @@ export function createMenuController(api) {
                 }, { touch: true });
               }
             }
+            statsHost.append(bars);
           }
-          statsHost.append(bars);
         }, 150);
       };
 
