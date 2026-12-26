@@ -624,6 +624,7 @@ function renderJournalBody(body, profile, jTab) {
   } else if (jTab === 'vehicles') {
     for (const v of vehicles) {
       const owned = isUnlocked(profile, v);
+      const w = weapons.find((x) => x.id === v.weapon);
       const p = document.createElement('div');
       p.className = 'journal-row journal-icon-row' + (owned ? ' unlocked' : ' locked');
       if (!owned) {
@@ -636,14 +637,13 @@ function renderJournalBody(body, profile, jTab) {
         const t = document.createElement('span');
         t.textContent = v.name;
         t.className = 'journal-name';
-        const w = weapons.find((x) => x.id === v.weapon);
         const vIcon = icon(v.id);
         p.append(vIcon, t);
         attachTooltip(vIcon, {
           title: v.name,
           sections: [
             { text: v.desc || 'No description available.' },
-            { label: 'Starting Weapon', text: w ? w.name : 'None' },
+            { label: 'Starting Weapon', text: (weapons.find((x) => x.id === v.weapon)?.name) || 'None' },
           ],
         }, { touch: true });
       }
