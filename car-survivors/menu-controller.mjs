@@ -322,20 +322,20 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
           { text: v.desc || 'No description available.' },
           { label: 'Starting Weapon', text: wdef ? wdef.name : 'None' },
           { label: 'Status', text: owned ? 'Owned' : eligible ? 'Available for purchase' : 'Locked' },
-          { label: 'Price', text: eligible ? `${v.price.toLocaleString()} Scrap` : 'Not available' },
+          { label: 'Price', text: eligible && v.price ? `${v.price?.toLocaleString()} Scrap` : 'Not available' },
         ],
       });
       const d = document.createElement('small');
       d.textContent = owned ? 'Owned' : eligible ? (wdef ? wdef.name : 'Weapon') : requirement(v);
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
+      b.textContent = owned ? 'OWNED' : eligible ? `${v.price?.toLocaleString()} SCRAP` : 'LOCKED';
       b.disabled = owned || !eligible || (!owned && profile.scrap < v.price);
       b.addEventListener('click', () => {
         if (!owned) {
           showConfirmModal({
             title: `Purchase ${v.name}`,
-            message: `Spend ${v.price.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
+            message: `Spend ${v.price?.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
             confirmLabel: 'Purchase',
             onConfirm: () => {
               if (!buyVehicle(profile, v.id)) return;
@@ -510,7 +510,7 @@ function renderJournalBody(body, profile, jTab) {
       const name = document.createElement('strong');
       name.textContent = v.name;
       p.append(icon(v.icon), name);
-      attachTooltip(wIcon, {
+      attachTooltip(icon(v.icon), {
         title: v.name,
         sections: [
           { text: v.desc || 'No description available.' },
@@ -1393,7 +1393,7 @@ export function createMenuController(api) {
           attachTooltip(logoImg, vehTooltip, { touch: true });
           attachTooltip(previewImg, vehTooltip, { touch: true });
 
-          wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
+          wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price?.toLocaleString()} SCRAP` : 'LOCKED';
           wHead.replaceChildren();
           if (ww) {
             const wIcon = getIcon(ww.id);
@@ -1407,13 +1407,13 @@ export function createMenuController(api) {
               ],
             }, { touch: true });
           }
-          wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price.toLocaleString()} Scrap` : requirement(v);
+          wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price?.toLocaleString()} Scrap` : requirement(v);
 
           confirmBtn.disabled = !owned && !affordable;
           confirmBtn.textContent = owned
             ? 'Select Vehicle'
             : affordable
-              ? `Buy · ${v.price.toLocaleString()} Scrap`
+              ? `Buy · ${v.price?.toLocaleString()} Scrap`
               : eligible
                 ? `Need ${(v.price - profile.scrap).toLocaleString()} Scrap`
                 : 'Locked';
@@ -1495,7 +1495,7 @@ export function createMenuController(api) {
           }
           showConfirmModal({
             title: `Purchase ${v.name}`,
-            message: `Spend ${v.price.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
+            message: `Spend ${v.price?.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
             confirmLabel: 'Purchase',
             onConfirm: () => {
               if (!buyVehicle(profile, v.id)) return;
