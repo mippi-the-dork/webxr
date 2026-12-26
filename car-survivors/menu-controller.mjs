@@ -119,11 +119,22 @@ function makeConsole(title, { count = '', sub = '' } = {}) {
   return { panel, body, head };
 }
 
+let cachedAverages = null;
+let cachedAveragesProfile = null;
+
+function computeStatAveragesCached(profile, gb) {
+  if (cachedAverages && cachedAveragesProfile === profile) {
+    return cachedAverages;
+  }
+  cachedAverages = computeStatAverages(profile, gb);
+  cachedAveragesProfile = profile;
+  return cachedAverages;
+}
 function buildSummaryBarsForVehicle(profile, vv) {
   const gb = garageBonus(profile);
 
   // Compute averages across all vehicles for each stat
-  const averages = computeStatAverages(profile, gb);
+  const averages = computeStatAveragesCached(profile, gb);
 
   // Compute deviation from average for each stat for this vehicle
   const deviations = [];
