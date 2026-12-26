@@ -458,6 +458,20 @@ function renderJournalBody(body, profile, jTab) {
         modifiers.append(mLabel);
         v.modifiers.forEach((m) => modifiers.append(icon(m.icon)));
         row.append(modifiers);
+
+        const details = document.createElement('details');
+        details.className = 'wk-prereq-details';
+        const summary = document.createElement('summary');
+        summary.textContent = `▸ Compatible Equipment (${v.modifiers.length})`;
+        details.addEventListener('toggle', () => {
+          summary.textContent = `${details.open ? '▾' : '▸'} Compatible Equipment (${v.modifiers.length})`;
+        });
+        details.append(summary);
+        const iconWrap = document.createElement('div');
+        iconWrap.className = 'wk-prereq-icons';
+        v.modifiers.forEach((m) => iconWrap.append(icon(m.icon)));
+        details.append(iconWrap);
+        row.append(details);
       }
       grid.append(row);
     }
