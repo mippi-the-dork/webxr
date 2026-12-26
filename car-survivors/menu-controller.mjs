@@ -230,6 +230,7 @@ function buildStatsCells(profile, vv) {
    ============================================================================ */
 
 function renderGarageBody(body, profile, cat, api, showConfirmModal) {
+  body.replaceChildren();
   const gb = garageBonus(profile);
   const order = { available: 0, locked: 1, owned: 2 };
   const allEntries = [];
@@ -355,6 +356,7 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
 }
 
 function renderUnlocksBody(body, profile, unlockFilter) {
+  body.replaceChildren();
   const rows = unlockRows(profile);
   const totals = boardSummary(rows);
 
@@ -387,6 +389,7 @@ function renderUnlocksBody(body, profile, unlockFilter) {
 }
 
 function renderJournalBody(body, profile, jTab) {
+  body.replaceChildren();
   const grid = document.createElement('div');
   grid.className = 'wk-journal-grid';
 
@@ -558,6 +561,7 @@ function renderJournalBody(body, profile, jTab) {
 }
 
 function renderHelpBody(body, cat) {
+  body.replaceChildren();
   if (cat.id === 'basics') {
     const grid = document.createElement('div');
     grid.className = 'wk-htp-grid';
@@ -622,6 +626,7 @@ function renderHelpBody(body, cat) {
 }
 
 function renderOptionsBody(body, cat, api) {
+  body.replaceChildren();
   if (cat.id === 'audio') {
     const settings = api.getAudioSettings();
     const stack = document.createElement('div');
@@ -857,6 +862,8 @@ const OPTIONS_CATS = [
   { id: 'save', name: 'Save Data', accent: '#f87171', sub: 'Manage tutorial prompts and local progression.' },
 ];
 
+let previewCat = 'engine';
+
 const STAGE_ORDER = ['training', 'dead-end', 'scrap-city', 'terminal', 'gridlock', 'final'];
 
 export function createMenuController(api) {
@@ -865,7 +872,6 @@ export function createMenuController(api) {
   let garageCatIdx = 1; // Default to Stat Upgrades (less overwhelming than All Items)
   let htpCatIdx = 0;
   let optionsCatIdx = 0;
-  let previewCat = 'engine';
   let showAllStats = false;
   let confirmResetPending = false;
   let activeArc = null;
