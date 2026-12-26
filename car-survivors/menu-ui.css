@@ -182,6 +182,12 @@
   height: auto;
 }
 
+/* Hide Wreckoning logo from top-left on all non-title-splash screens */
+#title:not(.is-title-splash) .brand-mark-badge,
+#title:not(.is-title-splash) .brand-wordmark {
+  display: none !important;
+}
+
 #title .title-screen-heading {
   font-family: var(--wk-font-display);
   font-weight: 700;
