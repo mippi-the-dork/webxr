@@ -4,7 +4,7 @@
  */
 
 import { createArcZone } from './menu-arc.mjs';
-import { icon } from './hud.mjs';
+import { icon, attachTooltip } from './hud.mjs';
 import { vehicles, garage, isUnlocked, isEligible, buyVehicle, requirement, buy, refund, cost, garageBonus, garageGate, slotCounts, resetWreckoning } from './profile.mjs';
 import { stages, modes, available, stageById, modeById } from './stages.mjs';
 import { allWeapons as weapons } from './weapons.mjs';
@@ -98,14 +98,7 @@ function buildSummaryBarsForVehicle(profile, vv) {
   const gb = garageBonus(profile);
 
   // Compute averages across all vehicles for each stat
-  const averages = {};
-  for (const def of STAT_DEFS) {
-    let sum = 0;
-    for (const rv of vehicles) {
-      sum += def.compute(profile, rv, gb);
-    }
-    averages[def.id] = sum / vehicles.length;
-  }
+  const averages = computeStatAverages(profile, gb);
 
   // Compute deviation from average for each stat for this vehicle
   const deviations = [];
@@ -135,6 +128,18 @@ function buildSummaryBarsForVehicle(profile, vv) {
       above,
     };
   });
+}
+
+function computeStatAverages(profile, gb) {
+  const averages = {};
+  for (const def of STAT_DEFS) {
+    let sum = 0;
+    for (const rv of vehicles) {
+      sum += def.compute(profile, rv, gb);
+    }
+    averages[def.id] = sum / vehicles.length;
+  }
+  return averages;
 }
 
 function buildStatsCells(profile, vv) {
@@ -257,7 +262,17 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       vhead.className = 'garage-item-head';
       const name = document.createElement('strong');
       name.textContent = v.name;
-      vhead.append(icon(v.id), name);
+      const vIcon = icon(v.id);
+      vhead.append(vIcon, name);
+      attachTooltip(vIcon, {
+        title: v.name,
+        sections: [
+          { text: v.desc || 'No description available.' },
+          { label: 'Starting Weapon', text: wdef ? wdef.name : 'None' },
+          { label: 'Status', text: owned ? 'Owned' : eligible ? 'Available for purchase' : 'Locked' },
+          { label: 'Price', text: eligible ? `${v.price.toLocaleString()} Scrap` : 'Not available' },
+        ],
+      }, { touch: true });
       const wdef = weapons.find((w) => w.id === v.weapon);
       const d = document.createElement('small');
       d.textContent = owned ? 'Owned' : eligible ? (wdef ? wdef.name : 'Weapon') : requirement(v);
@@ -299,7 +314,17 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       ghead.className = 'garage-item-head';
       const name = document.createElement('strong');
       name.textContent = g.slot ? g.name : `${g.name} ${n}/${g.max}`;
-      ghead.append(icon(g.id), name);
+      const gIcon = icon(g.id);
+      ghead.append(gIcon, name);
+      attachTooltip(gIcon, {
+        title: g.name,
+        sections: [
+          { label: 'Type', text: g.slot ? `${g.slot.charAt(0).toUpperCase() + g.slot.slice(1)} Slot` : 'Stat Upgrade' },
+          { label: 'Rank', text: `${n}/${g.max}` },
+          { label: 'Cost', text: gate && !gate.met ? 'Requirement not met' : `${cost(g, n).toLocaleString()} Scrap` },
+          { label: 'Status', text: own ? 'Owned' : gate && !gate.met ? 'Locked' : 'Available' },
+        ],
+      }, { touch: true });
       const toggle = document.createElement('button');
       toggle.type = 'button';
       toggle.className = 'garage-toggle';
@@ -433,7 +458,16 @@ function renderJournalBody(body, profile, jTab) {
       row.className = 'journal-row journal-icon-row journal-weapon-row ' + (v.unlocked ? 'unlocked' : 'locked');
       const name = document.createElement('strong');
       name.textContent = v.name;
-      row.append(icon(v.icon), name);
+      const wIcon = icon(v.icon);
+      wHead.append(wIcon, name);
+      attachTooltip(wIcon, {
+        title: v.name,
+        sections: [
+          { text: v.desc || 'No description available.' },
+          { label: 'Behavior', text: `Behavior: ${v.behavior}` },
+          { label: 'Rank', text: `Max ${v.maxRank} · Overclock +${v.overclockRanks} at Lv ${v.overclockLevel}` },
+        ],
+      }, { touch: true });
       if (v.desc) {
         const desc = document.createElement('span');
         desc.className = 'journal-desc-inline';
@@ -451,7 +485,17 @@ function renderJournalBody(body, profile, jTab) {
         mLabel.className = 'journal-label';
         mLabel.textContent = 'Modifiers ';
         modifiers.append(mLabel);
-        v.modifiers.forEach((m) => modifiers.append(icon(m.icon)));
+        v.modifiers.forEach((m) => {
+          const mIcon = icon(m.icon);
+          modifiers.append(mIcon);
+          attachTooltip(mIcon, {
+            title: m.name || m.id,
+            sections: [
+              { label: 'Equipment Stat', text: m.stat || 'Unknown' },
+              { label: 'Delta', text: `${m.delta > 0 ? '+' : ''}${m.delta}` },
+            ],
+          }, { touch: true });
+        });
         row.append(modifiers);
 
         const details = document.createElement('details');
@@ -484,6 +528,16 @@ function renderJournalBody(body, profile, jTab) {
       rank.className = 'journal-rank';
       rank.textContent = `Max rank ${v.maxRank}`;
       row.append(icon(v.icon), name, desc, rank);
+      const eIcon = icon(v.icon);
+      row.insertBefore(eIcon, name);
+      attachTooltip(eIcon, {
+        title: v.name,
+        sections: [
+          { text: v.desc || 'No description available.' },
+          { label: 'Max Rank', text: String(v.maxRank) },
+          { label: 'Prerequisites', text: v.prerequisites?.length > 0 ? v.prerequisites.map((p) => p.name || p.id).join(', ') : 'Requires an unlocked compatible weapon' },
+        ],
+      }, { touch: true });
       if (v.requirement) {
         const details = document.createElement('details');
         details.className = 'wk-prereq-details';
@@ -501,7 +555,16 @@ function renderJournalBody(body, profile, jTab) {
         if (count > 0) {
           const iconWrap = document.createElement('div');
           iconWrap.className = 'wk-prereq-icons';
-          v.prerequisites.forEach((pr) => iconWrap.append(icon(pr.icon)));
+          v.prerequisites.forEach((pr) => {
+            const prIcon = icon(pr.icon);
+            iconWrap.append(prIcon);
+            attachTooltip(prIcon, {
+              title: pr.name || pr.id,
+              sections: [
+                { label: 'Weapon', text: pr.name || pr.id },
+              ],
+            }, { touch: true });
+          });
           details.append(iconWrap);
         }
         row.append(details);
@@ -523,10 +586,28 @@ function renderJournalBody(body, profile, jTab) {
         const t = document.createElement('span');
         t.textContent = v.name;
         t.className = 'journal-name';
-        p.append(icon(v.id), t);
+        const vIcon = icon(v.id);
+        p.append(vIcon, t);
+        attachTooltip(vIcon, {
+          title: v.name,
+          sections: [
+            { text: v.desc || 'No description available.' },
+            { label: 'Starting Weapon', text: w ? ww.name : 'None' },
+          ],
+        }, { touch: true });
       }
       const w = weapons.find((x) => x.id === v.weapon);
-      if (w) p.append(icon(w.id));
+      if (w) {
+        const wIcon = icon(w.id);
+        p.append(wIcon);
+        attachTooltip(wIcon, {
+          title: w.name,
+          sections: [
+            { text: w.desc || 'No description available.' },
+            { label: 'Behavior', text: `Behavior: ${w.behavior}` },
+          ],
+        }, { touch: true });
+      }
       grid.append(p);
     }
   } else if (jTab === 'stages') {
@@ -540,9 +621,28 @@ function renderJournalBody(body, profile, jTab) {
         const p = document.createElement('div');
         p.className = 'journal-row journal-stage-row ' + (completed ? 'completed' : '');
         const l1 = document.createElement('div');
-        l1.append(icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id), document.createTextNode(st.name));
+        const stIcon = icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id);
+        l1.append(stIcon, document.createTextNode(st.name));
+        attachTooltip(stIcon, {
+          title: st.name,
+          sections: [
+            { text: st.desc || 'No description available.' },
+            { label: 'Duration', text: `${Math.round(st.duration / 60)} minutes` },
+            { label: 'Pressure', text: `${st.pressure}×` },
+          ],
+        }, { touch: true });
         const l2 = document.createElement('div');
-        l2.append(icon(m.id), document.createTextNode(m.name));
+        const mIcon = icon(m.id);
+        l2.append(mIcon, document.createTextNode(m.name));
+        attachTooltip(mIcon, {
+          title: m.name,
+          sections: [
+            { text: m.endless ? 'No time limit. Run until defeated.' : `Stage clock runs at ${m.clock}× speed.` },
+            { label: 'Speed', text: m.speed > 1 ? `${m.speed}× vehicle speed` : 'Normal speed' },
+            { label: 'Threat', text: m.threat > 0 ? `${Math.round(m.threat * 100)}% higher enemy HP/speed` : 'Normal threat' },
+            { label: 'Slots', text: m.slots === 1 ? 'One weapon slot' : `${m.slots} weapon slots` },
+          ],
+        }, { touch: true });
         const stats = document.createElement('small');
         stats.className = 'journal-stage-stats';
         stats.textContent = `${completed ? 'COMPLETED' : 'Not completed'} • Best wrecks: ${bestWrecks.toLocaleString()} • Best scrap: ${bestScrap.toLocaleString()}`;
@@ -1201,9 +1301,31 @@ export function createMenuController(api) {
         previewImg.alt = v.name;
         quoteEl.textContent = v.desc || '';
 
+        const vehTooltip = {
+          title: v.name,
+          sections: [
+            { text: v.desc || 'No description available.' },
+            { label: 'Starting Weapon', text: ww ? `${ww.name} — ${ww.desc}` : 'None' },
+            { label: 'Status', text: owned ? 'Owned' : isEligible(profile, v) ? 'Available for purchase' : 'Locked' },
+          ],
+        };
+        attachTooltip(logoImg, vehTooltip, { touch: true });
+        attachTooltip(previewImg, vehTooltip, { touch: true });
+
         wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
         wHead.replaceChildren();
-        if (ww) wHead.append(icon(ww.id), document.createTextNode(ww.name));
+        if (ww) {
+          const wIcon = icon(ww.id);
+          wHead.append(wIcon, document.createTextNode(ww.name));
+          attachTooltip(wIcon, {
+            title: ww.name,
+            sections: [
+              { text: ww.desc || 'No description available.' },
+              { label: 'Behavior', text: `Behavior: ${ww.behavior}` },
+              { label: 'Rank', text: `Max ${ww.max} · Overclock +${ww.max > 6 ? (ww.max - 6) : 0} at Lv ${ww.overclockLevel ?? 25}` },
+            ],
+          }, { touch: true });
+        }
         wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price.toLocaleString()} Scrap` : requirement(v);
 
         confirmBtn.disabled = !owned && !affordable;
@@ -1251,6 +1373,24 @@ export function createMenuController(api) {
             track.append(fill);
             card.append(head, track);
             bars.append(card);
+
+            const statDef = STAT_DEFS.find((d) => d.id === item.label.toLowerCase().replace(/\s/g, ''));
+            if (statDef) {
+              const gb = garageBonus(profile);
+              const averages = computeStatAverages(profile, gb);
+              const statVal = statDef.compute(profile, v, gb);
+              const avg = averages[statDef.id] ?? statVal;
+              const pctDiff = avg === 0 ? (statVal === 0 ? 0 : Math.abs(statVal)) : Math.abs(statVal - avg) / Math.abs(avg) * 100;
+              attachTooltip(icon(item.icon), {
+                title: item.label,
+                sections: [
+                  { label: 'Value', text: statVal.toFixed(1) },
+                  { label: 'Fleet Average', text: avg.toFixed(1) },
+                  { label: 'Difference', text: `${(statVal > avg ? '+' : '')}${pctDiff.toFixed(0)}% vs average` },
+                  { label: 'Above Average', text: statVal > avg ? 'Yes' : 'No' },
+                ],
+              }, { touch: true });
+            }
           }
           statsHost.append(bars);
         }
@@ -1390,7 +1530,17 @@ export function createMenuController(api) {
           btn.disabled = !available(profile, m);
           btn.setAttribute('aria-pressed', String(profile.mode === m.id));
           const st = document.createElement('strong');
-          st.append(icon(m.id), document.createTextNode(m.name));
+          const mIcon = icon(m.id);
+          st.append(mIcon, document.createTextNode(m.name));
+          attachTooltip(mIcon, {
+            title: m.name,
+            sections: [
+              { text: m.endless ? 'No time limit. Run until defeated.' : `Stage clock runs at ${m.clock}× speed.` },
+              { label: 'Speed', text: m.speed > 1 ? `${m.speed}× vehicle speed` : 'Normal speed' },
+              { label: 'Threat', text: m.threat > 0 ? `${Math.round(m.threat * 100)}% higher enemy HP/speed` : 'Normal threat' },
+              { label: 'Slots', text: m.slots === 1 ? 'One weapon slot' : `${m.slots} weapon slots` },
+            ],
+          }, { touch: true });
           const sm = document.createElement('small');
           sm.textContent = m.endless
             ? 'No time limit'
@@ -1426,6 +1576,22 @@ export function createMenuController(api) {
           : preqName
             ? `Win 1 run on ${preqName} to unlock this sector.`
             : 'Locked.';
+        attachTooltip(sName, {
+          title: st.name,
+          sections: [
+            { text: st.desc || 'No description available.' },
+            { label: 'Duration', text: `${Math.round(st.duration / 60)} minutes` },
+            { label: 'Pressure', text: `${st.pressure}×` },
+          ],
+        }, { touch: true });
+        attachTooltip(sDesc, {
+          title: st.name,
+          sections: [
+            { text: st.desc || 'No description available.' },
+            { label: 'Duration', text: `${Math.round(st.duration / 60)} minutes` },
+            { label: 'Pressure', text: `${st.pressure}×` },
+          ],
+        }, { touch: true });
         sPills.replaceChildren();
         const durPill = document.createElement('span');
         durPill.className = 'wk-stage-pill chamfer-sm';
