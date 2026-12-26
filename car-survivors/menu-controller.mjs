@@ -1025,6 +1025,7 @@ export function createMenuController(api) {
   let activeArc = null;
   let activeConfirm = null;
   let activeBack = null;
+  let tildeHoldStart = 0;
 
   const titleEl = document.getElementById('title');
   const wordmarkH1 = titleEl.querySelector('.title-brand h1');
@@ -1963,9 +1964,20 @@ export function createMenuController(api) {
         e.preventDefault();
         activeBack();
       }
+    } else if (k === '`') {
+      tildeHoldStart = performance.now();
     }
   }
 
   window.addEventListener('keydown', handleKeyDown);
+  window.addEventListener('keyup', (e) => {
+    if (e.key === '`' && tildeHoldStart > 0) {
+      const held = performance.now() - tildeHoldStart;
+      tildeHoldStart = 0;
+      if (held >= 10000 && api.isAtTitle()) {
+        api.qa.run(api.getSim(), () => {});
+      }
+    }
+  });
   return { render };
 }
