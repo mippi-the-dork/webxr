@@ -39,6 +39,30 @@ function vehicleLogoPath(vehicleId) {
   return LOGO_MAP[vehicleId] || 'Backfire';
 }
 
+// Caches for performance
+const iconCache = new Map();
+const imageCache = new Set();
+
+const getIcon = (id) => {
+  if (!iconCache.has(id)) {
+    iconCache.set(id, icon(id));
+  }
+  return iconCache.get(id).cloneNode(true);
+};
+
+const preloadImage = (src) => {
+  if (!src || imageCache.has(src)) return;
+  imageCache.add(src);
+  const img = new Image();
+  img.src = src;
+};
+
+const preloadVehicle = (v) => {
+  if (!v) return;
+  preloadImage(`images/Profile_Vehicle_Logos/${vehicleLogoPath(v.id)}.png`);
+  preloadImage(`images/Profile_Preview_Images/wreckoning-${v.id}.png`);
+};
+
 function makeBackButton(titleText, onClick) {
   const btn = document.createElement('button');
   btn.type = 'button';
@@ -1025,9 +1049,10 @@ export function createMenuController(api) {
   let activeArc = null;
   let activeConfirm = null;
   let activeBack = null;
-    let tildeHoldStart = 0;
+  let tildeHoldStart = 0;
   let tildeIndicator = null;
   let tildeInterval = null;
+  let paintDebounce = null;
   function ensureTildeIndicator() {
     if (!tildeIndicator) {
       tildeIndicator = document.createElement('div');
@@ -1317,111 +1342,114 @@ export function createMenuController(api) {
       const confirmBtn = makeConfirmButton('Select Vehicle', () => selectOrBuy());
 
       const paintVehicle = (idx) => {
-        const v = sortedVehicles[idx] || vehicles[0];
-        const owned = isUnlocked(profile, v);
-        const eligible = isEligible(profile, v);
-        const affordable = eligible && !owned && profile.scrap >= v.price;
-        const ww = weapons.find((w) => w.id === v.weapon);
+        clearTimeout(paintDebounce);
+        paintDebounce = setTimeout(() => {
+          const v = sortedVehicles[idx] || vehicles[0];
+          const owned = isUnlocked(profile, v);
+          const eligible = isEligible(profile, v);
+          const affordable = eligible && !owned && profile.scrap >= v.price;
+          const ww = weapons.find((w) => w.id === v.weapon);
 
-        logoImg.src = `images/Profile_Vehicle_Logos/${vehicleLogoPath(v.id)}.png`;
-        logoImg.alt = v.name;
-        previewImg.src = `images/Profile_Preview_Images/wreckoning-${v.id}.png`;
-        previewImg.alt = v.name;
-        quoteEl.textContent = v.desc || '';
+          logoImg.src = `images/Profile_Vehicle_Logos/${vehicleLogoPath(v.id)}.png`;
+          logoImg.alt = v.name;
+          previewImg.src = `images/Profile_Preview_Images/wreckoning-${v.id}.png`;
+          previewImg.alt = v.name;
+          quoteEl.textContent = v.desc || '';
 
-        const vehTooltip = {
-          title: v.name,
-          sections: [
-            { text: v.desc || 'No description available.' },
-            { label: 'Starting Weapon', text: ww ? `${ww.name} — ${ww.desc}` : 'None' },
-            { label: 'Status', text: owned ? 'Owned' : isEligible(profile, v) ? 'Available for purchase' : 'Locked' },
-          ],
-        };
-        attachTooltip(logoImg, vehTooltip, { touch: true });
-        attachTooltip(previewImg, vehTooltip, { touch: true });
-
-        wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
-        wHead.replaceChildren();
-        if (ww) {
-          const wIcon = icon(ww.id);
-          wHead.append(wIcon, document.createTextNode(ww.name));
-          attachTooltip(wIcon, {
-            title: ww.name,
+          const vehTooltip = {
+            title: v.name,
             sections: [
-              { text: ww.desc || 'No description available.' },
-              { label: 'Behavior', text: `Behavior: ${ww.behavior}` },
-              { label: 'Rank', text: `Max ${ww.max} · Overclock +${ww.max > 6 ? (ww.max - 6) : 0} at Lv ${ww.overclockLevel ?? 25}` },
+              { text: v.desc || 'No description available.' },
+              { label: 'Starting Weapon', text: ww ? `${ww.name} — ${ww.desc}` : 'None' },
+              { label: 'Status', text: owned ? 'Owned' : isEligible(profile, v) ? 'Available for purchase' : 'Locked' },
             ],
-          }, { touch: true });
-        }
-        wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price.toLocaleString()} Scrap` : requirement(v);
+          };
+          attachTooltip(logoImg, vehTooltip, { touch: true });
+          attachTooltip(previewImg, vehTooltip, { touch: true });
 
-        confirmBtn.disabled = !owned && !affordable;
-        confirmBtn.textContent = owned
-          ? 'Select Vehicle'
-          : affordable
-            ? `Buy · ${v.price.toLocaleString()} Scrap`
-            : eligible
-              ? `Need ${(v.price - profile.scrap).toLocaleString()} Scrap`
-              : 'Locked';
+          wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
+          wHead.replaceChildren();
+          if (ww) {
+            const wIcon = getIcon(ww.id);
+            wHead.append(wIcon, document.createTextNode(ww.name));
+            attachTooltip(wIcon, {
+              title: ww.name,
+              sections: [
+                { text: ww.desc || 'No description available.' },
+                { label: 'Behavior', text: `Behavior: ${ww.behavior}` },
+                { label: 'Rank', text: `Max ${ww.max} · Overclock +${ww.max > 6 ? (ww.max - 6) : 0} at Lv ${ww.overclockLevel ?? 25}` },
+              ],
+            }, { touch: true });
+          }
+          wDesc.textContent = owned ? (ww?.desc || v.desc || '') : eligible ? `Ready to purchase · ${v.price.toLocaleString()} Scrap` : requirement(v);
 
-        bottomDock.classList.toggle('is-expanded', showAllStats);
-        bTitle.textContent = showAllStats
-          ? `${v.name.toUpperCase()} — ALL 36 STATS`
-          : `${v.name.toUpperCase()} — PERFORMANCE SUMMARY`;
-        statsToggle.textContent = showAllStats ? 'SUMMARY VIEW' : 'ALL 36 STATS';
+          confirmBtn.disabled = !owned && !affordable;
+          confirmBtn.textContent = owned
+            ? 'Select Vehicle'
+            : affordable
+              ? `Buy · ${v.price.toLocaleString()} Scrap`
+              : eligible
+                ? `Need ${(v.price - profile.scrap).toLocaleString()} Scrap`
+                : 'Locked';
 
-        statsHost.replaceChildren();
-        if (showAllStats) {
-          const grid = document.createElement('div');
-          grid.className = 'wk-stats-grid';
-          grid.append(...buildStatsCells(profile, v));
-          statsHost.append(grid);
-        } else {
-          const bars = document.createElement('div');
-          bars.className = 'wk-summary-bars';
-          const barItems = buildSummaryBarsForVehicle(profile, v);
-          for (const item of barItems) {
-            const card = document.createElement('div');
-            card.className = 'wk-sum-stat chamfer-sm';
-            const head = document.createElement('div');
-            head.className = 'wk-sum-head';
-            const lbl = document.createElement('span');
-            lbl.className = 'wk-sum-label';
-            lbl.append(icon(item.icon), document.createTextNode(item.label));
-            const val = document.createElement('span');
-            val.className = 'wk-sum-val';
-            val.textContent = item.val;
-            head.append(lbl, val);
-            const track = document.createElement('div');
-            track.className = 'wk-sum-track';
-            const fill = document.createElement('div');
-            fill.className = 'wk-sum-fill ' + (item.above ? 'above' : 'below');
-            fill.style.width = `${item.pct}%`;
-            track.append(fill);
-            card.append(head, track);
-            bars.append(card);
+          bottomDock.classList.toggle('is-expanded', showAllStats);
+          bTitle.textContent = showAllStats
+            ? `${v.name.toUpperCase()} — ALL 36 STATS`
+            : `${v.name.toUpperCase()} — PERFORMANCE SUMMARY`;
+          statsToggle.textContent = showAllStats ? 'SUMMARY VIEW' : 'ALL 36 STATS';
 
-            const statDef = STAT_DEFS.find((d) => d.id === item.label.toLowerCase().replace(/\s/g, ''));
-            if (statDef) {
-              const gb = garageBonus(profile);
-              const averages = computeStatAverages(profile, gb);
-              const statVal = statDef.compute(profile, v, gb);
-              const avg = averages[statDef.id] ?? statVal;
-              const pctDiff = avg === 0 ? (statVal === 0 ? 0 : Math.abs(statVal)) : Math.abs(statVal - avg) / Math.abs(avg) * 100;
-              attachTooltip(icon(item.icon), {
-                title: item.label,
-                sections: [
-                  { label: 'Value', text: statVal.toFixed(1) },
-                  { label: 'Fleet Average', text: avg.toFixed(1) },
-                  { label: 'Difference', text: `${(statVal > avg ? '+' : '')}${pctDiff.toFixed(0)}% vs average` },
-                  { label: 'Above Average', text: statVal > avg ? 'Yes' : 'No' },
-                ],
-              }, { touch: true });
+          statsHost.replaceChildren();
+          if (showAllStats) {
+            const grid = document.createElement('div');
+            grid.className = 'wk-stats-grid';
+            grid.append(...buildStatsCells(profile, v));
+            statsHost.append(grid);
+          } else {
+            const bars = document.createElement('div');
+            bars.className = 'wk-summary-bars';
+            const barItems = buildSummaryBarsForVehicle(profile, v);
+            for (const item of barItems) {
+              const card = document.createElement('div');
+              card.className = 'wk-sum-stat chamfer-sm';
+              const head = document.createElement('div');
+              head.className = 'wk-sum-head';
+              const lbl = document.createElement('span');
+              lbl.className = 'wk-sum-label';
+              lbl.append(getIcon(item.icon), document.createTextNode(item.label));
+              const val = document.createElement('span');
+              val.className = 'wk-sum-val';
+              val.textContent = item.val;
+              head.append(lbl, val);
+              const track = document.createElement('div');
+              track.className = 'wk-sum-track';
+              const fill = document.createElement('div');
+              fill.className = 'wk-sum-fill ' + (item.above ? 'above' : 'below');
+              fill.style.width = `${item.pct}%`;
+              track.append(fill);
+              card.append(head, track);
+              bars.append(card);
+
+              const statDef = STAT_DEFS.find((d) => d.id === item.label.toLowerCase().replace(/\s/g, ''));
+              if (statDef) {
+                const gb = garageBonus(profile);
+                const averages = computeStatAverages(profile, gb);
+                const statVal = statDef.compute(profile, v, gb);
+                const avg = averages[statDef.id] ?? statVal;
+                const pctDiff = avg === 0 ? (statVal === 0 ? 0 : Math.abs(statVal)) : Math.abs(statVal - avg) / Math.abs(avg) * 100;
+                attachTooltip(getIcon(item.icon), {
+                  title: item.label,
+                  sections: [
+                    { label: 'Value', text: statVal.toFixed(1) },
+                    { label: 'Fleet Average', text: avg.toFixed(1) },
+                    { label: 'Difference', text: `${(statVal > avg ? '+' : '')}${pctDiff.toFixed(0)}% vs average` },
+                    { label: 'Above Average', text: statVal > avg ? 'Yes' : 'No' },
+                  ],
+                }, { touch: true });
+              }
             }
           }
           statsHost.append(bars);
-        }
+        }, 150);
       };
 
       statsToggle.addEventListener('click', () => {
@@ -1483,12 +1511,27 @@ export function createMenuController(api) {
             profile.selected = v.id;
             api.persist();
           }
+          
+          // Preload images for ±3 surrounding vehicles
+          const start = Math.max(0, idx - 3);
+          const end = Math.min(sortedVehicles.length - 1, idx + 3);
+          for (let i = start; i <= end; i++) {
+            preloadVehicle(sortedVehicles[i]);
+          }
+          
           paintVehicle(idx);
         },
         onConfirm: () => selectOrBuy(),
       });
       contentEl.append(activeArc.element);
       paintVehicle(selIdx);
+
+      // Preload neighbors of initial selection
+      const start = Math.max(0, selIdx - 3);
+      const end = Math.min(sortedVehicles.length - 1, selIdx + 3);
+      for (let i = start; i <= end; i++) {
+        preloadVehicle(sortedVehicles[i]);
+      }
 
       activeBack = backToHome;
       activeConfirm = selectOrBuy;
