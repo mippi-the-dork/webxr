@@ -1025,7 +1025,33 @@ export function createMenuController(api) {
   let activeArc = null;
   let activeConfirm = null;
   let activeBack = null;
-  let tildeHoldStart = 0;
+    let tildeHoldStart = 0;
+  let tildeIndicator = null;
+  let tildeInterval = null;
+  function ensureTildeIndicator() {
+    if (!tildeIndicator) {
+      tildeIndicator = document.createElement('div');
+      tildeIndicator.className = 'tilde-hold-indicator';
+      tildeIndicator.style.position = 'fixed';
+      tildeIndicator.style.top = '50%';
+      tildeIndicator.style.left = '50%';
+      tildeIndicator.style.transform = 'translate(-50%, -50%)';
+      tildeIndicator.style.zIndex = '9999';
+      tildeIndicator.style.padding = '16px 24px';
+      tildeIndicator.style.background = 'rgba(8, 9, 11, 0.95)';
+      tildeIndicator.style.border = '2px solid var(--wk-amber)';
+      tildeIndicator.style.borderRadius = '8px';
+      tildeIndicator.style.color = 'var(--wk-bone)';
+      tildeIndicator.style.fontFamily = 'var(--wk-font-mono)';
+      tildeIndicator.style.fontSize = '14px';
+      tildeIndicator.style.letterSpacing = '0.2em';
+      tildeIndicator.style.textTransform = 'uppercase';
+      tildeIndicator.style.textAlign = 'center';
+      tildeIndicator.style.display = 'none';
+      document.body.appendChild(tildeIndicator);
+    }
+    return tildeIndicator;
+  }
 
   const titleEl = document.getElementById('title');
   const wordmarkH1 = titleEl.querySelector('.title-brand h1');
@@ -1932,7 +1958,7 @@ export function createMenuController(api) {
     if (!api.isAtTitle()) return;
     if (api.isModalOpen()) return;
     if (api.getTab() === 'title') {
-      if (['Shift', 'Control', 'Alt', 'Meta', 'F3', 'F4'].includes(e.key)) return;
+      if (['Shift', 'Control', 'Alt', 'Meta', 'F3', 'F4', '`'].includes(e.key)) return;
       e.preventDefault();
       api.ui('confirm');
       api.setTab('home');
@@ -1965,15 +1991,36 @@ export function createMenuController(api) {
         activeBack();
       }
     } else if (k === '`') {
+      if (tildeHoldStart > 0) return; // already holding
       tildeHoldStart = performance.now();
+      const indicator = ensureTildeIndicator();
+      indicator.style.display = 'block';
+      tildeInterval = setInterval(() => {
+        const held = performance.now() - tildeHoldStart;
+        const seconds = Math.ceil(held / 1000);
+        indicator.textContent = `HOLD TILDE FOR CHEAT MENU (${seconds}s)`;
+        if (held >= 10000) {
+          clearInterval(tildeInterval);
+          tildeInterval = null;
+          tildeHoldStart = 0;
+          indicator.style.display = 'none';
+          if (api.isAtTitle()) {
+            api.qa.run(api.getSim(), () => {});
+          }
+        }
+      }, 50);
     }
   }
 
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('keyup', (e) => {
     if (e.key === '`' && tildeHoldStart > 0) {
+      clearInterval(tildeInterval);
+      tildeInterval = null;
       const held = performance.now() - tildeHoldStart;
       tildeHoldStart = 0;
+      const indicator = document.querySelector('.tilde-hold-indicator');
+      if (indicator) indicator.style.display = 'none';
       if (held >= 10000 && api.isAtTitle()) {
         api.qa.run(api.getSim(), () => {});
       }
