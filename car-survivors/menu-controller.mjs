@@ -1006,7 +1006,12 @@ export function createMenuController(api) {
 
     // ==================== HOME / MAIN MENU ====================
     if (tab === 'home') {
-      setHeader({ heading: null, sub: 'MAIN MENU // LIVE CONVOY', isSub: false, isSplash: false });
+      setHeader({
+        heading: 'MAIN MENU',
+        sub: 'WRECKONING // SURVIVE WAVES IN VEHICULAR COMBAT',
+        isSub: false,
+        isSplash: false,
+      });
 
       const scrapChip = document.createElement('div');
       scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
