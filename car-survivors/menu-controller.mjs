@@ -1459,6 +1459,23 @@ export function createMenuController(api) {
 
       const cat = GARAGE_CATS[garageCatIdx] || GARAGE_CATS[0];
 
+      const order = { available: 0, locked: 1, owned: 2 };
+      const allEntries = [];
+      for (const v of vehicles) {
+        const owned = isUnlocked(profile, v);
+        const eligible = isEligible(profile, v);
+        allEntries.push({ t: 'vehicle', cat: 'vehicle', name: v.name, state: owned ? 'owned' : eligible ? 'available' : 'locked', v, owned, eligible });
+      }
+      for (const g of garage) {
+        const n = profile.ranks[g.id] || 0;
+        const own = n >= g.max;
+        const gate = garageGate(profile, g);
+        const elig = gate ? gate.met : true;
+        allEntries.push({ t: 'garage', cat: g.slot ? 'slot' : 'stat', name: g.name, state: own ? 'owned' : elig ? 'available' : 'locked', g, n, gate, own });
+      }
+      allEntries.sort((a, b) => order[a.state] - order[b.state] || a.name.localeCompare(b.name));
+      const filtered = cat.id === 'all' ? allEntries : allEntries.filter((e) => e.cat === cat.id);
+
       const { panel, body, head } = makeConsole(cat.name, {
         count: `(${filtered.length} ITEMS)`,
         sub: 'Owned stat upgrades can be toggled ON / OFF',
