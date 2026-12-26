@@ -224,6 +224,611 @@ function buildStatsCells(profile, vv) {
   });
 }
 
+/* ============================================================================
+   Per-screen body renderers (called by render() on entry, and by arc onChange
+   for within-screen navigation so the arc zone DOM is never destroyed).
+   ============================================================================ */
+
+function renderGarageBody(body, profile, cat, api, showConfirmModal) {
+  const gb = garageBonus(profile);
+  const order = { available: 0, locked: 1, owned: 2 };
+  const allEntries = [];
+  for (const v of vehicles) {
+    const owned = isUnlocked(profile, v);
+    const eligible = isEligible(profile, v);
+    allEntries.push({ t: 'vehicle', cat: 'vehicle', name: v.name, state: owned ? 'owned' : eligible ? 'available' : 'locked', v, owned, eligible });
+  }
+  for (const g of garage) {
+    const n = profile.ranks[g.id] || 0;
+    const own = n >= g.max;
+    const gate = garageGate(profile, g);
+    const elig = gate ? gate.met : true;
+    allEntries.push({ t: 'garage', cat: g.slot ? 'slot' : 'stat', name: g.name, state: own ? 'owned' : elig ? 'available' : 'locked', g, n, gate, own });
+  }
+  allEntries.sort((a, b) => order[a.state] - order[b.state] || a.name.localeCompare(b.name));
+  const filtered = cat.id === 'all' ? allEntries : allEntries.filter((e) => e.cat === cat.id);
+
+  const grid = document.createElement('div');
+  grid.className = 'wk-garage-grid';
+  for (const e of filtered) {
+    const el = document.createElement('div');
+    el.className = 'garage-item' + (e.t === 'vehicle' ? ' vehicle-item' : '');
+    if (e.t === 'vehicle') {
+      const { v, owned, eligible } = e;
+      el.classList.toggle('maxed', owned);
+      el.classList.toggle('locked', !owned && !eligible);
+      const vhead = document.createElement('div');
+      vhead.className = 'garage-item-head';
+      const name = document.createElement('strong');
+      name.textContent = v.name;
+      vhead.append(icon(v.id), name);
+      const wdef = weapons.find((w) => w.id === v.weapon);
+      const d = document.createElement('small');
+      d.textContent = owned ? 'Owned' : eligible ? (wdef ? wdef.name : 'Weapon') : requirement(v);
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
+      b.disabled = owned || !eligible || (!owned && profile.scrap < v.price);
+      b.addEventListener('click', () => {
+        if (!owned) {
+          showConfirmModal({
+            title: `Purchase ${v.name}`,
+            message: `Spend ${v.price.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
+            confirmLabel: 'Purchase',
+            onConfirm: () => {
+              if (!buyVehicle(profile, v.id)) return;
+              profile.selected = v.id;
+              api.ui('purchase');
+              api.persist();
+              renderGarageBody(body, profile, cat, api, showConfirmModal);
+            },
+          });
+          return;
+        }
+        profile.selected = v.id;
+        api.ui('vehicle_select');
+        api.persist();
+        renderGarageBody(body, profile, cat, api, showConfirmModal);
+      });
+      el.append(vhead, d, b);
+    } else {
+      const { g, n, gate, own } = e;
+      const isDis = profile.disabled.includes(g.id);
+      el.classList.toggle('maxed', own);
+      el.classList.toggle('disabled', n > 0 && isDis);
+      el.classList.toggle('locked', !own && gate && !gate.met);
+      const top = document.createElement('div');
+      top.className = 'garage-item-top';
+      const ghead = document.createElement('div');
+      ghead.className = 'garage-item-head';
+      const name = document.createElement('strong');
+      name.textContent = g.slot ? g.name : `${g.name} ${n}/${g.max}`;
+      ghead.append(icon(g.id), name);
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = 'garage-toggle';
+      toggle.textContent = isDis ? 'OFF' : 'ON';
+      toggle.disabled = !n;
+      toggle.addEventListener('click', () => {
+        profile.disabled = isDis ? profile.disabled.filter((x) => x !== g.id) : [...profile.disabled, g.id];
+        api.ui(isDis ? 'toggle_on' : 'toggle_off');
+        api.persist();
+        renderGarageBody(body, profile, cat, api, showConfirmModal);
+      });
+      top.append(ghead, toggle);
+      let pips = null;
+      if (!g.slot && g.max > 1) {
+        pips = document.createElement('div');
+        pips.className = 'wk-rank-pips';
+        for (let i = 0; i < g.max; i++) {
+          const pip = document.createElement('span');
+          pip.className = 'wk-rank-pip' + (i < n ? ' is-filled' : '');
+          pips.append(pip);
+        }
+      }
+      const d = document.createElement('small');
+      if (g.slot) {
+        d.textContent = `+1 ${g.slot === 'weapon' ? 'Weapon' : 'Equipment'} slot${own ? ' · Owned' : ''}`;
+      } else {
+        const totalVal = Number((g.delta * n).toFixed(3));
+        d.textContent = `${g.delta > 0 ? '+' : ''}${g.delta}/rank${n > 0 ? ` · ${totalVal > 0 ? '+' : ''}${totalVal} total` : ''}`;
+      }
+      const b = document.createElement('button');
+      b.type = 'button';
+      if (n >= g.max) b.textContent = 'MAX';
+      else if (gate && !gate.met) b.textContent = 'LOCKED';
+      else b.append(icon('scrap'), document.createTextNode(' ' + cost(g, n).toLocaleString()));
+      b.disabled = n >= g.max || profile.scrap < cost(g, n) || (gate && !gate.met);
+      b.addEventListener('click', () => {
+        if (buy(profile, g.id)) {
+          api.ui('purchase');
+          api.persist();
+          renderGarageBody(body, profile, cat, api, showConfirmModal);
+        } else api.ui('invalid');
+      });
+      if (pips) el.append(top, pips, d, b);
+      else el.append(top, d, b);
+    }
+    grid.append(el);
+  }
+  body.append(grid);
+}
+
+function renderUnlocksBody(body, profile, unlockFilter) {
+  const rows = unlockRows(profile);
+  const totals = boardSummary(rows);
+
+  const statusPills = document.createElement('div');
+  statusPills.className = 'wk-seg-pills';
+  for (const [id, label] of [
+    ['all', 'All'],
+    ['ready', 'Ready'],
+    ['locked', 'Locked'],
+    ['complete', 'Done'],
+  ]) {
+    const pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'wk-seg-pill chamfer-sm' + (unlockFilter.status === id ? ' is-active' : '');
+    pill.textContent = label;
+    pill.addEventListener('click', () => {
+      unlockFilter.status = id;
+      api.ui('tab_change');
+      renderUnlocksBody(body, profile, unlockFilter);
+    });
+    statusPills.append(pill);
+  }
+
+  const hostWrap = document.createElement('div');
+  hostWrap.className = 'wk-unlock-host';
+  const host = document.createElement('div');
+  renderUnlockBoard(host, profile, unlockFilter, () => renderUnlocksBody(body, profile, unlockFilter));
+  hostWrap.append(host);
+  body.append(statusPills, hostWrap);
+}
+
+function renderJournalBody(body, profile, jTab) {
+  const grid = document.createElement('div');
+  grid.className = 'wk-journal-grid';
+
+  if (jTab === 'recipes') {
+    for (const r of recipes) {
+      const v = journalRecipeView(profile, r);
+      const row = document.createElement('div');
+      row.className = 'journal-row journal-recipe-row ' + (v.unlocked ? 'unlocked' : 'locked');
+      const nameLine = document.createElement('div');
+      nameLine.className = 'journal-recipe-line';
+      nameLine.append(icon(v.result.icon), document.createTextNode(v.result.name));
+      row.append(nameLine);
+      if (v.result.desc) {
+        const desc = document.createElement('div');
+        desc.className = 'journal-desc';
+        desc.textContent = v.result.desc;
+        row.append(desc);
+      }
+      const recipeLine = document.createElement('div');
+      recipeLine.className = 'journal-recipe-line';
+      const recipeLabel = document.createElement('div');
+      recipeLabel.className = 'journal-recipe';
+      const rLabel = document.createElement('span');
+      rLabel.className = 'journal-label';
+      rLabel.textContent = 'Recipe ';
+      recipeLabel.append(rLabel);
+      v.ingredients.forEach((ing) => {
+        const part = document.createElement('span');
+        part.className = 'journal-formula-part';
+        part.title = ing.available ? `${ing.name} (Rank ${ing.rank})` : 'Locked';
+        part.append(icon(ing.icon));
+        recipeLabel.append(part);
+      });
+      recipeLine.append(recipeLabel);
+      row.append(recipeLine);
+      grid.append(row);
+    }
+  } else if (jTab === 'weapons') {
+    const poolInfo = document.createElement('p');
+    poolInfo.className = 'journal-note';
+    poolInfo.textContent = `${weaponPool(profile).length} base weapons in pool · ${profile.discovered.length} discovered · ${profile.advanced.length} unlocked`;
+    grid.append(poolInfo);
+    for (const w of weapons) {
+      const v = journalWeaponView(profile, w);
+      const row = document.createElement('div');
+      row.className = 'journal-row journal-icon-row journal-weapon-row ' + (v.unlocked ? 'unlocked' : 'locked');
+      const name = document.createElement('strong');
+      name.textContent = v.name;
+      row.append(icon(v.icon), name);
+      if (v.desc) {
+        const desc = document.createElement('span');
+        desc.className = 'journal-desc-inline';
+        desc.textContent = v.desc;
+        row.append(desc);
+      }
+      const rank = document.createElement('small');
+      rank.className = 'journal-rank';
+      rank.textContent = `Max rank ${v.maxRank} · Overclock +${v.overclockRanks} at Lv ${v.overclockLevel}`;
+      row.append(rank);
+      if (v.modifiers?.length) {
+        const modifiers = document.createElement('small');
+        modifiers.className = 'journal-modifiers';
+        const mLabel = document.createElement('span');
+        mLabel.className = 'journal-label';
+        mLabel.textContent = 'Modifiers ';
+        modifiers.append(mLabel);
+        v.modifiers.forEach((m) => modifiers.append(icon(m.icon)));
+        row.append(modifiers);
+      }
+      grid.append(row);
+    }
+  } else if (jTab === 'equipment') {
+    for (const e of equipment) {
+      const v = journalEquipmentView(profile, e);
+      const row = document.createElement('div');
+      row.className = 'journal-row journal-icon-row journal-equipment-row ' + (v.unlocked ? 'unlocked' : 'locked');
+      const name = document.createElement('strong');
+      name.textContent = v.name;
+      const desc = document.createElement('span');
+      desc.className = 'journal-desc-inline';
+      desc.textContent = v.desc;
+      const rank = document.createElement('small');
+      rank.className = 'journal-rank';
+      rank.textContent = `Max rank ${v.maxRank}`;
+      row.append(icon(v.icon), name, desc, rank);
+      if (v.requirement) {
+        const details = document.createElement('details');
+        details.className = 'wk-prereq-details';
+        const summary = document.createElement('summary');
+        const count = v.prerequisites.length;
+        summary.textContent = count > 0
+          ? `▸ Compatible Weapons (${count})`
+          : '▸ Requires an unlocked compatible weapon';
+        details.addEventListener('toggle', () => {
+          if (count > 0) {
+            summary.textContent = `${details.open ? '▾' : '▸'} Compatible Weapons (${count})`;
+          }
+        });
+        details.append(summary);
+        if (count > 0) {
+          const iconWrap = document.createElement('div');
+          iconWrap.className = 'wk-prereq-icons';
+          v.prerequisites.forEach((pr) => iconWrap.append(icon(pr.icon)));
+          details.append(iconWrap);
+        }
+        row.append(details);
+      }
+      grid.append(row);
+    }
+  } else if (jTab === 'vehicles') {
+    for (const v of vehicles) {
+      const owned = isUnlocked(profile, v);
+      const p = document.createElement('div');
+      p.className = 'journal-row journal-icon-row' + (owned ? ' unlocked' : ' locked');
+      if (!owned) {
+        p.append(icon('lock'));
+        const q = document.createElement('span');
+        q.textContent = '???';
+        q.className = 'journal-name';
+        p.append(q);
+      } else {
+        const t = document.createElement('span');
+        t.textContent = v.name;
+        t.className = 'journal-name';
+        p.append(icon(v.id), t);
+      }
+      const w = weapons.find((x) => x.id === v.weapon);
+      if (w) p.append(icon(w.id));
+      grid.append(p);
+    }
+  } else if (jTab === 'stages') {
+    const orderedStages = [...stages].sort((a, b) => STAGE_ORDER.indexOf(a.id) - STAGE_ORDER.indexOf(b.id));
+    for (const st of orderedStages) {
+      for (const m of modes) {
+        const hist = profile.history.filter((h) => h.stage === st.id && h.mode === m.id);
+        const completed = hist.some((h) => h.victory);
+        const bestWrecks = Math.max(0, ...hist.map((h) => h.kills || 0));
+        const bestScrap = Math.max(0, ...hist.map((h) => h.scrap || 0));
+        const p = document.createElement('div');
+        p.className = 'journal-row journal-stage-row ' + (completed ? 'completed' : '');
+        const l1 = document.createElement('div');
+        l1.append(icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id), document.createTextNode(st.name));
+        const l2 = document.createElement('div');
+        l2.append(icon(m.id), document.createTextNode(m.name));
+        const stats = document.createElement('small');
+        stats.className = 'journal-stage-stats';
+        stats.textContent = `${completed ? 'COMPLETED' : 'Not completed'} • Best wrecks: ${bestWrecks.toLocaleString()} • Best scrap: ${bestScrap.toLocaleString()}`;
+        p.append(l1, l2, stats);
+        grid.append(p);
+      }
+    }
+  } else if (jTab === 'history') {
+    if (!profile.history.length) {
+      const p = document.createElement('p');
+      p.textContent = 'No completed runs yet.';
+      grid.append(p);
+    }
+    for (const run of profile.history) {
+      const p = document.createElement('div');
+      p.className = 'journal-row history-row';
+      const vName = vehicles.find((v) => v.id === run.vehicle)?.name || run.vehicle;
+      const tStr = `${Math.floor(run.time / 60)}:${String(run.time % 60).padStart(2, '0')}`;
+      p.innerHTML = `<strong>${vName}</strong><span>${tStr}</span><span>${run.kills.toLocaleString()} wrecks</span><span>+${run.scrap.toLocaleString()} Scrap</span>${run.victory ? '<span class="victory-tag">VICTORY</span>' : ''}`;
+      grid.append(p);
+    }
+  }
+
+  body.append(grid);
+}
+
+function renderHelpBody(body, cat) {
+  if (cat.id === 'basics') {
+    const grid = document.createElement('div');
+    grid.className = 'wk-htp-grid';
+    for (const [num, heading, desc] of [
+      ['01', 'Drive', 'WASD or arrows to steer. On touch or mouse, press and hold a point on the road to steer toward it. Vehicles accelerate, brake and turn over time.'],
+      ['02', 'Boost', 'Hold Shift or the Nitro button while steering. Nitro drains during boost and recovers when you stop boosting.'],
+      ['03', 'Wreck & Collect', 'Weapons fire automatically. Drive near dropped XP to attract it. Avoid enemy contact, explosive warnings and road hazards.'],
+      ['04', 'Build & Evolve', 'Choose upgrades when you level up. Max out any one ingredient in an evolution recipe to unlock it at settlement. In a later run, max every ingredient and collect a salvage crate after 5 minutes.'],
+      ['05', 'Return to Garage', 'Earn Scrap from runs, spend it on finite Garage upgrades, and unlock vehicles and stages.'],
+    ]) {
+      const card = document.createElement('article');
+      card.className = 'wk-htp-card chamfer-sm';
+      card.innerHTML = `<span class="wk-htp-num">${num}</span><h3>${heading}</h3><p>${desc}</p>`;
+      grid.append(card);
+    }
+    const actions = document.createElement('div');
+    actions.className = 'wk-htp-actions';
+    actions.style.marginTop = '12px';
+    const practice = document.createElement('button');
+    practice.type = 'button';
+    practice.className = 'wk-btn-confirm chamfer-sm';
+    practice.textContent = 'Start Training Circuit';
+    practice.addEventListener('click', () => {
+      if (api.hasActiveRun()) {
+        showConfirmModal({
+          title: 'Start Training Circuit?',
+          message: 'Your current active run will be settled and ended.',
+          confirmLabel: 'Start Training',
+          onConfirm: () => api.startTraining(),
+        });
+        return;
+      }
+      api.startTraining();
+    });
+    actions.append(practice);
+    body.append(grid, actions);
+  } else if (cat.id === 'combat') {
+    const grid = document.createElement('div');
+    grid.className = 'wk-htp-grid';
+    for (const [num, heading, desc] of [
+      ['01', 'Overclocking', 'Base weapons cap at Rank 8. Reaching Level 25 unlocks Overclock, pushing weapons even further for late-stage pressure.'],
+      ['02', 'Unlocking Evolutions', 'Max out any single ingredient in a recipe during a run to unlock that evolution at settlement. Check Journal → Evolutions to plan builds.'],
+      ['03', 'Triggering Evolutions', 'In a later run, max every ingredient in an unlocked recipe and pick up an evolution-capable salvage crate (drops after 5 minutes).'],
+      ['04', 'Status Combos', 'Oil & fire spread slick damage zones, cold chills and shatters frozen targets, and shock chains between nearby traffic.'],
+      ['05', 'Telegraphs & Bosses', 'Red lanes mark committed charges. Amber/purple rings warn of bombs, mortars, or Nitro-jamming pulses. Dodging beats tanking.'],
+      ['06', 'XP & Salvage Crates', 'Stay close to dropped XP orbs to magnet them in. Purple elite crates can carry evolutions; gold crates carry upgrades & Scrap.'],
+    ]) {
+      const card = document.createElement('article');
+      card.className = 'wk-htp-card chamfer-sm';
+      card.innerHTML = `<span class="wk-htp-num">${num}</span><h3>${heading}</h3><p>${desc}</p>`;
+      grid.append(card);
+    }
+    body.append(grid);
+  } else if (cat.id === 'enemies') {
+    const wrap = document.createElement('div');
+    wrap.className = 'wk-htp-enemies';
+    const guide = renderEnemyGuide();
+    guide.open = true;
+    wrap.append(guide);
+    body.append(wrap);
+  }
+}
+
+function renderOptionsBody(body, cat, api) {
+  if (cat.id === 'audio') {
+    const settings = api.getAudioSettings();
+    const stack = document.createElement('div');
+    stack.className = 'wk-options-stack';
+
+    const makeSlider = (key, label) => {
+      const row = document.createElement('div');
+      row.className = 'wk-opt-slider-row chamfer-sm';
+      const lbl = document.createElement('label');
+      lbl.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = '0';
+      input.max = '100';
+      input.step = '1';
+      input.value = String(Math.round((settings[key] ?? 0.5) * 100));
+      const val = document.createElement('span');
+      val.className = 'wk-opt-val';
+      val.textContent = `${input.value}%`;
+      input.addEventListener('input', () => {
+        val.textContent = `${input.value}%`;
+        const next = { ...api.getAudioSettings(), [key]: Number(input.value) / 100 };
+        api.setAudioSettings(next);
+      });
+      row.append(lbl, input, val);
+      return row;
+    };
+
+    stack.append(makeSlider('master', 'Master Volume'));
+    const grid = document.createElement('div');
+    grid.className = 'wk-opt-grid';
+    for (const [k, l] of [
+      ['engine', 'Engine'],
+      ['effects', 'Effects'],
+      ['music', 'Music'],
+      ['environment', 'Environment'],
+      ['interface', 'Interface'],
+      ['voice', 'Computer Voice'],
+    ]) {
+      grid.append(makeSlider(k, l));
+    }
+    stack.append(grid);
+
+    const makeToggle = (key, label, desc) => {
+      const isOn = Boolean(api.getAudioSettings()[key]);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'wk-opt-toggle chamfer-sm' + (isOn ? ' is-on' : '');
+      btn.innerHTML = `<div><strong>${label}</strong><small>${desc}</small></div><span class="wk-switch-pill">${isOn ? 'ON' : 'OFF'}</span>`;
+      btn.addEventListener('click', () => {
+        const cur = Boolean(api.getAudioSettings()[key]);
+        api.setAudioSettings({ ...api.getAudioSettings(), [key]: !cur });
+        api.ui(!cur ? 'toggle_on' : 'toggle_off');
+        renderOptionsBody(body, cat, api);
+      });
+      return btn;
+    };
+
+    const toggles = document.createElement('div');
+    toggles.className = 'wk-opt-grid';
+    toggles.append(
+      makeToggle('announcements', 'Onboard Announcements', 'Voice callouts for evolutions and warnings.'),
+      makeToggle('muted', 'Mute All', 'Silence all game audio output.'),
+    );
+    stack.append(toggles);
+
+    const previewBar = document.createElement('div');
+    previewBar.className = 'wk-opt-preview-bar chamfer-sm';
+    const pills = document.createElement('div');
+    pills.className = 'wk-seg-pills';
+    for (const [val, txt] of [
+      ['engine', 'Engine'],
+      ['effects', 'FX'],
+      ['environment', 'Env'],
+      ['interface', 'UI'],
+      ['voice', 'Voice'],
+      ['music', 'Music'],
+    ]) {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'wk-seg-pill chamfer-sm' + (previewCat === val ? ' is-active' : '');
+      pill.textContent = txt;
+      pill.addEventListener('click', () => {
+        previewCat = val;
+        for (const p of pills.children) p.classList.remove('is-active');
+        pill.classList.add('is-active');
+      });
+      pills.append(pill);
+    }
+    const pRight = document.createElement('div');
+    pRight.style.display = 'flex';
+    pRight.style.alignItems = 'center';
+    pRight.style.gap = '10px';
+    const status = document.createElement('span');
+    status.className = 'wk-opt-preview-status';
+    const eq = document.createElement('span');
+    eq.className = 'wk-eq';
+    eq.hidden = true;
+    eq.innerHTML = '<i></i><i></i><i></i><i></i>';
+    let eqTimer = null;
+    const playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'wk-btn-confirm chamfer-sm';
+    playBtn.textContent = 'Play Preview';
+    playBtn.addEventListener('click', async () => {
+      const result = await api.previewAudio(previewCat);
+      clearTimeout(eqTimer);
+      if (result === 'loading') {
+        eq.hidden = true;
+        status.textContent = 'Loading — click again.';
+      } else if (result === 'muted' || result === 'unavailable') {
+        eq.hidden = true;
+        status.textContent = 'Muted / unavailable.';
+      } else {
+        eq.hidden = false;
+        status.textContent = 'Playing…';
+        eqTimer = setTimeout(() => { eq.hidden = true; status.textContent = ''; }, 2800);
+      }
+    });
+    pRight.append(eq, status, playBtn);
+    previewBar.append(pills, pRight);
+    stack.append(previewBar);
+
+    body.append(stack);
+  } else if (cat.id === 'controls') {
+    const grid = document.createElement('div');
+    grid.className = 'wk-opt-grid';
+    for (const [action, keys] of [
+      ['Steer / Drive', 'WASD or Arrow Keys'],
+      ['Mouse / Touch Steer', 'Click & Hold Road'],
+      ['Nitro Boost', 'Shift'],
+      ['Pause / Resume', 'Esc'],
+      ['Menu Navigate', 'W / S  or  Wheel'],
+      ['Menu Confirm / Back', 'Enter  /  Esc'],
+      ['Perf Diagnostics', 'F3'],
+    ]) {
+      const card = document.createElement('div');
+      card.className = 'wk-keybind-card chamfer-sm';
+      card.innerHTML = `<span>${action}</span><kbd>${keys}</kbd>`;
+      grid.append(card);
+    }
+    body.append(grid);
+  } else {
+    const stack = document.createElement('div');
+    stack.className = 'wk-options-stack';
+
+    const tutCard = document.createElement('div');
+    tutCard.className = 'wk-htp-card chamfer-sm';
+    tutCard.innerHTML = '<h3>Tutorial Prompts</h3><p>Re-enable guided in-run callouts for steering, Nitro boost, and XP collection.</p>';
+    const tutRow = document.createElement('div');
+    tutRow.className = 'wk-htp-actions';
+    tutRow.style.marginTop = '12px';
+    const replay = document.createElement('button');
+    replay.type = 'button';
+    replay.className = 'wk-btn-back chamfer-sm';
+    replay.textContent = 'Enable Tutorial Prompts';
+    replay.addEventListener('click', () => {
+      api.enableTutorial();
+      replay.textContent = '✓ Tutorial Prompts Enabled';
+    });
+    tutRow.append(replay);
+    tutCard.append(tutRow);
+    stack.append(tutCard);
+
+    const danger = document.createElement('div');
+    danger.className = 'wk-htp-card is-danger chamfer-sm';
+    danger.innerHTML = '<h3>Reset All Progress</h3><p>Start as a new player. Permanently removes Scrap, purchases, unlocks, records, tutorial progress and audio preferences. Any active run is discarded.</p>';
+    const row = document.createElement('div');
+    row.className = 'wk-htp-actions';
+    row.style.marginTop = '14px';
+    const resetBtn = document.createElement('button');
+    resetBtn.type = 'button';
+    resetBtn.className = 'wk-btn-back chamfer-sm';
+    resetBtn.style.borderColor = '#dc2626';
+    resetBtn.style.color = '#fca5a5';
+    resetBtn.textContent = confirmResetPending ? 'Click Again to Confirm Reset' : 'Reset All Progress';
+    resetBtn.addEventListener('click', () => {
+      if (!confirmResetPending) {
+        confirmResetPending = true;
+        renderOptionsBody(body, cat, api);
+        return;
+      }
+      if (!resetWreckoning(localStorage)) {
+        document.querySelector('#save-status').textContent = 'Reset failed: local storage unavailable.';
+        return;
+      }
+      location.reload();
+    });
+    row.append(resetBtn);
+    if (confirmResetPending) {
+      const cancelBtn = document.createElement('button');
+      cancelBtn.type = 'button';
+      cancelBtn.className = 'wk-btn-back chamfer-sm';
+      cancelBtn.textContent = 'Cancel';
+      cancelBtn.addEventListener('click', () => {
+        confirmResetPending = false;
+        renderOptionsBody(body, cat, api);
+      });
+      row.append(cancelBtn);
+    }
+    danger.append(row);
+    stack.append(danger);
+
+    body.append(stack);
+  }
+}
+
 const GARAGE_CATS = [
   { id: 'all', name: 'All Items', accent: '#e8a849' },
   { id: 'stat', name: 'Stat Upgrades', accent: '#38bdf8' },
@@ -411,7 +1016,7 @@ export function createMenuController(api) {
         { id: 'options', name: 'Options', cta: 'Open Options', accent: '#98948d' },
       ];
       if (hasResume !== lastHasResume) {
-        homeIdx = 0; // Default to Resume Run when returning from an active run
+        homeIdx = 0;
         lastHasResume = hasResume;
       }
       if (homeIdx >= homeItems.length) homeIdx = 0;
@@ -853,131 +1458,12 @@ export function createMenuController(api) {
       topRightEl.append(scrapChip, refundBtn);
 
       const cat = GARAGE_CATS[garageCatIdx] || GARAGE_CATS[0];
-      const order = { available: 0, locked: 1, owned: 2 };
-      const allEntries = [];
-      for (const v of vehicles) {
-        const owned = isUnlocked(profile, v);
-        const eligible = isEligible(profile, v);
-        allEntries.push({ t: 'vehicle', cat: 'vehicle', name: v.name, state: owned ? 'owned' : eligible ? 'available' : 'locked', v, owned, eligible });
-      }
-      for (const g of garage) {
-        const n = profile.ranks[g.id] || 0;
-        const own = n >= g.max;
-        const gate = garageGate(profile, g);
-        const elig = gate ? gate.met : true;
-        allEntries.push({ t: 'garage', cat: g.slot ? 'slot' : 'stat', name: g.name, state: own ? 'owned' : elig ? 'available' : 'locked', g, n, gate, own });
-      }
-      allEntries.sort((a, b) => order[a.state] - order[b.state] || a.name.localeCompare(b.name));
-      const filtered = cat.id === 'all' ? allEntries : allEntries.filter((e) => e.cat === cat.id);
 
-      const { panel, body } = makeConsole(cat.name, {
+      const { panel, body, head } = makeConsole(cat.name, {
         count: `(${filtered.length} ITEMS)`,
         sub: 'Owned stat upgrades can be toggled ON / OFF',
       });
-      const grid = document.createElement('div');
-      grid.className = 'wk-garage-grid';
-      for (const e of filtered) {
-        const el = document.createElement('div');
-        el.className = 'garage-item' + (e.t === 'vehicle' ? ' vehicle-item' : '');
-        if (e.t === 'vehicle') {
-          const { v, owned, eligible } = e;
-          el.classList.toggle('maxed', owned);
-          el.classList.toggle('locked', !owned && !eligible);
-          const vhead = document.createElement('div');
-          vhead.className = 'garage-item-head';
-          const name = document.createElement('strong');
-          name.textContent = v.name;
-          vhead.append(icon(v.id), name);
-          const wdef = weapons.find((w) => w.id === v.weapon);
-          const d = document.createElement('small');
-          d.textContent = owned ? 'Owned' : eligible ? (wdef ? wdef.name : 'Weapon') : requirement(v);
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = owned ? 'OWNED' : eligible ? `${v.price.toLocaleString()} SCRAP` : 'LOCKED';
-          b.disabled = owned || !eligible || (!owned && profile.scrap < v.price);
-          b.addEventListener('click', () => {
-            if (!owned) {
-              showConfirmModal({
-                title: `Purchase ${v.name}`,
-                message: `Spend ${v.price.toLocaleString()} Scrap to add ${v.name} to your Garage?`,
-                confirmLabel: 'Purchase',
-                onConfirm: () => {
-                  if (!buyVehicle(profile, v.id)) return;
-                  profile.selected = v.id;
-                  api.ui('purchase');
-                  api.persist();
-                  render();
-                },
-              });
-              return;
-            }
-            profile.selected = v.id;
-            api.ui('vehicle_select');
-            api.persist();
-            render();
-          });
-          el.append(vhead, d, b);
-        } else {
-          const { g, n, gate, own } = e;
-          const isDis = profile.disabled.includes(g.id);
-          el.classList.toggle('maxed', own);
-          el.classList.toggle('disabled', n > 0 && isDis);
-          el.classList.toggle('locked', !own && gate && !gate.met);
-          const top = document.createElement('div');
-          top.className = 'garage-item-top';
-          const ghead = document.createElement('div');
-          ghead.className = 'garage-item-head';
-          const name = document.createElement('strong');
-          name.textContent = g.slot ? g.name : `${g.name} ${n}/${g.max}`;
-          ghead.append(icon(g.id), name);
-          const toggle = document.createElement('button');
-          toggle.type = 'button';
-          toggle.className = 'garage-toggle';
-          toggle.textContent = isDis ? 'OFF' : 'ON';
-          toggle.disabled = !n;
-          toggle.addEventListener('click', () => {
-            profile.disabled = isDis ? profile.disabled.filter((x) => x !== g.id) : [...profile.disabled, g.id];
-            api.ui(isDis ? 'toggle_on' : 'toggle_off');
-            api.persist();
-            render();
-          });
-          top.append(ghead, toggle);
-          let pips = null;
-          if (!g.slot && g.max > 1) {
-            pips = document.createElement('div');
-            pips.className = 'wk-rank-pips';
-            for (let i = 0; i < g.max; i++) {
-              const pip = document.createElement('span');
-              pip.className = 'wk-rank-pip' + (i < n ? ' is-filled' : '');
-              pips.append(pip);
-            }
-          }
-          const d = document.createElement('small');
-          if (g.slot) {
-            d.textContent = `+1 ${g.slot === 'weapon' ? 'Weapon' : 'Equipment'} slot${own ? ' · Owned' : ''}`;
-          } else {
-            const totalVal = Number((g.delta * n).toFixed(3));
-            d.textContent = `${g.delta > 0 ? '+' : ''}${g.delta}/rank${n > 0 ? ` · ${totalVal > 0 ? '+' : ''}${totalVal} total` : ''}`;
-          }
-          const b = document.createElement('button');
-          b.type = 'button';
-          if (n >= g.max) b.textContent = 'MAX';
-          else if (gate && !gate.met) b.textContent = 'LOCKED';
-          else b.append(icon('scrap'), document.createTextNode(' ' + cost(g, n).toLocaleString()));
-          b.disabled = n >= g.max || profile.scrap < cost(g, n) || (gate && !gate.met);
-          b.addEventListener('click', () => {
-            if (buy(profile, g.id)) {
-              api.ui('purchase');
-              api.persist();
-              render();
-            } else api.ui('invalid');
-          });
-          if (pips) el.append(top, pips, d, b);
-          else el.append(top, d, b);
-        }
-        grid.append(el);
-      }
-      body.append(grid);
+      renderGarageBody(body, profile, cat, api, showConfirmModal);
       contentEl.append(panel);
 
       const catAffordable = (catId) =>
@@ -994,7 +1480,9 @@ export function createMenuController(api) {
         onChange: (idx) => {
           garageCatIdx = idx;
           api.ui('tab_change');
-          render();
+          const newCat = GARAGE_CATS[garageCatIdx] || GARAGE_CATS[0];
+          body.replaceChildren();
+          renderGarageBody(body, profile, newCat, api, showConfirmModal);
         },
         accentColor: cat.accent,
       });
@@ -1041,7 +1529,7 @@ export function createMenuController(api) {
         pill.addEventListener('click', () => {
           unlockFilter.status = id;
           api.ui('tab_change');
-          render();
+          renderUnlocksBody(body, profile, unlockFilter);
         });
         statusPills.append(pill);
       }
@@ -1050,7 +1538,7 @@ export function createMenuController(api) {
       const hostWrap = document.createElement('div');
       hostWrap.className = 'wk-unlock-host';
       const host = document.createElement('div');
-      renderUnlockBoard(host, profile, unlockFilter, () => render());
+      renderUnlockBoard(host, profile, unlockFilter, () => renderUnlocksBody(body, profile, unlockFilter));
       hostWrap.append(host);
       body.append(hostWrap);
       contentEl.append(panel);
@@ -1061,7 +1549,7 @@ export function createMenuController(api) {
         activeIdx: catIdx,
         onChange: (idx) => {
           unlockFilter.category = unlockCategories[idx][0];
-          render();
+          renderUnlocksBody(body, profile, unlockFilter);
         },
       });
       contentEl.append(activeArc.element);
@@ -1075,7 +1563,7 @@ export function createMenuController(api) {
     if (tab === 'journal') {
       setHeader({ heading: 'JOURNAL', sub: 'FIELD ARCHIVE // RECIPES, ARSENAL & RUN LOGS', isSub: true });
 
-      for (const [label, value, cls] of [
+      for (const [lbl, val, cls] of [
         ['Runs', profile.runs.toLocaleString(), ''],
         ['Wins', profile.wins.toLocaleString(), 'is-green'],
         ['Best', `${Math.floor(profile.best / 60)}:${String(profile.best % 60).padStart(2, '0')}`, ''],
@@ -1084,7 +1572,7 @@ export function createMenuController(api) {
       ]) {
         const chip = document.createElement('div');
         chip.className = 'wk-chip-col dossier-panel chamfer-sm';
-        chip.innerHTML = `<small>${label}</small><strong class="${cls}">${value}</strong>`;
+        chip.innerHTML = `<small>${lbl}</small><strong class="${cls}">${val}</strong>`;
         topRightEl.append(chip);
       }
 
@@ -1092,174 +1580,7 @@ export function createMenuController(api) {
       const catIdx = Math.max(0, JOURNAL_CATS.findIndex((c) => c.id === jTab));
       const cat = JOURNAL_CATS[catIdx] || JOURNAL_CATS[0];
       const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
-      const grid = document.createElement('div');
-      grid.className = 'wk-journal-grid';
-
-      if (jTab === 'recipes') {
-        for (const r of recipes) {
-          const v = journalRecipeView(profile, r);
-          const row = document.createElement('div');
-          row.className = 'journal-row journal-recipe-row ' + (v.unlocked ? 'unlocked' : 'locked');
-          const nameLine = document.createElement('div');
-          nameLine.className = 'journal-recipe-line';
-          nameLine.append(icon(v.result.icon), document.createTextNode(v.result.name));
-          row.append(nameLine);
-          if (v.result.desc) {
-            const desc = document.createElement('div');
-            desc.className = 'journal-desc';
-            desc.textContent = v.result.desc;
-            row.append(desc);
-          }
-          const recipeLine = document.createElement('div');
-          recipeLine.className = 'journal-recipe-line';
-          const recipeLabel = document.createElement('div');
-          recipeLabel.className = 'journal-recipe';
-          const rLabel = document.createElement('span');
-          rLabel.className = 'journal-label';
-          rLabel.textContent = 'Recipe ';
-          recipeLabel.append(rLabel);
-          v.ingredients.forEach((ing) => {
-            const part = document.createElement('span');
-            part.className = 'journal-formula-part';
-            part.title = ing.available ? `${ing.name} (Rank ${ing.rank})` : 'Locked';
-            part.append(icon(ing.icon));
-            recipeLabel.append(part);
-          });
-          recipeLine.append(recipeLabel);
-          row.append(recipeLine);
-          grid.append(row);
-        }
-      } else if (jTab === 'weapons') {
-        const poolInfo = document.createElement('p');
-        poolInfo.className = 'journal-note';
-        poolInfo.textContent = `${weaponPool(profile).length} base weapons in pool · ${profile.discovered.length} discovered · ${profile.advanced.length} unlocked`;
-        grid.append(poolInfo);
-        for (const w of weapons) {
-          const v = journalWeaponView(profile, w);
-          const row = document.createElement('div');
-          row.className = 'journal-row journal-icon-row journal-weapon-row ' + (v.unlocked ? 'unlocked' : 'locked');
-          const name = document.createElement('strong');
-          name.textContent = v.name;
-          row.append(icon(v.icon), name);
-          if (v.desc) {
-            const desc = document.createElement('span');
-            desc.className = 'journal-desc-inline';
-            desc.textContent = v.desc;
-            row.append(desc);
-          }
-          const rank = document.createElement('small');
-          rank.className = 'journal-rank';
-          rank.textContent = `Max rank ${v.maxRank} · Overclock +${v.overclockRanks} at Lv ${v.overclockLevel}`;
-          row.append(rank);
-          if (v.modifiers?.length) {
-            const modifiers = document.createElement('small');
-            modifiers.className = 'journal-modifiers';
-            const mLabel = document.createElement('span');
-            mLabel.className = 'journal-label';
-            mLabel.textContent = 'Modifiers ';
-            modifiers.append(mLabel);
-            v.modifiers.forEach((m) => modifiers.append(icon(m.icon)));
-            row.append(modifiers);
-          }
-          grid.append(row);
-        }
-      } else if (jTab === 'equipment') {
-        for (const e of equipment) {
-          const v = journalEquipmentView(profile, e);
-          const row = document.createElement('div');
-          row.className = 'journal-row journal-icon-row journal-equipment-row ' + (v.unlocked ? 'unlocked' : 'locked');
-          const name = document.createElement('strong');
-          name.textContent = v.name;
-          const desc = document.createElement('span');
-          desc.className = 'journal-desc-inline';
-          desc.textContent = v.desc;
-          const rank = document.createElement('small');
-          rank.className = 'journal-rank';
-          rank.textContent = `Max rank ${v.maxRank}`;
-          row.append(icon(v.icon), name, desc, rank);
-          if (v.requirement) {
-            const details = document.createElement('details');
-            details.className = 'wk-prereq-details';
-            const summary = document.createElement('summary');
-            const count = v.prerequisites.length;
-            summary.textContent = count > 0
-              ? `▸ Compatible Weapons (${count})`
-              : '▸ Requires an unlocked compatible weapon';
-            details.addEventListener('toggle', () => {
-              if (count > 0) {
-                summary.textContent = `${details.open ? '▾' : '▸'} Compatible Weapons (${count})`;
-              }
-            });
-            details.append(summary);
-            if (count > 0) {
-              const iconWrap = document.createElement('div');
-              iconWrap.className = 'wk-prereq-icons';
-              v.prerequisites.forEach((pr) => iconWrap.append(icon(pr.icon)));
-              details.append(iconWrap);
-            }
-            row.append(details);
-          }
-          grid.append(row);
-        }
-      } else if (jTab === 'vehicles') {
-        for (const v of vehicles) {
-          const owned = isUnlocked(profile, v);
-          const p = document.createElement('div');
-          p.className = 'journal-row journal-icon-row' + (owned ? ' unlocked' : ' locked');
-          if (!owned) {
-            p.append(icon('lock'));
-            const q = document.createElement('span');
-            q.textContent = '???';
-            q.className = 'journal-name';
-            p.append(q);
-          } else {
-            const t = document.createElement('span');
-            t.textContent = v.name;
-            t.className = 'journal-name';
-            p.append(icon(v.id), t);
-          }
-          const w = weapons.find((x) => x.id === v.weapon);
-          if (w) p.append(icon(w.id));
-          grid.append(p);
-        }
-      } else if (jTab === 'stages') {
-        const orderedStages = [...stages].sort((a, b) => STAGE_ORDER.indexOf(a.id) - STAGE_ORDER.indexOf(b.id));
-        for (const st of orderedStages) {
-          for (const m of modes) {
-            const hist = profile.history.filter((h) => h.stage === st.id && h.mode === m.id);
-            const completed = hist.some((h) => h.victory);
-            const bestWrecks = Math.max(0, ...hist.map((h) => h.kills || 0));
-            const bestScrap = Math.max(0, ...hist.map((h) => h.scrap || 0));
-            const p = document.createElement('div');
-            p.className = 'journal-row journal-stage-row ' + (completed ? 'completed' : '');
-            const l1 = document.createElement('div');
-            l1.append(icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id), document.createTextNode(st.name));
-            const l2 = document.createElement('div');
-            l2.append(icon(m.id), document.createTextNode(m.name));
-            const stats = document.createElement('small');
-            stats.className = 'journal-stage-stats';
-            stats.textContent = `${completed ? 'COMPLETED' : 'Not completed'} • Best wrecks: ${bestWrecks.toLocaleString()} • Best scrap: ${bestScrap.toLocaleString()}`;
-            p.append(l1, l2, stats);
-            grid.append(p);
-          }
-        }
-      } else if (jTab === 'history') {
-        if (!profile.history.length) {
-          const p = document.createElement('p');
-          p.textContent = 'No completed runs yet.';
-          grid.append(p);
-        }
-        for (const run of profile.history) {
-          const p = document.createElement('div');
-          p.className = 'journal-row history-row';
-          const vName = vehicles.find((v) => v.id === run.vehicle)?.name || run.vehicle;
-          const tStr = `${Math.floor(run.time / 60)}:${String(run.time % 60).padStart(2, '0')}`;
-          p.innerHTML = `<strong>${vName}</strong><span>${tStr}</span><span>${run.kills.toLocaleString()} wrecks</span><span>+${run.scrap.toLocaleString()} Scrap</span>${run.victory ? '<span class="victory-tag">VICTORY</span>' : ''}`;
-          grid.append(p);
-        }
-      }
-
-      body.append(grid);
+      renderJournalBody(body, profile, jTab);
       contentEl.append(panel);
 
       activeArc = createArcZone({
@@ -1269,7 +1590,8 @@ export function createMenuController(api) {
         onChange: (idx) => {
           api.ui('tab_change');
           api.setJournalTab(JOURNAL_CATS[idx].id);
-          render();
+          body.replaceChildren();
+          renderJournalBody(body, profile, JOURNAL_CATS[idx].id);
         },
         accentColor: cat.accent,
       });
@@ -1286,69 +1608,7 @@ export function createMenuController(api) {
 
       const cat = HTP_CATS[htpCatIdx] || HTP_CATS[0];
       const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
-
-      if (cat.id === 'basics') {
-        const grid = document.createElement('div');
-        grid.className = 'wk-htp-grid';
-        for (const [num, heading, desc] of [
-          ['01', 'Drive', 'WASD or arrows to steer. On touch or mouse, press and hold a point on the road to steer toward it. Vehicles accelerate, brake and turn over time.'],
-          ['02', 'Boost', 'Hold Shift or the Nitro button while steering. Nitro drains during boost and recovers when you stop boosting.'],
-          ['03', 'Wreck & Collect', 'Weapons fire automatically. Drive near dropped XP to attract it. Avoid enemy contact, explosive warnings and road hazards.'],
-          ['04', 'Build & Evolve', 'Choose upgrades when you level up. Max out any one ingredient in an evolution recipe to unlock it at settlement. In a later run, max every ingredient and collect a salvage crate after 5 minutes.'],
-          ['05', 'Return to Garage', 'Earn Scrap from runs, spend it on finite Garage upgrades, and unlock vehicles and stages.'],
-        ]) {
-          const card = document.createElement('article');
-          card.className = 'wk-htp-card chamfer-sm';
-          card.innerHTML = `<span class="wk-htp-num">${num}</span><h3>${heading}</h3><p>${desc}</p>`;
-          grid.append(card);
-        }
-        const actions = document.createElement('div');
-        actions.className = 'wk-htp-actions';
-        actions.style.marginTop = '12px';
-        const practice = document.createElement('button');
-        practice.type = 'button';
-        practice.className = 'wk-btn-confirm chamfer-sm';
-        practice.textContent = 'Start Training Circuit';
-        practice.addEventListener('click', () => {
-          if (api.hasActiveRun()) {
-            showConfirmModal({
-              title: 'Start Training Circuit?',
-              message: 'Your current active run will be settled and ended.',
-              confirmLabel: 'Start Training',
-              onConfirm: () => api.startTraining(),
-            });
-            return;
-          }
-          api.startTraining();
-        });
-        actions.append(practice);
-        body.append(grid, actions);
-      } else if (cat.id === 'combat') {
-        const grid = document.createElement('div');
-        grid.className = 'wk-htp-grid';
-        for (const [num, heading, desc] of [
-          ['01', 'Overclocking', 'Base weapons cap at Rank 8. Reaching Level 25 unlocks Overclock, pushing weapons even further for late-stage pressure.'],
-          ['02', 'Unlocking Evolutions', 'Max out any single ingredient in a recipe during a run to unlock that evolution at settlement. Check Journal → Evolutions to plan builds.'],
-          ['03', 'Triggering Evolutions', 'In a later run, max every ingredient in an unlocked recipe and pick up an evolution-capable salvage crate (drops after 5 minutes).'],
-          ['04', 'Status Combos', 'Oil & fire spread slick damage zones, cold chills and shatters frozen targets, and shock chains between nearby traffic.'],
-          ['05', 'Telegraphs & Bosses', 'Red lanes mark committed charges. Amber/purple rings warn of bombs, mortars, or Nitro-jamming pulses. Dodging beats tanking.'],
-          ['06', 'XP & Salvage Crates', 'Stay close to dropped XP orbs to magnet them in. Purple elite crates can carry evolutions; gold crates carry upgrades & Scrap.'],
-        ]) {
-          const card = document.createElement('article');
-          card.className = 'wk-htp-card chamfer-sm';
-          card.innerHTML = `<span class="wk-htp-num">${num}</span><h3>${heading}</h3><p>${desc}</p>`;
-          grid.append(card);
-        }
-        body.append(grid);
-      } else if (cat.id === 'enemies') {
-        const wrap = document.createElement('div');
-        wrap.className = 'wk-htp-enemies';
-        const guide = renderEnemyGuide();
-        guide.open = true;
-        wrap.append(guide);
-        body.append(wrap);
-      }
-
+      renderHelpBody(body, cat);
       contentEl.append(panel);
 
       activeArc = createArcZone({
@@ -1358,7 +1618,8 @@ export function createMenuController(api) {
         onChange: (idx) => {
           htpCatIdx = idx;
           confirmResetPending = false;
-          render();
+          body.replaceChildren();
+          renderHelpBody(body, HTP_CATS[htpCatIdx]);
         },
         accentColor: cat.accent,
       });
@@ -1382,219 +1643,13 @@ export function createMenuController(api) {
         restoreBtn.addEventListener('click', () => {
           api.resetAudio();
           api.ui('confirm');
-          render();
+          renderOptionsBody(body, cat, api);
         });
         topRightEl.append(restoreBtn);
       }
 
       const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
-
-      if (cat.id === 'audio') {
-        const settings = api.getAudioSettings();
-        const stack = document.createElement('div');
-        stack.className = 'wk-options-stack';
-
-        const makeSlider = (key, label) => {
-          const row = document.createElement('div');
-          row.className = 'wk-opt-slider-row chamfer-sm';
-          const lbl = document.createElement('label');
-          lbl.textContent = label;
-          const input = document.createElement('input');
-          input.type = 'range';
-          input.min = '0';
-          input.max = '100';
-          input.step = '1';
-          input.value = String(Math.round((settings[key] ?? 0.5) * 100));
-          const val = document.createElement('span');
-          val.className = 'wk-opt-val';
-          val.textContent = `${input.value}%`;
-          input.addEventListener('input', () => {
-            val.textContent = `${input.value}%`;
-            const next = { ...api.getAudioSettings(), [key]: Number(input.value) / 100 };
-            api.setAudioSettings(next);
-          });
-          row.append(lbl, input, val);
-          return row;
-        };
-
-        stack.append(makeSlider('master', 'Master Volume'));
-        const grid = document.createElement('div');
-        grid.className = 'wk-opt-grid';
-        for (const [k, l] of [
-          ['engine', 'Engine'],
-          ['effects', 'Effects'],
-          ['music', 'Music'],
-          ['environment', 'Environment'],
-          ['interface', 'Interface'],
-          ['voice', 'Computer Voice'],
-        ]) {
-          grid.append(makeSlider(k, l));
-        }
-        stack.append(grid);
-
-        const makeToggle = (key, label, desc) => {
-          const isOn = Boolean(api.getAudioSettings()[key]);
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'wk-opt-toggle chamfer-sm' + (isOn ? ' is-on' : '');
-          btn.innerHTML = `<div><strong>${label}</strong><small>${desc}</small></div><span class="wk-switch-pill">${isOn ? 'ON' : 'OFF'}</span>`;
-          btn.addEventListener('click', () => {
-            const cur = Boolean(api.getAudioSettings()[key]);
-            api.setAudioSettings({ ...api.getAudioSettings(), [key]: !cur });
-            api.ui(!cur ? 'toggle_on' : 'toggle_off');
-            render();
-          });
-          return btn;
-        };
-
-        const toggles = document.createElement('div');
-        toggles.className = 'wk-opt-grid';
-        toggles.append(
-          makeToggle('announcements', 'Onboard Announcements', 'Voice callouts for evolutions and warnings.'),
-          makeToggle('muted', 'Mute All', 'Silence all game audio output.'),
-        );
-        stack.append(toggles);
-
-        const previewBar = document.createElement('div');
-        previewBar.className = 'wk-opt-preview-bar chamfer-sm';
-        const pills = document.createElement('div');
-        pills.className = 'wk-seg-pills';
-        for (const [val, txt] of [
-          ['engine', 'Engine'],
-          ['effects', 'FX'],
-          ['environment', 'Env'],
-          ['interface', 'UI'],
-          ['voice', 'Voice'],
-          ['music', 'Music'],
-        ]) {
-          const pill = document.createElement('button');
-          pill.type = 'button';
-          pill.className = 'wk-seg-pill chamfer-sm' + (previewCat === val ? ' is-active' : '');
-          pill.textContent = txt;
-          pill.addEventListener('click', () => {
-            previewCat = val;
-            for (const p of pills.children) p.classList.remove('is-active');
-            pill.classList.add('is-active');
-          });
-          pills.append(pill);
-        }
-        const pRight = document.createElement('div');
-        pRight.style.display = 'flex';
-        pRight.style.alignItems = 'center';
-        pRight.style.gap = '10px';
-        const status = document.createElement('span');
-        status.className = 'wk-opt-preview-status';
-        const eq = document.createElement('span');
-        eq.className = 'wk-eq';
-        eq.hidden = true;
-        eq.innerHTML = '<i></i><i></i><i></i><i></i>';
-        let eqTimer = null;
-        const playBtn = document.createElement('button');
-        playBtn.type = 'button';
-        playBtn.className = 'wk-btn-confirm chamfer-sm';
-        playBtn.textContent = 'Play Preview';
-        playBtn.addEventListener('click', async () => {
-          const result = await api.previewAudio(previewCat);
-          clearTimeout(eqTimer);
-          if (result === 'loading') {
-            eq.hidden = true;
-            status.textContent = 'Loading — click again.';
-          } else if (result === 'muted' || result === 'unavailable') {
-            eq.hidden = true;
-            status.textContent = 'Muted / unavailable.';
-          } else {
-            eq.hidden = false;
-            status.textContent = 'Playing…';
-            eqTimer = setTimeout(() => { eq.hidden = true; status.textContent = ''; }, 2800);
-          }
-        });
-        pRight.append(eq, status, playBtn);
-        previewBar.append(pills, pRight);
-        stack.append(previewBar);
-
-        body.append(stack);
-      } else if (cat.id === 'controls') {
-        const grid = document.createElement('div');
-        grid.className = 'wk-opt-grid';
-        for (const [action, keys] of [
-          ['Steer / Drive', 'WASD or Arrow Keys'],
-          ['Mouse / Touch Steer', 'Click & Hold Road'],
-          ['Nitro Boost', 'Shift'],
-          ['Pause / Resume', 'Esc'],
-          ['Menu Navigate', 'W / S  or  Wheel'],
-          ['Menu Confirm / Back', 'Enter  /  Esc'],
-          ['Perf Diagnostics', 'F3'],
-        ]) {
-          const card = document.createElement('div');
-          card.className = 'wk-keybind-card chamfer-sm';
-          card.innerHTML = `<span>${action}</span><kbd>${keys}</kbd>`;
-          grid.append(card);
-        }
-        body.append(grid);
-      } else {
-        const stack = document.createElement('div');
-        stack.className = 'wk-options-stack';
-
-        const tutCard = document.createElement('div');
-        tutCard.className = 'wk-htp-card chamfer-sm';
-        tutCard.innerHTML = '<h3>Tutorial Prompts</h3><p>Re-enable guided in-run callouts for steering, Nitro boost, and XP collection.</p>';
-        const tutRow = document.createElement('div');
-        tutRow.className = 'wk-htp-actions';
-        tutRow.style.marginTop = '12px';
-        const replay = document.createElement('button');
-        replay.type = 'button';
-        replay.className = 'wk-btn-back chamfer-sm';
-        replay.textContent = 'Enable Tutorial Prompts';
-        replay.addEventListener('click', () => {
-          api.enableTutorial();
-          replay.textContent = '✓ Tutorial Prompts Enabled';
-        });
-        tutRow.append(replay);
-        tutCard.append(tutRow);
-        stack.append(tutCard);
-
-        const danger = document.createElement('div');
-        danger.className = 'wk-htp-card is-danger chamfer-sm';
-        danger.innerHTML = '<h3>Reset All Progress</h3><p>Start as a new player. Permanently removes Scrap, purchases, unlocks, records, tutorial progress and audio preferences. Any active run is discarded.</p>';
-        const row = document.createElement('div');
-        row.className = 'wk-htp-actions';
-        row.style.marginTop = '14px';
-        const resetBtn = document.createElement('button');
-        resetBtn.type = 'button';
-        resetBtn.className = 'wk-btn-back chamfer-sm';
-        resetBtn.style.borderColor = '#dc2626';
-        resetBtn.style.color = '#fca5a5';
-        resetBtn.textContent = confirmResetPending ? 'Click Again to Confirm Reset' : 'Reset All Progress';
-        resetBtn.addEventListener('click', () => {
-          if (!confirmResetPending) {
-            confirmResetPending = true;
-            render();
-            return;
-          }
-          if (!resetWreckoning(localStorage)) {
-            document.querySelector('#save-status').textContent = 'Reset failed: local storage unavailable.';
-            return;
-          }
-          location.reload();
-        });
-        row.append(resetBtn);
-        if (confirmResetPending) {
-          const cancelBtn = document.createElement('button');
-          cancelBtn.type = 'button';
-          cancelBtn.className = 'wk-btn-back chamfer-sm';
-          cancelBtn.textContent = 'Cancel';
-          cancelBtn.addEventListener('click', () => {
-            confirmResetPending = false;
-            render();
-          });
-          row.append(cancelBtn);
-        }
-        danger.append(row);
-        stack.append(danger);
-
-        body.append(stack);
-      }
-
+      renderOptionsBody(body, cat, api);
       contentEl.append(panel);
 
       activeArc = createArcZone({
@@ -1605,7 +1660,8 @@ export function createMenuController(api) {
           optionsCatIdx = idx;
           confirmResetPending = false;
           api.stopAudioPreview?.();
-          render();
+          body.replaceChildren();
+          renderOptionsBody(body, OPTIONS_CATS[optionsCatIdx], api);
         },
         accentColor: cat.accent,
       });
