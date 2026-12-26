@@ -1862,27 +1862,6 @@ export function createMenuController(api) {
       const activeCat = unlockCategories[catIdx] || unlockCategories[0];
       const { panel, body, head } = makeConsole(activeCat[1]);
 
-      const statusPills = document.createElement('div');
-      statusPills.className = 'wk-seg-pills';
-      for (const [id, label] of [
-        ['all', 'All'],
-        ['ready', 'Ready'],
-        ['locked', 'Locked'],
-        ['complete', 'Done'],
-      ]) {
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = 'wk-seg-pill chamfer-sm' + (unlockFilter.status === id ? ' is-active' : '');
-        pill.textContent = label;
-        pill.addEventListener('click', () => {
-          unlockFilter.status = id;
-          api.ui('tab_change');
-          renderUnlocksBody(body, profile, unlockFilter, api);
-        });
-        statusPills.append(pill);
-      }
-      head.append(statusPills);
-
       const hostWrap = document.createElement('div');
       hostWrap.className = 'wk-unlock-host';
       const host = document.createElement('div');
