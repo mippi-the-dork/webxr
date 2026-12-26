@@ -509,7 +509,7 @@ function renderJournalBody(body, profile, jTab) {
       row.className = 'journal-row journal-icon-row journal-weapon-row ' + (v.unlocked ? 'unlocked' : 'locked');
       const name = document.createElement('strong');
       name.textContent = v.name;
-      p.append(icon(v.icon), name);
+      row.append(icon(v.icon), name);
       attachTooltip(icon(v.icon), {
         title: v.name,
         sections: [
@@ -636,9 +636,9 @@ function renderJournalBody(body, profile, jTab) {
         const t = document.createElement('span');
         t.textContent = v.name;
         t.className = 'journal-name';
+        const w = weapons.find((x) => x.id === v.weapon);
         const vIcon = icon(v.id);
         p.append(vIcon, t);
-        const w = weapons.find((x) => x.id === v.weapon);
         attachTooltip(vIcon, {
           title: v.name,
           sections: [
