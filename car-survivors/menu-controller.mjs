@@ -94,51 +94,46 @@ function makeConsole(title, { count = '', sub = '' } = {}) {
   return { panel, body, head };
 }
 
-function buildSummaryBars(profile, vv) {
+function buildSummaryBarsForVehicle(profile, vv) {
   const gb = garageBonus(profile);
-  const hv = handlingValues(vv, gb);
-  const tr = traits(vv.id);
-  const hp = Math.round((baseStats.hp || 100) + (vv.bonus.hp || 0) + (gb.hp || 0));
-  const spd = hv.topSpeed + (gb.speed || 0);
-  const acc = hv.acceleration + (gb.acceleration || 0);
-  const nitro = Math.max(10, 100 + (tr.nitroCapacity || 0) + (gb.nitroCapacity || 0));
 
-  let maxHp = 100, maxSpd = 15, maxAcc = 15, maxNitro = 100;
-  for (const r of vehicles) {
-    const rhv = handlingValues(r, gb);
-    const rtr = traits(r.id);
-    maxHp = Math.max(maxHp, Math.round((baseStats.hp || 100) + (r.bonus.hp || 0) + (gb.hp || 0)));
-    maxSpd = Math.max(maxSpd, rhv.topSpeed + (gb.speed || 0));
-    maxAcc = Math.max(maxAcc, rhv.acceleration + (gb.acceleration || 0));
-    maxNitro = Math.max(maxNitro, 100 + (rtr.nitroCapacity || 0) + (gb.nitroCapacity || 0));
+  // Compute averages across all vehicles for each stat
+  const averages = {};
+  for (const def of STAT_DEFS) {
+    let sum = 0;
+    for (const rv of vehicles) {
+      sum += def.compute(profile, rv, gb);
+    }
+    averages[def.id] = sum / vehicles.length;
   }
 
-  const rows = [
-    { label: 'Durability', icon: 'health', val: String(hp), pct: (hp / maxHp) * 100 },
-    { label: 'Top Speed', icon: 'velocity', val: spd.toFixed(1) + ' u/s', pct: (spd / maxSpd) * 100 },
-    { label: 'Accel', icon: 'acceleration', val: acc.toFixed(1), pct: (acc / maxAcc) * 100 },
-    { label: 'Nitro Tank', icon: 'nitro-tank', val: String(Math.round(nitro)), pct: (nitro / maxNitro) * 100 },
-  ];
-  return rows.map((r) => {
-    const card = document.createElement('div');
-    card.className = 'wk-sum-stat chamfer-sm';
-    const head = document.createElement('div');
-    head.className = 'wk-sum-head';
-    const lbl = document.createElement('span');
-    lbl.className = 'wk-sum-label';
-    lbl.append(icon(r.icon), document.createTextNode(r.label));
-    const val = document.createElement('span');
-    val.className = 'wk-sum-val';
-    val.textContent = r.val;
-    head.append(lbl, val);
-    const track = document.createElement('div');
-    track.className = 'wk-sum-track';
-    const fill = document.createElement('div');
-    fill.className = 'wk-sum-fill';
-    fill.style.width = `${Math.max(8, Math.min(100, r.pct)).toFixed(0)}%`;
-    track.append(fill);
-    card.append(head, track);
-    return card;
+  // Compute deviation from average for each stat for this vehicle
+  const deviations = [];
+  for (const def of STAT_DEFS) {
+    const val = def.compute(profile, vv, gb);
+    const avg = averages[def.id];
+    let deviation;
+    if (avg === 0) {
+      deviation = val === 0 ? 0 : Math.abs(val);
+    } else {
+      deviation = Math.abs(val - avg) / Math.abs(avg);
+    }
+    deviations.push({ id: def.id, short: def.short, icon: def.icon, val, deviation });
+  }
+
+  // Sort by deviation descending, take top 4
+  deviations.sort((a, b) => b.deviation - a.deviation);
+  const top4 = deviations.slice(0, 4);
+
+  return top4.map(d => {
+    const above = d.val > averages[d.id];
+    return {
+      label: d.short,
+      icon: d.icon,
+      val: typeof d.val === 'number' ? d.val.toFixed(1) : String(d.val),
+      pct: Math.min(100, Math.max(8, Math.round(d.deviation * 100))),
+      above,
+    };
   });
 }
 
@@ -876,6 +871,44 @@ const OPTIONS_CATS = [
   { id: 'save', name: 'Save Data', accent: '#f87171', sub: 'Manage tutorial prompts and local progression.' },
 ];
 
+// Per-vehicle stat definitions used for computing averages and "most different from average" summary bars.
+// Each entry: id, short label, icon id, and a compute function returning the raw numeric value.
+const STAT_DEFS = [
+  { id: 'hp', short: 'HP', icon: 'health', compute: (p, v, g) => Math.round((baseStats.hp || 100) + (v.bonus.hp || 0) + (g.hp || 0)) },
+  { id: 'armor', short: 'Armor', icon: 'armor', compute: (p, v, g) => Math.round((v.bonus.armor || 0) + (g.armor || 0)) },
+  { id: 'recovery', short: 'Regen', icon: 'regen', compute: (p, v, g) => parseFloat(((baseStats.recovery || 0) + (v.bonus.recovery || 0) + (g.recovery || 0)).toFixed(2)) },
+  { id: 'acceleration', short: 'Accel', icon: 'acceleration', compute: (p, v, g) => parseFloat((handlingValues(v, g).acceleration + (g.acceleration || 0)).toFixed(1)) },
+  { id: 'topSpeed', short: 'Speed', icon: 'velocity', compute: (p, v, g) => parseFloat((handlingValues(v, g).topSpeed + (g.speed || 0)).toFixed(1)) },
+  { id: 'braking', short: 'Brake', icon: 'brakes', compute: (p, v, g) => parseFloat((handlingValues(v, g).braking + (g.braking || 0)).toFixed(1)) },
+  { id: 'turning', short: 'Turn', icon: 'steering', compute: (p, v, g) => parseFloat((handlingValues(v, g).turning * (180 / Math.PI) + (g.turning || 0) * (180 / Math.PI)).toFixed(0)) },
+  { id: 'grip', short: 'Grip', icon: 'tires', compute: (p, v, g) => parseFloat(((handlingValues(v, g).grip || 0) + (g.grip || 0)).toFixed(2)) },
+  { id: 'mass', short: 'Mass', icon: 'weight', compute: (p, v, g) => parseFloat((traits(v.id).mass || 0).toFixed(2)) },
+  { id: 'nitroCapacity', short: 'Nitro', icon: 'nitro-tank', compute: (p, v, g) => Math.max(10, 100 + (traits(v.id).nitroCapacity || 0) + (g.nitroCapacity || 0)) },
+  { id: 'nitroEfficiency', short: 'N.Eff', icon: 'nitro-valve', compute: (p, v, g) => parseFloat(((traits(v.id).nitroEfficiency || 0) + (g.nitroEfficiency || 0)).toFixed(2)) },
+  { id: 'nitroRecharge', short: 'N.Reg', icon: 'nitro-pump', compute: (p, v, g) => parseFloat(((traits(v.id).nitroRecharge || 0) + (g.nitroRecharge || 0)).toFixed(2)) },
+  { id: 'boostPower', short: 'Boost', icon: 'boost-injector', compute: (p, v, g) => parseFloat((g.boostPower || 0).toFixed(2)) },
+  { id: 'shutdownDelay', short: 'Idle', icon: 'starter-motor', compute: (p, v, g) => parseFloat(((ignitionTraits(v.id).shutdownDelay || 0) + (g.shutdownDelay || 0)).toFixed(1)) },
+  { id: 'crankDuration', short: 'Crank', icon: 'starter-motor', compute: (p, v, g) => parseFloat(((ignitionTraits(v.id).crankDuration || 0) + (g.crankDuration || 0)).toFixed(2)) },
+  { id: 'firepower', short: 'Power', icon: 'gun', compute: (p, v, g) => parseFloat((g.firepower || 0).toFixed(2)) },
+  { id: 'cooldown', short: 'CD', icon: 'reload', compute: (p, v, g) => parseFloat((g.cooldown || 0).toFixed(2)) },
+  { id: 'amount', short: 'Amt', icon: 'amount', compute: (p, v, g) => parseFloat((g.amount || 0).toFixed(0)) },
+  { id: 'velocity', short: 'Vel', icon: 'velocity', compute: (p, v, g) => parseFloat((g.velocity || 0).toFixed(2)) },
+  { id: 'duration', short: 'Dur', icon: 'duration', compute: (p, v, g) => parseFloat((g.duration || 0).toFixed(2)) },
+  { id: 'area', short: 'Area', icon: 'area', compute: (p, v, g) => parseFloat((g.area || 0).toFixed(2)) },
+  { id: 'ramPower', short: 'Ram', icon: 'ram-bumper', compute: (p, v, g) => parseFloat((g.ramPower || 0).toFixed(2)) },
+  { id: 'impactResistance', short: 'ImpRes', icon: 'impact-cage', compute: (p, v, g) => parseFloat((g.impactResistance || 0).toFixed(2)) },
+  { id: 'magnet', short: 'Mag', icon: 'magnet', compute: (p, v, g) => parseFloat((g.magnet || 0).toFixed(2)) },
+  { id: 'luck', short: 'Luck', icon: 'luck', compute: (p, v, g) => parseFloat((g.luck || 0).toFixed(2)) },
+  { id: 'growth', short: 'XP', icon: 'growth', compute: (p, v, g) => parseFloat((g.growth || 0).toFixed(2)) },
+  { id: 'greed', short: 'Scrap', icon: 'greed', compute: (p, v, g) => parseFloat((g.greed || 0).toFixed(2)) },
+  { id: 'threat', short: 'Threat', icon: 'threat', compute: (p, v, g) => parseFloat((g.threat || 0).toFixed(2)) },
+  { id: 'density', short: 'Dens', icon: 'density', compute: (p, v, g) => parseFloat((g.density || 0).toFixed(0)) },
+  { id: 'revival', short: 'Lives', icon: 'revival', compute: (p, v, g) => parseFloat((g.revival || 0).toFixed(0)) },
+  { id: 'reroll', short: 'Reroll', icon: 'reroll', compute: (p, v, g) => parseFloat((g.reroll || 0).toFixed(0)) },
+  { id: 'skip', short: 'Skip', icon: 'skip', compute: (p, v, g) => parseFloat((g.skip || 0).toFixed(0)) },
+  { id: 'banish', short: 'Banish', icon: 'banish', compute: (p, v, g) => parseFloat((g.banish || 0).toFixed(0)) },
+];
+
 let previewCat = 'engine';
 
 const STAGE_ORDER = ['training', 'dead-end', 'scrap-city', 'terminal', 'gridlock', 'final'];
@@ -1197,7 +1230,28 @@ export function createMenuController(api) {
         } else {
           const bars = document.createElement('div');
           bars.className = 'wk-summary-bars';
-          bars.append(...buildSummaryBars(profile, v));
+          const barItems = buildSummaryBarsForVehicle(profile, v);
+          for (const item of barItems) {
+            const card = document.createElement('div');
+            card.className = 'wk-sum-stat chamfer-sm';
+            const head = document.createElement('div');
+            head.className = 'wk-sum-head';
+            const lbl = document.createElement('span');
+            lbl.className = 'wk-sum-label';
+            lbl.append(icon(item.icon), document.createTextNode(item.label));
+            const val = document.createElement('span');
+            val.className = 'wk-sum-val';
+            val.textContent = item.val;
+            head.append(lbl, val);
+            const track = document.createElement('div');
+            track.className = 'wk-sum-track';
+            const fill = document.createElement('div');
+            fill.className = 'wk-sum-fill ' + (item.above ? 'above' : 'below');
+            fill.style.width = `${item.pct}%`;
+            track.append(fill);
+            card.append(head, track);
+            bars.append(card);
+          }
           statsHost.append(bars);
         }
       };

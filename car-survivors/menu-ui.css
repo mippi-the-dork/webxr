@@ -1192,6 +1192,12 @@
   background: linear-gradient(90deg, #b86c14, #f5b95b);
   transition: width 0.25s ease;
 }
+.wk-sum-fill.above {
+  background: linear-gradient(90deg, #22c55e, #86efac);
+}
+.wk-sum-fill.below {
+  background: linear-gradient(90deg, #f87171, #fca5a5);
+}
 
 /* Labeled compact cell when expanded */
 .wk-stat-label {
