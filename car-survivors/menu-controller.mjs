@@ -931,6 +931,27 @@ function renderOptionsBody(body, cat, api, confirmResetPending) {
     tutCard.append(tutRow);
     stack.append(tutCard);
 
+    const camCard = document.createElement('div');
+    camCard.className = 'wk-htp-card chamfer-sm';
+    camCard.innerHTML = '<h3>Camera Mode</h3><p>Experimental third-person follow camera that orbits behind your vehicle like a racing-game chase cam.</p>';
+    const camRow = document.createElement('div');
+    camRow.className = 'wk-htp-actions';
+    camRow.style.marginTop = '12px';
+    const camBtn = document.createElement('button');
+    camBtn.type = 'button';
+    camBtn.className = 'wk-opt-toggle chamfer-sm' + (profile.cameraMode === 'follow' ? ' is-on' : '');
+    camBtn.innerHTML = `<div><strong>Follow Camera</strong><small>Third-person chase cam (experimental)</small></div><span class="wk-switch-pill">${profile.cameraMode === 'follow' ? 'ON' : 'OFF'}</span>`;
+    camBtn.addEventListener('click', () => {
+      profile.cameraMode = profile.cameraMode === 'follow' ? 'fixed' : 'follow';
+      api.persist();
+      camBtn.className = 'wk-opt-toggle chamfer-sm' + (profile.cameraMode === 'follow' ? ' is-on' : '');
+      camBtn.querySelector('.wk-switch-pill').textContent = profile.cameraMode === 'follow' ? 'ON' : 'OFF';
+      renderOptionsBody(body, cat, api);
+    });
+    camRow.append(camBtn);
+    camCard.append(camRow);
+    stack.append(camCard);
+
     const danger = document.createElement('div');
     danger.className = 'wk-htp-card is-danger chamfer-sm';
     danger.innerHTML = '<h3>Reset All Progress</h3><p>Start as a new player. Permanently removes Scrap, purchases, unlocks, records, tutorial progress and audio preferences. Any active run is discarded.</p>';
