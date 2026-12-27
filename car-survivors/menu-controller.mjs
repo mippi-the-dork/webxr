@@ -953,6 +953,40 @@ function renderOptionsBody(body, cat, api, confirmResetPending) {
     camCard.append(camRow);
     stack.append(camCard);
 
+    const makeCamSlider = (key, label, min, max, defaultVal) => {
+      const row = document.createElement('div');
+      row.className = 'wk-opt-slider-row chamfer-sm';
+      row.style.marginTop = '10px';
+      const lbl = document.createElement('label');
+      lbl.textContent = label;
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = '0';
+      input.max = '100';
+      input.step = '1';
+      const pct = Math.round(((profile[key] ?? defaultVal) - min) / (max - min) * 100);
+      input.value = String(pct);
+      const val = document.createElement('span');
+      val.className = 'wk-opt-val';
+      val.textContent = String(Math.round((profile[key] ?? defaultVal) * 10) / 10);
+      input.addEventListener('input', () => {
+        const pct = Number(input.value);
+        const v = min + (pct / 100) * (max - min);
+        profile[key] = Math.round(v * 10) / 10;
+        val.textContent = String(profile[key]);
+        api.persist();
+      });
+      row.append(lbl, input, val);
+      return row;
+    };
+
+    stack.append(
+      makeCamSlider('cameraDistance', 'Follow Distance', 5, 25, 13),
+      makeCamSlider('cameraHeight', 'Camera Height (Pitch)', 3, 15, 8),
+      makeCamSlider('cameraRotLag', 'Rotational Lag', 2, 20, 10),
+      makeCamSlider('cameraLinLag', 'Linear Lag', 2, 20, 10),
+    );
+
     const danger = document.createElement('div');
     danger.className = 'wk-htp-card is-danger chamfer-sm';
     danger.innerHTML = '<h3>Reset All Progress</h3><p>Start as a new player. Permanently removes Scrap, purchases, unlocks, records, tutorial progress and audio preferences. Any active run is discarded.</p>';

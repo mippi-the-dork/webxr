@@ -32,29 +32,27 @@ export function roadCameraIntent(camera,p,target){return targetIntent(p,target,c
 
 // Experimental third-person follow camera: orbits behind and above the vehicle,
 // rotating with its yaw like a traditional racing-game chase cam.
-export function createFollowCamera(p,{distance=13,height=8,lookAhead=.22,followRate=10,maxLead=7}={}){
+export function createFollowCamera(p,{distance=13,height=8,rotLag=10,linLag=10,maxLead=7}={}){
   const yaw=p.yaw||0;
-  const lead=Math.max(0,p.velocity||0)*lookAhead;
+  const lead=Math.max(0,p.velocity||0)*.22;
   return {
     x:p.x,z:p.z,
     angle:Math.PI/2-yaw,
     distance,height,
-    lookAhead,followRate,maxLead,
+    rotLag,linLag,maxLead,
     _lead:lead,
   };
 }
 export function updateFollowCamera(camera,p,dt){
   const t=Math.max(0,dt);
   const yaw=p.yaw||0;
-  const lead=Math.min(camera.maxLead,Math.max(0,p.velocity||0)*camera.lookAhead);
+  const lead=Math.min(camera.maxLead,Math.max(0,p.velocity||0)*.22);
   const targetAngle=Math.PI/2-yaw;
-  const a=1-Math.exp(-camera.followRate*t);
-  // Smoothly rotate camera angle to stay behind the vehicle
+  const a=1-Math.exp(-camera.rotLag*t);
   let diff=targetAngle-camera.angle;
   while(diff>Math.PI)diff-=Math.PI*2;
   while(diff<-Math.PI)diff+=Math.PI*2;
   camera.angle+=diff*a;
-  // Smoothly track the vehicle position with a little lead
   camera.x+=(p.x-camera.x)*a;
   camera.z+=(p.z-camera.z)*a;
   camera._lead=lead;
