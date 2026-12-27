@@ -981,10 +981,10 @@ function renderOptionsBody(body, cat, api, confirmResetPending) {
     };
 
     stack.append(
-      makeCamSlider('cameraDistance', 'Follow Distance', 5, 25, 13),
-      makeCamSlider('cameraHeight', 'Camera Height (Pitch)', 3, 15, 8),
-      makeCamSlider('cameraRotLag', 'Rotational Lag', 2, 20, 10),
-      makeCamSlider('cameraLinLag', 'Linear Lag', 2, 20, 10),
+      makeCamSlider('cameraDistance', 'Follow Distance', 4, 40, 13),
+      makeCamSlider('cameraHeight', 'Camera Height (Pitch)', 2, 20, 8),
+      makeCamSlider('cameraRotLag', 'Rotational Lag', 1, 30, 10),
+      makeCamSlider('cameraLinLag', 'Linear Lag', 1, 30, 10),
     );
 
     const danger = document.createElement('div');

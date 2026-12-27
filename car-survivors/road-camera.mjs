@@ -48,13 +48,14 @@ export function updateFollowCamera(camera,p,dt){
   const yaw=p.yaw||0;
   const lead=Math.min(camera.maxLead,Math.max(0,p.velocity||0)*.22);
   const targetAngle=Math.PI/2-yaw;
-  const a=1-Math.exp(-camera.rotLag*t);
+  const aRot=1-Math.exp(-camera.rotLag*t);
+  const aLin=1-Math.exp(-camera.linLag*t);
   let diff=targetAngle-camera.angle;
   while(diff>Math.PI)diff-=Math.PI*2;
   while(diff<-Math.PI)diff+=Math.PI*2;
-  camera.angle+=diff*a;
-  camera.x+=(p.x-camera.x)*a;
-  camera.z+=(p.z-camera.z)*a;
+  camera.angle+=diff*aRot;
+  camera.x+=(p.x-camera.x)*aLin;
+  camera.z+=(p.z-camera.z)*aLin;
   camera._lead=lead;
   return camera;
 }
