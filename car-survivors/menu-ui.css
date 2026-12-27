@@ -1711,7 +1711,7 @@
   bottom: 16px;
   height: 148px;
   z-index: 28;
-  padding: 10px 12px;
+  padding: 10px 12px 20px;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -1794,7 +1794,6 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   flex: 1 1 auto;
-  margin-bottom: 14px;
 }
 
 .wk-mode-btn {
