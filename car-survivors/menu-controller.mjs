@@ -1791,6 +1791,7 @@ export function createMenuController(api) {
         count: `(${filtered.length} ITEMS)`,
         sub: 'Owned stat upgrades can be toggled ON / OFF',
       });
+      const gTitle = head.querySelector('h2');
       renderGarageBody(body, profile, cat, api, showConfirmModal);
       contentEl.append(panel);
 
@@ -1809,6 +1810,7 @@ export function createMenuController(api) {
           garageCatIdx = idx;
           api.ui('tab_change');
           const newCat = GARAGE_CATS[garageCatIdx] || GARAGE_CATS[0];
+          gTitle.textContent = newCat.name;
           body.replaceChildren();
           renderGarageBody(body, profile, newCat, api, showConfirmModal);
         },
@@ -1915,7 +1917,8 @@ export function createMenuController(api) {
       setHeader({ heading: 'HOW TO PLAY', sub: 'FIELD MANUAL // CONTROLS & ENEMY INTEL', isSub: true });
 
       const cat = HTP_CATS[htpCatIdx] || HTP_CATS[0];
-      const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
+      const { panel, body, head } = makeConsole(cat.name, { sub: cat.sub });
+      const hTitle = head.querySelector('h2');
       renderHelpBody(body, cat);
       contentEl.append(panel);
 
@@ -1926,6 +1929,7 @@ export function createMenuController(api) {
         onChange: (idx) => {
           htpCatIdx = idx;
           confirmResetPending = false;
+          hTitle.textContent = HTP_CATS[htpCatIdx].name;
           body.replaceChildren();
           renderHelpBody(body, HTP_CATS[htpCatIdx]);
         },
@@ -1956,7 +1960,8 @@ export function createMenuController(api) {
         topRightEl.append(restoreBtn);
       }
 
-      const { panel, body } = makeConsole(cat.name, { sub: cat.sub });
+      const { panel, body, head } = makeConsole(cat.name, { sub: cat.sub });
+      const oTitle = head.querySelector('h2');
       renderOptionsBody(body, cat, api);
       contentEl.append(panel);
 
@@ -1968,6 +1973,7 @@ export function createMenuController(api) {
           optionsCatIdx = idx;
           confirmResetPending = false;
           api.stopAudioPreview?.();
+          oTitle.textContent = OPTIONS_CATS[optionsCatIdx].name;
           body.replaceChildren();
           renderOptionsBody(body, OPTIONS_CATS[optionsCatIdx], api, confirmResetPending);
         },
