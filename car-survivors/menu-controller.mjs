@@ -1550,7 +1550,6 @@ export function createMenuController(api) {
 
     // ==================== STAGE & MODE SELECT ====================
     if (tab === 'stages') {
-      api.preloadStages();
       const orderedStages = [...stages].sort((a, b) => STAGE_ORDER.indexOf(a.id) - STAGE_ORDER.indexOf(b.id));
       let stageIdx = Math.max(0, orderedStages.findIndex((s) => s.id === profile.stage));
       const curRig = vehicles.find((v) => v.id === profile.selected) || vehicles[0];
@@ -1843,6 +1842,8 @@ export function createMenuController(api) {
       const activeCat = unlockCategories[catIdx] || unlockCategories[0];
       const { panel, body, head } = makeConsole(activeCat[1]);
 
+      const uTitle = head.querySelector('h2');
+
       renderUnlocksBody(body, profile, unlockFilter, api);
       contentEl.append(panel);
 
@@ -1852,6 +1853,7 @@ export function createMenuController(api) {
         activeIdx: catIdx,
         onChange: (idx) => {
           unlockFilter.category = unlockCategories[idx][0];
+          uTitle.textContent = unlockCategories[idx][1];
           renderUnlocksBody(body, profile, unlockFilter, api);
         },
       });
