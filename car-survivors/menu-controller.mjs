@@ -767,6 +767,7 @@ function renderHelpBody(body, cat) {
 
 function renderOptionsBody(body, cat, api, confirmResetPending) {
   body.replaceChildren();
+  const profile = api.getProfile();
   if (cat.id === 'audio') {
     const settings = api.getAudioSettings();
     const stack = document.createElement('div');
