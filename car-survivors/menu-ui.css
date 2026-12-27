@@ -1794,6 +1794,7 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
   flex: 1 1 auto;
+  margin-bottom: 14px;
 }
 
 .wk-mode-btn {
