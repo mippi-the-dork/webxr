@@ -33,6 +33,14 @@ const LOGO_MAP = {
   roadkill: 'Roadkill',
   undertaker: 'Undertaker',
   wrecker: 'Wrecker',
+  jackpot: 'Jackpot',
+  detention: 'Detention',
+  'hell-rider': 'Theghost',
+  'fast-food': 'Pepto',
+  buzzkill: 'Buzzkill',
+  'short-circuit': 'Shortcircuit',
+  'hot-water': 'Hotwater',
+  'delivery-doom': 'Prime',
 };
 
 function vehicleLogoPath(vehicleId) {
