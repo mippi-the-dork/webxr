@@ -95,13 +95,13 @@ body{user-select:none;-webkit-user-select:none}input,textarea,[contenteditable]:
 
 .weapon-comparison{display:grid;gap:3px;padding:5px 0}.weapon-comparison-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-size:12px;color:#d8cfc9}.comparison-value{font-variant-numeric:tabular-nums;color:#f1dfbd;white-space:nowrap;font-weight:600}
 
-.game-tooltip{position:fixed;z-index:1000;width:max-content;max-width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:hidden;box-sizing:border-box;display:grid;gap:9px;padding:12px;background:#211b24f8;border:1px solid #a58a76;border-radius:6px;box-shadow:0 6px 22px #000a;color:#f3e5d9;font:13px/1.4 system-ui,sans-serif;text-align:left;pointer-events:none;overflow-wrap:anywhere}.game-tooltip[hidden]{display:none}.game-tooltip>strong{font-size:15px;color:#f1dfbd}.game-tooltip>div{display:grid;gap:3px}.game-tooltip small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#c8ab91}.game-tooltip span{white-space:pre-line}
+.game-tooltip{position:fixed;z-index:1000;width:max-content;max-width:min(320px,calc(100vw - 16px));max-height:calc(100dvh - 16px);overflow:hidden;box-sizing:border-box;display:grid;gap:9px;padding:12px;background:var(--wk-panel-bg);border:1px solid var(--wk-panel-border);border-radius:6px;box-shadow:0 6px 22px #000a;color:var(--wk-bone);font:13px/1.4 var(--wk-font-mono);text-align:left;pointer-events:none;overflow-wrap:anywhere}.game-tooltip[hidden]{display:none}.game-tooltip>strong{font-size:15px;color:var(--wk-bone)}.game-tooltip>div{display:grid;gap:3px}.game-tooltip small{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--wk-muted)}.game-tooltip span{white-space:pre-line}
 
 .upgrade-evolution .evolution-ingredient{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:center;gap:7px;padding:4px 0;letter-spacing:0}.ingredient-icon{display:grid;place-items:center;width:28px;height:28px;border:1px solid #a58a76;border-radius:4px;background:#211b24;color:#e8c27a}.ingredient-icon svg{width:21px;height:21px}.ingredient-detail{display:grid;gap:1px}.ingredient-rank{font-variant-numeric:tabular-nums}.ingredient-status{font-size:10px;text-align:right;max-width:95px}.missing .ingredient-icon{opacity:.45;border-style:dashed}.missing .ingredient-status{color:#c3b7bc}.owned .ingredient-status{color:#d8c7a8}.complete .ingredient-status{color:#b6d7c4}.completes-next .ingredient-status{color:#f2d492}
 
 .upgrade-option{position:relative}.upgrade-option .upgrade-card{padding-right:44px!important}.upgrade-option .upgrade-info{position:absolute;right:7px;top:7px;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;margin:0;display:grid;place-items:center;font-size:19px;line-height:1;color:#e8c9a5;background:#211b24;border:1px solid #a58a76;border-radius:5px}.upgrade-info:focus-visible{outline:2px solid #ebc47f;outline-offset:2px}@media(pointer:coarse){.upgrade-option .upgrade-card{padding-right:54px!important}.upgrade-option .upgrade-info{width:44px;height:44px}}
 
-.game-tooltip.pinned{pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding-right:42px}.tooltip-close{position:absolute;top:5px;right:5px;width:32px;height:32px;min-height:32px;padding:0;font-size:22px;line-height:1;background:#302735;color:#f3e5d9;border:1px solid #a58a76;border-radius:4px}@media(pointer:coarse){.tooltip-close{width:44px;height:44px}.game-tooltip.pinned{padding-right:56px}}
+.game-tooltip.pinned{pointer-events:auto;overflow:auto;overscroll-behavior:contain;padding-right:42px}.tooltip-close{position:absolute;top:5px;right:5px;width:32px;height:32px;min-height:32px;padding:0;font-size:22px;line-height:1;background:rgba(48, 39, 53, 0.9);color:var(--wk-bone);border:1px solid var(--wk-panel-border);border-radius:4px}@media(pointer:coarse){.tooltip-close{width:44px;height:44px}.game-tooltip.pinned{padding-right:56px}}
 
 .ingredient-strip{display:flex;flex-wrap:wrap;gap:6px;margin:3px 0}.ingredient-tile{display:grid;justify-items:center;align-content:start;gap:2px;flex:1 1 70px;max-width:112px;min-width:0;text-align:center;line-height:1.15}.ingredient-tile .ingredient-icon{position:relative;width:34px;height:34px}.ingredient-tile .ingredient-icon svg{width:24px;height:24px}.ingredient-marker{position:absolute;right:-5px;top:-5px;min-width:14px;height:14px;padding:0 2px;display:grid;place-items:center;background:#211b24;border:1px solid #a58a76;border-radius:4px;font-size:10px;color:#d8c7a8}.ingredient-tile.is-missing .ingredient-icon{border-style:dashed}.ingredient-tile.is-missing .ingredient-icon svg{opacity:.4}.ingredient-tile.complete .ingredient-icon,.ingredient-tile.complete .ingredient-marker{border-color:#b6d7c4;color:#b6d7c4}.ingredient-tile.completes-next .ingredient-icon,.ingredient-tile.completes-next .ingredient-marker{border-color:#f2d492;color:#f2d492}.ingredient-name{font-size:10px;overflow-wrap:anywhere;color:#e5d5c8}.ingredient-tile .ingredient-rank{font-size:11px;color:#e8c9a5}.ingredient-tile.is-missing .ingredient-name{color:#b5a8af}
 
@@ -159,8 +159,8 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 #hud-weapons .equipment-slot.evolved.overclock,#hud-weapons .equipment-slot.evolved.overclock svg{color:#ff72ce;border-color:#ff72ce}
 .game-tooltip{max-width:min(380px,calc(100vw - 16px))}
 .game-tooltip .tooltip-recipes{display:grid;gap:8px}
-.tooltip-recipe{display:grid;gap:6px;padding:7px;border:1px solid #806a9a;border-radius:5px;background:#2c233b}
-.tooltip-recipe.ready{border-color:#d8b96b;background:#393021}
+.tooltip-recipe{display:grid;gap:6px;padding:7px;border:1px solid var(--wk-panel-border);border-radius:5px;background:var(--wk-panel-bg)}
+.tooltip-recipe.ready{border-color:var(--wk-amber);background:rgba(57, 48, 33, 0.9)}
 .recipe-heading{display:flex;align-items:center;gap:8px}
 .recipe-heading .result-icon{width:36px;height:36px;color:#e6c9ff;flex:none}
 .recipe-heading .result-icon svg{width:25px;height:25px}
@@ -169,9 +169,9 @@ button,a,canvas,.equipment-slot{-webkit-user-select:none;user-select:none;-webki
 .game-tooltip .recipe-title small,.game-tooltip .ingredient-status{text-transform:none;letter-spacing:0}
 .recipe-ingredients{display:grid;gap:4px}
 .recipe-ingredient{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:7px;align-items:center}
-.recipe-ingredient .ingredient-icon{position:relative;color:#e8c27a}
-.recipe-ingredient .ingredient-name{font-size:12px}
-.recipe-ingredient .ingredient-status{text-align:left;max-width:none;font-size:10px}
+.recipe-ingredient .ingredient-icon{position:relative;color:var(--wk-amber)}
+.recipe-ingredient .ingredient-name{font-size:12px;color:var(--wk-bone)}
+.recipe-ingredient .ingredient-status{text-align:left;max-width:none;font-size:10px;color:var(--wk-muted)}
 .recipe-ingredient .ingredient-rank{font-size:11px;color:#ead0b2;font-variant-numeric:tabular-nums}
 .recipe-ingredient.is-missing .ingredient-icon{border-style:dashed}
 .recipe-ingredient.is-missing .ingredient-icon svg{opacity:.45}
