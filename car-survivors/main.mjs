@@ -1,5 +1,5 @@
 import {createMenuController} from './menu-controller.mjs';
-import {attachTooltip} from './hud.mjs';
+import {attachTooltip} from './tooltips.mjs';
 import {presentationCamera} from './impact-feedback.mjs';
 import {createQAMenu} from './qa-menu.mjs';
 import {installQAHold} from './qa-hold.mjs';
