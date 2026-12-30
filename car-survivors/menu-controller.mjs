@@ -548,12 +548,18 @@ function renderJournalBody(body, profile, jTab) {
       rLabel.className = 'journal-label';
       rLabel.textContent = 'Recipe ';
       recipeLabel.append(rLabel);
-      v.ingredients.forEach((ing) => {
+      v.ingredients.forEach((ing, ingIdx) => {
         const part = document.createElement('span');
         part.className = 'journal-formula-part';
         part.title = ing.available ? `${ing.name} (Rank ${ing.rank})` : 'Locked';
         part.append(iconSquare(ing.icon));
         recipeLabel.append(part);
+        if (ingIdx < v.ingredients.length - 1) {
+          const plus = document.createElement('span');
+          plus.className = 'journal-formula-plus';
+          plus.textContent = '+';
+          recipeLabel.append(plus);
+        }
       });
       recipeLine.append(recipeLabel);
       row.append(recipeLine);

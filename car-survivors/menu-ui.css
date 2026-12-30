@@ -1281,6 +1281,29 @@
   color: var(--wk-amber);
 }
 
+.journal-recipe {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--wk-bone);
+}
+
+.journal-formula-part {
+  display: inline-flex;
+  align-items: center;
+}
+
+.journal-formula-part svg {
+  color: var(--wk-amber);
+}
+
+.journal-formula-plus {
+  font-family: var(--wk-font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wk-muted);
+}
+
 /* Full-screen Options Tab (custom sliders & game toggle switches) */
 .wk-options-stack {
   display: flex;
