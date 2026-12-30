@@ -4,7 +4,7 @@
  */
 
 import { createArcZone } from './menu-arc.mjs';
-import { icon } from './hud.mjs';
+import { icon, iconSquare } from './hud.mjs';
 import { attachTooltip } from './tooltips.mjs';
 import { vehicles, garage, isUnlocked, isEligible, buyVehicle, requirement, buy, refund, cost, garageBonus, garageGate, slotCounts, resetWreckoning } from './profile.mjs';
 import { stages, modes, available, stageById, modeById } from './stages.mjs';
@@ -277,10 +277,10 @@ function buildStatsCells(profile, vv) {
     lbl.textContent = cell.short;
     const sp = document.createElement('span');
     sp.textContent = String(cell.val);
-    const ico = icon(cell.icon);
-    el.append(ico, lbl, sp);
+    const icoWrap = iconSquare(cell.icon);
+    el.append(icoWrap, lbl, sp);
     const desc = STAT_DESC[cell.id] || '';
-    attachTooltip(ico, {
+    attachTooltip(icoWrap, {
       title: cell.short,
       sections: [
         { text: desc },
@@ -328,10 +328,10 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       vhead.className = 'garage-item-head';
       const name = document.createElement('strong');
       name.textContent = v.name;
-      const vIcon = icon(v.id);
-      vhead.append(vIcon, name);
+      const vIconWrap = iconSquare(v.id);
+      vhead.append(vIconWrap, name);
       const wdef = weapons.find((w) => w.id === v.weapon);
-      attachTooltip(vIcon, {
+      attachTooltip(vIconWrap, {
         title: v.name,
         sections: [
           { text: v.desc || 'No description available.' },
@@ -394,9 +394,9 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       ghead.className = 'garage-item-head';
       const name = document.createElement('strong');
       name.textContent = g.slot ? g.name : `${g.name} ${n}/${g.max}`;
-      const gIcon = icon(g.id);
-      ghead.append(gIcon, name);
-      attachTooltip(gIcon, {
+      const gIconWrap = iconSquare(g.id);
+      ghead.append(gIconWrap, name);
+      attachTooltip(gIconWrap, {
         title: g.name,
         sections: [
           { label: 'Type', text: g.slot ? `${g.slot.charAt(0).toUpperCase() + g.slot.slice(1)} Slot` : 'Stat Upgrade' },
@@ -445,7 +445,7 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       b.type = 'button';
       if (n >= g.max) b.textContent = 'MAX';
       else if (gate && !gate.met) b.textContent = 'LOCKED';
-      else b.append(icon('scrap'), document.createTextNode(' ' + cost(g, n).toLocaleString()));
+      else b.append(iconSquare('scrap'), document.createTextNode(' ' + cost(g, n).toLocaleString()));
       b.disabled = n >= g.max || profile.scrap < cost(g, n) || (gate && !gate.met);
       const btnDesc = n >= g.max
         ? 'This upgrade is at maximum rank.'
@@ -532,7 +532,7 @@ function renderJournalBody(body, profile, jTab) {
       row.className = 'journal-row journal-recipe-row ' + (v.unlocked ? 'unlocked' : 'locked');
       const nameLine = document.createElement('div');
       nameLine.className = 'journal-recipe-line';
-      nameLine.append(icon(v.result.icon), document.createTextNode(v.result.name));
+      nameLine.append(iconSquare(v.result.icon), document.createTextNode(v.result.name));
       row.append(nameLine);
       if (v.result.desc) {
         const desc = document.createElement('div');
@@ -552,7 +552,7 @@ function renderJournalBody(body, profile, jTab) {
         const part = document.createElement('span');
         part.className = 'journal-formula-part';
         part.title = ing.available ? `${ing.name} (Rank ${ing.rank})` : 'Locked';
-        part.append(icon(ing.icon));
+        part.append(iconSquare(ing.icon));
         recipeLabel.append(part);
       });
       recipeLine.append(recipeLabel);
@@ -570,8 +570,9 @@ function renderJournalBody(body, profile, jTab) {
       row.className = 'journal-row journal-icon-row journal-weapon-row ' + (v.unlocked ? 'unlocked' : 'locked');
       const name = document.createElement('strong');
       name.textContent = v.name;
-      row.append(icon(v.icon), name);
-      attachTooltip(icon(v.icon), {
+      const vIconWrap = iconSquare(v.icon);
+      row.append(vIconWrap, name);
+      attachTooltip(vIconWrap, {
         title: v.name,
         sections: [
           { text: v.desc || 'No description available.' },
@@ -600,7 +601,7 @@ function renderJournalBody(body, profile, jTab) {
         details.append(summary);
         const iconWrap = document.createElement('div');
         iconWrap.className = 'wk-prereq-icons';
-        v.modifiers.forEach((m) => iconWrap.append(icon(m.icon)));
+        v.modifiers.forEach((m) => iconWrap.append(iconSquare(m.icon)));
         details.append(iconWrap);
         row.append(details);
       grid.append(row);
@@ -619,9 +620,9 @@ function renderJournalBody(body, profile, jTab) {
       rank.className = 'journal-rank';
       rank.textContent = `Max rank ${v.maxRank}`;
       row.append(name, desc, rank);
-      const eIcon = icon(v.icon);
-      row.insertBefore(eIcon, name);
-      attachTooltip(eIcon, {
+      const eIconWrap = iconSquare(v.icon);
+      row.insertBefore(eIconWrap, name);
+      attachTooltip(eIconWrap, {
         title: v.name,
         sections: [
           { text: v.desc || 'No description available.' },
@@ -647,9 +648,9 @@ function renderJournalBody(body, profile, jTab) {
           const iconWrap = document.createElement('div');
           iconWrap.className = 'wk-prereq-icons';
           v.prerequisites.forEach((pr) => {
-            const prIcon = icon(pr.icon);
-            iconWrap.append(prIcon);
-            attachTooltip(prIcon, {
+            const prIconWrap = iconSquare(pr.icon);
+            iconWrap.append(prIconWrap);
+            attachTooltip(prIconWrap, {
               title: pr.name || pr.id,
               sections: [
                 { label: 'Weapon', text: pr.name || pr.id },
@@ -669,7 +670,7 @@ function renderJournalBody(body, profile, jTab) {
       const p = document.createElement('div');
       p.className = 'journal-row journal-icon-row' + (owned ? ' unlocked' : ' locked');
       if (!owned) {
-        p.append(icon('lock'));
+        p.append(iconSquare('lock'));
         const q = document.createElement('span');
         q.textContent = '???';
         q.className = 'journal-name';
@@ -678,9 +679,9 @@ function renderJournalBody(body, profile, jTab) {
         const t = document.createElement('span');
         t.textContent = v.name;
         t.className = 'journal-name';
-        const vIcon = icon(v.id);
-        p.append(vIcon, t);
-        attachTooltip(vIcon, {
+        const vIconWrap = iconSquare(v.id);
+        p.append(vIconWrap, t);
+        attachTooltip(vIconWrap, {
           title: v.name,
           sections: [
             { text: v.desc || 'No description available.' },
@@ -690,9 +691,9 @@ function renderJournalBody(body, profile, jTab) {
       }
       grid.append(p);
       if (w) {
-        const wIcon = icon(w.id);
-        p.append(wIcon);
-        attachTooltip(wIcon, {
+        const wIconWrap = iconSquare(w.id);
+        p.append(wIconWrap);
+        attachTooltip(wIconWrap, {
           title: w.name,
           sections: [
             { text: w.desc || 'No description available.' },
@@ -713,9 +714,9 @@ function renderJournalBody(body, profile, jTab) {
         const p = document.createElement('div');
         p.className = 'journal-row journal-stage-row ' + (completed ? 'completed' : '');
         const l1 = document.createElement('div');
-        const stIcon = icon(st.id === 'gridlock' ? 'stage-gridlock' : st.id);
-        l1.append(stIcon, document.createTextNode(st.name));
-        attachTooltip(stIcon, {
+        const stIconWrap = iconSquare(st.id === 'gridlock' ? 'stage-gridlock' : st.id);
+        l1.append(stIconWrap, document.createTextNode(st.name));
+        attachTooltip(stIconWrap, {
           title: st.name,
           sections: [
             { text: st.desc || 'No description available.' },
@@ -724,9 +725,9 @@ function renderJournalBody(body, profile, jTab) {
           ],
         }, { touch: true });
         const l2 = document.createElement('div');
-        const mIcon = icon(m.id);
-        l2.append(mIcon, document.createTextNode(m.name));
-        attachTooltip(mIcon, {
+        const mIconWrap = iconSquare(m.id);
+        l2.append(mIconWrap, document.createTextNode(m.name));
+        attachTooltip(mIconWrap, {
           title: m.name,
           sections: [
             { text: m.endless ? 'No time limit. Run until defeated.' : `Stage clock runs at ${m.clock}× speed.` },
@@ -1391,7 +1392,7 @@ export function createMenuController(api) {
       scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
       const scrapVal = document.createElement('strong');
       scrapVal.textContent = profile.scrap.toLocaleString();
-      scrapChip.append(icon('scrap'), scrapVal);
+      scrapChip.append(iconSquare('scrap'), scrapVal);
       topRightEl.append(scrapChip);
 
       const homeItems = [
@@ -1481,7 +1482,7 @@ export function createMenuController(api) {
       scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
       const scrapVal = document.createElement('strong');
       scrapVal.textContent = profile.scrap.toLocaleString();
-      scrapChip.append(icon('scrap'), scrapVal);
+      scrapChip.append(iconSquare('scrap'), scrapVal);
       topRightEl.append(scrapChip);
 
       const hero = document.createElement('div');
@@ -1789,9 +1790,9 @@ export function createMenuController(api) {
           btn.disabled = !available(profile, m);
           btn.setAttribute('aria-pressed', String(profile.mode === m.id));
           const st = document.createElement('strong');
-          const mIcon = icon(m.id);
-          st.append(mIcon, document.createTextNode(m.name));
-          attachTooltip(mIcon, {
+          const mIconWrap = iconSquare(m.id);
+          st.append(mIconWrap, document.createTextNode(m.name));
+          attachTooltip(mIconWrap, {
             title: m.name,
             sections: [
               { text: m.endless ? 'No time limit. Run until defeated.' : `Stage clock runs at ${m.clock}× speed.` },
@@ -1954,7 +1955,7 @@ export function createMenuController(api) {
       scrapChip.className = 'wk-chip wk-scrap-chip dossier-panel chamfer-sm';
       const scrapVal = document.createElement('strong');
       scrapVal.textContent = profile.scrap.toLocaleString();
-      scrapChip.append(icon('scrap'), scrapVal);
+      scrapChip.append(iconSquare('scrap'), scrapVal);
       const refundBtn = document.createElement('button');
       refundBtn.type = 'button';
       refundBtn.className = 'wk-btn-back wk-chip-btn chamfer-sm';

@@ -65,6 +65,40 @@
     inset 0 0 24px rgba(0, 0, 0, 0.35);
 }
 
+/* Square icon container — matches HUD equipment-slot styling but uses menu design tokens.
+   Wrap any icon() SVG in this to get the same square look as HUD weapons/equipment. */
+.wk-icon-square {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  background: linear-gradient(145deg, #39333a, #262229);
+  border: 1px solid #6e5d61;
+  border-radius: 6px;
+  color: var(--wk-amber);
+  flex-shrink: 0;
+}
+.wk-icon-square svg {
+  width: 18px;
+  height: 18px;
+  color: inherit;
+}
+.wk-icon-square.is-locked {
+  border-color: rgba(248, 113, 113, 0.55);
+  color: var(--wk-red);
+  opacity: 0.6;
+}
+.wk-icon-square.is-owned {
+  border-color: var(--wk-amber);
+  color: var(--wk-amber);
+}
+.wk-icon-square.is-disabled {
+  opacity: 0.45;
+  border-color: rgba(88, 84, 78, 0.45);
+}
+
 #title .wk-btn-back {
   background: linear-gradient(180deg, #2d3038 0%, #191b20 100%);
   border: 1px solid rgba(176, 172, 164, 0.45);
@@ -285,8 +319,6 @@
 }
 
 .wk-scrap-chip svg {
-  width: 16px;
-  height: 16px;
   color: var(--wk-amber);
 }
 
@@ -649,8 +681,6 @@
 }
 
 #title .wk-garage-grid .garage-item-head svg {
-  width: 18px;
-  height: 18px;
   color: var(--wk-amber);
   flex-shrink: 0;
 }
@@ -713,8 +743,7 @@
 }
 
 #title .wk-garage-grid .garage-item > button svg {
-  width: 14px;
-  height: 14px;
+  color: var(--wk-amber);
 }
 
 #title .wk-garage-grid .garage-item > button:disabled,
@@ -1248,8 +1277,6 @@
 }
 
 .wk-prereq-icons svg {
-  width: 22px;
-  height: 22px;
   color: var(--wk-amber);
 }
 
@@ -1691,8 +1718,6 @@
 }
 
 .wk-play-weapon-head svg {
-  width: 22px;
-  height: 22px;
   color: var(--wk-amber);
 }
 
@@ -1775,8 +1800,6 @@
 }
 
 .wk-stat-cell svg {
-  width: 14px;
-  height: 14px;
   color: var(--wk-amber);
   opacity: 0.88;
 }
@@ -1833,8 +1856,6 @@
 }
 
 .wk-mode-btn strong svg {
-  width: 14px;
-  height: 14px;
   color: var(--wk-amber);
 }
 

@@ -3,6 +3,7 @@ import {weaponGates,weaponAvailable,weaponRequirement} from './weapon-unlocks.mj
 import {gateProgress} from './vehicle-unlocks.mjs';
 import {weapons} from './weapon-data.mjs';
 import {attachTooltip} from './tooltips.mjs';
+import {iconSquare} from './hud.mjs';
 import {vehicles,isUnlocked,isEligible,progress,requirement,garage,garageGate,garageRequirement,cost} from './profile.mjs';
 import {stages,modes,available} from './stages.mjs';
 import {recipes,recipeName,recipeDescription} from './recipes.mjs';
@@ -30,7 +31,8 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
   if(desc){desc.className='unlock-desc';desc.textContent=row.desc}
   const head=document.createElement('div');
   head.className='unlock-card-head';
-  head.append(row.category==='weapon'?icon(row.icon||row.id):icon(row.id),name);
+  const itemIcon = iconSquare(row.category==='weapon'?row.icon||row.id:row.id);
+  head.append(itemIcon,name);
   card.append(tag,head);
   if(desc)card.append(desc);
   if(row.category!=='evolution')card.append(req);
