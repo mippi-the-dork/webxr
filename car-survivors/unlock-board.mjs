@@ -2,6 +2,7 @@ import {challenges} from './stage-challenges.mjs';
 import {weaponGates,weaponAvailable,weaponRequirement} from './weapon-unlocks.mjs';
 import {gateProgress} from './vehicle-unlocks.mjs';
 import {weapons} from './weapon-data.mjs';
+import {attachTooltip} from './hud.mjs';
 import {vehicles,isUnlocked,isEligible,progress,requirement,garage,garageGate,garageRequirement,cost} from './profile.mjs';
 import {stages,modes,available} from './stages.mjs';
 import {recipes,recipeName,recipeDescription} from './recipes.mjs';
@@ -46,6 +47,20 @@ export function renderUnlockBoard(root,p,state,onBuy){root.className='unlock-boa
    meter.append(fill);
    const detail=document.createElement('small');
    detail.textContent=row.progress;
+   attachTooltip(meter, {
+     title: row.name + ' Progress',
+     sections: [
+       { text: row.progress },
+       { label: 'Completion', text: Math.round(row.fraction * 100) + '%' },
+     ],
+   }, { touch: true });
+   attachTooltip(detail, {
+     title: row.name + ' Progress',
+     sections: [
+       { text: row.progress },
+       { label: 'Completion', text: Math.round(row.fraction * 100) + '%' },
+     ],
+   }, { touch: true });
    card.append(meter,detail);
   }
   if(row.state==='ready'&&row.category!=='vehicle'&&row.category!=='garage'){

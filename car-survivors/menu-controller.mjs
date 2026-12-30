@@ -272,13 +272,20 @@ function buildStatsCells(profile, vv) {
       ((gb[gk] || 0) !== 0 || cell.id === 'weaponSlots' || cell.id === 'equipmentSlots');
     const el = document.createElement('div');
     el.className = 'wk-stat-cell' + (hasBonus ? ' garage' : '');
-    el.title = cell.id;
     const lbl = document.createElement('span');
     lbl.className = 'wk-stat-label';
     lbl.textContent = cell.short;
     const sp = document.createElement('span');
     sp.textContent = String(cell.val);
-    el.append(icon(cell.icon), lbl, sp);
+    const ico = icon(cell.icon);
+    el.append(ico, lbl, sp);
+    const desc = STAT_DESC[cell.id] || '';
+    attachTooltip(ico, {
+      title: cell.short,
+      sections: [
+        { text: desc },
+      ],
+    }, { touch: true });
     return el;
   });
 }
@@ -339,6 +346,20 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       b.type = 'button';
       b.textContent = owned ? 'OWNED' : eligible ? `${v.price?.toLocaleString()} SCRAP` : 'LOCKED';
       b.disabled = owned || !eligible || (!owned && profile.scrap < v.price);
+      const btnDesc = owned
+        ? 'This vehicle is already owned.'
+        : eligible && profile.scrap >= v.price
+          ? 'Click to purchase this vehicle.'
+        : eligible
+          ? 'Not enough Scrap to purchase.'
+          : 'Locked — complete requirements to unlock.';
+      attachTooltip(b, {
+        title: v.name,
+        sections: [
+          { text: btnDesc },
+          { label: 'Starting Weapon', text: wdef ? wdef.name : 'None' },
+        ],
+      }, { touch: true });
       b.addEventListener('click', () => {
         if (!owned) {
           showConfirmModal({
@@ -389,6 +410,13 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       toggle.className = 'garage-toggle';
       toggle.textContent = isDis ? 'OFF' : 'ON';
       toggle.disabled = !n;
+      attachTooltip(toggle, {
+        title: isDis ? 'Disabled' : 'Enabled',
+        sections: [
+          { text: isDis ? 'This upgrade is disabled and will not apply to your next run.' : 'This upgrade is enabled and applies to your next run.' },
+          { label: 'Click to toggle', text: isDis ? 'Enable' : 'Disable' },
+        ],
+      }, { touch: true });
       toggle.addEventListener('click', () => {
         profile.disabled = isDis ? profile.disabled.filter((x) => x !== g.id) : [...profile.disabled, g.id];
         api.ui(isDis ? 'toggle_on' : 'toggle_off');
@@ -419,6 +447,21 @@ function renderGarageBody(body, profile, cat, api, showConfirmModal) {
       else if (gate && !gate.met) b.textContent = 'LOCKED';
       else b.append(icon('scrap'), document.createTextNode(' ' + cost(g, n).toLocaleString()));
       b.disabled = n >= g.max || profile.scrap < cost(g, n) || (gate && !gate.met);
+      const btnDesc = n >= g.max
+        ? 'This upgrade is at maximum rank.'
+        : gate && !gate.met
+          ? 'Requirement not met. Complete prerequisite to unlock.'
+          : profile.scrap < cost(g, n)
+            ? 'Not enough Scrap to purchase.'
+            : 'Click to purchase this upgrade.';
+      attachTooltip(b, {
+        title: g.name,
+        sections: [
+          { text: btnDesc },
+          { label: 'Rank', text: `${n}/${g.max}` },
+          { label: 'Cost', text: `${cost(g, n).toLocaleString()} Scrap` },
+        ],
+      }, { touch: true });
       b.addEventListener('click', () => {
         if (buy(profile, g.id)) {
           api.ui('purchase');
@@ -451,6 +494,16 @@ function renderUnlocksBody(body, profile, unlockFilter, api) {
     pill.type = 'button';
     pill.className = 'wk-seg-pill chamfer-sm' + (unlockFilter.status === id ? ' is-active' : '');
     pill.textContent = label;
+    const pillDesc = {
+      all: 'Show all unlocks regardless of status.',
+      ready: 'Show only unlocks available to purchase.',
+      locked: 'Show only unlocks not yet available.',
+      complete: 'Show only owned/completed unlocks.',
+    }[id];
+    attachTooltip(pill, {
+      title: label,
+      sections: [{ text: pillDesc }],
+    }, { touch: true });
     pill.addEventListener('click', () => {
       unlockFilter.status = id;
       api.ui('tab_change');
@@ -795,6 +848,19 @@ function renderOptionsBody(body, cat, api, confirmResetPending) {
       const val = document.createElement('span');
       val.className = 'wk-opt-val';
       val.textContent = `${input.value}%`;
+      const sliderDesc = {
+        master: 'Overall volume of all audio.',
+        engine: 'Engine rumble, acceleration, and vehicle audio.',
+        effects: 'Weapon fire, explosions, impacts, and collision sounds.',
+        music: 'Background stage music.',
+        environment: 'Wind, rain, road surface, and ambient traffic noise.',
+        interface: 'Menu clicks, confirm/cancel, and UI feedback.',
+        voice: 'Computer voice announcements and callouts.',
+      }[key];
+      attachTooltip(lbl, {
+        title: label,
+        sections: [{ text: sliderDesc }],
+      }, { touch: true });
       input.addEventListener('input', () => {
         val.textContent = `${input.value}%`;
         const next = { ...api.getAudioSettings(), [key]: Number(input.value) / 100 };
@@ -901,6 +967,16 @@ function renderOptionsBody(body, cat, api, confirmResetPending) {
 
     body.append(stack);
   } else if (cat.id === 'controls') {
+    const keybindDesc = {
+      'Steer / Drive': 'WASD or Arrow Keys to steer, accelerate, and brake.',
+      'Mouse / Touch Steer': 'Click and hold on the road to steer toward that point.',
+      'Nitro Boost': 'Hold Shift to activate nitro boost for a burst of speed.',
+      'Pause / Resume': 'Press Esc to pause or resume the current run.',
+      'Menu Navigate': 'Use W / S or the scroll wheel to navigate menus.',
+      'Menu Confirm / Back': 'Press Enter to confirm, Esc to go back.',
+      'Perf Diagnostics': 'Press F3 to open the performance diagnostics overlay.',
+    };
+
     const grid = document.createElement('div');
     grid.className = 'wk-opt-grid';
     for (const [action, keys] of [
@@ -915,6 +991,10 @@ function renderOptionsBody(body, cat, api, confirmResetPending) {
       const card = document.createElement('div');
       card.className = 'wk-keybind-card chamfer-sm';
       card.innerHTML = `<span>${action}</span><kbd>${keys}</kbd>`;
+      attachTooltip(card, {
+        title: action,
+        sections: [{ text: keybindDesc[action] }],
+      }, { touch: true });
       grid.append(card);
     }
     body.append(grid);
@@ -1068,6 +1148,44 @@ const OPTIONS_CATS = [
 
 // Per-vehicle stat definitions used for computing averages and "most different from average" summary bars.
 // Each entry: id, short label, icon id, and a compute function returning the raw numeric value.
+const STAT_DESC = {
+  hp: 'Maximum vehicle health. Wrecks at 0.',
+  armor: 'Reduces incoming damage. Armor absorbs hits before HP.',
+  recovery: 'HP regenerated per second while not taking damage.',
+  acceleration: 'How quickly the vehicle reaches top speed.',
+  topSpeed: 'Maximum forward velocity.',
+  braking: 'Deceleration rate when not accelerating.',
+  turning: 'Maximum steering angle per second (degrees). Higher = sharper corners.',
+  grip: 'Traction limit. Lower = more drift and slide.',
+  mass: 'Affects ramming force and collision momentum. Heavier = harder hits.',
+  nitroCapacity: 'Total boost fuel capacity.',
+  nitroEfficiency: 'Boost fuel consumed per second while boosting.',
+  nitroRecharge: 'Boost fuel recovered per second when not boosting.',
+  boostPower: 'Additional thrust while nitro is active.',
+  shutdownDelay: 'Seconds before the engine cuts off after stopping.',
+  crankDuration: 'Seconds to crank the engine back on after stalling.',
+  firepower: 'Weapon damage multiplier.',
+  cooldown: 'Weapon cooldown reduction (lower = faster fire).',
+  amount: 'Number of projectiles per shot.',
+  velocity: 'Projectile travel speed.',
+  duration: 'Effect duration in seconds.',
+  area: 'Weapon blast radius.',
+  ramPower: 'Damage dealt when ramming enemies.',
+  impactResistance: 'Reduces damage taken from collisions.',
+  magnet: 'Radius at which XP and scrap are auto-collected.',
+  luck: 'Chance for bonus drops from wrecked enemies.',
+  growth: 'XP gain multiplier from all sources.',
+  greed: 'Scrap gain multiplier from all sources.',
+  threat: 'Enemy aggression and spawn rate multiplier.',
+  density: 'Number of enemies spawned per wave.',
+  revival: 'Extra lives. Respawn once per life on wreck.',
+  reroll: 'Number of upgrade re-rolls per level-up.',
+  skip: 'Number of upgrade options you can skip per level-up.',
+  banish: 'Number of unwanted upgrades you can banish per run.',
+  weaponSlots: 'Number of weapon slots equipped.',
+  equipmentSlots: 'Number of equipment slots equipped.',
+  size: 'Vehicle hitbox size multiplier. Larger = easier to hit.',
+};
 const STAT_DEFS = [
   { id: 'hp', short: 'HP', icon: 'health', compute: (p, v, g) => Math.round((baseStats.hp || 100) + (v.bonus.hp || 0) + (g.hp || 0)) },
   { id: 'armor', short: 'Armor', icon: 'armor', compute: (p, v, g) => Math.round((v.bonus.armor || 0) + (g.armor || 0)) },
@@ -1737,13 +1855,38 @@ export function createMenuController(api) {
         const durPill = document.createElement('span');
         durPill.className = 'wk-stage-pill chamfer-sm';
         durPill.textContent = `${Math.round(st.duration / 60)} MIN DURATION`;
+        attachTooltip(durPill, {
+          title: 'Duration',
+          sections: [
+            { text: 'How long the circuit lasts before a win is possible (unless playing Endless mode).' },
+          ],
+        }, { touch: true });
         const presPill = document.createElement('span');
         presPill.className = 'wk-stage-pill chamfer-sm';
         presPill.textContent = `PRESSURE ${st.pressure}×`;
+        attachTooltip(presPill, {
+          title: 'Pressure',
+          sections: [
+            { text: 'Enemy spawn rate and aggression multiplier. Higher pressure = more enemies, faster, tougher.' },
+          ],
+        }, { touch: true });
         const statusPill = document.createElement('span');
         statusPill.className = 'wk-stage-pill chamfer-sm' + (unlocked ? '' : ' is-locked');
         statusPill.textContent = unlocked ? 'READY TO DEPLOY' : 'LOCKED';
+        attachTooltip(statusPill, {
+          title: unlocked ? 'Ready to Deploy' : 'Locked',
+          sections: [
+            { text: unlocked ? 'This stage is available to play.' : preqName ? `Win 1 run on ${preqName} to unlock this sector.` : 'Locked.' },
+          ],
+        }, { touch: true });
         sPills.append(durPill, presPill, statusPill);
+        attachTooltip(sBarLabel, {
+          title: 'Threat Index',
+          sections: [
+            { text: 'Composite threat level based on stage pressure. Higher = more dangerous enemies spawn more frequently.' },
+            { label: 'Pressure', text: `${st.pressure}×` },
+          ],
+        }, { touch: true });
         sBarLabel.textContent = `THREAT INDEX — ${Math.round((st.pressure / 1.8) * 100)}%`;
         sBarFill.style.width = `${Math.min(100, Math.round((st.pressure / 1.8) * 100))}%`;
         bSub.textContent = st.name + ' · ' + modeById(profile.mode).name;
