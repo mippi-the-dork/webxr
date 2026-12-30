@@ -2,7 +2,7 @@ import {challenges} from './stage-challenges.mjs';
 import {weaponGates,weaponAvailable,weaponRequirement} from './weapon-unlocks.mjs';
 import {gateProgress} from './vehicle-unlocks.mjs';
 import {weapons} from './weapon-data.mjs';
-import {attachTooltip} from './hud.mjs';
+import {attachTooltip} from './tooltips.mjs';
 import {vehicles,isUnlocked,isEligible,progress,requirement,garage,garageGate,garageRequirement,cost} from './profile.mjs';
 import {stages,modes,available} from './stages.mjs';
 import {recipes,recipeName,recipeDescription} from './recipes.mjs';
