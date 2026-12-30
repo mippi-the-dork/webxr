@@ -68,8 +68,9 @@
 /* Square icon container — matches HUD equipment-slot styling but uses menu design tokens.
    Wrap any icon() SVG in this to get the same square look as HUD weapons/equipment. */
 .wk-icon-square {
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 32px;
   height: 32px;
   min-width: 32px;
