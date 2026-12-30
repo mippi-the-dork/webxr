@@ -714,6 +714,10 @@ function renderJournalBody(body, profile, jTab) {
         const p = document.createElement('div');
         p.className = 'journal-row journal-stage-row ' + (completed ? 'completed' : '');
         const l1 = document.createElement('div');
+        l1.className = 'journal-row-journal-icon-row';
+        l1.style.display = 'flex';
+        l1.style.alignItems = 'center';
+        l1.style.gap = '6px';
         const stIconWrap = iconSquare(st.id === 'gridlock' ? 'stage-gridlock' : st.id);
         l1.append(stIconWrap, document.createTextNode(st.name));
         attachTooltip(stIconWrap, {
@@ -725,6 +729,9 @@ function renderJournalBody(body, profile, jTab) {
           ],
         }, { touch: true });
         const l2 = document.createElement('div');
+        l2.style.display = 'flex';
+        l2.style.alignItems = 'center';
+        l2.style.gap = '6px';
         const mIconWrap = iconSquare(m.id);
         l2.append(mIconWrap, document.createTextNode(m.name));
         attachTooltip(mIconWrap, {
@@ -1559,9 +1566,9 @@ export function createMenuController(api) {
           wStatus.textContent = owned ? 'OWNED' : eligible ? `${v.price?.toLocaleString()} SCRAP` : 'LOCKED';
           wHead.replaceChildren();
           if (ww) {
-            const wIcon = getIcon(ww.id);
-            wHead.append(wIcon, document.createTextNode(ww.name));
-            attachTooltip(wIcon, {
+            const wIconWrap = iconSquare(ww.id);
+            wHead.append(wIconWrap, document.createTextNode(ww.name));
+            attachTooltip(wIconWrap, {
               title: ww.name,
               sections: [
                 { text: ww.desc || 'No description available.' },
