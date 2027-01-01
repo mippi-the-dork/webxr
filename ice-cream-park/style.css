@@ -1037,6 +1037,12 @@ body.title-active #overlay>.top-hud,body.title-active #bottom-hud,body.title-act
 .title-menu #title-play{grid-column:1/-1;min-height:60px;font-size:22px;color:#fff5e4;background:linear-gradient(#ec8893,#ce465c 58%,#a53046);border-color:#9e3649;box-shadow:0 3px 0 #98384c,inset 0 0 0 2px #ffffff26}
 .title-menu button:disabled{opacity:.55}
 .title-caption{margin:5px 0 0;font-size:11px;color:#88674f;text-align:center}
+#title-design-docs{background:transparent;border:0;box-shadow:none;padding:0;margin:5px 0 0;color:#633a29;font-weight:850;text-decoration:underline;font-size:11px;cursor:pointer;text-align:center;display:block}
+#title-design-docs:hover{color:#b54243;text-decoration:none}
+#title-design-docs:focus-visible{outline:2px solid #cc5864;outline-offset:2px}
+.design-doc-link{display:block;width:100%;text-align:left;padding:8px 11px;margin:8px 0 0;border:1px solid var(--line,#ffffff22);border-radius:9px;background:#141a24ed;color:#f5f4e9;text-decoration:none;font-weight:750;font-size:14px;line-height:1.3}
+.design-doc-link:hover{background:#394254;border-color:#ffffff44;color:#ffe0a2}
+.design-doc-link:focus-visible{outline:2px solid #ffcb73;outline-offset:2px}
 @media(orientation:landscape) and (min-width:850px){#title-screen{place-items:center start;padding-left:clamp(35px,8vw,125px);background:linear-gradient(90deg,#b1dbe9dc,#b1dbe900 75%)}}
 @media(max-height:500px){.title-card{padding:18px 20px 14px;gap:6px}.title-brand{font-size:42px;margin:2px 0}.title-menu button{min-height:35px}.title-menu #title-play{min-height:40px;font-size:18px}.title-caption{display:none}#title-progress{margin:0}}
 
